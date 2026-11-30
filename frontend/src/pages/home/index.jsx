@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { lazy, Suspense, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/20/solid';
 import PageHeader from '~/components/common/pageHeader';
 import Pagination from '~/components/common/pagination';
@@ -13,12 +13,16 @@ import { useScholarships } from '~/hooks/useScholarship';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
 import { PAGE_SIZE } from '~/utils/constants';
+import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
 import { filterOpened } from '~/store/slices/uiSlice';
 import FilterBar from '~/pages/home/components/filterBar';
+import GuestLandingFallback from '~/pages/home/components/guestLandingFallback';
 import ProfileProgressCard from '~/pages/home/components/profileProgressCard';
 import ScopeTabs from '~/pages/home/components/scopeTabs';
 import NewScholarshipsNotice from '~/pages/home/components/newScholarshipsNotice';
 import { useNewScholarships } from '~/pages/home/hooks';
+
+const GuestLanding = lazy(() => import('~/pages/home/components/guestLanding'));
 
 // Trang chủ = trang tìm học bổng: vào là thấy học bổng đang mở; từ khóa và bộ lọc
 // nhập ở thanh tìm kiếm trên header, lưu trên URL (/?search=DAAD&degree=Master).
@@ -27,6 +31,10 @@ export default function HomePage() {
   const dispatch = useDispatch();
   const [scope, setScope] = useState('all');
   const { filters, page, activeCount, setPage } = useScholarshipFilters();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const isAuthLoading = useSelector(selectAuthLoading);
+  // Chỉ hiện landing cho khách khi chưa đăng nhập, đã kiểm xong phiên và chưa tìm kiếm/lọc
+  const showGuestLanding = !isAuthenticated && !isAuthLoading && !filters.search && activeCount === 0;
   // Lọc Du học / Trong nước ở server để phân trang và tổng số đúng
   const { data, isLoading, isError, refetch } = useScholarships({
     ...filters,
@@ -49,34 +57,42 @@ export default function HomePage() {
 
   return (
     <section className="flex min-w-0 flex-col gap-5" aria-labelledby="home-title">
-      <ProfileProgressCard />
-      <PageHeader
-        title={<span id="home-title">{activeCount > 0 ? 'Kết quả tìm kiếm' : 'Học bổng đang mở'}</span>}
-        description={
-          data?.meta
-            ? `${data.meta.total} học bổng còn hạn${filters.search ? ` cho “${filters.search}”` : ''}`
-            : 'Đang cập nhật…'
-        }
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => dispatch(filterOpened())}
-              className="h-control rounded-inner px-3 text-ui"
-            >
-              <AdjustmentsHorizontalIcon aria-hidden="true" />
-              Bộ lọc
-              {activeCount > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-label-sm text-white">
-                  {activeCount}
-                </span>
-              )}
-            </Button>
-            <ScopeTabs value={scope} onChange={handleScopeChange} />
-          </div>
-        }
-      />
+      {showGuestLanding ? (
+        <Suspense fallback={<GuestLandingFallback />}>
+          <GuestLanding />
+        </Suspense>
+      ) : (
+        <ProfileProgressCard />
+      )}
+      <div id="open-scholarships" className="scroll-mt-sticky">
+        <PageHeader
+          title={<span id="home-title">{activeCount > 0 ? 'Kết quả tìm kiếm' : 'Học bổng đang mở'}</span>}
+          description={
+            data?.meta
+              ? `${data.meta.total} học bổng còn hạn${filters.search ? ` cho “${filters.search}”` : ''}`
+              : 'Đang cập nhật…'
+          }
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => dispatch(filterOpened())}
+                className="h-control rounded-inner px-3 text-ui"
+              >
+                <AdjustmentsHorizontalIcon aria-hidden="true" />
+                Bộ lọc
+                {activeCount > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-label-sm text-white">
+                    {activeCount}
+                  </span>
+                )}
+              </Button>
+              <ScopeTabs value={scope} onChange={handleScopeChange} />
+            </div>
+          }
+        />
+      </div>
       <FilterBar />
       <NewScholarshipsNotice count={newScholarships.count} onShow={newScholarships.showNew} />
       {isSlow && <SlowLoading />}
