@@ -1,5 +1,7 @@
 import logging
+import re
 import time
+import uuid
 from collections.abc import Awaitable, Callable
 
 from fastapi import Depends, FastAPI, Request, Response
@@ -13,12 +15,21 @@ from app.schemas import HealthResponse, RankRequest, RankResponse, SimilarReques
 
 logger = logging.getLogger("scholarsgo.ai")
 
+MAX_REQUEST_ID_CHARS = 64
+REQUEST_ID_UNSAFE = re.compile(r"[^A-Za-z0-9._-]")
+
+
+def clean_request_id(raw: str) -> str:
+    # Header do client gửi: chỉ giữ ký tự an toàn để không chèn dòng giả vào log
+    cleaned = REQUEST_ID_UNSAFE.sub("", raw)[:MAX_REQUEST_ID_CHARS]
+    return cleaned or uuid.uuid4().hex
+
 
 async def log_request(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     started = time.perf_counter()
     response = await call_next(request)
     elapsed_ms = (time.perf_counter() - started) * 1000
-    request_id = request.headers.get("x-request-id", "-")
+    request_id = clean_request_id(request.headers.get("x-request-id", ""))
     # Chỉ ghi siêu dữ liệu: nội dung hồ sơ không bao giờ vào log
     logger.info(
         "%s %s %s %.0fms request_id=%s",

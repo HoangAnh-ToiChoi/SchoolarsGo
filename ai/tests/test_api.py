@@ -155,3 +155,25 @@ def test_similar_with_unusable_base_item_returns_empty(client, headers, contract
     response = client.post("/v1/similar", json=payload, headers=headers)
     assert response.status_code == 200
     assert response.json()["results"] == []
+
+
+def logged_request_id(client, headers, caplog) -> str:
+    caplog.set_level(logging.INFO, logger="scholarsgo.ai")
+    client.get("/health", headers=headers)
+    line = next(record.getMessage() for record in caplog.records if "request_id=" in record.getMessage())
+    return line.split("request_id=", 1)[1]
+
+
+def test_request_id_is_sanitized_in_log(client, caplog):
+    dirty = {"x-request-id": "ab c\td;\x1b[0m-9._"}
+    assert logged_request_id(client, dirty, caplog) == "abcd0m-9._"
+
+
+def test_request_id_is_truncated_to_64_chars(client, caplog):
+    assert logged_request_id(client, {"x-request-id": "a" * 500}, caplog) == "a" * 64
+
+
+def test_request_id_empty_after_filter_gets_generated(client, caplog):
+    generated = logged_request_id(client, {"x-request-id": "   ;;;"}, caplog)
+    assert generated.isalnum()
+    assert 0 < len(generated) <= 64
