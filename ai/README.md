@@ -10,6 +10,12 @@ uv sync
 RANK_KEY=dev-key uv run uvicorn app.main:create_app_from_env --factory --port 8001
 ```
 
+Production (giới hạn kết nối đồng thời và giữ kết nối rảnh, chống kết nối chậm chiếm chỗ):
+
+```bash
+uvicorn app.main:create_app_from_env --factory --port 8001 --limit-concurrency 20 --timeout-keep-alive 5
+```
+
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `RANK_KEY` | (bắt buộc) | khóa nội bộ; thiếu thì không khởi động |

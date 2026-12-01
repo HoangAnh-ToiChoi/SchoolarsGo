@@ -75,6 +75,40 @@ def test_body_over_limit_is_rejected(headers, contract):
     assert response.json()["error"]["code"] == contract("errorPayloadTooLarge.json")["error"]["code"]
 
 
+def chunks(*parts: bytes):
+    # Generator: httpx gửi Transfer-Encoding: chunked, không có Content-Length
+    yield from parts
+
+
+def small_client() -> TestClient:
+    return TestClient(create_app(Settings(rank_key="test-key", max_body_bytes=100)))
+
+
+def test_chunked_body_over_limit_is_rejected(headers, contract):
+    json_headers = {**headers, "content-type": "application/json"}
+    response = small_client().post("/v1/rank", content=chunks(b"x" * 60, b"x" * 60), headers=json_headers)
+    assert response.status_code == 413
+    assert response.json() == {"error": {"code": "PAYLOAD_TOO_LARGE", "message": "Body vượt quá 100 byte"}}
+
+
+def test_chunked_small_body_is_processed(headers):
+    json_headers = {**headers, "content-type": "application/json"}
+    body = b'{"items": "x"}'
+    response = small_client().post("/v1/rank", content=chunks(body[:5], body[5:]), headers=json_headers)
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "INVALID_REQUEST"
+
+
+def test_chunked_body_over_limit_is_413_even_without_key():
+    response = small_client().post("/v1/rank", content=chunks(b"x" * 60, b"x" * 60))
+    assert response.status_code == 413
+
+
+def test_content_length_over_limit_is_413_even_without_key():
+    response = small_client().post("/v1/rank", content=b"x" * 101)
+    assert response.status_code == 413
+
+
 def test_unknown_route_uses_error_format(client):
     response = client.get("/khongCo")
     assert response.status_code == 404

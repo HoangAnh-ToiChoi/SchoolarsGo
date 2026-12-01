@@ -7,7 +7,7 @@ from fastapi import Depends, FastAPI, Request, Response
 from app.auth import require_key
 from app.config import Settings, load_settings
 from app.errors import register_errors
-from app.limits import body_limit, ensure_item_count
+from app.limits import BodyLimitMiddleware, ensure_item_count
 from app.rankers import build_ranker
 from app.schemas import HealthResponse, RankRequest, RankResponse, SimilarRequest, SimilarResponse
 
@@ -37,7 +37,7 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="ScholarsGo AI", version="1", docs_url=None, redoc_url=None, openapi_url=None)
     register_errors(app)
     # Middleware thêm sau bọc ngoài: log_request ghi được cả response 413 của body_limit
-    app.middleware("http")(body_limit(settings.max_body_bytes))
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_body_bytes)
     app.middleware("http")(log_request)
 
     @app.get("/health", response_model=HealthResponse)
