@@ -141,3 +141,45 @@ jobs:
       - name: Quy ước CLAUDE.md trên file đã đổi
         if: github.event_name == 'pull_request' && github.base_ref == 'dev'
         run: node .claude/hooks/ciConventions.mjs origin/dev
+
+  # Check bắt buộc phải luôn báo kết quả: không dùng `paths:` ở cấp workflow (PR không đụng ai/ sẽ kẹt),
+  # job tự kiểm ai/, contracts/ có đổi không rồi mới chạy. Chỉ chạy ranker mock, không tải model.
+  ai:
+    name: AI (ruff + pytest, mock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # cần lịch sử để so với nhánh gốc
+
+      - name: ai/ hoặc contracts/ có đổi không
+        id: changes
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- ai contracts .github/workflows/ci.yml; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Không đổi ai/, contracts/ hay ci.yml: bỏ qua"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.changes.outputs.run == 'true'
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: ai/uv.lock
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: ai
+        run: uv sync --locked
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: ai
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: ai
+        run: uv run pytest -q
