@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
+import { NEW_MATCH_LIMIT } from '~/constants/notification.js';
 import { vnToday, addDays, toVnDate, daysBetween, milestoneFor } from '~/utils/deadline.js';
 
 const modelRef = mockService(srcUrl('models/notification.model.js'));
@@ -227,14 +228,14 @@ test('getAll: nhắc hạn và new_match được lấy riêng rồi trộn theo
   assert.deepEqual(repo.asked.map((a) => a.type).sort(), ['deadline', 'new_match']);
 });
 
-test('getAll: new_match lấy tối đa 20 và chỉ trong 30 ngày; nhắc hạn dùng limit của người gọi, không có since', async () => {
+test('getAll: new_match lấy tối đa 50 và chỉ trong 30 ngày; nhắc hạn dùng limit của người gọi, không có since', async () => {
   const repo = fakeRepo();
   modelRef.current = repo;
   await notificationService.getAll('nm-user-7', { limit: 5, now: NOW });
   const deadline = repo.asked.find((a) => a.type === 'deadline');
   const newMatch = repo.asked.find((a) => a.type === 'new_match');
   assert.deepEqual([deadline.limit, deadline.since], [5, null]);
-  assert.equal(newMatch.limit, 20);
+  assert.equal(newMatch.limit, NEW_MATCH_LIMIT);
   assert.equal(newMatch.since, new Date(NOW.getTime() - 30 * 864e5).toISOString());
 });
 
@@ -251,7 +252,7 @@ test('getAll: new_match cũ hơn 30 ngày không hiện, đúng 30 ngày thì c�
 
 test('getAll: học bổng mới về nhiều không đẩy nhắc hạn ra khỏi chuông (mỗi loại một truy vấn)', async () => {
   const future = `${addDays(vnToday(NOW), 5)}T00:00:00`;
-  const manyNewMatches = Array.from({ length: 40 }, (_, i) => newMatchRow(`n${i}`, new Date(NOW.getTime() - (i + 1) * 60000).toISOString()));
+  const manyNewMatches = Array.from({ length: 80 }, (_, i) => newMatchRow(`n${i}`, new Date(NOW.getTime() - (i + 1) * 60000).toISOString()));
   const oldReminder = {
     id: 'reminder', type: 'deadline', milestone: 7, read_at: null, created_at: '2026-10-20T00:00:00Z',
     scholarships: { id: 'sr', slug: 'sr', title: 'R', provider: 'P', deadline: future },
@@ -259,7 +260,7 @@ test('getAll: học bổng mới về nhiều không đẩy nhắc hạn ra kh�
   modelRef.current = fakeRepo({ rows: [...manyNewMatches, oldReminder] });
   const { data } = await notificationService.getAll('nm-user-9', { now: NOW });
   assert.ok(data.some((n) => n.id === 'reminder'), 'nhắc hạn cũ vẫn còn');
-  assert.equal(data.filter((n) => n.type === 'new_match').length, 20);
+  assert.equal(data.filter((n) => n.type === 'new_match').length, NEW_MATCH_LIMIT);
 });
 
 test('getAll: cùng một học bổng có cả nhắc hạn lẫn new_match thì hiện cả hai (dedupe theo loại)', async () => {

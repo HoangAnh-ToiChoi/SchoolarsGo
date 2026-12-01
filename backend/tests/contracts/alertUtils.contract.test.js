@@ -2,21 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { SUPABASE_MAX_ROWS } from '~/constants/supabase.js';
-import { chunk } from '~/utils/chunk.js';
 import { fetchAllPages } from '~/utils/fetchAllPages.js';
 import { parseUtc, vnWeekStart } from '~/utils/deadline.js';
-
-// ---------- chunk ----------
-
-test('chunk chia mảng thành các lô tối đa size phần tử, giữ thứ tự', () => {
-  assert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
-  assert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);
-  assert.deepEqual(chunk([1], 100), [[1]]);
-});
-
-test('chunk: mảng rỗng cho ra không lô nào', () => {
-  assert.deepEqual(chunk([], 3), []);
-});
 
 // ---------- fetchAllPages ----------
 

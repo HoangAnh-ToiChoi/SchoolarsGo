@@ -8,7 +8,14 @@ const ALERT_FILTER_KEYS = ['search', 'country', 'degree', 'language', 'coverage'
 const ALERT_ID_CHUNK = 50;
 // Độ dài tối đa mỗi tiêu chí chữ: ngắn hơn trang chủ để URL truy vấn và index jsonb không vượt giới hạn
 const ALERT_TEXT_MAX = 100;
+// HTTP status cho biết chính truy vấn bị từ chối (gửi lại vẫn vậy); còn lại coi là lỗi tạm thời
+const ALERT_FILTER_ERROR_STATUSES = [400, 413, 414, 422, 431];
+// Thiếu cột / quan hệ (Postgres lớp 42, PostgREST 2xx) cũng trả 400 nhưng do DB chưa khớp code, không do bộ lọc
+const ALERT_SCHEMA_ERROR = /^(?:42|PGRST2)/;
 // Số thông báo mỗi câu ghi
 const ALERT_INSERT_CHUNK = 500;
 
-export { ALERT_MAX_PER_USER, ALERT_WEEKLY_LIMIT, ALERT_FILTER_KEYS, ALERT_ID_CHUNK, ALERT_TEXT_MAX, ALERT_INSERT_CHUNK };
+export {
+  ALERT_MAX_PER_USER, ALERT_WEEKLY_LIMIT, ALERT_FILTER_KEYS, ALERT_ID_CHUNK, ALERT_TEXT_MAX, ALERT_INSERT_CHUNK,
+  ALERT_FILTER_ERROR_STATUSES, ALERT_SCHEMA_ERROR,
+};

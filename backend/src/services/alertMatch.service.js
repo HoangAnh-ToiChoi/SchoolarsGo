@@ -3,8 +3,7 @@ import { NOTIFICATION_TYPE } from '~/constants/notification.js';
 import alertModel from '~/models/alert.model.js';
 import alertMatchModel from '~/models/alertMatch.model.js';
 import notificationModel from '~/models/notification.model.js';
-import { alertFilterKey } from '~/utils/alertFilter.js';
-import { chunk } from '~/utils/chunk.js';
+import { alertFilterKey, isFilterError } from '~/utils/alertFilter.js';
 import { parseUtc, vnWeekStart } from '~/utils/deadline.js';
 
 class AlertMatchService {
@@ -26,7 +25,7 @@ class AlertMatchService {
     const scholarships = await alertMatchModel.findUncheckedByRank();
     if (scholarships.length === 0) return { checked: 0, notified: 0 };
     const rows = await this.#buildNotifications(scholarships, now);
-    const parts = chunk(rows, ALERT_INSERT_CHUNK);
+    const parts = this.#chunk(rows, ALERT_INSERT_CHUNK);
     await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)));
     await this.#markChecked(scholarships, now);
     return { checked: scholarships.length, notified: rows.length };
@@ -34,7 +33,7 @@ class AlertMatchService {
 
   async #markChecked(scholarships, now) {
     const ids = scholarships.map(scholarship => scholarship.id);
-    const parts = chunk(ids, ALERT_ID_CHUNK);
+    const parts = this.#chunk(ids, ALERT_ID_CHUNK);
     const checkedAt = now.toISOString();
     await Promise.all(parts.map(part => alertMatchModel.markChecked(part, checkedAt)));
   }
@@ -58,30 +57,29 @@ class AlertMatchService {
   async #matchFilters(alerts, scholarships) {
     const filtersByKey = new Map(alerts.map(alert => [alertFilterKey(alert.filters), alert.filters]));
     const ids = scholarships.map(scholarship => scholarship.id);
-    const idParts = chunk(ids, ALERT_ID_CHUNK);
+    const idParts = this.#chunk(ids, ALERT_ID_CHUNK);
     const matched = new Map();
     // Lần lượt từng bộ lọc để không dồn hàng trăm request vào Supabase cùng lúc
-    let lastError = null;
     for (const [key, filters] of filtersByKey) {
       try {
         const ids = await this.#matchWithRetry(filters, idParts);
         matched.set(key, new Set(ids));
       } catch (err) {
-        // Một bộ lọc hỏng không được chặn thông báo của mọi người
-        lastError = err;
+        // Lỗi tạm thời (mạng, DB): dừng cả lượt, chưa đánh dấu nên lượt sau làm lại đủ
+        if (!isFilterError(err)) throw err;
+        // Lỗi do chính bộ lọc: thử mãi vẫn vậy nên bỏ riêng nó, không chặn thông báo của người khác
         console.warn('[Alert] Bỏ qua một bộ lọc lỗi:', err.message);
       }
     }
-    // Bộ lọc nào cũng lỗi là DB hỏng: dừng để không đánh dấu đã xét, lượt sau làm lại
-    if (lastError && matched.size === 0) throw lastError;
     return matched;
   }
 
-  // Thử lại một lần: lỗi mạng thoáng qua không làm mất thông báo
+  // Thử lại một lần: lỗi mạng thoáng qua không phải bỏ cả lượt
   async #matchWithRetry(filters, idParts) {
     try {
       return await this.#matchOnce(filters, idParts);
-    } catch {
+    } catch (err) {
+      if (isFilterError(err)) throw err;
       return this.#matchOnce(filters, idParts);
     }
   }
@@ -101,12 +99,12 @@ class AlertMatchService {
   // Hai câu hỏi khác nhau: cặp này từng báo chưa (mọi lúc) và theo dõi này dùng mấy lượt rồi (tuần này)
   async #loadSentState(scholarships, now) {
     const ids = scholarships.map(scholarship => scholarship.id);
-    const parts = chunk(ids, ALERT_ID_CHUNK);
+    const parts = this.#chunk(ids, ALERT_ID_CHUNK);
     const [used, ...pairParts] = await Promise.all([
       alertMatchModel.findUsedQuotaSince(vnWeekStart(now)),
       ...parts.map(part => alertMatchModel.findNotifiedPairs(part)),
     ]);
-    const state = { pairs: new Set(), countByAlert: new Map() };
+    const state = { pairs: new Set(), countByFilter: new Map() };
     for (const row of pairParts.flat()) this.#addPair(state, row);
     for (const row of used) this.#addUsed(state, row);
     return state;
@@ -116,16 +114,23 @@ class AlertMatchService {
     state.pairs.add(`${userId}:${scholarshipId}`);
   }
 
-  #addUsed(state, { alert_id: alertId }) {
-    const count = state.countByAlert.get(alertId) ?? 0;
-    state.countByAlert.set(alertId, count + 1);
+  // Đếm theo người + bộ lọc, không theo id: xóa rồi tạo lại cùng bộ lọc không được thêm lượt
+  #quotaKey(userId, filters) {
+    return `${userId}:${alertFilterKey(filters ?? {})}`;
+  }
+
+  #addUsed(state, { user_id: userId, alert_filters: filters }) {
+    const key = this.#quotaKey(userId, filters);
+    const count = state.countByFilter.get(key) ?? 0;
+    state.countByFilter.set(key, count + 1);
   }
 
   // Mỗi người một thông báo cho mỗi học bổng, tính vào theo dõi tạo sớm nhất còn lượt trong tuần
   #takeRows(alerts, scholarshipId, state) {
     const rows = [];
     for (const alert of alerts) {
-      const used = state.countByAlert.get(alert.id) ?? 0;
+      const quotaKey = this.#quotaKey(alert.user_id, alert.filters);
+      const used = state.countByFilter.get(quotaKey) ?? 0;
       const alreadySent = state.pairs.has(`${alert.user_id}:${scholarshipId}`);
       if (alreadySent || used >= ALERT_WEEKLY_LIMIT) continue;
       const row = this.#toRow(alert, scholarshipId);
@@ -142,8 +147,17 @@ class AlertMatchService {
       type: NOTIFICATION_TYPE.NEW_MATCH,
       scholarship_id: scholarshipId,
       alert_id: alert.id,
+      alert_filters: alert.filters,
       milestone: 0,
     };
+  }
+
+  #chunk(items, size) {
+    const parts = [];
+    for (let start = 0; start < items.length; start += size) {
+      parts.push(items.slice(start, start + size));
+    }
+    return parts;
   }
 }
 

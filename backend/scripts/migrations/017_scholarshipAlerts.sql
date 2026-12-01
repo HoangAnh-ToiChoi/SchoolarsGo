@@ -56,6 +56,8 @@ CREATE INDEX IF NOT EXISTS idx_scholarships_alerts_unchecked
 -- Theo dõi đã tạo ra thông báo; xóa theo dõi thì giữ thông báo, chỉ mất tên
 ALTER TABLE notifications
   ADD COLUMN IF NOT EXISTS alert_id UUID REFERENCES scholarship_alerts(id) ON DELETE SET NULL;
+-- Bộ lọc lúc báo: đếm lượt trong tuần theo người + bộ lọc, xóa rồi tạo lại theo dõi không đặt lại lượt
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS alert_filters JSONB;
 CREATE INDEX IF NOT EXISTS idx_notifications_alert ON notifications (alert_id) WHERE alert_id IS NOT NULL;
 
 -- Chuông lấy riêng từng loại; job đếm học bổng mới đã báo trong tuần

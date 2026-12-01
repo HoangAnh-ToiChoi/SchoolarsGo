@@ -45,7 +45,8 @@ const setupWorld = ({ scholarships, alerts, matches = () => true, sent = [] }) =
       world.sinceCalls.push(since);
       const from = Date.parse(since);
       // Dòng không ghi created_at coi như vừa tạo
-      return world.notifications.filter((n) => !n.created_at || Date.parse(n.created_at) >= from);
+      const recent = world.notifications.filter((n) => !n.created_at || Date.parse(n.created_at) >= from);
+      return recent.map((n) => ({ alert_filters: alerts.find((a) => a.id === n.alert_id)?.filters, ...n }));
     },
     findNotifiedPairs: async (ids) => world.notifications.filter((n) => ids.includes(n.scholarship_id)),
     markChecked: async (ids, at) => {
@@ -93,7 +94,7 @@ test('học bổng khớp bộ lọc: ghi một thông báo new_match đúng ng�
   const result = await alertMatchService.notifyNewScholarships({ now: NOW });
   assert.deepEqual(result, { checked: 2, notified: 1 });
   assert.deepEqual(insertedRows(world), [
-    { user_id: 'u1', type: NOTIFICATION_TYPE.NEW_MATCH, scholarship_id: 's1', alert_id: 'A', milestone: 0 },
+    { user_id: 'u1', type: NOTIFICATION_TYPE.NEW_MATCH, scholarship_id: 's1', alert_id: 'A', alert_filters: { country: 'Japan' }, milestone: 0 },
   ]);
 });
 
@@ -323,13 +324,13 @@ test('lỗi đọc DB khi lấy học bổng chưa xét cũng không kẹt lư�
 // ---------- bộ lọc lỗi ----------
 
 // findMatchingIds ném lỗi cho bộ lọc có country trong `broken` (tối đa failTimes lần); trả bộ đếm số lần thử từng country
-const breakFilters = (broken, { failTimes = Infinity } = {}) => {
+const breakFilters = (broken, { failTimes = Infinity, errorInfo = { httpStatus: 400, code: 'PGRST100' } } = {}) => {
   const attempts = {};
   const original = matchRef.current.findMatchingIds;
   matchRef.current.findMatchingIds = async (filters, ids) => {
     const country = filters.country;
     attempts[country] = (attempts[country] ?? 0) + 1;
-    if (broken.includes(country) && attempts[country] <= failTimes) throw new Error(`filter ${country} failed`);
+    if (broken.includes(country) && attempts[country] <= failTimes) throw Object.assign(new Error(`filter ${country} failed`), errorInfo);
     return original(filters, ids);
   };
   return attempts;
@@ -347,35 +348,78 @@ const silenceWarn = async (run) => {
 
 test('bộ lọc lỗi thoáng qua được thử lại một lần và vẫn báo bình thường', async () => {
   setupWorld({ scholarships: makeScholarships(2), alerts: [makeAlert('A', 'u1', { country: 'Japan' })] });
-  const attempts = breakFilters(['Japan'], { failTimes: 1 });
+  const attempts = breakFilters(['Japan'], { failTimes: 1, errorInfo: { httpStatus: 503 } });
   const result = await silenceWarn(() => alertMatchService.notifyNewScholarships({ now: NOW }));
   assert.equal(attempts.Japan, 2);
   assert.equal(result.notified, 2);
 });
 
-test('bộ lọc vẫn lỗi sau khi thử lại thì bỏ riêng nó; người khác vẫn được báo và học bổng vẫn đánh dấu', async () => {
+test('lỗi do chính bộ lọc (400) thì bỏ riêng nó, không thử lại; người khác vẫn được báo và học bổng vẫn đánh dấu', async () => {
   const world = setupWorld({
     scholarships: makeScholarships(2),
     alerts: [makeAlert('bad', 'u1', { country: 'Broken' }), makeAlert('good', 'u2', { country: 'Japan' })],
   });
   const attempts = breakFilters(['Broken']);
   const result = await silenceWarn(() => alertMatchService.notifyNewScholarships({ now: NOW }));
-  assert.equal(attempts.Broken, 2, 'thử đúng hai lần (lần đầu + một lần thử lại)');
+  assert.equal(attempts.Broken, 1);
   assert.deepEqual(pairs(insertedRows(world)), ['good:s1', 'good:s2']);
   assert.equal(result.notified, 2);
   assert.equal(world.checked.size, 2);
 });
 
-test('mọi bộ lọc đều lỗi thì ném lỗi, không ghi thông báo và không đánh dấu đã xét', async () => {
+test('mọi bộ lọc đều lỗi 400 thì vẫn đánh dấu đã xét, job không kẹt mãi', async () => {
   const world = setupWorld({
     scholarships: makeScholarships(2),
     alerts: [makeAlert('A', 'u1', { country: 'X' }), makeAlert('B', 'u2', { country: 'Y' })],
   });
   breakFilters(['X', 'Y']);
-  await assert.rejects(silenceWarn(() => alertMatchService.notifyNewScholarships({ now: NOW })), /failed/);
-  assert.equal(world.insertCalls.length, 0);
-  assert.equal(world.markCalls.length, 0);
-  assert.equal(world.checked.size, 0);
+  const result = await silenceWarn(() => alertMatchService.notifyNewScholarships({ now: NOW }));
+  assert.deepEqual(result, { checked: 2, notified: 0 });
+  assert.equal(world.checked.size, 2);
+});
+
+const TEMPORARY_ERRORS = {
+  'mất mạng (status 0)': { httpStatus: 0 },
+  'DB quá tải (503)': { httpStatus: 503 },
+  'hết quyền (401)': { httpStatus: 401 },
+  'bị giới hạn (429)': { httpStatus: 429 },
+  'DB thiếu cột (400 / 42703)': { httpStatus: 400, code: '42703' },
+  'PostgREST chưa nạp schema (400 / PGRST200)': { httpStatus: 400, code: 'PGRST200' },
+};
+for (const [name, errorInfo] of Object.entries(TEMPORARY_ERRORS)) {
+  test(`${name} giữa lượt: dừng cả lượt dù bộ lọc trước đã xong, lượt sau báo đủ`, async () => {
+    const world = setupWorld({
+      scholarships: makeScholarships(2),
+      alerts: [makeAlert('good', 'u1', { country: 'Japan' }), makeAlert('late', 'u2', { country: 'Korea' })],
+    });
+    const original = matchRef.current.findMatchingIds;
+    const attempts = breakFilters(['Korea'], { errorInfo });
+    await assert.rejects(alertMatchService.notifyNewScholarships({ now: NOW }), /failed/);
+    assert.equal(attempts.Korea, 2);
+    assert.equal(world.insertCalls.length, 0);
+    assert.equal(world.checked.size, 0);
+
+    matchRef.current.findMatchingIds = original;
+    const result = await alertMatchService.notifyNewScholarships({ now: NOW });
+    assert.deepEqual(result, { checked: 2, notified: 4 });
+  });
+}
+
+test('xóa rồi tạo lại cùng bộ lọc (khác thứ tự khóa) không được thêm lượt; bộ lọc khác và người khác không bị tính', async () => {
+  const sent = Array.from({ length: ALERT_WEEKLY_LIMIT }, (_, i) => (
+    { user_id: 'u1', scholarship_id: `old${i}`, alert_id: null, alert_filters: { degree: 'Master', country: 'Japan' } }
+  ));
+  const world = setupWorld({
+    scholarships: makeScholarships(1),
+    alerts: [
+      makeAlert('again', 'u1', { country: 'Japan', degree: 'Master' }),
+      makeAlert('other', 'u1', { country: 'Japan' }),
+      makeAlert('neighbor', 'u2', { country: 'Japan', degree: 'Master' }),
+    ],
+    sent,
+  });
+  await alertMatchService.notifyNewScholarships({ now: NOW });
+  assert.deepEqual(pairs(insertedRows(world)), ['other:s1', 'neighbor:s1']);
 });
 
 test('lượt mọi bộ lọc lỗi không kẹt lượt sau: DB hồi lại thì báo đủ', async () => {

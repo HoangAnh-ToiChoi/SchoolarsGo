@@ -125,6 +125,11 @@ test('AlertMatchModel.findMatchingIds dùng đúng luật lọc trang chủ (app
   assert.ok(filters.some((f) => f.startsWith('deadline.is.null,deadline.gte.')), 'bỏ học bổng đã quá hạn, giữ hạn NULL');
 });
 
+test('AlertMatchModel.findMatchingIds gắn HTTP status vào lỗi để service phân loại', async () => {
+  recordingSupabase(() => ({ data: null, error: new Error('bad'), status: 414 }));
+  await assert.rejects(alertMatchModel.findMatchingIds({}, ['s1']), { httpStatus: 414 });
+});
+
 test('AlertMatchModel.findMatchingIds: bộ lọc rỗng trong DB không thêm điều kiện lọc cột nào', async () => {
   const { calls } = recordingSupabase(() => ({ data: [], error: null }));
   await alertMatchModel.findMatchingIds({}, ['s1']);

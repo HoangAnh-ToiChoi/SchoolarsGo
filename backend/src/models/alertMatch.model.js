@@ -30,8 +30,8 @@ class AlertMatchModel {
       .select('id')
       .in('id', ids);
     const open = onlyOpen(base);
-    const { data, error } = await applyScholarshipFilters(open, filters);
-    if (error) throw error;
+    const { data, error, status } = await applyScholarshipFilters(open, filters);
+    if (error) throw Object.assign(error, { httpStatus: status });
     return data.map(row => row.id);
   }
 
@@ -49,7 +49,7 @@ class AlertMatchModel {
   async findUsedQuotaSince(since) {
     return fetchAllPages(() => getSupabase()
       .from('notifications')
-      .select('alert_id')
+      .select('user_id, alert_filters')
       .eq('type', NOTIFICATION_TYPE.NEW_MATCH)
       .gte('created_at', since)
       .order('created_at', { ascending: true })

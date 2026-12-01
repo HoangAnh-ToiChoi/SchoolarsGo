@@ -1,4 +1,4 @@
-import { ALERT_FILTER_KEYS } from '~/constants/alert.js';
+import { ALERT_FILTER_ERROR_STATUSES, ALERT_FILTER_KEYS, ALERT_SCHEMA_ERROR } from '~/constants/alert.js';
 
 /** Chuỗi nhận dạng một bộ lọc, không phụ thuộc thứ tự khóa (jsonb trả khóa theo thứ tự riêng). */
 function alertFilterKey(filters) {
@@ -13,4 +13,10 @@ function compactFilters(filters) {
   return Object.fromEntries(used);
 }
 
-export { alertFilterKey, compactFilters };
+/** Lỗi do chính bộ lọc (không dựng được truy vấn, URL quá dài), không phải do mạng, DB, quyền hay thiếu cột. */
+function isFilterError(err) {
+  const rejected = ALERT_FILTER_ERROR_STATUSES.includes(err.httpStatus);
+  return rejected && !ALERT_SCHEMA_ERROR.test(err.code ?? '');
+}
+
+export { alertFilterKey, compactFilters, isFilterError };

@@ -181,6 +181,7 @@ Migration `005_notifications.sql`. Thông báo trên chuông header.
 | application_id | uuid | FK → applications.id, NULLABLE | Có khi nhắc theo đơn nháp |
 | milestone | smallint | DEFAULT 0 | Mốc nhắc 14 / 7 / 1 ngày (`new_match` luôn 0) |
 | alert_id | uuid | FK → scholarship_alerts.id, NULLABLE, ON DELETE SET NULL | Theo dõi đã tạo thông báo (migration 017); xóa theo dõi thì giữ thông báo |
+| alert_filters | jsonb | NULLABLE | Bộ lọc lúc báo: đếm lượt trong tuần theo người + bộ lọc, xóa rồi tạo lại không đặt lại lượt |
 | read_at | timestamptz | NULLABLE | Thời điểm đọc; NULL = chưa đọc |
 | created_at | timestamptz | DEFAULT now() | |
 
