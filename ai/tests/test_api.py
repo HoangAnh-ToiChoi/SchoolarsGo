@@ -1,0 +1,89 @@
+import logging
+
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.main import create_app
+
+
+def test_rank_over_http_matches_contract(client, headers, contract):
+    response = client.post("/v1/rank", json=contract("rankRequest.json"), headers=headers)
+    assert response.status_code == 200
+    assert response.json() == contract("rankResponse.json")
+
+
+def test_similar_over_http_matches_contract(client, headers, contract):
+    response = client.post("/v1/similar", json=contract("similarRequest.json"), headers=headers)
+    assert response.status_code == 200
+    assert response.json() == contract("similarResponse.json")
+
+
+def test_explain_false_omits_reasons_key(client, headers, contract):
+    payload = contract("rankRequest.json")
+    payload["options"]["explain"] = False
+    response = client.post("/v1/rank", json=payload, headers=headers)
+    assert all("reasons" not in result for result in response.json()["results"])
+
+
+def test_missing_key_matches_error_contract(client, contract):
+    response = client.post("/v1/rank", json=contract("rankRequest.json"))
+    assert response.status_code == 401
+    assert response.json() == contract("errorUnauthorized.json")
+
+
+def test_wrong_key_is_rejected(client, contract):
+    wrong = {"x-internal-key": "sai"}
+    response = client.post("/v1/similar", json=contract("similarRequest.json"), headers=wrong)
+    assert response.status_code == 401
+
+
+def test_non_ascii_key_is_rejected_not_crash(client, contract):
+    # Gửi bytes UTF-8 như một client thật; httpx không tự mã hóa header ngoài ASCII
+    non_ascii = {"x-internal-key": "khóa".encode()}
+    response = client.post("/v1/rank", json=contract("rankRequest.json"), headers=non_ascii)
+    assert response.status_code == 401
+
+
+def test_invalid_body_matches_error_contract(client, headers, contract):
+    response = client.post("/v1/rank", json={"items": "x"}, headers=headers)
+    assert response.status_code == 400
+    assert response.json() == contract("errorInvalidRequest.json")
+
+
+def test_too_many_items_matches_error_contract(client, headers, contract):
+    payload = contract("rankRequest.json")
+    first = payload["items"][0]
+    payload["items"] = [{**first, "id": f"id-{index}"} for index in range(201)]
+    response = client.post("/v1/rank", json=payload, headers=headers)
+    assert response.status_code == 413
+    assert response.json() == contract("errorTooManyItems.json")
+
+
+def test_too_many_candidates_is_rejected(client, headers, contract):
+    payload = contract("similarRequest.json")
+    first = payload["candidates"][0]
+    payload["candidates"] = [{**first, "id": f"id-{index}"} for index in range(201)]
+    response = client.post("/v1/similar", json=payload, headers=headers)
+    assert response.status_code == 413
+
+
+def test_body_over_limit_is_rejected(headers, contract):
+    small = TestClient(create_app(Settings(rank_key="test-key", max_body_bytes=100)))
+    json_headers = {**headers, "content-type": "application/json"}
+    response = small.post("/v1/rank", content=b"x" * 101, headers=json_headers)
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == contract("errorPayloadTooLarge.json")["error"]["code"]
+
+
+def test_unknown_route_uses_error_format(client):
+    response = client.get("/khongCo")
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "HTTP_404"
+
+
+def test_log_has_request_id_but_no_profile_text(client, headers, contract, caplog):
+    caplog.set_level(logging.INFO, logger="scholarsgo.ai")
+    client.post("/v1/rank", json=contract("rankRequest.json"), headers=headers)
+    assert "request_id=test-1" in caplog.text
+    assert "backend" not in caplog.text
+    assert "dữ liệu" not in caplog.text
