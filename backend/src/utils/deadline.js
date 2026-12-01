@@ -32,4 +32,19 @@ function daysBetween(todayIso, deadline) {
 /** Mốc nhắc nhỏ nhất còn ≥ số ngày còn lại: còn 5 ngày → mốc 7. Ngoài 0–14 ngày → null. */
 const milestoneFor = daysLeft => (daysLeft < 0 ? null : (REMIND_DAYS.find(d => daysLeft <= d) ?? null));
 
-export { REMIND_DAYS, vnToday, addDays, toVnDate, daysBetween, milestoneFor };
+/** Thời điểm 0h thứ Hai tuần này theo giờ VN (ISO có múi giờ). */
+function vnWeekStart(now = new Date()) {
+  const today = vnToday(now);
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  const daysSinceMonday = (weekday + 6) % 7;
+  const monday = addDays(today, -daysSinceMonday);
+  return `${monday}T00:00:00+07:00`;
+}
+
+/** Mốc thời gian (ms). Cột TIMESTAMP không múi giờ (scholarships.created_at) lưu giờ UTC, JS lại hiểu là giờ máy. */
+function parseUtc(timestamp) {
+  const withZone = HAS_TIMEZONE.test(timestamp) ? timestamp : `${timestamp}Z`;
+  return Date.parse(withZone);
+}
+
+export { DAY_MS, REMIND_DAYS, vnToday, vnWeekStart, parseUtc, addDays, toVnDate, daysBetween, milestoneFor };

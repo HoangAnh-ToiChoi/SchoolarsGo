@@ -1,7 +1,7 @@
 import getSupabase from '~/configs/supabase.js';
 
 const NOTIFICATION_COLUMNS =
-  'id, type, milestone, application_id, read_at, created_at, scholarships(id, slug, title, provider, deadline, is_active), applications(status)';
+  'id, type, milestone, application_id, read_at, created_at, scholarships(id, slug, title, provider, deadline, is_active), applications(status), scholarship_alerts(id, filters)';
 
 class NotificationModel {
   /**
@@ -66,13 +66,15 @@ class NotificationModel {
     return data?.realtime_topic ?? null;
   }
 
-  async findByUser(userId, limit) {
-    const { data, error } = await getSupabase()
+  /** Thông báo mới nhất của một loại; `since` (nếu có) bỏ thông báo cũ hơn mốc này. */
+  async findByUserAndType(userId, type, { limit, since = null }) {
+    let q = getSupabase()
       .from('notifications')
       .select(NOTIFICATION_COLUMNS)
       .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(limit);
+      .eq('type', type);
+    if (since) q = q.gte('created_at', since);
+    const { data, error } = await q.order('created_at', { ascending: false }).limit(limit);
     if (error) throw error;
     return data || [];
   }

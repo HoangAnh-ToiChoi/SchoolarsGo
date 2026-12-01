@@ -131,9 +131,10 @@ Mỗi người 1 email mỗi lượt:
 - **Mức 1 là phần thêm; mức 2 bắt buộc vì đã báo với thầy ở tuần 1.**
 - **Hai mức chạy song song, không nối tiếp:** học bổng mới được xét độc lập theo cả hai đường, khớp một trong hai là báo.
 - **"Mới"** = học bổng vừa được thêm trong lượt kéo; học bổng cũ được làm mới (đổi hạn) không báo.
-- Tối đa **5 theo dõi** mỗi người; mỗi theo dõi tối đa **10 thông báo** mỗi lượt kéo.
-- **Không báo trùng:** một học bổng chỉ báo một lần cho mỗi người, dù khớp nhiều theo dõi hoặc khớp cả mức 1 lẫn mức 2.
-- Kéo học bổng **mỗi tuần** (Chủ nhật 2:00) nên chậm nhất 7 ngày mới biết.
+- Tối đa **5 theo dõi** mỗi người (tắt vẫn tính); theo dõi trùng bộ lọc hoặc quá 5 → **409**. Mỗi theo dõi tối đa **10 thông báo mỗi tuần** (từ 0h thứ Hai giờ VN), phần dư bỏ.
+- **"Mới"** gồm cả học bổng **admin thêm tay**: job `scholarshipAlertJob` chạy mỗi giờ (phút 40) và sau mỗi lượt kéo, báo mọi học bổng chưa xét.
+- **Không báo trùng:** một học bổng chỉ báo một lần cho mỗi người, dù khớp nhiều theo dõi (tính cho theo dõi tạo sớm nhất còn lượt) hoặc khớp cả mức 1 lẫn mức 2.
+- Kéo học bổng tăng dần mỗi 2 giờ, quét đầy đủ Chủ nhật 2:00; học bổng mới được báo ở lượt job kế tiếp.
 - Thông báo học bổng mới **ẩn sau 30 ngày**.
 - Mức 2 chỉ làm khi tính năng 1 đã có API xét điều kiện và `/rank`. Mức 2 so với **hồ sơ đã lưu**, không với CV.
 - **Email tóm tắt:** gửi sau khi cả mức 1 và mức 2 chạy xong; mỗi người **1 email mỗi lượt**, chia 2 nhóm (khớp bộ lọc / hợp hồ sơ); học bổng khớp cả hai mức chỉ xuất hiện **một lần**, ở nhóm "Khớp theo dõi" (thứ người dùng chủ động yêu cầu); **không có học bổng mới khớp thì không gửi**. Khi mức 2 chưa làm, email chỉ có nhóm mức 1.
@@ -143,9 +144,9 @@ Mỗi người 1 email mỗi lượt:
 | FE | BE | AI |
 |---|---|---|
 | ✅ Chuông trên header, đánh dấu đã đọc lưu ở server | ✅ Bảng `notifications`, API `/api/notifications`, job nhắc hạn 14/7/1 ngày lúc 7:00 | — |
-| **Mức 1:** nút "Báo tôi khi có học bổng mới như thế này" trong bảng bộ lọc | Bảng `scholarship_alerts` (`user_id`, `filters` JSON, `enabled`); API thêm / xem / bật-tắt / xóa | — |
-| Trang cài đặt: danh sách theo dõi (nhãn tóm tắt), công tắc bật/tắt, nút xóa | Lượt kéo trả về id học bổng vừa thêm; so khớp với theo dõi → ghi thông báo loại `new_match` | — |
-| Chuông hiện kiểu "học bổng mới" (icon khác, bấm mở trang chi tiết) | `GET /notifications` trả thêm loại `new_match`, ẩn sau 30 ngày; test hàm so khớp | — |
+| **Mức 1:** nút "Báo tôi khi có học bổng mới như thế này" trong bảng bộ lọc | ✅ Bảng `scholarship_alerts` (`user_id`, `filters` JSON, `enabled`); API `/api/alerts` thêm / xem / bật-tắt / xóa (migration 017) | — |
+| Trang cài đặt: danh sách theo dõi (nhãn tóm tắt), công tắc bật/tắt, nút xóa | ✅ Job so khớp học bổng chưa xét (`alerts_checked_at`) với theo dõi → ghi thông báo loại `new_match` | — |
+| Chuông hiện kiểu "học bổng mới" (icon khác, bấm mở trang chi tiết) | ✅ `GET /notifications` trả thêm `new_match` (kèm `alert`), ẩn sau 30 ngày; test contract + integration | — |
 | **Mức 2:** công tắc "Gợi ý học bổng mới theo hồ sơ"; thông báo hiện lý do | Học bổng mới đủ điều kiện → gọi `/rank` theo lô → điểm ≥ ngưỡng → `new_match` kèm lý do | **Chọn ngưỡng** bằng thí nghiệm trên bộ hồ sơ mẫu; `/rank` nhận nhiều học bổng một lần |
 | Khối nhắc hạn ở trang chi tiết | **Email tóm tắt hằng tuần** (`nodemailer`): sau mức 1 + mức 2, gom học bổng theo người, chia 2 nhóm, bỏ trùng, không có thì không gửi. Làm sau thông báo mức 1 | — |
 

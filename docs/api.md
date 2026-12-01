@@ -495,6 +495,7 @@ Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông
       "milestone": 7,
       "days_left": 5,
       "application_id": "uuid | null",
+      "alert": { "id": "uuid", "filters": { "country": "Japan" } },
       "read_at": null,
       "created_at": "2026-11-10T00:00:00Z",
       "scholarship": { "id": "uuid", "slug": "chevening-scholarship", "title": "Chevening Scholarship", "provider": "…", "deadline": "2026-11-15T00:00:00" }
@@ -503,6 +504,8 @@ Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông
   "meta": { "unread": 1 }
 }
 ```
+
+`type`: `deadline` (nhắc hạn) hoặc `new_match` (học bổng mới khớp theo dõi). Hai loại được lấy riêng rồi trộn theo thời gian mới nhất: `deadline` theo `limit`, `new_match` tối đa 20 trong 30 ngày gần nhất, nên học bổng mới về nhiều không đẩy nhắc hạn ra ngoài. `new_match` không cần hạn nộp; ẩn khi học bổng quá hạn hoặc `is_active = false`. `alert` = `{ "id", "filters" }` của theo dõi đã tạo thông báo, `null` nếu là nhắc hạn hoặc theo dõi đã bị xóa.
 
 `application_id` có giá trị → nhắc theo đơn nháp (FE mở `/applications/:id`); `null` → nhắc học bổng đã lưu (FE mở trang học bổng).
 
@@ -519,6 +522,38 @@ Trang chủ nghe kênh công khai `scholarships`, event `inserted`, payload `{ "
 ### PATCH /api/notifications/readAll
 
 Đánh dấu tất cả đã đọc. Trả `{ "updated": <số thông báo> }`.
+
+---
+
+## Alerts (theo dõi bộ lọc)
+
+Người dùng lưu một bộ lọc; khi có học bổng **mới** khớp (kể cả admin thêm tay) server ghi thông báo `new_match` vào chuông. Cần đăng nhập, mọi thao tác chỉ trên theo dõi của chính mình (của người khác hoặc không có → 404 `ALERT_NOT_FOUND`).
+
+**Tiêu chí (9):** `search`, `country`, `degree`, `language`, `coverage`, `field`, `min_gpa`, `min_ielts`, `amount_min` (cùng luật từng trường với `GET /api/scholarships`). Cần ít nhất 1; chuỗi trắng và số 0 không tính; khóa lạ bị bỏ; chữ tối đa 100 ký tự, không ký tự điều khiển, phải có chữ hoặc số (`"%"` bị từ chối); boolean / mảng / object / null → 400.
+
+### GET /api/alerts
+
+`data`: mảng `{ id, filters, enabled, created_at }`, tạo sớm trước.
+
+### POST /api/alerts
+
+Body `{ "filters": { "country": "Japan", "degree": "Master" } }` → 201 trả theo dõi vừa tạo.
+
+| Status | `error` | Khi |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Không có tiêu chí hợp lệ |
+| 409 | `ALERT_ALREADY_EXISTS` | Đã theo dõi đúng bộ lọc này (khác thứ tự khóa vẫn là trùng), kể cả khi đã đủ 5 |
+| 409 | `ALERT_LIMIT_REACHED` | Đã có 5 theo dõi (theo dõi đang tắt vẫn tính) |
+
+### PATCH /api/alerts/:id
+
+Body `{ "enabled": true | false }`. Bật lại dời mốc `enabled_at` tới hiện tại: học bổng thêm lúc đang tắt không báo bù.
+
+### DELETE /api/alerts/:id
+
+Xóa theo dõi; thông báo đã tạo còn trong chuông (chỉ mất `alert`).
+
+**Quy tắc báo:** mỗi học bổng báo 1 lần cho mỗi người (khớp nhiều theo dõi thì tính cho theo dõi tạo sớm nhất còn lượt); tối đa 10 thông báo mỗi theo dõi mỗi **tuần** (từ 0h thứ Hai giờ VN), phần dư bỏ; hết lượt theo dõi này thì báo theo theo dõi khác của người đó. Job chạy mỗi giờ (phút 40) và sau mỗi lượt kéo học bổng.
 
 ---
 
@@ -602,10 +637,14 @@ Get scholarship recommendations based on user profile (auth required).
 | POST | /api/v2/applications | ✅ Implemented (17/4/2026) | VÙNG 2: Tạo đơn mới (status='draft'). Bắt lỗi UNIQUE constraint ở Repository. |
 | PATCH | /api/v2/applications/:id | ✅ Implemented (17/4/2026) | VÙNG 2: Validate status enum + status transition. Auto-set applied_at khi draft→submitted. |
 | DELETE | /api/v2/applications/:id | ✅ Implemented (17/4/2026) | VÙNG 2: Chặn xóa đơn đã submitted/under_review. |
-| GET | /api/notifications | ✅ Implemented (10/11/2026) | Nhắc hạn 14/7/1 ngày + meta.unread |
+| GET | /api/notifications | ✅ Implemented (10/11/2026) | Nhắc hạn 14/7/1 ngày + `new_match` (tối đa 20, ẩn sau 30 ngày) + meta.unread |
 | PATCH | /api/notifications/:id/read | ✅ Implemented (10/11/2026) | 404 nếu không phải của người dùng |
 | PATCH | /api/notifications/readAll | ✅ Implemented (10/11/2026) | — |
 | GET | /api/notifications/channel | ✅ Implemented (25/11/2026) | Kênh realtime của chuông |
+| GET | /api/alerts | ✅ Implemented (12/2026) | Theo dõi của người dùng |
+| POST | /api/alerts | ✅ Implemented (12/2026) | Tối đa 5; 409 trùng / đủ giới hạn |
+| PATCH | /api/alerts/:id | ✅ Implemented (12/2026) | Bật / tắt; 404 nếu không phải của người dùng |
+| DELETE | /api/alerts/:id | ✅ Implemented (12/2026) | Giữ thông báo đã tạo |
 | GET | /api/saved | Chưa implement | — |
 | POST | /api/saved/:scholarshipId | Chưa implement | — |
 | DELETE | /api/saved/:scholarshipId | Chưa implement | — |

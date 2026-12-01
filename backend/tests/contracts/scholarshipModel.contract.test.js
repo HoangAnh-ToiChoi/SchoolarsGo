@@ -54,3 +54,17 @@ test('lọc GPA / IELTS giữ học bổng không ghi yêu cầu (NULL)', async 
   assert.ok(filters.includes('min_ielts.is.null,min_ielts.lte.6.5'));
   assert.ok(!calls.some(([method, column]) => method === 'lte' && column === 'min_gpa'));
 });
+
+const OPEN_QUERIES = {
+  findAll: () => scholarshipModel.findAll({}, 10, 0),
+  findFeatured: () => scholarshipModel.findFeatured(),
+  findByIdOrSlug: () => scholarshipModel.findByIdOrSlug('mext', { isUuid: false }),
+};
+for (const [name, run] of Object.entries(OPEN_QUERIES)) {
+  test(`${name} chỉ trả học bổng đang mở: không bị tắt và chưa quá hạn`, async () => {
+    const calls = recordingSupabase();
+    await run();
+    assert.ok(calls.some(([method, column, value]) => method === 'eq' && column === 'is_active' && value === true));
+    assert.ok(orFilters(calls).some((filter) => filter.startsWith('deadline.is.null,deadline.gte.')));
+  });
+}

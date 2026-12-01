@@ -1,7 +1,9 @@
 import { AppError, notification as notificationErrors } from '~/constants/errors.js';
 import notificationModel from '~/models/notification.model.js';
-import { NOTIFICATION_TOPIC_PREFIX } from '~/constants/notification.js';
-import { REMIND_DAYS, vnToday, addDays, daysBetween, milestoneFor } from '~/utils/deadline.js';
+import {
+  NEW_MATCH_LIMIT, NEW_MATCH_VISIBLE_DAYS, NOTIFICATION_TOPIC_PREFIX, NOTIFICATION_TYPE,
+} from '~/constants/notification.js';
+import { DAY_MS, REMIND_DAYS, vnToday, addDays, daysBetween, milestoneFor } from '~/utils/deadline.js';
 
 class NotificationService {
   // Người đã được tạo nhắc hạn trong ngày (giờ VN): mở chuông nhiều lần không ghi DB lại
@@ -60,43 +62,59 @@ class NotificationService {
     this.#remindedUsers.add(userId);
   }
 
-  async getAll(userId, { limit = 30 } = {}) {
-    const today = vnToday();
+  async getAll(userId, { limit = 30, now = new Date() } = {}) {
+    const today = vnToday(now);
     await this.#remindOncePerDay(userId, today);
-    const rows = await notificationModel.findByUser(userId, limit);
+    const rows = await this.#findRows(userId, limit, now);
 
-    // Mỗi học bổng chỉ giữ thông báo mới nhất (mốc 7 thay mốc 14); bỏ nhắc hạn đã quá hạn hoặc của đơn đã nộp
+    // Mỗi học bổng chỉ giữ thông báo mới nhất của từng loại (mốc 7 thay mốc 14)
     const seen = new Set();
     const data = [];
     for (const row of rows) {
       const scholarship = row.scholarships;
-      if (!scholarship) continue;
-      const key = `${row.type}:${scholarship.id}`;
-      if (seen.has(key)) continue;
+      const key = `${row.type}:${scholarship?.id}`;
+      if (!scholarship || seen.has(key)) continue;
       seen.add(key);
       const daysLeft = scholarship.deadline ? daysBetween(today, scholarship.deadline) : null;
-      if (row.type === 'deadline' && (daysLeft === null || daysLeft < 0)) continue;
-      if (row.type === 'deadline' && scholarship.is_active === false) continue; // admin đã tắt học bổng
-      // Đơn đã nộp thì không còn cần nhắc hạn
-      if (row.type === 'deadline' && row.applications && row.applications.status !== 'draft') continue;
-      data.push({
-        id: row.id,
-        type: row.type,
-        milestone: row.milestone,
-        days_left: daysLeft,
-        application_id: row.application_id,
-        read_at: row.read_at,
-        created_at: row.created_at,
-        scholarship: {
-          id: scholarship.id,
-          slug: scholarship.slug,
-          title: scholarship.title,
-          provider: scholarship.provider,
-          deadline: scholarship.deadline,
-        },
-      });
+      if (this.#isVisible(row, daysLeft)) data.push(this.#toItem(row, daysLeft));
     }
     return { data, unread: data.filter(n => !n.read_at).length };
+  }
+
+  // Mỗi loại một truy vấn: học bổng mới về nhiều không đẩy nhắc hạn ra ngoài
+  async #findRows(userId, limit, now) {
+    const since = new Date(now.getTime() - NEW_MATCH_VISIBLE_DAYS * DAY_MS);
+    const newMatchOptions = { limit: NEW_MATCH_LIMIT, since: since.toISOString() };
+    const groups = await Promise.all([
+      notificationModel.findByUserAndType(userId, NOTIFICATION_TYPE.DEADLINE, { limit }),
+      notificationModel.findByUserAndType(userId, NOTIFICATION_TYPE.NEW_MATCH, newMatchOptions),
+    ]);
+    const rows = groups.flat();
+    return rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  }
+
+  /** Ẩn học bổng admin đã tắt hoặc quá hạn; nhắc hạn còn cần có hạn nộp và đơn chưa nộp. */
+  #isVisible(row, daysLeft) {
+    const expired = daysLeft !== null && daysLeft < 0;
+    if (expired || row.scholarships.is_active === false) return false;
+    if (row.type !== NOTIFICATION_TYPE.DEADLINE) return true;
+    const submitted = row.applications && row.applications.status !== 'draft';
+    return daysLeft !== null && !submitted;
+  }
+
+  #toItem(row, daysLeft) {
+    const { id, slug, title, provider, deadline } = row.scholarships;
+    return {
+      id: row.id,
+      type: row.type,
+      milestone: row.milestone,
+      days_left: daysLeft,
+      application_id: row.application_id,
+      alert: row.scholarship_alerts ?? null,
+      read_at: row.read_at,
+      created_at: row.created_at,
+      scholarship: { id, slug, title, provider, deadline },
+    };
   }
 
   /**
