@@ -48,3 +48,9 @@ newFeature.md
 # Agents Pod
 AGENTS.md
 .agents/
+
+# Python (ai/)
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

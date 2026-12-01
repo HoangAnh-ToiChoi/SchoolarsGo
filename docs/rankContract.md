@@ -1,145 +1,78 @@
-# Hợp đồng API `/rank` (BE ↔ AI)
+# Hợp đồng API `/rank` (BE ↔ AI), v1
 
-Nguồn duy nhất cho định dạng giữa BE và dịch vụ AI xếp hạng. Sửa hợp đồng thì sửa file này và cặp ví dụ JSON trước, rồi mới sửa code. Trạng thái: **đề xuất**, chờ BE, AI, FE chốt.
+Trạng thái: **đã chốt 2026-11-29** (thiết kế: `docs/plans/aiRecommend.md`). Nguồn sự thật là các file mẫu ở `contracts/rank/`; file này giải thích quy ước. Hai nơi lệch nhau thì file mẫu đúng.
+
+## Đổi hợp đồng
+
+1. Sửa file mẫu trong `contracts/rank/` và file này trong cùng một PR, rồi mới sửa code.
+2. PR cần **đủ 3 approve: FE, BE, AI**. CODEOWNERS tự mời cả 3 nhưng GitHub chỉ chặn tới khi có 1 người duyệt, nên người merge phải tự kiểm đủ 3.
+3. Thêm trường mới thì luôn để tùy chọn. Đổi kiểu, xóa trường, hay đổi nghĩa là thay đổi phá vỡ: ra `/v2`, chạy song song với `/v1`.
 
 ## Nguyên tắc
 
-- **Có phiên bản.** Đường dẫn `/v1/rank`, response có `version`. Thay đổi phá vỡ thì ra `/v2`, chạy song song.
-- **Thêm trường không vỡ.** Bên nhận **bỏ qua trường lạ**. Trường mới luôn tùy chọn.
-- **Tên chung.** `items`, `text`, không dùng tên riêng của học bổng, để dùng lại cho thứ khác.
-- **AI là hàm thuần.** BE gửi đủ dữ liệu, AI không đọc DB.
-- **BE chỉ có một chỗ biết AI:** `services/rankClient.js` (dựng request, timeout, kiểm tra response bằng zod).
-- **Riêng tư.** Không gửi tên, email, số điện thoại, `user_id`. Chỉ trường học thuật.
+- **AI là hàm thuần:** BE gửi đủ dữ liệu, AI không đọc DB, không biết `user_id`.
+- **Riêng tư:** không gửi tên, email, SĐT. `experience` / `bio` đi qua `removeContactInfo` rồi cắt còn 1.000 ký tự.
+- **BE chỉ có một chỗ biết AI:** `backend/src/services/rankClient.js` (dựng request, timeout, kiểm response bằng zod, dự phòng phương án 0).
+- **Bên nhận bỏ qua trường lạ** (Pydantic `extra="ignore"`, zod `strip`).
 
-## Request
+## Route
 
-```
-POST /v1/rank
-x-internal-key: <khóa nội bộ, lấy từ .env>
-x-request-id: <id đi xuyên BE → AI để tra log>
-```
+| Route | Khóa | Request mẫu | Response mẫu |
+|---|---|---|---|
+| `POST /v1/rank` | có | `rankRequest.json` | `rankResponse.json` |
+| `POST /v1/similar` | có | `similarRequest.json` | `similarResponse.json` |
+| `GET /health` | không | — | `health.json` |
 
-```json
-{
-  "profile": {
-    "gpa4": 3.4,
-    "degree": "master",
-    "field": "computer science",
-    "nationality": "VN",
-    "birthYear": 2003,
-    "certificates": [{ "type": "ielts", "score": 7.0 }],
-    "experience": "2 năm làm backend",
-    "interests": []
-  },
-  "items": [
-    {
-      "id": "uuid",
-      "title": "Chevening Scholarship",
-      "text": "mô tả học bổng",
-      "requirements": { "minGpa4": 3.2, "degrees": ["master"] }
-    }
-  ],
-  "options": { "limit": 20, "explain": true }
-}
-```
+`/v1/similar` không có `skipped`: ứng viên có `text` rỗng hoặc quá 2.000 ký tự bị bỏ khỏi `results`, và nếu `item` gốc bị bỏ vì lý do đó thì `results` rỗng. `id` và `contentHash` dài 1–64 ký tự, sai thì 400 `INVALID_REQUEST`.
+
+Header: `x-internal-key` (sai hoặc thiếu thì 401), `x-request-id` (BE lấy theo request đang xử lý, AI ghi vào log).
+
+## Quy ước trường
 
 | Trường | Quy ước |
 |---|---|
-| `profile.gpa4` | GPA đã quy về thang 4 (BE quy đổi trước khi gửi) |
-| `profile.degree` | chữ thường: `bachelor`, `master`, `phd` |
-| `profile.certificates` | mảng `{ type, score }`, ánh xạ từ cột `profiles.certificates` |
-| `items` | tối đa 50 mục mỗi lần gọi, nhiều hơn thì BE tự chia lô |
-| `options.explain` | `false` thì AI bỏ `reasons` cho nhẹ (mức 2 chạy lô lớn) |
-
-## Response
-
-```json
-{
-  "version": "1",
-  "model": "tfidf-cosine-2026-11",
-  "results": [
-    {
-      "id": "uuid",
-      "score": 0.82,
-      "reasons": [
-        { "code": "FIELD_MATCH", "params": { "field": "computer science" } },
-        { "code": "IELTS_OK", "params": { "need": 6.5, "have": 7.0 } }
-      ]
-    }
-  ],
-  "skipped": [{ "id": "uuid", "code": "NO_TEXT" }]
-}
-```
-
-| Trường | Quy ước |
-|---|---|
-| `score` | luôn thang **0–1**, mỗi mô hình tự chuẩn hóa về đoạn này để ngưỡng không đổi khi đổi mô hình |
-| `results` | đã sắp theo `score` giảm dần |
-| `reasons` | **mã + tham số**, không phải câu văn. FE tự dịch và đổi chữ |
-| `model` | tên mô hình đã chấm, để tra khi điểm đổi bất thường |
-| `skipped` | học bổng AI không chấm được, kèm mã lý do. BE xếp xuống cuối |
-
-### Mã lý do (`reasons[].code`)
-
-Danh sách cố định, cả ba bên cùng giữ. Thêm mã mới thì thêm vào bảng này.
-
-| Mã | Tham số | Ý nghĩa |
-|---|---|---|
-| `FIELD_MATCH` | `field` | ngành khớp |
-| `DEGREE_MATCH` | `degree` | bậc học khớp |
-| `IELTS_OK` | `need`, `have` | IELTS đạt yêu cầu |
-| `GPA_OK` | `need`, `have` | GPA đạt yêu cầu |
-| `NATIONALITY_OK` | `country` | quốc tịch được nhận |
-| `TEXT_SIMILAR` | — | nội dung gần hồ sơ |
-
-### Mã bỏ qua (`skipped[].code`)
-
-| Mã | Ý nghĩa |
-|---|---|
-| `NO_TEXT` | học bổng không có nội dung để chấm |
-| `TOO_LONG` | nội dung quá dài |
+| `profile.current` / `profile.target` | `{ degree, field }` / `{ degree, field, country, intake }`. Mục tiêu nặng hơn hiện tại khi chấm |
+| `profile.gpa4`, `certificates` | BE đã quy đổi: GPA thang 4 (0–4), chứng chỉ `{ type, score }` với `type` chữ thường (`ielts`, `toefl`, `toeic`…) |
+| `items[].text` | BE ghép `title + summary + field_of_study`, tối đa 2.000 ký tự. Không gửi `description` |
+| `items[].contentHash` | sha256 (hex) của đúng `text`. AI chỉ tính lại vector khi hash đổi |
+| `items[].requirements` | `{ minGpa4, minIelts, degrees }`, thiếu thì bỏ trường |
+| Kích thước | tối đa 200 `items` / `candidates` mỗi lần (vượt thì 413); BE chia lô và gộp theo `score`. Body tối đa 1 MB |
+| `options` | `/rank`: `{ limit: 1–200 (20), explain: true }`; `/similar`: `{ limit: 1–200 (6) }` |
+| `results[].score` | thang 0–1, sắp giảm dần, bằng điểm thì xếp theo `id`. Mỗi model có ánh xạ cố định về 0–1 nên ngưỡng không đổi theo lô |
+| `results[].reasons` | câu tiếng Việt theo mẫu, tối đa 3, `kind` ∈ `field`, `experience`, `requirement` (thứ tự ưu tiên này). `explain=false` thì không có trường này |
+| `skipped[].code` | `NO_TEXT` (text rỗng), `TOO_LONG` (quá 2.000 ký tự). BE xếp các mục này xuống cuối |
+| `model` | tên model đã chấm (`mock-1`, sau này `tfidf-…`, `embed-…`), để tra khi điểm đổi bất thường |
+| `/health.ready` | `false` khi model đang nạp; BE dùng dự phòng |
 
 ## Lỗi
 
-```json
-{ "error": { "code": "INVALID_REQUEST", "message": "…" } }
-```
+Thân lỗi luôn là `{ "error": { "code", "message" } }` (mẫu: `error*.json`).
 
-| HTTP | Ý nghĩa |
+| HTTP | `code` |
 |---|---|
-| 400 | request sai định dạng |
-| 401 | thiếu hoặc sai `x-internal-key` |
-| 413 | quá 50 mục |
-| 5xx | lỗi phía AI |
+| 400 | `INVALID_REQUEST` |
+| 401 | `UNAUTHORIZED` |
+| 413 | `TOO_MANY_ITEMS`, `PAYLOAD_TOO_LARGE` |
+| 404 / 405 | `HTTP_404`, `HTTP_405` |
+| 500 | `INTERNAL_ERROR` |
 
-## `GET /health`
+## Phía BE (Phần 3)
 
-Trả `{ "ok": true, "model": "…" }`. BE dùng để quyết định có gọi AI hay chuyển sang dự phòng.
-
-## Phía BE
-
-| Việc | Cách làm |
+| Biến môi trường | Ý nghĩa |
 |---|---|
-| Cấu hình | `.env`: `RANK_URL`, `RANK_KEY`, `RANK_TIMEOUT_MS=8000`, `RANK_THRESHOLD`, `RANK_ENABLED` |
-| Dự phòng | timeout, lỗi, hoặc response sai zod thì dùng cách chấm điểm hiện tại (phương án 0) |
-| Tắt khẩn cấp | `RANK_ENABLED=false` tắt AI mà không cần deploy lại |
-| Ngưỡng thông báo mức 2 | AI đề xuất con số sau thí nghiệm, BE đặt trong `RANK_THRESHOLD`, không viết cứng |
-| Chỗ nối trong code | Từ 24/11/2026 chat và gợi ý **không gọi LLM** (model cũ đã ngừng). Dịch vụ RAG sẽ thay đúng 2 chỗ: `RecommendService.recommend()` (dòng `return top`) và `ChatService.#answer()`; bộ lọc + truy vấn DB giữ nguyên làm dữ liệu neo |
+| `RANK_URL` | gốc dịch vụ AI, ví dụ `https://<space>.hf.space` |
+| `RANK_KEY` | khóa nội bộ, giống `RANK_KEY` đặt trong Space |
+| `RANK_TIMEOUT_MS` | mặc định 8000 |
+| `RANK_ENABLED` | `false` thì không gọi AI, dùng phương án 0 (tắt khẩn cấp) |
 
-## Cột DB liên quan (migration 008)
+`rankClient` trả `null` khi tắt, quá giờ, HTTP lỗi hoặc response sai zod; khi đó BE chấm theo luật, đặt `meta.source = "rules"` và gọi `/health` không chờ để đánh thức Space.
 
-| Bảng | Cột | Dùng cho |
-|---|---|---|
-| `profiles` | `current_degree`, `major`, `nationality`, `birth_year`, `experience`, `certificates` | dựng `profile` |
-| `scholarships` | `eligible_nationalities`, `max_age` (cộng với `degree`, `field_of_study`, `min_gpa`, `min_ielts` đã có) | dựng `requirements` và xét điều kiện |
+## Kiểm tra hợp đồng
 
-## Kiểm soát thay đổi
+- **AI** (`ai/tests`): Pydantic đọc được mọi request mẫu; ranker `mock` sinh ra **đúng từng byte** các response mẫu; lỗi trả đúng `error*.json`.
+- **BE** (Phần 3): zod của `rankClient` parse được các response mẫu; từ một hồ sơ cố định, BE dựng ra đúng `rankRequest.json`.
 
-- Cặp ví dụ request và response ở trên là **test hợp đồng** dùng chung. BE kiểm tra `rankClient` đọc được ví dụ, AI kiểm tra dịch vụ trả đúng ví dụ.
-- AI đưa **bản mock** trả đúng định dạng ngay từ đầu để BE và FE làm song song.
+## Chỗ nối về sau (chưa làm)
 
-## Việc cần chốt
-
-1. Mô tả học bổng gửi nguyên văn (đề xuất) hay AI tự lấy theo `id`.
-2. `reasons` là mã + tham số (đề xuất) hay câu văn viết sẵn.
-3. "Học bổng tương tự" dùng chung `/rank` hay thêm route `/v1/similar`.
+- Thông báo mức 2 (một học bổng × nhiều hồ sơ): `/v1/match` hoặc chấm theo lô; `explain=false` đã có sẵn.
+- Lý do do LLM viết: thêm trường tùy chọn, không đổi `reasons`.

@@ -1,0 +1,6 @@
+# Hợp đồng BE ↔ AI: GitHub mời cả 3 vai trò; luật "đủ 3 approve" ghi ở docs/rankContract.md
+/contracts/            @Letrongtin @HoangAnh-ToiChoi @boppyorca
+/docs/rankContract.md  @Letrongtin @HoangAnh-ToiChoi @boppyorca
+/ai/                   @boppyorca
+# File CI và CODEOWNERS quyết định cổng gác nên cần đủ 3 vai trò duyệt
+/.github/            @Letrongtin @HoangAnh-ToiChoi @boppyorca
