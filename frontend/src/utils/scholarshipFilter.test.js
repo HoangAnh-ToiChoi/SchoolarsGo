@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getFilterLabel, getFollowHint, pickUsedFilters, summarizeFilters, toQueryString } from './scholarshipFilter.js';
+import { findUnfollowableKey, getFilterLabel, getFollowHint, pickUsedFilters, summarizeFilters, toQueryString } from './scholarshipFilter.js';
 
 describe('getFilterLabel', () => {
   it('giữ nguyên nhãn của hàng bộ lọc đang bật', () => {
@@ -53,6 +53,13 @@ describe('getFollowHint', () => {
   it('có ngành hoặc số tiền → cảnh báo ít thông báo', () => {
     assert.match(getFollowHint({ field: 'Y' }), /ít thông báo/);
     assert.match(getFollowHint({ amount_min: '500', degree: 'Master' }), /ít thông báo/);
+  });
+
+  it('chữ quá 100 ký tự hoặc toàn ký hiệu → nói rõ ô nào sai', () => {
+    assert.match(getFollowHint({ search: 'a'.repeat(101) }), /^Từ khóa .*100 ký tự/);
+    assert.match(getFollowHint({ degree: 'Master', field: '%' }), /^Ngành học /);
+    assert.equal(findUnfollowableKey({ search: 'a'.repeat(100), field: 'Khoa học', min_gpa: '3' }), undefined);
+    assert.equal(findUnfollowableKey({ search: '!!!' }), 'search');
   });
 
   it('tiêu chí khác → không cần nói gì', () => {

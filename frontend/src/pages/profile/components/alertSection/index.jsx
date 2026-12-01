@@ -1,5 +1,6 @@
 import AlertList from '~/pages/profile/components/alertList';
 import { useAlerts } from '~/hooks/useAlerts';
+import { useAccount, useSessions } from '~/hooks/useAuth';
 import { ALERT_WEEKLY_LIMIT } from '~/pages/profile/constants';
 import { useScrollToAnchor } from '~/pages/profile/hooks';
 import { ALERT_MAX_PER_USER } from '~/utils/constants';
@@ -7,7 +8,10 @@ import { ALERTS_ANCHOR } from '~/utils/routes';
 
 export default function AlertSection() {
   const { data: alerts, isLoading, isLoadingError, refetch } = useAlerts();
-  const ref = useScrollToAnchor(ALERTS_ANCHOR);
+  // Hai khối phía trên đổi chiều cao khi tải xong
+  const { isLoading: isAccountLoading } = useAccount();
+  const { isLoading: isSessionsLoading } = useSessions();
+  const ref = useScrollToAnchor(ALERTS_ANCHOR, !isAccountLoading && !isSessionsLoading);
 
   return (
     <section

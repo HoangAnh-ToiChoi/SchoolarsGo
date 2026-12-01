@@ -53,7 +53,7 @@ export default function ProfileProgressCard() {
       )}
 
       <Button asChild variant="outline" className="h-9 shrink-0">
-        <Link to={isAuthenticated ? ROUTES.dashboard : ROUTES.login}>{isAuthenticated ? 'Cập nhật hồ sơ' : 'Đăng nhập'}</Link>
+        <Link to={isAuthenticated ? ROUTES.profile : ROUTES.login}>{isAuthenticated ? 'Cập nhật hồ sơ' : 'Đăng nhập'}</Link>
       </Button>
     </Card>
   );

@@ -29,9 +29,9 @@ const canRefresh = url => !NO_REFRESH.some(path => url?.includes(path));
 const sessionEnded = code => {
   store.dispatch(loggedOut());
   localStorage.removeItem('scholarsgo.session');
-  const { pathname, search } = window.location;
+  const { pathname, search, hash } = window.location;
   // Tải lại cả trang: cache TanStack Query của phiên cũ cũng mất theo
-  window.location.assign(buildLoginUrl({ base: import.meta.env.BASE_URL, pathname, search, code }));
+  window.location.assign(buildLoginUrl({ base: import.meta.env.BASE_URL, pathname, search, hash, code }));
 };
 
 api.interceptors.response.use(response => response, async function(error) {

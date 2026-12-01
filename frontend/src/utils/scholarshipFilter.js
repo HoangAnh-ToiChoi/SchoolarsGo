@@ -1,4 +1,4 @@
-import { COVERAGES, DEGREES, LANGUAGES } from '~/utils/constants';
+import { ALERT_TEXT_MAX, COVERAGES, DEGREES, LANGUAGES } from '~/utils/constants';
 import { COUNTRY_LABELS, DEGREE_LABELS, labelOf } from '~/utils/scholarship';
 
 // Các tham số tìm kiếm/lọc: trên URL trang chủ, trong bảng bộ lọc và trong theo dõi học bổng
@@ -69,9 +69,23 @@ export function pickUsedFilters(filters) {
 // Nhiều học bổng không ghi ngành và số tiền nên theo dõi hai tiêu chí này dễ ít tin
 const SPARSE_KEYS = ['field', 'amount_min'];
 
+const TEXT_KEYS = ['search', 'field', 'country'];
+
+// Cùng luật với backend: không quá dài, có ít nhất một chữ hoặc số
+function isFollowableText(text) {
+  return text.length <= ALERT_TEXT_MAX && /[\p{L}\p{N}]/u.test(text);
+}
+
+/** Tiêu chí chữ không theo dõi được (quá dài, toàn ký hiệu). Không có → undefined. */
+export function findUnfollowableKey(usedFilters) {
+  return TEXT_KEYS.find((key) => usedFilters[key] && !isFollowableText(usedFilters[key]));
+}
+
 /** Câu giải thích dưới nút theo dõi: vì sao nút tắt, hoặc cảnh báo ít thông báo. Không cần nói gì → null. */
 export function getFollowHint(usedFilters) {
   if (Object.keys(usedFilters).length === 0) return 'Chọn ít nhất một bộ lọc hoặc nhập từ khóa để theo dõi.';
+  const badKey = findUnfollowableKey(usedFilters);
+  if (badKey) return `${findField(badKey)?.label ?? 'Từ khóa'} cần có chữ hoặc số và dài tối đa ${ALERT_TEXT_MAX} ký tự mới theo dõi được.`;
   if (!SPARSE_KEYS.some((key) => usedFilters[key])) return null;
   return 'Ít học bổng ghi rõ ngành học hoặc số tiền, nên bạn có thể nhận ít thông báo.';
 }

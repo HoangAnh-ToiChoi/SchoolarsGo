@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { BellAlertIcon } from '@heroicons/react/24/solid';
 import { Button } from '~/components/ui/button';
 import { useFollowFilters } from '~/hooks/useAlerts';
-import { getFollowHint, pickUsedFilters } from '~/utils/scholarshipFilter';
+import { findUnfollowableKey, getFollowHint, pickUsedFilters } from '~/utils/scholarshipFilter';
 import { cn } from '~/utils/cn';
 
 // Theo dõi đúng bộ lọc đang đặt trong bảng (kể cả khi chưa bấm "Tìm học bổng")
@@ -11,6 +11,7 @@ export default function FollowFilters({ draft }) {
   const hintId = useId();
   const filters = pickUsedFilters(draft);
   const isEmpty = Object.keys(filters).length === 0;
+  const isUnfollowable = Boolean(findUnfollowableKey(filters));
   const hint = getFollowHint(filters);
 
   const handleClick = (event) => {
@@ -24,7 +25,7 @@ export default function FollowFilters({ draft }) {
         type="button"
         variant="outline"
         onClick={handleClick}
-        disabled={isEmpty || isPending}
+        disabled={isEmpty || isUnfollowable || isPending}
         aria-describedby={hint ? hintId : undefined}
         className="h-auto min-h-9 w-full whitespace-normal text-ui sm:w-fit"
       >

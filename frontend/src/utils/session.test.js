@@ -12,6 +12,11 @@ describe('buildLoginUrl', () => {
     assert.equal(buildLoginUrl({ base: '/', pathname: '/saved', search: '' }), `/login?redirect=${encodeURIComponent('/saved')}`);
   });
 
+  it('giữ #neo để quay lại đúng mục trên trang', () => {
+    const url = buildLoginUrl({ base: '/', pathname: '/dashboard', search: '?tab=profile', hash: '#scholarshipAlerts' });
+    assert.equal(url, `/login?redirect=${encodeURIComponent('/dashboard?tab=profile#scholarshipAlerts')}`);
+  });
+
   it('phiên bị thu hồi thì kèm lý do', () => {
     const url = buildLoginUrl({ base: '/', pathname: '/', search: '', code: 'SESSION_REVOKED' });
     assert.match(url, /&reason=SESSION_REVOKED$/);
