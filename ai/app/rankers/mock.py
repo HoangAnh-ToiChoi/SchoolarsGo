@@ -56,9 +56,13 @@ class MockRanker:
         return RankResponse(model=self.name, results=ordered[: request.options.limit], skipped=skipped)
 
     def similar(self, request: SimilarRequest) -> SimilarResponse:
+        if skip_code(request.item.text):
+            return SimilarResponse(model=self.name, results=[])
         base = self._item_tokens(request.item)
         results = []
         for candidate in request.candidates:
+            if skip_code(candidate.text):
+                continue
             score = round(overlap_score(base, self._item_tokens(candidate)), SCORE_DIGITS)
             results.append(SimilarResult(id=candidate.id, score=score))
         ordered = sorted(results, key=lambda result: (-result.score, result.id))

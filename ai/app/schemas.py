@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 MAX_ITEMS = 200
 MAX_TEXT_CHARS = 2000
 MAX_PROFILE_TEXT_CHARS = 1000
+MAX_KEY_CHARS = 64
 
 ReasonKind = Literal["field", "requirement", "experience"]
 SkipCode = Literal["NO_TEXT", "TOO_LONG"]
@@ -48,8 +49,8 @@ class Requirements(ContractModel):
 
 
 class SimilarItem(ContractModel):
-    id: str
-    contentHash: str
+    id: str = Field(min_length=1, max_length=MAX_KEY_CHARS)
+    contentHash: str = Field(min_length=1, max_length=MAX_KEY_CHARS)
     title: str
     # Không đặt max_length: text quá dài trả về skipped TOO_LONG, không làm hỏng cả request
     text: str

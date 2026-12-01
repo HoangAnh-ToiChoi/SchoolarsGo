@@ -23,6 +23,8 @@ Trạng thái: **đã chốt 2026-11-29** (thiết kế: `docs/plans/aiRecommend
 | `POST /v1/similar` | có | `similarRequest.json` | `similarResponse.json` |
 | `GET /health` | không | — | `health.json` |
 
+`/v1/similar` không có `skipped`: ứng viên có `text` rỗng hoặc quá 2.000 ký tự bị bỏ khỏi `results`, và nếu `item` gốc bị bỏ vì lý do đó thì `results` rỗng. `id` và `contentHash` dài 1–64 ký tự, sai thì 400 `INVALID_REQUEST`.
+
 Header: `x-internal-key` (sai hoặc thiếu thì 401), `x-request-id` (BE lấy theo request đang xử lý, AI ghi vào log).
 
 ## Quy ước trường

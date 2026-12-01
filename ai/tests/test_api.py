@@ -121,3 +121,37 @@ def test_log_has_request_id_but_no_profile_text(client, headers, contract, caplo
     assert "request_id=test-1" in caplog.text
     assert "backend" not in caplog.text
     assert "dữ liệu" not in caplog.text
+
+
+def test_id_over_64_chars_is_invalid_request(client, headers, contract):
+    payload = contract("rankRequest.json")
+    payload["items"][0]["id"] = "a" * 65
+    response = client.post("/v1/rank", json=payload, headers=headers)
+    assert response.status_code == 400
+    assert response.json() == contract("errorInvalidRequest.json")
+
+
+def test_empty_or_long_content_hash_is_invalid_request(client, headers, contract):
+    for bad in ("", "h" * 65):
+        payload = contract("similarRequest.json")
+        payload["candidates"][0]["contentHash"] = bad
+        response = client.post("/v1/similar", json=payload, headers=headers)
+        assert response.status_code == 400
+
+
+def test_similar_drops_too_long_candidate(client, headers, contract):
+    payload = contract("similarRequest.json")
+    long_one = {**payload["candidates"][0], "id": "dai", "text": "a " * 1500}
+    payload["candidates"].append(long_one)
+    response = client.post("/v1/similar", json=payload, headers=headers)
+    ids = [result["id"] for result in response.json()["results"]]
+    assert "dai" not in ids
+    assert response.json() == contract("similarResponse.json")
+
+
+def test_similar_with_unusable_base_item_returns_empty(client, headers, contract):
+    payload = contract("similarRequest.json")
+    payload["item"]["text"] = "  "
+    response = client.post("/v1/similar", json=payload, headers=headers)
+    assert response.status_code == 200
+    assert response.json()["results"] == []
