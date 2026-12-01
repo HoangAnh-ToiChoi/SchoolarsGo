@@ -117,6 +117,7 @@ Thêm dòng mới **lên đầu bảng**. Cột "Đã sửa ở" ghi trang/file 
 
 | Ngày | Lỗi / điểm yếu đã gặp | Quy tắc rút ra | Đã sửa ở |
 |---|---|---|---|
+| 2026-12-02 | URL quay lại sau đăng nhập bỏ mất `#neo`; cuộn tới neo chạy trước khi khối phía trên tải xong nên lệch chỗ | Dựng URL đăng nhập giữ cả `pathname + search + hash`; cuộn lại tới neo một lần khi dữ liệu phía trên đã tải xong | `utils/session.js`, `apiClient`, `ProtectedRoute`, `useScrollToAnchor` |
 | 2026-12-02 | Tab của dashboard nằm trong `useState` nên nơi khác không dẫn thẳng tới tab Hồ sơ được; link có `#neo` không tự cuộn | Tab cần được dẫn tới từ nơi khác thì đặt trên URL (`?tab=`); mục có neo dùng `scroll-mt-sticky` và cuộn theo `location.key`, đường dẫn để trong `ROUTES` | `pages/dashboard`, `pages/profile`, `utils/routes.js` |
 | 2026-12-02 | Bản demo tự đăng xuất ngay khi mở: adapter không trả lời `/auth/me` lúc khôi phục phiên | API gọi lúc mở app phải có trong `utils/demo/demoAdapter.js`; thêm API mới thì kiểm luôn bằng `build:pages` | `utils/demo/demoAdapter.js` |
 | 2026-11-28 | Form sửa học bổng của admin lấy giá trị từ dòng danh sách (thiếu cột nên ô trống) và gửi lại cả form; ô "Mô tả" gửi trường server không có; số tiền / hạn nộp sai kiểu nên bị 400 | Form sửa tải bản đầy đủ trước khi hiện, chỉ gửi trường đã đổi, xóa số / ngày gửi `null`; tên trường trùng cột server. Sửa / xóa thì làm mới cả cache trang chi tiết, đã lưu, đơn | `pages/admin/scholarships`, `hooks/useAdmin.js` |
