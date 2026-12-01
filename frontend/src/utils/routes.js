@@ -3,6 +3,9 @@
  * Centralized mapping for all application routes (R6 compliant)
  */
 
+// Neo của mục "Theo dõi học bổng" trong trang hồ sơ
+export const ALERTS_ANCHOR = 'scholarshipAlerts';
+
 export const ROUTES = Object.freeze({
   home: '/',
   login: '/login',
@@ -13,7 +16,8 @@ export const ROUTES = Object.freeze({
   compare: '/compare',
   news: '/news',
   dashboard: '/dashboard',
-  profile: '/dashboard',
+  profile: '/dashboard?tab=profile',
+  scholarshipAlerts: `/dashboard?tab=profile#${ALERTS_ANCHOR}`,
   applications: '/applications',
   applicationDetail: (id) => (id ? `/applications/${id}` : '/applications'),
   deadlines: '/deadlines',

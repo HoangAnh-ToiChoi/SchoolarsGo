@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { BellIcon } from '@heroicons/react/24/solid';
+import { BellIcon, Cog6ToothIcon } from '@heroicons/react/24/solid';
 import { Button } from '~/components/ui/button';
 import {
   DropdownMenu,
@@ -64,7 +64,7 @@ export default function NotificationMenu() {
         <DropdownMenuSeparator className="-mx-1.5 bg-line-soft" />
 
         {!isAuthenticated ? (
-          <EmptyState text="Đăng nhập để nhận nhắc hạn nộp của học bổng đã lưu.">
+          <EmptyState text="Đăng nhập để nhận nhắc hạn nộp và tin học bổng mới khớp bộ lọc bạn theo dõi.">
             <DropdownMenuItem asChild className="mt-3 h-8 justify-center rounded-control px-3 text-ui font-semibold text-brand-600 focus:bg-brand-50">
               <Link to={ROUTES.login}>Đăng nhập</Link>
             </DropdownMenuItem>
@@ -84,13 +84,25 @@ export default function NotificationMenu() {
             </DropdownMenuItem>
           </EmptyState>
         ) : items.length === 0 ? (
-          <EmptyState text="Chưa có thông báo. Lưu học bổng để được nhắc trước hạn nộp 14, 7 và 1 ngày." />
+          <EmptyState text="Chưa có thông báo. Lưu học bổng để được nhắc trước hạn nộp 14, 7 và 1 ngày, hoặc theo dõi bộ lọc để biết khi có học bổng mới." />
         ) : (
-          <div className="max-h-[min(420px,calc(100dvh-140px))] overflow-y-auto py-1">
+          <div className="max-h-[min(420px,calc(100dvh-188px))] overflow-y-auto py-1">
             {items.map((item) => (
               <NotificationItem key={item.id} item={item} onRead={() => markRead(item.id)} />
             ))}
           </div>
+        )}
+
+        {isAuthenticated && (
+          <>
+            <DropdownMenuSeparator className="-mx-1.5 bg-line-soft" />
+            <DropdownMenuItem asChild className="h-9 justify-center gap-2 rounded-control text-ui font-semibold text-brand-600 focus:bg-brand-50 focus:text-brand-600">
+              <Link to={ROUTES.scholarshipAlerts}>
+                <Cog6ToothIcon className="size-4" aria-hidden="true" />
+                Quản lý theo dõi
+              </Link>
+            </DropdownMenuItem>
+          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>

@@ -1,0 +1,34 @@
+import AlertList from '~/pages/profile/components/alertList';
+import { useAlerts } from '~/hooks/useAlerts';
+import { ALERT_WEEKLY_LIMIT } from '~/pages/profile/constants';
+import { useScrollToAnchor } from '~/pages/profile/hooks';
+import { ALERT_MAX_PER_USER } from '~/utils/constants';
+import { ALERTS_ANCHOR } from '~/utils/routes';
+
+export default function AlertSection() {
+  const { data: alerts, isLoading, isLoadingError, refetch } = useAlerts();
+  const ref = useScrollToAnchor(ALERTS_ANCHOR);
+
+  return (
+    <section
+      ref={ref}
+      id={ALERTS_ANCHOR}
+      aria-labelledby={`${ALERTS_ANCHOR}Title`}
+      className="scroll-mt-sticky rounded-tile border border-line bg-surface p-6 shadow-tile sm:p-8"
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+        <h2 id={`${ALERTS_ANCHOR}Title`} className="text-lg font-semibold text-heading">Theo dõi học bổng</h2>
+        {alerts && (
+          <span className="shrink-0 text-ui text-fg-muted">
+            {alerts.length}/{ALERT_MAX_PER_USER}
+            <span className="sr-only"> theo dõi</span>
+          </span>
+        )}
+      </div>
+      <p className="mb-5 mt-3 text-sm text-fg-muted">
+        Mỗi theo dõi báo tối đa {ALERT_WEEKLY_LIMIT} học bổng mỗi tuần. Tắt rồi bật lại không báo bù.
+      </p>
+      <AlertList alerts={alerts ?? []} isLoading={isLoading} isError={isLoadingError} onRetry={refetch} />
+    </section>
+  );
+}

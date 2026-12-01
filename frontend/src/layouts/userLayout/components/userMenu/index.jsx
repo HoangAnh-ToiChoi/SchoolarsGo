@@ -50,7 +50,7 @@ export default function UserMenu() {
           </div>
         </div>
         <DropdownMenuSeparator className="-mx-1.5 bg-line-soft" />
-        <MenuLink to={ROUTES.dashboard} icon={UserIcon}>Hồ sơ cá nhân</MenuLink>
+        <MenuLink to={ROUTES.profile} icon={UserIcon}>Hồ sơ cá nhân</MenuLink>
         <MenuLink icon={Cog6ToothIcon} disabled>Cài đặt</MenuLink>
         <MenuLink icon={BellIcon} disabled>Cài đặt thông báo</MenuLink>
         <DropdownMenuSeparator className="-mx-1.5 bg-line-soft" />

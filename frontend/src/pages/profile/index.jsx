@@ -7,6 +7,7 @@ import ProfileSkeleton from './components/profileSkeleton';
 import AccountCard from './components/accountCard';
 import SessionList from './components/sessionList';
 import ProfileForm from './components/profileForm';
+import AlertSection from './components/alertSection';
 import DocumentSection from './components/documentSection';
 
 export default function ProfilePage({ embedded = false }) {
@@ -60,6 +61,7 @@ export default function ProfilePage({ embedded = false }) {
       <AccountCard />
       <SessionList />
       <ProfileForm profile={profile} />
+      <AlertSection />
       <DocumentSection />
     </div>
   );

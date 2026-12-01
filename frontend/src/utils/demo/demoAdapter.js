@@ -1,4 +1,6 @@
-import { DEMO_APPLICATIONS, DEMO_DOCUMENTS, DEMO_PROFILE, DEMO_SCHOLARSHIPS } from '~/utils/demo/demoData';
+import { DEMO_APPLICATIONS, DEMO_DOCUMENTS, DEMO_PROFILE, DEMO_SCHOLARSHIPS, DEMO_USER } from '~/utils/demo/demoData';
+import { demoAlertResponse, demoNewMatches } from '~/utils/demo/demoAlerts';
+import { NOTIFICATION_TYPE } from '~/utils/constants';
 import { getDeadlineInfo, getScope, sortByDeadline } from '~/utils/scholarship';
 
 // Axios adapter giả lập API cho bản demo tĩnh. Chỉ dùng khi VITE_DEMO_MODE=true.
@@ -14,11 +16,10 @@ function demoNotifications() {
   const items = [...drafts, ...saved]
     .map((item) => ({ ...item, days_left: getDeadlineInfo(item.scholarship.deadline).daysLeft }))
     .filter((item) => item.days_left !== null && item.days_left >= 0 && item.days_left <= 14)
-    .map((item) => {
-      const id = `n-${item.scholarship.id}`;
-      return { id, type: 'deadline', ...item, read_at: readNotificationIds.has(id) ? new Date().toISOString() : null };
-    });
-  return sortByDeadline(items, (n) => n.scholarship.deadline);
+    .map((item) => ({ id: `n-${item.scholarship.id}`, type: NOTIFICATION_TYPE.deadline, alert: null, ...item }));
+  const sorted = sortByDeadline(items, (n) => n.scholarship.deadline);
+  const withReadState = (n) => ({ ...n, read_at: readNotificationIds.has(n.id) ? new Date().toISOString() : null });
+  return [...demoNewMatches(), ...sorted].map(withReadState);
 }
 
 // Giả lập độ trễ mạng. Thêm ?demoDelay=7000 vào URL để xem trạng thái tải chậm (> 5 giây).
@@ -28,6 +29,9 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, DELAY_MS));
 const ok = (config, data) => wait().then(() => ({ data, status: 200, statusText: 'OK', headers: {}, config }));
 const fail = (config, message, status = 503) =>
   Promise.reject(Object.assign(new Error(message), { config, response: { status, data: { message } } }));
+
+// Tải tệp gửi FormData, không phải JSON
+const parseBody = (data) => (typeof data === 'string' ? JSON.parse(data) : {});
 
 export function demoAdapter(config) {
   const method = config.method.toUpperCase();
@@ -119,7 +123,12 @@ export function demoAdapter(config) {
     readNotificationIds.add(notification[1]);
     return ok(config, { success: true });
   }
+  const alertResult = demoAlertResponse(method, url, parseBody(config.data));
+  if (alertResult?.error) return fail(config, alertResult.error, alertResult.status);
+  if (alertResult) return ok(config, { success: true, data: alertResult.data });
   if (method === 'GET' && url === '/profile') return ok(config, { success: true, data: DEMO_PROFILE });
+  // Khôi phục phiên lúc mở app; thiếu thì bản demo tự đăng xuất ngay
+  if (method === 'GET' && url === '/auth/me') return ok(config, { success: true, data: DEMO_USER });
   if (method === 'POST' && url === '/auth/logout') return ok(config, { success: true });
 
   return fail(config, 'Bản demo chưa kết nối máy chủ, tính năng này tạm chưa dùng được');

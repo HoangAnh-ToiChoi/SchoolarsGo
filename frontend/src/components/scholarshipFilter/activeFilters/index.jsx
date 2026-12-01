@@ -1,5 +1,5 @@
 import { XMarkIcon } from '@heroicons/react/16/solid';
-import { getFilterLabel } from '~/components/scholarshipFilter/constants';
+import { getFilterLabel } from '~/utils/scholarshipFilter';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 
 // Hàng nhãn bộ lọc đang bật trên trang chủ. Mỗi nhãn bỏ riêng được.
