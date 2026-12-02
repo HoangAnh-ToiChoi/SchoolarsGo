@@ -42,3 +42,29 @@ test('amount chỉ nhận số hoặc chuỗi số', () => {
   }
   assert.equal(adminUpdateScholarshipSchema.parse({ amount: ' 1500 ' }).amount, 1500);
 });
+
+test('yêu cầu xét điều kiện: quốc tịch (mã ISO, chữ hoa, bỏ trùng) và tuổi tối đa 10–100', () => {
+  const data = adminCreateScholarshipSchema.parse({ ...BASE, eligible_nationalities: ['vn', 'LA', 'VN'], max_age: '35' });
+
+  assert.deepEqual(data.eligible_nationalities, ['VN', 'LA']);
+  assert.equal(data.max_age, 35);
+});
+
+test('yêu cầu xét điều kiện: danh sách rỗng hoặc null lưu NULL (Chưa rõ); tuổi null là xóa, rỗng là không gửi', () => {
+  assert.deepEqual(adminUpdateScholarshipSchema.parse({ eligible_nationalities: [] }), { eligible_nationalities: null });
+  assert.deepEqual(adminUpdateScholarshipSchema.parse({ eligible_nationalities: null, max_age: null }), { eligible_nationalities: null, max_age: null });
+  assert.equal(adminCreateScholarshipSchema.parse({ ...BASE, max_age: '' }).max_age, undefined);
+});
+
+test('yêu cầu xét điều kiện: mã quốc gia hoặc tuổi sai miền bị từ chối', () => {
+  const bad = [
+    { eligible_nationalities: ['VNM'] }, { eligible_nationalities: ['V1'] }, { eligible_nationalities: 'VN' },
+    { eligible_nationalities: Array.from({ length: 51 }, () => 'VN') },
+    { max_age: 9 }, { max_age: 101 }, { max_age: 30.5 }, { max_age: 'abc' },
+  ];
+
+  // Kèm một trường hợp lệ: nếu zod bỏ lặng lẽ trường sai thì parse vẫn thành công và test phải báo
+  for (const data of bad) {
+    assert.equal(adminUpdateScholarshipSchema.safeParse({ title: 'A', ...data }).success, false, JSON.stringify(data));
+  }
+});

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 import { DEGREES } from './scholarship.validation.js';
+import { ADMIN_MAX_AGE_MIN, ADMIN_MAX_AGE_MAX, ADMIN_MAX_NATIONALITIES } from '~/constants/admin.js';
+import { PROFILE_NATIONALITY_PATTERN } from '~/constants/profile.js';
 
 // Cột amount DECIMAL(12,2)
 const MAX_AMOUNT = 9999999999.99;
@@ -11,8 +13,29 @@ const NUMERIC_TEXT = /^\d+(\.\d+)?$/;
 // Chỉ nhận số hoặc chuỗi số (coerce sẽ đổi false, [], "  " thành 0). Chuỗi rỗng là "không gửi", null là xóa giá trị
 const emptyToUndefined = (value) => (value === '' ? undefined : value);
 const toNumber = (value) => (typeof value === 'string' && NUMERIC_TEXT.test(value.trim()) ? Number(value.trim()) : value);
-const parseAmount = (value) => toNumber(emptyToUndefined(value));
-const amountField = z.preprocess(parseAmount, z.number().min(0).max(MAX_AMOUNT).nullable().optional());
+const parseNumber = (value) => toNumber(emptyToUndefined(value));
+const amountField = z.preprocess(parseNumber, z.number().min(0).max(MAX_AMOUNT).nullable().optional());
+
+// Tuổi tối đa (migration 008). Rỗng là "không gửi", null là xóa (về "Chưa rõ")
+const maxAgeField = z.preprocess(
+  parseNumber,
+  z.number().int().min(ADMIN_MAX_AGE_MIN).max(ADMIN_MAX_AGE_MAX).nullable().optional()
+);
+
+// Mã ISO 2 chữ, đổi chữ hoa, bỏ trùng. Danh sách rỗng lưu NULL: học bổng không ghi quốc tịch → xét điều kiện "Chưa rõ"
+function toNationalityList(codes) {
+  const upper = codes.map((code) => code.toUpperCase());
+  const unique = [...new Set(upper)];
+
+  return unique.length > 0 ? unique : null;
+}
+const nationalitiesField = z
+  .array(z.string().regex(PROFILE_NATIONALITY_PATTERN, 'Mã quốc gia là 2 chữ cái, ví dụ VN'))
+  .max(ADMIN_MAX_NATIONALITIES)
+  .transform(toNationalityList)
+  .nullable()
+  .optional();
+
 // Ô ngày của trình duyệt gửi YYYY-MM-DD (đã là ngày lịch); client khác gửi ISO có giờ
 const deadlineField = z
   .union([z.iso.date(), z.iso.datetime()], { message: 'deadline phải là YYYY-MM-DD hoặc ISO 8601' })
@@ -35,6 +58,8 @@ const scholarshipFields = z.object({
   requirements: z.string().max(MAX_LONG_TEXT).optional(),
   min_gpa: z.coerce.number().min(0).max(4).optional(),
   min_ielts: z.coerce.number().min(0).max(9).optional(),
+  eligible_nationalities: nationalitiesField,
+  max_age: maxAgeField,
   is_featured: z.boolean().optional(),
   is_active: z.boolean().optional(),
 });
