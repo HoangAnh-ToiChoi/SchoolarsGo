@@ -4,7 +4,7 @@ import { checkBasic as checkBeforeExtract, checkDetails as checkAfterExtract } f
 import { NOW, rawPost } from './helpers.js';
 
 const facts = (overrides = {}) => ({
-  deadline: new Date('2027-01-15T23:59:59Z'),
+  deadline: '2027-01-15',
   degree: 'Master',
   degreeKnown: true,
   country: 'Germany',
@@ -36,14 +36,15 @@ test('R1: tiêu đề có "scholarship" thì dù có "internship" vẫn được
 });
 
 test('R2: hạn nộp đã qua bị loại, hạn còn thì đạt', () => {
-  const expired = facts({ deadline: new Date('2026-09-15T23:59:59Z') });
+  const expired = facts({ deadline: '2026-09-15' });
   assert.equal(checkAfterExtract(rawPost(), expired, { now: NOW }).rule, 'R2');
   assert.equal(checkAfterExtract(rawPost(), facts(), { now: NOW }).ok, true);
 });
 
-test('R2: hạn là hôm nay (cuối ngày) vẫn còn hiệu lực', () => {
-  const today = facts({ deadline: new Date('2026-11-08T23:59:59Z') });
-  assert.equal(checkAfterExtract(rawPost(), today, { now: NOW }).ok, true);
+test('R2: hạn là hôm nay giờ VN vẫn còn hiệu lực, hôm qua thì bị loại', () => {
+  // NOW = 2026-11-08 00:00Z = 07:00 ngày 08/11 giờ VN
+  assert.equal(checkAfterExtract(rawPost(), facts({ deadline: '2026-11-08' }), { now: NOW }).ok, true);
+  assert.equal(checkAfterExtract(rawPost(), facts({ deadline: '2026-11-07' }), { now: NOW }).rule, 'R2');
 });
 
 test('R3: không rõ hạn và bài đăng hơn 12 tháng thì bị loại; bài mới thì giữ', () => {

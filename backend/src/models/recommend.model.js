@@ -2,6 +2,7 @@ import getSupabase from '~/configs/supabase.js';
 import * as database from '~/configs/database.config.js';
 import { RECOMMEND_SCHOLARSHIP_COLUMNS } from '~/constants/recommend.js';
 import { PROFILE_UPDATABLE_FIELDS } from '~/constants/profile.js';
+import { openDeadlineSql } from '~/utils/deadline.js';
 
 class RecommendModel {
   async findProfileByUserId(userId) {
@@ -32,13 +33,14 @@ class RecommendModel {
    */
   async findCandidates() {
     const sql = `
-      SELECT id, title, provider, country, degree, degree_source, field_of_study, deadline,
+      -- Hạn nộp trả dạng ngày 'YYYY-MM-DD': pg đổi TIMESTAMP không múi giờ thành Date theo giờ máy chạy, lệch ngày
+      SELECT id, title, provider, country, degree, degree_source, field_of_study, to_char(deadline, 'YYYY-MM-DD') AS deadline,
              intake, summary, benefits, requirements, eligibility, eligible_nationalities, max_age,
              -- pg trả numeric thành chuỗi: "0.00" bị coi là có yêu cầu, lý do gợi ý in "3.00"
              min_gpa::float8 AS min_gpa, min_ielts::float8 AS min_ielts
       FROM scholarships
-      WHERE is_active = true AND (deadline IS NULL OR deadline >= now())
-      ORDER BY relevance_score DESC, deadline ASC NULLS LAST -- cùng điểm phù hợp thì giữ thứ tự cũ (sort ổn định)
+      WHERE is_active = true AND ${openDeadlineSql('scholarships.deadline')}
+      ORDER BY relevance_score DESC, scholarships.deadline ASC NULLS LAST -- cùng điểm phù hợp thì giữ thứ tự cũ (sort ổn định)
     `;
     const { rows } = await database.query(sql);
     return rows;

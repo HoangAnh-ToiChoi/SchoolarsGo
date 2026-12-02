@@ -1,3 +1,4 @@
+import { ALERT_MAX_PER_USER } from '~/constants/alert.js';
 import { APPLICATION_VALID_TRANSITIONS } from '~/constants/application.js';
 import { DOCUMENT_VALID_TYPES } from '~/constants/document.js';
 import { PROFILE_VALID_DEGREES, PROFILE_ENGLISH_LEVEL_MAX } from '~/constants/profile.js';
@@ -101,6 +102,13 @@ const notification = Object.freeze({
   CHANNEL_NOT_FOUND: { statusCode: 404, code: 'NOTIFICATION_CHANNEL_NOT_FOUND', message: 'Chưa có kênh thông báo tức thời.' },
 });
 
+// Theo dõi bộ lọc (alert.service)
+const alert = Object.freeze({
+  NOT_FOUND: { statusCode: 404, code: 'ALERT_NOT_FOUND', message: 'Không tìm thấy theo dõi.' },
+  ALREADY_EXISTS: { statusCode: 409, code: 'ALERT_ALREADY_EXISTS', message: 'Bạn đã theo dõi bộ lọc này rồi.' },
+  LIMIT_REACHED: { statusCode: 409, code: 'ALERT_LIMIT_REACHED', message: `Tối đa ${ALERT_MAX_PER_USER} theo dõi. Hãy xóa bớt rồi thử lại.` },
+});
+
 // Tài liệu người dùng (document.service). Hàm nhận lý do lỗi để giữ nguyên nội dung thông báo cũ
 const document = Object.freeze({
   NOT_FOUND: { statusCode: 404, code: 'DOCUMENT_NOT_FOUND', message: 'Không tìm thấy document hoặc bạn không có quyền xóa' },
@@ -164,4 +172,4 @@ class AppError extends Error {
 }
 
 // AppError cần `new` ở mọi nơi nên xuất theo tên (ngoại lệ của quy ước "chỉ export default bản dùng chung")
-export { authorization, common, postgres, multer, cv, application, scholarship, saved, notification, document, upload, health, profile, recommend, admin, AppError };
+export { authorization, common, postgres, multer, cv, application, scholarship, saved, notification, alert, document, upload, health, profile, recommend, admin, AppError };

@@ -91,16 +91,16 @@
 | id | uuid | PK, default gen_random_uuid() | Primary key |
 | title | varchar(500) | NOT NULL | Tên học bổng |
 | provider | varchar(255) | NOT NULL | Đơn vị cấp (trường/tổ chức) |
-| country | varchar(100) | NOT NULL | Quốc gia |
+| country | varchar(100) | NOT NULL | Quốc gia, tên chuẩn tiếng Anh ("United Kingdom", "Vietnam"); mọi cách viết ("UK", "Anh", "Việt Nam") quy về đây khi ghi (`utils/scholarshipVocabulary.js`, migration 019) |
 | city | varchar(255) | NULLABLE | Thành phố |
 | university | varchar(255) | NULLABLE | Trường đại học |
-| degree | varchar(50) | NOT NULL | Bậc học (Bachelor, Master, PhD, Any) |
+| degree | varchar(50) | NOT NULL | Bậc học (Bachelor, Master, PhD, Any). Lọc / theo dõi bậc X gồm cả học bổng `Any`; lọc `Any` = không giới hạn bậc |
 | degree_source | varchar(10) | NULLABLE | Nguồn bậc học: category, title, admin (đủ tin, gợi ý loại nếu lệch) · body, ai, NULL (chỉ nhắc kiểm tra) |
 | field_of_study | varchar(255) | NULLABLE | Ngành học |
 | amount | decimal(12,2) | NULLABLE | Số tiền học bổng |
 | currency | varchar(10) | DEFAULT 'USD' | Đơn vị tiền tệ |
-| coverage | varchar(255) | NULLABLE | Phạm vi: Full, Partial, Tuition, Stipend |
-| deadline | timestamp | NOT NULL | Hạn nộp |
+| coverage | varchar(255) | NULLABLE | Phạm vi chuẩn: Full, Partial, Tuition, Stipend, Accommodation ("Tuition Only" → Tuition khi ghi, migration 019); chữ không nhận ra giữ nguyên |
+| deadline | timestamp | NULLABLE (003) | Hạn nộp = NGÀY lịch giờ VN, lưu dạng `YYYY-MM-DD 00:00:00`: "hạn 10/12" mở tới hết 23:59 ngày 10/12 giờ VN. Còn mở khi NULL hoặc `deadline >= (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`. Ghi / đọc chỉ qua `utils/deadline.js`; migration 018 đưa dữ liệu cũ (23:59:59, 06:59:59, 17:00) về dạng này |
 | intake | varchar(50) | NULLABLE | Kỳ nhập học |
 | language | varchar(50) | NULLABLE | Ngôn ngữ giảng dạy |
 | min_gpa | decimal(3,2) | NULLABLE | GPA tối thiểu (thang 4.0) |
@@ -176,16 +176,36 @@ Migration `005_notifications.sql`. Thông báo trên chuông header.
 |--------|------|-------------|-------|
 | id | uuid | PK | Primary key |
 | user_id | uuid | FK → users.id, NOT NULL, ON DELETE CASCADE | Người nhận |
-| type | varchar(20) | CHECK in ('deadline', 'new_match') | Nhắc hạn / học bổng mới phù hợp (giai đoạn 3) |
+| type | varchar(20) | CHECK in ('deadline', 'new_match') | Nhắc hạn / học bổng mới khớp theo dõi |
 | scholarship_id | uuid | FK → scholarships.id, NOT NULL | Học bổng liên quan |
 | application_id | uuid | FK → applications.id, NULLABLE | Có khi nhắc theo đơn nháp |
-| milestone | smallint | DEFAULT 0 | Mốc nhắc 14 / 7 / 1 ngày |
+| milestone | smallint | DEFAULT 0 | Mốc nhắc 14 / 7 / 1 ngày (`new_match` luôn 0) |
+| deadline_day | date | NULLABLE | Ngày hạn nộp (giờ VN) mà mốc nhắc thuộc về (migration 020); `new_match` NULL. Hạn dời / gia hạn đợt mới → nhắc lại từ đầu |
+| alert_id | uuid | FK → scholarship_alerts.id, NULLABLE, ON DELETE SET NULL | Theo dõi đã tạo thông báo (migration 017); xóa theo dõi thì giữ thông báo |
+| alert_filters | jsonb | NULLABLE | Bộ lọc lúc báo: đếm lượt trong tuần theo người + bộ lọc, xóa rồi tạo lại không đặt lại lượt |
 | read_at | timestamptz | NULLABLE | Thời điểm đọc; NULL = chưa đọc |
 | created_at | timestamptz | DEFAULT now() | |
 
-**Unique constraint:** `UNIQUE(user_id, type, scholarship_id, milestone)` — mỗi mốc chỉ nhắc một lần.
-**Indexes:** `(user_id, created_at DESC)`, `(user_id) WHERE read_at IS NULL`.
+**Unique constraint:** `UNIQUE NULLS NOT DISTINCT (user_id, type, scholarship_id, milestone, deadline_day)` (migration 020; `NULLS NOT DISTINCT` cần PostgreSQL 15+, máy local / CI / cloud đều chạy PostgreSQL 17) — mỗi mốc của mỗi ngày hạn chỉ nhắc một lần; `new_match` (deadline_day NULL) vẫn chỉ một dòng mỗi cặp. Dòng nhắc hạn chỉ là "đã báo mốc này": chuông tính lại lý do từ trạng thái hiện tại (đang lưu / đơn nháp / đơn đã nộp / hạn hiện tại), không dọn dòng cũ.
+**Indexes:** `(user_id, created_at DESC)`, `(user_id) WHERE read_at IS NULL`, `(user_id, type, created_at DESC)` (chuông lấy riêng từng loại), `(created_at) WHERE type = 'new_match'` (job đếm lượt trong tuần), `(scholarship_id) WHERE type = 'new_match'` (job tra cặp đã báo), `(alert_id) WHERE alert_id IS NOT NULL`, `(user_id, deadline_day) WHERE type = 'deadline'` (chuông lấy nhắc hạn theo khoảng ngày hạn).
 **Realtime (migration `010_realtimeSignals.sql`):** trigger theo câu lệnh `trg_signal_notifications_inserted` gửi `realtime.send('{}', 'notification', 'user:' || users.realtime_topic, false)` cho mỗi người có thông báo mới; `trg_signal_scholarships_inserted` trên `scholarships` gửi `{ count }` lên kênh `scholarships`. Gửi lỗi chỉ `WARNING`, không làm hỏng INSERT.
+
+### 7b. scholarship_alerts
+
+Migration `017_scholarshipAlerts.sql`. Bộ lọc người dùng theo dõi để nhận thông báo học bổng mới.
+
+| Column | Type | Constraints | Mô tả |
+|--------|------|-------------|-------|
+| id | uuid | PK | |
+| user_id | uuid | FK → users.id, NOT NULL, ON DELETE CASCADE | Chủ theo dõi |
+| filters | jsonb | NOT NULL | Tối đa 9 tiêu chí: search, country, degree, language, coverage, field, min_gpa, min_ielts, amount_min |
+| enabled | boolean | DEFAULT true | Tắt vẫn tính vào giới hạn 5 |
+| enabled_at | timestamptz | DEFAULT now() | Chỉ báo học bổng có `created_at` từ mốc này; bật lại thì dời tới hiện tại |
+| created_at | timestamptz | DEFAULT now() | Theo dõi tạo sớm được ưu tiên khi một học bổng khớp nhiều theo dõi |
+
+**Unique:** `UNIQUE(user_id, filters)` (jsonb không phụ thuộc thứ tự khóa). **Trigger** `trg_limit_scholarship_alerts`: khóa theo người dùng rồi đếm, quá 5 thì bỏ dòng (chặn nhiều request song song). **Index:** `(created_at, id) WHERE enabled`. RLS bật, không policy.
+
+**Cột mới ở `scholarships`:** `alerts_checked_at timestamptz` — NULL = chưa xét với các theo dõi (học bổng có sẵn lúc migrate coi như đã xét). Index `(relevance_score DESC, deadline) WHERE alerts_checked_at IS NULL AND is_active`. Lưu ý `scholarships.created_at` không có múi giờ (UTC) còn `enabled_at` có múi giờ: so sánh qua `parseUtc()`.
 
 ### 8. user_sessions
 
@@ -209,6 +229,10 @@ Migration `006_userSessions.sql`. Mỗi dòng là một thiết bị đăng nh�
 Giới hạn ba thiết bị được áp dụng trong một transaction khóa dòng user; job dọn xóa phiên hết hạn và phiên bị thu hồi quá bảy ngày.
 
 ---
+
+## Phiên bản và múi giờ
+
+PostgreSQL 17 ở cả ba nơi: Supabase local (`supabase/config.jsonc`), CI và Supabase cloud (vùng `ap-south-1`). Múi giờ DB để mặc định **UTC**: cột `TIMESTAMP DEFAULT now()` (vd. `scholarships.created_at`) lưu giờ UTC và code đọc theo giả định đó (`parseUtc`). "Hôm nay", "còn mở", "còn N ngày" luôn tính theo giờ VN trong code / SQL (`AT TIME ZONE 'Asia/Ho_Chi_Minh'`, `utils/deadline.js`), không dựa vào múi giờ của DB. Không đổi múi giờ DB sang giờ VN: dữ liệu cũ và mới sẽ lệch 7 tiếng.
 
 ## RLS (Row Level Security)
 

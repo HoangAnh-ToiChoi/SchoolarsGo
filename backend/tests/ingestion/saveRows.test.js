@@ -99,3 +99,13 @@ test('hai dòng làm mới cùng tiêu đề trong một lô: dòng sau gửi ti
   await saveRows(store, rows, { now: NOW });
   assert.deepEqual(store.state.renewed.map((r) => r.title), ['Same 2027', null]);
 });
+
+test('cùng khoá, dòng cũ có hạn hôm nay giờ VN (store trả ngày YYYY-MM-DD) → còn hạn, bỏ qua; hạn hôm qua → làm mới', async () => {
+  // NOW = 07:00 ngày 08/11 giờ VN: trước đây so thời điểm nên hạn lưu 00:00 hôm nay bị coi là quá hạn
+  const today = fakeStore([{ id: 'old', source_url: 'https://b.test/x/', dedup_key: 'x', deadline: '2026-11-08', admin_locked_at: null }]);
+  await saveRows(today, [row()], { now: NOW });
+  assert.equal(today.state.renewed.length, 0);
+  const yesterday = fakeStore([{ id: 'old', source_url: 'https://b.test/x/', dedup_key: 'x', deadline: '2026-11-07', admin_locked_at: null }]);
+  await saveRows(yesterday, [row()], { now: NOW });
+  assert.equal(yesterday.state.renewed.length, 1);
+});

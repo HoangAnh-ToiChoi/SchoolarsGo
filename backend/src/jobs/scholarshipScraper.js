@@ -1,6 +1,7 @@
 import cron from 'node-cron';
 import * as db from '~/configs/database.config.js';
 import sessionModel from '~/models/session.model.js';
+import { runScholarshipAlerts } from '~/jobs/scholarshipAlertJob.js';
 import { createIngestion } from '~/ingestion/index.js';
 import { getIngestionUseAi } from '~/configs/gemini.config.js';
 import { getJsonModel } from '~/services/gemini.service.js';
@@ -33,6 +34,8 @@ async function runJob() {
   } finally {
     isRunning = false;
   }
+  // Nguồn lỗi giữa chừng vẫn báo các học bổng đã kịp lưu
+  await runScholarshipAlerts();
 }
 
 /** Tắt (không xoá) học bổng đã quá hạn. */

@@ -13,6 +13,7 @@
  *   --incremental   chỉ lấy bài đăng mới hoặc vừa sửa từ lượt thành công gần nhất của từng nguồn
  *   --no-ai         không dùng Gemini (mặc định tự dùng khi có GEMINI_API_KEY)
  *   --verbose       in thêm ví dụ bài được nhận / bị loại
+ *   --alerts        kéo xong thì báo học bổng mới cho người theo dõi (cần SUPABASE_* cùng dự án với PG_*)
  *   --env=FILE      file .env (mặc định .env, tức DB local)
  *   --allow-remote  bắt buộc khi DB không phải localhost
  */
@@ -71,6 +72,18 @@ function printResult(stats, verbose) {
   }
 }
 
+// Không tự chạy: PG_* trỏ một DB mà SUPABASE_* trỏ DB khác (vd. --env=.env.cloud) thì thông báo ghi nhầm chỗ
+async function notifyAlerts() {
+  const { hasSupabaseConfig } = await import('../src/configs/supabase.js');
+  if (!hasSupabaseConfig()) {
+    console.warn('⚠️  Chưa có SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY: bỏ qua bước báo, cron trên server sẽ báo bù.');
+    return;
+  }
+  const { default: alertMatchService } = await import('../src/services/alertMatch.service.js');
+  const { checked, notified } = await alertMatchService.notifyNewScholarships();
+  console.log(`🔔 Đã xét ${checked} học bổng mới, tạo ${notified} thông báo.`);
+}
+
 async function main() {
   const host = process.env.PG_HOST || 'localhost';
   const dryRun = hasFlag('dry-run');
@@ -90,6 +103,7 @@ async function main() {
   const total = results.reduce((acc, r) => ({ inserted: acc.inserted + r.inserted, updated: acc.updated + r.updated }), { inserted: 0, updated: 0 });
   console.log(`\n${dryRun ? '🔎 Chạy thử xong' : '✅ Xong'}. ${dryRun ? 'Sẽ thêm' : 'Đã thêm'} ${total.inserted}, làm mới ${total.updated}.`);
   if (results.some((r) => r.error)) process.exitCode = 1;
+  if (hasFlag('alerts') && !dryRun) await notifyAlerts();
 }
 
 main()

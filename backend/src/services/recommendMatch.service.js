@@ -1,8 +1,7 @@
 import { extractIeltsScore } from '~/utils/helpers.js';
-import { vnToday } from '~/utils/deadline.js';
+import { daysLeft, vnToday } from '~/utils/deadline.js';
+import { degreeSatisfies, isSameCountry } from '~/utils/scholarshipVocabulary.js';
 import { RECOMMEND_SEMANTIC_TERMS, RECOMMEND_ANY_DEGREE, RECOMMEND_TRUSTED_DEGREE_SOURCES } from '~/constants/recommend.js';
-
-const DAY_MS = 864e5;
 
 // Trọng số điểm luật: học lực và bậc học nặng nhất, thời hạn nhẹ nhất
 const RULE_WEIGHTS = Object.freeze({ academic: 0.22, degree: 0.18, country: 0.16, field: 0.16, language: 0.14, timing: 0.05, profile: 0.09 });
@@ -54,15 +53,15 @@ class RecommendMatchService {
   // Chỉ loại khi bậc đủ tin; bậc đoán mà loại nhầm thì người dùng không hề biết mình mất cơ hội
   #degree(fit, profile, scholarship) {
     if (!profile.target_degree || !scholarship.degree) return;
-    const anyOnEitherSide = [scholarship.degree, profile.target_degree].includes(RECOMMEND_ANY_DEGREE);
-    const same = this.#normalizeText(profile.target_degree) === this.#normalizeText(scholarship.degree);
     if (scholarship.degree === RECOMMEND_ANY_DEGREE) {
       fit.breakdown.degree = 0.8;
       fit.reasons.push('Bậc học linh hoạt với mục tiêu của bạn');
-    } else if (same) {
+    } else if (!degreeSatisfies(scholarship.degree, profile.target_degree)) {
+      this.#degreeMismatch(fit, scholarship);
+    } else if (scholarship.degree === profile.target_degree) {
       fit.breakdown.degree = 1;
       fit.reasons.push(`Bậc học ${scholarship.degree} phù hợp`);
-    } else if (!anyOnEitherSide) this.#degreeMismatch(fit, scholarship);
+    }
   }
 
   #degreeMismatch(fit, scholarship) {
@@ -92,12 +91,12 @@ class RecommendMatchService {
     if (youngestPossibleAge > scholarship.max_age) fit.blockers.push(`Học bổng giới hạn tuổi tối đa ${scholarship.max_age}`);
   }
 
+  // Hồ sơ là chữ tự gõ ("UK", "Anh"), cột country lưu tên chuẩn ("United Kingdom"): so qua bảng từ vựng chung
   #country(fit, profile, scholarship) {
     if (!profile.target_country || !scholarship.country) return;
-    if (this.#normalizeText(scholarship.country).includes(this.#normalizeText(profile.target_country))) {
-      fit.breakdown.country = 1;
-      fit.reasons.push(`Quốc gia ${scholarship.country} trùng với mục tiêu`);
-    }
+    if (!isSameCountry(scholarship.country, profile.target_country)) return;
+    fit.breakdown.country = 1;
+    fit.reasons.push(`Quốc gia ${scholarship.country} trùng với mục tiêu`);
   }
 
   #field(fit, profile, scholarship) {
@@ -121,10 +120,11 @@ class RecommendMatchService {
 
   #timing(fit, scholarship) {
     if (!scholarship.deadline) return;
-    const daysLeft = Math.ceil((new Date(scholarship.deadline) - new Date()) / DAY_MS);
-    if (daysLeft <= 0 || daysLeft > 120) return;
-    fit.breakdown.timing = daysLeft <= 30 ? 0.6 : 1;
-    fit.reasons.push(`Còn ${daysLeft} ngày đến hạn nộp`);
+    // Đếm theo ngày lịch VN (utils/deadline.js); hôm nay là ngày cuối (còn 0 ngày) thì không cộng điểm thời hạn
+    const remaining = daysLeft(scholarship.deadline);
+    if (remaining <= 0 || remaining > 120) return;
+    fit.breakdown.timing = remaining <= 30 ? 0.6 : 1;
+    fit.reasons.push(`Còn ${remaining} ngày đến hạn nộp`);
   }
 
   #profileRichness(fit, profile) {
