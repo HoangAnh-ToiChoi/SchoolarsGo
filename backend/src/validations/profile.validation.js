@@ -51,8 +51,9 @@ const profileUpdateSchema = z.object({
   full_name: z.string().min(2).max(255).optional(),
   current_degree: z.enum(PROFILE_CURRENT_DEGREES).optional(),
   major: z.string().max(PROFILE_MAJOR_MAX).optional(),
-  nationality: z.string().regex(PROFILE_NATIONALITY_PATTERN, 'nationality là mã quốc gia 2 chữ cái, ví dụ VN').transform(toUpperCase).optional(),
-  birth_year: z.coerce.number().int().min(PROFILE_BIRTH_YEAR_MIN).max(PROFILE_BIRTH_YEAR_MAX).optional(),
+  // null = người dùng xóa giá trị (xét điều kiện về "Chưa rõ"); nullable đứng ngoài nên null không bị coerce thành 0
+  nationality: z.string().regex(PROFILE_NATIONALITY_PATTERN, 'nationality là mã quốc gia 2 chữ cái, ví dụ VN').transform(toUpperCase).nullable().optional(),
+  birth_year: z.coerce.number().int().min(PROFILE_BIRTH_YEAR_MIN).max(PROFILE_BIRTH_YEAR_MAX).nullable().optional(),
   experience: z.string().max(PROFILE_EXPERIENCE_MAX).optional(),
   certificates: z.array(certificateSchema).max(PROFILE_MAX_CERTIFICATES).optional(),
 });

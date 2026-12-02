@@ -31,6 +31,12 @@ test('PUT /profile chỉ gửi một trường vẫn hợp lệ, trường lạ 
   assert.deepEqual(result, { nationality: 'TH' });
 });
 
+test('PUT /profile: gửi null để xóa quốc tịch / năm sinh (không bị đổi thành 0 hay chuỗi rỗng)', () => {
+  assert.deepEqual(profileUpdateSchema.parse({ nationality: null, birth_year: null }), { nationality: null, birth_year: null });
+  assert.ok(fails({ nationality: '' }));
+  assert.ok(fails({ birth_year: '' }));
+});
+
 test('PUT /profile từ chối giá trị sai miền của trường mới', () => {
   assert.ok(fails({ nationality: 'Vietnam' }));
   assert.ok(fails({ current_degree: 'Any' }));
