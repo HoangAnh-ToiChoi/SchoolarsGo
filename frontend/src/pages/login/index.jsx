@@ -12,6 +12,7 @@ const LoginPage = () => {
   const [form, setForm] = useState({ email: '', password: '' });
   const { mutate, isPending } = useLogin();
   const location = useLocation();
+
   const sessionRevoked = new URLSearchParams(location.search).get('reason') === 'SESSION_REVOKED';
 
   const handleSubmit = (e) => {
