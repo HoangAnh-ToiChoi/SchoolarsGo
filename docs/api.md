@@ -115,7 +115,8 @@ Wrong passwords for a real email are counted in the `users` table (migration `02
 - While locked or blocked, even the **correct** password is rejected (otherwise the lock would be pointless).
 - A correct login or a password reset sets the counter, level and block back to zero.
 - Emails that do not exist are not counted and always get the plain `INVALID_CREDENTIALS`.
-- Trade-off, chosen on purpose: anyone can type wrong passwords for someone else's email and lock them out. The way out for the real owner is "Forgot password" (the reset link is sent to the email, so only the owner can use it). There is no admin screen to unlock yet.
+- Trade-off, chosen on purpose: anyone can type wrong passwords for someone else's email and lock them out. Two ways out: the real owner uses "Forgot password" (the reset link goes to the email, so only the owner can use it), or an admin unlocks it.
+- **Admin unlock:** `POST /api/admin/users/:id/unlockLogin` (admin only) clears the counter, level, temporary lock and block, and returns the user. `GET /api/admin/users` and `GET /api/admin/users/:id` now include `login_lock_level`, `login_locked_until`, `login_blocked_at`. On the admin Users page a user who is locked or blocked shows a badge and a key button to unlock. This is separate from the existing Lock/Unlock button, which switches the whole account on or off (`is_active`).
 
 ---
 

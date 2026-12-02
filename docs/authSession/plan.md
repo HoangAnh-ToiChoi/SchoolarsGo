@@ -43,7 +43,7 @@ Cái giá: mỗi request có đăng nhập tốn thêm 1 query tra theo khóa ch
 - Sai lần thứ **10**: khóa **10 phút**. Form hiện đồng hồ đếm ngược, nút Đăng nhập tắt tới khi hết giờ. Lúc đang khóa, nhập **đúng** mật khẩu cũng không vào được.
 - Hết khóa, sai thêm **5 lần** là khóa lần 2, **gấp đôi: 20 phút**.
 - Hết khóa lần 2, sai thêm **5 lần** là lần khóa thứ 3: **block email**. Form hiện thông báo kèm link "Quên mật khẩu".
-- Nam bấm Quên mật khẩu, đặt lại qua link trong email là được mở block. Đăng nhập đúng cũng xóa sạch bộ đếm.
+- Nam bấm Quên mật khẩu, đặt lại qua link trong email là được mở block. Admin cũng mở được: ở trang Quản lý người dùng, người đang bị khóa hiện nhãn "Khóa đăng nhập tạm" hoặc "Bị block đăng nhập" kèm nút chìa khóa. Đăng nhập đúng cũng xóa sạch bộ đếm.
 
 | Bước | Điều kiện | Thông báo | Mã |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Cái giá: mỗi request có đăng nhập tốn thêm 1 query tra theo khóa ch
 - **Luật nằm ở `utils/loginLockout.js`** (hàm thuần, có test), hằng số ở `constants/auth.js` (`LOGIN_*`), nghiệp vụ ở `services/loginLock.service.js`.
 - **Bỏ hai bộ đếm RAM cũ** (`loginLimiter` 5 lần / IP + email, và `loginEmailLimiter` dự kiến ở bản plan trước): bộ 5 lần chặn người dùng sớm hơn ngưỡng 10 của luật mới. Còn `loginIpLimiter` (50 lần / 15 phút / IP) chống dò nhiều email từ một IP.
 - **Email không tồn tại** không có dòng để đếm, luôn báo sai chung.
-- **Đánh đổi có chủ ý:** ai cũng gõ sai được để khóa email của người khác. Lối thoát cho chủ thật là Quên mật khẩu (link gửi về email nên chỉ chủ mở được). Chưa có màn admin mở khóa.
+- **Đánh đổi có chủ ý:** ai cũng gõ sai được để khóa email của người khác. Lối thoát cho chủ thật là Quên mật khẩu (link gửi về email nên chỉ chủ mở được), hoặc admin bấm nút chìa khóa ở trang Quản lý người dùng (`POST /admin/users/:id/unlockLogin`).
 - **Cảnh báo "còn N lần" cho biết email có tồn tại hay không.** Hiện cũng đã lộ qua `USER_EXISTS` khi đăng ký; PR 3 (`docs/emailVerification/`) xử lý chung.
 
 ## Cấu trúc thư mục
