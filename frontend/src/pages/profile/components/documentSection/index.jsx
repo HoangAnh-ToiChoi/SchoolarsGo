@@ -19,6 +19,7 @@ export default function DocumentSection() {
 
   const handleUpload = (file) => {
     if (!file) return;
+
     const { valid, error } = validateDocumentFile(file);
     if (!valid) {
       toast.error(error);
@@ -49,6 +50,7 @@ export default function DocumentSection() {
   const handleDownload = (doc) => {
     const url = doc.url || doc.file_url;
     if (!url) return;
+
     const link = document.createElement('a');
     link.href = url;
     link.download = doc.file_name || 'document';

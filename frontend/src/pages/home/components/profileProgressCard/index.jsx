@@ -11,6 +11,7 @@ import { ROUTES } from '~/utils/routes';
 export default function ProfileProgressCard() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { data } = useProfile({ enabled: isAuthenticated });
+
   const profile = data ?? {};
   const { percent, missingLabels } = getProfileCompletion(profile);
 

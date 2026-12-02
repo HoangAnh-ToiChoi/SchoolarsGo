@@ -18,6 +18,7 @@ export default function ChecklistRow({ item, document, uploading, readOnly, onTo
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+
     const error = validateFile(file);
     if (error) toast.error(error);
     else onUpload(file);

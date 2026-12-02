@@ -12,6 +12,7 @@ export default function SimilarScholarships({ scholarship }) {
   const { id, country, degree } = scholarship;
   // Lấy dư 1 vì kết quả có thể chứa chính học bổng đang xem
   const { data, isLoading, isError } = useScholarships({ country, degree, limit: SIMILAR_LIMIT + 1 });
+
   const items = (data?.items ?? []).filter((s) => s.id !== id).slice(0, SIMILAR_LIMIT);
 
   if (isError || (!isLoading && items.length === 0)) return null;
