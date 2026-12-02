@@ -44,3 +44,11 @@ test('toIelts: loại không quy đổi được, thiếu điểm, điểm ngoà
   assert.equal(toIelts('TOEIC', 5), null);
   assert.equal(toIelts('IELTS', -1), null);
 });
+
+test('extractIeltsScore đọc english_level qua cùng bảng quy đổi', () => {
+  assert.equal(extractIeltsScore('IELTS 7.5'), 7.5);
+  assert.equal(extractIeltsScore('IELTS 10'), null);
+  assert.equal(extractIeltsScore('TOEFL iBT 100'), 7, 'trước đây 7.5: đổi theo bảng ETS (thay đổi có chủ ý)');
+  assert.equal(extractIeltsScore('Tiếng Anh khá'), null);
+  assert.equal(extractIeltsScore(null), null);
+});

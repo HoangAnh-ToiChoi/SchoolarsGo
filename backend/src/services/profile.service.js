@@ -1,6 +1,6 @@
 import { AppError, profile as profileErrors } from '~/constants/errors.js';
 import { PROFILE_VALID_DEGREES, PROFILE_ENGLISH_LEVEL_MAX, PROFILE_DEFAULT_GPA_SCALE, PROFILE_STORED_GPA_SCALE } from '~/constants/profile.js';
-import { toGpa4 } from '~/utils/gpa.js';
+import { toGpa4 } from '~/utils/eligibility.js';
 import profileModel from '~/models/profile.model.js';
 
 class ProfileService {

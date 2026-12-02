@@ -3,7 +3,7 @@ import cvTextService from '~/services/cvText.service.js';
 import removeContactInfo from '~/utils/removeContactInfo.js';
 import keepBirthYearOnly from '~/utils/keepBirthYearOnly.js';
 import withTimeout from '~/utils/withTimeout.js';
-import { toGpa4 } from '~/utils/gpa.js';
+import { toGpa4 } from '~/utils/eligibility.js';
 import { CV_PROMPT } from '~/constants/cvPrompt.js';
 import {
   CV_AI_TIMEOUT_MS, CV_GENERATION_CONFIG, CV_TAG_OPEN, CV_TAG_CLOSE,
@@ -54,8 +54,11 @@ class CvExtractService {
   }
 
   #toDraft(parsed) {
+    const gpa4 = toGpa4(parsed.gpa, parsed.gpa_scale);
+
     return {
-      gpa: toGpa4(parsed.gpa, parsed.gpa_scale),
+      // Không đọc được thì bỏ hẳn trường (undefined), không gửi null: FE gửi lại null thì z.coerce biến thành GPA 0
+      gpa: gpa4 ?? undefined,
       certificates: parsed.certificates?.filter(certificate => this.#hasValidScore(certificate)),
       birth_year: parsed.birth_year,
       current_degree: parsed.current_degree,

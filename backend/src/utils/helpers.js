@@ -1,25 +1,15 @@
-/** Lấy điểm IELTS từ chuỗi như "IELTS 7.5". TOEFL iBT thì quy đổi gần đúng sang thang IELTS (94 ≈ 7.5). Không nhận ra → null. */
+import { CERTIFICATE } from '~/constants/eligibility.js';
+import { toIelts } from '~/utils/eligibility.js';
+
+/** Lấy điểm IELTS từ chuỗi như "IELTS 7.5" hoặc "TOEFL iBT 100" (quy đổi theo constants/eligibility.js). Không nhận ra → null. */
 const extractIeltsScore = englishLevel => {
   if (!englishLevel) return null;
 
   const ieltsMatch = englishLevel.match(/IELTS\s*(\d+\.?\d*)/i);
-  if (ieltsMatch) {
-    const score = parseFloat(ieltsMatch[1]);
-    return score >= 0 && score <= 9 ? score : null;
-  }
+  if (ieltsMatch) return toIelts(CERTIFICATE.IELTS, ieltsMatch[1]);
 
   const toeflMatch = englishLevel.match(/TOEFL\s*i?BT?\s*(\d+)/i);
-  if (toeflMatch) {
-    const score = parseInt(toeflMatch[1]);
-    if (score >= 118) return 9;
-    if (score >= 113) return 8.5;
-    if (score >= 102) return 8;
-    if (score >= 94) return 7.5;
-    if (score >= 79) return 7;
-    if (score >= 60) return 6;
-    if (score >= 40) return 5;
-    if (score >= 0) return 4;
-  }
+  if (toeflMatch) return toIelts(CERTIFICATE.TOEFL, toeflMatch[1]);
 
   return null;
 };
