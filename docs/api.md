@@ -101,7 +101,21 @@ Requires auth. Body `{ current_password, new_password }` (new password 8 to 128 
 ### Session check on every request
 `auth` / `optionalAuth` look up `user_sessions` (joined with `users`) on each request. A revoked or expired session, or a locked user, returns 401 `SESSION_REVOKED` right away; `role` always comes from the DB, so demoting an admin takes effect on the next request. The same query refreshes `user_sessions.last_used_at` at most once a minute per session.
 
-`loginEmailLimiter` counts failed logins per email only (20 per 15 minutes in production). Deliberate trade-off: someone who types a wrong password past the limit also blocks the real owner until the window ends.
+### Login lockout per email (progressive)
+Wrong passwords for a real email are counted in the `users` table (migration `021_loginLockout.sql`), so the count survives a server restart. The in-memory per-IP+email and per-email limiters were removed; `loginIpLimiter` (50 per 15 minutes per IP) stays against spraying many emails from one IP.
+
+| Step | Trigger | Result |
+|------|---------|--------|
+| Warning | 3 attempts left before a lock | `401 INVALID_CREDENTIALS`, `errors: { attempts_left, will_block, lock_minutes }` |
+| Lock 1 | 10 wrong passwords | `429 LOGIN_TEMP_LOCKED` for 10 minutes |
+| Lock 2 | 5 more wrong passwords | `429 LOGIN_TEMP_LOCKED` for 20 minutes (doubles each time) |
+| Block | 5 more wrong passwords (third lock) | `403 LOGIN_BLOCKED` until the owner resets the password by email |
+
+- `LOGIN_TEMP_LOCKED` carries `errors: { retry_after_seconds }` so the page can show a countdown.
+- While locked or blocked, even the **correct** password is rejected (otherwise the lock would be pointless).
+- A correct login or a password reset sets the counter, level and block back to zero.
+- Emails that do not exist are not counted and always get the plain `INVALID_CREDENTIALS`.
+- Trade-off, chosen on purpose: anyone can type wrong passwords for someone else's email and lock them out. The way out for the real owner is "Forgot password" (the reset link is sent to the email, so only the owner can use it). There is no admin screen to unlock yet.
 
 ---
 
@@ -612,8 +626,8 @@ Get scholarship recommendations based on user profile (auth required).
 
 | Endpoint | Limit |
 |----------|-------|
-| POST /api/auth/login | 5 req / phút / IP |
-| POST /api/auth/register | 3 req / phút / IP |
+| POST /api/auth/login | 50 req / 15 phút / IP (production), cộng khóa tăng dần theo email, xem "Login lockout per email" |
+| POST /api/auth/register | 10 req / giờ / IP (production) |
 | All other endpoints | 100 req / phút / user |
 
 ---
