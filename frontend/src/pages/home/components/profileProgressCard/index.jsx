@@ -4,23 +4,14 @@ import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { useProfile } from '~/hooks/useProfile';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
+import { getProfileCompletion } from '~/utils/profileCompletion';
 import { ROUTES } from '~/utils/routes';
-
-// Các trường hồ sơ mà thuật toán gợi ý cần
-const REQUIRED_FIELDS = [
-  { key: 'gpa', label: 'GPA' },
-  { key: 'english_level', label: 'trình độ tiếng Anh' },
-  { key: 'target_country', label: 'quốc gia mục tiêu' },
-  { key: 'target_major', label: 'ngành mục tiêu' },
-  { key: 'target_degree', label: 'bậc học mục tiêu' },
-];
 
 export default function ProfileProgressCard() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { data } = useProfile({ enabled: isAuthenticated });
   const profile = data ?? {};
-  const missing = REQUIRED_FIELDS.filter((f) => !profile[f.key]);
-  const percent = Math.round(((REQUIRED_FIELDS.length - missing.length) / REQUIRED_FIELDS.length) * 100);
+  const { percent, missingLabels } = getProfileCompletion(profile);
 
   // Dải ngang gọn ở đầu trang chủ: không chiếm cột riêng để lưới học bổng đủ 3 thẻ một hàng
   return (
@@ -30,8 +21,8 @@ export default function ProfileProgressCard() {
         <p className="mt-0.5 truncate text-ui text-fg-muted">
           {!isAuthenticated
             ? 'Đăng nhập và điền hồ sơ để hệ thống gợi ý học bổng hợp với bạn.'
-            : missing.length > 0
-              ? `Còn thiếu: ${missing.map((f) => f.label).join(', ')}`
+            : missingLabels.length > 0
+              ? `Còn thiếu: ${missingLabels.join(', ')}`
               : 'Hồ sơ đã đủ thông tin để gợi ý học bổng.'}
         </p>
       </div>
