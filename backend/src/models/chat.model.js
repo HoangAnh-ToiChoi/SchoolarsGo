@@ -1,4 +1,5 @@
 import getSupabase from '~/configs/supabase.js';
+import { degreeWishFilter, onlyOpen } from '~/utils/scholarshipFilter.js';
 
 const PROFILE_COLUMNS = 'gpa, english_level, target_country, target_degree';
 const SCHOLARSHIP_COLUMNS =
@@ -15,17 +16,14 @@ class ChatModel {
     return data;
   }
 
-  /** Học bổng còn hạn (hạn chưa rõ vẫn tính là còn) khớp bộ lọc; hạn gần nhất lên trước. */
+  /** Học bổng còn hạn (cùng luật trang chủ: utils/scholarshipFilter.js) khớp bộ lọc; hạn gần nhất lên trước. */
   async findScholarships(filters, limit) {
-    const nowIso = new Date().toISOString();
-    let query = getSupabase()
-      .from('scholarships')
-      .select(SCHOLARSHIP_COLUMNS)
-      .eq('is_active', true)
-      .or(`deadline.is.null,deadline.gte.${nowIso}`);
+    const base = getSupabase().from('scholarships').select(SCHOLARSHIP_COLUMNS);
+    let query = onlyOpen(base);
 
+    const degreeFilter = degreeWishFilter(filters.degree);
     if (filters.country) query = query.ilike('country', `%${filters.country}%`);
-    if (filters.degree) query = query.or(`degree.eq.${filters.degree},degree.eq.Any`);
+    if (degreeFilter) query = query.or(degreeFilter);
     if (filters.min_gpa) query = query.or(`min_gpa.is.null,min_gpa.lte.${filters.min_gpa}`);
     if (filters.min_ielts) query = query.or(`min_ielts.is.null,min_ielts.lte.${filters.min_ielts}`);
 

@@ -114,7 +114,7 @@ test('AlertMatchModel.findMatchingIds dùng đúng luật lọc trang chủ (app
   assert.ok(called(calls, 'eq', 'is_active', true));
   assert.ok(called(calls, 'ilike', 'country', '%Japan%'));
   assert.ok(called(calls, 'ilike', 'field_of_study', '%Eng%'));
-  assert.ok(called(calls, 'eq', 'degree', 'Master'));
+  assert.ok(orFilters(calls).includes('degree.eq.Master,degree.eq.Any'), 'theo dõi Master gồm cả học bổng nhận mọi bậc');
   assert.ok(called(calls, 'eq', 'coverage', 'Full'));
   assert.ok(called(calls, 'eq', 'language', 'English'));
   assert.ok(called(calls, 'gte', 'amount', 1000));
@@ -135,6 +135,7 @@ test('AlertMatchModel.findMatchingIds: bộ lọc rỗng trong DB không thêm �
   await alertMatchModel.findMatchingIds({}, ['s1']);
   assert.ok(!calls.some(([m]) => m === 'ilike'));
   assert.ok(!called(calls, 'eq', 'degree'));
+  assert.ok(!orFilters(calls).some((f) => f.startsWith('degree.')));
 });
 
 test('AlertMatchModel.findUsedQuotaSince chỉ lấy new_match từ mốc since, có thứ tự cố định để phân trang', async () => {

@@ -1,4 +1,5 @@
 import * as database from '~/configs/database.config.js';
+import { openDeadlineSql } from '~/utils/deadline.js';
 
 class AdminModel {
   async countTotalUsers() {
@@ -22,10 +23,11 @@ class AdminModel {
     return parseInt(result.total, 10);
   }
 
+  // "Học bổng còn hạn" trên dashboard: đúng số học bổng người dùng đang thấy (cùng luật hạn nộp theo ngày VN)
   async countActiveScholarships() {
     const sql = `
       SELECT COUNT(*) AS total FROM scholarships
-      WHERE is_active = true AND deadline > NOW()
+      WHERE is_active = true AND ${openDeadlineSql()}
     `;
     const result = await this.#queryOne(sql);
     return parseInt(result.total, 10);

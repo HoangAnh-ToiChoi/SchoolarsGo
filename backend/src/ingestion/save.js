@@ -1,3 +1,5 @@
+import { isDeadlineOpen } from '~/utils/deadline.js';
+
 /**
  * BƯỚC 7 — Ghi vào bảng `scholarships` (câu SQL nằm ở store.js).
  *
@@ -9,8 +11,9 @@
  *                            chưa có                                      → THÊM MỚI
  */
 
+// existing.deadline là ngày 'YYYY-MM-DD' (store.findExisting): hôm nay là ngày hạn thì dòng cũ vẫn còn hạn
 function isExpired(existing, now) {
-  return Boolean(existing.deadline) && new Date(existing.deadline) < now;
+  return !isDeadlineOpen(existing.deadline, now);
 }
 
 /** Một dòng đã kéo về đi vào nhánh nào: insert | update | renew | skip. */

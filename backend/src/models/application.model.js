@@ -1,4 +1,5 @@
 import getSupabase from '~/configs/supabase.js';
+import { onlyOpen } from '~/utils/scholarshipFilter.js';
 
 const DEFAULT_CHECKLIST = [
   { item: 'CV', done: false },
@@ -78,9 +79,10 @@ class ApplicationModel {
     return count;
   }
 
-  /** Học bổng còn mở nhận đơn (có và chưa bị tắt). */
+  /** Học bổng còn mở nhận đơn: có, chưa bị tắt và chưa quá ngày hạn giờ VN (cùng luật trang chủ). */
   async isScholarshipOpen(scholarshipId) {
-    const { data, error } = await getSupabase().from('scholarships').select('id').eq('id', scholarshipId).eq('is_active', true).maybeSingle();
+    const query = getSupabase().from('scholarships').select('id').eq('id', scholarshipId);
+    const { data, error } = await onlyOpen(query).maybeSingle();
     if (error) throw error;
     return !!data;
   }

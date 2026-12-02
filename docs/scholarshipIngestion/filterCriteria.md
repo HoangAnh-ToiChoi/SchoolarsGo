@@ -17,7 +17,7 @@ Mã nguồn: `backend/src/ingestion/filter.js` (luật và từ khoá nằm cùn
 | Mã | Điều kiện loại | Cách kiểm tra |
 |---|---|---|
 | R1 | Không phải học bổng cho sinh viên | (a) Chuyên mục là `jobs`, `internships`, `conferences`, `competitions`, `events`... (b) Tiêu đề chứa `job`, `vacancy`, `hiring`, `conference`, `internship`, `contest`... trừ khi tiêu đề cũng có `scholarship`/`fellowship`/`funded`. (c) **Bài hướng dẫn, danh sách**: "How to apply...", "Top 10...", "8 Asian Countries With...". (d) **Tài trợ cho tổ chức/dự án**: `challenge`, `call for proposals`, `research grant`, `fund for`, `grants for NGOs/startups...`. Nhóm (c) và (d) không có ngoại lệ "scholarship" |
-| R2 | Đã hết hạn | Hạn nộp nhỏ hơn ngày hiện tại |
+| R2 | Đã hết hạn | Ngày hạn nộp trước hôm nay giờ VN (hạn là hôm nay vẫn nhận; luật chung ở `backend/src/utils/deadline.js`) |
 | R3 | Bài cũ, không rõ hạn | Không có hạn nộp và bài đăng cách đây hơn 12 tháng |
 | R4 | Loại trừ người Việt | Nội dung nêu chỉ dành cho khu vực khác: `Africans only`, `EU/EEA citizens`, `US citizens`, `UK residents`, `Commonwealth citizens only` |
 | R5 | Thiếu link bài | Không có `link` dạng `https://...` hợp lệ |
@@ -48,7 +48,7 @@ Học bổng "mở cho mọi quốc tịch" được giữ lại nhưng điểm 
 | Việc | Quy tắc |
 |---|---|
 | Hạn nộp không rõ | Lưu `null` (cột `deadline` cho phép NULL từ migration 003). Giao diện hiện "Chưa rõ hạn nộp". **Không dùng ngày giả 2099-01-01.** API vẫn trả học bổng chưa rõ hạn |
-| Cách tìm hạn nộp | Lấy ngày đứng ngay sau từ khoá `deadline`, `apply by`, `applications close`... Nhiều ngày thì chọn ngày gần nhất còn hạn; chỉ có tháng-năm thì lấy cuối tháng |
+| Cách tìm hạn nộp | Lấy ngày đứng ngay sau từ khoá `deadline`, `apply by`, `applications close`... Nhiều ngày thì chọn ngày gần nhất còn hạn; chỉ có tháng-năm thì lấy cuối tháng. Kết quả là ngày `'YYYY-MM-DD'` (không phải Date) để pg không lệch theo múi giờ máy chạy; nước và mức tài trợ ghi giá trị chuẩn (`utils/scholarshipVocabulary.js`) |
 | Nước đến học | Thứ tự tin cậy: nhãn trong bài (`Study in:`, `Host Country:`, `Location of the Opportunity`) → tên nước trong tiêu đề → gợi ý từ chuyên mục (chỉ slug dạng `uk-scholarships`). Không tìm ra thì ghi `International`. Lý do: chuyên mục của một số nguồn là vùng đủ điều kiện, không phải nước đến học |
 | Làm sạch tiêu đề | Bỏ đuôi `\| Fully Funded`, `\| Study in ...`, `\| Step-by-Step ...` |
 | Bậc học | Chỉ `Bachelor`, `Master`, `PhD`, `Any`. Giá trị lạ thì thành `Any` |
