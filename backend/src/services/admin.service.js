@@ -6,6 +6,7 @@ import { toStoredDeadline } from '~/utils/deadline.js';
 import { toCountryValue, toCoverageValue } from '~/utils/scholarshipVocabulary.js';
 import adminModel from '~/models/admin.model.js';
 import sessionService from './session.service.js';
+import loginLockService from './loginLock.service.js';
 
 class AdminService {
   async fetchDashboardStats() {
@@ -62,6 +63,16 @@ class AdminService {
     const user = await adminModel.findUserById(userId);
     this.#guardFound(user, adminErrors.USER_NOT_FOUND);
     return user;
+  }
+
+  // Mở khóa đăng nhập (khóa tạm hoặc block do nhập sai mật khẩu); khác với khóa tài khoản is_active
+  async unlockLogin(targetUserId) {
+    const user = await adminModel.findUserById(targetUserId);
+    this.#guardFound(user, adminErrors.USER_NOT_FOUND);
+
+    await loginLockService.reset(targetUserId);
+
+    return { ...user, login_lock_level: 0, login_locked_until: null, login_blocked_at: null };
   }
 
   async changeUserRole(targetUserId, newRole, adminId) {

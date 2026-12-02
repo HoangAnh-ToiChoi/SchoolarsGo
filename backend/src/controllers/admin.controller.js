@@ -48,6 +48,11 @@ class AdminController {
     return res.success(user);
   }
 
+  async unlockLogin(req, res) {
+    const user = await adminService.unlockLogin(req.params.id);
+    return res.success(user, 'Đã mở khóa đăng nhập');
+  }
+
   async createScholarship(req, res) {
     const scholarship = await adminService.addScholarship(req.body);
     return res.created(scholarship, 'Đã tạo học bổng');

@@ -23,6 +23,8 @@ router.patch('/users/:id/role', validate(adminUpdateUserRoleSchema), adminContro
 
 router.patch('/users/:id/status', validate(adminUpdateUserStatusSchema), adminController.updateUserStatus);
 
+router.post('/users/:id/unlockLogin', adminController.unlockLogin);
+
 router.post('/scholarships', validate(adminCreateScholarshipSchema), adminController.createScholarship);
 
 router.patch('/scholarships/:id', validate(adminUpdateScholarshipSchema), adminController.updateScholarship);

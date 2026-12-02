@@ -3,7 +3,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 
-import { closeDb, createClient, registerUser, sql, startServer, stopServer, uniqueEmail } from './helpers/app.js';
+import { closeDb, createClient, registerAdmin, registerUser, sql, startServer, stopServer, uniqueEmail } from './helpers/app.js';
 
 before(async () => {
   await startServer();
@@ -145,5 +145,24 @@ describe('Quên / đặt lại mật khẩu', () => {
     assert.equal(again.status, 400, 'token dùng lại được');
     const old = await u.client.request('POST', '/api/auth/refresh');
     assert.equal(old.status, 401, 'phiên cũ vẫn refresh được sau khi đặt lại mật khẩu');
+  });
+});
+
+describe('Admin mở khóa đăng nhập', () => {
+  it('user bị block đăng nhập, admin mở thì đăng nhập lại được; user thường không gọi được', async () => {
+    const victim = await registerUser('unlockVictim');
+    const admin = await registerAdmin('unlocker');
+    await sql(`UPDATE users SET login_lock_level = 3, login_blocked_at = now() WHERE email = $1`, [victim.email]);
+    const blocked = await createClient().request('POST', '/api/auth/login', { body: { email: victim.email, password: victim.password } });
+    assert.equal(blocked.status, 403, JSON.stringify(blocked.json));
+
+    const byUser = await victim.client.request('POST', `/api/admin/users/${victim.user.id}/unlockLogin`);
+    assert.equal(byUser.status, 403, 'user thường mở khóa được');
+
+    const ok = await admin.client.request('POST', `/api/admin/users/${victim.user.id}/unlockLogin`);
+    assert.equal(ok.status, 200, JSON.stringify(ok.json));
+    assert.equal(ok.json.data.login_blocked_at, null);
+    const again = await createClient().request('POST', '/api/auth/login', { body: { email: victim.email, password: victim.password } });
+    assert.equal(again.status, 200, JSON.stringify(again.json));
   });
 });
