@@ -7,6 +7,7 @@ import { RESET_TOKEN_TTL_MS, SESSION_REVOKE_REASON } from '~/constants/auth.js';
 import authModel from '~/models/auth.model.js';
 import hashService from '~/utils/hash.js';
 import sessionService from './session.service.js';
+import loginLockService from './loginLock.service.js';
 import tokenService from './token.service.js';
 import { getFrontendUrl } from '~/configs/app.config.js';
 
@@ -24,15 +25,23 @@ class AuthService {
 
   async login(email, password, userAgent) {
     const user = await authModel.findByEmailWithCredentials(email);
-    if (!user || !(await hashService.compare(password, user.password_hash))) {
-      throw new AppError(authorization.INVALID_CREDENTIALS);
-    }
+    if (user) loginLockService.assertCanTry(user);
+    await this.#verifyPassword(user, password);
     if (user.is_active === false) throw new AppError(authorization.ACCOUNT_LOCKED);
 
+    await loginLockService.reset(user.id);
     await authModel.updateLastLogin(user.id);
     const session = await sessionService.start(user, userAgent);
 
     return session;
+  }
+
+  // Sai mật khẩu của email có thật thì đếm vào bộ khóa; email không tồn tại chỉ báo sai chung
+  async #verifyPassword(user, password) {
+    if (!user) throw new AppError(authorization.INVALID_CREDENTIALS);
+
+    const matches = await hashService.compare(password, user.password_hash);
+    if (!matches) await loginLockService.rejectWrongPassword(user);
   }
 
   async getMe(userId) {
@@ -87,6 +96,7 @@ class AuthService {
     const passwordHash = await hashService.hash(newPassword);
     await authModel.clearResetToken(user.id, passwordHash);
     await sessionService.endAllForUser(user.id, SESSION_REVOKE_REASON.PASSWORD_RESET);
+    await loginLockService.reset(user.id);
   }
 
   // Đổi xong thì các máy khác bị đá, máy đang dùng (sessionId) giữ nguyên

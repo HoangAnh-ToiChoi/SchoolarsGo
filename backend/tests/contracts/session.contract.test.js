@@ -12,6 +12,9 @@ const sessionModelRef = mockService(srcUrl('models/session.model.js'));
 const authModelRef = mockService(srcUrl('models/auth.model.js'));
 const adminModelRef = mockService(srcUrl('models/admin.model.js'));
 const hashRef = mockService(srcUrl('utils/hash.js'));
+// Đặt lại mật khẩu và đăng nhập đúng đều gọi reset khóa đăng nhập; chi tiết khóa nằm ở loginLock.contract.test.js
+const loginLockRef = mockService(srcUrl('models/loginLock.model.js'));
+loginLockRef.current = { reset: async () => {} };
 
 const { default: tokens } = await import('~/services/token.service.js');
 const { default: sessions } = await import('~/services/session.service.js');

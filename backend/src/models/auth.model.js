@@ -10,7 +10,7 @@ class AuthModel {
   async findByEmailWithCredentials(email) {
     const { data, error } = await getSupabase()
       .from('users')
-      .select('id, email, password_hash, full_name, avatar_url, phone, date_of_birth, role, is_active, created_at')
+      .select('id, email, password_hash, full_name, avatar_url, phone, date_of_birth, role, is_active, created_at, login_lock_level, login_locked_until, login_blocked_at')
       .eq('email', email)
       .maybeSingle();
     if (error) throw error;

@@ -5,8 +5,6 @@ import { registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema,
 import validate from '~/middlewares/validate.js';
 import { auth } from '~/middlewares/auth.js';
 import {
-  loginLimiter,
-  loginEmailLimiter,
   loginIpLimiter,
   registerLimiter,
   forgotPasswordIpLimiter,
@@ -19,7 +17,7 @@ import {
 const router = Router();
 
 router.post('/register', registerLimiter, validate(registerSchema), authController.register);
-router.post('/login', loginIpLimiter, loginEmailLimiter, loginLimiter, validate(loginSchema), authController.login);
+router.post('/login', loginIpLimiter, validate(loginSchema), authController.login);
 router.post('/refresh', refreshLimiter, authController.refresh);
 router.post('/logout', authController.logout);
 router.get('/me', auth, authController.me);

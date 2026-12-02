@@ -9,6 +9,15 @@ const MAX_ACTIVE_SESSIONS = 3;
 const SESSION_TOUCH_INTERVAL_SECONDS = 60;
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const PASSWORD_MIN_LENGTH = 8;
+
+// Khóa đăng nhập theo email (docs/authSession/plan.md): sai 10 lần thì khóa 10 phút, rồi cứ sai thêm 5 lần
+// là khóa lần nữa với thời gian gấp đôi (20 phút); lần khóa thứ 3 thì block email tới khi đặt lại mật khẩu.
+const LOGIN_FIRST_LOCK_ATTEMPTS = 10;
+const LOGIN_NEXT_LOCK_ATTEMPTS = 5;
+const LOGIN_LOCK_BASE_MS = 10 * 60 * 1000;
+const LOGIN_BLOCK_AT_LEVEL = 3;
+// Còn từng này lần sai là bắt đầu cảnh báo "sắp bị khóa"
+const LOGIN_WARN_ATTEMPTS_LEFT = 3;
 const PASSWORD_MAX_LENGTH = 128;
 
 // Đoán tên thiết bị từ User-Agent: gặp mẫu nào trước dùng mẫu đó (Edge và Chrome cùng chứa "Chrome/").
@@ -45,6 +54,11 @@ export {
   SESSION_TOUCH_INTERVAL_SECONDS,
   RESET_TOKEN_TTL_MS,
   PASSWORD_MIN_LENGTH,
+  LOGIN_FIRST_LOCK_ATTEMPTS,
+  LOGIN_NEXT_LOCK_ATTEMPTS,
+  LOGIN_LOCK_BASE_MS,
+  LOGIN_BLOCK_AT_LEVEL,
+  LOGIN_WARN_ATTEMPTS_LEFT,
   PASSWORD_MAX_LENGTH,
   DEVICE_BROWSERS,
   DEVICE_PLATFORMS,

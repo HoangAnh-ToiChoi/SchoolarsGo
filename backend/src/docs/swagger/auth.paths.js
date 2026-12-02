@@ -59,7 +59,9 @@ const authPaths = {
       requestBody: { required: true, content: jsonContent(loginBody) },
       responses: {
         200: jsonResponse('Đăng nhập thành công', SESSION_USER_BODY),
-        401: { description: 'Email hoặc password sai' },
+        401: { description: 'Email hoặc password sai; còn ≤ 3 lần trước khi khóa thì kèm errors.attempts_left' },
+        403: { description: 'LOGIN_BLOCKED: email bị khóa hẳn do sai quá nhiều lần, đặt lại mật khẩu để mở' },
+        429: { description: 'LOGIN_TEMP_LOCKED: khóa tạm 10 phút rồi gấp đôi, kèm errors.retry_after_seconds' },
       },
     },
   },
