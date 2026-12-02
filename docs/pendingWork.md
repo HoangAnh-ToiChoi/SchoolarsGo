@@ -143,3 +143,8 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.cloud --all
 - **Migration tự chạy** (`chore/autoMigrate`, chờ merge): sau khi đã chạy tay lần đầu và kiểm schema production, đặt biến `AUTO_MIGRATE=true` trên Railway.
 - **Railway ngừng đọc `railway.json` từ 01/01/2027** (docs.railway.com/config-as-code): trước đó chuyển healthcheck, start command, pre-deploy command sang `.railway/railway.ts` hoặc Dashboard.
 - `npm run lint` của BE còn 42 cảnh báo (`no-console`, `no-param-reassign` ở `scholarship.model`), 0 lỗi.
+- Xét điều kiện (AI gợi ý Phần 2): `scholarships.eligible_nationalities`, `max_age` chỉ admin nhập tay; bộ kéo học bổng không điền nên học bổng kéo về luôn "Chưa rõ" ở hai tiêu chí này (`overall` hiếm khi là `eligible`). Muốn tự điền thì thêm bước trích xuất ở ingestion (chưa làm).
+- Form admin học bổng chưa có ô `min_gpa` / `min_ielts` dù `admin.validation` đã nhận hai trường này.
+- Danh sách quốc tịch trong hồ sơ (`pages/profile/constants/nationalityOptions.js`) có 27 nước; người dùng nước khác chưa chọn được.
+- `extractIeltsScore` chỉ nhận "TOEFL iBT 100" / "TOEFL IBT 100": regex bắt buộc chữ `B` nên "TOEFL 100" trả `null`.
+- Bản demo tính xét điều kiện bằng bản rút gọn ở FE (`utils/demo/evaluateDemoEligibility.js`): đổi luật hoặc chữ ở `eligibility.service` thì sửa cả đây.
