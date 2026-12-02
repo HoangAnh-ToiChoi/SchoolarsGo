@@ -28,6 +28,7 @@ export function useChatConversation() {
       .then((res) => {
         const history = res.data?.data?.messages || [];
         if (history.length === 0) return;
+
         setMessages([WELCOME_MESSAGE, ...history]);
         setHasHistory(true);
       })
@@ -45,6 +46,7 @@ export function useChatConversation() {
   async function sendMessage(text) {
     const content = text.trim();
     if (!content || isLoading) return;
+
     if (content.length > CHAT_MAX_LENGTH) {
       appendReply(MESSAGE_TOO_LONG);
       setInput('');
@@ -67,6 +69,7 @@ export function useChatConversation() {
   }
 
   const isIdle = historyLoaded && !isLoading;
+
   return {
     messages,
     hasHistory,
