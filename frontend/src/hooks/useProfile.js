@@ -21,6 +21,8 @@ export const useUpdateProfile = () => {
     mutationFn: (data) => profileService.updateProfile(data),
     onSuccess: (response) => {
       queryClient.setQueryData(['profile'], toPayload(response));
+      // Kết quả "Bạn có đủ điều kiện?" tính từ hồ sơ nên phải tính lại
+      queryClient.invalidateQueries({ queryKey: ['eligibility'] });
       // Gợi ý chấm điểm theo hồ sơ: đổi hồ sơ thì danh sách gợi ý cũ không còn đúng
       queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
       toast.success('Cập nhật profile thành công');

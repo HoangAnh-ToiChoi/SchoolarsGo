@@ -11,6 +11,7 @@ import DetailHeader from '~/pages/scholarshipDetail/components/detailHeader';
 import DetailMessage from '~/pages/scholarshipDetail/components/detailMessage';
 import DetailTabs from '~/pages/scholarshipDetail/components/detailTabs';
 import DetailSkeleton from '~/pages/scholarshipDetail/components/detailSkeleton';
+import EligibilityPanel from '~/pages/scholarshipDetail/components/eligibilityPanel';
 import SimilarScholarships from '~/pages/scholarshipDetail/components/similarScholarships';
 import { buildSections } from '~/pages/scholarshipDetail/helpers';
 
@@ -62,8 +63,9 @@ export default function ScholarshipDetailPage() {
           <DetailTabs sections={sections} />
         </div>
         {/* Màn hình hẹp: khung hành động lên trước nội dung để nút nộp đơn luôn trong tầm mắt */}
-        <aside aria-label="Hành động" className="order-first mt-6 lg:sticky lg:top-sticky lg:order-none">
+        <aside aria-label="Hành động" className="order-first mt-6 flex flex-col gap-3.5 lg:sticky lg:top-sticky lg:order-none">
           <ActionPanel scholarship={scholarship} />
+          <EligibilityPanel scholarshipId={scholarship.id} />
         </aside>
       </Reveal>
 
