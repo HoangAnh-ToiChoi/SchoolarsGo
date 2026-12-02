@@ -64,6 +64,7 @@ export const useUpdateApplication = () => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData(key);
       if (previous) queryClient.setQueryData(key, { ...previous, ...data });
+
       return { previous };
     },
     onError: (error, { id }, context) => {

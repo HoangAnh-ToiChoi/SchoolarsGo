@@ -46,6 +46,7 @@ export const useUploadDocument = () => {
       const formData = new FormData();
       formData.append('type', type);
       formData.append('file', file);
+
       return documentService.upload(formData);
     },
     onSuccess: () => {
