@@ -13,6 +13,7 @@ const useScholarships = (ids) => {
   const q1 = useScholarship(ids[0]);
   const q2 = useScholarship(ids[1]);
   const q3 = useScholarship(ids[2]);
+
   return [q1, q2, q3].slice(0, ids.length);
 };
 
