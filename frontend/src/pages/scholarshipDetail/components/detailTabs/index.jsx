@@ -30,9 +30,11 @@ export default function DetailTabs({ sections }) {
 // Chọn cách hiển thị theo loại dữ liệu của mục
 function SectionPanel({ section }) {
   const { id, text, items = [] } = section;
+
   if (text) return <TextContent>{text}</TextContent>;
   // Dữ liệu chỉ có một đoạn văn (không xuống dòng) thì hiện như đoạn văn, không ép thành danh sách
   if (items.length === 1) return <TextContent>{items[0]}</TextContent>;
   if (id === 'documents') return <DocumentGrid items={items} />;
+
   return <CheckList items={items} tone={id === 'benefits' ? 'success' : 'brand'} />;
 }
