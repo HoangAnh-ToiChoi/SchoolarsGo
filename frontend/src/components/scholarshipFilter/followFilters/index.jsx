@@ -10,6 +10,7 @@ import { cn } from '~/utils/cn';
 export default function FollowFilters({ draft }) {
   const { follow, isPending } = useFollowFilters();
   const hintId = useId();
+
   const filters = pickUsedFilters(draft);
   const isEmpty = Object.keys(filters).length === 0;
   const isUnfollowable = Boolean(findUnfollowableKey(filters));
