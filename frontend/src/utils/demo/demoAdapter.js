@@ -1,5 +1,8 @@
-import { DEMO_APPLICATIONS, DEMO_DOCUMENTS, DEMO_PROFILE, DEMO_SCHOLARSHIPS } from '~/utils/demo/demoData';
-import { getDeadlineInfo, getScope, sortByDeadline } from '~/utils/scholarship';
+import { DEMO_APPLICATIONS, DEMO_DOCUMENTS, DEMO_PROFILE, DEMO_SCHOLARSHIPS, DEMO_USER } from '~/utils/demo/demoData';
+import { demoAlertResponse, demoNewMatches } from '~/utils/demo/demoAlerts';
+import { NOTIFICATION_TYPE } from '~/utils/constants';
+import { getDeadlineInfo, sortByDeadline } from '~/utils/scholarship';
+import { filterDemoScholarships } from '~/utils/demo/filterDemoScholarships';
 
 // Axios adapter giả lập API cho bản demo tĩnh. Chỉ dùng khi VITE_DEMO_MODE=true.
 // Dữ liệu sửa tại chỗ nên luôn trả bản sao: trả lại cùng một đối tượng thì React Query coi như không đổi.
@@ -14,11 +17,10 @@ function demoNotifications() {
   const items = [...drafts, ...saved]
     .map((item) => ({ ...item, days_left: getDeadlineInfo(item.scholarship.deadline).daysLeft }))
     .filter((item) => item.days_left !== null && item.days_left >= 0 && item.days_left <= 14)
-    .map((item) => {
-      const id = `n-${item.scholarship.id}`;
-      return { id, type: 'deadline', ...item, read_at: readNotificationIds.has(id) ? new Date().toISOString() : null };
-    });
-  return sortByDeadline(items, (n) => n.scholarship.deadline);
+    .map((item) => ({ id: `n-${item.scholarship.id}`, type: NOTIFICATION_TYPE.deadline, alert: null, ...item }));
+  const sorted = sortByDeadline(items, (n) => n.scholarship.deadline);
+  const withReadState = (n) => ({ ...n, read_at: readNotificationIds.has(n.id) ? new Date().toISOString() : null });
+  return [...demoNewMatches(), ...sorted].map(withReadState);
 }
 
 // Giả lập độ trễ mạng. Thêm ?demoDelay=7000 vào URL để xem trạng thái tải chậm (> 5 giây).
@@ -29,22 +31,16 @@ const ok = (config, data) => wait().then(() => ({ data, status: 200, statusText:
 const fail = (config, message, status = 503) =>
   Promise.reject(Object.assign(new Error(message), { config, response: { status, data: { message } } }));
 
+// Tải tệp gửi FormData, không phải JSON
+const parseBody = (data) => (typeof data === 'string' ? JSON.parse(data) : {});
+
 export function demoAdapter(config) {
   const method = config.method.toUpperCase();
   const url = config.url.replace(/^\/+/, '/');
   const params = config.params ?? {};
 
   if (method === 'GET' && url === '/scholarships') {
-    let items = DEMO_SCHOLARSHIPS;
-    if (params.degree) items = items.filter((s) => s.degree === params.degree);
-    if (params.country) items = items.filter((s) => s.country === params.country);
-    if (params.scope) items = items.filter((s) => getScope(s) === params.scope);
-    if (params.coverage === 'Full') items = items.filter((s) => s.coverage === 'Toàn phần');
-    if (params.coverage === 'Partial') items = items.filter((s) => s.coverage === 'Một phần');
-    if (params.search) {
-      const q = String(params.search).toLowerCase();
-      items = items.filter((s) => `${s.title} ${s.provider}`.toLowerCase().includes(q));
-    }
+    let items = filterDemoScholarships(DEMO_SCHOLARSHIPS, params);
     // Học bổng chưa công bố hạn nộp xếp cuối
     const time = (s) => (s.deadline ? new Date(s.deadline).getTime() : Infinity);
     items = [...items].sort((a, b) => time(a) - time(b) || 0);
@@ -119,7 +115,12 @@ export function demoAdapter(config) {
     readNotificationIds.add(notification[1]);
     return ok(config, { success: true });
   }
+  const alertResult = demoAlertResponse(method, url, parseBody(config.data));
+  if (alertResult?.error) return fail(config, alertResult.error, alertResult.status);
+  if (alertResult) return ok(config, { success: true, data: alertResult.data });
   if (method === 'GET' && url === '/profile') return ok(config, { success: true, data: DEMO_PROFILE });
+  // Khôi phục phiên lúc mở app; thiếu thì bản demo tự đăng xuất ngay
+  if (method === 'GET' && url === '/auth/me') return ok(config, { success: true, data: DEMO_USER });
   if (method === 'POST' && url === '/auth/logout') return ok(config, { success: true });
 
   return fail(config, 'Bản demo chưa kết nối máy chủ, tính năng này tạm chưa dùng được');

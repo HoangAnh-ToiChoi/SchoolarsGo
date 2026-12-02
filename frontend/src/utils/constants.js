@@ -8,6 +8,14 @@ export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 export const REALTIME_SCHOLARSHIPS = { topic: 'scholarships', event: 'inserted' };
 export const REALTIME_NOTIFICATION_EVENT = 'notification';
 
+// Loại thông báo trên chuông
+export const NOTIFICATION_TYPE = { deadline: 'deadline', newMatch: 'new_match' };
+
+// Số theo dõi học bổng tối đa mỗi người (giống backend)
+export const ALERT_MAX_PER_USER = 5;
+// Độ dài tối đa mỗi tiêu chí chữ của theo dõi (giống backend)
+export const ALERT_TEXT_MAX = 100;
+
 // Pagination
 export const PAGE_SIZE = 10;
 export const MAX_LIMIT = 50;

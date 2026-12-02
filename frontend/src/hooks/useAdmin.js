@@ -1,11 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import adminService from '~/services/admin.service';
 import toast from 'react-hot-toast';
+import { RECOMMEND_KEY } from '~/hooks/useRecommend';
+import { toPage, toPayload } from '~/utils/apiPayload';
 
 const USERS_KEY = ['admin', 'users'];
 const SCHOLARSHIPS_KEY = ['scholarships'];
-// Sửa / xóa học bổng: trang chi tiết, danh sách đã lưu và đơn ứng tuyển cũng nhúng dữ liệu học bổng
-const SCHOLARSHIP_KEYS = [SCHOLARSHIPS_KEY, ['scholarship'], ['saved'], ['applications']];
+// Thêm học bổng: danh sách (kể cả nổi bật), quốc gia và gợi ý có thể đổi
+const CREATED_KEYS = [SCHOLARSHIPS_KEY, ['countries'], RECOMMEND_KEY];
+// Sửa / xóa học bổng: trang chi tiết, đã lưu, danh sách + chi tiết đơn và gợi ý cũng nhúng dữ liệu học bổng
+const SCHOLARSHIP_KEYS = [...CREATED_KEYS, ['scholarship'], ['saved'], ['applications'], ['application']];
 
 // Mọi thao tác admin cùng một nhịp: gọi API → làm mới danh sách liên quan → báo kết quả
 function useAdminMutation(mutationFn, { invalidate, success, failure }) {
@@ -24,19 +28,19 @@ function useAdminMutation(mutationFn, { invalidate, success, failure }) {
 export const useAdminStats = () =>
   useQuery({
     queryKey: ['admin', 'stats'],
-    queryFn: () => adminService.getStats().then((r) => r.data.data),
+    queryFn: () => adminService.getStats().then(toPayload),
   });
 
 export const useAdminChartStats = () =>
   useQuery({
     queryKey: ['admin', 'stats', 'chart'],
-    queryFn: () => adminService.getChartStats().then((r) => r.data.data),
+    queryFn: () => adminService.getChartStats().then(toPayload),
   });
 
 export const useAdminUsers = (filters) =>
   useQuery({
     queryKey: [...USERS_KEY, filters],
-    queryFn: () => adminService.getUsers(filters).then((r) => r.data),
+    queryFn: () => adminService.getUsers(filters).then(toPage),
     placeholderData: (prev) => prev,
   });
 
@@ -56,7 +60,7 @@ export const useUpdateUserStatus = () =>
 
 export const useAdminCreateScholarship = () =>
   useAdminMutation((data) => adminService.createScholarship(data), {
-    invalidate: SCHOLARSHIPS_KEY,
+    invalidate: CREATED_KEYS,
     success: 'Đã thêm học bổng',
     failure: 'Tạo thất bại',
   });
@@ -70,7 +74,7 @@ export const useAdminUpdateScholarship = () =>
 
 export const useAdminToggleFeatured = () =>
   useAdminMutation(({ id, isFeatured }) => adminService.toggleFeatured(id, isFeatured), {
-    invalidate: SCHOLARSHIPS_KEY,
+    invalidate: [SCHOLARSHIPS_KEY, ['scholarship']],
     success: 'Đã cập nhật nổi bật',
     failure: 'Cập nhật thất bại',
   });

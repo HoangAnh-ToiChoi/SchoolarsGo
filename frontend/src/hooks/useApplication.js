@@ -3,9 +3,19 @@ import { useSelector } from 'react-redux';
 import { applicationService } from '~/services/application.service';
 import toast from 'react-hot-toast';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
+import { toPage, toPayload } from '~/utils/apiPayload';
 
 // Backend trả học bổng kèm theo ở khóa `scholarships` (tên bảng của Supabase); đổi về `scholarship` cho dễ đọc
 const withScholarship = (app) => (app ? { ...app, scholarship: app.scholarship ?? app.scholarships ?? null } : app);
+
+function toApplicationPage(res) {
+  const { items, meta } = toPage(res);
+  return { items: items.map(withScholarship), meta };
+}
+
+function toApplication(res) {
+  return withScholarship(toPayload(res));
+}
 
 export const useApplications = (filters = {}) => {
   // Chuông thông báo trên header cũng đọc danh sách đơn: chưa đăng nhập thì không gọi (tránh 401)
@@ -13,15 +23,14 @@ export const useApplications = (filters = {}) => {
   return useQuery({
     queryKey: ['applications', filters],
     enabled: isAuthenticated,
-    queryFn: () =>
-      applicationService.getAll(filters).then((res) => ({ ...res.data, data: (res.data?.data ?? []).map(withScholarship) })),
+    queryFn: () => applicationService.getAll(filters).then(toApplicationPage),
   });
 };
 
 export const useApplication = (id) => {
   return useQuery({
     queryKey: ['application', id],
-    queryFn: () => applicationService.getById(id).then((res) => ({ ...res.data, data: withScholarship(res.data?.data) })),
+    queryFn: () => applicationService.getById(id).then(toApplication),
     enabled: !!id,
   });
 };
@@ -53,7 +62,7 @@ export const useUpdateApplication = () => {
       const key = ['application', id];
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData(key);
-      if (previous?.data) queryClient.setQueryData(key, { ...previous, data: { ...previous.data, ...data } });
+      if (previous) queryClient.setQueryData(key, { ...previous, ...data });
       return { previous };
     },
     onError: (error, { id }, context) => {

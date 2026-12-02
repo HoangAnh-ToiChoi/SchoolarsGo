@@ -63,7 +63,7 @@ const NewsPage = () => {
   const [activeCategory, setActiveCategory] = useState('Tất cả');
   const { data, isLoading } = useNews({ limit: 40 });
 
-  const allNews = data?.data || [];
+  const allNews = data ?? [];
   const filtered = activeCategory === 'Tất cả'
     ? allNews
     : allNews.filter((n) => n.category === activeCategory);

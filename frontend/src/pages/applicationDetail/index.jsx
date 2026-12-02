@@ -8,6 +8,7 @@ import { useApplication, useDeleteApplication, useUpdateApplication } from '~/ho
 import { useDocuments, useUploadDocument } from '~/hooks/useProfile';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
 import { STATUS_META } from '~/utils/application';
+import { toPayload } from '~/utils/apiPayload';
 import { ROUTES } from '~/utils/routes';
 import ChecklistCard from '~/pages/applicationDetail/components/checklistCard';
 import DetailHeader from '~/pages/applicationDetail/components/detailHeader';
@@ -24,7 +25,7 @@ const FINAL_STATUSES = ['withdrawn', 'rejected', 'accepted'];
 export default function ApplicationDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading, isError, refetch } = useApplication(id);
+  const { data: app, isLoading, isError, refetch } = useApplication(id);
   const { data: documents } = useDocuments();
   const updateApp = useUpdateApplication();
   const deleteApp = useDeleteApplication();
@@ -32,7 +33,7 @@ export default function ApplicationDetailPage() {
   const [uploadingIndex, setUploadingIndex] = useState(null);
   const isSlow = useSlowLoading(isLoading);
 
-  const documentsById = useMemo(() => new Map((documents?.data ?? []).map((doc) => [doc.id, doc])), [documents]);
+  const documentsById = useMemo(() => new Map((documents ?? []).map((doc) => [doc.id, doc])), [documents]);
 
   if (isLoading) {
     return (
@@ -43,7 +44,6 @@ export default function ApplicationDetailPage() {
     );
   }
 
-  const app = data?.data;
   if (isError || !app?.scholarship) {
     return (
       <Card className="mx-auto mt-8 max-w-md p-8 text-center">
@@ -74,7 +74,7 @@ export default function ApplicationDetailPage() {
       { file, type: guessDocType(checklist[index].item) },
       {
         onSuccess: (res) => {
-          const docId = res?.data?.data?.id;
+          const docId = toPayload(res)?.id;
           if (!docId) return;
           saveChecklist(replaceItem(index, { done: true, document_id: docId }), {
             documents_used: [...new Set([...documentsUsed, docId])],

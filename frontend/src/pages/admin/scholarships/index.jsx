@@ -15,7 +15,7 @@ export default function AdminScholarshipsPage() {
   const { data, isLoading, error } = useScholarships({ page, limit: ADMIN_PAGE_SIZE });
   const actions = useScholarshipActions();
 
-  const scholarships = data?.data || [];
+  const scholarships = data?.items ?? [];
   const meta = data?.meta || EMPTY_META;
 
   return (

@@ -17,9 +17,8 @@ import { buildSections } from '~/pages/scholarshipDetail/helpers';
 // (backend nhận cả hai). Trang chỉ ghép component, không gọi API trực tiếp.
 export default function ScholarshipDetailPage() {
   const { slug } = useParams();
-  const { data, isLoading, isError, error, refetch } = useScholarship(slug);
+  const { data: scholarship, isLoading, isError, error, refetch } = useScholarship(slug);
   const isSlow = useSlowLoading(isLoading);
-  const scholarship = data?.data;
   const sections = useMemo(() => (scholarship ? buildSections(scholarship) : []), [scholarship]);
 
   // Bấm sang học bổng tương tự (cuối trang) thì trang mới phải bắt đầu từ đầu

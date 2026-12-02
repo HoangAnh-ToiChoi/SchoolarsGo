@@ -1,27 +1,15 @@
 import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '~/utils/routes';
+import { FILTER_KEYS, toQueryString } from '~/utils/scholarshipFilter';
 
-// Các tham số tìm kiếm/lọc lưu trên URL của trang chủ: /?search=DAAD&degree=Master&page=2
-export const FILTER_KEYS = ['search', 'country', 'degree', 'language', 'coverage', 'field', 'min_gpa', 'min_ielts', 'amount_min'];
-
+// Bộ lọc lưu trên URL của trang chủ: /?search=DAAD&degree=Master&page=2
 export function readFilters(searchParams) {
   return FILTER_KEYS.reduce((filters, key) => {
     const value = searchParams.get(key)?.trim();
     if (value) filters[key] = value;
     return filters;
   }, {});
-}
-
-function toQueryString(filters, page = 1) {
-  const params = new URLSearchParams();
-  FILTER_KEYS.forEach((key) => {
-    const value = String(filters[key] ?? '').trim();
-    if (value) params.set(key, value);
-  });
-  if (page > 1) params.set('page', String(page));
-  const query = params.toString();
-  return query ? `?${query}` : '';
 }
 
 // Nguồn sự thật duy nhất cho từ khóa + bộ lọc: thanh tìm kiếm trên header và trang chủ cùng dùng

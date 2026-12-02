@@ -1,31 +1,28 @@
 import { Link } from 'react-router-dom';
-import { ClockIcon } from '@heroicons/react/20/solid';
+import { ClockIcon, SparklesIcon } from '@heroicons/react/20/solid';
 import { DropdownMenuItem } from '~/components/ui/dropdownMenu';
+import { getNotificationView } from '~/layouts/userLayout/helpers';
 import { cn } from '~/utils/cn';
-import { formatDate } from '~/utils/format';
+import { NOTIFICATION_TYPE } from '~/utils/constants';
 import { TONE_CLASS } from '~/utils/palette';
-import { getDeadlineLabel, scholarshipPath } from '~/utils/scholarship';
 
 export default function NotificationItem({ item, onRead }) {
-  const { scholarship, application_id: applicationId, read_at: readAt } = item;
-  const unread = !readAt;
-  const { tone, notificationDesc } = getDeadlineLabel(item.days_left ?? scholarship.deadline);
-  // Nhắc theo đơn nháp thì mở trang đơn; nhắc học bổng đã lưu thì mở trang học bổng
-  const to = applicationId ? `/applications/${applicationId}` : scholarshipPath(scholarship);
+  const unread = !item.read_at;
+  const { tone, to, strong, text, note } = getNotificationView(item);
+  const Icon = item.type === NOTIFICATION_TYPE.newMatch ? SparklesIcon : ClockIcon;
 
   return (
     <DropdownMenuItem asChild onSelect={onRead} className="items-start gap-3 rounded-control px-2.5 py-2.5 focus:bg-hover">
       <Link to={to}>
         <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full', TONE_CLASS[tone]?.box)}>
-          <ClockIcon className="size-4" aria-hidden="true" />
+          <Icon className="size-4" aria-hidden="true" />
         </span>
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 break-words">
           <span className={cn('block text-ui-lg leading-snug text-fg', unread && 'font-medium')}>
-            <span className="font-semibold">{scholarship.title}</span> {notificationDesc}
+            {strong && <span className="font-semibold">{strong} </span>}
+            {text}
           </span>
-          <span className="mt-0.5 block text-xs text-fg-muted">
-            {applicationId ? 'Đơn đang chuẩn bị' : 'Học bổng đã lưu'} · hạn {formatDate(scholarship.deadline)}
-          </span>
+          <span className="mt-0.5 block text-xs text-fg-muted">{note}</span>
         </span>
         {unread && (
           <span className="mt-2 size-2 shrink-0 rounded-full bg-brand-600">

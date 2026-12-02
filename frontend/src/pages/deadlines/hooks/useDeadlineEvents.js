@@ -9,7 +9,7 @@ export function useDeadlineEvents() {
   const applications = useApplications({ limit: 50 });
 
   const events = useMemo(
-    () => buildDeadlineEvents(saved.data?.data ?? [], applications.data?.data ?? []),
+    () => buildDeadlineEvents(saved.data ?? [], applications.data?.items ?? []),
     [saved.data, applications.data]
   );
 

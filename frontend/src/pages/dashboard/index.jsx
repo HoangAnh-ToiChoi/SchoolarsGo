@@ -1,13 +1,12 @@
-import { useState } from 'react';
 import ProfilePage from '~/pages/profile';
 import LoadingSpinner from '~/components/common/LoadingSpinner';
 import OverviewTab from '~/pages/dashboard/components/overviewTab';
 import TabButton from '~/pages/dashboard/components/tabButton';
 import { DASHBOARD_TAB, DASHBOARD_TABS } from '~/pages/dashboard/constants';
-import { useDashboardData } from '~/pages/dashboard/hooks';
+import { useDashboardData, useDashboardTab } from '~/pages/dashboard/hooks';
 
 export default function DashboardPage() {
-  const [activeTab, setActiveTab] = useState(DASHBOARD_TAB.overview);
+  const [activeTab, setActiveTab] = useDashboardTab();
   const data = useDashboardData();
 
   if (data.isLoading) {

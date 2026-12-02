@@ -4,11 +4,12 @@ import { savedService } from '~/services/saved.service';
 import { useSelector } from 'react-redux';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import toast from 'react-hot-toast';
+import { toPage, toPayload } from '~/utils/apiPayload';
 
 export const useScholarships = (filters) => {
   return useQuery({
     queryKey: ['scholarships', filters],
-    queryFn: () => scholarshipService.getAll(filters).then((res) => res.data),
+    queryFn: () => scholarshipService.getAll(filters).then(toPage),
     placeholderData: (previousData) => previousData,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
@@ -18,7 +19,7 @@ export const useScholarships = (filters) => {
 export const useScholarship = (idOrSlug) => {
   return useQuery({
     queryKey: ['scholarship', idOrSlug],
-    queryFn: () => scholarshipService.getById(idOrSlug).then((res) => res.data),
+    queryFn: () => scholarshipService.getById(idOrSlug).then(toPayload),
     enabled: !!idOrSlug && idOrSlug !== 'undefined',
     // Không tìm thấy (404) thì thử lại cũng vô ích
     retry: (failureCount, error) => error?.status !== 404 && failureCount < 2,
@@ -28,7 +29,7 @@ export const useScholarship = (idOrSlug) => {
 export const useFeaturedScholarships = () => {
   return useQuery({
     queryKey: ['scholarships', 'featured'],
-    queryFn: () => scholarshipService.getFeatured().then((res) => res.data),
+    queryFn: () => scholarshipService.getFeatured().then(toPayload),
     staleTime: 1000 * 60 * 10, // 10 minutes
   });
 };
@@ -36,7 +37,7 @@ export const useFeaturedScholarships = () => {
 export const useCountries = () => {
   return useQuery({
     queryKey: ['countries'],
-    queryFn: () => scholarshipService.getCountries().then((res) => res.data),
+    queryFn: () => scholarshipService.getCountries().then(toPayload),
     staleTime: 1000 * 60 * 30, // 30 minutes
   });
 };
@@ -70,7 +71,7 @@ export const useSavedScholarships = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   return useQuery({
     queryKey: ['saved'],
-    queryFn: () => savedService.getAll().then((res) => res.data),
+    queryFn: () => savedService.getAll().then(toPayload),
     enabled: isAuthenticated,
   });
 };

@@ -12,7 +12,7 @@ const ProtectedRoute = ({ children }) => {
   if (isLoading) return <PageLoader />;
 
   if (!isAuthenticated) {
-    return <Navigate to={`${ROUTES.login}?redirect=${encodeURIComponent(`${location.pathname}${location.search}`)}`} replace />;
+    return <Navigate to={`${ROUTES.login}?redirect=${encodeURIComponent(`${location.pathname}${location.search}${location.hash}`)}`} replace />;
   }
 
   return children;

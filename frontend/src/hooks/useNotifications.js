@@ -5,6 +5,7 @@ import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { useRealtimeSignal } from '~/hooks/useRealtimeSignal';
 import { REALTIME_NOTIFICATION_EVENT } from '~/utils/constants';
 import { isRealtimeEnabled } from '~/utils/realtime';
+import { toPage, toPayload } from '~/utils/apiPayload';
 
 const KEY = ['notifications'];
 const CHANNEL_KEY = ['notificationChannel']; // không lồng dưới KEY: invalidate KEY theo tiền tố sẽ tải lại cả kênh
@@ -19,7 +20,7 @@ export function useNotifications() {
 
   const query = useQuery({
     queryKey: KEY,
-    queryFn: () => notificationService.getAll().then((res) => res.data),
+    queryFn: () => notificationService.getAll().then(toPage),
     enabled: isAuthenticated,
     refetchInterval: REFRESH_MS,
   });
@@ -27,7 +28,7 @@ export function useNotifications() {
   // Có thông báo mới thì DB phát tín hiệu lên kênh riêng của người dùng → tải lại danh sách ngay
   const channel = useQuery({
     queryKey: CHANNEL_KEY,
-    queryFn: () => notificationService.getChannel().then((res) => res.data.data.topic),
+    queryFn: () => notificationService.getChannel().then((res) => toPayload(res)?.topic ?? null),
     enabled: isAuthenticated && isRealtimeEnabled(),
     staleTime: Infinity,
     retry: false, // DB chưa chạy migration 010 thì thôi, đã có tự làm mới
@@ -42,8 +43,8 @@ export function useNotifications() {
       queryClient.setQueryData(KEY, (old) => {
         if (!old) return old;
         const now = new Date().toISOString();
-        const data = old.data.map((n) => (isTarget(n, id) && !n.read_at ? { ...n, read_at: now } : n));
-        return { ...old, data, meta: { ...old.meta, unread: data.filter((n) => !n.read_at).length } };
+        const items = old.items.map((n) => (isTarget(n, id) && !n.read_at ? { ...n, read_at: now } : n));
+        return { items, meta: { ...old.meta, unread: items.filter((n) => !n.read_at).length } };
       });
       return { previous };
     },
@@ -60,7 +61,7 @@ export function useNotifications() {
     ...optimistic(() => true),
   });
 
-  const items = query.data?.data ?? [];
+  const items = query.data?.items ?? [];
   return {
     items,
     unreadCount: query.data?.meta?.unread ?? items.filter((n) => !n.read_at).length,

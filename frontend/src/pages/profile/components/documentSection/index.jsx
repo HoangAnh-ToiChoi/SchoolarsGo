@@ -58,7 +58,7 @@ export default function DocumentSection() {
     document.body.removeChild(link);
   };
 
-  const docList = documents?.data || [];
+  const docList = documents ?? [];
 
   return (
     <section className="space-y-6 rounded-tile border border-line bg-surface p-6 shadow-tile sm:p-8">

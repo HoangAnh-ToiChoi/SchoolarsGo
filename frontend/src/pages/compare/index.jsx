@@ -42,7 +42,7 @@ const ComparisonPage = () => {
 
   if (queries.some((q) => q.isLoading)) return <LoadingSpinner />;
 
-  const scholarships = queries.map((q) => q.data?.data).filter(Boolean);
+  const scholarships = queries.map((q) => q.data).filter(Boolean);
 
   if (scholarships.length < 2) {
     return (
