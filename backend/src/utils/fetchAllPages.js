@@ -4,14 +4,17 @@ import { SUPABASE_MAX_ROWS } from '~/constants/supabase.js';
 async function fetchAllPages(buildQuery) {
   const rows = [];
   let hasMore = true;
+
   while (hasMore) {
     const query = buildQuery();
     const last = rows.length + SUPABASE_MAX_ROWS - 1;
     const { data, error } = await query.range(rows.length, last);
     if (error) throw error;
+
     rows.push(...data);
     hasMore = data.length === SUPABASE_MAX_ROWS;
   }
+
   return rows;
 }
 

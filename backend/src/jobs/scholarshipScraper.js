@@ -23,6 +23,7 @@ async function runJob() {
     console.log('[Ingestion] Job đang chạy, bỏ qua lần này');
     return;
   }
+
   isRunning = true;
   console.log('[Ingestion] Bắt đầu kéo học bổng định kỳ...');
   try {
@@ -35,6 +36,7 @@ async function runJob() {
   } finally {
     isRunning = false;
   }
+
   // Nguồn lỗi giữa chừng vẫn báo các học bổng đã kịp lưu
   await runScholarshipAlerts();
 }

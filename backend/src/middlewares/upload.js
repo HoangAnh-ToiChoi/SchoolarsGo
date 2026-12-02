@@ -33,7 +33,6 @@ function allowedExtsOf(docType) {
  */
 const fileFilter = (req, file, cb) => {
   const docType = req.body && req.body.type;
-
   if (!docType) {
     return cb(new Error('Thiếu field "type" trong request'), false);
   }
@@ -49,7 +48,6 @@ const fileFilter = (req, file, cb) => {
   }
 
   const ext = file.originalname.toLowerCase().slice(file.originalname.lastIndexOf('.'));
-
   if (!allowedExts.includes(ext)) {
     return cb(new Error(`File "${docType}" chỉ chấp nhận đuôi: ${allowedExts.join(', ')}`), false);
   }

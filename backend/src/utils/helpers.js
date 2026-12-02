@@ -36,6 +36,7 @@ const formatCurrency = (amount, currency = 'USD') => {
 
 const formatDeadline = deadline => {
   if (!deadline) return '';
+
   const date = new Date(deadline);
   const now = new Date();
   const diffDays = Math.ceil((date - now) / (1000 * 60 * 60 * 24));

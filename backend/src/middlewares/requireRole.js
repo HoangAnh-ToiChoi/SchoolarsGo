@@ -6,7 +6,6 @@ const requireRole = role => (req, res, next) => {
   if (!req.user) {
     return next(new AppError(authorization.LOGIN_REQUIRED));
   }
-
   if (req.user.role !== role) {
     return next(new AppError(authorization.FORBIDDEN));
   }
