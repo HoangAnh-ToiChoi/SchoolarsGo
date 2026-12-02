@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { useUpdateProfile, useDocuments } from '~/hooks/useProfile';
+import { useUpdateProfile } from '~/hooks/useProfile';
 import { Button } from '~/components/ui/button';
 import { Sparkles } from 'lucide-react';
 import { cn } from '~/utils/cn';
 import { PROFILE_SIGNAL_FIELDS, FUTURE_SIGNAL_FIELDS, FAST_FILL_SLOT } from '~/pages/profile/constants';
-import { validateGPA, calculateCompletionScore } from '~/pages/profile/helpers';
+import { validateGPA } from '~/pages/profile/helpers';
+import { getProfileCompletion } from '~/utils/profileCompletion';
 
 const controlClass =
   'h-nav w-full rounded-control border border-line bg-surface px-3 text-sm text-fg outline-none ' +
@@ -12,15 +13,13 @@ const controlClass =
   'focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 disabled:bg-hover disabled:cursor-not-allowed';
 
 export default function ProfileForm({ profile = {} }) {
-  const { data: documents } = useDocuments();
   const updateProfile = useUpdateProfile();
   const [form, setForm] = useState({});
   const [errors, setErrors] = useState({});
 
   const currentProfile = { ...profile, ...form };
-  const completion = calculateCompletionScore(currentProfile, documents);
-  const completionPct = Number(completion);
-  const missingLabels = completion.missingLabels || [];
+  // Tính trên cả phần đang gõ dở để thanh tiến độ đổi ngay khi điền
+  const { percent: completionPct, missingLabels } = getProfileCompletion(currentProfile);
 
   const handleFieldChange = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -69,7 +68,7 @@ export default function ProfileForm({ profile = {} }) {
       {/* Thanh tiến độ AI Recommend */}
       <div className="rounded-inner border border-line bg-canvas p-4">
         <div className="mb-2 flex items-center justify-between gap-4">
-          <p className="text-sm font-medium text-fg">Độ hoàn thiện cho AI Recommend</p>
+          <p className="text-sm font-medium text-fg">Hồ sơ hoàn thiện</p>
           <span className="text-sm font-bold text-brand-600">{completionPct}%</span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-track">

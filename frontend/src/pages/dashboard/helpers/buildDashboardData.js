@@ -1,7 +1,7 @@
 import { countByStatus } from './countByStatus';
-import { getProfileCompletion } from './getProfileCompletion';
 import { getRecentApplications } from './getRecentApplications';
 import { getUpcomingDeadlines } from './getUpcomingDeadlines';
+import { getProfileCompletion } from '~/utils/profileCompletion';
 
 /**
  * Dựng số liệu dashboard từ dữ liệu các hook (đã bỏ vỏ response, xem utils/apiPayload.js):
@@ -13,7 +13,7 @@ export function buildDashboardData({ profile, applicationPage, saved, scholarshi
   const scholarships = scholarshipPage?.items ?? [];
   const upcomingDeadlines = getUpcomingDeadlines(scholarships, now);
   const totalApps = applicationPage?.meta?.total ?? applications.length;
-  const completion = getProfileCompletion(profile);
+  const { percent: completion } = getProfileCompletion(profile);
 
   return {
     applications,
