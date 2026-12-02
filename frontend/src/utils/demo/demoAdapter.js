@@ -14,12 +14,14 @@ function demoNotifications() {
   const drafts = DEMO_APPLICATIONS.filter((a) => a.status === 'draft').map((a) => ({ scholarship: a.scholarships, application_id: a.id }));
   const draftIds = new Set(drafts.map((d) => d.scholarship.id));
   const saved = DEMO_SCHOLARSHIPS.filter((s) => savedIds.has(s.id) && !draftIds.has(s.id)).map((s) => ({ scholarship: s, application_id: null }));
+
   const items = [...drafts, ...saved]
     .map((item) => ({ ...item, days_left: getDeadlineInfo(item.scholarship.deadline).daysLeft }))
     .filter((item) => item.days_left !== null && item.days_left >= 0 && item.days_left <= 14)
     .map((item) => ({ id: `n-${item.scholarship.id}`, type: NOTIFICATION_TYPE.deadline, alert: null, ...item }));
   const sorted = sortByDeadline(items, (n) => n.scholarship.deadline);
   const withReadState = (n) => ({ ...n, read_at: readNotificationIds.has(n.id) ? new Date().toISOString() : null });
+
   return [...demoNewMatches(), ...sorted].map(withReadState);
 }
 
@@ -44,6 +46,7 @@ export function demoAdapter(config) {
     // Học bổng chưa công bố hạn nộp xếp cuối
     const time = (s) => (s.deadline ? new Date(s.deadline).getTime() : Infinity);
     items = [...items].sort((a, b) => time(a) - time(b) || 0);
+
     // Phân trang giống backend: page bắt đầu từ 1, limit mặc định 20
     const limit = Number(params.limit) || 20;
     const totalPages = Math.max(1, Math.ceil(items.length / limit));
@@ -51,36 +54,44 @@ export function demoAdapter(config) {
     const data = items.slice((page - 1) * limit, page * limit);
     return ok(config, { success: true, data, meta: { page, limit, total: items.length, totalPages } });
   }
+
   if (method === 'GET' && url === '/scholarships/countries') {
     const countries = [...new Set(DEMO_SCHOLARSHIPS.map((s) => s.country))].sort();
     return ok(config, { success: true, data: countries });
   }
+
   const detail = url.match(/^\/scholarships\/([\w-]+)$/);
   if (method === 'GET' && detail) {
     const item = DEMO_SCHOLARSHIPS.find((s) => s.slug === detail[1] || s.id === detail[1]);
     return item ? ok(config, { success: true, data: item }) : fail(config, 'Không tìm thấy học bổng', 404);
   }
+
   if (method === 'GET' && url === '/saved') {
     const data = DEMO_SCHOLARSHIPS.filter((s) => savedIds.has(s.id)).map((s) => ({ id: `saved-${s.id}`, scholarship_id: s.id, scholarship: s }));
     return ok(config, { success: true, data });
   }
+
   const saved = url.match(/^\/saved\/([\w-]+)$/);
   if (saved && (method === 'POST' || method === 'DELETE')) {
     if (method === 'POST') savedIds.add(saved[1]);
     else savedIds.delete(saved[1]);
     return ok(config, { success: true });
   }
+
   if (method === 'GET' && url === '/applications') {
     return ok(config, { success: true, data: DEMO_APPLICATIONS.map((a) => ({ ...a })), meta: { page: 1, limit: 50, total: DEMO_APPLICATIONS.length } });
   }
+
   const application = url.match(/^\/applications\/([\w-]+)$/);
   if (method === 'GET' && application) {
     const item = DEMO_APPLICATIONS.find((a) => a.id === application[1]);
     return item ? ok(config, { success: true, data: { ...item } }) : fail(config, 'Không tìm thấy đơn', 404);
   }
+
   if (method === 'PATCH' && application) {
     const item = DEMO_APPLICATIONS.find((a) => a.id === application[1]);
     if (!item) return fail(config, 'Không tìm thấy đơn', 404);
+
     const body = JSON.parse(config.data || '{}');
     // Giống backend: nộp đơn thì ghi ngày nộp
     if (item.status === 'draft' && body.status === 'submitted') item.applied_at = new Date().toISOString();
@@ -89,12 +100,15 @@ export function demoAdapter(config) {
     });
     return ok(config, { success: true, data: { ...item } });
   }
+
   if (method === 'DELETE' && application) {
     const index = DEMO_APPLICATIONS.findIndex((a) => a.id === application[1]);
     if (index >= 0) DEMO_APPLICATIONS.splice(index, 1);
     return ok(config, { success: true, data: { deleted: true } });
   }
+
   if (method === 'GET' && url === '/documents') return ok(config, { success: true, data: [...DEMO_DOCUMENTS] });
+
   if (method === 'POST' && url === '/documents/upload') {
     // Bản demo không có nơi lưu tệp: chỉ ghi lại tên và dung lượng
     const file = config.data.get('file');
@@ -102,22 +116,27 @@ export function demoAdapter(config) {
     DEMO_DOCUMENTS.unshift(doc);
     return ok(config, { success: true, data: doc });
   }
+
   if (method === 'GET' && url === '/notifications') {
     const data = demoNotifications();
     return ok(config, { success: true, data, meta: { unread: data.filter((n) => !n.read_at).length } });
   }
+
   if (method === 'PATCH' && url === '/notifications/readAll') {
     demoNotifications().forEach((n) => readNotificationIds.add(n.id));
     return ok(config, { success: true });
   }
+
   const notification = url.match(/^\/notifications\/([\w-]+)\/read$/);
   if (method === 'PATCH' && notification) {
     readNotificationIds.add(notification[1]);
     return ok(config, { success: true });
   }
+
   const alertResult = demoAlertResponse(method, url, parseBody(config.data));
   if (alertResult?.error) return fail(config, alertResult.error, alertResult.status);
   if (alertResult) return ok(config, { success: true, data: alertResult.data });
+
   if (method === 'GET' && url === '/profile') return ok(config, { success: true, data: DEMO_PROFILE });
   // Khôi phục phiên lúc mở app; thiếu thì bản demo tự đăng xuất ngay
   if (method === 'GET' && url === '/auth/me') return ok(config, { success: true, data: DEMO_USER });

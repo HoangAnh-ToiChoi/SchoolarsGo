@@ -68,6 +68,7 @@ export const getDaysUntilDeadline = (deadline) => {
 export const getDeadlineUrgency = (deadline) => {
   const days = getDaysUntilDeadline(deadline);
   if (days === null) return null;
+
   if (days < 0) return 'expired';
   if (days <= 3) return 'critical';
   if (days <= 7) return 'urgent';

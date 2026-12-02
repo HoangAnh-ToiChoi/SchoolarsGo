@@ -33,6 +33,7 @@ describe('scrubSentryEvent', () => {
       message: 'gửi tới an.nguyen@gmail.com thất bại',
       exception: { values: [{ type: 'TypeError', value: 'Không đọc được hồ sơ 0901 234 567' }] },
     });
+
     assert.equal(event.message, `gửi tới ${MASK} thất bại`);
     assert.equal(event.exception.values[0].value, `Không đọc được hồ sơ ${MASK}`);
     assert.equal(event.exception.values[0].type, 'TypeError');
@@ -54,6 +55,7 @@ describe('scrubBreadcrumb', () => {
   it('che from/to của điều hướng và url của fetch', () => {
     const nav = scrubBreadcrumb({ category: 'navigation', data: { from: '/login', to: '/resetPassword?token=a' } });
     const xhr = scrubBreadcrumb({ category: 'fetch', data: { url: '/api/x?access_token=b', method: 'GET' } });
+
     assert.deepEqual(nav.data, { from: '/login', to: `/resetPassword?token=${MASK}` });
     assert.equal(xhr.data.url, `/api/x?access_token=${MASK}`);
   });

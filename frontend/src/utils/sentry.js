@@ -40,8 +40,10 @@ export function scrubSentryEvent(event) {
 export function scrubBreadcrumb(breadcrumb) {
   const data = breadcrumb.data;
   if (!data) return breadcrumb;
+
   for (const key of BREADCRUMB_URL_KEYS) {
     if (data[key]) data[key] = scrubUrl(data[key]);
   }
+
   return breadcrumb;
 }
