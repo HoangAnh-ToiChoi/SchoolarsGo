@@ -27,6 +27,12 @@ class AuthModel {
     return data;
   }
 
+  async findCredentialsById(id) {
+    const { data, error } = await getSupabase().from('users').select('id, password_hash').eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
   async findSessionUserById(id) {
     const { data, error } = await getSupabase()
       .from('users')
@@ -69,11 +75,16 @@ class AuthModel {
   async findByResetToken(tokenHash) {
     const { data, error } = await getSupabase()
       .from('users')
-      .select('id, email, reset_token_expires')
+      .select('id, email, is_active, reset_token_expires')
       .eq('reset_token', tokenHash)
       .maybeSingle();
     if (error) throw error;
     return data;
+  }
+
+  async updatePasswordHash(userId, newPasswordHash) {
+    const { error } = await getSupabase().from('users').update({ password_hash: newPasswordHash }).eq('id', userId);
+    if (error) throw error;
   }
 
   async clearResetToken(userId, newPasswordHash) {

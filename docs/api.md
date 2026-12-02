@@ -95,6 +95,12 @@ Returns private account fields for the signed-in user: `email`, `phone`, and `da
 ### GET /api/auth/sessions and DELETE /api/auth/sessions/:id
 List up to three active devices, including `is_current`, or revoke a session owned by the signed-in user. A session belonging to another user returns 404.
 
+### PATCH /api/auth/password
+Requires auth. Body `{ current_password, new_password }` (new password 8 to 128 characters). Wrong current password returns 400 `WRONG_CURRENT_PASSWORD`. On success every other session of the user is revoked (`revoked_reason = 'password_changed'`); the current device keeps its session.
+
+### Session check on every request
+`auth` / `optionalAuth` look up `user_sessions` (joined with `users`) on each request. A revoked or expired session, or a locked user, returns 401 `SESSION_REVOKED` right away; `role` always comes from the DB, so demoting an admin takes effect on the next request.
+
 ---
 
 ## Scholarships
@@ -622,6 +628,7 @@ Get scholarship recommendations based on user profile (auth required).
 | GET | /api/auth/account | ✅ Implemented | Trả email, số điện thoại, ngày sinh |
 | GET | /api/auth/sessions | ✅ Implemented | Tối đa 3 thiết bị đang hoạt động |
 | DELETE | /api/auth/sessions/:id | ✅ Implemented | Chỉ thu hồi phiên của user hiện tại |
+| PATCH | /api/auth/password | ✅ Implemented | Đổi mật khẩu, đá các thiết bị khác |
 | GET | /api/scholarships | ✅ Implemented | Filters: country, degree, min_gpa, search, language, coverage, featured... Pagination. Raw SQL. |
 | GET | /api/scholarships/:id | ✅ Implemented | Detail. is_active + ngày hạn >= hôm nay giờ VN. |
 | GET | /api/scholarships/featured | ✅ Implemented | Top 6 featured scholarships |

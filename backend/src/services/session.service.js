@@ -2,6 +2,15 @@ import crypto from 'node:crypto';
 
 import { toSessionUser } from '~/utils/sessionUser.js';
 import { AppError, authorization } from '~/constants/errors.js';
+import {
+  SESSION_TTL_MS,
+  REFRESH_RACE_WINDOW_MS,
+  DEVICE_BROWSERS,
+  DEVICE_PLATFORMS,
+  DEVICE_UNKNOWN_BROWSER,
+  DEVICE_UNKNOWN_PLATFORM,
+  SESSION_REVOKE_REASON,
+} from '~/constants/auth.js';
 import sessionModel from '~/models/session.model.js';
 import authModel from '~/models/auth.model.js';
 import tokenService from './token.service.js';
@@ -12,11 +21,25 @@ class SessionService {
     const refreshToken = tokenService.signRefresh({ userId: user.id, sessionId });
 
     await sessionModel.createWithLimit({
-      sessionId, userId: user.id, refreshTokenHash: tokenService.hashToken(refreshToken),
-      expiresAt: new Date(Date.now() + 7 * 86400000), deviceName: this.#deviceName(userAgent),
+      sessionId,
+      userId: user.id,
+      refreshTokenHash: tokenService.hashToken(refreshToken),
+      expiresAt: this.#newExpiry(),
+      deviceName: this.#deviceName(userAgent),
     });
 
-    return { accessToken: tokenService.signAccess({ userId: user.id, sessionId, role: user.role }), refreshToken, user: toSessionUser(user) };
+    const accessToken = tokenService.signAccess({ userId: user.id, sessionId, role: user.role });
+    return { accessToken, refreshToken, user: toSessionUser(user) };
+  }
+
+  // Mỗi request có đăng nhập đều hỏi DB: khóa tài khoản, đổi role, đăng xuất máy khác có hiệu lực ngay.
+  // Role lấy từ DB chứ không tin role trong token.
+  async authenticate(rawToken) {
+    const claims = tokenService.verifyAccess(rawToken);
+    const session = await sessionModel.findActiveWithUser(claims.sid);
+    if (!session || !session.is_active) throw new AppError(authorization.SESSION_REVOKED);
+
+    return { id: session.user_id, sid: session.id, role: session.role };
   }
 
   async refresh(rawToken) {
@@ -31,40 +54,55 @@ class SessionService {
 
     const user = await authModel.findSessionUserById(claims.sub);
     if (!user || !user.is_active) {
-      await sessionModel.revoke(session.id, 'locked');
+      await sessionModel.revoke(session.id, SESSION_REVOKE_REASON.LOCKED);
       throw new AppError(authorization.SESSION_REVOKED);
     }
 
+    return this.#rotate(session, user, hash);
+  }
+
+  async #rotate(session, user, currentHash) {
     const refreshToken = tokenService.signRefresh({ userId: user.id, sessionId: session.id });
     const updated = await sessionModel.rotate(session.id, {
-      refreshTokenHash: tokenService.hashToken(refreshToken), previousTokenHash: hash,
-      expiresAt: new Date(Date.now() + 7 * 86400000), currentTokenHash: hash,
+      refreshTokenHash: tokenService.hashToken(refreshToken),
+      previousTokenHash: currentHash,
+      expiresAt: this.#newExpiry(),
+      currentTokenHash: currentHash,
     });
-    if (!updated) {
-      const latest = await sessionModel.findById(session.id);
-      if (latest?.previous_token_hash === hash && Date.now() - new Date(latest.rotated_at).getTime() < 30000) {
-        throw new AppError(authorization.REFRESH_RACE);
-      }
-      throw new AppError(authorization.SESSION_REVOKED);
-    }
+    if (!updated) return this.#handleLostRotation(session.id, currentHash);
 
-    return { accessToken: tokenService.signAccess({ userId: user.id, sessionId: session.id, role: user.role }), refreshToken, user: toSessionUser(user) };
+    const accessToken = tokenService.signAccess({ userId: user.id, sessionId: session.id, role: user.role });
+    return { accessToken, refreshToken, user: toSessionUser(user) };
+  }
+
+  // Một tab khác vừa xoay xong trước mình: báo đua nhau thay vì thu hồi
+  async #handleLostRotation(sessionId, hash) {
+    const latest = await sessionModel.findById(sessionId);
+    if (this.#isRecentRotation(latest, hash)) throw new AppError(authorization.REFRESH_RACE);
+
+    throw new AppError(authorization.SESSION_REVOKED);
   }
 
   async #handleReused(session, hash) {
-    if (hash === session.previous_token_hash && Date.now() - new Date(session.rotated_at).getTime() < 30000) {
-      throw new AppError(authorization.REFRESH_RACE);
-    }
+    if (this.#isRecentRotation(session, hash)) throw new AppError(authorization.REFRESH_RACE);
 
-    await sessionModel.revoke(session.id, 'reused');
+    await sessionModel.revoke(session.id, SESSION_REVOKE_REASON.REUSED);
     throw new AppError(authorization.REFRESH_TOKEN_REUSED);
+  }
+
+  #isRecentRotation(session, hash) {
+    if (session?.previous_token_hash !== hash) return false;
+
+    const rotatedAt = new Date(session.rotated_at).getTime();
+    return Date.now() - rotatedAt < REFRESH_RACE_WINDOW_MS;
   }
 
   async end(rawToken) {
     if (!rawToken) return;
+
     try {
       const claims = tokenService.verifyRefresh(rawToken);
-      await sessionModel.revoke(claims.sid, 'logout');
+      await sessionModel.revoke(claims.sid, SESSION_REVOKE_REASON.LOGOUT);
     } catch (error) {
       if (error.code) return;
       throw error;
@@ -75,20 +113,34 @@ class SessionService {
     return sessionModel.revokeAllForUser(userId, reason);
   }
 
+  // Giữ phiên đang dùng, đá mọi máy còn lại
+  endOthers(userId, currentSessionId) {
+    return sessionModel.revokeOthersForUser(userId, currentSessionId, SESSION_REVOKE_REASON.PASSWORD_CHANGED);
+  }
+
   async list(userId, currentSessionId) {
     const sessions = await sessionModel.listActive(userId);
     return sessions.map(session => ({ ...session, is_current: session.id === currentSessionId }));
   }
 
   async endOne(userId, sessionId) {
-    const session = await sessionModel.revokeForUser(sessionId, userId, 'logout');
+    const session = await sessionModel.revokeForUser(sessionId, userId, SESSION_REVOKE_REASON.LOGOUT);
     if (!session) throw new AppError(authorization.SESSION_NOT_FOUND);
   }
 
+  #newExpiry() {
+    return new Date(Date.now() + SESSION_TTL_MS);
+  }
+
   #deviceName(userAgent = '') {
-    const browser = /Edg\//.test(userAgent) ? 'Edge' : /Firefox\//.test(userAgent) ? 'Firefox' : /Chrome\//.test(userAgent) ? 'Chrome' : /Safari\//.test(userAgent) ? 'Safari' : 'Trình duyệt';
-    const platform = /Windows/.test(userAgent) ? 'Windows' : /Mac OS/.test(userAgent) ? 'macOS' : /Android/.test(userAgent) ? 'Android' : /iPhone|iPad/.test(userAgent) ? 'iOS' : 'thiết bị khác';
+    const browser = this.#matchLabel(DEVICE_BROWSERS, userAgent, DEVICE_UNKNOWN_BROWSER);
+    const platform = this.#matchLabel(DEVICE_PLATFORMS, userAgent, DEVICE_UNKNOWN_PLATFORM);
     return `${browser} · ${platform}`;
+  }
+
+  #matchLabel(rules, text, fallback) {
+    const rule = rules.find(([pattern]) => pattern.test(text));
+    return rule ? rule[1] : fallback;
   }
 }
 

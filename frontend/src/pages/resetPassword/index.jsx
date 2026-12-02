@@ -7,6 +7,7 @@ import BackLink from '~/components/common/backLink';
 import { useResetPassword } from '~/hooks/useAuth';
 import { Input } from '~/components/legacy';
 import { ROUTES } from '~/utils/routes';
+import { PASSWORD_MIN_LENGTH } from '~/utils/constants';
 
 const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams();
@@ -52,9 +53,9 @@ const ResetPasswordPage = () => {
               type="password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="Tối thiểu 6 ký tự"
+              placeholder={`Tối thiểu ${PASSWORD_MIN_LENGTH} ký tự`}
               required
-              minLength={6}
+              minLength={PASSWORD_MIN_LENGTH}
             />
             <div>
               <Input

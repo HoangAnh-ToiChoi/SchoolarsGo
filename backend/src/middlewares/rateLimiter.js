@@ -35,6 +35,15 @@ const loginLimiter = isProd
   ? createLimiter(5, 15 * 60, 'Quá nhiều lần đăng nhập sai, vui lòng thử lại sau 15 phút.', { keyGenerator: ipAndEmailKey, skipSuccessfulRequests: true })
   : createLimiter(200, 60, 'Quá nhiều yêu cầu đăng nhập.');
 
+// Chặn dò mật khẩu một tài khoản từ nhiều IP: chỉ đếm theo email, chỉ tính lần sai.
+// Ngưỡng cao hơn bộ IP + email để kẻ xấu khó khóa tài khoản người khác chỉ bằng cách gõ sai.
+function emailKey(req) {
+  return String(req.body?.email ?? '').trim().toLowerCase();
+}
+const loginEmailLimiter = isProd
+  ? createLimiter(20, 15 * 60, 'Tài khoản này đang bị đăng nhập sai quá nhiều lần, vui lòng thử lại sau.', { keyGenerator: emailKey, skipSuccessfulRequests: true })
+  : createLimiter(1000, 60, 'Quá nhiều yêu cầu đăng nhập.');
+
 // Chặn dò mật khẩu trên nhiều email từ một IP: 50 lần / 15 phút (production)
 const loginIpLimiter = isProd
   ? createLimiter(50, 15 * 60, 'Quá nhiều yêu cầu đăng nhập từ địa chỉ này, vui lòng thử lại sau.')
@@ -63,6 +72,9 @@ const apiLimiter = isProd
   ? createLimiter(100, 60, 'Quá nhiều yêu cầu, vui lòng thử lại sau.')
   : createLimiter(500, 60, 'Quá nhiều yêu cầu, vui lòng thử lại sau.');
 
+// Đổi mật khẩu: 10 lần / 15 phút / người dùng (đã đăng nhập, nên đếm theo tài khoản, không theo IP)
+const changePasswordLimiter = createLimiter(10, 15 * 60, 'Quá nhiều lần đổi mật khẩu, vui lòng thử lại sau.', { keyGenerator: req => req.user.id });
+
 // Tải lên 20 lần / phút, làm mới phiên 30 lần / 15 phút
 const uploadLimiter = createLimiter(20, 60, 'Quá nhiều yêu cầu tải lên, vui lòng thử lại sau.');
 const refreshLimiter = createLimiter(30, 15 * 60, 'Quá nhiều yêu cầu làm mới phiên, vui lòng thử lại sau.');
@@ -79,11 +91,13 @@ const cvLimiter = rateLimit({
 
 export {
   loginLimiter,
+  loginEmailLimiter,
   loginIpLimiter,
   registerLimiter,
   forgotPasswordIpLimiter,
   forgotPasswordLimiter,
   resetPasswordLimiter,
+  changePasswordLimiter,
   apiLimiter,
   uploadLimiter,
   refreshLimiter,

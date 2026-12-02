@@ -10,6 +10,7 @@ export const authService = {
   getAccount: () => api.get('/auth/account'),
   getSessions: () => api.get('/auth/sessions'),
   endSession: (id) => api.delete(`/auth/sessions/${id}`),
+  changePassword: (data) => api.patch('/auth/password', data),
   forgotPassword: (email) => api.post('/auth/forgotPassword', { email }),
   resetPassword: (token, password) => api.post('/auth/resetPassword', { token, password }),
 };

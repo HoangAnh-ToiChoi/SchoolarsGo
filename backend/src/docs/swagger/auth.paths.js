@@ -16,7 +16,7 @@ const registerBody = {
   required: ['email', 'password', 'full_name'],
   properties: {
     email: { type: 'string', format: 'email', example: 'user@example.com' },
-    password: { type: 'string', minLength: 6, example: 'securePassword123' },
+    password: { type: 'string', minLength: 8, example: 'securePassword123' },
     full_name: { type: 'string', example: 'Nguyen Van A' },
   },
 };
@@ -27,6 +27,15 @@ const loginBody = {
   properties: {
     email: { type: 'string', format: 'email' },
     password: { type: 'string' },
+  },
+};
+
+const changePasswordBody = {
+  type: 'object',
+  required: ['current_password', 'new_password'],
+  properties: {
+    current_password: { type: 'string' },
+    new_password: { type: 'string', minLength: 8, maxLength: 128 },
   },
 };
 
@@ -96,6 +105,19 @@ const authPaths = {
       tags: TAGS,
       security: BEARER_AUTH,
       responses: { 200: { description: 'Thiết bị và trạng thái hiện tại' } },
+    },
+  },
+  '/api/auth/password': {
+    patch: {
+      summary: 'Đổi mật khẩu; các thiết bị khác bị đăng xuất, thiết bị đang dùng giữ nguyên',
+      tags: TAGS,
+      security: BEARER_AUTH,
+      requestBody: { required: true, content: jsonContent(changePasswordBody) },
+      responses: {
+        200: { description: 'Đã đổi mật khẩu' },
+        400: { description: 'Mật khẩu hiện tại sai hoặc mật khẩu mới không hợp lệ' },
+        401: UNAUTHORIZED,
+      },
     },
   },
   '/api/auth/sessions/{id}': {
