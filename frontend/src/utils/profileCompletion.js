@@ -1,5 +1,5 @@
 // "Hồ sơ hoàn thiện bao nhiêu %" ở mọi nơi (trang chủ, dashboard, trang hồ sơ): một luật duy nhất (R2).
-// Chỉ tính trường người dùng điền được và gợi ý học bổng thật sự dùng tới. Quốc tịch chưa có ô nhập nên chưa tính.
+// Chỉ tính 5 trường người dùng điền được mà gợi ý học bổng chấm điểm theo. Quốc tịch, năm sinh (chỉ để xét điều kiện) không tính.
 export const PROFILE_COMPLETION_FIELDS = [
   { key: 'gpa', label: 'GPA' },
   { key: 'english_level', label: 'trình độ tiếng Anh' },
