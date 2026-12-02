@@ -20,12 +20,14 @@ class ChatService {
   /** Trả lời rồi lưu lịch sử ngầm: lưu lỗi chỉ ghi log, không làm hỏng hay chậm câu trả lời. */
   async reply(messages, userId) {
     const answer = await this.chat(messages, { userId });
+
     const lastUserMessage = messages.findLast((m) => m.role === 'user');
     if (lastUserMessage) {
       this.saveMessages(userId, lastUserMessage.content, answer).catch((err) => {
         console.warn('[Chat] Không lưu được lịch sử:', err.message);
       });
     }
+
     return answer;
   }
 
@@ -40,9 +42,11 @@ class ChatService {
 
   async saveMessages(userId, userContent, assistantContent) {
     if (!userId) return;
+
     // Một lần insert thì hai dòng cùng created_at → lịch sử có thể hiện câu trả lời trước câu hỏi
     const askedAt = new Date();
     const answeredAt = new Date(askedAt.getTime() + 1);
+
     await chatModel.insertMessages([
       { user_id: userId, role: 'user', content: userContent, created_at: askedAt.toISOString() },
       { user_id: userId, role: 'assistant', content: assistantContent, created_at: answeredAt.toISOString() },
@@ -118,6 +122,7 @@ class ChatService {
   // Câu hỏi không nói rõ thì lấy từ hồ sơ
   #mergeProfileFilters(filters, profile) {
     if (!profile) return filters;
+
     const merged = { ...filters };
     if (!merged.country && profile.target_country) merged.country = this.#profileCountry(profile.target_country);
     const hasTargetDegree = profile.target_degree && profile.target_degree !== 'Any';
@@ -127,6 +132,7 @@ class ChatService {
       const ielts = extractIeltsScore(profile.english_level);
       if (ielts) merged.min_ielts = ielts;
     }
+
     return merged;
   }
 
@@ -145,6 +151,7 @@ class ChatService {
     if (s.min_ielts) lines.push(`  IELTS tối thiểu: ${s.min_ielts}`);
     if (s.amount) lines.push(`  Giá trị: ${Number(s.amount).toLocaleString('vi-VN')} ${s.currency || ''}`.trimEnd());
     if (s.application_url) lines.push(`  Link: ${s.application_url}`);
+
     return lines.join('\n');
   }
 }

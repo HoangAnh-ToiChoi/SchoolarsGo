@@ -32,7 +32,9 @@ class AdminController {
     const { id: targetUserId } = req.params;
     const { role } = req.body;
     const adminId = req.user.id;
+
     const user = await adminService.changeUserRole(targetUserId, role, adminId);
+
     return res.success(user);
   }
 
@@ -40,7 +42,9 @@ class AdminController {
     const { id: targetUserId } = req.params;
     const { isActive } = req.body;
     const adminId = req.user.id;
+
     const user = await adminService.changeUserStatus(targetUserId, isActive, adminId);
+
     return res.success(user);
   }
 

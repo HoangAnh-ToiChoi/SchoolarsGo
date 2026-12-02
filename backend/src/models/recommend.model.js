@@ -49,6 +49,7 @@ class RecommendModel {
   /** Bước 3: bản ghi hiển thị cho top N, một lần theo danh sách id. */
   async findByIds(ids) {
     if (ids.length === 0) return [];
+
     const { data, error } = await getSupabase()
       .from('scholarships')
       .select(RECOMMEND_SCHOLARSHIP_COLUMNS)

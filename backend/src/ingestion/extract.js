@@ -43,6 +43,7 @@ function findDegree(post) {
     ['title', degreesIn(post.title)],
     ['body', degreesIn(post.contentText.slice(0, 1500))],
   ];
+
   const [source, found] = candidates.find(([, list]) => list.length > 0) ?? [null, []];
   const degrees = [...new Set(found)];
   if (degrees.length !== 1) return { degree: 'Any', degreeKnown: false, degreeSource: null };
@@ -63,8 +64,10 @@ function findStudyCountry(post) {
     const country = findCountry(label[1]);
     if (country) return country;
   }
+
   const fromTitle = findCountry(post.title);
   if (fromTitle) return fromTitle;
+
   const signal = post.signals.find((s) => s.startsWith('country:'));
   return signal ? signal.slice('country:'.length) : null;
 }
@@ -84,6 +87,7 @@ function findProvider(post) {
     const provider = parts.join(', ').replace(/[:.]+$/, '').trim();
     if (provider.length >= 3) return provider;
   }
+
   const prefix = post.title.match(TITLE_PREFIX);
   return prefix ? prefix[1].trim() : null;
 }
@@ -134,6 +138,7 @@ const LOOK_AHEAD_CHARS = 120;
 function makeDate(year, month, day) {
   if (year < 2000 || year > 2100 || month < 0 || month > 11) return null;
   if (day !== null && (day < 1 || day > 31)) return null;
+
   const utc = day === null ? Date.UTC(year, month + 1, 0) : Date.UTC(year, month, day); // chỉ có tháng-năm → cuối tháng
   const iso = new Date(utc).toISOString();
   return iso.slice(0, 10);

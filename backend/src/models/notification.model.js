@@ -73,6 +73,7 @@ class NotificationModel {
       .eq('user_id', userId)
       .eq('type', type);
     if (since) q = q.gte('created_at', since);
+
     const { data, error } = await q.order('created_at', { ascending: false }).limit(limit);
     if (error) throw error;
     return data || [];

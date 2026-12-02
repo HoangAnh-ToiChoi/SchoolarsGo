@@ -69,7 +69,9 @@ class AdminService {
 
     const user = await adminModel.updateUserRole(targetUserId, newRole);
     this.#guardFound(user, adminErrors.USER_NOT_FOUND_OR_DISABLED);
+
     await sessionService?.endAllForUser(targetUserId, 'role_changed');
+
     return user;
   }
 
@@ -78,7 +80,9 @@ class AdminService {
 
     const user = await adminModel.updateUserStatus(targetUserId, isActive);
     this.#guardFound(user, adminErrors.USER_NOT_FOUND);
+
     if (!isActive) await sessionService?.endAllForUser(targetUserId, 'locked');
+
     return user;
   }
 
@@ -94,6 +98,7 @@ class AdminService {
     const record = { ...data };
     if (data.country) record.country = toCountryValue(data.country);
     if (data.coverage) record.coverage = toCoverageValue(data.coverage);
+
     return record;
   }
 
@@ -113,15 +118,19 @@ class AdminService {
       ...this.#toScholarshipRecord(data),
       is_active: data.is_active !== undefined ? data.is_active : true,
     };
+
     const scholarship = await adminModel.createScholarship(scholarshipData);
     this.#guardFound(scholarship, adminErrors.CREATE_SCHOLARSHIP_FAILED);
+
     return scholarship;
   }
 
   async modifyScholarship(id, data) {
     const record = this.#toScholarshipRecord(data);
+
     const scholarship = await adminModel.updateScholarship(id, record);
     this.#guardFound(scholarship, adminErrors.SCHOLARSHIP_NOT_FOUND_OR_DELETED);
+
     return scholarship;
   }
 

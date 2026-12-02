@@ -18,6 +18,7 @@ class ScholarshipService {
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
     const isSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value || '') && value.length <= 120;
     if (!isUuid && !isSlug) throw new AppError(scholarshipErrors.INVALID_ID);
+
     return { isUuid };
   }
 
@@ -44,9 +45,11 @@ class ScholarshipService {
     if (this.#countriesCache && now - this.#countriesCachedAt < COUNTRIES_TTL_MS) {
       return this.#countriesCache;
     }
+
     const result = await scholarshipModel.findCountries();
     this.#countriesCache = result;
     this.#countriesCachedAt = now;
+
     return result;
   }
 
@@ -54,6 +57,7 @@ class ScholarshipService {
     const kind = this.#parseIdOrSlug(idOrSlug);
     const scholarship = await scholarshipModel.findByIdOrSlug(idOrSlug, kind, userId);
     this.#guardFound(scholarship);
+
     return scholarship;
   }
 }

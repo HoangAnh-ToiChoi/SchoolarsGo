@@ -96,6 +96,7 @@ class RecommendService {
     const ids = ranked.map(item => item.scholarship.id);
     const details = await recommendModel.findByIds(ids);
     const byId = new Map(details.map(row => [row.id, row]));
+
     return ranked
       .filter(item => byId.has(item.scholarship.id))
       .map(item => ({ ...item, scholarship: byId.get(item.scholarship.id) }));

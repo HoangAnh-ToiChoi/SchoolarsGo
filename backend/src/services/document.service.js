@@ -28,9 +28,11 @@ class DocumentService {
   // Loại file thật đọc từ byte đầu, không tin đuôi file hay MIME client gửi (HTML đổi đuôi .pdf là XSS khi mở link)
   async #detectMime(docType, buffer) {
     const detected = await fileTypeFromBuffer(buffer);
+
     const mime = DOCUMENT_DETECTED_MIME_ALIAS[detected?.mime] ?? detected?.mime;
     const allowed = DOCUMENT_ALLOWED_MIME_BY_TYPE[docType];
     if (!allowed.includes(mime)) throw new AppError(documentErrors.CONTENT_MISMATCH);
+
     return mime;
   }
 
@@ -43,6 +45,7 @@ class DocumentService {
     const hasExtension = lastDot > 0 && lastDot < fileName.length - 1;
     const ext = hasExtension ? fileName.slice(lastDot + 1).toLowerCase() : '';
     const body = hasExtension ? fileName.slice(0, lastDot) : fileName;
+
     // NFD tách dấu khỏi chữ: "Giáo" → "Giao"; riêng "đ" không tách được nên đổi tay
     const unaccented = body.normalize('NFD').replace(/[̀-ͯ]/g, '');
     const normalized = unaccented.replace(/đ/g, 'd').replace(/Đ/g, 'D');
@@ -50,6 +53,7 @@ class DocumentService {
     const collapsed = sanitized.replace(/-+/g, '-').replace(/^-+|-+$/g, '');
     // Cắt ngắn để đường dẫn không vượt giới hạn 1024 byte của Supabase
     const base = collapsed.slice(0, 200) || 'file';
+
     return { base, ext: ext.replace(/[^a-z0-9]/g, '') };
   }
 
@@ -58,6 +62,7 @@ class DocumentService {
     const { base, ext } = this.#slugifyFileName(originalName);
     const suffix = crypto.randomUUID().slice(0, 8);
     const fileName = ext ? `${base}_${suffix}.${ext}` : `${base}_${suffix}`;
+
     return `${userId}/${docType}/${fileName}`;
   }
 
@@ -72,8 +77,10 @@ class DocumentService {
   async #withSignedUrls(docs) {
     const paths = docs.map((doc) => this.#storagePathOf(doc)).filter(Boolean);
     const urls = paths.length ? await documentStorageModel.createSignedUrls(paths) : new Map();
+
     // File không còn trên Storage (hoặc URL cũ lạ) thì tài liệu hiện không có link: ghi log để biết mà dọn
     if (urls.size < paths.length) console.warn(`[Storage] ${paths.length - urls.size} tài liệu không ký được link`);
+
     return docs.map((doc) => this.#toResponse(doc, urls));
   }
 
@@ -101,6 +108,7 @@ class DocumentService {
     this.#validateType(docType);
     this.#ensureFile(file);
     const mimeType = await this.#detectMime(docType, file.buffer);
+
     const targetPath = this.#buildStoragePath(userId, docType, file.originalname);
     const storagePath = await documentStorageModel.upload(targetPath, file.buffer, mimeType);
 
@@ -118,6 +126,7 @@ class DocumentService {
       await this.#rollbackUpload(storagePath);
       throw new AppError(documentErrors.insertFailed(dbErr.message));
     }
+
     const [signed] = await this.#withSignedUrls([doc]);
     return signed;
   }
