@@ -186,7 +186,7 @@ Migration `005_notifications.sql`. Thông báo trên chuông header.
 | read_at | timestamptz | NULLABLE | Thời điểm đọc; NULL = chưa đọc |
 | created_at | timestamptz | DEFAULT now() | |
 
-**Unique constraint:** `UNIQUE NULLS NOT DISTINCT (user_id, type, scholarship_id, milestone, deadline_day)` (migration 020, cần PostgreSQL 15+) — mỗi mốc của mỗi ngày hạn chỉ nhắc một lần; `new_match` (deadline_day NULL) vẫn chỉ một dòng mỗi cặp. Dòng nhắc hạn chỉ là "đã báo mốc này": chuông tính lại lý do từ trạng thái hiện tại (đang lưu / đơn nháp / đơn đã nộp / hạn hiện tại), không dọn dòng cũ.
+**Unique constraint:** `UNIQUE NULLS NOT DISTINCT (user_id, type, scholarship_id, milestone, deadline_day)` (migration 020; `NULLS NOT DISTINCT` cần PostgreSQL 15+, máy local / CI / cloud đều chạy PostgreSQL 17) — mỗi mốc của mỗi ngày hạn chỉ nhắc một lần; `new_match` (deadline_day NULL) vẫn chỉ một dòng mỗi cặp. Dòng nhắc hạn chỉ là "đã báo mốc này": chuông tính lại lý do từ trạng thái hiện tại (đang lưu / đơn nháp / đơn đã nộp / hạn hiện tại), không dọn dòng cũ.
 **Indexes:** `(user_id, created_at DESC)`, `(user_id) WHERE read_at IS NULL`, `(user_id, type, created_at DESC)` (chuông lấy riêng từng loại), `(created_at) WHERE type = 'new_match'` (job đếm lượt trong tuần), `(scholarship_id) WHERE type = 'new_match'` (job tra cặp đã báo), `(alert_id) WHERE alert_id IS NOT NULL`, `(user_id, deadline_day) WHERE type = 'deadline'` (chuông lấy nhắc hạn theo khoảng ngày hạn).
 **Realtime (migration `010_realtimeSignals.sql`):** trigger theo câu lệnh `trg_signal_notifications_inserted` gửi `realtime.send('{}', 'notification', 'user:' || users.realtime_topic, false)` cho mỗi người có thông báo mới; `trg_signal_scholarships_inserted` trên `scholarships` gửi `{ count }` lên kênh `scholarships`. Gửi lỗi chỉ `WARNING`, không làm hỏng INSERT.
 
@@ -229,6 +229,10 @@ Migration `006_userSessions.sql`. Mỗi dòng là một thiết bị đăng nh�
 Giới hạn ba thiết bị được áp dụng trong một transaction khóa dòng user; job dọn xóa phiên hết hạn và phiên bị thu hồi quá bảy ngày.
 
 ---
+
+## Phiên bản và múi giờ
+
+PostgreSQL 17 ở cả ba nơi: Supabase local (`supabase/config.jsonc`), CI và Supabase cloud (vùng `ap-south-1`). Múi giờ DB để mặc định **UTC**: cột `TIMESTAMP DEFAULT now()` (vd. `scholarships.created_at`) lưu giờ UTC và code đọc theo giả định đó (`parseUtc`). "Hôm nay", "còn mở", "còn N ngày" luôn tính theo giờ VN trong code / SQL (`AT TIME ZONE 'Asia/Ho_Chi_Minh'`, `utils/deadline.js`), không dựa vào múi giờ của DB. Không đổi múi giờ DB sang giờ VN: dữ liệu cũ và mới sẽ lệch 7 tiếng.
 
 ## RLS (Row Level Security)
 
