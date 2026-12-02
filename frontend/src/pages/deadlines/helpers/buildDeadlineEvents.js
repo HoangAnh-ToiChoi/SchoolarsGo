@@ -27,6 +27,7 @@ export function buildDeadlineEvents(saved = [], applications = [], today = new D
   });
 
   const start = startOfDay(today);
+
   return events
     .map((e) => ({
       ...e,
