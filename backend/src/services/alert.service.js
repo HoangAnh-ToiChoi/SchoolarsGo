@@ -10,10 +10,13 @@ class AlertService {
 
   async create(userId, filters) {
     const existing = await alertModel.findAllByUser(userId);
+
     this.#guardNotFollowed(existing, filters);
     if (existing.length >= ALERT_MAX_PER_USER) throw new AppError(alertErrors.LIMIT_REACHED);
+
     const created = await alertModel.create(userId, filters);
     if (!created) await this.#throwRejected(userId);
+
     return created;
   }
 
@@ -34,9 +37,11 @@ class AlertService {
     const current = await alertModel.findByIdAndUser(id, userId);
     if (!current) throw new AppError(alertErrors.NOT_FOUND);
     if (current.enabled === enabled) return current;
+
     const changes = this.#enabledChanges(enabled);
     const updated = await alertModel.update(id, userId, changes);
     if (!updated) throw new AppError(alertErrors.NOT_FOUND);
+
     return updated;
   }
 

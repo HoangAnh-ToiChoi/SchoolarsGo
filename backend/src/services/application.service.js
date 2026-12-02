@@ -34,6 +34,7 @@ class ApplicationService {
     const requested = [...this.#documentIdsOf(updates)];
     const ids = requested.filter(id => !alreadyAttached.has(id));
     if (ids.length === 0) return;
+
     const owned = await applicationModel.countOwnedDocuments(userId, ids);
     if (owned !== ids.length) throw new AppError(applicationErrors.DOCUMENT_NOT_OWNED);
   }
@@ -123,7 +124,9 @@ class ApplicationService {
     const existing = await applicationModel.findByIdAndUser(applicationId, userId);
     this.#guardFound(existing);
     this.#assertDeletable(existing.status);
+
     await applicationModel.deleteByIdAndUser(applicationId, userId);
+
     return { deleted: true };
   }
 }

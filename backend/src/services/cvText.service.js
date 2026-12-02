@@ -25,6 +25,7 @@ class CvTextService {
   // Loại file thật đọc từ byte đầu, không tin đuôi file hay MIME do client gửi
   async #detectKind(buffer) {
     const type = await fileTypeFromBuffer(buffer);
+
     if (type?.mime === CV_MIME.PDF) return 'pdf';
     if (type?.mime === CV_MIME.DOCX) return 'docx';
     throw new AppError(cvErrors.INVALID_FILE);

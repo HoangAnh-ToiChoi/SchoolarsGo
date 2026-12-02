@@ -17,8 +17,10 @@ class ProfileService {
   // GPA thang 5 / 10 quy về thang 4 trước khi lưu (R33): cột gpa có CHECK 0–4, gợi ý so với min_gpa thang 4
   #normalizeGpa(updates) {
     if (updates.gpa === undefined) return updates;
+
     const scale = updates.gpa_scale || PROFILE_DEFAULT_GPA_SCALE;
     const gpa = toGpa4(parseFloat(updates.gpa), scale);
+
     return { ...updates, gpa, gpa_scale: PROFILE_STORED_GPA_SCALE };
   }
 
