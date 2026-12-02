@@ -37,9 +37,11 @@ function AdminRoute({ children }) {
   const isAdmin = useSelector(selectIsAdmin);
   const isLoading = useSelector(selectAuthLoading);
   const location = useLocation();
+
   if (isLoading) return <PageLoader />;
   if (!isAuthenticated) return <Navigate to={`${ROUTES.login}?redirect=${encodeURIComponent(`${location.pathname}${location.search}`)}`} replace />;
   if (!isAdmin) return <Navigate to={ROUTES.home} replace />;
+
   return children;
 }
 
