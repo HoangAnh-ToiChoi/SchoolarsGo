@@ -24,6 +24,7 @@ class DocumentStorageModel {
   async createSignedUrls(storagePaths) {
     const { data, error } = await this.#bucket().createSignedUrls(storagePaths, DOCUMENT_SIGNED_URL_TTL_SECONDS);
     if (error) throw error;
+
     const signed = data.filter((item) => item.signedUrl);
     return new Map(signed.map((item) => [item.path, item.signedUrl]));
   }

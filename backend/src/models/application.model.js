@@ -24,6 +24,7 @@ class ApplicationModel {
 
     const { data, count, error } = await q;
     if (error) throw error;
+
     const rows = (data || []).map(r => ({
       ...r,
       scholarship_id: r.scholarships?.id,
@@ -34,6 +35,7 @@ class ApplicationModel {
       amount: r.scholarships?.amount,
       image_url: r.scholarships?.image_url,
     }));
+
     return { rows, total: count || 0 };
   }
 
@@ -67,9 +69,11 @@ class ApplicationModel {
     const allowed = ['status', 'notes', 'checklist', 'documents_used', 'result', 'applied_at'];
     const payload = Object.fromEntries(allowed.filter(k => updates[k] !== undefined).map(k => [k, updates[k]]));
     if (Object.keys(payload).length === 0) return this.findByIdAndUser(applicationId, userId);
+
     payload.updated_at = new Date().toISOString();
     const { data, error } = await getSupabase().from('applications').update(payload).eq('id', applicationId).eq('user_id', userId).select('*').single();
     if (error) throw error;
+
     return data;
   }
 
