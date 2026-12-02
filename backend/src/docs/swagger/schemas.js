@@ -17,7 +17,7 @@ const NULLABLE_COUNTRY_CODES = {
   type: 'array',
   items: { type: 'string', example: 'VN' },
   nullable: true,
-  description: 'Mã ISO 2 chữ của quốc tịch được nhận; null = học bổng không ghi',
+  description: 'Mã ISO 3166-1 alpha-2 của quốc tịch được nhận (admin nhập, kiểm theo danh sách ISO); null = học bổng không ghi',
 };
 const NULLABLE_INTEGER = { type: 'integer', nullable: true };
 
@@ -86,15 +86,25 @@ const userSchemas = {
     type: 'object',
     properties: {
       bio: STRING,
-      gpa: { type: 'number' },
+      gpa: { type: 'number', nullable: true, description: 'Theo gpa_scale; null để xóa' },
       gpa_scale: STRING,
       english_level: STRING,
       target_country: STRING,
       target_major: STRING,
-      target_degree: STRING,
+      target_degree: { type: 'string', nullable: true, description: 'Bachelor | Master | PhD | Any; null để xóa' },
       target_intake: STRING,
       nationality: { type: 'string', nullable: true, description: 'Mã ISO 2 chữ; null để xóa', example: 'VN' },
       birth_year: { type: 'integer', nullable: true, description: '1940 tới năm nay; null để xóa' },
+      certificates: {
+        type: 'array',
+        maxItems: 10,
+        description: 'Mỗi mục có score hoặc level. Thang điểm: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120',
+        items: {
+          type: 'object',
+          required: ['type'],
+          properties: { type: { type: 'string', example: 'TOEIC' }, score: { type: 'number', example: 800 }, level: { type: 'string', example: 'B2' } },
+        },
+      },
     },
   },
   Document: {

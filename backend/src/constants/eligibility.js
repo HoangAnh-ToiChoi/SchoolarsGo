@@ -13,20 +13,41 @@ const ELIGIBILITY_SCHOLARSHIP_COLUMNS = 'id, degree, degree_source, min_gpa, min
 const GPA4_SCALE = 4;
 const GPA4_DECIMALS = 2;
 
-// Loại chứng chỉ quy đổi được sang IELTS. Khóa so với `type` đã bỏ ký tự ngoài a–z ("TOEFL iBT" → "toeflibt")
+// Loại chứng chỉ quy đổi được sang IELTS
 const CERTIFICATE = Object.freeze({ IELTS: 'ielts', TOEFL: 'toefl', TOEIC: 'toeic' });
-const IELTS_MAX_SCORE = 9;
+
+// Tên chứng chỉ (chữ thường, bỏ ký tự ngoài a–z: "TOEFL iBT" → "toeflibt") → loại. Phải khớp chính xác:
+// "TOEIC Speaking", "TOEFL ITP", "TOEFL Essentials", "IELTS General" thang hoặc mục đích khác nên không quy đổi
+const CERTIFICATE_NAMES = Object.freeze({
+  ielts: CERTIFICATE.IELTS,
+  ieltsacademic: CERTIFICATE.IELTS,
+  toefl: CERTIFICATE.TOEFL,
+  toeflibt: CERTIFICATE.TOEFL,
+  toeic: CERTIFICATE.TOEIC,
+  toeiclr: CERTIFICATE.TOEIC,
+  toeiclisteningreading: CERTIFICATE.TOEIC,
+  toeiclisteningandreading: CERTIFICATE.TOEIC,
+});
+
+// Điểm tối đa theo loại (kiểm ở PUT /profile và bản nháp CV). Loại khác (PTE, CEFR có điểm…) giữ giới hạn chung 120
+const CERTIFICATE_SCORE_MAX = Object.freeze({ [CERTIFICATE.IELTS]: 9, [CERTIFICATE.TOEFL]: 120, [CERTIFICATE.TOEIC]: 990 });
+const CERTIFICATE_OTHER_SCORE_MAX = 120;
+const IELTS_MAX_SCORE = CERTIFICATE_SCORE_MAX[CERTIFICATE.IELTS];
+const CERTIFICATE_SCORE_MESSAGE = 'Điểm chứng chỉ ngoài thang: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120';
+
+// TOEFL iBT từ 2026 có thêm thang 1–6: điểm ≤ 6 không biết thuộc thang nào nên không quy đổi ("Chưa rõ")
+const TOEFL_BAND_SCALE_MAX = 6;
 
 // Bảng quy đổi sang IELTS: bands = [điểm tối thiểu, IELTS tương đương], xếp giảm dần. Điểm ngoài thang → không quy đổi
 const IELTS_EQUIVALENTS = Object.freeze({
   // TOEFL iBT (0–120): bảng so sánh ETS công bố
   [CERTIFICATE.TOEFL]: Object.freeze({
-    max: 120,
+    max: CERTIFICATE_SCORE_MAX[CERTIFICATE.TOEFL],
     bands: [[118, 9], [115, 8.5], [110, 8], [102, 7.5], [94, 7], [79, 6.5], [60, 6], [46, 5.5], [35, 5], [32, 4.5], [0, 4]],
   }),
   // TOEIC Listening & Reading (10–990): không có bảng chính thức; lấy cận dưới bảng phổ biến để không báo "Đạt" nhầm
   [CERTIFICATE.TOEIC]: Object.freeze({
-    max: 990,
+    max: CERTIFICATE_SCORE_MAX[CERTIFICATE.TOEIC],
     bands: [[905, 7.5], [785, 6.5], [605, 5], [405, 4], [10, 3]],
   }),
 });
@@ -44,6 +65,7 @@ const ELIGIBILITY_TEXT = Object.freeze({
 export {
   CRITERION, STATUS, OVERALL,
   ELIGIBILITY_PROFILE_COLUMNS, ELIGIBILITY_SCHOLARSHIP_COLUMNS,
-  GPA4_SCALE, GPA4_DECIMALS, CERTIFICATE, IELTS_MAX_SCORE, IELTS_EQUIVALENTS,
+  GPA4_SCALE, GPA4_DECIMALS, CERTIFICATE, CERTIFICATE_NAMES, CERTIFICATE_SCORE_MAX, CERTIFICATE_OTHER_SCORE_MAX,
+  CERTIFICATE_SCORE_MESSAGE, IELTS_MAX_SCORE, TOEFL_BAND_SCALE_MAX, IELTS_EQUIVALENTS,
   DEGREE_LABELS, ELIGIBILITY_TEXT,
 };

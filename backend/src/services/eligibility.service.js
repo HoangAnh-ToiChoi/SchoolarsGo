@@ -1,7 +1,7 @@
 import { AppError, scholarship as scholarshipErrors } from '~/constants/errors.js';
 import { CRITERION, STATUS, OVERALL, CERTIFICATE, DEGREE_LABELS, ELIGIBILITY_TEXT } from '~/constants/eligibility.js';
 import { RECOMMEND_ANY_DEGREE, RECOMMEND_TRUSTED_DEGREE_SOURCES } from '~/constants/recommend.js';
-import { toGpa4, toIelts } from '~/utils/eligibility.js';
+import { toGpa4, toIelts, certificateKey } from '~/utils/eligibility.js';
 import { extractIeltsScore } from '~/utils/helpers.js';
 import { vnToday } from '~/utils/deadline.js';
 import profileModel from '~/models/profile.model.js';
@@ -10,7 +10,7 @@ import scholarshipModel from '~/models/scholarship.model.js';
 /**
  * Xét 5 điều kiện cứng của học bổng với hồ sơ: bậc học, GPA, IELTS, quốc tịch, tuổi tối đa.
  * evaluate() là hàm thuần (không gọi DB) để recommend.service dùng lại khi bỏ học bổng có tiêu chí `fail`.
- * `unknown` không loại học bổng: học bổng không ghi yêu cầu, bậc học từ nguồn chưa tin, hoặc hồ sơ thiếu giá trị.
+ * `unknown` không loại học bổng: học bổng không ghi yêu cầu, bậc học (kể cả "mọi bậc học") từ nguồn chưa tin, hoặc hồ sơ thiếu giá trị.
  */
 class EligibilityService {
   async checkScholarship(userId, scholarshipId) {
@@ -74,12 +74,12 @@ class EligibilityService {
     return DEGREE_LABELS[value] ?? value;
   }
 
-  // Bậc học đủ tin (R20) mới được báo "Thiếu"; bậc đoán từ thân bài / AI chỉ là "Chưa rõ"
+  // Bậc học đủ tin (R20) mới được báo "Đạt" / "Thiếu"; bậc đoán từ thân bài / AI (kể cả "mọi bậc học") chỉ là "Chưa rõ"
   #degree(profile, scholarship) {
     const required = scholarship.degree || null;
     const label = this.#degreeLabel(required);
     const trusted = RECOMMEND_TRUSTED_DEGREE_SOURCES.includes(scholarship.degree_source);
-    const unsure = required !== null && required !== RECOMMEND_ANY_DEGREE && !trusted;
+    const unsure = required !== null && !trusted;
     const need = unsure ? ELIGIBILITY_TEXT.untrustedDegree(label) : label;
 
     const status = this.#degreeStatus(profile.target_degree, required, trusted);
@@ -89,7 +89,7 @@ class EligibilityService {
 
   #degreeStatus(target, required, trusted) {
     if (!required) return STATUS.UNKNOWN;
-    if (required === RECOMMEND_ANY_DEGREE) return STATUS.PASS;
+    if (required === RECOMMEND_ANY_DEGREE) return trusted ? STATUS.PASS : STATUS.UNKNOWN;
     if (!target) return STATUS.UNKNOWN;
     if (target === required || target === RECOMMEND_ANY_DEGREE) return STATUS.PASS;
     return trusted ? STATUS.FAIL : STATUS.UNKNOWN;
@@ -117,7 +117,9 @@ class EligibilityService {
   // Điểm IELTS cao nhất của hồ sơ: từ chứng chỉ (IELTS / TOEFL / TOEIC đã quy đổi) hoặc chữ english_level ("IELTS 7.0")
   #bestEnglish(profile) {
     const scores = this.#englishScores(profile);
-    const highest = Math.max(...scores.map(score => score.ielts));
+    const values = scores.map(score => score.ielts);
+    const highest = Math.max(...values);
+
     return scores.find(score => score.ielts === highest) ?? { ielts: null, text: null };
   }
 
@@ -136,7 +138,7 @@ class EligibilityService {
     if (ielts === null) return { ielts, text: null };
 
     const shown = this.#formatScore(ielts);
-    const isIelts = String(type).toLowerCase().startsWith(CERTIFICATE.IELTS);
+    const isIelts = certificateKey(type) === CERTIFICATE.IELTS;
 
     return { ielts, text: isIelts ? shown : ELIGIBILITY_TEXT.convertedIelts(shown, type, score) };
   }

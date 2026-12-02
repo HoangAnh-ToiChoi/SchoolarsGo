@@ -184,8 +184,11 @@ Xét hồ sơ người đang đăng nhập với 5 điều kiện cứng của h
 
 - `status`: `pass` | `fail` | `unknown`. `overall`: `ineligible` nếu có `fail`; `unknown` nếu không có `fail` nhưng có `unknown`; còn lại `eligible`.
 - `need: null` = học bổng không ghi yêu cầu; `have: null` = hồ sơ chưa có giá trị.
+- `degree`: bậc học (kể cả "Mọi bậc học") chỉ được kết luận `pass` / `fail` khi `degree_source` thuộc nguồn tin cậy; nguồn khác trả `unknown`, `need` kèm "(chưa chắc, xem bài gốc)".
+- `ielts`: điểm cao nhất từ `certificates` và `english_level`. Chỉ quy đổi tên chứng chỉ khớp chính xác (IELTS / IELTS Academic, TOEFL / TOEFL iBT, TOEIC / TOEIC L&R / TOEIC Listening & Reading); TOEIC Speaking, TOEFL ITP… và TOEFL ≤ 6 (có thể là thang 1–6) không quy đổi.
+- `nationality`: `need` là các mã ISO nối bằng `", "`, `have` là mã ISO; FE tự hiện tên nước.
 - Lỗi: 400 `VALIDATION_ERROR` (id không phải UUID), 401, 404 `SCHOLARSHIP_NOT_FOUND` (không có, đã tắt hoặc đã hết hạn).
-- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`) chỉ do admin nhập qua `POST` / `PATCH /api/admin/scholarships`; bộ kéo học bổng không điền, nên để trống là "Chưa rõ". `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
+- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`) chỉ do admin nhập qua `POST` / `PATCH /api/admin/scholarships`; bộ kéo học bổng không điền, nên để trống là "Chưa rõ". Mã quốc tịch phải có trong ISO 3166-1 alpha-2 (`UK` tự đổi thành `GB`), sai → 400. `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
 - Thay đổi có chủ ý của phần này: C26–C28 trong `docs/intentionalChanges.md`.
 
 ---
@@ -222,9 +225,13 @@ Update profile (auth required).
 {
   "gpa": 3.6,
   "target_country": "Australia",
-  "english_level": "IELTS 7.5"
+  "english_level": "IELTS 7.5",
+  "certificates": [{ "type": "TOEIC", "score": 800 }, { "type": "CEFR", "level": "B2" }]
 }
 ```
+
+- `gpa`, `target_degree`, `nationality`, `birth_year` nhận `null` để xóa giá trị (không đổi thành 0 / chuỗi rỗng).
+- `certificates` (tối đa 10): mỗi mục có `score` hoặc `level`. Điểm theo thang của loại: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120; ngoài thang → 400.
 
 ---
 

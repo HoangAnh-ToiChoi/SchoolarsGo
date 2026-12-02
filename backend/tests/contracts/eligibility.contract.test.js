@@ -38,7 +38,8 @@ test('evaluate: hồ sơ đạt đủ 5 tiêu chí thì eligible, đúng thứ t
 });
 
 test('degree: pass / fail (nguồn tin cậy) / unknown (nguồn chưa tin, học bổng hoặc hồ sơ thiếu)', () => {
-  assert.equal(checkOf(PROFILE, { ...SCHOLARSHIP, degree: 'Any' }, 'degree').status, 'pass');
+  assert.deepEqual(checkOf(PROFILE, { ...SCHOLARSHIP, degree: 'Any', degree_source: 'admin' }, 'degree'),
+    { criterion: 'degree', status: 'pass', need: 'Mọi bậc học', have: 'Thạc sĩ' });
   assert.equal(checkOf({ ...PROFILE, target_degree: 'Any' }, SCHOLARSHIP, 'degree').status, 'pass');
 
   const fail = checkOf(PROFILE, { ...SCHOLARSHIP, degree: 'PhD' }, 'degree');
@@ -50,6 +51,17 @@ test('degree: pass / fail (nguồn tin cậy) / unknown (nguồn chưa tin, họ
   assert.equal(checkOf(PROFILE, { ...SCHOLARSHIP, degree: null }, 'degree').status, 'unknown');
   assert.deepEqual(checkOf({ ...PROFILE, target_degree: null }, SCHOLARSHIP, 'degree'),
     { criterion: 'degree', status: 'unknown', need: 'Thạc sĩ', have: null });
+});
+
+test('degree: học bổng "mọi bậc học" từ nguồn chưa tin chỉ là unknown, kèm need / have rõ ràng', () => {
+  assert.deepEqual(checkOf(PROFILE, { ...SCHOLARSHIP, degree: 'Any', degree_source: 'body' }, 'degree'),
+    { criterion: 'degree', status: 'unknown', need: 'Mọi bậc học (chưa chắc, xem bài gốc)', have: 'Thạc sĩ' });
+  assert.equal(checkOf({}, { ...SCHOLARSHIP, degree: 'Any', degree_source: null }, 'degree').status, 'unknown');
+});
+
+test('ielts: TOEFL ≤ 6 (có thể thang mới) và biến thể không quy đổi được thì không tính', () => {
+  const profile = { ...PROFILE, certificates: [{ type: 'TOEFL', score: 5 }, { type: 'TOEIC Speaking', score: 190 }] };
+  assert.deepEqual(checkOf(profile, SCHOLARSHIP, 'ielts'), { criterion: 'ielts', status: 'unknown', need: '6.5', have: null });
 });
 
 test('gpa: pass / fail / unknown; min_gpa 0 hoặc chuỗi số từ pg vẫn đúng', () => {

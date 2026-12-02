@@ -54,6 +54,22 @@ test('PUT /profile kiểm chứng chỉ: IELTS phải có điểm 0 đến 9, ch
   assert.ok(!fails({ certificates: [{ type: 'TOEFL', score: 100 }] }));
 });
 
+test('PUT /profile: điểm chứng chỉ theo thang của từng loại (TOEIC tới 990, TOEFL 120, IELTS 9)', () => {
+  const certificates = [{ type: 'TOEIC', score: 800 }, { type: 'IELTS', score: 7 }];
+  assert.deepEqual(profileUpdateSchema.parse({ certificates }).certificates, certificates);
+  assert.ok(!fails({ certificates: [{ type: 'TOEIC L&R', score: 990 }, { type: 'TOEFL iBT', score: 120 }] }));
+
+  assert.ok(fails({ certificates: [{ type: 'TOEIC', score: 995 }] }));
+  assert.ok(fails({ certificates: [{ type: 'TOEFL', score: 121 }] }));
+  assert.ok(fails({ certificates: [{ type: 'IELTS Academic', score: 9.5 }] }));
+  assert.ok(fails({ certificates: [{ type: 'PTE', score: 121 }] }));
+});
+
+test('PUT /profile: gửi null để xóa GPA và bậc học mong muốn (không bị đổi thành 0)', () => {
+  assert.deepEqual(profileUpdateSchema.parse({ gpa: null, target_degree: null }), { gpa: null, target_degree: null });
+  assert.ok(fails({ target_degree: 'Diploma' }));
+});
+
 test('PUT /profile: GPA nhập tối đa 10 (thang 10), thang điểm chỉ 4 / 5 / 10', () => {
   assert.ok(fails({ gpa: 10.5 }));
   assert.ok(fails({ gpa: 3, gpa_scale: '7' }));

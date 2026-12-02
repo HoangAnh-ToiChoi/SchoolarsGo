@@ -147,6 +147,16 @@ test('cvExtract: gửi Gemini chữ đã xóa thông tin liên hệ, trả bản
   assert.match(seen.prompt, /\[ẩn\]/);
 });
 
+test('cvExtract: chứng chỉ theo thang của từng loại; một chứng chỉ sai chỉ bỏ riêng chứng chỉ đó', async () => {
+  fakeGemini(JSON.stringify({
+    certificates: [{ type: 'TOEIC', score: 800 }, { type: 'IELTS', score: 7 }, { type: 'TOEFL', score: 150 }, { type: 'IELTS' }, 'sai'],
+    major: 'Math',
+  }));
+  const draft = await cvExtractService.extract({ buffer: buildPdf(CV_LINE) });
+  assert.deepEqual(draft.certificates, [{ type: 'TOEIC', score: 800 }, { type: 'IELTS', score: 7 }]);
+  assert.equal(draft.major, 'Math');
+});
+
 test('cvExtract: trường AI trả sai bị bỏ riêng từng trường, các trường đúng vẫn giữ', async () => {
   fakeGemini(JSON.stringify({
     gpa: 5, gpa_scale: 4, certificates: [{ type: 'IELTS', score: 12 }, { type: 'TOEFL', score: 100 }],
