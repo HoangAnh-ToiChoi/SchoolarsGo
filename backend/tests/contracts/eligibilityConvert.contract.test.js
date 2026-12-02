@@ -62,7 +62,8 @@ test('toIelts: TOEFL từ 6 trở xuống có thể là thang 1–6 mới nên k
   assert.equal(toIelts('TOEFL iBT', 5.5), null);
   assert.equal(toIelts('TOEFL', 0), null);
   assert.equal(extractIeltsScore('TOEFL iBT 5'), null);
-  assert.equal(extractIeltsScore('TOEFL 6'), null);
+  assert.equal(extractIeltsScore('TOEFL iBT 6'), null);
+  assert.equal(extractIeltsScore('TOEFL iBT 7'), 4);
 });
 
 test('hasValidCertificateScore: thang theo loại (IELTS 9, TOEFL 120, TOEIC 990, loại khác 120); IELTS phải có điểm', () => {
