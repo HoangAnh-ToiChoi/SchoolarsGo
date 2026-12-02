@@ -42,6 +42,19 @@ test('R25 sửa học bổng: hạn ISO đổi về ngày VN; hạn null và kh�
   assert.equal('deadline' in calls[2][2], false);
 });
 
+test('admin gõ nước / mức tài trợ tự do ("UK", "Tuition Only") → ghi giá trị chuẩn; không gửi thì không đụng', async () => {
+  const calls = recordingModel({ id: 's1' });
+  await adminService.addScholarship({ title: 'A', country: 'UK', coverage: 'Tuition Only' });
+  await adminService.modifyScholarship('s1', { country: 'Việt Nam', coverage: 'Học bổng riêng' });
+  await adminService.modifyScholarship('s1', { title: 'B' });
+  assert.equal(calls[0][1].country, 'United Kingdom');
+  assert.equal(calls[0][1].coverage, 'Tuition');
+  assert.equal(calls[1][2].country, 'Vietnam');
+  assert.equal(calls[1][2].coverage, 'Học bổng riêng');
+  assert.equal('country' in calls[2][2], false);
+  assert.equal('coverage' in calls[2][2], false);
+});
+
 test('sửa học bổng không tồn tại → 404', async () => {
   recordingModel(null);
   await assert.rejects(

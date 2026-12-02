@@ -1,5 +1,5 @@
 import { VIETNAM } from './filter.js';
-import { DAY_MS } from './time.js';
+import { daysLeft } from '~/utils/deadline.js';
 
 /**
  * BƯỚC 5 — Chấm độ phù hợp với sinh viên Việt Nam (0–100).
@@ -55,7 +55,7 @@ function scorePost(post, info, { now }) {
   if (onlyOtherRegions) add(POINTS.otherRegionOnly, `chuyên mục chỉ gồm vùng khác (${regions.join(', ')})`);
 
   if (info.deadline) {
-    if ((info.deadline - now) / DAY_MS > 30) add(POINTS.farFuture, 'còn hạn trên 30 ngày');
+    if (daysLeft(info.deadline, now) > 30) add(POINTS.farFuture, 'còn hạn trên 30 ngày');
   } else {
     add(POINTS.noDeadline, 'chưa rõ hạn nộp');
   }

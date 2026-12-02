@@ -1,5 +1,6 @@
 import chatModel from '~/models/chat.model.js';
 import { extractIeltsScore } from '~/utils/helpers.js';
+import { canonicalCountry } from '~/utils/scholarshipVocabulary.js';
 import {
   CHAT_COUNTRY_PATTERNS,
   CHAT_DEGREE_PATTERNS,
@@ -129,8 +130,11 @@ class ChatService {
     return merged;
   }
 
-  // Hồ sơ là chữ tự gõ; thêm "ở" để tên một âm tiết ("Mỹ", "Anh") khớp như trong câu. Không nhận ra thì giữ nguyên
+  // Hồ sơ là chữ tự gõ: tra bảng từ vựng chung trước ("UK", "Vương quốc Anh"); không có thì dò như trong câu,
+  // thêm "ở" để tên một âm tiết khớp. Không nhận ra thì giữ nguyên
   #profileCountry(targetCountry) {
+    const canonical = canonicalCountry(targetCountry);
+    if (canonical) return canonical;
     return this.#toCountry(`ở ${targetCountry}`) || targetCountry;
   }
 

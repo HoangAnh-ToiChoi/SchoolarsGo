@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { parseDeadline } from '~/ingestion/extract.js';
 import { NOW } from './helpers.js';
 
-const iso = (d) => (d ? d.toISOString().slice(0, 10) : null);
-const parse = (text) => iso(parseDeadline(text, { now: NOW }));
+// Hạn là ngày lịch 'YYYY-MM-DD' (không phải thời điểm), không phụ thuộc múi giờ máy chạy test
+const parse = (text) => parseDeadline(text, { now: NOW });
 
 test('đọc các kiểu viết ngày thường gặp', () => {
   assert.equal(parse('Application Deadline: 15 January 2027'), '2027-01-15');

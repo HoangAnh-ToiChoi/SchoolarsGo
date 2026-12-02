@@ -1,3 +1,4 @@
+import { vnToday } from '~/utils/deadline.js';
 import { findCountry } from './countries.js';
 
 /**
@@ -6,6 +7,7 @@ import { findCountry } from './countries.js';
  *
  * extractInfo(post) trả về `info`:
  *   { deadline, degree, degreeKnown, country, provider, coverage, language, minGpa, minIelts }
+ * deadline là ngày lịch 'YYYY-MM-DD' (hạn tới hết ngày đó giờ VN, xem utils/deadline.js), coverage là giá trị chuẩn.
  */
 function extractInfo(post, { now }) {
   const text = `${post.title}\n${post.contentText}`;
@@ -86,9 +88,10 @@ function findProvider(post) {
   return prefix ? prefix[1].trim() : null;
 }
 
+// Trả giá trị chuẩn của constants/scholarshipVocabulary.js COVERAGES (trước đây 'Tuition Only' nên bộ lọc "Học phí" không khớp)
 function findCoverage(text) {
   if (/fully[- ]funded|full scholarship|full tuition|full funding|covers? (?:all|full)/i.test(text)) return 'Full';
-  if (/tuition (?:fee )?(?:waiver|only)/i.test(text)) return 'Tuition Only';
+  if (/tuition (?:fee )?(?:waiver|only)/i.test(text)) return 'Tuition';
   if (/partial (?:scholarship|funding|tuition)/i.test(text)) return 'Partial';
   return null;
 }
@@ -124,11 +127,16 @@ const DATE_RE = new RegExp(`(?:${DAY_MONTH_YEAR})|(?:${MONTH_DAY_YEAR})|(?:${ISO
 const DEADLINE_WORDS = /(?:deadline|apply by|apply before|applications?\s+(?:close|closes|closing|due|are due|must be submitted)|closing date|closes? on|due date|due by|last date|submit(?:ted)?\s+(?:by|before))/gi;
 const LOOK_AHEAD_CHARS = 120;
 
+/**
+ * Ngày lịch ghi trên bài → 'YYYY-MM-DD'. Không dựng thời điểm 23:59:59 UTC như trước: pg ghi Date theo giờ máy chạy
+ * nên máy +7 lưu thành 06:59:59 hôm sau. Date.UTC ở đây chỉ để tính lịch (cuối tháng, tràn ngày), đọc lại cũng theo UTC.
+ */
 function makeDate(year, month, day) {
   if (year < 2000 || year > 2100 || month < 0 || month > 11) return null;
-  if (day === null) return new Date(Date.UTC(year, month + 1, 0, 23, 59, 59)); // chỉ có tháng-năm → cuối tháng
-  if (day < 1 || day > 31) return null;
-  return new Date(Date.UTC(year, month, day, 23, 59, 59));
+  if (day !== null && (day < 1 || day > 31)) return null;
+  const utc = day === null ? Date.UTC(year, month + 1, 0) : Date.UTC(year, month, day); // chỉ có tháng-năm → cuối tháng
+  const iso = new Date(utc).toISOString();
+  return iso.slice(0, 10);
 }
 
 /** Mọi ngày tìm thấy trong một đoạn chữ ngắn. */
@@ -147,10 +155,12 @@ function datesIn(snippet) {
 
 /**
  * Lấy các ngày đứng ngay sau từ "deadline", "apply by"... (trong 120 ký tự, cùng dòng).
- * Nhiều ngày thì chọn ngày gần nhất còn hạn; nếu đều đã qua thì chọn ngày muộn nhất (để luật R2 loại bài).
- * @returns {Date|null}
+ * Nhiều ngày thì chọn ngày gần nhất còn hạn (ngày >= hôm nay giờ VN); nếu đều đã qua thì chọn ngày muộn nhất (để luật R2 loại bài).
+ * Chuỗi 'YYYY-MM-DD' so và sắp xếp theo thứ tự chữ đúng bằng thứ tự ngày.
+ * @returns {string|null} 'YYYY-MM-DD'
  */
 function parseDeadline(text, { now }) {
+  const today = vnToday(now);
   const candidates = [];
   for (const word of text.matchAll(DEADLINE_WORDS)) {
     const snippet = text.slice(word.index, word.index + LOOK_AHEAD_CHARS).split('\n')[0];
@@ -158,9 +168,9 @@ function parseDeadline(text, { now }) {
   }
   if (candidates.length === 0) return null;
 
-  const upcoming = candidates.filter((d) => d >= now).sort((a, b) => a - b);
+  const upcoming = candidates.filter((d) => d >= today).sort();
   if (upcoming.length > 0) return upcoming[0];
-  return candidates.sort((a, b) => b - a)[0];
+  return candidates.sort().at(-1);
 }
 
 export { extractInfo, parseDeadline };

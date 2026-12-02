@@ -156,7 +156,7 @@ test('Gemini: chỉ điền chỗ trống, không ghi đè thứ đã có', asyn
   assert.equal(filled.degree, 'PhD');
   assert.equal(filled.degreeSource, 'ai');
   assert.equal(filled.provider, 'Kyoto University');
-  assert.equal(filled.deadline.toISOString().slice(0, 10), '2027-02-01');
+  assert.equal(filled.deadline, '2027-02-01');
 });
 
 test('Gemini: treo quá lâu thì bỏ bài đó, lỗi liên tiếp 3 lần thì tắt AI', async () => {

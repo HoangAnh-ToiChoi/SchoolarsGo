@@ -91,16 +91,16 @@
 | id | uuid | PK, default gen_random_uuid() | Primary key |
 | title | varchar(500) | NOT NULL | Tên học bổng |
 | provider | varchar(255) | NOT NULL | Đơn vị cấp (trường/tổ chức) |
-| country | varchar(100) | NOT NULL | Quốc gia |
+| country | varchar(100) | NOT NULL | Quốc gia, tên chuẩn tiếng Anh ("United Kingdom", "Vietnam"); mọi cách viết ("UK", "Anh", "Việt Nam") quy về đây khi ghi (`utils/scholarshipVocabulary.js`, migration 019) |
 | city | varchar(255) | NULLABLE | Thành phố |
 | university | varchar(255) | NULLABLE | Trường đại học |
-| degree | varchar(50) | NOT NULL | Bậc học (Bachelor, Master, PhD, Any) |
+| degree | varchar(50) | NOT NULL | Bậc học (Bachelor, Master, PhD, Any). Lọc / theo dõi bậc X gồm cả học bổng `Any`; lọc `Any` = không giới hạn bậc |
 | degree_source | varchar(10) | NULLABLE | Nguồn bậc học: category, title, admin (đủ tin, gợi ý loại nếu lệch) · body, ai, NULL (chỉ nhắc kiểm tra) |
 | field_of_study | varchar(255) | NULLABLE | Ngành học |
 | amount | decimal(12,2) | NULLABLE | Số tiền học bổng |
 | currency | varchar(10) | DEFAULT 'USD' | Đơn vị tiền tệ |
-| coverage | varchar(255) | NULLABLE | Phạm vi: Full, Partial, Tuition, Stipend |
-| deadline | timestamp | NOT NULL | Hạn nộp |
+| coverage | varchar(255) | NULLABLE | Phạm vi chuẩn: Full, Partial, Tuition, Stipend, Accommodation ("Tuition Only" → Tuition khi ghi, migration 019); chữ không nhận ra giữ nguyên |
+| deadline | timestamp | NULLABLE (003) | Hạn nộp = NGÀY lịch giờ VN, lưu dạng `YYYY-MM-DD 00:00:00`: "hạn 10/12" mở tới hết 23:59 ngày 10/12 giờ VN. Còn mở khi NULL hoặc `deadline >= (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`. Ghi / đọc chỉ qua `utils/deadline.js`; migration 018 đưa dữ liệu cũ (23:59:59, 06:59:59, 17:00) về dạng này |
 | intake | varchar(50) | NULLABLE | Kỳ nhập học |
 | language | varchar(50) | NULLABLE | Ngôn ngữ giảng dạy |
 | min_gpa | decimal(3,2) | NULLABLE | GPA tối thiểu (thang 4.0) |

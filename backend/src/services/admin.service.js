@@ -1,7 +1,8 @@
 import { AppError, admin as adminErrors } from '~/constants/errors.js';
 import { ADMIN_DEGREE_SOURCE, ADMIN_VALID_ROLES } from '~/constants/admin.js';
 import { APPLICATION_STATUSES } from '~/constants/application.js';
-import { toVnDate } from '~/utils/deadline.js';
+import { toStoredDeadline } from '~/utils/deadline.js';
+import { toCountryValue, toCoverageValue } from '~/utils/scholarshipVocabulary.js';
 import adminModel from '~/models/admin.model.js';
 import sessionService from './session.service.js';
 
@@ -82,10 +83,18 @@ class AdminService {
   }
 
   // Cột deadline lưu ngày giờ VN không múi giờ: ISO "…T17:00:00Z" (0h VN hôm sau) ghi thẳng thì Postgres bỏ múi giờ
-  // và lưu nhầm sang ngày hôm trước (R25). Đổi về ngày VN trước khi ghi
+  // và lưu nhầm sang ngày hôm trước (R25). Đổi về ngày VN chuẩn trước khi ghi
   #withVnDeadline(data) {
     if (!data.deadline) return data;
-    return { ...data, deadline: toVnDate(data.deadline) };
+    return { ...data, deadline: toStoredDeadline(data.deadline) };
+  }
+
+  // Form admin gõ tự do ("UK", "Tuition Only"): quy về giá trị chuẩn để bộ lọc và theo dõi bộ lọc khớp
+  #withVocabulary(data) {
+    const record = { ...data };
+    if (data.country) record.country = toCountryValue(data.country);
+    if (data.coverage) record.coverage = toCoverageValue(data.coverage);
+    return record;
   }
 
   #withDegreeSource(data) {
@@ -95,7 +104,8 @@ class AdminService {
 
   #toScholarshipRecord(data) {
     const withDeadline = this.#withVnDeadline(data);
-    return this.#withDegreeSource(withDeadline);
+    const withVocabulary = this.#withVocabulary(withDeadline);
+    return this.#withDegreeSource(withVocabulary);
   }
 
   async addScholarship(data) {

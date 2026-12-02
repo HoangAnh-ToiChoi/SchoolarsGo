@@ -1,58 +1,14 @@
+import { COUNTRY_ALIASES } from '~/constants/scholarshipVocabulary.js';
+
 /**
- * Tên nước chuẩn (khớp với COUNTRY_LABELS ở frontend) và các cách viết khác của nó.
- * Giữ ngắn gọn: chỉ các nước hay xuất hiện trong học bổng du học.
+ * Dò tên nước trong bài kéo về. Tên chuẩn và cách viết tiếng Anh dùng chung với cả backend (constants/scholarshipVocabulary.js);
+ * cách viết tiếng Việt / viết tắt ngắn ("Anh", "us") không dò ở đây vì giữa câu thường là từ khác.
  */
-const COUNTRIES = {
-  'United Kingdom': ['united kingdom', 'uk', 'u.k.', 'britain', 'great britain', 'england', 'scotland', 'wales'],
-  'United States': ['united states', 'usa', 'u.s.a.', 'u.s.', 'america'],
-  Canada: ['canada'],
-  Australia: ['australia'],
-  'New Zealand': ['new zealand'],
-  Germany: ['germany'],
-  France: ['france'],
-  Netherlands: ['netherlands', 'the netherlands', 'holland'],
-  Belgium: ['belgium'],
-  Switzerland: ['switzerland'],
-  Austria: ['austria'],
-  Sweden: ['sweden'],
-  Norway: ['norway'],
-  Denmark: ['denmark'],
-  Finland: ['finland'],
-  Ireland: ['ireland'],
-  Italy: ['italy'],
-  Spain: ['spain'],
-  Portugal: ['portugal'],
-  Poland: ['poland'],
-  Hungary: ['hungary'],
-  'Czech Republic': ['czech republic', 'czechia'],
-  Russia: ['russia'],
-  Turkey: ['turkey', 'türkiye', 'turkiye'],
-  Japan: ['japan'],
-  China: ['china'],
-  'South Korea': ['south korea', 'korea'],
-  Taiwan: ['taiwan'],
-  'Hong Kong': ['hong kong'],
-  Singapore: ['singapore'],
-  Malaysia: ['malaysia'],
-  Thailand: ['thailand'],
-  Indonesia: ['indonesia'],
-  Philippines: ['philippines'],
-  Vietnam: ['vietnam', 'viet nam'],
-  India: ['india'],
-  Brunei: ['brunei'],
-  'United Arab Emirates': ['united arab emirates', 'uae'],
-  Qatar: ['qatar'],
-  'Saudi Arabia': ['saudi arabia'],
-  Egypt: ['egypt'],
-  'South Africa': ['south africa'],
-  Brazil: ['brazil'],
-  Mexico: ['mexico'],
-};
 
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Tạo sẵn regex cho từng nước; xếp alias dài trước để "south korea" thắng "korea"
-const MATCHERS = Object.entries(COUNTRIES).map(([name, aliases]) => ({
+const MATCHERS = Object.entries(COUNTRY_ALIASES).map(([name, aliases]) => ({
   name,
   regex: new RegExp(
     `(?<![\\w])(?:${[...aliases].sort((a, b) => b.length - a.length).map(escapeRegExp).join('|')})(?![\\w])`,

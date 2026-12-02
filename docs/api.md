@@ -107,17 +107,17 @@ List scholarships with filters.
 |-------|------|---------|-------|
 | page | int | 1 | Trang |
 | limit | int | 20 | Số item/trang (max 50) |
-| country | string | — | Lọc theo quốc gia |
-| scope | string | — | `domestic` (Việt Nam) hoặc `international` (du học) |
-| degree | string | — | Bachelor, Master, PhD, Any |
+| country | string | — | Lọc theo quốc gia; nhận mọi cách viết ("UK", "Anh" → United Kingdom) |
+| scope | string | — | `domestic` (Việt Nam, không phân biệt cách viết / hoa thường) hoặc `international` (du học) |
+| degree | string | — | Bachelor, Master, PhD (gồm cả học bổng `Any`), Any (= không giới hạn bậc) |
 | field | string | — | Ngành học |
 | language | string | — | Ngôn ngữ giảng dạy |
 | min_gpa | number | — | GPA tối thiểu |
 | min_ielts | number | — | IELTS tối thiểu |
-| deadline_from | date | — | Hạn nộp từ ngày |
-| deadline_to | date | — | Hạn nộp đến ngày |
+| deadline_from | date | — | Hạn nộp từ ngày (ISO, đổi sang ngày giờ VN) |
+| deadline_to | date | — | Hạn nộp đến ngày (ISO, đổi sang ngày giờ VN) |
 | amount_min | number | — | Học bổng tối thiểu (USD) |
-| coverage | string | — | Full, Partial, Tuition, Stipend |
+| coverage | string | — | Full, Partial, Tuition, Stipend, Accommodation |
 | featured | boolean | — | Chỉ học bổng nổi bật |
 | search | string | — | Tìm kiếm theo title/provider |
 
@@ -131,6 +131,8 @@ List scholarships with filters.
   "meta": { "page": 1, "limit": 20, "total": 500, "totalPages": 25 }
 }
 ```
+
+Chỉ trả học bổng đang mở: `is_active = true` và hạn NULL hoặc ngày hạn >= hôm nay giờ VN (hạn `2026-12-10` còn hiện tới 23:59 ngày 10/12 giờ VN). `deadline` là ngày VN dạng `"2026-12-10T00:00:00"` (không múi giờ).
 
 ---
 
@@ -351,7 +353,7 @@ List user's applications (auth required).
 ---
 
 ### POST /api/v2/applications
-Create new application (auth required). Mặc định status = 'draft'.
+Create new application (auth required). Mặc định status = 'draft'. Học bổng đã tắt, không có hoặc đã quá ngày hạn giờ VN → 400 `SCHOLARSHIP_CLOSED`.
 
 **Body:**
 ```json
@@ -621,7 +623,7 @@ Get scholarship recommendations based on user profile (auth required).
 | GET | /api/auth/sessions | ✅ Implemented | Tối đa 3 thiết bị đang hoạt động |
 | DELETE | /api/auth/sessions/:id | ✅ Implemented | Chỉ thu hồi phiên của user hiện tại |
 | GET | /api/scholarships | ✅ Implemented | Filters: country, degree, min_gpa, search, language, coverage, featured... Pagination. Raw SQL. |
-| GET | /api/scholarships/:id | ✅ Implemented | Detail. is_active + deadline > NOW(). Raw SQL. |
+| GET | /api/scholarships/:id | ✅ Implemented | Detail. is_active + ngày hạn >= hôm nay giờ VN. |
 | GET | /api/scholarships/featured | ✅ Implemented | Top 6 featured scholarships |
 | GET | /api/scholarships/countries | ✅ Implemented | Distinct country list |
 | GET | /api/profile | ✅ Implemented | UPSERT: INSERT ON CONFLICT DO UPDATE. Raw SQL, < 100ms. |

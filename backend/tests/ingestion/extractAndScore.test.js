@@ -12,7 +12,7 @@ test('trích xuất: hạn, nước, bậc học, đơn vị cấp, GPA, IELTS',
       'Masters Degree   Deadline: 20 December 2026\nStudy in:  UK\nHost Institution(s):\nUniversity of Oxford, United Kingdom\nMinimum GPA of 3.2 and IELTS 7.0 required. Fully funded.',
   });
   const facts = extractFacts(raw, { now: NOW });
-  assert.equal(facts.deadline.toISOString().slice(0, 10), '2026-12-20');
+  assert.equal(facts.deadline, '2026-12-20');
   assert.equal(facts.country, 'United Kingdom');
   assert.equal(facts.degree, 'Master');
   assert.equal(facts.provider, 'University of Oxford');
@@ -43,7 +43,7 @@ test('GPA ngoài thang 4 thì bỏ', () => {
 });
 
 const factsOf = (overrides = {}) => ({
-  deadline: new Date('2027-03-01T23:59:59Z'),
+  deadline: '2027-03-01',
   degreeKnown: true,
   country: 'Japan',
   ...overrides,

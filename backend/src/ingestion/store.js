@@ -1,3 +1,5 @@
+import { expiredDeadlineSql } from '~/utils/deadline.js';
+
 /**
  * Toàn bộ câu SQL của module kéo học bổng (bảng scholarships, ingestion_runs). save.js quyết định ghi gì.
  *   createStore(db)  db là kết nối pg do nơi gọi truyền vào (module không tự nạp DB)
@@ -29,7 +31,8 @@ function createStore(db) {
     async findExisting({ dedupKeys, sourceUrls }) {
       if (dedupKeys.length === 0 && sourceUrls.length === 0) return [];
       const { rows } = await db.query(
-        `SELECT id, dedup_key, source_url, deadline, admin_locked_at FROM scholarships
+        // Hạn trả dạng ngày: pg đổi TIMESTAMP không múi giờ thành Date theo giờ máy chạy, lệch ngày khi so
+        `SELECT id, dedup_key, source_url, to_char(deadline, 'YYYY-MM-DD') AS deadline, admin_locked_at FROM scholarships
           WHERE dedup_key = ANY($1::text[]) OR source_url = ANY($2::text[])`,
         [dedupKeys, sourceUrls]
       );
@@ -106,11 +109,11 @@ function createStore(db) {
       return result.rowCount;
     },
 
-    /** Tắt (không xoá) học bổng đã quá hạn. Chạy mỗi đêm. */
+    /** Tắt (không xoá) học bổng đã quá ngày hạn giờ VN. Chạy mỗi đêm. */
     async deactivateExpired() {
       const result = await db.query(
         `UPDATE scholarships SET is_active = false, updated_at = now()
-          WHERE is_active = true AND deadline IS NOT NULL AND deadline < now()`
+          WHERE is_active = true AND ${expiredDeadlineSql()}`
       );
       return result.rowCount;
     },

@@ -1,3 +1,4 @@
+import { isDeadlineOpen } from '~/utils/deadline.js';
 import { DAY_MS } from './time.js';
 
 /**
@@ -88,7 +89,8 @@ function checkBasic(post) {
 
 /** BƯỚC 4: R2 hết hạn, R3 bài cũ không rõ hạn, R4 chỉ dành cho nhóm khác. */
 function checkDetails(post, info, { now }) {
-  if (info.deadline && info.deadline < now) return fail('R2', `hạn ${info.deadline.toISOString().slice(0, 10)}`);
+  // Hạn là ngày lịch VN: hôm nay là ngày hạn thì vẫn nhận (utils/deadline.js)
+  if (!isDeadlineOpen(info.deadline, now)) return fail('R2', `hạn ${info.deadline}`);
 
   if (!info.deadline) {
     const ageDays = (now - post.publishedAt) / DAY_MS;
