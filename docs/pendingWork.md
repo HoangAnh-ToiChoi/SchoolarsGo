@@ -145,6 +145,7 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.cloud --all
 - `npm run lint` của BE còn 42 cảnh báo (`no-console`, `no-param-reassign` ở `scholarship.model`), 0 lỗi.
 - Xét điều kiện (AI gợi ý Phần 2): `scholarships.eligible_nationalities`, `max_age` chỉ admin nhập tay; bộ kéo học bổng không điền nên học bổng kéo về luôn "Chưa rõ" ở hai tiêu chí này (`overall` hiếm khi là `eligible`). Muốn tự điền thì thêm bước trích xuất ở ingestion (chưa làm).
 - Form admin học bổng chưa có ô `min_gpa` / `min_ielts` dù `admin.validation` đã nhận hai trường này.
-- Danh sách quốc tịch trong hồ sơ (`pages/profile/constants/nationalityOptions.js`) có 27 nước; người dùng nước khác chưa chọn được.
 - `extractIeltsScore` chỉ nhận "TOEFL iBT 100" / "TOEFL IBT 100": regex bắt buộc chữ `B` nên "TOEFL 100" trả `null`.
+- Danh sách mã ISO 3166-1 nằm ở hai nơi (`backend/src/constants/country.js`, `frontend/src/utils/constants.js`): sửa một bên thì sửa cả bên kia.
+- % hồ sơ hoàn thiện ở FE (7 trường) và độ đầy đủ hồ sơ của gợi ý ở BE (`recommend.service`, ngưỡng 30%) là hai luật khác nhau; chưa thống nhất.
 - Bản demo tính xét điều kiện bằng bản rút gọn ở FE (`utils/demo/evaluateDemoEligibility.js`): đổi luật hoặc chữ ở `eligibility.service` thì sửa cả đây.
