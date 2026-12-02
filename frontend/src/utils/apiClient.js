@@ -60,8 +60,9 @@ api.interceptors.response.use(response => response, async function(error) {
   }
 
   if (status === 401 && data?.code === 'SESSION_REVOKED') sessionEnded(data.code);
-  if (status === 429) return Promise.reject(Object.assign(new Error('Quá nhiều yêu cầu, vui lòng thử lại sau'), { status, code: data?.code }));
-  if (data?.message) return Promise.reject(Object.assign(new Error(data.message), { status, code: data.code }));
+  // `details` (errors của server) mang số liệu cho FE, vd. số giây còn bị khóa đăng nhập; 429 giữ thông báo của server
+  if (status === 429) return Promise.reject(Object.assign(new Error(data?.message || 'Quá nhiều yêu cầu, vui lòng thử lại sau'), { status, code: data?.code, details: data?.errors }));
+  if (data?.message) return Promise.reject(Object.assign(new Error(data.message), { status, code: data.code, details: data.errors }));
 
   return Promise.reject(error);
 });

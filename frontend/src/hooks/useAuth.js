@@ -47,7 +47,7 @@ export const useLogin = () => {
       toast.success(`Chào mừng ${user.full_name}!`);
       navigate(getRedirect(location.search), { replace: true });
     },
-    onError: error => toast.error(error.message || 'Đăng nhập thất bại'),
+    // Lỗi đăng nhập hiện ngay trên form (trang login đọc `error` của mutation), không toast
   });
 };
 
