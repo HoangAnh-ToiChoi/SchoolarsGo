@@ -113,6 +113,17 @@ test('dời hạn ra xa hơn 14 ngày: nhắc của hạn cũ biến mất, chư
   assert.deepEqual(deadlineItems(await s.bell()), []);
 });
 
+test('dời hạn rồi dời về hạn cũ: chỉ hiện mốc của hạn đang áp dụng, không hiện mốc của hạn trung gian', async () => {
+  const s = setup({ deadlineIn: 12 });
+  s.save();
+  await s.refresh();
+  s.moveDeadline(5);
+  assert.deepEqual(deadlineItems(await s.bell()).map((n) => [n.milestone, n.days_left]), [[7, 5]]);
+
+  s.moveDeadline(12);
+  assert.deepEqual(deadlineItems(await s.bell()).map((n) => [n.milestone, n.days_left]), [[14, 12]]);
+});
+
 test('gia hạn sang đợt mới (cùng id): nhắc lại từ mốc 14, không hiện mốc đã đọc của đợt cũ', async () => {
   const s = setup({ deadlineIn: 1 });
   s.save();
