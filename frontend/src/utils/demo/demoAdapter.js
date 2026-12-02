@@ -1,7 +1,8 @@
 import { DEMO_APPLICATIONS, DEMO_DOCUMENTS, DEMO_PROFILE, DEMO_SCHOLARSHIPS, DEMO_USER } from '~/utils/demo/demoData';
 import { demoAlertResponse, demoNewMatches } from '~/utils/demo/demoAlerts';
 import { NOTIFICATION_TYPE } from '~/utils/constants';
-import { getDeadlineInfo, getScope, sortByDeadline } from '~/utils/scholarship';
+import { getDeadlineInfo, sortByDeadline } from '~/utils/scholarship';
+import { filterDemoScholarships } from '~/utils/demo/filterDemoScholarships';
 
 // Axios adapter giả lập API cho bản demo tĩnh. Chỉ dùng khi VITE_DEMO_MODE=true.
 // Dữ liệu sửa tại chỗ nên luôn trả bản sao: trả lại cùng một đối tượng thì React Query coi như không đổi.
@@ -39,16 +40,7 @@ export function demoAdapter(config) {
   const params = config.params ?? {};
 
   if (method === 'GET' && url === '/scholarships') {
-    let items = DEMO_SCHOLARSHIPS;
-    if (params.degree) items = items.filter((s) => s.degree === params.degree);
-    if (params.country) items = items.filter((s) => s.country === params.country);
-    if (params.scope) items = items.filter((s) => getScope(s) === params.scope);
-    if (params.coverage === 'Full') items = items.filter((s) => s.coverage === 'Toàn phần');
-    if (params.coverage === 'Partial') items = items.filter((s) => s.coverage === 'Một phần');
-    if (params.search) {
-      const q = String(params.search).toLowerCase();
-      items = items.filter((s) => `${s.title} ${s.provider}`.toLowerCase().includes(q));
-    }
+    let items = filterDemoScholarships(DEMO_SCHOLARSHIPS, params);
     // Học bổng chưa công bố hạn nộp xếp cuối
     const time = (s) => (s.deadline ? new Date(s.deadline).getTime() : Infinity);
     items = [...items].sort((a, b) => time(a) - time(b) || 0);

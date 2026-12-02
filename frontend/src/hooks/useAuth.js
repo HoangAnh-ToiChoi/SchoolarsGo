@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '~/utils/routes';
 import { safeRedirectPath } from '~/utils/session';
+import { toPayload } from '~/utils/apiPayload';
 
 const getRedirect = search => {
   const requested = new URLSearchParams(search).get('redirect');
@@ -78,8 +79,8 @@ export const useLogout = () => {
   });
 };
 
-export const useAccount = options => useQuery({ queryKey: ['auth', 'account'], queryFn: () => authService.getAccount().then(response => response.data.data), ...options });
-export const useSessions = options => useQuery({ queryKey: ['auth', 'sessions'], queryFn: () => authService.getSessions().then(response => response.data.data), ...options });
+export const useAccount = options => useQuery({ queryKey: ['auth', 'account'], queryFn: () => authService.getAccount().then(toPayload), ...options });
+export const useSessions = options => useQuery({ queryKey: ['auth', 'sessions'], queryFn: () => authService.getSessions().then(toPayload), ...options });
 
 export const useEndSession = () => {
   const queryClient = useQueryClient();

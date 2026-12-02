@@ -23,7 +23,7 @@ export default function ApplicationsPage() {
   const { data, isLoading, isError, refetch } = useApplications({ limit: MAX_LIMIT });
   const isSlow = useSlowLoading(isLoading);
 
-  const all = (data?.data ?? []).filter((app) => app.scholarship);
+  const all = (data?.items ?? []).filter((app) => app.scholarship);
   // Đơn nháp (còn phải làm) lên đầu, hạn gần trước; đơn đã nộp giữ thứ tự mới tạo trước
   const drafts = sortByDeadline(all.filter((app) => app.status === 'draft'), (app) => app.scholarship.deadline);
   const ordered = [...drafts, ...all.filter((app) => app.status !== 'draft')];

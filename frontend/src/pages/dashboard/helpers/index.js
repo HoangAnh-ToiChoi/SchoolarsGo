@@ -1,3 +1,4 @@
+export { buildDashboardData } from './buildDashboardData';
 export { countByStatus } from './countByStatus';
 export { getDashboardTab } from './getDashboardTab';
 export { getDaysUntil } from './getDaysUntil';

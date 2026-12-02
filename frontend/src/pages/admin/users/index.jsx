@@ -13,7 +13,7 @@ export default function AdminUsersPage() {
   const { data, isLoading, error } = useAdminUsers(filters);
   const actions = useUserActions();
 
-  const users = data?.data || [];
+  const users = data?.items ?? [];
   const meta = data?.meta || EMPTY_META;
 
   return (

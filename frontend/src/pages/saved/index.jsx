@@ -20,7 +20,7 @@ export default function SavedPage() {
   const isSlow = useSlowLoading(isLoading);
 
   // Gần hết hạn lên đầu để sinh viên thấy việc cần làm trước
-  const scholarships = sortByDeadline((data?.data ?? []).map((item) => item.scholarship).filter(Boolean));
+  const scholarships = sortByDeadline((data ?? []).map((item) => item.scholarship).filter(Boolean));
 
   return (
     <section className="flex min-w-0 flex-col gap-5" aria-labelledby="saved-title">

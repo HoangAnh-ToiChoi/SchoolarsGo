@@ -2,11 +2,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { profileService } from '~/services/profile.service';
 import { documentService } from '~/services/document.service';
 import toast from 'react-hot-toast';
+import { RECOMMEND_KEY } from '~/hooks/useRecommend';
+import { toPayload } from '~/utils/apiPayload';
 
 export const useProfile = (options = {}) => {
   return useQuery({
     queryKey: ['profile'],
-    queryFn: () => profileService.getProfile().then((res) => res.data),
+    queryFn: () => profileService.getProfile().then(toPayload),
     ...options,
   });
 };
@@ -17,7 +19,9 @@ export const useUpdateProfile = () => {
   return useMutation({
     mutationFn: (data) => profileService.updateProfile(data),
     onSuccess: (response) => {
-      queryClient.setQueryData(['profile'], response.data);
+      queryClient.setQueryData(['profile'], toPayload(response));
+      // Gợi ý chấm điểm theo hồ sơ: đổi hồ sơ thì danh sách gợi ý cũ không còn đúng
+      queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
       toast.success('Cập nhật profile thành công');
     },
     onError: (error) => {
@@ -29,7 +33,7 @@ export const useUpdateProfile = () => {
 export const useDocuments = () => {
   return useQuery({
     queryKey: ['documents'],
-    queryFn: () => documentService.getAll().then((res) => res.data),
+    queryFn: () => documentService.getAll().then(toPayload),
   });
 };
 
@@ -45,6 +49,7 @@ export const useUploadDocument = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents'] });
+      queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
       toast.success('Đã tải tệp lên');
     },
     onError: (error) => {
@@ -60,6 +65,7 @@ export const useDeleteDocument = () => {
     mutationFn: (id) => documentService.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents'] });
+      queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
       toast.success('Xóa document thành công');
     },
     onError: (error) => {

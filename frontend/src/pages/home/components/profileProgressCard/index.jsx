@@ -18,7 +18,7 @@ const REQUIRED_FIELDS = [
 export default function ProfileProgressCard() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { data } = useProfile({ enabled: isAuthenticated });
-  const profile = data?.data ?? {};
+  const profile = data ?? {};
   const missing = REQUIRED_FIELDS.filter((f) => !profile[f.key]);
   const percent = Math.round(((REQUIRED_FIELDS.length - missing.length) / REQUIRED_FIELDS.length) * 100);
 

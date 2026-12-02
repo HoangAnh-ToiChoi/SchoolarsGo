@@ -19,8 +19,8 @@ export default function ScholarshipFilter() {
   const isOpen = useSelector(selectIsFilterOpen);
   const { pathname, search } = useLocation();
   const { filters, apply } = useScholarshipFilters();
-  const { data: countriesResp } = useCountries();
-  const countryOptions = (countriesResp?.data ?? []).map((c) => ({ value: c, label: labelOf(COUNTRY_LABELS, c) }));
+  const { data: countries } = useCountries();
+  const countryOptions = (countries ?? []).map((c) => ({ value: c, label: labelOf(COUNTRY_LABELS, c) }));
 
   const [draft, setDraft] = useState(filters);
   const rootRef = useRef(null);

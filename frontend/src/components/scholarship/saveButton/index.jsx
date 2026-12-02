@@ -13,7 +13,7 @@ export default function SaveButton({ scholarshipId, withLabel = false, className
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { data: saved } = useSavedScholarships();
   const toggleSave = useToggleSaveScholarship();
-  const isSaved = (saved?.data ?? []).some(
+  const isSaved = (saved ?? []).some(
     (item) => item.scholarship?.id === scholarshipId || item.scholarship_id === scholarshipId
   );
 

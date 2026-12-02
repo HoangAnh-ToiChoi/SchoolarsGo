@@ -48,6 +48,7 @@ Mục đích: lỗi đã gặp một lần thì không bao giờ gặp lại, v�
 | Liên kết mở tab mới (có `rel` + chữ `sr-only`) | `src/components/common/externalLink/index.jsx` |
 | Bảng trang quản trị (lỗi, tiêu đề cột, dòng chờ, dòng rỗng, phân trang) + tiêu đề trang | `src/components/admin/adminTable`, `src/components/admin/adminPageTitle` |
 | Mutation admin (làm mới danh sách + toast) | `src/hooks/useAdmin.js` → `useAdminMutation` |
+| Bóc vỏ response trong hook server-state (payload, hoặc `{ items, meta }` khi có `meta`) | `src/utils/apiPayload.js` → `toPayload` / `toPage` |
 
 ### Ví dụ R1 + R2 (sai → đúng)
 
@@ -117,6 +118,7 @@ Thêm dòng mới **lên đầu bảng**. Cột "Đã sửa ở" ghi trang/file 
 
 | Ngày | Lỗi / điểm yếu đã gặp | Quy tắc rút ra | Đã sửa ở |
 |---|---|---|---|
+| 2026-12-02 | Hook server-state trả lẫn lộn nguyên body `{ success, data, meta }` và payload; dashboard đưa cả vỏ response vào `getProfileCompletion` nên luôn 0%, tính trên trường hồ sơ API không trả, và lấy tổng đơn bằng độ dài trang 20; sửa hồ sơ / tài liệu / học bổng không làm mới gợi ý; bản demo chỉ lọc 4/9 bộ lọc | Hook `useQuery` bóc vỏ bằng `toPayload` / `toPage` (`utils/apiPayload.js`): không có `meta` → payload, có `meta` → `{ items, meta }`; `setQueryData` / cập nhật lạc quan giữ đúng dạng đó; component không đọc `data.data`. Tổng số lấy `meta.total`. Mutation đổi dữ liệu mà gợi ý dựa vào thì làm mới `RECOMMEND_KEY`. Bộ lọc demo đi qua `filterDemoScholarships` cùng luật backend | `hooks/*`, `pages/dashboard` (`buildDashboardData`), các trang dùng hook, `utils/demo` |
 | 2026-12-02 | URL quay lại sau đăng nhập bỏ mất `#neo`; cuộn tới neo chạy trước khi khối phía trên tải xong nên lệch chỗ | Dựng URL đăng nhập giữ cả `pathname + search + hash`; cuộn lại tới neo một lần khi dữ liệu phía trên đã tải xong | `utils/session.js`, `apiClient`, `ProtectedRoute`, `useScrollToAnchor` |
 | 2026-12-02 | Tab của dashboard nằm trong `useState` nên nơi khác không dẫn thẳng tới tab Hồ sơ được; link có `#neo` không tự cuộn | Tab cần được dẫn tới từ nơi khác thì đặt trên URL (`?tab=`); mục có neo dùng `scroll-mt-sticky` và cuộn theo `location.key`, đường dẫn để trong `ROUTES` | `pages/dashboard`, `pages/profile`, `utils/routes.js` |
 | 2026-12-02 | Bản demo tự đăng xuất ngay khi mở: adapter không trả lời `/auth/me` lúc khôi phục phiên | API gọi lúc mở app phải có trong `utils/demo/demoAdapter.js`; thêm API mới thì kiểm luôn bằng `build:pages` | `utils/demo/demoAdapter.js` |

@@ -39,7 +39,7 @@ export default function HomePage() {
   // Học bổng mới kéo về trong lúc đang xem (realtime): hiện dải báo, bấm mới tải lại
   const newScholarships = useNewScholarships();
 
-  const scholarships = data?.data ?? [];
+  const scholarships = data?.items ?? [];
 
   // Đổi phạm vi thì quay về trang 1, tránh đứng ở trang không còn tồn tại
   const handleScopeChange = (next) => {

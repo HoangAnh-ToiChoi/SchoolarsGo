@@ -11,7 +11,7 @@ import AlertSection from './components/alertSection';
 import DocumentSection from './components/documentSection';
 
 export default function ProfilePage({ embedded = false }) {
-  const { data, isLoading, isError, refetch } = useProfile();
+  const { data: profile, isLoading, isError, refetch } = useProfile();
 
   // 1. Loading State Guard
   if (isLoading) {
@@ -33,8 +33,6 @@ export default function ProfilePage({ embedded = false }) {
       </div>
     );
   }
-
-  const profile = data?.data;
 
   // 3. Empty / Unauthenticated State Guard
   if (!profile) {

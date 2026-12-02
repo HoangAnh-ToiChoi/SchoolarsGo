@@ -45,7 +45,7 @@ const RecommendPage = () => {
   const user = useSelector(selectUser);
   const { data, isLoading, error } = useRecommend(10, !!user);
 
-  const recommendations = data?.data || [];
+  const recommendations = data ?? [];
   const profileGaps = recommendations[0]?.profile_gaps || [];
   const enrichmentGaps = recommendations[0]?.profile_enrichment_gaps || [];
   const profileReadiness = recommendations[0]?.profile_readiness || null;

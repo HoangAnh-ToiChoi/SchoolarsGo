@@ -6,6 +6,7 @@ import { alertService } from '~/services/alert.service';
 import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
 import { ROUTES } from '~/utils/routes';
 import { toQueryString } from '~/utils/scholarshipFilter';
+import { toPayload } from '~/utils/apiPayload';
 import { buildLoginUrl } from '~/utils/session';
 
 const KEY = ['alerts'];
@@ -14,7 +15,7 @@ export function useAlerts() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   return useQuery({
     queryKey: KEY,
-    queryFn: () => alertService.getAll().then((res) => res.data.data),
+    queryFn: () => alertService.getAll().then(toPayload),
     enabled: isAuthenticated,
   });
 }
