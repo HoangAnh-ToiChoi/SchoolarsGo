@@ -16,10 +16,12 @@ const getAuthSecrets = (env = process.env) => {
   if (!accessSecret || accessSecret.length < 32) throw new Error('JWT_ACCESS_SECRET must contain at least 32 characters');
   if (!refreshSecret || refreshSecret.length < 32) throw new Error('JWT_REFRESH_SECRET must contain at least 32 characters');
   if (accessSecret === refreshSecret) throw new Error('JWT access and refresh secrets must be different');
+
   if (env.NODE_ENV === 'production') {
     assertNotSampleSecret('JWT_ACCESS_SECRET', accessSecret);
     assertNotSampleSecret('JWT_REFRESH_SECRET', refreshSecret);
   }
+
   return { accessSecret, refreshSecret };
 };
 

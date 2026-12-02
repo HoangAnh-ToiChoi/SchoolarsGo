@@ -22,8 +22,10 @@ function filterScope(q, scope) {
   // Lọc ở DB (không lọc ở frontend) để phân trang và tổng số đúng.
   if (scope === 'domestic') return q.or(DOMESTIC_FILTER);
   if (scope !== 'international') return q;
+
   let international = q;
   for (const spelling of DOMESTIC_COUNTRY_SPELLINGS) international = international.not('country', 'ilike', spelling);
+
   return international;
 }
 
@@ -51,6 +53,7 @@ function applyScholarshipFilters(q, filters) {
   if (filters.coverage)     q = q.eq('coverage', canonicalCoverage(filters.coverage) ?? filters.coverage);
   if (filters.featured === 'true' || filters.featured === true) q = q.eq('is_featured', true);
   if (filters.search)       q = q.or(searchFilter(filters.search));
+
   return q;
 }
 

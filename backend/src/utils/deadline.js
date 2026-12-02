@@ -84,6 +84,7 @@ function vnWeekStart(now = new Date()) {
   const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
   const daysSinceMonday = (weekday + 6) % 7;
   const monday = addDays(today, -daysSinceMonday);
+
   return `${monday}T00:00:00+07:00`;
 }
 

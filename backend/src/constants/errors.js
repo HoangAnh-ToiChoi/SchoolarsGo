@@ -163,6 +163,7 @@ const admin = Object.freeze({
 class AppError extends Error {
   constructor({ statusCode, code, message, details = null }) {
     super(message);
+
     this.statusCode = statusCode;
     this.isOperational = true;
     this.code = code;

@@ -18,6 +18,7 @@ async function sendResetEmail(email, resetLink) {
     else console.info(`[Mailer] SMTP chưa cấu hình. Reset link cho ${email}: ${resetLink}`);
     return;
   }
+
   await transport.sendMail({
     from: process.env.SMTP_FROM || '"ScholarsGo" <no-reply@scholarsgo.com>',
     to: email,
