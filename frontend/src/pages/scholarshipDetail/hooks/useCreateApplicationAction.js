@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
+
 import { useCreateApplication } from '~/hooks/useApplication';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { ROUTES } from '~/utils/routes';

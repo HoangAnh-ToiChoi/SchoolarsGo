@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+
 import { useRealtimeSignal } from '~/hooks/useRealtimeSignal';
 import { REALTIME_SCHOLARSHIPS } from '~/utils/constants';
 import { addNewScholarshipCount } from '~/pages/home/helpers';

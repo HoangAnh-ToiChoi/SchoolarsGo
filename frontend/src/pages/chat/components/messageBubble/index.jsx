@@ -1,5 +1,6 @@
 import { Bot, User } from 'lucide-react';
 import { motion } from 'framer-motion';
+
 import CopyButton from '~/pages/chat/components/copyButton';
 import { CHAT_ALLOWED_TAGS } from '~/pages/chat/constants';
 import { toChatHtml } from '~/pages/chat/helpers';

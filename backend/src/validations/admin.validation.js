@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { DEGREES } from './scholarship.validation.js';
 
 // Cột amount DECIMAL(12,2)

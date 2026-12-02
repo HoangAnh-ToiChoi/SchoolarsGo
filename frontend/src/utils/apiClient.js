@@ -1,4 +1,5 @@
 import axios from 'axios';
+
 import { API_BASE_URL } from '~/utils/constants';
 import { store } from '~/store';
 import { loggedOut } from '~/store/slices/authSlice';

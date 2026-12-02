@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { DEGREES } from './scholarship.validation.js';
 import {
   PROFILE_CURRENT_DEGREES, PROFILE_MAJOR_MAX, PROFILE_EXPERIENCE_MAX,

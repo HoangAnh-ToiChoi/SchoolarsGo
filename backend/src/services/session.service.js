@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+
 import { toSessionUser } from '~/utils/sessionUser.js';
 import { AppError, authorization } from '~/constants/errors.js';
 import sessionModel from '~/models/session.model.js';

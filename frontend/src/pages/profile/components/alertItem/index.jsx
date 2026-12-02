@@ -1,4 +1,5 @@
 import { TrashIcon } from '@heroicons/react/20/solid';
+
 import { Button } from '~/components/ui/button';
 import { useAlertActions } from '~/pages/profile/hooks';
 import { cn } from '~/utils/cn';

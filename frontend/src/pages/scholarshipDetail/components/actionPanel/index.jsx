@@ -1,4 +1,5 @@
 import { ArrowTopRightOnSquareIcon, DocumentPlusIcon } from '@heroicons/react/16/solid';
+
 import ExternalLink from '~/components/common/externalLink';
 import SaveButton from '~/components/scholarship/saveButton';
 import { Button } from '~/components/ui/button';

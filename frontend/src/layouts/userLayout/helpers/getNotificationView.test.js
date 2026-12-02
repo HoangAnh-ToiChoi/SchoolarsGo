@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { getNotificationView } from './getNotificationView.js';
 
 const scholarship = { id: 's1', slug: 'mext', title: 'MEXT', deadline: '2027-01-15' };

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+
 import { ROUTES } from '~/utils/routes';
 import { FILTER_KEYS, toQueryString } from '~/utils/scholarshipFilter';
 

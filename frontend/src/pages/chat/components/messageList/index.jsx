@@ -1,4 +1,5 @@
 import { AnimatePresence } from 'framer-motion';
+
 import HistorySeparator from '~/pages/chat/components/historySeparator';
 import MessageBubble from '~/pages/chat/components/messageBubble';
 import TypingIndicator from '~/pages/chat/components/typingIndicator';

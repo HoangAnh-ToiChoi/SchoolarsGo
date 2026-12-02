@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { scrubBreadcrumb, scrubSentryEvent, scrubText, scrubUrl } from './sentry.js';
 
 const MASK = '[ẩn]';

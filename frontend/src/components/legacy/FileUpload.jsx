@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
-import { cn } from '~/utils/cn';
 import { Upload, FileText, X, CheckCircle, AlertCircle } from 'lucide-react';
+
+import { cn } from '~/utils/cn';
 
 const FileUpload = ({
   accept = '.pdf,.doc,.docx,.txt',

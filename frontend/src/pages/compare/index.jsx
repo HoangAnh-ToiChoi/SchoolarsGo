@@ -1,5 +1,6 @@
 import { useSearchParams, Link } from 'react-router-dom';
 import { MapPin, Calendar, GraduationCap, DollarSign } from 'lucide-react';
+
 import BackLink from '~/components/common/backLink';
 import { useScholarship } from '~/hooks/useScholarship';
 import { formatCurrency, formatDate } from '~/utils/format';

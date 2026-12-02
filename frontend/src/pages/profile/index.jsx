@@ -1,8 +1,9 @@
+import { AlertCircle, UserX } from 'lucide-react';
+
 import { useProfile } from '~/hooks/useProfile';
 import PageHeader from '~/components/common/pageHeader';
 import { Card } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
-import { AlertCircle, UserX } from 'lucide-react';
 import ProfileSkeleton from './components/profileSkeleton';
 import AccountCard from './components/accountCard';
 import SessionList from './components/sessionList';

@@ -2,6 +2,7 @@ import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { BookmarkIcon } from '@heroicons/react/24/solid';
 import { BookmarkIcon as BookmarkOutlineIcon } from '@heroicons/react/24/outline';
+
 import { Button } from '~/components/ui/button';
 import { useSavedScholarships, useToggleSaveScholarship } from '~/hooks/useScholarship';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';

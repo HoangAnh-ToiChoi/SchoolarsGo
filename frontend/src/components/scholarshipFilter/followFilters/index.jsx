@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { BellAlertIcon } from '@heroicons/react/24/solid';
+
 import { Button } from '~/components/ui/button';
 import { useFollowFilters } from '~/hooks/useAlerts';
 import { findUnfollowableKey, getFollowHint, pickUsedFilters } from '~/utils/scholarshipFilter';

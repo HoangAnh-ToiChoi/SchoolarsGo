@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
+
 import AdminPageTitle from '~/components/admin/adminPageTitle';
 import AdminTable from '~/components/admin/adminTable';
 import { useScholarships } from '~/hooks/useScholarship';

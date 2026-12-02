@@ -1,4 +1,5 @@
 import { CalendarDaysIcon } from '@heroicons/react/24/solid';
+
 import { cn } from '~/utils/cn';
 import { TONE_CLASS } from '~/utils/palette';
 import { getDeadlineLabel } from '~/utils/scholarship';

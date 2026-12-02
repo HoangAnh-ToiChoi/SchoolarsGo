@@ -3,8 +3,9 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import * as Sentry from '@sentry/react';
-import App from '~/App';
 import { Provider } from 'react-redux';
+
+import App from '~/App';
 import { store } from '~/store';
 import { loggedIn } from '~/store/slices/authSlice';
 import '~/index.css';

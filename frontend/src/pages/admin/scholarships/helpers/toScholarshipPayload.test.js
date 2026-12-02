@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { toScholarshipPayload } from './toScholarshipPayload.js';
 
 const INITIAL = { title: 'A', degree: 'PhD', amount: 1000, deadline: '2026-12-31', requirements: 'IELTS', language: '' };

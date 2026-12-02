@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+
 import UserLayout from '~/layouts/userLayout';
 import ProtectedRoute from '~/components/common/ProtectedRoute';
 import PageLoader from '~/components/common/pageLoader';

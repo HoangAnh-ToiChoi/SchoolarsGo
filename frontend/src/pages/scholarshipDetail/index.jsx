@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { DocumentMagnifyingGlassIcon, ExclamationTriangleIcon } from '@heroicons/react/24/solid';
+
 import Reveal from '~/components/common/reveal';
 import SlowLoading from '~/components/common/slowLoading';
 import { useScholarship } from '~/hooks/useScholarship';

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
+
 import StatusBadge from '~/components/application/statusBadge';
 import BackLink from '~/components/common/backLink';
 import DeadlineBadge from '~/components/scholarship/deadlineBadge';

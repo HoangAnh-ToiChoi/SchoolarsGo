@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { getProfileCompletion, PROFILE_COMPLETION_FIELDS } from './profileCompletion.js';
 
 const fullProfile = { gpa: 3.5, english_level: 'IELTS 7', target_country: 'UK', target_major: 'CS', target_degree: 'Master' };

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+
 import UserHeader from '~/layouts/userLayout/components/userHeader';
 import UserSidebar from '~/layouts/userLayout/components/userSidebar';
 import ErrorBoundary from '~/components/common/errorBoundary';

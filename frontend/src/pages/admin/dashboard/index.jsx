@@ -3,6 +3,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
 import { Users, BookOpen, FileText, TrendingUp, Star } from 'lucide-react';
+
 import { useAdminStats, useAdminChartStats } from '~/hooks/useAdmin';
 import LoadingSpinner from '~/components/common/LoadingSpinner';
 import { color } from '~/utils/palette';

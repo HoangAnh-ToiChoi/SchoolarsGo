@@ -1,4 +1,5 @@
 import { Router } from 'express';
+
 import documentController from '~/controllers/document.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import { upload, handleUploadError } from '~/middlewares/upload.js';

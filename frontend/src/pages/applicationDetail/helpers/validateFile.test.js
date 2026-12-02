@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MAX_FILE_MB } from '../constants';
 import { validateFile } from './validateFile.js';
 

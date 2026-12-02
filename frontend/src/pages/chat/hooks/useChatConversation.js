@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+
 import { chatService } from '~/services/chat.service';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import {

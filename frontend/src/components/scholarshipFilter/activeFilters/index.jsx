@@ -1,4 +1,5 @@
 import { XMarkIcon } from '@heroicons/react/16/solid';
+
 import { getFilterLabel } from '~/utils/scholarshipFilter';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 

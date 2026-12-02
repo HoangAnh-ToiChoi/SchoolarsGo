@@ -1,5 +1,6 @@
 import { TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
+
 import { PageHeader, EmptyState } from '~/components/legacy';
 import MetricGrid from '~/pages/dashboard/components/metricGrid';
 import QuickActions from '~/pages/dashboard/components/quickActions';

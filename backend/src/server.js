@@ -1,6 +1,6 @@
 import 'dotenv/config';
-
 import * as Sentry from '@sentry/node';
+
 import { scrubSentryEvent } from '~/utils/scrubSentryEvent.js';
 import { getSentryDsn, getNodeEnv, getPort, isProduction } from '~/configs/app.config.js';
 

@@ -1,5 +1,6 @@
 import { ZodError } from 'zod';
 import { ApiError as GeminiApiError } from '@google/genai';
+
 import { common, postgres, multer, cv } from '~/constants/errors.js';
 import { CV_FILE_ERROR_NAMES } from '~/constants/cv.js';
 import { AI_TIMEOUT_ERROR_NAME } from '~/constants/ai.js';

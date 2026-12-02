@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
+
 import SearchInput from '~/components/scholarshipFilter/searchInput';
 import FilterPanel from '~/components/scholarshipFilter/filterPanel';
 import { useCountries } from '~/hooks/useScholarship';

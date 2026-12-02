@@ -1,5 +1,6 @@
 import { Bot } from 'lucide-react';
 import { motion } from 'framer-motion';
+
 import { QUICK_REPLIES } from '~/pages/chat/constants';
 
 const cardVariants = {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { ALERT_FILTER_KEYS, ALERT_TEXT_MAX } from '~/constants/alert.js';
 import { compactFilters } from '~/utils/alertFilter.js';
 import { scholarshipQuerySchema } from '~/validations/scholarship.validation.js';

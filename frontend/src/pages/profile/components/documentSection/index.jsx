@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
+import { FileText, Trash2, Eye, Download, UploadCloud, AlertCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
+
 import { useDocuments, useUploadDocument, useDeleteDocument } from '~/hooks/useProfile';
 import { DOCUMENT_TYPES } from '~/utils/constants';
 import { autoClassifyDocument, validateDocumentFile } from '~/pages/profile/helpers';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
-import { FileText, Trash2, Eye, Download, UploadCloud, AlertCircle } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { cn } from '~/utils/cn';
 
 export default function DocumentSection() {

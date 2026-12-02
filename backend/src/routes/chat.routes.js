@@ -1,4 +1,5 @@
 import { Router } from 'express';
+
 import chatController from '~/controllers/chat.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';

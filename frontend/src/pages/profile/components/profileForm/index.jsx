@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Sparkles } from 'lucide-react';
+
 import { useUpdateProfile } from '~/hooks/useProfile';
 import { Button } from '~/components/ui/button';
-import { Sparkles } from 'lucide-react';
 import { cn } from '~/utils/cn';
 import { PROFILE_SIGNAL_FIELDS, FUTURE_SIGNAL_FIELDS, FAST_FILL_SLOT } from '~/pages/profile/constants';
 import { validateGPA } from '~/pages/profile/helpers';

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AcademicCapIcon } from '@heroicons/react/24/solid';
+
 import MobileNav from '~/layouts/userLayout/components/mobileNav';
 import NotificationMenu from '~/layouts/userLayout/components/notificationMenu';
 import UserMenu from '~/layouts/userLayout/components/userMenu';

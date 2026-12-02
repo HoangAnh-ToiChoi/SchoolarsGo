@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronRightIcon } from '@heroicons/react/20/solid';
+
 import DeadlineBadge from '~/components/scholarship/deadlineBadge';
 import StatusBadge from '~/components/application/statusBadge';
 import { formatDate } from '~/utils/format';

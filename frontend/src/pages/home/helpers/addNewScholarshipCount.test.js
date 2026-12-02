@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { addNewScholarshipCount, formatNewScholarshipCount } from './addNewScholarshipCount.js';
 
 describe('addNewScholarshipCount', () => {

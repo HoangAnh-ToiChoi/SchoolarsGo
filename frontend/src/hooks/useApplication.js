@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
-import { applicationService } from '~/services/application.service';
 import toast from 'react-hot-toast';
+
+import { applicationService } from '~/services/application.service';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { toPage, toPayload } from '~/utils/apiPayload';
 

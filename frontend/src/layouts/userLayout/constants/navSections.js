@@ -5,6 +5,7 @@ import {
   HomeIcon,
   SparklesIcon,
 } from '@heroicons/react/24/solid';
+
 import { ROUTES } from '~/utils/routes';
 
 // Danh sách mục của sidebar. Thêm trang mới chỉ cần thêm một dòng ở đây.

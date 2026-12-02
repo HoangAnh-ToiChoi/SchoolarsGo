@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import {
   APPLICATION_STATUSES,
   APPLICATION_CHECKLIST_MAX_ITEMS,

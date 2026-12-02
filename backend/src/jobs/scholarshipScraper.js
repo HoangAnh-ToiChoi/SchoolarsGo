@@ -1,4 +1,5 @@
 import cron from 'node-cron';
+
 import * as db from '~/configs/database.config.js';
 import sessionModel from '~/models/session.model.js';
 import { runScholarshipAlerts } from '~/jobs/scholarshipAlertJob.js';

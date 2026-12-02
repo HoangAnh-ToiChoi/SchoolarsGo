@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { demoAlertResponse, demoNewMatches } from './demoAlerts.js';
 
 const getAll = () => demoAlertResponse('GET', '/alerts').data;

@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authService } from '~/services/auth.service';
 import { useDispatch } from 'react-redux';
-import { loggedIn, loggedOut, sessionLoading } from '~/store/slices/authSlice';
 import toast from 'react-hot-toast';
 import { useLocation, useNavigate } from 'react-router-dom';
+
+import { authService } from '~/services/auth.service';
+import { loggedIn, loggedOut, sessionLoading } from '~/store/slices/authSlice';
 import { ROUTES } from '~/utils/routes';
 import { safeRedirectPath } from '~/utils/session';
 import { toPayload } from '~/utils/apiPayload';

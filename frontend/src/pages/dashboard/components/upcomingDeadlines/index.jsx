@@ -1,4 +1,5 @@
 import { AlertCircle, Calendar as CalendarIcon, Clock, MapPin } from 'lucide-react';
+
 import { Card, CardContent } from '~/components/legacy';
 import { URGENCY_CLASS } from '~/pages/dashboard/constants';
 import { getDaysUntil, getDeadlineUrgency } from '~/pages/dashboard/helpers';

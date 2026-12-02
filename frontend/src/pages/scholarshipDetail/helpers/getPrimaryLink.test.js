@@ -4,6 +4,7 @@ if (typeof window === 'undefined') {
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { getPrimaryLink } from './getPrimaryLink.js';
 
 describe('getPrimaryLink', () => {

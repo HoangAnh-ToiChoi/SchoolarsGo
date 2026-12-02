@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
+
 import authReducer from '~/store/slices/authSlice';
 import comparisonReducer from '~/store/slices/comparisonSlice';
 import uiReducer from '~/store/slices/uiSlice';
