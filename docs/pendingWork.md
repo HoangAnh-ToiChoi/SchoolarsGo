@@ -82,7 +82,7 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.cloud --all
 
 | Nhóm | Việc | Trạng thái | Bằng chứng / ghi chú | Đợt |
 |---|---|---|---|---|
-| Auth | Access token còn dùng được 15 phút sau đăng xuất, khóa tài khoản, hạ quyền (R14) | ✅ đánh đổi đã chấp nhận (28/11/2026) | Giữ độ trễ 15 phút: access token không kiểm DB; refresh kiểm phiên + `is_active` + đọc lại `role`. 3 test tích hợp ghi đúng hành vi này (`fix/aiSafety`). Muốn chặn tức thì thì phải kiểm phiên trong DB mỗi request | — |
+| Auth | Access token còn dùng được 15 phút sau đăng xuất, khóa tài khoản, hạ quyền (R14) | ✅ đã đổi: `auth` kiểm phiên mỗi request (`feat/authSessionCheck`), đăng xuất, khóa, hạ quyền có hiệu lực ngay | Ghi chú cũ (28/11/2026, giữ độ trễ 15 phút): access token không kiểm DB; refresh kiểm phiên + `is_active` + đọc lại `role`. 3 test tích hợp ghi đúng hành vi này (`fix/aiSafety`). Muốn chặn tức thì thì phải kiểm phiên trong DB mỗi request | — |
 | Auth | Rate limit trong RAM, 4 route auth dùng chung bộ đếm theo IP (R15) | 🟡 chờ merge `fix/backendHardening` | Đã tách bộ đếm từng route, đăng nhập khóa theo IP + email. Còn: store dùng chung khi chạy nhiều instance | 2 |
 | Auth | Email khác chữ hoa thành 2 tài khoản; link reset ghi ra log khi thiếu SMTP (R16) | 🟡 chờ merge `fix/backendHardening` | Email chuẩn hóa ở đầu vào + migration 015; production không log link | 2 |
 | Auth | `scripts/seedAdmin.js` gõ cứng email/mật khẩu admin (repo public), tự nạp `backend/.env`, không chặn host ngoài localhost: chạy nhầm lên production là tạo/nâng quyền admin với mật khẩu ai cũng biết | 🟡 chờ merge `fix/backendHardening` | Đã đọc từ env + rào `--allow-remote`. **Còn: kiểm production không có tài khoản dùng mật khẩu mặc định cũ** (người giữ Supabase) | 2 |

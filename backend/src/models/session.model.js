@@ -1,5 +1,5 @@
 import * as database from '~/configs/database.config.js';
-import { MAX_ACTIVE_SESSIONS } from '~/constants/auth.js';
+import { MAX_ACTIVE_SESSIONS, SESSION_TOUCH_INTERVAL_SECONDS } from '~/constants/auth.js';
 
 class SessionModel {
   async createWithLimit({ sessionId, userId, refreshTokenHash, expiresAt, deviceName }) {
@@ -36,13 +36,19 @@ class SessionModel {
     );
   }
 
-  // Một query tra theo khóa chính: phiên còn sống + role và trạng thái khóa mới nhất của chủ phiên
+  // Một query tra theo khóa chính: phiên còn sống + role và trạng thái khóa mới nhất của chủ phiên.
+  // CTE touched cập nhật last_used_at (không quá 1 lần / phút) trong cùng lượt gọi, để "dùng gần nhất" phản ánh request thật
   findActiveWithUser(sessionId) {
     return database.queryOne(
-      `SELECT s.id, s.user_id, u.role, u.is_active
+      `WITH touched AS (
+         UPDATE user_sessions SET last_used_at = now()
+         WHERE id = $1 AND revoked_at IS NULL AND expires_at > now()
+           AND last_used_at < now() - make_interval(secs => $2)
+       )
+       SELECT s.id, s.user_id, u.role, u.is_active
        FROM user_sessions s JOIN users u ON u.id = s.user_id
        WHERE s.id = $1 AND s.revoked_at IS NULL AND s.expires_at > now()`,
-      [sessionId]
+      [sessionId, SESSION_TOUCH_INTERVAL_SECONDS]
     );
   }
 

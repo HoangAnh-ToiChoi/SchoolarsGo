@@ -56,16 +56,15 @@ describe('Đăng ký / đăng nhập', () => {
 });
 
 describe('Đăng xuất và phiên', () => {
-  // R14 (đánh đổi đã chấp nhận 28/11/2026): access token không kiểm DB nên còn dùng được tới khi hết hạn (tối đa 15 phút),
-  // nhưng phiên đã thu hồi thì không refresh được: cookie bị đánh cắp hết tác dụng sau lần hết hạn kế tiếp
-  it('sau đăng xuất: access token cũ còn tới khi hết hạn (R14), refresh bị từ chối', async () => {
+  // Mỗi request có đăng nhập đều kiểm phiên trong DB: đăng xuất xong, cookie bị đánh cắp chết ngay
+  it('sau đăng xuất: access token cũ bị từ chối ngay, refresh cũng bị từ chối', async () => {
     const u = await registerUser('logout');
     const stolen = createClient();
     for (const [k, v] of u.client.jar) stolen.jar.set(k, v);
     const out = await u.client.request('POST', '/api/auth/logout');
     assert.ok(out.status < 300);
-    const stillValid = await stolen.request('GET', '/api/profile');
-    assert.equal(stillValid.status, 200, 'R14: access token chưa hết hạn vẫn dùng được (đổi hành vi này thì sửa test + docs)');
+    const revoked = await stolen.request('GET', '/api/profile');
+    assert.equal(revoked.status, 401, 'access token của phiên đã đăng xuất vẫn dùng được');
     const refresh = await stolen.request('POST', '/api/auth/refresh');
     assert.equal(refresh.status, 401, 'phiên đã đăng xuất vẫn refresh được');
   });
@@ -77,6 +76,47 @@ describe('Đăng xuất và phiên', () => {
     assert.equal(res.status, 200, JSON.stringify(res.json));
     const afterRows = await sql('SELECT count(*)::int AS n FROM user_sessions WHERE user_id = $1 AND revoked_at IS NULL', [u.user.id]);
     assert.equal(afterRows[0].n, before[0].n, 'refresh tạo thêm phiên thay vì xoay vòng');
+  });
+});
+
+describe('Đổi mật khẩu và thu hồi thiết bị', () => {
+  it('thu hồi máy B: request kế tiếp của máy B bị 401, máy A vẫn dùng được', async () => {
+    const a = await registerUser('revokeB');
+    const b = createClient();
+    const login = await b.request('POST', '/api/auth/login', { body: { email: a.email, password: a.password } });
+    assert.equal(login.status, 200, JSON.stringify(login.json));
+    const sessions = await a.client.request('GET', '/api/auth/sessions');
+    const other = sessions.json.data.find(item => !item.is_current);
+    const ended = await a.client.request('DELETE', `/api/auth/sessions/${other.id}`);
+    assert.equal(ended.status, 200, JSON.stringify(ended.json));
+    assert.equal((await b.request('GET', '/api/profile')).status, 401, 'máy B vẫn dùng được sau khi bị thu hồi');
+    assert.equal((await a.client.request('GET', '/api/profile')).status, 200, 'máy A bị đá nhầm');
+  });
+
+  it('đổi mật khẩu: máy khác bị đá, máy hiện tại giữ phiên, sai mật khẩu cũ bị 400', async () => {
+    const a = await registerUser('changePw');
+    const b = createClient();
+    await b.request('POST', '/api/auth/login', { body: { email: a.email, password: a.password } });
+
+    const wrong = await a.client.request('PATCH', '/api/auth/password', { body: { current_password: 'sai-mat-khau', new_password: 'NewPass#12345' } });
+    assert.equal(wrong.status, 400, JSON.stringify(wrong.json));
+    const short = await a.client.request('PATCH', '/api/auth/password', { body: { current_password: a.password, new_password: '1234567' } });
+    assert.equal(short.status, 400, 'mật khẩu mới dưới 8 ký tự vẫn được nhận');
+
+    const ok = await a.client.request('PATCH', '/api/auth/password', { body: { current_password: a.password, new_password: 'NewPass#12345' } });
+    assert.equal(ok.status, 200, JSON.stringify(ok.json));
+    assert.equal((await b.request('GET', '/api/profile')).status, 401, 'máy khác chưa bị đăng xuất');
+    assert.equal((await a.client.request('GET', '/api/profile')).status, 200, 'máy đang đổi bị đăng xuất nhầm');
+    const relogin = await createClient().request('POST', '/api/auth/login', { body: { email: a.email, password: 'NewPass#12345' } });
+    assert.equal(relogin.status, 200, 'mật khẩu mới không đăng nhập được');
+  });
+
+  it('đổi mật khẩu xóa token đặt lại còn hạn', async () => {
+    const a = await registerUser('changePwReset');
+    await sql(`UPDATE users SET reset_token = 'abc', reset_token_expires = now() + interval '1 hour' WHERE email = $1`, [a.email]);
+    await a.client.request('PATCH', '/api/auth/password', { body: { current_password: a.password, new_password: 'NewPass#12345' } });
+    const [row] = await sql('SELECT reset_token FROM users WHERE email = $1', [a.email]);
+    assert.equal(row.reset_token, null, 'link đặt lại cũ vẫn còn hiệu lực');
   });
 });
 

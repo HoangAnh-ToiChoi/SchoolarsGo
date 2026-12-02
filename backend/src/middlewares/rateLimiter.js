@@ -37,6 +37,7 @@ const loginLimiter = isProd
 
 // Chặn dò mật khẩu một tài khoản từ nhiều IP: chỉ đếm theo email, chỉ tính lần sai.
 // Ngưỡng cao hơn bộ IP + email để kẻ xấu khó khóa tài khoản người khác chỉ bằng cách gõ sai.
+// Đánh đổi có chủ ý: gõ sai quá ngưỡng thì cả chủ tài khoản cũng bị chặn tới hết cửa sổ 15 phút; đổi lại dò mật khẩu bằng nhiều IP vẫn bị chặn.
 function emailKey(req) {
   return String(req.body?.email ?? '').trim().toLowerCase();
 }

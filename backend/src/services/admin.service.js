@@ -1,5 +1,6 @@
 import { AppError, admin as adminErrors } from '~/constants/errors.js';
 import { ADMIN_DEGREE_SOURCE, ADMIN_VALID_ROLES } from '~/constants/admin.js';
+import { SESSION_REVOKE_REASON } from '~/constants/auth.js';
 import { APPLICATION_STATUSES } from '~/constants/application.js';
 import { toStoredDeadline } from '~/utils/deadline.js';
 import { toCountryValue, toCoverageValue } from '~/utils/scholarshipVocabulary.js';
@@ -70,7 +71,7 @@ class AdminService {
     const user = await adminModel.updateUserRole(targetUserId, newRole);
     this.#guardFound(user, adminErrors.USER_NOT_FOUND_OR_DISABLED);
 
-    await sessionService?.endAllForUser(targetUserId, 'role_changed');
+    await sessionService?.endAllForUser(targetUserId, SESSION_REVOKE_REASON.ROLE_CHANGED);
 
     return user;
   }
@@ -81,7 +82,7 @@ class AdminService {
     const user = await adminModel.updateUserStatus(targetUserId, isActive);
     this.#guardFound(user, adminErrors.USER_NOT_FOUND);
 
-    if (!isActive) await sessionService?.endAllForUser(targetUserId, 'locked');
+    if (!isActive) await sessionService?.endAllForUser(targetUserId, SESSION_REVOKE_REASON.LOCKED);
 
     return user;
   }

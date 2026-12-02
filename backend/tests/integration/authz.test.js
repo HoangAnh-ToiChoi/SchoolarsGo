@@ -71,7 +71,7 @@ describe('IDOR giữa hai người dùng', () => {
     const [s] = await sql('SELECT id FROM user_sessions WHERE user_id = $1 AND revoked_at IS NULL LIMIT 1', [A.user.id]);
     const res = await B.client.request('DELETE', `/api/auth/sessions/${s.id}`);
     assert.equal(res.status, 404, `status ${res.status}`);
-    // /auth/me của A vẫn 200 kể cả khi phiên bị thu hồi (access token sống 15 phút, R14 đã chấp nhận) nên phải kiểm DB
+    // Kiểm thẳng DB cho chắc, không chỉ dựa vào mã trả về
     const [after] = await sql('SELECT revoked_at FROM user_sessions WHERE id = $1', [s.id]);
     assert.equal(after.revoked_at, null, 'B đã thu hồi được phiên của A');
   });
@@ -103,25 +103,25 @@ describe('Quyền admin', () => {
     assert.equal(res.status, 401);
   });
 
-  // R14 (đánh đổi đã chấp nhận 28/11/2026): quyền trong access token chỉ cập nhật khi refresh (tối đa 15 phút)
-  it('admin bị hạ quyền: token cũ còn quyền tới khi hết hạn (R14), refresh xong thì mất quyền admin', async () => {
+  // Role đọc từ DB mỗi request nên hạ quyền có hiệu lực ngay
+  it('admin bị hạ quyền: request kế tiếp mất quyền admin ngay, refresh xong vẫn mất', async () => {
     const admin = await registerAdmin('demoted');
     const before = await admin.client.request('GET', '/api/admin/stats');
     assert.equal(before.status, 200, JSON.stringify(before.json));
     await sql(`UPDATE users SET role = 'user' WHERE email = $1`, [admin.email]);
     const beforeRefresh = await admin.client.request('GET', '/api/admin/stats');
-    assert.equal(beforeRefresh.status, 200, 'R14: token chưa hết hạn vẫn mang quyền cũ (đổi hành vi này thì sửa test + docs)');
+    assert.equal(beforeRefresh.status, 403, 'hạ quyền chưa có hiệu lực ngay');
     const refresh = await admin.client.request('POST', '/api/auth/refresh');
     assert.equal(refresh.status, 200, JSON.stringify(refresh.json));
     const afterRefresh = await admin.client.request('GET', '/api/admin/stats');
     assert.equal(afterRefresh.status, 403, 'refresh không đọc lại quyền từ DB');
   });
 
-  it('tài khoản bị khóa: token cũ còn tới khi hết hạn (R14), refresh bị từ chối và phiên bị thu hồi', async () => {
+  it('tài khoản bị khóa: request kế tiếp bị 401 ngay, refresh bị từ chối và phiên bị thu hồi', async () => {
     const u = await registerUser('banned');
     await sql('UPDATE users SET is_active = false WHERE email = $1', [u.email]);
-    const stillValid = await u.client.request('GET', '/api/profile');
-    assert.equal(stillValid.status, 200, 'R14: token chưa hết hạn vẫn dùng được (đổi hành vi này thì sửa test + docs)');
+    const blocked = await u.client.request('GET', '/api/profile');
+    assert.equal(blocked.status, 401, 'user bị khóa vẫn dùng được access token');
     const refresh = await u.client.request('POST', '/api/auth/refresh');
     assert.equal(refresh.status, 401, 'user bị khóa vẫn refresh được');
     const open = await sql('SELECT count(*)::int AS n FROM user_sessions WHERE user_id = $1 AND revoked_at IS NULL', [u.user.id]);

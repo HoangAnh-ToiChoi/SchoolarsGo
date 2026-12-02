@@ -3,6 +3,8 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 // Hai tab cùng làm mới một lúc thì token cũ vẫn được thông qua trong khoảng này, quá thì coi là bị đánh cắp.
 const REFRESH_RACE_WINDOW_MS = 30 * 1000;
 const MAX_ACTIVE_SESSIONS = 3;
+// Ghi last_used_at theo request nhưng tối đa mỗi phút một lần mỗi phiên, để không ghi DB ở mọi request
+const SESSION_TOUCH_INTERVAL_SECONDS = 60;
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 128;
@@ -28,6 +30,7 @@ const SESSION_REVOKE_REASON = Object.freeze({
   LOGOUT: 'logout',
   REUSED: 'reused',
   LOCKED: 'locked',
+  ROLE_CHANGED: 'role_changed',
   PASSWORD_RESET: 'password_reset',
   PASSWORD_CHANGED: 'password_changed',
 });
@@ -36,6 +39,7 @@ export {
   SESSION_TTL_MS,
   REFRESH_RACE_WINDOW_MS,
   MAX_ACTIVE_SESSIONS,
+  SESSION_TOUCH_INTERVAL_SECONDS,
   RESET_TOKEN_TTL_MS,
   PASSWORD_MIN_LENGTH,
   PASSWORD_MAX_LENGTH,

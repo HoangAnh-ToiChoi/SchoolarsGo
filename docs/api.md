@@ -99,7 +99,9 @@ List up to three active devices, including `is_current`, or revoke a session own
 Requires auth. Body `{ current_password, new_password }` (new password 8 to 128 characters). Wrong current password returns 400 `WRONG_CURRENT_PASSWORD`. On success every other session of the user is revoked (`revoked_reason = 'password_changed'`); the current device keeps its session.
 
 ### Session check on every request
-`auth` / `optionalAuth` look up `user_sessions` (joined with `users`) on each request. A revoked or expired session, or a locked user, returns 401 `SESSION_REVOKED` right away; `role` always comes from the DB, so demoting an admin takes effect on the next request.
+`auth` / `optionalAuth` look up `user_sessions` (joined with `users`) on each request. A revoked or expired session, or a locked user, returns 401 `SESSION_REVOKED` right away; `role` always comes from the DB, so demoting an admin takes effect on the next request. The same query refreshes `user_sessions.last_used_at` at most once a minute per session.
+
+`loginEmailLimiter` counts failed logins per email only (20 per 15 minutes in production). Deliberate trade-off: someone who types a wrong password past the limit also blocks the real owner until the window ends.
 
 ---
 

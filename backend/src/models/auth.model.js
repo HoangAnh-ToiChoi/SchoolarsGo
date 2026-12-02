@@ -82,8 +82,9 @@ class AuthModel {
     return data;
   }
 
+  // Xóa luôn token đặt lại còn hạn: đổi mật khẩu xong thì link cũ trong hộp thư hết tác dụng
   async updatePasswordHash(userId, newPasswordHash) {
-    const { error } = await getSupabase().from('users').update({ password_hash: newPasswordHash }).eq('id', userId);
+    const { error } = await getSupabase().from('users').update({ password_hash: newPasswordHash, reset_token: null, reset_token_expires: null }).eq('id', userId);
     if (error) throw error;
   }
 

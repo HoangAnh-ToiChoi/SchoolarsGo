@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/utils/cn';
 import { CONTROL_CLASS } from '~/pages/profile/constants';
-import { validateNewPassword } from '~/pages/profile/helpers';
+import { validateNewPassword, getSubmitLabel, getFieldMessage } from '~/pages/profile/helpers';
 import { useChangePassword } from '~/pages/profile/hooks';
 
 const EMPTY_FORM = { current: '', next: '', confirm: '' };
@@ -25,6 +25,7 @@ export default function ChangePasswordForm() {
 
   const handleChange = (key, value) => {
     setForm({ ...form, [key]: value });
+    setErrors({ ...errors, [key]: undefined });
     if (error) reset();
   };
 
@@ -43,7 +44,7 @@ export default function ChangePasswordForm() {
       <p className="mb-5 text-sm text-fg-muted">Đổi xong, các thiết bị khác sẽ bị đăng xuất, thiết bị này vẫn dùng tiếp.</p>
       <form onSubmit={handleSubmit} noValidate className="grid gap-4 sm:max-w-sm">
         {FIELDS.map(field => {
-          const message = errors[field.key] || (field.key === 'current' ? wrongCurrent : '');
+          const message = getFieldMessage({ key: field.key, errors, wrongCurrent });
           return (
             <div key={field.key} className="flex flex-col gap-1.5">
               <label htmlFor={`password-${field.key}`} className="text-xs font-semibold text-fg-soft">{field.label}</label>
@@ -63,7 +64,7 @@ export default function ChangePasswordForm() {
         })}
         {generalError && <p role="alert" className="text-sm text-urgent-fg">{generalError}</p>}
         <Button type="submit" disabled={isPending} className="w-fit">
-          {isPending ? 'Đang đổi…' : generalError ? 'Thử lại' : 'Đổi mật khẩu'}
+          {getSubmitLabel({ isPending, hasError: Boolean(generalError) })}
         </Button>
       </form>
     </section>
