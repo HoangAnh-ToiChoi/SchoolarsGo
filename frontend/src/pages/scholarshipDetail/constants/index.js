@@ -7,4 +7,7 @@ export {
   ELIGIBILITY_OVERALL,
   ELIGIBILITY_DETAIL,
   ELIGIBILITY_SKELETON_ROWS,
+  ELIGIBILITY_VIEW,
+  ELIGIBILITY_MESSAGE,
 } from './eligibility.js';
+export { DESKTOP_MEDIA_QUERY, ASIDE_LABEL } from './detailLayout.js';

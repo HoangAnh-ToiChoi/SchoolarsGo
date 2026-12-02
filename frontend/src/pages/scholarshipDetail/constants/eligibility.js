@@ -27,3 +27,18 @@ export const ELIGIBILITY_DETAIL = {
 
 // Số dòng khung chờ = số tiêu chí API trả về
 export const ELIGIBILITY_SKELETON_ROWS = 5;
+
+// Trạng thái hiển thị của khối (helpers/getEligibilityView)
+export const ELIGIBILITY_VIEW = {
+  guest: 'guest',
+  loading: 'loading',
+  offline: 'offline',
+  error: 'error',
+  result: 'result',
+};
+
+export const ELIGIBILITY_MESSAGE = {
+  loading: 'Đang so hồ sơ của bạn với điều kiện học bổng…',
+  offline: 'Đang chờ kết nối mạng để kiểm tra điều kiện. Kết quả sẽ tự hiện khi có mạng lại.',
+  error: 'Không tải được kết quả xét điều kiện.',
+};
