@@ -111,7 +111,7 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.cloud --all
 ## 4. Quyết định nhóm cần chốt trước đợt 1
 
 1. **Nguồn sự thật của schema:** dump production làm baseline `000` (cần quyền DB production) hay sửa `database.sql` + migration cho dựng được từ trống rồi đối chiếu production sau.
-2. ~~**R14**~~: đã chốt 28/11/2026 giữ độ trễ 15 phút.
+2. ~~**R14**~~: đã đổi: `auth` kiểm phiên trong DB mỗi request (`docs/authSession/plan.md`), đăng xuất, khóa, hạ quyền có hiệu lực ngay.
 3. **Duyệt dữ liệu cào:** cột `status` trên `scholarships` hay bảng staging riêng (quyết định cách sửa R08/R09).
 4. **RAG/embedding:** dịch vụ `/rank` riêng (ADR 0003) hay pgvector; `docs/roadmap.md` và ADR đang ghi ngược nhau.
 5. **Thời điểm rotate khóa** (MUST 1).
@@ -128,7 +128,7 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.cloud --all
 - CI: action ghim theo tag (`actions/checkout@v4`, `supabase/setup-cli@v1`), chưa ghim SHA; nên ghim SHA cho action bên thứ ba.
 - `003_ingestion.sql` tạo `ingestion_runs` không bật RLS; `011` bật lại trong cùng lượt `npm run migrate`, chỉ hở nếu dừng giữa 003 và 011 trên DB trống.
 - Gợi ý đọc toàn bộ học bổng còn mở mỗi lần gọi (~0.4s với 4500 dòng). Lưu lượng tăng thì cache danh sách ứng viên vài phút.
-- Báo cáo review: thêm mục đối chiếu các PR của upstream; đổi nhãn R14 thành "đánh đổi đã chấp nhận" (đã chốt 28/11/2026).
+- Báo cáo review: thêm mục đối chiếu các PR của upstream; R14 đã xử lý bằng kiểm phiên mỗi request, không còn là đánh đổi.
 - Từ Đợt 2 (models ném lỗi supabase-js): id sai dạng UUID ở đường dẫn (`/applications/abc`) trả 400 `INVALID_DATA_FORMAT` thay vì 404. Muốn 404 thì thêm `validate(idSchema, 'params')` cho các route còn thiếu (applications, documents, admin, auth/sessions).
 - Rate limit tính theo `req.ip` với `TRUST_PROXY=1` (đúng khi chỉ có Railway đứng trước). Thêm Cloudflare / CDN thì phải tăng `TRUST_PROXY`, nếu không mọi người dùng chung một bộ đếm.
 - Học bổng lừa đảo đăng lại với link mới và tiêu đề khác vẫn vào được (khóa admin chỉ chặn đúng dòng đã ẩn): cần blocklist nguồn / tiêu đề nếu gặp nhiều.

@@ -1,3 +1,5 @@
+// Access token và cookie access sống 15 phút (JWT exp và Max-Age của cookie cùng lấy từ đây)
+const ACCESS_TTL_MS = 15 * 60 * 1000;
 // Phiên đăng nhập: refresh token và cookie refresh cùng sống 7 ngày, trượt theo mỗi lần làm mới.
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 // Hai tab cùng làm mới một lúc thì token cũ vẫn được thông qua trong khoảng này, quá thì coi là bị đánh cắp.
@@ -36,6 +38,7 @@ const SESSION_REVOKE_REASON = Object.freeze({
 });
 
 export {
+  ACCESS_TTL_MS,
   SESSION_TTL_MS,
   REFRESH_RACE_WINDOW_MS,
   MAX_ACTIVE_SESSIONS,

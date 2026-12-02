@@ -25,7 +25,9 @@ export default function ChangePasswordForm() {
 
   const handleChange = (key, value) => {
     setForm({ ...form, [key]: value });
-    setErrors({ ...errors, [key]: undefined });
+    // Đổi mật khẩu mới thì lỗi "nhập lại chưa khớp" cũng phải được tính lại
+    const cleared = key === 'next' ? { confirm: undefined } : {};
+    setErrors({ ...errors, ...cleared, [key]: undefined });
     if (error) reset();
   };
 

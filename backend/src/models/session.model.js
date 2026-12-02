@@ -37,13 +37,16 @@ class SessionModel {
   }
 
   // Một query tra theo khóa chính: phiên còn sống + role và trạng thái khóa mới nhất của chủ phiên.
-  // CTE touched cập nhật last_used_at (không quá 1 lần / phút) trong cùng lượt gọi, để "dùng gần nhất" phản ánh request thật
+  // CTE touched cập nhật last_used_at (không quá 1 lần / phút) trong cùng lượt gọi; SKIP LOCKED để request song song không xếp hàng chờ nhau cùng ghi một dòng, để "dùng gần nhất" phản ánh request thật
   findActiveWithUser(sessionId) {
     return database.queryOne(
       `WITH touched AS (
          UPDATE user_sessions SET last_used_at = now()
-         WHERE id = $1 AND revoked_at IS NULL AND expires_at > now()
-           AND last_used_at < now() - make_interval(secs => $2)
+         WHERE id IN (
+           SELECT id FROM user_sessions
+           WHERE id = $1 AND revoked_at IS NULL AND expires_at > now()
+             AND last_used_at < now() - make_interval(secs => $2)
+           FOR UPDATE SKIP LOCKED)
        )
        SELECT s.id, s.user_id, u.role, u.is_active
        FROM user_sessions s JOIN users u ON u.id = s.user_id
