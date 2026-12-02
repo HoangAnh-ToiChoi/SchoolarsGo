@@ -18,11 +18,9 @@ class NotificationService {
   async generateDeadlineReminders({ userId = null, now = new Date() } = {}) {
     const today = vnToday(now);
     const reasons = await this.#loadReasons(today, userId);
-
     const rows = this.#plannedRows(reasons, today);
     const parts = this.#chunk(rows, NOTIFICATION_INSERT_CHUNK);
     await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)));
-
     return rows.length;
   }
 
@@ -42,7 +40,6 @@ class NotificationService {
       notificationModel.findSavedDueBetween(today, until, userId),
       notificationModel.findApplicationsDueBetween(today, until, userId),
     ]);
-
     return this.#currentReasons(saved, applications);
   }
 
@@ -60,7 +57,6 @@ class NotificationService {
       if (app.status === 'draft') reasons.set(key, this.#toReason(app, app.application_id));
       else reasons.delete(key);
     }
-
     return reasons;
   }
 
@@ -84,7 +80,6 @@ class NotificationService {
       if (milestone === null) continue;
       rows.push({ ...reason, type: NOTIFICATION_TYPE.DEADLINE, milestone });
     }
-
     return rows;
   }
 
@@ -96,12 +91,10 @@ class NotificationService {
       notificationModel.findDeadlineByUser(userId, window),
       this.#findNewMatches(userId, now),
     ]);
-
     const deadlineRows = await this.#fillMissing(userId, { reasons, stored, today, window });
     const rows = [...deadlineRows, ...newMatches];
     rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     const data = this.#toItems(rows, reasons, userId, today);
-
     return { data, unread: data.filter(n => !n.read_at).length };
   }
 
@@ -111,9 +104,7 @@ class NotificationService {
     const planned = this.#plannedRows(reasons, today);
     const missing = planned.filter(row => !storedKeys.has(this.#milestoneKey(row.scholarship_id, row)));
     if (missing.length === 0) return stored;
-
     await notificationModel.insertIgnoreDuplicates(missing);
-
     return notificationModel.findDeadlineByUser(userId, window);
   }
 
@@ -135,15 +126,12 @@ class NotificationService {
       const scholarship = row.scholarships;
       const key = `${row.type}:${scholarship?.id}`;
       if (!scholarship || seen.has(key)) continue;
-
       const reason = reasons.get(`${userId}:${scholarship.id}`);
       const daysLeft = scholarship.deadline ? daysBetween(today, scholarship.deadline) : null;
       if (!this.#isVisible(row, reason, daysLeft)) continue;
-
       seen.add(key);
       data.push(this.#toItem(row, reason, daysLeft));
     }
-
     return data;
   }
 
@@ -152,7 +140,6 @@ class NotificationService {
     const expired = daysLeft !== null && daysLeft < 0;
     if (expired || row.scholarships.is_active === false) return false;
     if (row.type !== NOTIFICATION_TYPE.DEADLINE) return true;
-
     // Hạn dời hoặc học bổng gia hạn sang đợt mới: mốc của ngày hạn cũ không còn đúng
     return Boolean(reason) && reason.deadline_day === row.deadline_day;
   }
@@ -179,7 +166,6 @@ class NotificationService {
     for (let start = 0; start < items.length; start += size) {
       parts.push(items.slice(start, start + size));
     }
-
     return parts;
   }
 
