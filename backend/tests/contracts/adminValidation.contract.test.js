@@ -68,3 +68,11 @@ test('yêu cầu xét điều kiện: mã quốc gia hoặc tuổi sai miền b�
     assert.equal(adminUpdateScholarshipSchema.safeParse({ title: 'A', ...data }).success, false, JSON.stringify(data));
   }
 });
+
+test('quốc tịch: "UK" quy thành GB, mã không có trong ISO 3166-1 alpha-2 bị từ chối', () => {
+  assert.deepEqual(adminUpdateScholarshipSchema.parse({ eligible_nationalities: ['uk', 'GB', 'vn'] }).eligible_nationalities, ['GB', 'VN']);
+
+  for (const bad of [['XX'], ['VN', 'ZZ'], ['EU']]) {
+    assert.equal(adminUpdateScholarshipSchema.safeParse({ eligible_nationalities: bad }).success, false, JSON.stringify(bad));
+  }
+});

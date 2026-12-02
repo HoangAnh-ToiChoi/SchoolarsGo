@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { DEGREES } from './scholarship.validation.js';
 import { ADMIN_MAX_AGE_MIN, ADMIN_MAX_AGE_MAX, ADMIN_MAX_NATIONALITIES } from '~/constants/admin.js';
 import { PROFILE_NATIONALITY_PATTERN } from '~/constants/profile.js';
+import { ISO_COUNTRY_CODES, COUNTRY_CODE_ALIASES } from '~/constants/country.js';
 
 // Cột amount DECIMAL(12,2)
 const MAX_AMOUNT = 9999999999.99;
@@ -22,15 +23,27 @@ const maxAgeField = z.preprocess(
   z.number().int().min(ADMIN_MAX_AGE_MIN).max(ADMIN_MAX_AGE_MAX).nullable().optional()
 );
 
-// Mã ISO 2 chữ, đổi chữ hoa, bỏ trùng. Danh sách rỗng lưu NULL: học bổng không ghi quốc tịch → xét điều kiện "Chưa rõ"
-function toNationalityList(codes) {
-  const upper = codes.map((code) => code.toUpperCase());
-  const unique = [...new Set(upper)];
+// Chữ hoa, mã hay gõ nhầm đổi về mã ISO ("uk" → "GB")
+function toIsoCode(code) {
+  const upper = code.toUpperCase();
+  return COUNTRY_CODE_ALIASES[upper] ?? upper;
+}
 
+const isIsoCode = (code) => ISO_COUNTRY_CODES.has(code);
+
+const nationalityCode = z
+  .string()
+  .regex(PROFILE_NATIONALITY_PATTERN, 'Mã quốc gia là 2 chữ cái, ví dụ VN')
+  .transform(toIsoCode)
+  .refine(isIsoCode, { message: 'Mã quốc gia không có trong ISO 3166-1, ví dụ VN, GB' });
+
+// Bỏ trùng. Danh sách rỗng lưu NULL: học bổng không ghi quốc tịch → xét điều kiện "Chưa rõ"
+function toNationalityList(codes) {
+  const unique = [...new Set(codes)];
   return unique.length > 0 ? unique : null;
 }
 const nationalitiesField = z
-  .array(z.string().regex(PROFILE_NATIONALITY_PATTERN, 'Mã quốc gia là 2 chữ cái, ví dụ VN'))
+  .array(nationalityCode)
   .max(ADMIN_MAX_NATIONALITIES)
   .transform(toNationalityList)
   .nullable()
