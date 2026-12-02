@@ -20,6 +20,12 @@ describe('buildEligibilityRows', () => {
     ]);
   });
 
+  it('quốc tịch hiện tên nước thay mã ISO; mã lạ giữ nguyên', () => {
+    const [row] = buildEligibilityRows([{ criterion: 'nationality', status: 'fail', need: 'VN, LA, XK', have: 'GB' }]);
+
+    assert.equal(row.detail, 'Yêu cầu: Việt Nam, Lào, Kosovo · Hồ sơ: Vương quốc Anh');
+  });
+
   it('tiêu chí hoặc trạng thái lạ không làm vỡ trang: giữ tên gốc, coi như chưa rõ', () => {
     const [row] = buildEligibilityRows([{ criterion: 'income', status: 'maybe', need: 'x', have: 'y' }]);
 

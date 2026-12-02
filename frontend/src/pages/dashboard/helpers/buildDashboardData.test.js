@@ -30,7 +30,7 @@ describe('buildDashboardData', () => {
   });
 
   it('% hồ sơ tính trên payload, không phải vỏ response (lỗi cũ: luôn 0%)', () => {
-    assert.equal(data.stats.completion, '60%');
+    assert.equal(data.stats.completion, '43%');
   });
 
   it('tổng số đơn lấy meta.total, không phải độ dài trang hiện tại', () => {

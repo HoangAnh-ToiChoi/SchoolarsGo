@@ -48,6 +48,14 @@ describe('evaluateDemoEligibility', () => {
     assert.deepEqual(degree, { criterion: 'degree', status: 'unknown', need: 'Đại học (chưa chắc, xem bài gốc)', have: 'Thạc sĩ' });
   });
 
+  it('"mọi bậc học" chỉ Đạt khi nguồn bậc học tin cậy, còn lại "Chưa rõ" (cùng luật backend)', () => {
+    const [trusted] = evaluate({ degree: 'Any', degree_source: 'admin' }).checks;
+    const [untrusted] = evaluate({ degree: 'Any', degree_source: 'body' }).checks;
+
+    assert.deepEqual(trusted, { criterion: 'degree', status: 'pass', need: 'Mọi bậc học', have: 'Thạc sĩ' });
+    assert.deepEqual(untrusted, { criterion: 'degree', status: 'unknown', need: 'Mọi bậc học (chưa chắc, xem bài gốc)', have: 'Thạc sĩ' });
+  });
+
   it('mọi học bổng demo: có yêu cầu khi và chỉ khi dữ liệu học bổng ghi', () => {
     for (const scholarship of DEMO_SCHOLARSHIPS) {
       const needs = Object.fromEntries(evaluate(scholarship).checks.map((c) => [c.criterion, c.need]));
@@ -73,7 +81,7 @@ describe('evaluateDemoEligibility', () => {
   });
 
   it('tuổi: sát ngưỡng thì "Chưa rõ", chắc chắn quá tuổi mới "Thiếu"', () => {
-    const ageStatus = (birthYear) => evaluate({ degree: 'Any', max_age: 35 }, { birth_year: birthYear }).checks[4].status;
+    const ageStatus = (birthYear) => evaluate({ degree: 'Any', degree_source: 'admin', max_age: 35 }, { birth_year: birthYear }).checks[4].status;
 
     assert.equal(ageStatus(1991), 'pass');
     assert.equal(ageStatus(1990), 'unknown');

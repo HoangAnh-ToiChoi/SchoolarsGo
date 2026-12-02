@@ -20,12 +20,13 @@ function judge(need, have, isMet) {
 function checkDegree({ target_degree: target = null }, { degree = null, degree_source: source }) {
   const trusted = TRUSTED_DEGREE_SOURCES.includes(source);
   const label = textOrNull(degree, (value) => LABELS[value] ?? value);
-  const unsure = degree !== null && degree !== 'Any' && !trusted;
+  const unsure = degree !== null && !trusted;
   const need = unsure ? `${label} (chưa chắc, xem bài gốc)` : label;
 
+  // "Mọi bậc học" chỉ Đạt khi nguồn tin cậy; nguồn chưa tin thì Đạt / Thiếu đều chỉ là "Chưa rõ"
   let status = judge(degree, target, (have, wanted) => have === wanted || have === 'Any');
   if (degree === 'Any') status = 'pass';
-  if (status === 'fail' && !trusted) status = 'unknown';
+  if (!trusted && status !== 'unknown') status = 'unknown';
 
   return check('degree', status, need, textOrNull(target, (value) => LABELS[value] ?? value));
 }

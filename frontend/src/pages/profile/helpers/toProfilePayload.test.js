@@ -8,6 +8,10 @@ describe('toProfilePayload', () => {
     assert.deepEqual(toProfilePayload({ nationality: '', birth_year: '' }), { nationality: null, birth_year: null });
   });
 
+  it('xóa ô GPA hoặc chọn lại "Chọn bậc học" thì gửi null (không gửi chuỗi rỗng)', () => {
+    assert.deepEqual(toProfilePayload({ gpa: '', target_degree: '' }), { gpa: null, target_degree: null });
+  });
+
   it('giá trị đã chọn và trường khác giữ nguyên', () => {
     const form = { nationality: 'VN', birth_year: '2002', bio: '' };
 

@@ -5,7 +5,7 @@ import { useUpdateProfile } from '~/hooks/useProfile';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/utils/cn';
 import { PROFILE_SIGNAL_FIELDS, ELIGIBILITY_FIELDS, FUTURE_SIGNAL_FIELDS, FAST_FILL_SLOT } from '~/pages/profile/constants';
-import { validateGPA, validateBirthYear, toProfilePayload } from '~/pages/profile/helpers';
+import { validateGPA, validateBirthYear, toProfilePayload, withCurrentOption } from '~/pages/profile/helpers';
 import { getProfileCompletion } from '~/utils/profileCompletion';
 
 const controlClass =
@@ -111,7 +111,7 @@ export default function ProfileForm({ profile = {} }) {
                   className={controlClass}
                 >
                   <option value="">{field.placeholder}</option>
-                  {field.options?.map((opt) => (
+                  {withCurrentOption(field.options, val, field.toLabel).map((opt) => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                   ))}
                 </select>

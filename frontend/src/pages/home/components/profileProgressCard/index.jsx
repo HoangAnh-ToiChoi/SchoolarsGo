@@ -25,7 +25,7 @@ export default function ProfileProgressCard() {
             ? 'Đăng nhập và điền hồ sơ để hệ thống gợi ý học bổng hợp với bạn.'
             : missingLabels.length > 0
               ? `Còn thiếu: ${missingLabels.join(', ')}`
-              : 'Hồ sơ đã đủ thông tin để gợi ý học bổng.'}
+              : 'Hồ sơ đã đủ thông tin để gợi ý và xét điều kiện học bổng.'}
         </p>
       </div>
 

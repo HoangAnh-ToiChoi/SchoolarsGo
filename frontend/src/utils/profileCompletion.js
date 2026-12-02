@@ -1,11 +1,14 @@
 // "Hồ sơ hoàn thiện bao nhiêu %" ở mọi nơi (trang chủ, dashboard, trang hồ sơ): một luật duy nhất (R2).
-// Chỉ tính 5 trường người dùng điền được mà gợi ý học bổng chấm điểm theo. Quốc tịch, năm sinh (chỉ để xét điều kiện) không tính.
+// Tính 5 trường gợi ý học bổng chấm điểm theo + quốc tịch, năm sinh (xét điều kiện "Bạn có đủ điều kiện?").
+// Ngưỡng chặn gợi ý (30%) là luật riêng của backend (recommend.service), không đọc % này
 export const PROFILE_COMPLETION_FIELDS = [
   { key: 'gpa', label: 'GPA' },
   { key: 'english_level', label: 'trình độ tiếng Anh' },
   { key: 'target_country', label: 'quốc gia muốn đến' },
   { key: 'target_major', label: 'ngành học' },
   { key: 'target_degree', label: 'bậc học' },
+  { key: 'nationality', label: 'quốc tịch' },
+  { key: 'birth_year', label: 'năm sinh' },
 ];
 
 // GPA 0 vẫn là đã điền; chuỗi chỉ có khoảng trắng là chưa điền
