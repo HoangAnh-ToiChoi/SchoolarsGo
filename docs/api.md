@@ -479,11 +479,11 @@ Unsave a scholarship (auth required).
 
 ## Notifications (chuông trên header)
 
-Server tự tạo **nhắc hạn nộp** ở các mốc 14 / 7 / 1 ngày cho học bổng đã lưu và đơn còn nháp: job chạy 7:00 mỗi sáng (GMT+7), và chạy lại cho riêng người dùng mỗi lần gọi `GET` (không tạo trùng). Cần đăng nhập.
+Server tự tạo **nhắc hạn nộp** ở các mốc 14 / 7 / 1 ngày cho học bổng đã lưu và đơn còn nháp: job chạy 7:00 mỗi sáng (GMT+7), lưu học bổng / tạo đơn ghi ngay, và `GET` ghi bù mốc còn thiếu (không tạo trùng). Mốc tính theo **ngày hạn hiện tại**: admin dời hạn hoặc học bổng gia hạn sang đợt mới thì nhắc lại 14 / 7 / 1 ngày, mốc của hạn cũ không hiện. Cần đăng nhập.
 
 ### GET /api/notifications
 
-Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông báo mới nhất; bỏ nhắc hạn đã quá hạn hoặc của đơn đã nộp.
+Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông báo mới nhất; nhắc hạn tính lại theo trạng thái hiện tại: chỉ hiện khi người dùng còn lưu học bổng hoặc còn đơn nháp; đơn đã nộp (mọi trạng thái khác `draft`) thì thôi nhắc dù vẫn lưu; bỏ lưu / xóa nháp thì ẩn ngay.
 
 ```json
 {
@@ -507,7 +507,7 @@ Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông
 
 `type`: `deadline` (nhắc hạn) hoặc `new_match` (học bổng mới khớp theo dõi). Hai loại được lấy riêng rồi trộn theo thời gian mới nhất: `deadline` theo `limit`, `new_match` tối đa 50 trong 30 ngày gần nhất, nên học bổng mới về nhiều không đẩy nhắc hạn ra ngoài. `new_match` không cần hạn nộp; ẩn khi học bổng quá hạn hoặc `is_active = false`. `alert` = `{ "id", "filters" }` của theo dõi đã tạo thông báo, `null` nếu là nhắc hạn hoặc theo dõi đã bị xóa.
 
-`application_id` có giá trị → nhắc theo đơn nháp (FE mở `/applications/:id`); `null` → nhắc học bổng đã lưu (FE mở trang học bổng).
+`application_id` lấy theo trạng thái hiện tại: có đơn nháp → id đơn (FE mở `/applications/:id`, kể cả khi lưu trước rồi mới tạo nháp); `null` → nhắc học bổng đã lưu (FE mở trang học bổng).
 
 ### GET /api/notifications/channel
 

@@ -143,7 +143,7 @@ describe('Thông báo nhắc hạn', () => {
     await waitFor(async () => (await sql('SELECT 1 FROM notifications WHERE user_id = $1', [U.user.id])).length >= 2);
     await sql('UPDATE scholarships SET is_active = false WHERE id = $1', [s.id]);
     await sql('DELETE FROM notifications WHERE user_id = $1', [U.user.id]); // xóa nhắc tạo lúc lưu, chỉ xét lượt GET
-    // GET /notifications tạo nhắc hạn (mỗi người một lần mỗi ngày) trước khi đọc
+    // GET /notifications ghi bù mốc nhắc còn thiếu trước khi đọc
     const res = await U.client.request('GET', '/api/notifications');
     assert.equal(res.status, 200, JSON.stringify(res.json));
     const rows = await sql('SELECT scholarship_id FROM notifications WHERE user_id = $1', [U.user.id]);
