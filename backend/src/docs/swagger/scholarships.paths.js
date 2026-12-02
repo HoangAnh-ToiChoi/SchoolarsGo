@@ -1,5 +1,7 @@
+import { CRITERION, OVERALL, STATUS } from '~/constants/eligibility.js';
 import {
   BEARER_AUTH,
+  NULLABLE_STRING,
   PAGE_PARAM,
   UNAUTHORIZED,
   envelope,
@@ -30,6 +32,25 @@ const listFilters = [
   queryParam('search', { type: 'string' }, 'Tìm theo title/provider'),
 ];
 
+// Enum lấy từ constants/eligibility.js để tài liệu không lệch khi thêm tiêu chí
+const eligibilityCheck = {
+  type: 'object',
+  properties: {
+    criterion: { type: 'string', enum: Object.values(CRITERION) },
+    status: { type: 'string', enum: Object.values(STATUS) },
+    need: { ...NULLABLE_STRING, description: 'Yêu cầu của học bổng, null = học bổng không ghi', example: '6.5' },
+    have: { ...NULLABLE_STRING, description: 'Giá trị của hồ sơ, null = hồ sơ chưa có', example: '7.0 (quy đổi từ TOEFL iBT 100)' },
+  },
+};
+
+const eligibilityResult = {
+  type: 'object',
+  properties: {
+    overall: { type: 'string', enum: Object.values(OVERALL) },
+    checks: { type: 'array', items: eligibilityCheck },
+  },
+};
+
 const scholarshipPaths = {
   '/api/scholarships': {
     get: {
@@ -52,6 +73,23 @@ const scholarshipPaths = {
       responses: {
         200: jsonResponse('Chi tiết học bổng', envelope(ref('ScholarshipDetail'))),
         404: { description: 'Không tìm thấy học bổng' },
+      },
+    },
+  },
+  '/api/scholarships/{id}/eligibility': {
+    get: {
+      summary: 'Xét hồ sơ người đang đăng nhập với điều kiện học bổng (bậc học, GPA, IELTS, quốc tịch, tuổi)',
+      description:
+        'overall = ineligible nếu có tiêu chí fail; unknown nếu không có fail nhưng có unknown; còn lại eligible. ' +
+        'unknown: học bổng không ghi yêu cầu (need null), hồ sơ thiếu giá trị (have null) hoặc bậc học từ nguồn chưa tin.',
+      tags: ['Scholarships'],
+      security: BEARER_AUTH,
+      parameters: [uuidPathParam('id')],
+      responses: {
+        200: jsonResponse('Kết quả từng tiêu chí', envelope(eligibilityResult)),
+        400: { description: 'id không phải UUID' },
+        401: UNAUTHORIZED,
+        404: { description: 'Không tìm thấy học bổng (không có, đã tắt hoặc đã hết hạn)' },
       },
     },
   },

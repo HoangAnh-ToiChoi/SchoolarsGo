@@ -162,6 +162,34 @@ Get scholarship detail.
 
 ---
 
+### GET /api/scholarships/:id/eligibility
+Xét hồ sơ người đang đăng nhập với 5 điều kiện cứng của học bổng (auth required). `:id` là UUID (slug → 400).
+
+**Response 200:**
+```json
+{
+  "success": true,
+  "data": {
+    "overall": "ineligible",
+    "checks": [
+      { "criterion": "degree", "status": "pass", "need": "Thạc sĩ", "have": "Thạc sĩ" },
+      { "criterion": "gpa", "status": "fail", "need": "3.5/4", "have": "3.4/4" },
+      { "criterion": "ielts", "status": "pass", "need": "6.5", "have": "7.0 (quy đổi từ TOEFL iBT 100)" },
+      { "criterion": "nationality", "status": "unknown", "need": null, "have": "VN" },
+      { "criterion": "maxAge", "status": "unknown", "need": "tối đa 35 tuổi", "have": null }
+    ]
+  }
+}
+```
+
+- `status`: `pass` | `fail` | `unknown`. `overall`: `ineligible` nếu có `fail`; `unknown` nếu không có `fail` nhưng có `unknown`; còn lại `eligible`.
+- `need: null` = học bổng không ghi yêu cầu; `have: null` = hồ sơ chưa có giá trị.
+- Lỗi: 400 `VALIDATION_ERROR` (id không phải UUID), 401, 404 `SCHOLARSHIP_NOT_FOUND` (không có, đã tắt hoặc đã hết hạn).
+- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`) chỉ do admin nhập qua `POST` / `PATCH /api/admin/scholarships`; bộ kéo học bổng không điền, nên để trống là "Chưa rõ". `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
+- Thay đổi có chủ ý của phần này: C26–C28 trong `docs/intentionalChanges.md`.
+
+---
+
 ## Profile
 
 ### GET /api/profile
@@ -624,6 +652,7 @@ Get scholarship recommendations based on user profile (auth required).
 | DELETE | /api/auth/sessions/:id | ✅ Implemented | Chỉ thu hồi phiên của user hiện tại |
 | GET | /api/scholarships | ✅ Implemented | Filters: country, degree, min_gpa, search, language, coverage, featured... Pagination. Raw SQL. |
 | GET | /api/scholarships/:id | ✅ Implemented | Detail. is_active + ngày hạn >= hôm nay giờ VN. |
+| GET | /api/scholarships/:id/eligibility | ✅ Implemented (AI gợi ý Phần 2) | Auth. Xét bậc học, GPA, IELTS, quốc tịch, tuổi: pass / fail / unknown |
 | GET | /api/scholarships/featured | ✅ Implemented | Top 6 featured scholarships |
 | GET | /api/scholarships/countries | ✅ Implemented | Distinct country list |
 | GET | /api/profile | ✅ Implemented | UPSERT: INSERT ON CONFLICT DO UPDATE. Raw SQL, < 100ms. |
