@@ -74,6 +74,31 @@ Tài liệu lệch code thì **code là đúng**.
 
 - **Comment tiếng Việt**, chỉ giải thích *vì sao* hoặc quy tắc nghiệp vụ. Không để code chết. Không bắt lỗi cho trường hợp không thể xảy ra.
 - **Bất đồng bộ:** hàm dùng `async function`; method trong class dùng `async methodName(...) {}`. Không async arrow function, không gán function vào class field.
+- **Import chia 2 nhóm, cách nhau 1 dòng trống:** thư viện ngoài (gói npm, `node:…`) ở trên; dòng trống; rồi file trong `src/` (`~/…`, cùng thư mục `./…`). Trong nhóm nội bộ FE giữ thứ tự ở mục 5.1.
+
+  ```js
+  import { Router } from 'express';
+  import { z } from 'zod';
+
+  import alertController from '~/controllers/alert.controller.js';
+  import { auth } from '~/middlewares/auth.js';
+  ```
+
+- **Thân hàm chia cụm theo ý, giữa các cụm 1 dòng trống:** kiểm tra + ném lỗi / `return` sớm gom một cụm; đọc dữ liệu; xử lý; trả kết quả. Không cách dòng bên trong một cụm. Hàm ngắn (≤ 3 dòng) không cần chia.
+
+  ```js
+  async setEnabled(userId, id, enabled) {
+    const current = await alertModel.findByIdAndUser(id, userId);
+    if (!current) throw new AppError(alertErrors.NOT_FOUND);
+    if (current.enabled === enabled) return current;
+
+    const changes = this.#enabledChanges(enabled);
+    const updated = await alertModel.update(id, userId, changes);
+    if (!updated) throw new AppError(alertErrors.NOT_FOUND);
+
+    return updated;
+  }
+  ```
 
 ---
 

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+
 import AdminSidebar from '~/layouts/adminLayout/components/adminSidebar';
 import AdminMobileNav from '~/layouts/adminLayout/components/adminMobileNav';
 import PageLoader from '~/components/common/pageLoader';

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ClockIcon, SparklesIcon } from '@heroicons/react/20/solid';
+
 import { DropdownMenuItem } from '~/components/ui/dropdownMenu';
 import { getNotificationView } from '~/layouts/userLayout/helpers';
 import { cn } from '~/utils/cn';

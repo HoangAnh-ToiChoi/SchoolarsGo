@@ -22,10 +22,12 @@ function scrubHeaders(headers) {
 function scrubFields(value) {
   if (Array.isArray(value)) return value.map(scrubFields);
   if (!value || typeof value !== 'object') return value;
+
   const kept = {};
   for (const [key, field] of Object.entries(value)) {
     kept[key] = SENTRY_SENSITIVE_FIELD.test(key) ? SENTRY_MASK : scrubFields(field);
   }
+
   return kept;
 }
 
@@ -56,6 +58,7 @@ function scrubSentryEvent(event) {
   if (request.data) request.data = scrubBody(request.data);
   if (request.query_string) request.query_string = scrubQuery(request.query_string);
   request.url = scrubUrl(request.url);
+
   return event;
 }
 

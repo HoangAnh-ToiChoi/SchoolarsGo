@@ -11,8 +11,10 @@ const auth = (req, res, next) => {
   try {
     const token = extractToken(req);
     if (!token) throw new AppError(authorization.ACCESS_TOKEN_MISSING);
+
     const { sub, sid, role } = tokenService.verifyAccess(token);
     req.user = { id: sub, sid, role };
+
     return next();
   } catch (error) {
     return next(error);

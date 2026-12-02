@@ -1,4 +1,5 @@
 import { CalendarDaysIcon } from '@heroicons/react/16/solid';
+
 import { Badge } from '~/components/ui/badge';
 import { getDeadlineLabel } from '~/utils/scholarship';
 

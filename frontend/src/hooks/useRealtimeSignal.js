@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+
 import { getRealtimeClient } from '~/utils/realtime';
 
 /**
@@ -19,6 +20,7 @@ export function useRealtimeSignal(topic, event, onSignal) {
     let client = null;
     let channel = null;
     let cancelled = false;
+
     clientPromise.then(function subscribe(realtime) {
       if (cancelled) return;
       client = realtime;

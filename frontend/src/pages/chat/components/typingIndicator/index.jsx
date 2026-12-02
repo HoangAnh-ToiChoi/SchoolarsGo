@@ -1,5 +1,6 @@
 import { Bot } from 'lucide-react';
 import { motion } from 'framer-motion';
+
 import { color } from '~/utils/palette';
 
 const DOTS = [0, 1, 2];

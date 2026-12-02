@@ -1,4 +1,5 @@
 import { Router } from 'express';
+
 import scholarshipController from '~/controllers/scholarship.controller.js';
 import { optionalAuth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';

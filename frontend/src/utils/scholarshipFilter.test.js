@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { findUnfollowableKey, getFilterLabel, getFollowHint, pickUsedFilters, summarizeFilters, toQueryString } from './scholarshipFilter.js';
 
 describe('getFilterLabel', () => {

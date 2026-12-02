@@ -5,6 +5,7 @@ import { summarizeFilters } from '~/utils/scholarshipFilter';
 export function useAlertActions(alert) {
   const toggle = useToggleAlert();
   const remove = useDeleteAlert();
+
   const summary = summarizeFilters(alert.filters);
 
   const confirmRemove = () => {

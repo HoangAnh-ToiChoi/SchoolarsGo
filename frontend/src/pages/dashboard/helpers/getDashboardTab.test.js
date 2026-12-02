@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { getDashboardTab } from './getDashboardTab.js';
 import { ROUTES } from '~/utils/routes';
 

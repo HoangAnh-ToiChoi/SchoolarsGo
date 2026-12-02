@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
-import { applicationService } from '~/services/application.service';
 import toast from 'react-hot-toast';
+
+import { applicationService } from '~/services/application.service';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { toPage, toPayload } from '~/utils/apiPayload';
 
@@ -63,6 +64,7 @@ export const useUpdateApplication = () => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData(key);
       if (previous) queryClient.setQueryData(key, { ...previous, ...data });
+
       return { previous };
     },
     onError: (error, { id }, context) => {

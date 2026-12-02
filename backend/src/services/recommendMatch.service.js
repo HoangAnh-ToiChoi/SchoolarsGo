@@ -21,11 +21,13 @@ class RecommendMatchService {
   #tokenize(value) {
     const normalized = this.#normalizeText(value);
     const expanded = new Set(normalized.split(' ').filter(token => token.length > 2));
+
     for (const group of RECOMMEND_SEMANTIC_TERMS) {
       if (!group.some(term => normalized.includes(this.#normalizeText(term)))) continue;
       const words = group.flatMap(term => this.#normalizeText(term).split(' '));
       words.filter(word => word.length > 2).forEach(word => expanded.add(word));
     }
+
     return expanded;
   }
 
@@ -33,6 +35,7 @@ class RecommendMatchService {
     const leftTokens = this.#tokenize(left);
     const rightTokens = this.#tokenize(right);
     if (!leftTokens.size || !rightTokens.size) return 0;
+
     const overlap = [...leftTokens].filter(token => rightTokens.has(token)).length;
     return Math.min(1, overlap / Math.max(3, Math.min(leftTokens.size, rightTokens.size)));
   }
@@ -43,6 +46,7 @@ class RecommendMatchService {
       return;
     }
     if (!profile.gpa) return;
+
     if (parseFloat(profile.gpa) >= parseFloat(scholarship.min_gpa)) {
       fit.breakdown.academic = 1;
       fit.reasons.push(`GPA ${profile.gpa} đạt yêu cầu tối thiểu ${scholarship.min_gpa}`);
@@ -77,6 +81,7 @@ class RecommendMatchService {
   #nationality(fit, profile, scholarship) {
     const allowed = scholarship.eligible_nationalities;
     if (!profile.nationality || !Array.isArray(allowed) || allowed.length === 0) return;
+
     const allowedCodes = allowed.map(code => String(code).toUpperCase());
     const nationality = String(profile.nationality).toUpperCase();
     if (!allowedCodes.includes(nationality)) fit.blockers.push(`Học bổng chỉ nhận quốc tịch ${allowedCodes.join(', ')}`);
@@ -86,6 +91,7 @@ class RecommendMatchService {
   // (chưa tới sinh nhật): chỉ chặn khi tuổi nhỏ nhất có thể vẫn vượt max_age, không loại nhầm người còn đủ tuổi
   #age(fit, profile, scholarship) {
     if (!profile.birth_year || !scholarship.max_age) return;
+
     const thisYear = Number(vnToday().slice(0, 4));
     const youngestPossibleAge = thisYear - Number(profile.birth_year) - 1;
     if (youngestPossibleAge > scholarship.max_age) fit.blockers.push(`Học bổng giới hạn tuổi tối đa ${scholarship.max_age}`);
@@ -95,6 +101,7 @@ class RecommendMatchService {
   #country(fit, profile, scholarship) {
     if (!profile.target_country || !scholarship.country) return;
     if (!isSameCountry(scholarship.country, profile.target_country)) return;
+
     fit.breakdown.country = 1;
     fit.reasons.push(`Quốc gia ${scholarship.country} trùng với mục tiêu`);
   }
@@ -112,6 +119,7 @@ class RecommendMatchService {
     }
     const userIelts = extractIeltsScore(profile.english_level);
     if (!userIelts) return;
+
     if (userIelts >= parseFloat(scholarship.min_ielts)) {
       fit.breakdown.language = 1;
       fit.reasons.push(`IELTS ${userIelts} đạt yêu cầu tối thiểu ${scholarship.min_ielts}`);
@@ -123,6 +131,7 @@ class RecommendMatchService {
     // Đếm theo ngày lịch VN (utils/deadline.js); hôm nay là ngày cuối (còn 0 ngày) thì không cộng điểm thời hạn
     const remaining = daysLeft(scholarship.deadline);
     if (remaining <= 0 || remaining > 120) return;
+
     fit.breakdown.timing = remaining <= 30 ? 0.6 : 1;
     fit.reasons.push(`Còn ${remaining} ngày đến hạn nộp`);
   }
@@ -131,6 +140,7 @@ class RecommendMatchService {
     const bio = profile.bio ? 0.4 : 0;
     const intake = profile.target_intake ? 0.25 : 0;
     const documents = profile.document_count > 0 ? 0.35 : 0;
+
     fit.breakdown.profile = Math.min(1, bio + intake + documents);
   }
 
@@ -143,6 +153,7 @@ class RecommendMatchService {
   ruleFit(profile, scholarship) {
     const breakdown = { academic: 0, degree: 0, country: 0, field: 0, language: 0, timing: 0, profile: 0 };
     const fit = { reasons: [], blockers: [], breakdown };
+
     this.#academic(fit, profile, scholarship);
     this.#degree(fit, profile, scholarship);
     this.#nationality(fit, profile, scholarship);
@@ -152,6 +163,7 @@ class RecommendMatchService {
     this.#language(fit, profile, scholarship);
     this.#timing(fit, scholarship);
     this.#profileRichness(fit, profile);
+
     return { ...fit, score: this.#weighted(breakdown, RULE_WEIGHTS) };
   }
 
@@ -173,6 +185,7 @@ class RecommendMatchService {
       provider: this.similarity(profile.bio, [scholarship.title, scholarship.provider].join(' ')),
       document: profile.document_count > 0 ? this.similarity(profile.document_types.join(' '), eligibilityText) : 0,
     };
+
     const score = this.#weighted(signals, SEMANTIC_WEIGHTS);
     return { score, reason: this.#semanticReason(signals, score), signals };
   }

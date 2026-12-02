@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+
 import { ROLE_OPTIONS, STATUS_OPTIONS } from '~/pages/admin/users/constants';
 
 export default function UserFilters({ searchInput, setSearchInput, submitSearch, role, changeRole, status, changeStatus }) {

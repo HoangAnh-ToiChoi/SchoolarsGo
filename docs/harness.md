@@ -14,7 +14,7 @@ Chọn lọc từ [ECC](https://github.com/affaan-m/ECC) (submodule `vendor/ecc`
 | PostToolUse Write/Edit | `checkConventions.mjs` | Kiểm file vừa sửa theo luật máy dò được; **chỉ báo vi phạm mới** (so với HEAD) để file legacy không bị nhắc mãi; file legacy vượt ngưỡng → nhắc tách | quality-gate, console-warn |
 | Stop | `stopGate.mjs` | Quét mọi file đã đổi + "service mới phải có test"; còn lỗi → yêu cầu Claude sửa (chỉ chặn 1 lần) | stop-format-typecheck, check-console-log |
 
-Luật nằm ở `.claude/hooks/lib/conventions.mjs` (quy ước code), `changeCheck.mjs` (kiểm một tập file đã đổi, dùng chung cho Stop và CI), `gitPolicy.mjs` (git), `filePolicy.mjs` (file được bảo vệ) — hàm thuần, có test:
+Luật nằm ở `.claude/hooks/lib/conventions.mjs` (quy ước code), `importOrder.mjs` (nhóm import: thư viện → dòng trống → file trong `src/`, dùng chung với `scripts/fixImportOrder.mjs`), `changeCheck.mjs` (kiểm một tập file đã đổi, dùng chung cho Stop và CI), `gitPolicy.mjs` (git), `filePolicy.mjs` (file được bảo vệ) — hàm thuần, có test:
 
 ```bash
 node --test .claude/hooks/tests/*.test.mjs

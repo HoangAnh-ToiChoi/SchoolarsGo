@@ -1,5 +1,6 @@
 /** NotificationRoutes — chuông thông báo trên header */
 import { Router } from 'express';
+
 import notificationController from '~/controllers/notification.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';

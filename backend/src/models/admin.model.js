@@ -162,6 +162,7 @@ class AdminModel {
     const value = `$${index + 1}`;
     const degreeIndex = keys.indexOf('degree');
     if (key !== 'degree_source' || degreeIndex === -1) return `${key} = ${value}`;
+
     // Ép kiểu vì cùng tham số vừa gán vào cột vừa đem so: không ép thì Postgres báo 42P08
     return `degree_source = CASE WHEN degree IS DISTINCT FROM $${degreeIndex + 1}::varchar THEN ${value} ELSE degree_source END`;
   }

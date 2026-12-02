@@ -1,4 +1,5 @@
 import cron from 'node-cron';
+
 import * as db from '~/configs/database.config.js';
 import sessionModel from '~/models/session.model.js';
 import { runScholarshipAlerts } from '~/jobs/scholarshipAlertJob.js';
@@ -22,6 +23,7 @@ async function runJob() {
     console.log('[Ingestion] Job đang chạy, bỏ qua lần này');
     return;
   }
+
   isRunning = true;
   console.log('[Ingestion] Bắt đầu kéo học bổng định kỳ...');
   try {
@@ -34,6 +36,7 @@ async function runJob() {
   } finally {
     isRunning = false;
   }
+
   // Nguồn lỗi giữa chừng vẫn báo các học bổng đã kịp lưu
   await runScholarshipAlerts();
 }

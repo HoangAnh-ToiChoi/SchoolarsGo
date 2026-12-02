@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { useProfile } from '~/hooks/useProfile';
@@ -10,6 +11,7 @@ import { ROUTES } from '~/utils/routes';
 export default function ProfileProgressCard() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { data } = useProfile({ enabled: isAuthenticated });
+
   const profile = data ?? {};
   const { percent, missingLabels } = getProfileCompletion(profile);
 

@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authService } from '~/services/auth.service';
 import { useDispatch } from 'react-redux';
-import { loggedIn, loggedOut, sessionLoading } from '~/store/slices/authSlice';
 import toast from 'react-hot-toast';
 import { useLocation, useNavigate } from 'react-router-dom';
+
+import { authService } from '~/services/auth.service';
+import { loggedIn, loggedOut, sessionLoading } from '~/store/slices/authSlice';
 import { ROUTES } from '~/utils/routes';
 import { safeRedirectPath } from '~/utils/session';
 import { toPayload } from '~/utils/apiPayload';
@@ -19,11 +20,13 @@ export const useSessionBootstrap = () => {
 
   useEffect(() => {
     if (!localStorage.getItem('scholarsgo.session')) return;
+
     let active = true;
     authService.getMe()
       .then(response => { if (active) dispatch(loggedIn(response.data.data)); })
       .catch(() => { if (active) dispatch(loggedOut()); })
       .finally(() => { if (active) dispatch(sessionLoading(false)); });
+
     return () => { active = false; };
   }, [dispatch]);
 };
@@ -52,6 +55,7 @@ export const useRegister = () => {
   const queryClient = useQueryClient();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   return useMutation({
     mutationFn: data => authService.register(data),
     onSuccess: response => {
@@ -69,6 +73,7 @@ export const useLogout = () => {
   const queryClient = useQueryClient();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   return useMutation({
     mutationFn: () => authService.logout(),
     onSettled: () => {

@@ -36,23 +36,28 @@ export function demoNewMatches() {
 function createAlert(body) {
   const filters = pickUsedFilters(body.filters ?? {});
   const summary = summarizeFilters(filters);
+
   if (!summary) return { status: 400, error: 'Chọn ít nhất một tiêu chí để theo dõi' };
   if (alerts.some((a) => summarizeFilters(a.filters) === summary)) return { status: 409, error: 'Bạn đã theo dõi bộ lọc này rồi.' };
   if (alerts.length >= ALERT_MAX_PER_USER) {
     return { status: 409, error: `Tối đa ${ALERT_MAX_PER_USER} theo dõi. Hãy xóa bớt rồi thử lại.` };
   }
+
   const alert = { id: `al${Date.now()}`, filters, enabled: true, created_at: new Date().toISOString() };
   alerts = [alert, ...alerts];
+
   return { data: copy(alert) };
 }
 
 function changeAlert(method, id, body) {
   const alert = alerts.find((a) => a.id === id);
   if (!alert) return { status: 404, error: 'Không tìm thấy theo dõi.' };
+
   if (method === 'DELETE') {
     alerts = alerts.filter((a) => a.id !== id);
     return { data: null };
   }
+
   alert.enabled = body.enabled;
   return { data: copy(alert) };
 }
@@ -61,6 +66,7 @@ function changeAlert(method, id, body) {
 export function demoAlertResponse(method, url, body) {
   if (url === '/alerts' && method === 'GET') return { data: alerts.map(copy) };
   if (url === '/alerts' && method === 'POST') return createAlert(body);
+
   const id = url.match(/^\/alerts\/([\w-]+)$/)?.[1];
   return id && ['PATCH', 'DELETE'].includes(method) ? changeAlert(method, id, body) : null;
 }

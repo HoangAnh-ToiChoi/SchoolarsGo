@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { checkFile, newFindings } from '../lib/conventions.mjs';
 import { checkGitCommand } from '../lib/gitPolicy.mjs';
+import { fixImportOrder, importOrderProblems } from '../lib/importOrder.mjs';
 import { fileDecision } from '../lib/filePolicy.mjs';
 import { conventionProblems, missingTestProblems, sourceFiles } from '../lib/changeCheck.mjs';
 
@@ -165,4 +166,70 @@ test('changeCheck: service mới và helper mới phải có test; file cũ thì
   const rulesFound = missingTestProblems(Object.keys(head), { ...readers, testSources: "import('~/services/tested.service.js')" })
     .map((p) => p.match(/^- (\S+) \[([\w-]+)\]/).slice(1).join(' '));
   assert.deepEqual(rulesFound, ['backend/src/services/new.service.js service-test', 'frontend/src/pages/x/helpers/toGpa4.js helper-test']);
+});
+
+const joinLines = (...lines) => lines.join('\n');
+
+test('Import: thư viện trên, 1 dòng trống, rồi file trong src/; đúng thì không báo', () => {
+  const ok = joinLines("import { Router } from 'express';", "import { z } from 'zod';", '', "import a from '~/a.js';", "import b from './b.js';", '', 'const x = 1;');
+  assert.deepEqual(rules('backend/src/routes/a.routes.js', ok), []);
+  assert.deepEqual(rules('frontend/src/pages/a/index.jsx', joinLines("import '~/index.css';", '', 'export default function A() {}')), []);
+});
+
+test('Import: thiếu dòng trống giữa hai nhóm, thư viện đứng dưới file nội bộ đều bị báo', () => {
+  const noGap = joinLines("import { z } from 'zod';", "import a from '~/a.js';");
+  assert.deepEqual(rules('backend/src/services/a.service.js', noGap), ['import-gap']);
+  const wrongOrder = joinLines("import a from '~/a.js';", '', "import { z } from 'zod';");
+  assert.deepEqual(rules('frontend/src/hooks/useA.js', wrongOrder), ['import-order']);
+  assert.deepEqual(importOrderProblems(wrongOrder).map((p) => p.line), [3]);
+});
+
+test('Import: câu nhiều dòng, comment, import động và import.meta không làm sai', () => {
+  const src = joinLines(
+    '// đầu file',
+    'import {',
+    '  a,',
+    '  b,',
+    "} from 'lib';",
+    '',
+    '// comment cho import nội bộ',
+    "import c from '~/c.js';",
+    '',
+    "const d = await import('~/d.js');",
+    'const e = import.meta.url;',
+  );
+  assert.deepEqual(importOrderProblems(src), []);
+});
+
+test('fixImportOrder: sắp lại đúng luật, giữ comment đi theo câu, không đổi phần thân, chạy lại không đổi', () => {
+  const messy = joinLines(
+    "import a from '~/a.js';",
+    "import { z } from 'zod';",
+    '// ghi chú cho b',
+    "import b from './b.js';",
+    "import React from 'react';",
+    '',
+    '',
+    'export const x = 1;',
+  );
+  const fixed = fixImportOrder(messy);
+  const expected = joinLines(
+    "import { z } from 'zod';",
+    "import React from 'react';",
+    '',
+    "import a from '~/a.js';",
+    '// ghi chú cho b',
+    "import b from './b.js';",
+    '',
+    'export const x = 1;',
+  );
+  assert.equal(fixed, expected);
+  assert.deepEqual(importOrderProblems(fixed), []);
+  assert.equal(fixImportOrder(fixed), fixed);
+});
+
+test('Import: file legacy sai sẵn không bị nhắc lại khi sửa chỗ khác (chỉ bắt vi phạm mới)', () => {
+  const before = checkFile('backend/src/a.js', joinLines("import a from '~/a.js';", "import { z } from 'zod';", 'const x = 1;'));
+  const after = checkFile('backend/src/a.js', joinLines("import a from '~/a.js';", "import { z } from 'zod';", 'const x = 2;'));
+  assert.deepEqual(newFindings(before, after), []);
 });

@@ -1,4 +1,5 @@
 import { CheckIcon } from '@heroicons/react/16/solid';
+
 import { Card } from '~/components/ui/card';
 import { cn } from '~/utils/cn';
 import { STEPS } from '~/pages/applicationDetail/constants';

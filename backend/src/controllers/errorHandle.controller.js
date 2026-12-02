@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/node';
+
 import { common } from '~/constants/errors.js';
 import { resolveError, buildError } from '~/utils/resolveError.js';
 import { getSentryDsn, isProduction } from '~/configs/app.config.js';

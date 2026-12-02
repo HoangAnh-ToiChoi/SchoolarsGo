@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+
 import { ROUTES } from '~/utils/routes';
 import { FILTER_KEYS, toQueryString } from '~/utils/scholarshipFilter';
 
@@ -16,6 +17,7 @@ export function readFilters(searchParams) {
 export function useScholarshipFilters() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+
   const filters = useMemo(() => readFilters(searchParams), [searchParams]);
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
 

@@ -1,4 +1,5 @@
 import { Bot } from 'lucide-react';
+
 import { CAPABILITIES } from '~/pages/chat/constants';
 
 export default function ChatSidebar() {

@@ -43,6 +43,7 @@ async function transaction(queries) {
       results.push({ rows: res.rows, rowCount: res.rowCount });
     }
     await client.query('COMMIT');
+
     return results;
   } catch (err) {
     await client.query('ROLLBACK');

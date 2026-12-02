@@ -1,4 +1,5 @@
 import { SparklesIcon } from '@heroicons/react/20/solid';
+
 import { Button } from '~/components/ui/button';
 import { formatNewScholarshipCount } from '~/pages/home/helpers';
 

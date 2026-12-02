@@ -16,10 +16,13 @@ class CvExtractService {
   /** Đọc CV thành bản nháp hồ sơ. Không ghi DB: người dùng xác nhận rồi mới lưu qua PUT /profile. */
   async extract(file) {
     if (!file) throw new AppError(cvErrors.MISSING_FILE);
+
     const text = await cvTextService.extract(file.buffer);
     const yearOnly = keepBirthYearOnly(text);
     const safeText = removeContactInfo(yearOnly);
+
     const raw = await this.#askGemini(this.#buildPrompt(safeText));
+
     return this.#toDraft(this.#parseDraft(raw));
   }
 
@@ -33,6 +36,7 @@ class CvExtractService {
   async #askGemini(prompt) {
     const model = getJsonModel(CV_GENERATION_CONFIG);
     if (!model) throw new AppError(cvErrors.AI_UNAVAILABLE);
+
     const result = await withTimeout(model.generateContent(prompt, { timeoutMs: CV_AI_TIMEOUT_MS }), CV_AI_TIMEOUT_MS, cvErrors.AI_TIMEOUT);
     return result.response.text();
   }

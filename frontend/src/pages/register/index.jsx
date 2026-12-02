@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Lock, User } from 'lucide-react';
 import { motion } from 'framer-motion';
+
 import { useRegister } from '~/hooks/useAuth';
 import { Input } from '~/components/legacy';
 import { cn } from '~/utils/cn';

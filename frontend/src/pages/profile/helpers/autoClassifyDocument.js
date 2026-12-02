@@ -11,5 +11,6 @@ export function autoClassifyDocument(file) {
   }
   if (fileExt === 'doc' || fileExt === 'docx') return 'cv';
   if (fileExt === 'txt') return 'sop';
+
   return 'other';
 }

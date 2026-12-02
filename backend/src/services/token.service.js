@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
+
 import { getAuthSecrets, jwtConfig } from '~/configs/jwt.config.js';
 import { AppError, authorization } from '~/constants/errors.js';
 

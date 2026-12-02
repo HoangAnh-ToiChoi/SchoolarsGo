@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
+
 import { notificationService } from '~/services/notification.service';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { useRealtimeSignal } from '~/hooks/useRealtimeSignal';
@@ -40,12 +41,16 @@ export function useNotifications() {
     onMutate: async function onMutate(id) {
       await queryClient.cancelQueries({ queryKey: KEY });
       const previous = queryClient.getQueryData(KEY);
+
       queryClient.setQueryData(KEY, (old) => {
         if (!old) return old;
+
         const now = new Date().toISOString();
         const items = old.items.map((n) => (isTarget(n, id) && !n.read_at ? { ...n, read_at: now } : n));
+
         return { items, meta: { ...old.meta, unread: items.filter((n) => !n.read_at).length } };
       });
+
       return { previous };
     },
     onError: (_err, _id, context) => queryClient.setQueryData(KEY, context?.previous),
@@ -62,6 +67,7 @@ export function useNotifications() {
   });
 
   const items = query.data?.items ?? [];
+
   return {
     items,
     unreadCount: query.data?.meta?.unread ?? items.filter((n) => !n.read_at).length,

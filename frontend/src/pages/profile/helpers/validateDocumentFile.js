@@ -7,6 +7,7 @@ export function validateDocumentFile(file, options = {}) {
 
   if (!file) return { valid: false, error: 'Vui lòng chọn một tệp.' };
   if (file.size > maxSize) return { valid: false, error: 'Dung lượng tệp vượt quá 10MB.' };
+
   const ext = '.' + (file.name || '').split('.').pop().toLowerCase();
   if (!allowedExtensions.includes(ext)) {
     return {
@@ -14,5 +15,6 @@ export function validateDocumentFile(file, options = {}) {
       error: 'Định dạng tệp không được hỗ trợ. Chỉ chấp nhận .pdf, .doc, .docx, .txt.',
     };
   }
+
   return { valid: true, error: null };
 }

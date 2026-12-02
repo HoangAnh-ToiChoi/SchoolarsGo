@@ -1,4 +1,5 @@
 import { BellSlashIcon, ExclamationCircleIcon } from '@heroicons/react/24/solid';
+
 import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
 import AlertItem from '~/pages/profile/components/alertItem';

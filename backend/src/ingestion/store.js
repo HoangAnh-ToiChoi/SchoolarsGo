@@ -51,6 +51,7 @@ function createStore(db) {
           });
           return `(${placeholders.join(', ')})`;
         });
+
         const result = await db.query(
           `INSERT INTO scholarships (${INSERT_COLUMNS.join(', ')})
            VALUES ${tuples.join(', ')}

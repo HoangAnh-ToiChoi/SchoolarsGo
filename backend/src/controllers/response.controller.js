@@ -13,6 +13,7 @@ class ResponseController {
       if (data !== null) body.data = data;
       if (message) body.message = message;
       if (meta) body.meta = meta;
+
       return res.status(status).json(body);
     };
 

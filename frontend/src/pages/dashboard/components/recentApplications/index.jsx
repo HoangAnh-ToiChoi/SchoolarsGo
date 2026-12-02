@@ -1,4 +1,5 @@
 import { ArrowRight, Circle } from 'lucide-react';
+
 import { Card, CardContent, Badge } from '~/components/legacy';
 import { STATUS_BADGE_COLORS, STATUS_BADGE_LABELS } from '~/pages/dashboard/constants';
 import { formatDate } from '~/utils/format';

@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
 import { X, GitCompare } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
+
 import { compareCleared, compareRemoved, selectCompareItems } from '~/store/slices/comparisonSlice';
 import { ROUTES } from '~/utils/routes';
 
 const ComparisonBar = () => {
   const items = useSelector(selectCompareItems);
   const dispatch = useDispatch();
+
   const remove = (id) => dispatch(compareRemoved(id));
   const clear = () => dispatch(compareCleared());
 

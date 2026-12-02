@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { toChatHtml } from './toChatHtml.js';
 
 describe('toChatHtml', () => {

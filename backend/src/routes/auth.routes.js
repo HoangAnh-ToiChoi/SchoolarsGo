@@ -1,4 +1,5 @@
 import { Router } from 'express';
+
 import authController from '~/controllers/auth.controller.js';
 import { registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema } from '~/validations/auth.validation.js';
 import validate from '~/middlewares/validate.js';

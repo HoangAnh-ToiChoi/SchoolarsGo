@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+
 import { profileService } from '~/services/profile.service';
 import { documentService } from '~/services/document.service';
-import toast from 'react-hot-toast';
 import { RECOMMEND_KEY } from '~/hooks/useRecommend';
 import { toPayload } from '~/utils/apiPayload';
 
@@ -45,6 +46,7 @@ export const useUploadDocument = () => {
       const formData = new FormData();
       formData.append('type', type);
       formData.append('file', file);
+
       return documentService.upload(formData);
     },
     onSuccess: () => {

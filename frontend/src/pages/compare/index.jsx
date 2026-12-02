@@ -1,5 +1,6 @@
 import { useSearchParams, Link } from 'react-router-dom';
 import { MapPin, Calendar, GraduationCap, DollarSign } from 'lucide-react';
+
 import BackLink from '~/components/common/backLink';
 import { useScholarship } from '~/hooks/useScholarship';
 import { formatCurrency, formatDate } from '~/utils/format';
@@ -12,6 +13,7 @@ const useScholarships = (ids) => {
   const q1 = useScholarship(ids[0]);
   const q2 = useScholarship(ids[1]);
   const q3 = useScholarship(ids[2]);
+
   return [q1, q2, q3].slice(0, ids.length);
 };
 

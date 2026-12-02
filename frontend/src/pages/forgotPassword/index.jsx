@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
-import BackLink from '~/components/common/backLink';
 import { motion } from 'framer-motion';
+
+import BackLink from '~/components/common/backLink';
 import { useForgotPassword } from '~/hooks/useAuth';
 import { Input } from '~/components/legacy';
 import { ROUTES } from '~/utils/routes';

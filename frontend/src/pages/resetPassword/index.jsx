@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Lock } from 'lucide-react';
-import BackLink from '~/components/common/backLink';
 import { motion } from 'framer-motion';
+
+import BackLink from '~/components/common/backLink';
 import { useResetPassword } from '~/hooks/useAuth';
 import { Input } from '~/components/legacy';
 import { ROUTES } from '~/utils/routes';

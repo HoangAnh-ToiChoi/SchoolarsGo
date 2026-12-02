@@ -1,11 +1,14 @@
 import { XMarkIcon } from '@heroicons/react/16/solid';
+
 import { getFilterLabel } from '~/utils/scholarshipFilter';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 
 // Hàng nhãn bộ lọc đang bật trên trang chủ. Mỗi nhãn bỏ riêng được.
 export default function ActiveFilters() {
   const { filters, removeFilter, clearAll } = useScholarshipFilters();
+
   const entries = Object.entries(filters);
+
   if (entries.length === 0) return null;
 
   return (

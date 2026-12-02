@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+
 import { getGeminiApiKey, getGeminiModel } from '~/configs/gemini.config.js';
 import { AI_TIMEOUT_ERROR_NAME } from '~/constants/ai.js';
 
@@ -23,8 +24,10 @@ function withAbort(config, timeoutMs) {
 // đặt tên riêng để resolveError trả 504 AI_TIMEOUT thay vì 500
 function nameTimeout(error, signal) {
   if (!signal?.aborted) return error;
+
   const timeout = new Error('Gemini quá giờ', { cause: error });
   timeout.name = AI_TIMEOUT_ERROR_NAME;
+
   return timeout;
 }
 
@@ -35,6 +38,7 @@ function nameTimeout(error, signal) {
 function getJsonModel(config = JSON_CONFIG) {
   const ai = getClient();
   if (!ai) return null;
+
   return {
     async generateContent(prompt, { timeoutMs } = {}) {
       const requestConfig = withAbort(config, timeoutMs);
@@ -43,6 +47,7 @@ function getJsonModel(config = JSON_CONFIG) {
         throw nameTimeout(error, requestConfig.abortSignal);
       });
       const text = response.text ?? '';
+
       return { response: { text: () => text } };
     },
   };

@@ -38,6 +38,7 @@ class NewsService {
 
   #detectCategory(title = '', desc = '') {
     const text = (title + ' ' + desc).toLowerCase();
+
     if (/visa|thị thực|nhập cảnh|immigration/.test(text)) return 'Visa';
     if (/học bổng|scholarship|fellowship|grant/.test(text)) return 'Học bổng';
     if (/du học|study abroad|international student|overseas/.test(text)) return 'Du học';
@@ -48,6 +49,7 @@ class NewsService {
     if (item['media:content']?.['$']?.url) return item['media:content']['$'].url;
     if (item['media:thumbnail']?.['$']?.url) return item['media:thumbnail']['$'].url;
     if (item.enclosure?.url) return item.enclosure.url;
+
     const match = (item.content || item.summary || '').match(/<img[^>]+src="([^"]+)"/);
     return match ? match[1] : null;
   }

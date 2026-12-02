@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { DEGREES } from './scholarship.validation.js';
 import {
   PROFILE_CURRENT_DEGREES, PROFILE_MAJOR_MAX, PROFILE_EXPERIENCE_MAX,
@@ -16,6 +17,7 @@ function hasValidIeltsScore(certificate) {
   const isIelts = certificate.type.toLowerCase() === PROFILE_IELTS_NAME;
   if (!isIelts) return true;
   if (certificate.score === undefined) return false;
+
   return certificate.score <= PROFILE_IELTS_MAX_SCORE;
 }
 

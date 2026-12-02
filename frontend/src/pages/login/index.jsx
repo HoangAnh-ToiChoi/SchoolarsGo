@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Mail, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
+
 import { useLogin } from '~/hooks/useAuth';
 import { Input } from '~/components/legacy';
 import { cn } from '~/utils/cn';
@@ -11,6 +12,7 @@ const LoginPage = () => {
   const [form, setForm] = useState({ email: '', password: '' });
   const { mutate, isPending } = useLogin();
   const location = useLocation();
+
   const sessionRevoked = new URLSearchParams(location.search).get('reason') === 'SESSION_REVOKED';
 
   const handleSubmit = (e) => {

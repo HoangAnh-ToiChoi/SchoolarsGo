@@ -1,4 +1,5 @@
 import { addDays, startOfDay } from 'date-fns';
+
 import { getDeadlineInfo } from '~/utils/scholarship';
 import { FOLLOW_UP_DAYS, ACTIVE_STATUSES } from '../constants';
 
@@ -26,6 +27,7 @@ export function buildDeadlineEvents(saved = [], applications = [], today = new D
   });
 
   const start = startOfDay(today);
+
   return events
     .map((e) => ({
       ...e,

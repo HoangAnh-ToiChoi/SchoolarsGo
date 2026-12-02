@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
+
 import authReducer from '~/store/slices/authSlice';
 import comparisonReducer from '~/store/slices/comparisonSlice';
 import uiReducer from '~/store/slices/uiSlice';
@@ -24,6 +25,7 @@ let lastAuth = store.getState().auth;
 store.subscribe(() => {
   const { auth } = store.getState();
   if (auth === lastAuth) return;
+
   lastAuth = auth;
   try {
     const summary = auth.user && { full_name: auth.user.full_name, avatar_url: auth.user.avatar_url };

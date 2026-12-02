@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
+
 import { COPY_RESET_MS } from '~/pages/chat/constants';
 
 export default function CopyButton({ text }) {

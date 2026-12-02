@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import toast from 'react-hot-toast';
 import { ArrowUpTrayIcon, CheckCircleIcon, DocumentTextIcon, XMarkIcon } from '@heroicons/react/20/solid';
+
 import { Button } from '~/components/ui/button';
 import { cn } from '~/utils/cn';
 import { safeUrl } from '~/utils/security';
@@ -17,6 +18,7 @@ export default function ChecklistRow({ item, document, uploading, readOnly, onTo
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+
     const error = validateFile(file);
     if (error) toast.error(error);
     else onUpload(file);

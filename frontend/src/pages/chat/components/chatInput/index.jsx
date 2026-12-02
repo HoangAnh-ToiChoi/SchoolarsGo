@@ -1,4 +1,5 @@
 import { Send, Loader2 } from 'lucide-react';
+
 import { CHAT_COUNTER_FROM, CHAT_MAX_LENGTH, CHAT_WARN_LENGTH } from '~/pages/chat/constants';
 import { cn } from '~/utils/cn';
 

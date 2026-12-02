@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+
 import { toSessionUser } from '~/utils/sessionUser.js';
 import { AppError, authorization } from '~/constants/errors.js';
 import sessionModel from '~/models/session.model.js';
@@ -9,25 +10,31 @@ class SessionService {
   async start(user, userAgent) {
     const sessionId = crypto.randomUUID();
     const refreshToken = tokenService.signRefresh({ userId: user.id, sessionId });
+
     await sessionModel.createWithLimit({
       sessionId, userId: user.id, refreshTokenHash: tokenService.hashToken(refreshToken),
       expiresAt: new Date(Date.now() + 7 * 86400000), deviceName: this.#deviceName(userAgent),
     });
+
     return { accessToken: tokenService.signAccess({ userId: user.id, sessionId, role: user.role }), refreshToken, user: toSessionUser(user) };
   }
 
   async refresh(rawToken) {
     if (!rawToken) throw new AppError(authorization.REFRESH_TOKEN_MISSING);
+
     const claims = tokenService.verifyRefresh(rawToken);
     const session = await sessionModel.findById(claims.sid);
     if (!session || session.revoked_at) throw new AppError(authorization.SESSION_REVOKED);
+
     const hash = tokenService.hashToken(rawToken);
     if (hash !== session.refresh_token_hash) return this.#handleReused(session, hash);
+
     const user = await authModel.findSessionUserById(claims.sub);
     if (!user || !user.is_active) {
       await sessionModel.revoke(session.id, 'locked');
       throw new AppError(authorization.SESSION_REVOKED);
     }
+
     const refreshToken = tokenService.signRefresh({ userId: user.id, sessionId: session.id });
     const updated = await sessionModel.rotate(session.id, {
       refreshTokenHash: tokenService.hashToken(refreshToken), previousTokenHash: hash,
@@ -40,6 +47,7 @@ class SessionService {
       }
       throw new AppError(authorization.SESSION_REVOKED);
     }
+
     return { accessToken: tokenService.signAccess({ userId: user.id, sessionId: session.id, role: user.role }), refreshToken, user: toSessionUser(user) };
   }
 
@@ -47,6 +55,7 @@ class SessionService {
     if (hash === session.previous_token_hash && Date.now() - new Date(session.rotated_at).getTime() < 30000) {
       throw new AppError(authorization.REFRESH_RACE);
     }
+
     await sessionModel.revoke(session.id, 'reused');
     throw new AppError(authorization.REFRESH_TOKEN_REUSED);
   }

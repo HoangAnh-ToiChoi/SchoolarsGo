@@ -1,9 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSelector } from 'react-redux';
+import toast from 'react-hot-toast';
+
 import { scholarshipService } from '~/services/scholarship.service';
 import { savedService } from '~/services/saved.service';
-import { useSelector } from 'react-redux';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
-import toast from 'react-hot-toast';
 import { toPage, toPayload } from '~/utils/apiPayload';
 
 export const useScholarships = (filters) => {

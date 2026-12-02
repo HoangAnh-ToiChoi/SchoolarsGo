@@ -1,4 +1,5 @@
 import { Router } from 'express';
+
 import recommendController from '~/controllers/recommend.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';

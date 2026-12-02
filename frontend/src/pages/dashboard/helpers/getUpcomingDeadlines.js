@@ -10,5 +10,6 @@ export function getUpcomingDeadlines(scholarships, now) {
     return deadline <= windowEnd && deadline > now;
   });
   const sorted = inWindow.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
   return sorted.slice(0, DASHBOARD_LIST_LIMIT);
 }

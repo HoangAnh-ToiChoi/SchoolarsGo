@@ -2,6 +2,8 @@
 // Hàm thuần: nhận đường dẫn tương đối từ gốc repo + nội dung file, trả danh sách vi phạm.
 // Luật cần đọc hiểu nghiệp vụ (auth đúng chỗ, lọc user_id, đủ 4 trạng thái UI…) để cho agent review.
 
+import { importOrderProblems } from './importOrder.mjs';
+
 const LINE_LIMITS = [
   { test: (p) => /^backend\/src\/controllers\/.+\.js$/.test(p), limit: 100, kind: 'controller' },
   { test: (p) => /^backend\/src\/services\/.+\.js$/.test(p), limit: 200, kind: 'service' },
@@ -222,6 +224,15 @@ function fileRuleFindings(relPath, content, lines) {
         text: emptyCatch[0].replace(/\s+/g, ' '),
         message: 'R7: không try/catch rỗng trong component — xử lý lỗi ở onError của hook.',
       });
+    }
+  }
+
+  if (isBackendSrc(relPath) || isFrontendSrc(relPath)) {
+    for (const problem of importOrderProblems(content)) {
+      const message = problem.kind === 'order'
+        ? 'Import thư viện ngoài đứng trên import file trong src/ (~/…, ./…).'
+        : 'Cách 1 dòng trống giữa nhóm import thư viện và nhóm import file trong src/.';
+      findings.push({ rule: `import-${problem.kind}`, line: problem.line, text: problem.text, message });
     }
   }
 

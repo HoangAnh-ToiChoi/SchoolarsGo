@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { scholarshipService } from '~/services/scholarship.service';
 import { toPayload } from '~/utils/apiPayload';
 

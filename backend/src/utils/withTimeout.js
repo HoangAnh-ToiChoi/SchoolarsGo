@@ -8,6 +8,7 @@ async function withTimeout(promise, ms, errorDef) {
   const timeout = new Promise((_resolve, reject) => {
     timerId = setTimeout(reject, ms, timeoutError);
   });
+
   try {
     return await Promise.race([promise, timeout]);
   } finally {

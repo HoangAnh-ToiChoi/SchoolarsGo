@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Sparkles, MapPin, GraduationCap, ChevronRight, Brain, AlertCircle } from 'lucide-react';
-import { useRecommend } from '~/hooks/useRecommend';
 import { useSelector } from 'react-redux';
+
+import { useRecommend } from '~/hooks/useRecommend';
 import { selectUser } from '~/store/slices/authSlice';
 import LoadingSpinner from '~/components/common/LoadingSpinner';
 import { EmptyState } from '~/components/legacy';

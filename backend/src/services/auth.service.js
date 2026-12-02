@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+
 import { sendResetEmail } from '~/configs/nodemailer.js';
 import { toSessionUser } from '~/utils/sessionUser.js';
 import { AppError, authorization } from '~/constants/errors.js';
@@ -10,9 +11,12 @@ import { getFrontendUrl } from '~/configs/app.config.js';
 class AuthService {
   async register(email, password, fullName, userAgent) {
     if (await authModel.findByEmail(email)) throw new AppError(authorization.USER_EXISTS);
+
     const user = await authModel.createUser({ email, passwordHash: await hashService.hash(password), fullName });
     if (!user) throw new AppError(authorization.CREATE_USER_FAILED);
+
     const session = await sessionService.start(user, userAgent);
+
     return session;
   }
 
@@ -22,8 +26,10 @@ class AuthService {
       throw new AppError(authorization.INVALID_CREDENTIALS);
     }
     if (user.is_active === false) throw new AppError(authorization.ACCOUNT_LOCKED);
+
     await authModel.updateLastLogin(user.id);
     const session = await sessionService.start(user, userAgent);
+
     return session;
   }
 
@@ -58,10 +64,13 @@ class AuthService {
   async forgotPassword(email) {
     const user = await authModel.findByEmail(email);
     if (!user) return;
+
     const rawToken = crypto.randomBytes(32).toString('hex');
     const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+
     await authModel.saveResetToken(user.id, tokenHash, expiresAt);
+
     const frontendUrl = getFrontendUrl();
     await sendResetEmail(email, `${frontendUrl}/resetPassword?token=${rawToken}`);
   }
@@ -71,6 +80,7 @@ class AuthService {
     const user = await authModel.findByResetToken(tokenHash);
     if (!user) throw new AppError(authorization.INVALID_RESET_TOKEN);
     if (new Date(user.reset_token_expires) < new Date()) throw new AppError(authorization.EXPIRED_RESET_TOKEN);
+
     await authModel.clearResetToken(user.id, await hashService.hash(newPassword));
     await sessionService.endAllForUser(user.id, 'password_reset');
   }

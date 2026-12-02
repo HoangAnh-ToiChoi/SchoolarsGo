@@ -1,4 +1,5 @@
 import cron from 'node-cron';
+
 import alertMatchService from '~/services/alertMatch.service.js';
 
 const TIMEZONE = 'Asia/Ho_Chi_Minh';

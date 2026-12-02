@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import { Link } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
+
 import { Button } from '~/components/ui/button';
 import { ROUTES } from '~/utils/routes';
 import { isChunkLoadError } from './helpers';

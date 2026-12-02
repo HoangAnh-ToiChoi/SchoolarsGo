@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, format } from 'date-fns';
+
 import { Badge } from '~/components/ui/badge';
 import { getStatusLabel } from '~/pages/deadlines/helpers';
 import { cn } from '~/utils/cn';
@@ -8,8 +9,10 @@ import { scholarshipPath } from '~/utils/scholarship';
 
 function describe(event) {
   if (event.kind === 'followUp') return 'Nên hỏi lại kết quả';
+
   const days = differenceInCalendarDays(event.date, new Date());
   if (event.isPast) return 'Đã qua hạn nộp';
+
   return days === 0 ? 'Hạn nộp hôm nay' : `Hạn nộp · còn ${days} ngày`;
 }
 

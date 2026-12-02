@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FileQuestion } from 'lucide-react';
 import { motion } from 'framer-motion';
+
 import { ROUTES } from '~/utils/routes';
 
 const NotFoundPage = () => {

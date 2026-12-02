@@ -1,4 +1,5 @@
 import { PlusIcon } from '@heroicons/react/16/solid';
+
 import { ActiveFilters } from '~/components/scholarshipFilter';
 import { Button } from '~/components/ui/button';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';

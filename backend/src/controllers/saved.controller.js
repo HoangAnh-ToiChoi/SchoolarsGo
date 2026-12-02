@@ -9,7 +9,9 @@ class SavedController {
   async save(req, res) {
     const { scholarshipId } = req.params;
     const { note } = req.body;
+
     const data = await savedService.save(req.user.id, scholarshipId, note);
+
     return res.created(data, 'Scholarship saved successfully.');
   }
 

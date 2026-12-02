@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { SAVED_NOTE_MAX_LENGTH } from '~/constants/saved.js';
 
 const savedParamsSchema = z.object({

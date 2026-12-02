@@ -66,6 +66,7 @@ function isSameCountry(scholarshipCountry, wantedCountry) {
   const scholarship = canonicalCountry(scholarshipCountry);
   const wanted = canonicalCountry(wantedCountry);
   if (scholarship && wanted) return scholarship === wanted;
+
   const scholarshipText = normalizeSpelling(scholarshipCountry);
   return scholarshipText.includes(normalizeSpelling(wantedCountry));
 }

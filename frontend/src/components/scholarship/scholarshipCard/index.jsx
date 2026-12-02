@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+
 import { Badge } from '~/components/ui/badge';
 import DeadlineBadge from '~/components/scholarship/deadlineBadge';
 import SaveButton from '~/components/scholarship/saveButton';

@@ -12,6 +12,7 @@ class HealthService {
   async check() {
     const fresh = this.#cached && Date.now() - this.#cached.at < HEALTH_CACHE_MS;
     if (fresh) return this.#cached.result;
+
     this.#pending ??= this.#probe();
     return this.#pending;
   }
@@ -26,8 +27,10 @@ class HealthService {
     } catch {
       result = { ok: false, db: 'down' };
     }
+
     this.#cached = { at: Date.now(), result };
     this.#pending = null;
+
     return result;
   }
 }
