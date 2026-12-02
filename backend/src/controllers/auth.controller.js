@@ -31,6 +31,11 @@ class AuthController {
     return res.success(null, 'Đã đăng xuất thiết bị');
   }
 
+  async changePassword(req, res) {
+    await authService.changePassword(req.user.id, req.user.sid, req.body.current_password, req.body.new_password);
+    return res.success(null, 'Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.');
+  }
+
   async logout(req, res) {
     await authService.logout(req.cookies?.refreshToken);
     authCookieController.clear(res);

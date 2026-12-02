@@ -1,10 +1,12 @@
 import { AppError, admin as adminErrors } from '~/constants/errors.js';
 import { ADMIN_DEGREE_SOURCE, ADMIN_VALID_ROLES } from '~/constants/admin.js';
+import { SESSION_REVOKE_REASON } from '~/constants/auth.js';
 import { APPLICATION_STATUSES } from '~/constants/application.js';
 import { toStoredDeadline } from '~/utils/deadline.js';
 import { toCountryValue, toCoverageValue } from '~/utils/scholarshipVocabulary.js';
 import adminModel from '~/models/admin.model.js';
 import sessionService from './session.service.js';
+import loginLockService from './loginLock.service.js';
 
 class AdminService {
   async fetchDashboardStats() {
@@ -63,6 +65,16 @@ class AdminService {
     return user;
   }
 
+  // Mở khóa đăng nhập (khóa tạm hoặc block do nhập sai mật khẩu); khác với khóa tài khoản is_active
+  async unlockLogin(targetUserId) {
+    const user = await adminModel.findUserById(targetUserId);
+    this.#guardFound(user, adminErrors.USER_NOT_FOUND);
+
+    await loginLockService.reset(targetUserId);
+
+    return { ...user, login_lock_level: 0, login_locked_until: null, login_blocked_at: null };
+  }
+
   async changeUserRole(targetUserId, newRole, adminId) {
     this.#guardSelfModification(targetUserId, adminId);
     this.#validateRole(newRole);
@@ -70,7 +82,7 @@ class AdminService {
     const user = await adminModel.updateUserRole(targetUserId, newRole);
     this.#guardFound(user, adminErrors.USER_NOT_FOUND_OR_DISABLED);
 
-    await sessionService?.endAllForUser(targetUserId, 'role_changed');
+    await sessionService?.endAllForUser(targetUserId, SESSION_REVOKE_REASON.ROLE_CHANGED);
 
     return user;
   }
@@ -81,7 +93,7 @@ class AdminService {
     const user = await adminModel.updateUserStatus(targetUserId, isActive);
     this.#guardFound(user, adminErrors.USER_NOT_FOUND);
 
-    if (!isActive) await sessionService?.endAllForUser(targetUserId, 'locked');
+    if (!isActive) await sessionService?.endAllForUser(targetUserId, SESSION_REVOKE_REASON.LOCKED);
 
     return user;
   }

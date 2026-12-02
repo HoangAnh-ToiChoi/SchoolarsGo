@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Mail, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -7,11 +7,19 @@ import { useLogin } from '~/hooks/useAuth';
 import { Input } from '~/components/legacy';
 import { cn } from '~/utils/cn';
 import { ROUTES } from '~/utils/routes';
+import LoginNotice from './components/loginNotice';
+import { getLoginNotice } from './helpers';
+import { useRetryCountdown } from './hooks';
 
 const LoginPage = () => {
   const [form, setForm] = useState({ email: '', password: '' });
-  const { mutate, isPending } = useLogin();
+  const { mutate, isPending, error } = useLogin();
   const location = useLocation();
+
+  // Lỗi hiện ngay trên form (sai, sắp bị khóa, đang khóa, bị block); đang khóa tạm thì nút đăng nhập tắt tới khi hết giờ
+  const notice = useMemo(() => getLoginNotice(error), [error]);
+  const remainingSeconds = useRetryCountdown(notice?.retryAfterSeconds ?? 0, notice);
+  const lockedOut = notice?.kind === 'locked' && remainingSeconds > 0;
 
   const sessionRevoked = new URLSearchParams(location.search).get('reason') === 'SESSION_REVOKED';
 
@@ -30,6 +38,7 @@ const LoginPage = () => {
 
         <div className="bg-ink-900 border border-ink-800 rounded-card p-8">
           {sessionRevoked && <p role="status" className="mb-5 rounded-lg border border-warning-700 bg-warning-900/30 p-3 text-sm text-warning-200">Tài khoản của bạn đã đăng nhập trên thiết bị khác. Vui lòng đăng nhập lại.</p>}
+          <LoginNotice notice={notice} remainingSeconds={remainingSeconds} />
           <form onSubmit={handleSubmit} className="space-y-5">
             <Input
               label="Email"
@@ -59,7 +68,7 @@ const LoginPage = () => {
 
             <button
               type="submit"
-              disabled={isPending}
+              disabled={isPending || lockedOut}
               className={cn(
                 'w-full py-3 px-6 rounded-button font-semibold transition-colors mt-2',
                 'bg-primary-400 text-ink-950 hover:bg-primary-300 hover:shadow-glow',

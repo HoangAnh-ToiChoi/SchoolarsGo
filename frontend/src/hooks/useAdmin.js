@@ -61,6 +61,13 @@ export const useUpdateUserStatus = () =>
     failure: 'Cập nhật thất bại',
   });
 
+export const useUnlockUserLogin = () =>
+  useAdminMutation((id) => adminService.unlockUserLogin(id), {
+    invalidate: USERS_KEY,
+    success: 'Đã mở khóa đăng nhập',
+    failure: 'Mở khóa thất bại',
+  });
+
 export const useAdminCreateScholarship = () =>
   useAdminMutation((data) => adminService.createScholarship(data), {
     invalidate: CREATED_KEYS,

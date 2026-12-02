@@ -4,3 +4,6 @@ export { validateDocumentFile } from './validateDocumentFile';
 export { validateBirthYear } from './validateBirthYear';
 export { toProfilePayload } from './toProfilePayload';
 export { withCurrentOption } from './withCurrentOption';
+export { validateNewPassword } from './validateNewPassword';
+export { getSubmitLabel } from './getSubmitLabel';
+export { getFieldMessage } from './getFieldMessage';

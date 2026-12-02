@@ -38,6 +38,8 @@ export default function AdminUsersPage() {
             user={user}
             onChangeRole={actions.changeRole}
             isRolePending={actions.isRolePending}
+            onUnlockLogin={actions.unlockUserLogin}
+            isUnlockPending={actions.isUnlockPending}
             onToggleStatus={actions.askToggleStatus}
             isStatusPending={actions.isStatusPending}
           />

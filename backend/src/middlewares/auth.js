@@ -1,37 +1,31 @@
-import tokenService from '~/services/token.service.js';
+import sessionService from '~/services/session.service.js';
 import { AppError, authorization } from '~/constants/errors.js';
 
 const extractToken = req => {
-  const authorization = req.headers.authorization || '';
-  if (authorization.startsWith('Bearer ')) return authorization.slice(7);
+  const header = req.headers.authorization || '';
+  if (header.startsWith('Bearer ')) return header.slice(7);
   return req.cookies?.accessToken || null;
 };
 
-const auth = (req, res, next) => {
-  try {
-    const token = extractToken(req);
-    if (!token) throw new AppError(authorization.ACCESS_TOKEN_MISSING);
+// Express 5 tự chuyển lỗi async sang errorHandle nên không cần try/catch/next
+async function auth(req, res, next) {
+  const token = extractToken(req);
+  if (!token) throw new AppError(authorization.ACCESS_TOKEN_MISSING);
 
-    const { sub, sid, role } = tokenService.verifyAccess(token);
-    req.user = { id: sub, sid, role };
+  req.user = await sessionService.authenticate(token);
+  next();
+}
 
-    return next();
-  } catch (error) {
-    return next(error);
-  }
-};
+// Token hỏng, hết hạn hoặc phiên đã chết thì coi như khách; lỗi hệ thống (DB sập) vẫn báo lỗi
+async function optionalAuth(req, res, next) {
+  const token = extractToken(req);
+  if (token) req.user = await sessionService.authenticate(token).catch(swallowAuthError);
+  next();
+}
 
-const optionalAuth = (req, res, next) => {
-  try {
-    const token = extractToken(req);
-    if (token) {
-      const { sub, sid, role } = tokenService.verifyAccess(token);
-      req.user = { id: sub, sid, role };
-    }
-  } catch (_error) {
-    req.user = undefined;
-  }
-  return next();
-};
+function swallowAuthError(error) {
+  if (error instanceof AppError) return undefined;
+  throw error;
+}
 
 export { auth, optionalAuth, extractToken };

@@ -4,14 +4,9 @@ import { Sparkles } from 'lucide-react';
 import { useUpdateProfile } from '~/hooks/useProfile';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/utils/cn';
-import { PROFILE_SIGNAL_FIELDS, ELIGIBILITY_FIELDS, FUTURE_SIGNAL_FIELDS, FAST_FILL_SLOT } from '~/pages/profile/constants';
+import { PROFILE_SIGNAL_FIELDS, ELIGIBILITY_FIELDS, FUTURE_SIGNAL_FIELDS, FAST_FILL_SLOT, CONTROL_CLASS as controlClass } from '~/pages/profile/constants';
 import { validateGPA, validateBirthYear, toProfilePayload, withCurrentOption } from '~/pages/profile/helpers';
 import { getProfileCompletion } from '~/utils/profileCompletion';
-
-const controlClass =
-  'h-nav w-full rounded-control border border-line bg-surface px-3 text-sm text-fg outline-none ' +
-  'transition-[border-color,box-shadow] duration-150 placeholder:text-fg-muted ' +
-  'focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 disabled:bg-hover disabled:cursor-not-allowed';
 
 // Ô nhập thật: trường tín hiệu cho gợi ý + quốc tịch, năm sinh (xét điều kiện học bổng)
 const FORM_FIELDS = [...PROFILE_SIGNAL_FIELDS, ...ELIGIBILITY_FIELDS];

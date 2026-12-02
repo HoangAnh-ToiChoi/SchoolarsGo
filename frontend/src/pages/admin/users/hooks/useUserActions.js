@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { useUpdateUserRole, useUpdateUserStatus } from '~/hooks/useAdmin';
+import { useUnlockUserLogin, useUpdateUserRole, useUpdateUserStatus } from '~/hooks/useAdmin';
 
 const CLOSED = { open: false, user: null };
 
@@ -9,10 +9,17 @@ export function useUserActions() {
   const [confirmModal, setConfirmModal] = useState(CLOSED);
   const updateRole = useUpdateUserRole();
   const updateStatus = useUpdateUserStatus();
+  const unlockLogin = useUnlockUserLogin();
 
   const changeRole = (userId, newRole) => {
     if (!window.confirm(`Đổi role thành "${newRole}"?`)) return;
     updateRole.mutate({ id: userId, role: newRole });
+  };
+
+  // Mở khóa đăng nhập (người dùng nhập sai mật khẩu nhiều lần), khác với khóa tài khoản
+  const unlockUserLogin = (user) => {
+    if (!window.confirm(`Mở khóa đăng nhập cho ${user.email}?`)) return;
+    unlockLogin.mutate(user.id);
   };
 
   const askToggleStatus = (user) => setConfirmModal({ open: true, user });
@@ -28,6 +35,8 @@ export function useUserActions() {
   return {
     changeRole,
     isRolePending: updateRole.isPending,
+    unlockUserLogin,
+    isUnlockPending: unlockLogin.isPending,
     askToggleStatus,
     isStatusPending: updateStatus.isPending,
     confirmModal,

@@ -1,3 +1,4 @@
+import { ACCESS_TTL_MS, SESSION_TTL_MS } from '~/constants/auth.js';
 import { JWT_MIN_DISTINCT_CHARS, JWT_SAMPLE_SECRET_PATTERN } from '~/constants/jwt.js';
 
 /** Production không chạy với secret là chuỗi mẫu công khai hoặc quá dễ đoán (dev / test thì cho phép). */
@@ -29,8 +30,8 @@ const getCookieSameSite = () => process.env.COOKIE_SAME_SITE || 'lax';
 const getTrustProxy = () => Number(process.env.TRUST_PROXY || 1);
 
 const jwtConfig = {
-  accessExpiresIn: '15m',
-  refreshExpiresIn: '7d',
+  accessExpiresIn: ACCESS_TTL_MS / 1000,
+  refreshExpiresIn: SESSION_TTL_MS / 1000,
   algorithm: 'HS256',
 };
 

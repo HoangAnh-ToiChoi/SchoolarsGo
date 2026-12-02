@@ -31,10 +31,16 @@
 | role | varchar(20) | NOT NULL, DEFAULT 'user' | Vai trò: `user`, `admin` |
 | last_login_at | timestamptz | NULLABLE | Thời điểm đăng nhập gần nhất |
 | realtime_topic | uuid | NOT NULL, DEFAULT gen_random_uuid() | Tên kênh Supabase Realtime của chuông (migration 010), ngẫu nhiên để không đoán được |
+| failed_login_count | integer | NOT NULL, DEFAULT 0 | Số lần nhập sai mật khẩu kể từ lần khóa gần nhất (migration 021) |
+| login_lock_level | integer | NOT NULL, DEFAULT 0 | Số lần đã bị khóa đăng nhập: 0 chưa bị, 1 và 2 khóa tạm, 3 bị block |
+| login_locked_until | timestamptz | NULLABLE | Còn khóa đăng nhập tạm tới lúc này |
+| login_blocked_at | timestamptz | NULLABLE | Thời điểm bị block hẳn; đặt lại mật khẩu thì về NULL |
 | created_at | timestamp | DEFAULT now() | Thời điểm tạo |
 | updated_at | timestamp | DEFAULT now() | Thời điểm cập nhật |
 
 **Indexes:** `CREATE INDEX idx_users_email ON users(email);`
+
+**Khóa đăng nhập (migration `021_loginLockout.sql`):** sai 10 lần khóa 10 phút, sai thêm 5 lần khóa 20 phút, sai thêm 5 lần nữa thì block email cho tới khi đặt lại mật khẩu. Đăng nhập đúng hoặc đặt lại mật khẩu thì bốn cột về mặc định. Chi tiết luật và mã lỗi ở `docs/api.md` mục "Login lockout per email".
 
 **Mặc định role:** Mọi user mới đăng ký đều có `role = 'user'`. Chỉ `admin` mới có quyền truy cập dashboard quản trị.
 
@@ -232,7 +238,7 @@ Migration `006_userSessions.sql`. Mỗi dòng là một thiết bị đăng nh�
 | last_used_at | timestamptz | NOT NULL, DEFAULT now() | Lần refresh gần nhất |
 | expires_at | timestamptz | NOT NULL | Hạn refresh token |
 | revoked_at | timestamptz | NULLABLE | Thời điểm thu hồi |
-| revoked_reason | text | NULLABLE | Lý do thu hồi |
+| revoked_reason | text | NULLABLE | Lý do thu hồi, không có CHECK: `logout`, `device_limit`, `reused`, `locked`, `role_changed`, `password_reset`, `password_changed` (xem `SESSION_REVOKE_REASON` ở `constants/auth.js`; `device_limit` do câu SQL giới hạn thiết bị ghi) |
 | created_at | timestamptz | NOT NULL, DEFAULT now() | Thời điểm tạo |
 
 **Indexes:** partial `(user_id, last_used_at DESC) WHERE revoked_at IS NULL`; `(expires_at)`.
@@ -302,6 +308,7 @@ Migration `011_rlsLockdown.sql` (25/11/2026): **mọi bảng bật RLS, không c
 | 20/4/2026 | v0.3 | Refactor toàn bộ backend sang OOP 4-layer architecture (Scholarship, Profile, Document modules). Thêm DocumentRepository, container.js wiring đầy đủ. |
 | 2/5/2026 | v0.4 | Thêm 2 cột vào bảng `users`: `role` (varchar, DEFAULT 'user') và `last_login_at` (timestamptz). Refactor Auth module hoàn tất OOP 4 tầng với EventBus. Hợp nhất Auth V1+V2 tại `/api/auth/*`. |
 | 13/11/2026 | v0.5 | Thêm `user_sessions` để xoay refresh token, giới hạn 3 thiết bị và thu hồi phiên. |
+| 03/12/2026 | v0.6 | Migration 021: thêm 4 cột khóa đăng nhập tăng dần vào `users` (`failed_login_count`, `login_lock_level`, `login_locked_until`, `login_blocked_at`). |
 
 ## Supabase Cloud Setup
 

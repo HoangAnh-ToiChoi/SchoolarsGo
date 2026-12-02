@@ -5,6 +5,7 @@ import { mockService, srcUrl } from './helpers/mockService.js';
 
 const modelRef = mockService(srcUrl('models/admin.model.js'));
 const sessionRef = mockService(srcUrl('services/session.service.js'));
+const loginLockModelRef = mockService(srcUrl('models/loginLock.model.js'));
 const { default: adminService } = await import('~/services/admin.service.js');
 
 sessionRef.current = { async endAllForUser() { return undefined; } };
@@ -82,4 +83,25 @@ test('tạo / sửa học bổng: quốc tịch và tuổi tối đa admin nhậ
   assert.deepEqual(calls[0][1].eligible_nationalities, ['VN']);
   assert.equal(calls[0][1].max_age, 35);
   assert.deepEqual(calls[1][2], { eligible_nationalities: null, max_age: null });
+});
+
+test('admin mở khóa đăng nhập: xóa trạng thái khóa và trả user với trạng thái đã về 0', async () => {
+  const resets = [];
+  modelRef.current = { findUserById: async id => ({ id, email: 'a@b.com', login_lock_level: 3, login_locked_until: null, login_blocked_at: new Date() }) };
+  loginLockModelRef.current = { reset: async id => { resets.push(id); } };
+
+  const user = await adminService.unlockLogin('u1');
+
+  assert.deepEqual(resets, ['u1']);
+  assert.equal(user.login_lock_level, 0);
+  assert.equal(user.login_blocked_at, null);
+});
+
+test('admin mở khóa đăng nhập: không thấy user thì 404, không đụng bộ khóa', async () => {
+  let touched = false;
+  modelRef.current = { findUserById: async () => null };
+  loginLockModelRef.current = { reset: async () => { touched = true; } };
+
+  await assert.rejects(adminService.unlockLogin('ghost'), error => error.statusCode === 404);
+  assert.equal(touched, false);
 });
