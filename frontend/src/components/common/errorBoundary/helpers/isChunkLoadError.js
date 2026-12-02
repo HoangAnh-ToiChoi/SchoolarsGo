@@ -9,6 +9,7 @@ const CHUNK_ERROR_PATTERNS = [
 export function isChunkLoadError(error) {
   if (!error) return false;
   if (error.name === 'ChunkLoadError') return true;
+
   const message = String(error.message || '');
   return CHUNK_ERROR_PATTERNS.some(pattern => pattern.test(message));
 }

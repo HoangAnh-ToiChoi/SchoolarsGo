@@ -10,6 +10,7 @@ export function buildLoginUrl({ base, pathname, search, hash = '', code }) {
   const appPath = insideBase ? pathname.slice(basePath.length) : pathname;
   const redirect = encodeURIComponent(`${appPath}${search}${hash}`);
   const reason = code === 'SESSION_REVOKED' ? '&reason=SESSION_REVOKED' : '';
+
   return `${basePath}${ROUTES.login}?redirect=${redirect}${reason}`;
 }
 

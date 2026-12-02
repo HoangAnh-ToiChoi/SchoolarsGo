@@ -8,6 +8,7 @@ import { ROUTES } from '~/utils/routes';
 const ComparisonBar = () => {
   const items = useSelector(selectCompareItems);
   const dispatch = useDispatch();
+
   const remove = (id) => dispatch(compareRemoved(id));
   const clear = () => dispatch(compareCleared());
 

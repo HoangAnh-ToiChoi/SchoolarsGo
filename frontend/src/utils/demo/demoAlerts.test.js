@@ -13,6 +13,7 @@ describe('demoAlerts', () => {
 
   it('thêm: trống 400, trùng 409, quá 5 thì 409', () => {
     const post = (filters) => demoAlertResponse('POST', '/alerts', { filters });
+
     assert.equal(post({}).status, 400);
     assert.equal(post({ country: 'Japan', degree: 'Master' }).status, 409);
     ['USA', 'France', 'Canada'].forEach((country) => assert.equal(post({ country }).data.enabled, true));

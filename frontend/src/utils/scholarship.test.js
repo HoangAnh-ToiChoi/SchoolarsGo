@@ -28,6 +28,7 @@ describe('getDeadlineLabel', () => {
   it('handles deadline expiring today (daysLeft === 0: Hết hạn hôm nay)', () => {
     const deadline = '2026-11-21';
     const result = getDeadlineLabel(deadline, fixedToday);
+
     assert.equal(result.daysLeft, 0);
     assert.equal(result.tone, 'urgent');
     assert.equal(result.short, 'Hết hạn hôm nay');

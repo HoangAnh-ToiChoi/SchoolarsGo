@@ -32,6 +32,7 @@ export default function UserMenu() {
   }
 
   const initials = getInitials(user.full_name || 'SG');
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label="Tài khoản" className="flex h-control items-center gap-2.5 rounded-inner pl-1 pr-1 md:pr-2 outline-none transition-colors duration-200 hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand-600/30 data-[state=open]:bg-hover">

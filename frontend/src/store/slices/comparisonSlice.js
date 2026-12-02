@@ -10,6 +10,7 @@ const comparisonSlice = createSlice({
     compareToggled(state, action) {
       const scholarship = action.payload;
       const index = state.items.findIndex((s) => s.id === scholarship.id);
+
       if (index >= 0) state.items.splice(index, 1);
       else if (state.items.length < MAX_COMPARE) state.items.push(scholarship);
     },

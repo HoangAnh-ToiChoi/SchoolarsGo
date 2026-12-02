@@ -44,6 +44,7 @@ export default function ScholarshipFilter() {
   // Bấm ra ngoài hoặc nhấn Esc thì đóng
   useEffect(() => {
     if (!isOpen) return undefined;
+
     const onPointerDown = (e) => {
       if (!rootRef.current?.contains(e.target)) dispatch(filterClosed());
     };
@@ -53,8 +54,10 @@ export default function ScholarshipFilter() {
         inputRef.current?.blur();
       }
     };
+
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
+
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
@@ -62,12 +65,14 @@ export default function ScholarshipFilter() {
   }, [isOpen, dispatch]);
 
   const setField = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
+
   const handleSubmit = (e) => {
     e.preventDefault();
     apply(draft);
     dispatch(filterClosed());
     inputRef.current?.blur();
   };
+
   // Đặt lại chỉ xóa bộ lọc, giữ từ khóa đang gõ
   const handleReset = () => setDraft({ search: draft.search });
 

@@ -22,6 +22,7 @@ const findField = (key) => FILTER_FIELDS.find((field) => field.key === key);
 // Tên hiển thị của một giá trị lọc, chưa kèm tên bộ lọc
 function getFilterValueLabel(key, value) {
   if (key === 'country') return labelOf(COUNTRY_LABELS, value);
+
   const options = findField(key)?.options;
   const option = Array.isArray(options) ? options.find((o) => o.value === value) : null;
   return option?.label ?? value;
@@ -30,6 +31,7 @@ function getFilterValueLabel(key, value) {
 // Nhãn hiển thị trên các nhãn bộ lọc đang bật
 export function getFilterLabel(key, value) {
   const shown = getFilterValueLabel(key, value);
+
   if (key === 'search') return `Từ khóa: ${shown}`;
   if (key === 'min_gpa') return `GPA từ ${shown}`;
   if (key === 'min_ielts') return `IELTS từ ${shown}`;
@@ -84,6 +86,7 @@ export function findUnfollowableKey(usedFilters) {
 /** Câu giải thích dưới nút theo dõi: vì sao nút tắt, hoặc cảnh báo ít thông báo. Không cần nói gì → null. */
 export function getFollowHint(usedFilters) {
   if (Object.keys(usedFilters).length === 0) return 'Chọn ít nhất một bộ lọc hoặc nhập từ khóa để theo dõi.';
+
   const badKey = findUnfollowableKey(usedFilters);
   if (badKey) return `${findField(badKey)?.label ?? 'Từ khóa'} cần có chữ hoặc số và dài tối đa ${ALERT_TEXT_MAX} ký tự mới theo dõi được.`;
   if (!SPARSE_KEYS.some((key) => usedFilters[key])) return null;
@@ -96,7 +99,9 @@ export function toQueryString(filters, page = 1) {
     const value = String(filters[key] ?? '').trim();
     if (value) params.set(key, value);
   });
+
   if (page > 1) params.set('page', String(page));
   const query = params.toString();
+
   return query ? `?${query}` : '';
 }

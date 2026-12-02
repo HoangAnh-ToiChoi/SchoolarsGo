@@ -12,10 +12,12 @@ export function getDeadlineInfo(deadline, today = new Date()) {
   if (!deadline) return { daysLeft: null, tone: 'neutral' };
   const target = new Date(deadline);
   if (Number.isNaN(target.getTime())) return { daysLeft: null, tone: 'neutral' };
+
   const daysLeft = differenceInCalendarDays(target, today);
   let tone = 'open';
   if (daysLeft <= DEADLINE_URGENT_DAYS) tone = 'urgent';
   else if (daysLeft <= DEADLINE_SOON_DAYS) tone = 'soon';
+
   return { daysLeft, tone };
 }
 
@@ -26,6 +28,7 @@ export function getDeadlineLabel(deadline, today = new Date()) {
     let tone = 'open';
     if (daysLeft <= DEADLINE_URGENT_DAYS) tone = 'urgent';
     else if (daysLeft <= DEADLINE_SOON_DAYS) tone = 'soon';
+
     if (daysLeft === 0) {
       return {
         tone,
@@ -53,6 +56,7 @@ export function getDeadlineLabel(deadline, today = new Date()) {
   }
 
   const { daysLeft, tone } = getDeadlineInfo(deadline, today);
+
   if (daysLeft === null || Number.isNaN(daysLeft)) {
     return {
       tone: 'neutral',
@@ -68,6 +72,7 @@ export function getDeadlineLabel(deadline, today = new Date()) {
   }
 
   const formattedDate = formatDate(deadline);
+
   if (daysLeft === 0) {
     return {
       tone,
@@ -125,8 +130,10 @@ export function sortByDeadline(items, getDeadline = (item) => item.deadline) {
   const time = (item) => {
     const deadline = getDeadline(item);
     if (!deadline) return Infinity;
+
     const t = new Date(deadline).getTime();
     return Number.isNaN(t) ? Infinity : t;
   };
+
   return [...items].sort((a, b) => time(a) - time(b));
 }

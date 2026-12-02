@@ -20,11 +20,13 @@ export const useSessionBootstrap = () => {
 
   useEffect(() => {
     if (!localStorage.getItem('scholarsgo.session')) return;
+
     let active = true;
     authService.getMe()
       .then(response => { if (active) dispatch(loggedIn(response.data.data)); })
       .catch(() => { if (active) dispatch(loggedOut()); })
       .finally(() => { if (active) dispatch(sessionLoading(false)); });
+
     return () => { active = false; };
   }, [dispatch]);
 };
@@ -53,6 +55,7 @@ export const useRegister = () => {
   const queryClient = useQueryClient();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   return useMutation({
     mutationFn: data => authService.register(data),
     onSuccess: response => {
@@ -70,6 +73,7 @@ export const useLogout = () => {
   const queryClient = useQueryClient();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   return useMutation({
     mutationFn: () => authService.logout(),
     onSettled: () => {

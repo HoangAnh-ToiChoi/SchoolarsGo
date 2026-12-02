@@ -19,5 +19,6 @@ export function getProfileCompletion(profile) {
   const missing = PROFILE_COMPLETION_FIELDS.filter(({ key }) => !isFilled(profile?.[key]));
   const filledCount = PROFILE_COMPLETION_FIELDS.length - missing.length;
   const percent = Math.round((filledCount / PROFILE_COMPLETION_FIELDS.length) * 100);
+
   return { percent, missingLabels: missing.map(({ label }) => label) };
 }

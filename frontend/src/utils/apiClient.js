@@ -30,6 +30,7 @@ const canRefresh = url => !NO_REFRESH.some(path => url?.includes(path));
 const sessionEnded = code => {
   store.dispatch(loggedOut());
   localStorage.removeItem('scholarsgo.session');
+
   const { pathname, search, hash } = window.location;
   // Tải lại cả trang: cache TanStack Query của phiên cũ cũng mất theo
   window.location.assign(buildLoginUrl({ base: import.meta.env.BASE_URL, pathname, search, hash, code }));
@@ -52,6 +53,7 @@ api.interceptors.response.use(response => response, async function(error) {
         config._authRetried = false;
         return api(config);
       }
+
       sessionEnded(refreshError.response?.data?.code);
       return Promise.reject(error);
     }
@@ -60,6 +62,7 @@ api.interceptors.response.use(response => response, async function(error) {
   if (status === 401 && data?.code === 'SESSION_REVOKED') sessionEnded(data.code);
   if (status === 429) return Promise.reject(Object.assign(new Error('Quá nhiều yêu cầu, vui lòng thử lại sau'), { status, code: data?.code }));
   if (data?.message) return Promise.reject(Object.assign(new Error(data.message), { status, code: data.code }));
+
   return Promise.reject(error);
 });
 
