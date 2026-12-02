@@ -1,10 +1,11 @@
 import { getCookieSameSite } from '~/configs/jwt.config.js';
 import { isProduction } from '~/configs/app.config.js';
+import { ACCESS_TTL_MS, SESSION_TTL_MS } from '~/constants/auth.js';
 
 const ACCESS_PATH = '/api';
 const REFRESH_PATH = '/api/auth';
-const ACCESS_MAX_AGE = 15 * 60 * 1000;
-const REFRESH_MAX_AGE = 7 * 86400000;
+const ACCESS_MAX_AGE = ACCESS_TTL_MS;
+const REFRESH_MAX_AGE = SESSION_TTL_MS;
 
 /**
  * AuthCookieController — đặt và xóa cookie đăng nhập (httpOnly, token không lộ cho JavaScript của FE).

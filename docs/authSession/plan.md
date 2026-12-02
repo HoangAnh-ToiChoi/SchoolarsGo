@@ -19,7 +19,7 @@ Nguồn: issue #58 (phần "Auth đang thiếu…"). Đã chốt: **đá luôn**
 | #4 xác minh email, #7 lộ email đã tồn tại | Chuyển sang PR 3 (`docs/emailVerification/`) |
 | #5 email chưa chuẩn hóa | Đã xong (`auth.validation.js` có `trim().toLowerCase()`) |
 | #6 mật khẩu tối thiểu 6 ký tự | **Làm ở PR này**: nâng lên 8 |
-| #8 chống dò mật khẩu chỉ theo IP | Đã đếm theo IP + email. **Làm ở PR này**: thêm bộ đếm chỉ theo email |
+| #8 chống dò mật khẩu chỉ theo IP | Đã đếm theo IP + email. **Làm ở PR này**: thay bằng khóa đăng nhập tăng dần theo email, lưu trong DB (mục "Khóa đăng nhập tăng dần" bên dưới) |
 | #9 token reset | Token mới đã ghi đè token cũ. **Làm ở PR này**: kiểm `is_active` khi reset |
 | #10 JWT thiếu `aud` | PR 1 làm. PR nào merge trước thì làm |
 | #11 `process.env.FRONTEND_URL` | Đã xong (`getFrontendUrl()`) |
@@ -34,6 +34,34 @@ Nguồn: issue #58 (phần "Auth đang thiếu…"). Đã chốt: **đá luôn**
 Toàn bộ câu hỏi "người này còn hợp lệ không" gom vào `sessionService.authenticate(token)`. Middleware `auth` chỉ còn gọi hàm này. 46 route đang dùng `auth` không phải sửa dòng nào; `requireRole` tự đọc được role mới nhất từ DB.
 
 Cái giá: mỗi request có đăng nhập tốn thêm 1 query tra theo khóa chính (`user_sessions.id`), kèm JOIN `users`.
+
+## Khóa đăng nhập tăng dần theo email (thêm theo yêu cầu 03/12/2026)
+
+### Người dùng thấy gì
+
+- Nam gõ sai mật khẩu. Từ khi còn **3 lần**, form hiện cảnh báo: "Còn 3 lần thử, sai nữa sẽ bị khóa 10 phút".
+- Sai lần thứ **10**: khóa **10 phút**. Form hiện đồng hồ đếm ngược, nút Đăng nhập tắt tới khi hết giờ. Lúc đang khóa, nhập **đúng** mật khẩu cũng không vào được.
+- Hết khóa, sai thêm **5 lần** là khóa lần 2, **gấp đôi: 20 phút**.
+- Hết khóa lần 2, sai thêm **5 lần** là lần khóa thứ 3: **block email**. Form hiện thông báo kèm link "Quên mật khẩu".
+- Nam bấm Quên mật khẩu, đặt lại qua link trong email là được mở block. Admin cũng mở được: ở trang Quản lý người dùng, người đang bị khóa hiện nhãn "Khóa đăng nhập tạm" hoặc "Bị block đăng nhập" kèm nút chìa khóa. Đăng nhập đúng cũng xóa sạch bộ đếm.
+
+| Bước | Điều kiện | Thông báo | Mã |
+|---|---|---|---|
+| Cảnh báo | còn ≤ 3 lần trước khi khóa | còn N lần, sai nữa khóa M phút (hoặc khóa hẳn) | 401 `INVALID_CREDENTIALS` + `errors.attempts_left` |
+| Khóa 1 | 10 lần sai | thử lại sau 10 phút, có đếm ngược | 429 `LOGIN_TEMP_LOCKED` + `errors.retry_after_seconds` |
+| Khóa 2 | thêm 5 lần sai | thử lại sau 20 phút | 429 `LOGIN_TEMP_LOCKED` |
+| Block | thêm 5 lần sai (khóa thứ 3) | email bị khóa, dùng Quên mật khẩu | 403 `LOGIN_BLOCKED` |
+
+### Kỹ thuật
+
+- **Lưu trong DB, không trong RAM:** migration `021_loginLockout.sql` thêm 4 cột vào `users`. pm2 restart không xóa trạng thái khóa; block "luôn" cũng cần bền.
+- **Không dùng thư viện:** `rate-limiter-flexible` chỉ lo phần "đếm rồi khóa N phút", còn mức 3 block hẳn và mở bằng đặt lại mật khẩu vẫn phải tự viết. Tự viết ít code hơn và dùng chung bảng `users`.
+- **Cập nhật nguyên tử:** `loginLock.model.js` tăng bộ đếm bằng một câu UPDATE, đổi mức khóa bằng so sánh mức cũ (`WHERE login_lock_level = $cũ`), nên nhiều request sai cùng lúc chỉ khóa một lần và không lọt đếm.
+- **Luật nằm ở `utils/loginLockout.js`** (hàm thuần, có test), hằng số ở `constants/auth.js` (`LOGIN_*`), nghiệp vụ ở `services/loginLock.service.js`.
+- **Bỏ hai bộ đếm RAM cũ** (`loginLimiter` 5 lần / IP + email, và `loginEmailLimiter` dự kiến ở bản plan trước): bộ 5 lần chặn người dùng sớm hơn ngưỡng 10 của luật mới. Còn `loginIpLimiter` (50 lần / 15 phút / IP) chống dò nhiều email từ một IP.
+- **Email không tồn tại** không có dòng để đếm, luôn báo sai chung.
+- **Đánh đổi có chủ ý:** ai cũng gõ sai được để khóa email của người khác. Lối thoát cho chủ thật là Quên mật khẩu (link gửi về email nên chỉ chủ mở được), hoặc admin bấm nút chìa khóa ở trang Quản lý người dùng (`POST /admin/users/:id/unlockLogin`).
+- **Cảnh báo "còn N lần" cho biết email có tồn tại hay không.** Hiện cũng đã lộ qua `USER_EXISTS` khi đăng ký; PR 3 (`docs/emailVerification/`) xử lý chung.
 
 ## Cấu trúc thư mục
 
@@ -54,7 +82,11 @@ backend/src/
   controllers/auth.controller.js    ✎ + changePassword
   routes/auth.routes.js             ✎ + PATCH /auth/password (auth, changePasswordLimiter, validate)
   validations/auth.validation.js    ✎ mật khẩu tối thiểu 8 ký tự; + changePasswordSchema
-  middlewares/rateLimiter.js        ✎ + changePasswordLimiter; + loginEmailLimiter (chỉ theo email)
+  middlewares/rateLimiter.js        ✎ + changePasswordLimiter; bỏ loginLimiter (thay bằng khóa tăng dần trong DB)
+  services/loginLock.service.js     ★ khóa đăng nhập tăng dần (mục "Khóa đăng nhập tăng dần")
+  models/loginLock.model.js         ★ đếm / đổi mức khóa nguyên tử trên bảng users
+  utils/loginLockout.js             ★ hàm thuần: ngưỡng, thời gian khóa gấp đôi, giây còn lại
+  scripts/migrations/021_loginLockout.sql ★ 4 cột khóa đăng nhập ở users
   constants/auth.js                 ★ SESSION_TTL_MS, REFRESH_RACE_WINDOW_MS, MAX_ACTIVE_SESSIONS,
                                        RESET_TOKEN_TTL_MS, PASSWORD_MIN_LENGTH
   constants/errors.js               ✎ + WRONG_CURRENT_PASSWORD
@@ -82,7 +114,7 @@ frontend/src/
 - [ ] `auth` / `optionalAuth` viết lại theo Express 5 (async, lỗi tự rơi xuống `errorHandle`).
 - [ ] `changePassword`: kiểm mật khẩu cũ → hash mật khẩu mới → `endOthers` (giữ phiên hiện tại).
 - [ ] `resetPassword`: user `is_active = false` thì không cho đặt lại.
-- [ ] `loginEmailLimiter`: chỉ đếm lần sai, ngưỡng cao hơn bộ IP + email để kẻ xấu khó khóa tài khoản người khác.
+- [x] Khóa đăng nhập tăng dần theo email (10 lần → 10 phút, +5 lần → 20 phút, +5 lần → block), thay cho `loginEmailLimiter`.
 - [ ] Dọn số ma thuật, `SELECT *`, `#deviceName`, `sha256`.
 - [ ] Contract test như cấu trúc trên.
 
@@ -97,4 +129,5 @@ frontend/src/
 - [ ] Thu hồi phiên máy B → request tiếp theo của máy B nhận 401.
 - [ ] Khóa tài khoản → request tiếp theo nhận 401. Hạ quyền admin → vào trang admin nhận 403 ngay.
 - [ ] Đổi mật khẩu → máy khác bị đá, máy hiện tại vẫn dùng được.
+- [ ] Sai 7 lần → form cảnh báo còn 3 lần; sai lần 10 → khóa 10 phút có đếm ngược, nhập đúng vẫn bị từ chối; khóa lần 3 → báo block kèm link Quên mật khẩu; đặt lại mật khẩu → đăng nhập được.
 - [ ] `npm run lint` + `npm run test:contract` + `npm run test:integration` (BE), `npm run lint` + `npm run test` + `npm run build` (FE) đều qua.

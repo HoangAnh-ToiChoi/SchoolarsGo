@@ -12,6 +12,9 @@ const sessionModelRef = mockService(srcUrl('models/session.model.js'));
 const authModelRef = mockService(srcUrl('models/auth.model.js'));
 const adminModelRef = mockService(srcUrl('models/admin.model.js'));
 const hashRef = mockService(srcUrl('utils/hash.js'));
+// Đặt lại mật khẩu và đăng nhập đúng đều gọi reset khóa đăng nhập; chi tiết khóa nằm ở loginLock.contract.test.js
+const loginLockRef = mockService(srcUrl('models/loginLock.model.js'));
+loginLockRef.current = { reset: async () => {} };
 
 const { default: tokens } = await import('~/services/token.service.js');
 const { default: sessions } = await import('~/services/session.service.js');
@@ -159,6 +162,67 @@ test('T15: allowed CORS origins are exact and reject deceptive or null origins',
   assert.equal(isAllowedOrigin('https://good.example'), true);
   assert.equal(isAllowedOrigin('https://good.example.evil.com'), false);
   assert.equal(isAllowedOrigin('null'), false);
+});
+
+const accessFor = (role = 'user') => tokens.signAccess({ userId: 'u1', sessionId: 's1', role });
+
+test('authenticate: live session returns user id, session id and role read from the DB', async () => {
+  sessionModelRef.current = { findActiveWithUser: async () => ({ id: 's1', user_id: 'u1', role: 'user', is_active: true }) };
+  // Token ghi role admin nhưng DB đã hạ xuống user: phải tin DB
+  assert.deepEqual(await sessions.authenticate(accessFor('admin')), { id: 'u1', sid: 's1', role: 'user' });
+});
+
+test('authenticate: revoked or expired session is rejected with SESSION_REVOKED', async () => {
+  sessionModelRef.current = { findActiveWithUser: async () => null };
+  await assert.rejects(sessions.authenticate(accessFor()), error => error.code === 'SESSION_REVOKED' && error.statusCode === 401);
+});
+
+test('authenticate: locked user is rejected even when the session row is still alive', async () => {
+  sessionModelRef.current = { findActiveWithUser: async () => ({ id: 's1', user_id: 'u1', role: 'user', is_active: false }) };
+  await assert.rejects(sessions.authenticate(accessFor()), error => error.statusCode === 401);
+});
+
+test('authenticate: broken token fails before touching the DB', async () => {
+  let queried = false;
+  sessionModelRef.current = { findActiveWithUser: async () => { queried = true; } };
+  await assert.rejects(sessions.authenticate('not-a-jwt'), error => error.code === 'ACCESS_TOKEN_INVALID');
+  assert.equal(queried, false);
+});
+
+test('changePassword: correct current password updates the hash and ends only the other sessions', async () => {
+  const calls = [];
+  authModelRef.current = {
+    findCredentialsById: async () => ({ id: 'u1', password_hash: 'old-hash' }),
+    updatePasswordHash: async (id, hash) => { calls.push(['update', id, hash]); },
+  };
+  hashRef.current = { compare: async (plain, hash) => plain === 'old-pass' && hash === 'old-hash', hash: async () => 'new-hash' };
+  sessionModelRef.current = { revokeOthersForUser: async (userId, sessionId, reason) => { calls.push(['others', userId, sessionId, reason]); } };
+  await auth.changePassword('u1', 's1', 'old-pass', 'new-password');
+  assert.deepEqual(calls, [['update', 'u1', 'new-hash'], ['others', 'u1', 's1', 'password_changed']]);
+});
+
+test('changePassword: wrong current password changes nothing', async () => {
+  let touched = false;
+  authModelRef.current = { findCredentialsById: async () => ({ id: 'u1', password_hash: 'old-hash' }), updatePasswordHash: async () => { touched = true; } };
+  hashRef.current = { compare: async () => false };
+  sessionModelRef.current = { revokeOthersForUser: async () => { touched = true; } };
+  await assert.rejects(auth.changePassword('u1', 's1', 'bad', 'new-password'), error => error.code === 'WRONG_CURRENT_PASSWORD' && error.statusCode === 400);
+  assert.equal(touched, false);
+});
+
+test('changePassword: unknown user is not found', async () => {
+  authModelRef.current = { findCredentialsById: async () => null };
+  await assert.rejects(auth.changePassword('ghost', 's1', 'a', 'new-password'), error => error.code === 'USER_NOT_FOUND');
+});
+
+test('resetPassword: locked user cannot reset the password', async () => {
+  let cleared = false;
+  authModelRef.current = {
+    findByResetToken: async () => ({ id: 'u1', is_active: false, reset_token_expires: new Date(Date.now() + 60000) }),
+    clearResetToken: async () => { cleared = true; },
+  };
+  await assert.rejects(auth.resetPassword('raw', 'new-password'), error => error.code === 'ACCOUNT_LOCKED');
+  assert.equal(cleared, false);
 });
 
 test.after(() => { Date.now = clock; });

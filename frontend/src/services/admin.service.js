@@ -10,6 +10,7 @@ const adminService = {
   getUserById: (id) => api.get(`/admin/users/${id}`),
   updateUserRole: (id, role) => api.patch(`/admin/users/${id}/role`, { role }),
   updateUserStatus: (id, isActive) => api.patch(`/admin/users/${id}/status`, { isActive }),
+  unlockUserLogin: (id) => api.post(`/admin/users/${id}/unlockLogin`),
 
   // Scholarships
   createScholarship: (data) => api.post('/admin/scholarships', data),

@@ -102,7 +102,8 @@ class AdminModel {
     params.push(limit, (page - 1) * limit);
     const users = await this.#query(
       `SELECT id, email, full_name, role, is_active, avatar_url, phone,
-              date_of_birth, last_login_at, created_at, updated_at
+              date_of_birth, last_login_at, created_at, updated_at,
+              login_lock_level, login_locked_until, login_blocked_at
        FROM users
        ${whereClause}
        ORDER BY created_at DESC
@@ -116,7 +117,8 @@ class AdminModel {
   async findUserById(id) {
     const sql = `
       SELECT id, email, full_name, role, is_active, avatar_url, phone,
-             date_of_birth, last_login_at, created_at, updated_at
+             date_of_birth, last_login_at, created_at, updated_at,
+             login_lock_level, login_locked_until, login_blocked_at
       FROM users
       WHERE id = $1
     `;

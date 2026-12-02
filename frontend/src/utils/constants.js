@@ -1,6 +1,9 @@
 // Các constants dùng chung trong app
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
+// Khớp PASSWORD_MIN_LENGTH ở backend (constants/auth.js)
+export const PASSWORD_MIN_LENGTH = 8;
+
 // Supabase Realtime: chỉ nhận tín hiệu "có thay đổi" (không mang dữ liệu). Thiếu cấu hình hoặc bản demo thì tắt,
 // chuông vẫn tự làm mới theo chu kỳ. Khóa anon/publishable là khóa công khai, được phép nằm trong bundle.
 export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';

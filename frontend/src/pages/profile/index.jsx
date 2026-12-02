@@ -7,6 +7,7 @@ import { Button } from '~/components/ui/button';
 import ProfileSkeleton from './components/profileSkeleton';
 import AccountCard from './components/accountCard';
 import SessionList from './components/sessionList';
+import ChangePasswordForm from './components/changePasswordForm';
 import ProfileForm from './components/profileForm';
 import AlertSection from './components/alertSection';
 import DocumentSection from './components/documentSection';
@@ -59,6 +60,7 @@ export default function ProfilePage({ embedded = false }) {
       )}
       <AccountCard />
       <SessionList />
+      <ChangePasswordForm />
       <ProfileForm profile={profile} />
       <AlertSection />
       <DocumentSection />

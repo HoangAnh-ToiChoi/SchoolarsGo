@@ -15,7 +15,24 @@ const authorization = Object.freeze({
   SESSION_REVOKED: { statusCode: 401, code: 'SESSION_REVOKED', message: 'Phiên đăng nhập đã bị thu hồi.' },
   SESSION_NOT_FOUND: { statusCode: 404, code: 'SESSION_NOT_FOUND', message: 'Không tìm thấy thiết bị.' },
   ACCOUNT_LOCKED: { statusCode: 403, code: 'ACCOUNT_LOCKED', message: 'Tài khoản đã bị khóa.' },
+  WRONG_CURRENT_PASSWORD: { statusCode: 400, code: 'WRONG_CURRENT_PASSWORD', message: 'Mật khẩu hiện tại không đúng.' },
   INVALID_CREDENTIALS: { statusCode: 401, code: 'INVALID_CREDENTIALS', message: 'Email hoặc mật khẩu không đúng.' },
+  LOGIN_BLOCKED: { statusCode: 403, code: 'LOGIN_BLOCKED', message: 'Email này đã bị khóa do nhập sai mật khẩu quá nhiều lần. Hãy bấm "Quên mật khẩu" để đặt lại và mở khóa.' },
+  // Hàm vì thông báo có phần thay đổi (số phút, số lần còn lại); `details` để FE hiện đếm ngược / cảnh báo
+  loginTempLocked: retryAfterSeconds => ({
+    statusCode: 429,
+    code: 'LOGIN_TEMP_LOCKED',
+    message: `Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ${Math.ceil(retryAfterSeconds / 60)} phút.`,
+    details: { retry_after_seconds: retryAfterSeconds },
+  }),
+  invalidCredentialsWarning: ({ attemptsLeft, willBlock, lockMinutes }) => ({
+    statusCode: 401,
+    code: 'INVALID_CREDENTIALS',
+    message: willBlock
+      ? `Email hoặc mật khẩu không đúng. Còn ${attemptsLeft} lần thử, sai nữa email sẽ bị khóa hẳn.`
+      : `Email hoặc mật khẩu không đúng. Còn ${attemptsLeft} lần thử, sai nữa sẽ bị khóa ${lockMinutes} phút.`,
+    details: { attempts_left: attemptsLeft, will_block: willBlock, lock_minutes: lockMinutes },
+  }),
   USER_EXISTS: { statusCode: 409, code: 'USER_EXISTS', message: 'Email đã được sử dụng.' },
   USER_NOT_FOUND: { statusCode: 404, code: 'USER_NOT_FOUND', message: 'Không tìm thấy tài khoản.' },
   CREATE_USER_FAILED: { statusCode: 500, code: 'CREATE_USER_FAILED', message: 'Không thể tạo tài khoản.' },

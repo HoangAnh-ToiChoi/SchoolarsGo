@@ -10,7 +10,7 @@ class AuthModel {
   async findByEmailWithCredentials(email) {
     const { data, error } = await getSupabase()
       .from('users')
-      .select('id, email, password_hash, full_name, avatar_url, phone, date_of_birth, role, is_active, created_at')
+      .select('id, email, password_hash, full_name, avatar_url, phone, date_of_birth, role, is_active, created_at, login_lock_level, login_locked_until, login_blocked_at')
       .eq('email', email)
       .maybeSingle();
     if (error) throw error;
@@ -23,6 +23,12 @@ class AuthModel {
       .select('id, email, full_name, avatar_url, phone, date_of_birth, role, created_at')
       .eq('id', id)
       .maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async findCredentialsById(id) {
+    const { data, error } = await getSupabase().from('users').select('id, password_hash').eq('id', id).maybeSingle();
     if (error) throw error;
     return data;
   }
@@ -69,11 +75,17 @@ class AuthModel {
   async findByResetToken(tokenHash) {
     const { data, error } = await getSupabase()
       .from('users')
-      .select('id, email, reset_token_expires')
+      .select('id, email, is_active, reset_token_expires')
       .eq('reset_token', tokenHash)
       .maybeSingle();
     if (error) throw error;
     return data;
+  }
+
+  // Xóa luôn token đặt lại còn hạn: đổi mật khẩu xong thì link cũ trong hộp thư hết tác dụng
+  async updatePasswordHash(userId, newPasswordHash) {
+    const { error } = await getSupabase().from('users').update({ password_hash: newPasswordHash, reset_token: null, reset_token_expires: null }).eq('id', userId);
+    if (error) throw error;
   }
 
   async clearResetToken(userId, newPasswordHash) {

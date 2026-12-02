@@ -95,6 +95,29 @@ Returns private account fields for the signed-in user: `email`, `phone`, and `da
 ### GET /api/auth/sessions and DELETE /api/auth/sessions/:id
 List up to three active devices, including `is_current`, or revoke a session owned by the signed-in user. A session belonging to another user returns 404.
 
+### PATCH /api/auth/password
+Requires auth. Body `{ current_password, new_password }` (new password 8 to 128 characters). Wrong current password returns 400 `WRONG_CURRENT_PASSWORD`. On success every other session of the user is revoked (`revoked_reason = 'password_changed'`); the current device keeps its session.
+
+### Session check on every request
+`auth` / `optionalAuth` look up `user_sessions` (joined with `users`) on each request. A revoked or expired session, or a locked user, returns 401 `SESSION_REVOKED` right away; `role` always comes from the DB, so demoting an admin takes effect on the next request. The same query refreshes `user_sessions.last_used_at` at most once a minute per session.
+
+### Login lockout per email (progressive)
+Wrong passwords for a real email are counted in the `users` table (migration `021_loginLockout.sql`), so the count survives a server restart. The in-memory per-IP+email and per-email limiters were removed; `loginIpLimiter` (50 per 15 minutes per IP) stays against spraying many emails from one IP.
+
+| Step | Trigger | Result |
+|------|---------|--------|
+| Warning | 3 attempts left before a lock | `401 INVALID_CREDENTIALS`, `errors: { attempts_left, will_block, lock_minutes }` |
+| Lock 1 | 10 wrong passwords | `429 LOGIN_TEMP_LOCKED` for 10 minutes |
+| Lock 2 | 5 more wrong passwords | `429 LOGIN_TEMP_LOCKED` for 20 minutes (doubles each time) |
+| Block | 5 more wrong passwords (third lock) | `403 LOGIN_BLOCKED` until the owner resets the password by email |
+
+- `LOGIN_TEMP_LOCKED` carries `errors: { retry_after_seconds }` so the page can show a countdown.
+- While locked or blocked, even the **correct** password is rejected (otherwise the lock would be pointless).
+- A correct login or a password reset sets the counter, level and block back to zero.
+- Emails that do not exist are not counted and always get the plain `INVALID_CREDENTIALS`.
+- Trade-off, chosen on purpose: anyone can type wrong passwords for someone else's email and lock them out. Two ways out: the real owner uses "Forgot password" (the reset link goes to the email, so only the owner can use it), or an admin unlocks it.
+- **Admin unlock:** `POST /api/admin/users/:id/unlockLogin` (admin only) clears the counter, level, temporary lock and block, and returns the user. `GET /api/admin/users` and `GET /api/admin/users/:id` now include `login_lock_level`, `login_locked_until`, `login_blocked_at`. On the admin Users page a user who is locked or blocked shows a badge and a key button to unlock. This is separate from the existing Lock/Unlock button, which switches the whole account on or off (`is_active`).
+
 ---
 
 ## Scholarships
@@ -604,8 +627,8 @@ Get scholarship recommendations based on user profile (auth required).
 
 | Endpoint | Limit |
 |----------|-------|
-| POST /api/auth/login | 5 req / phút / IP |
-| POST /api/auth/register | 3 req / phút / IP |
+| POST /api/auth/login | 50 req / 15 phút / IP (production), cộng khóa tăng dần theo email, xem "Login lockout per email" |
+| POST /api/auth/register | 10 req / giờ / IP (production) |
 | All other endpoints | 100 req / phút / user |
 
 ---
@@ -622,6 +645,7 @@ Get scholarship recommendations based on user profile (auth required).
 | GET | /api/auth/account | ✅ Implemented | Trả email, số điện thoại, ngày sinh |
 | GET | /api/auth/sessions | ✅ Implemented | Tối đa 3 thiết bị đang hoạt động |
 | DELETE | /api/auth/sessions/:id | ✅ Implemented | Chỉ thu hồi phiên của user hiện tại |
+| PATCH | /api/auth/password | ✅ Implemented | Đổi mật khẩu, đá các thiết bị khác |
 | GET | /api/scholarships | ✅ Implemented | Filters: country, degree, min_gpa, search, language, coverage, featured... Pagination. Raw SQL. |
 | GET | /api/scholarships/:id | ✅ Implemented | Detail. is_active + ngày hạn >= hôm nay giờ VN. |
 | GET | /api/scholarships/featured | ✅ Implemented | Top 6 featured scholarships |
