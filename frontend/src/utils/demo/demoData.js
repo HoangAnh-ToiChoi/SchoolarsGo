@@ -73,6 +73,42 @@ export const DEMO_SCHOLARSHIPS = [
   },
 ];
 
+// Kết quả "Bạn có đủ điều kiện?" theo DEMO_PROFILE (Thạc sĩ, GPA 3.4, IELTS 6.5), cùng dạng GET /scholarships/:id/eligibility.
+// d1 đạt đủ, d9 thiếu bậc học (Tiến sĩ), học bổng khác dùng bản mặc định "Chưa rõ" (thiếu quốc tịch, tuổi trong hồ sơ)
+const check = (criterion, status, need, have) => ({ criterion, status, need, have });
+export const DEMO_ELIGIBILITY = {
+  d1: {
+    overall: 'eligible',
+    checks: [
+      check('degree', 'pass', 'Thạc sĩ', 'Thạc sĩ'),
+      check('gpa', 'pass', '3.0/4', '3.4/4'),
+      check('ielts', 'pass', '6.5', '6.5'),
+      check('nationality', 'pass', 'VN', 'VN'),
+      check('maxAge', 'pass', 'tối đa 35 tuổi', 'sinh năm 2000'),
+    ],
+  },
+  d9: {
+    overall: 'ineligible',
+    checks: [
+      check('degree', 'fail', 'Tiến sĩ', 'Thạc sĩ'),
+      check('gpa', 'unknown', null, '3.4/4'),
+      check('ielts', 'unknown', null, '6.5'),
+      check('nationality', 'unknown', null, null),
+      check('maxAge', 'unknown', 'tối đa 30 tuổi', null),
+    ],
+  },
+};
+export const DEMO_ELIGIBILITY_DEFAULT = {
+  overall: 'unknown',
+  checks: [
+    check('degree', 'pass', 'Mọi bậc học', 'Thạc sĩ'),
+    check('gpa', 'unknown', null, '3.4/4'),
+    check('ielts', 'pass', '6.0', '6.5'),
+    check('nationality', 'unknown', 'VN', null),
+    check('maxAge', 'unknown', null, null),
+  ],
+};
+
 // Đơn ứng tuyển minh họa đủ 3 chặng (chuẩn bị, chờ kết quả, đã có kết quả).
 // Học bổng đi kèm ở khóa `scholarships` giống hệt backend (tên bảng Supabase).
 const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString();

@@ -1,4 +1,12 @@
-import { DEMO_APPLICATIONS, DEMO_DOCUMENTS, DEMO_PROFILE, DEMO_SCHOLARSHIPS, DEMO_USER } from '~/utils/demo/demoData';
+import {
+  DEMO_APPLICATIONS,
+  DEMO_DOCUMENTS,
+  DEMO_ELIGIBILITY,
+  DEMO_ELIGIBILITY_DEFAULT,
+  DEMO_PROFILE,
+  DEMO_SCHOLARSHIPS,
+  DEMO_USER,
+} from '~/utils/demo/demoData';
 import { demoAlertResponse, demoNewMatches } from '~/utils/demo/demoAlerts';
 import { NOTIFICATION_TYPE } from '~/utils/constants';
 import { getDeadlineInfo, sortByDeadline } from '~/utils/scholarship';
@@ -58,6 +66,12 @@ export function demoAdapter(config) {
   if (method === 'GET' && url === '/scholarships/countries') {
     const countries = [...new Set(DEMO_SCHOLARSHIPS.map((s) => s.country))].sort();
     return ok(config, { success: true, data: countries });
+  }
+
+  const eligibility = url.match(/^\/scholarships\/([\w-]+)\/eligibility$/);
+  if (method === 'GET' && eligibility) {
+    const data = DEMO_ELIGIBILITY[eligibility[1]] ?? DEMO_ELIGIBILITY_DEFAULT;
+    return ok(config, { success: true, data });
   }
 
   const detail = url.match(/^\/scholarships\/([\w-]+)$/);
