@@ -6,6 +6,7 @@ import { Card } from '~/components/ui/card';
 // Ghi chú riêng của sinh viên cho đơn này. Chỉ lưu khi bấm nút để tránh gọi API mỗi lần gõ.
 export default function NotesCard({ notes, saving, onSave }) {
   const [draft, setDraft] = useState(null);
+
   const value = draft ?? notes ?? '';
   const dirty = draft !== null && draft !== (notes ?? '');
 
