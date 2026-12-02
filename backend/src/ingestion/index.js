@@ -68,6 +68,7 @@ async function runIngestion(
 
   for (const source of sources) {
     const stats = newStats(source.name, dryRun);
+
     try {
       // Chưa có lượt thành công nào thì chạy đầy đủ như cũ
       const modifiedAfter = incremental ? await store.findLastSuccessfulRunAt(source.name) : null;
@@ -79,6 +80,7 @@ async function runIngestion(
       stats.error = error.message;
       logger.error(`[${source.name}] lỗi: ${error.message}`);
     }
+
     stats.finishedAt = new Date();
     if (!dryRun) await recordRun(store, stats, logger);
     results.push(stats);

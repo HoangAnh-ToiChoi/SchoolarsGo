@@ -74,6 +74,7 @@ function createAiFill({
   function handleError(error) {
     const message = String(error.message);
     const kind = classifyError(message);
+
     if (kind?.action === 'disable') {
       disabledReason = kind.reason;
       logger.warn(`[Gemini] tắt AI cho lượt này (${kind.reason}). Các bài còn lại chỉ dùng luật chữ.`);
@@ -98,10 +99,12 @@ const POST_TAG_PATTERN = new RegExp(`<\\s*/?\\s*${POST_TAG}\\s*>`, 'gi');
 function asData(text) {
   let current = String(text ?? '');
   let previous;
+
   do {
     previous = current;
     current = current.replace(POST_TAG_PATTERN, ' ');
   } while (current !== previous);
+
   return current;
 }
 
@@ -148,6 +151,7 @@ function mergeGaps(info, ai, now) {
   if (!merged.deadline && typeof ai.deadline === 'string') {
     merged.deadline = parseDeadline(`Deadline: ${ai.deadline}`, { now });
   }
+
   return merged;
 }
 
@@ -169,8 +173,10 @@ function classifyError(message) {
 function firstJsonObject(text) {
   const start = text.indexOf('{');
   if (start === -1) return null;
+
   let depth = 0;
   let inString = false;
+
   for (let i = start; i < text.length; i++) {
     const ch = text[i];
     if (inString) {
@@ -180,6 +186,7 @@ function firstJsonObject(text) {
     else if (ch === '{') depth++;
     else if (ch === '}' && --depth === 0) return JSON.parse(text.slice(start, i + 1));
   }
+
   return null;
 }
 

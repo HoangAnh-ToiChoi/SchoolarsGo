@@ -41,6 +41,7 @@ function planRows(rows, index, now) {
   const renewedIds = new Set();
   const renewTitles = new Set();
   let skipped = 0;
+
   for (const row of rows) {
     const { action, id } = decide(row, index, now);
     // Hai bài cùng khoá trong một lô chỉ làm mới dòng cũ một lần (bài của trang ưu tiên hơn đứng trước)
@@ -55,6 +56,7 @@ function planRows(rows, index, now) {
       renewTitles.add(row.title);
     } else skipped++;
   }
+
   return { toInsert, toUpdate, toRenew, skipped };
 }
 

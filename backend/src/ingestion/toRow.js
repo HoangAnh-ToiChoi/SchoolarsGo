@@ -14,6 +14,7 @@ function toRow({ post, info, score, now }) {
   const deadline = toStoredDeadline(info.deadline);
   const country = toCountryValue(info.country);
   const degree = VALID_DEGREES.has(info.degree) ? info.degree : 'Any';
+
   return {
     title: truncate(cleanTitle(post.title), 500),
     provider: truncate(info.provider || 'Unknown', 255),
@@ -82,6 +83,7 @@ function dedupKey(title) {
   const cleaned = withoutYears.replace(/[^a-z0-9\s]/g, ' ');
   const words = cleaned.split(/\s+/).filter((w) => w && !STOP_WORDS.has(w));
   const key = words.join('-').slice(0, 200);
+
   return key || null;
 }
 
