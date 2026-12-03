@@ -534,9 +534,11 @@ Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông
 
 `application_id` lấy theo trạng thái hiện tại: có đơn nháp → id đơn (FE mở `/applications/:id`, kể cả khi lưu trước rồi mới tạo nháp); `null` → nhắc học bổng đã lưu (FE mở trang học bổng).
 
-### GET /api/notifications/channel
+### GET /api/channels/user
 
-Tên kênh Supabase Realtime của người đang đăng nhập: `{ "topic": "user:<uuid ngẫu nhiên>" }`. Khi có thông báo mới, DB phát Broadcast event `notification` lên kênh này (migration `010_realtimeSignals.sql`). Tín hiệu không mang dữ liệu: FE nhận xong gọi lại `GET /api/notifications`. 404 `NOTIFICATION_CHANNEL_NOT_FOUND` khi DB chưa chạy migration 010; khi đó FE chỉ dùng tự làm mới 5 phút.
+Vé nghe kênh Realtime **riêng tư** của người đang đăng nhập (`docs/realtimeChannels/plan.md`): `{ "topic": "user:<uuid>", "token": "<JWT ES256>", "expires_at": "<ISO>" }`. Vé sống 15 phút, FE `realtime.setAuth(token)` rồi mở kênh `private: true`, xin vé mới trước `expires_at`. Cần `auth` nên phiên bị thu hồi thì 401 `SESSION_REVOKED`. 404 `CHANNEL_NOT_FOUND` khi chưa có kênh hoặc BE chưa cấu hình `REALTIME_SIGNING_PRIVATE_KEY`; khi đó FE chỉ dùng tự làm mới 5 phút. Đã thay `GET /api/notifications/channel` (bỏ).
+
+Khi có thông báo mới, DB phát Broadcast event `notification` lên kênh này (migration `010_realtimeSignals.sql`, kênh private từ `022_realtimePrivateChannels.sql`). Tín hiệu không mang dữ liệu: FE nhận xong gọi lại `GET /api/notifications`.
 
 Trang chủ nghe kênh công khai `scholarships`, event `inserted`, payload `{ "count": <số học bổng mới đang mở> }`, phát mỗi câu INSERT vào `scholarships` (ingestion).
 
@@ -666,7 +668,7 @@ Get scholarship recommendations based on user profile (auth required).
 | GET | /api/notifications | ✅ Implemented (10/11/2026) | Nhắc hạn 14/7/1 ngày + `new_match` (tối đa 20, ẩn sau 30 ngày) + meta.unread |
 | PATCH | /api/notifications/:id/read | ✅ Implemented (10/11/2026) | 404 nếu không phải của người dùng |
 | PATCH | /api/notifications/readAll | ✅ Implemented (10/11/2026) | — |
-| GET | /api/notifications/channel | ✅ Implemented (25/11/2026) | Kênh realtime của chuông |
+| GET | /api/channels/user | ✅ Implemented (03/12/2026) | Vé nghe kênh realtime riêng tư (thay `/notifications/channel`) |
 | GET | /api/alerts | ✅ Implemented (12/2026) | Theo dõi của người dùng |
 | POST | /api/alerts | ✅ Implemented (12/2026) | Tối đa 5; 409 trùng / đủ giới hạn |
 | PATCH | /api/alerts/:id | ✅ Implemented (12/2026) | Bật / tắt; 404 nếu không phải của người dùng |

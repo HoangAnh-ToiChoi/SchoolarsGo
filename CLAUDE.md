@@ -144,6 +144,7 @@ backend/src/
   middlewares/         auth (auth, optionalAuth), requireRole, validate, upload, rateLimiter
   jobs/                tự nạp hàm start*: nhắc hạn 7:00, kéo học bổng CN 2:00, tắt học bổng quá hạn 3:00 (kéo tăng dần mỗi 2 giờ: .github/workflows/ingest.yml)
   ingestion/           module kéo học bổng, tự chứa (đọc index.js trước)
+  channels/            vé Realtime riêng tư, tự chứa (index.js · services/ models/ constants/ riêng); BE chính chỉ gọi qua index.js, khối này không gọi ngược service BE chính
   configs/ validations/ utils/   CORS, DB, JWT, mail, Supabase · schema zod theo nghiệp vụ · hash, hàm thuần dùng chung
   docs/swagger/        đặc tả OpenAPI cho /api-docs: index.js gộp, mỗi nhóm route một *.paths.js, mảnh chung ở shared.js
 backend/scripts/migrations/  000_baseline.sql + 00N_tenMigration.sql, đánh số tăng dần, chạy lại không lỗi; dựng DB = npm run migrate
