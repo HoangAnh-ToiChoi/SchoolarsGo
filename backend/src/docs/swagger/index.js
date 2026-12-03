@@ -3,6 +3,7 @@ import swaggerJsdoc from 'swagger-jsdoc';
 
 import { applicationPaths } from './applications.paths.js';
 import { authPaths } from './auth.paths.js';
+import { channelPaths } from './channels.paths.js';
 import { documentPaths, profilePaths } from './profile.paths.js';
 import { recommendPaths } from './recommend.paths.js';
 import { savedPaths, scholarshipPaths } from './scholarships.paths.js';
@@ -59,6 +60,7 @@ const definition = {
     ...applicationPaths,
     ...savedPaths,
     ...recommendPaths,
+    ...channelPaths,
   },
   // Giữ đúng vị trí cũ ở gốc đặc tả (ngoài components) để bản tách không đổi nội dung /api-docs
   schemas: { ...userSchemas, ...scholarshipSchemas },

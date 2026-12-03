@@ -34,6 +34,19 @@ module.exports = {
   },
   overrides: [
     {
+      // channels/ là khối tự chứa (CLAUDE.md 4.2): bên ngoài chỉ được gọi qua channels/index.js
+      files: ['src/**/*.js'],
+      excludedFiles: ['src/channels/**'],
+      rules: {
+        'no-restricted-imports': ['error', {
+          patterns: [{
+            group: ['~/channels/services/*', '~/channels/models/*', '~/channels/constants/*'],
+            message: 'Chỉ import từ ~/channels/index.js; services, models, constants của channels/ là nội bộ.',
+          }],
+        }],
+      },
+    },
+    {
       files: ['scripts/**/*.js'],
       rules: {
         'no-console': 'off',
