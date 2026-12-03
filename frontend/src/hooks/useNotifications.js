@@ -4,12 +4,11 @@ import { useSelector } from 'react-redux';
 import { notificationService } from '~/services/notification.service';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { useRealtimeSignal } from '~/hooks/useRealtimeSignal';
+import { useUserChannel } from '~/hooks/useUserChannel';
 import { REALTIME_NOTIFICATION_EVENT } from '~/utils/constants';
-import { isRealtimeEnabled } from '~/utils/realtime';
-import { toPage, toPayload } from '~/utils/apiPayload';
+import { toPage } from '~/utils/apiPayload';
 
 const KEY = ['notifications'];
-const CHANNEL_KEY = ['notificationChannel']; // không lồng dưới KEY: invalidate KEY theo tiền tố sẽ tải lại cả kênh
 // Dự phòng khi realtime tắt hoặc mất kết nối: mở tab lâu thì vẫn thấy nhắc hạn mới
 const REFRESH_MS = 5 * 60 * 1000;
 
@@ -27,14 +26,8 @@ export function useNotifications() {
   });
 
   // Có thông báo mới thì DB phát tín hiệu lên kênh riêng của người dùng → tải lại danh sách ngay
-  const channel = useQuery({
-    queryKey: CHANNEL_KEY,
-    queryFn: () => notificationService.getChannel().then((res) => toPayload(res)?.topic ?? null),
-    enabled: isAuthenticated && isRealtimeEnabled(),
-    staleTime: Infinity,
-    retry: false, // DB chưa chạy migration 010 thì thôi, đã có tự làm mới
-  });
-  useRealtimeSignal(channel.data, REALTIME_NOTIFICATION_EVENT, () => queryClient.invalidateQueries({ queryKey: KEY, exact: true }));
+  const ticket = useUserChannel();
+  useRealtimeSignal(ticket, REALTIME_NOTIFICATION_EVENT, () => queryClient.invalidateQueries({ queryKey: KEY, exact: true }));
 
   // Đánh dấu ngay trên giao diện, lỗi thì trả lại như cũ
   const optimistic = (isTarget) => ({

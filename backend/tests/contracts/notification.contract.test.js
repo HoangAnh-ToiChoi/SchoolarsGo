@@ -119,18 +119,6 @@ test('refreshUserReminders: lỗi DB chỉ ghi log, không ném', async () => {
   }
 });
 
-test('getChannel trả kênh realtime ngẫu nhiên của chính người dùng', async () => {
-  const asked = [];
-  modelRef.current = { ...fakeRepo(), findRealtimeTopic: async (userId) => { asked.push(userId); return 'a1b2'; } };
-  assert.deepEqual(await notificationService.getChannel('u1'), { topic: 'user:a1b2' });
-  assert.deepEqual(asked, ['u1']);
-});
-
-test('getChannel: chưa có kênh (DB chưa chạy migration 010) → 404, chuông vẫn dùng cách tự làm mới', async () => {
-  modelRef.current = { ...fakeRepo(), findRealtimeTopic: async () => null };
-  await assert.rejects(notificationService.getChannel('u1'), { code: 'NOTIFICATION_CHANNEL_NOT_FOUND', statusCode: 404 });
-});
-
 test('R25: hạn có múi giờ (ISO Z / +07:00 / Date) đổi sang ngày giờ VN; hạn không múi giờ giữ nguyên ngày', () => {
   assert.equal(toVnDate('2026-12-01T17:00:00Z'), '2026-12-02');
   assert.equal(toVnDate('2026-12-01T16:59:59.000Z'), '2026-12-01');

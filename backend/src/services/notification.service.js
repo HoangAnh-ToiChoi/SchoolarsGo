@@ -1,7 +1,7 @@
 import { AppError, notification as notificationErrors } from '~/constants/errors.js';
 import notificationModel from '~/models/notification.model.js';
 import {
-  NEW_MATCH_LIMIT, NEW_MATCH_VISIBLE_DAYS, NOTIFICATION_INSERT_CHUNK, NOTIFICATION_TOPIC_PREFIX, NOTIFICATION_TYPE,
+  NEW_MATCH_LIMIT, NEW_MATCH_VISIBLE_DAYS, NOTIFICATION_INSERT_CHUNK, NOTIFICATION_TYPE,
 } from '~/constants/notification.js';
 import { DAY_MS, REMIND_DAYS, vnToday, addDays, toVnDate, daysBetween, milestoneFor } from '~/utils/deadline.js';
 
@@ -167,16 +167,6 @@ class NotificationService {
       parts.push(items.slice(start, start + size));
     }
     return parts;
-  }
-
-  /**
-   * Kênh Supabase Realtime để chuông cập nhật ngay khi có thông báo mới. Tín hiệu không mang dữ liệu:
-   * FE nhận xong gọi lại getAll. Tên kênh ngẫu nhiên theo người dùng nên chỉ trả cho chính họ.
-   */
-  async getChannel(userId) {
-    const topic = await notificationModel.findRealtimeTopic(userId);
-    if (!topic) throw new AppError(notificationErrors.CHANNEL_NOT_FOUND);
-    return { topic: `${NOTIFICATION_TOPIC_PREFIX}${topic}` };
   }
 
   async markRead(userId, notificationId) {

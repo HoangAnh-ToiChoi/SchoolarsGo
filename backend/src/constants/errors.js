@@ -116,7 +116,11 @@ const saved = Object.freeze({
 // Thông báo (notification.service)
 const notification = Object.freeze({
   NOT_FOUND: { statusCode: 404, code: 'NOTIFICATION_NOT_FOUND', message: 'Không tìm thấy thông báo.' },
-  CHANNEL_NOT_FOUND: { statusCode: 404, code: 'NOTIFICATION_CHANNEL_NOT_FOUND', message: 'Chưa có kênh thông báo tức thời.' },
+});
+
+// Kênh realtime (channels/)
+const channel = Object.freeze({
+  NOT_FOUND: { statusCode: 404, code: 'CHANNEL_NOT_FOUND', message: 'Chưa có kênh thông báo tức thời.' },
 });
 
 // Theo dõi bộ lọc (alert.service)
@@ -190,4 +194,4 @@ class AppError extends Error {
 }
 
 // AppError cần `new` ở mọi nơi nên xuất theo tên (ngoại lệ của quy ước "chỉ export default bản dùng chung")
-export { authorization, common, postgres, multer, cv, application, scholarship, saved, notification, alert, document, upload, health, profile, recommend, admin, AppError };
+export { authorization, common, postgres, multer, cv, application, scholarship, saved, notification, channel, alert, document, upload, health, profile, recommend, admin, AppError };

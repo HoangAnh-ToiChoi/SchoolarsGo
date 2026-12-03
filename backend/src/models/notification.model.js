@@ -54,17 +54,6 @@ class NotificationModel {
     if (error) throw error;
   }
 
-  /** Tên kênh realtime ngẫu nhiên của người dùng (migration 010). */
-  async findRealtimeTopic(userId) {
-    const { data, error } = await getSupabase()
-      .from('users')
-      .select('realtime_topic')
-      .eq('id', userId)
-      .maybeSingle();
-    if (error) throw error;
-    return data?.realtime_topic ?? null;
-  }
-
   /** Thông báo mới nhất của một loại; `since` (nếu có) bỏ thông báo cũ hơn mốc này. */
   async findByUserAndType(userId, type, { limit, since = null }) {
     let q = getSupabase()
