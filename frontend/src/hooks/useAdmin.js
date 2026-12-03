@@ -4,13 +4,15 @@ import toast from 'react-hot-toast';
 import adminService from '~/services/admin.service';
 import { RECOMMEND_KEY } from '~/hooks/useRecommend';
 import { toPage, toPayload } from '~/utils/apiPayload';
+import { ELIGIBILITY_KEY } from '~/utils/constants';
 
 const USERS_KEY = ['admin', 'users'];
 const SCHOLARSHIPS_KEY = ['scholarships'];
 // Thêm học bổng: danh sách (kể cả nổi bật), quốc gia và gợi ý có thể đổi
 const CREATED_KEYS = [SCHOLARSHIPS_KEY, ['countries'], RECOMMEND_KEY];
-// Sửa / xóa học bổng: trang chi tiết, đã lưu, danh sách + chi tiết đơn và gợi ý cũng nhúng dữ liệu học bổng
-const SCHOLARSHIP_KEYS = [...CREATED_KEYS, ['scholarship'], ['saved'], ['applications'], ['application']];
+// Sửa / xóa học bổng: trang chi tiết, đã lưu, danh sách + chi tiết đơn và gợi ý cũng nhúng dữ liệu học bổng;
+// kết quả "Bạn có đủ điều kiện?" tính từ yêu cầu của học bổng (bậc học, quốc tịch, tuổi…)
+const SCHOLARSHIP_KEYS = [...CREATED_KEYS, ['scholarship'], ['saved'], ['applications'], ['application'], ELIGIBILITY_KEY];
 
 // Mọi thao tác admin cùng một nhịp: gọi API → làm mới danh sách liên quan → báo kết quả
 function useAdminMutation(mutationFn, { invalidate, success, failure }) {

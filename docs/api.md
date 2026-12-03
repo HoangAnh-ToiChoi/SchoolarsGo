@@ -185,6 +185,37 @@ Get scholarship detail.
 
 ---
 
+### GET /api/scholarships/:id/eligibility
+Xét hồ sơ người đang đăng nhập với 5 điều kiện cứng của học bổng (auth required). `:id` là UUID (slug → 400).
+
+**Response 200:**
+```json
+{
+  "success": true,
+  "data": {
+    "overall": "ineligible",
+    "checks": [
+      { "criterion": "degree", "status": "pass", "need": "Thạc sĩ", "have": "Thạc sĩ" },
+      { "criterion": "gpa", "status": "fail", "need": "3.5/4", "have": "3.4/4" },
+      { "criterion": "ielts", "status": "pass", "need": "6.5", "have": "7.0 (quy đổi từ TOEFL iBT 100)" },
+      { "criterion": "nationality", "status": "unknown", "need": null, "have": "VN" },
+      { "criterion": "maxAge", "status": "unknown", "need": "tối đa 35 tuổi", "have": null }
+    ]
+  }
+}
+```
+
+- `status`: `pass` | `fail` | `unknown`. `overall`: `ineligible` nếu có `fail`; `unknown` nếu không có `fail` nhưng có `unknown`; còn lại `eligible`.
+- `need: null` = học bổng không ghi yêu cầu; `have: null` = hồ sơ chưa có giá trị.
+- `degree`: bậc học (kể cả "Mọi bậc học") chỉ được kết luận `pass` / `fail` khi `degree_source` thuộc nguồn tin cậy; nguồn khác trả `unknown`, `need` kèm "(chưa chắc, xem bài gốc)".
+- `ielts`: điểm cao nhất từ `certificates` và `english_level`. Chỉ quy đổi tên chứng chỉ khớp chính xác (IELTS / IELTS Academic, TOEFL / TOEFL iBT, TOEIC / TOEIC L&R / TOEIC Listening & Reading); TOEIC Speaking, TOEFL ITP… và TOEFL ≤ 6 (có thể là thang 1–6) không quy đổi.
+- `nationality`: `need` là các mã ISO nối bằng `", "`, `have` là mã ISO; FE tự hiện tên nước.
+- Lỗi: 400 `VALIDATION_ERROR` (id không phải UUID), 401, 404 `SCHOLARSHIP_NOT_FOUND` (không có, đã tắt hoặc đã hết hạn).
+- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`) chỉ do admin nhập qua `POST` / `PATCH /api/admin/scholarships`; bộ kéo học bổng không điền, nên để trống là "Chưa rõ". Mã quốc tịch phải có trong ISO 3166-1 alpha-2 (`UK` tự đổi thành `GB`), sai → 400. `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
+- Thay đổi có chủ ý của phần này: C26–C28 trong `docs/intentionalChanges.md`.
+
+---
+
 ## Profile
 
 ### GET /api/profile
@@ -217,9 +248,13 @@ Update profile (auth required).
 {
   "gpa": 3.6,
   "target_country": "Australia",
-  "english_level": "IELTS 7.5"
+  "english_level": "IELTS 7.5",
+  "certificates": [{ "type": "TOEIC", "score": 800 }, { "type": "CEFR", "level": "B2" }]
 }
 ```
+
+- `gpa`, `target_degree`, `nationality`, `birth_year` nhận `null` để xóa giá trị (không đổi thành 0 / chuỗi rỗng).
+- `certificates` (tối đa 10): mỗi mục có `score` hoặc `level`. Điểm theo thang của loại: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120; ngoài thang → 400.
 
 ---
 
@@ -650,6 +685,7 @@ Get scholarship recommendations based on user profile (auth required).
 | PATCH | /api/auth/password | ✅ Implemented | Đổi mật khẩu, đá các thiết bị khác |
 | GET | /api/scholarships | ✅ Implemented | Filters: country, degree, min_gpa, search, language, coverage, featured... Pagination. Raw SQL. |
 | GET | /api/scholarships/:id | ✅ Implemented | Detail. is_active + ngày hạn >= hôm nay giờ VN. |
+| GET | /api/scholarships/:id/eligibility | ✅ Implemented (AI gợi ý Phần 2) | Auth. Xét bậc học, GPA, IELTS, quốc tịch, tuổi: pass / fail / unknown |
 | GET | /api/scholarships/featured | ✅ Implemented | Top 6 featured scholarships |
 | GET | /api/scholarships/countries | ✅ Implemented | Distinct country list |
 | GET | /api/profile | ✅ Implemented | UPSERT: INSERT ON CONFLICT DO UPDATE. Raw SQL, < 100ms. |

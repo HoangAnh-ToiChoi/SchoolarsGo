@@ -1,7 +1,18 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildLoginUrl, safeRedirectPath } from './session.js';
+import { buildLoginPath, buildLoginUrl, safeRedirectPath } from './session.js';
+
+describe('buildLoginPath', () => {
+  it('giữ cả query và #neo của trang đang xem để đăng nhập xong quay lại đúng chỗ', () => {
+    const path = buildLoginPath('/scholarships/chevening', '?tab=1', '#dieuKien');
+    assert.equal(path, `/login?redirect=${encodeURIComponent('/scholarships/chevening?tab=1#dieuKien')}`);
+  });
+
+  it('không có query, #neo thì chỉ còn pathname', () => {
+    assert.equal(buildLoginPath('/saved'), `/login?redirect=${encodeURIComponent('/saved')}`);
+  });
+});
 
 describe('buildLoginUrl', () => {
   it('bản GitHub Pages: giữ base ở URL đăng nhập, bỏ base khỏi redirect', () => {

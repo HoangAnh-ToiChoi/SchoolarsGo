@@ -1,5 +1,6 @@
 import getSupabase from '~/configs/supabase.js';
 import * as database from '~/configs/database.config.js';
+import { ELIGIBILITY_SCHOLARSHIP_COLUMNS } from '~/constants/eligibility.js';
 import { applyScholarshipFilters, onlyOpen } from '~/utils/scholarshipFilter.js';
 
 class ScholarshipModel {
@@ -59,6 +60,18 @@ class ScholarshipModel {
 
     const isSaved = await this.#checkSavedStatus(userId, scholarship.id);
     return { ...scholarship, is_saved: isSaved };
+  }
+
+  /** Cột xét điều kiện của một học bổng đang mở (cùng điều kiện với trang chi tiết). Không có / đã tắt / hết hạn → null. */
+  async findEligibilityById(id) {
+    const query = getSupabase()
+      .from('scholarships')
+      .select(ELIGIBILITY_SCHOLARSHIP_COLUMNS)
+      .eq('id', id);
+    const { data, error } = await onlyOpen(query).maybeSingle();
+    if (error) throw error;
+
+    return data;
   }
 
   async #attachSavedStatus(rows, userId) {

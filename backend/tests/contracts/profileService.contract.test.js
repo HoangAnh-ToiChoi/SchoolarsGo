@@ -36,6 +36,12 @@ test('GPA lớn hơn thang đã khai → 400, không ghi', async () => {
   assert.deepEqual(saved, {});
 });
 
+test('xóa GPA và bậc học mong muốn: ghi null, không báo lỗi, không đổi gpa_scale', async () => {
+  const saved = captureUpsert();
+  await profileService.updateProfile('u1', { gpa: null, target_degree: null });
+  assert.deepEqual(saved, { gpa: null, target_degree: null });
+});
+
 test('không gửi GPA thì không đụng tới gpa_scale', async () => {
   const saved = captureUpsert();
   await profileService.updateProfile('u1', { bio: 'xin chào' });

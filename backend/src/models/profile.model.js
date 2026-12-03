@@ -1,5 +1,6 @@
 import getSupabase from '~/configs/supabase.js';
 import { PROFILE_UPDATABLE_FIELDS } from '~/constants/profile.js';
+import { ELIGIBILITY_PROFILE_COLUMNS } from '~/constants/eligibility.js';
 
 // Cột trả về cho FE: cột ghi được qua PUT /profile + khóa và mốc thời gian
 const PROFILE_COLUMNS = ['id', 'user_id', ...PROFILE_UPDATABLE_FIELDS, 'created_at', 'updated_at'].join(', ');
@@ -36,6 +37,18 @@ class ProfileModel {
       const { error: userError } = await getSupabase().from('users').update(userUpdate).eq('id', userId);
       if (userError) throw userError;
     }
+
+    return data;
+  }
+
+  /** Cột xét điều kiện của hồ sơ. Chưa có hồ sơ → null (không tạo hồ sơ rỗng như findByUserId). */
+  async findEligibilityByUserId(userId) {
+    const { data, error } = await getSupabase()
+      .from('profiles')
+      .select(ELIGIBILITY_PROFILE_COLUMNS)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) throw error;
 
     return data;
   }

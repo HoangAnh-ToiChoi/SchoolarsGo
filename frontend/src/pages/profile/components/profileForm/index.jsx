@@ -4,9 +4,12 @@ import { Sparkles } from 'lucide-react';
 import { useUpdateProfile } from '~/hooks/useProfile';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/utils/cn';
-import { PROFILE_SIGNAL_FIELDS, FUTURE_SIGNAL_FIELDS, FAST_FILL_SLOT, CONTROL_CLASS as controlClass } from '~/pages/profile/constants';
-import { validateGPA } from '~/pages/profile/helpers';
+import { PROFILE_SIGNAL_FIELDS, ELIGIBILITY_FIELDS, FUTURE_SIGNAL_FIELDS, FAST_FILL_SLOT, CONTROL_CLASS as controlClass } from '~/pages/profile/constants';
+import { validateGPA, validateBirthYear, toProfilePayload, withCurrentOption } from '~/pages/profile/helpers';
 import { getProfileCompletion } from '~/utils/profileCompletion';
+
+// Ô nhập thật: trường tín hiệu cho gợi ý + quốc tịch, năm sinh (xét điều kiện học bổng)
+const FORM_FIELDS = [...PROFILE_SIGNAL_FIELDS, ...ELIGIBILITY_FIELDS];
 
 export default function ProfileForm({ profile = {} }) {
   const updateProfile = useUpdateProfile();
@@ -30,12 +33,14 @@ export default function ProfileForm({ profile = {} }) {
       const gpaErr = validateGPA(gpaVal);
       if (gpaErr) newErrors.gpa = gpaErr;
     }
+    const birthYearErr = validateBirthYear(form.birth_year, new Date().getFullYear());
+    if (birthYearErr) newErrors.birth_year = birthYearErr;
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
     setErrors({});
-    updateProfile.mutate(form);
+    updateProfile.mutate(toProfilePayload(form));
   };
 
   return (
@@ -82,7 +87,7 @@ export default function ProfileForm({ profile = {} }) {
 
       {/* Dynamic Fields (OCP) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {PROFILE_SIGNAL_FIELDS.map((field) => {
+        {FORM_FIELDS.map((field) => {
           const val = form[field.key] !== undefined ? form[field.key] : (profile[field.key] ?? '');
           const err = errors[field.key];
           const isSpan2 = field.colSpan === 2;
@@ -101,7 +106,7 @@ export default function ProfileForm({ profile = {} }) {
                   className={controlClass}
                 >
                   <option value="">{field.placeholder}</option>
-                  {field.options?.map((opt) => (
+                  {withCurrentOption(field.options, val, field.toLabel).map((opt) => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                   ))}
                 </select>

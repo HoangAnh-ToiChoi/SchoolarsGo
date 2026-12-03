@@ -14,5 +14,8 @@ export function toScholarshipForm(scholarship) {
     deadline: scholarship.deadline ? scholarship.deadline.split('T')[0] : '',
     summary: scholarship.summary || '',
     requirements: scholarship.requirements || '',
+    // Cột mảng mã quốc gia → ô chữ "VN, LA"; null (chưa rõ) → ô trống
+    eligible_nationalities: (scholarship.eligible_nationalities ?? []).join(', '),
+    max_age: scholarship.max_age ?? '',
   };
 }

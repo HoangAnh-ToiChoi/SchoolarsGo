@@ -3,12 +3,9 @@ import cvTextService from '~/services/cvText.service.js';
 import removeContactInfo from '~/utils/removeContactInfo.js';
 import keepBirthYearOnly from '~/utils/keepBirthYearOnly.js';
 import withTimeout from '~/utils/withTimeout.js';
-import { toGpa4 } from '~/utils/gpa.js';
+import { toGpa4 } from '~/utils/eligibility.js';
 import { CV_PROMPT } from '~/constants/cvPrompt.js';
-import {
-  CV_AI_TIMEOUT_MS, CV_GENERATION_CONFIG, CV_TAG_OPEN, CV_TAG_CLOSE,
-  CV_IELTS_NAME, CV_IELTS_MAX_SCORE,
-} from '~/constants/cv.js';
+import { CV_AI_TIMEOUT_MS, CV_GENERATION_CONFIG, CV_TAG_OPEN, CV_TAG_CLOSE } from '~/constants/cv.js';
 import { AppError, cv as cvErrors } from '~/constants/errors.js';
 import { cvDraftSchema } from '~/validations/cvDraft.validation.js';
 
@@ -48,15 +45,13 @@ class CvExtractService {
     return parsed.data;
   }
 
-  #hasValidScore(certificate) {
-    const isIelts = certificate.type.toLowerCase() === CV_IELTS_NAME;
-    return !isIelts || certificate.score <= CV_IELTS_MAX_SCORE;
-  }
-
   #toDraft(parsed) {
+    const gpa4 = toGpa4(parsed.gpa, parsed.gpa_scale);
+
     return {
-      gpa: toGpa4(parsed.gpa, parsed.gpa_scale),
-      certificates: parsed.certificates?.filter(certificate => this.#hasValidScore(certificate)),
+      // Không đọc được thì bỏ hẳn trường (undefined), không gửi null: FE gửi lại null thì z.coerce biến thành GPA 0
+      gpa: gpa4 ?? undefined,
+      certificates: parsed.certificates,
       birth_year: parsed.birth_year,
       current_degree: parsed.current_degree,
       major: parsed.major,

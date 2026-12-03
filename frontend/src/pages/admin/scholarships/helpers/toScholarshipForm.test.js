@@ -8,7 +8,8 @@ describe('toScholarshipForm', () => {
     const form = toScholarshipForm(null);
     assert.equal(form.title, '');
     assert.equal(form.amount, '');
-    assert.equal(Object.keys(form).length, 10);
+    assert.equal(Object.keys(form).length, 12);
+    assert.equal(form.eligible_nationalities, '');
   });
 
   it('sửa thì lấy dữ liệu học bổng, cắt giờ khỏi hạn nộp, giữ số tiền 0', () => {
@@ -17,5 +18,15 @@ describe('toScholarshipForm', () => {
     assert.equal(form.amount, 0);
     assert.equal(form.deadline, '2026-12-31');
     assert.equal(form.provider, '');
+  });
+
+  it('sửa: danh sách quốc tịch thành chữ "VN, LA", tuổi tối đa giữ số; null thì ô trống', () => {
+    const filled = toScholarshipForm({ id: 1, eligible_nationalities: ['VN', 'LA'], max_age: 35 });
+    assert.equal(filled.eligible_nationalities, 'VN, LA');
+    assert.equal(filled.max_age, 35);
+
+    const empty = toScholarshipForm({ id: 1, eligible_nationalities: null, max_age: null });
+    assert.equal(empty.eligible_nationalities, '');
+    assert.equal(empty.max_age, '');
   });
 });

@@ -2,6 +2,16 @@
 
 Mục mới thêm ở trên cùng. Các phần "Lịch sử" bên dưới là nhật ký cũ gộp từ `DEVLOG.md`, `CHANGELOG.md` và `frontend/CHANGES.md`, giữ nguyên nội dung gốc.
 
+## 12/2026 — Xét điều kiện học bổng (AI gợi ý, Phần 2)
+
+- API mới `GET /api/scholarships/:id/eligibility` (cần đăng nhập): xét bậc học, GPA, IELTS, quốc tịch, tuổi tối đa; mỗi tiêu chí `pass` / `fail` / `unknown`, kèm `overall`.
+- Trang chi tiết học bổng có khối "Bạn có đủ điều kiện?" (Đạt / Thiếu / Chưa rõ); khách thấy nút "Đăng nhập để kiểm tra". Bản demo tính kết quả từ dữ liệu minh họa.
+- Admin nhập "Quốc tịch được nhận" và "Tuổi tối đa" của học bổng (bộ kéo học bổng không điền, để trống = chưa rõ). Hồ sơ có ô "Quốc tịch", "Năm sinh" thật (trước là "Sắp ra mắt"), xóa được giá trị.
+- Một nơi quy đổi điểm: `backend/src/constants/eligibility.js` + `utils/eligibility.js` (`toGpa4`, `toIelts`); bỏ `utils/gpa.js`.
+- Sau rà soát: điểm chứng chỉ kiểm theo thang của loại (TOEIC tới 990); quy đổi chỉ nhận đúng tên chứng chỉ, TOEFL ≤ 6 không quy đổi; "Mọi bậc học" chỉ Đạt khi nguồn bậc học tin cậy; admin nhập quốc tịch theo ISO 3166-1 (`UK` → `GB`); xóa được GPA và bậc học mong muốn.
+- Hồ sơ chọn được đủ 249 quốc tịch (tên tiếng Việt), khối điều kiện hiện tên nước; % hồ sơ hoàn thiện tính cả quốc tịch, năm sinh. Khối điều kiện chờ khôi phục phiên, báo tải chậm / chờ mạng; màn hẹp đặt khối này sau nội dung. Nhãn form admin gắn với ô.
+- **Thay đổi hành vi có chủ ý** (C26–C29 trong `docs/intentionalChanges.md`, file mới đưa danh sách C01–C25 vào `dev`): TOEFL iBT → IELTS theo bảng ETS (94–101 → 7.0, 79–93 → 6.5…) thay bảng cũ (94 → 7.5…), điểm gợi ý theo luật đổi theo; route mới `/eligibility`; admin / hồ sơ nhận các trường mới.
+
 ## 11/2026 — Lịch deadline mới, rút gọn CSS, dọn file cũ
 
 - Lịch deadline chỉ hiện mốc của riêng người dùng: hạn nộp học bổng đã lưu, hạn nộp và ngày hỏi lại kết quả (14 ngày sau khi nộp) của đơn ứng tuyển. Có chú thích màu, danh sách "Sắp tới", trạng thái rỗng. Sửa lỗi một học bổng hiện 2 lần; lấy tối đa 50 đơn thay vì 20.

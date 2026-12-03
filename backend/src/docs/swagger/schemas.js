@@ -12,6 +12,15 @@ import {
 const STRING = { type: 'string' };
 const BOOLEAN = { type: 'boolean' };
 
+// Cột của migration 008 dùng để xét điều kiện: null = chưa rõ (không phải "không giới hạn")
+const NULLABLE_COUNTRY_CODES = {
+  type: 'array',
+  items: { type: 'string', example: 'VN' },
+  nullable: true,
+  description: 'Mã ISO 3166-1 alpha-2 của quốc tịch được nhận (admin nhập, kiểm theo danh sách ISO); null = học bổng không ghi',
+};
+const NULLABLE_INTEGER = { type: 'integer', nullable: true };
+
 // Hai schema mà response lỗi và danh sách phân trang ở mọi nhóm route cùng trỏ tới
 const componentSchemas = {
   Error: {
@@ -68,6 +77,8 @@ const userSchemas = {
       target_major: NULLABLE_STRING,
       target_degree: NULLABLE_STRING,
       target_intake: NULLABLE_STRING,
+      nationality: { type: 'string', nullable: true, example: 'VN' },
+      birth_year: NULLABLE_INTEGER,
       created_at: DATE_TIME,
     },
   },
@@ -75,13 +86,25 @@ const userSchemas = {
     type: 'object',
     properties: {
       bio: STRING,
-      gpa: { type: 'number' },
+      gpa: { type: 'number', nullable: true, description: 'Theo gpa_scale; null để xóa' },
       gpa_scale: STRING,
       english_level: STRING,
       target_country: STRING,
       target_major: STRING,
-      target_degree: STRING,
+      target_degree: { type: 'string', nullable: true, description: 'Bachelor | Master | PhD | Any; null để xóa' },
       target_intake: STRING,
+      nationality: { type: 'string', nullable: true, description: 'Mã ISO 2 chữ; null để xóa', example: 'VN' },
+      birth_year: { type: 'integer', nullable: true, description: '1940 tới năm nay; null để xóa' },
+      certificates: {
+        type: 'array',
+        maxItems: 10,
+        description: 'Mỗi mục có score hoặc level. Thang điểm: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120',
+        items: {
+          type: 'object',
+          required: ['type'],
+          properties: { type: { type: 'string', example: 'TOEIC' }, score: { type: 'number', example: 800 }, level: { type: 'string', example: 'B2' } },
+        },
+      },
     },
   },
   Document: {
@@ -137,6 +160,8 @@ const scholarshipSchemas = {
       language: NULLABLE_STRING,
       min_gpa: NULLABLE_NUMBER,
       min_ielts: NULLABLE_NUMBER,
+      eligible_nationalities: NULLABLE_COUNTRY_CODES,
+      max_age: { ...NULLABLE_INTEGER, minimum: 10, maximum: 100, description: 'Tuổi tối đa; null = không ghi' },
       eligibility: NULLABLE_STRING,
       requirements: NULLABLE_STRING,
       benefits: NULLABLE_STRING,

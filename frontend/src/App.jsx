@@ -9,6 +9,7 @@ import { selectAuthLoading, selectIsAdmin, selectIsAuthenticated } from '~/store
 import { PAGE_LOADERS } from '~/pageLoaders';
 import { useSessionBootstrap } from '~/hooks/useAuth';
 import { ROUTES } from '~/utils/routes';
+import { buildLoginPath } from '~/utils/session';
 
 // Mỗi trang là một thư mục pages/<tên>/index.jsx, tải lười để giảm dung lượng lần đầu (hàm tải ở pageLoaders.js)
 const HomePage = lazy(PAGE_LOADERS.home);
@@ -39,7 +40,7 @@ function AdminRoute({ children }) {
   const location = useLocation();
 
   if (isLoading) return <PageLoader />;
-  if (!isAuthenticated) return <Navigate to={`${ROUTES.login}?redirect=${encodeURIComponent(`${location.pathname}${location.search}`)}`} replace />;
+  if (!isAuthenticated) return <Navigate to={buildLoginPath(location.pathname, location.search, location.hash)} replace />;
   if (!isAdmin) return <Navigate to={ROUTES.home} replace />;
 
   return children;

@@ -1,4 +1,5 @@
 import scholarshipService from '~/services/scholarship.service.js';
+import eligibilityService from '~/services/eligibility.service.js';
 
 class ScholarshipController {
   async getAll(req, res) {
@@ -18,6 +19,11 @@ class ScholarshipController {
 
   async getById(req, res) {
     const data = await scholarshipService.getById(req.params.id, req.user?.id);
+    return res.success(data);
+  }
+
+  async getEligibility(req, res) {
+    const data = await eligibilityService.checkScholarship(req.user.id, req.params.id);
     return res.success(data);
   }
 }

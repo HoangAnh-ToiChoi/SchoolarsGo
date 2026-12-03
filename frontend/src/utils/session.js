@@ -1,5 +1,11 @@
 import { ROUTES } from './routes.js';
 
+/** Đường dẫn trong app tới trang đăng nhập, đăng nhập xong quay lại đúng `pathname + search + hash` (dùng với <Link> / <Navigate>). */
+export function buildLoginPath(pathname, search = '', hash = '') {
+  const redirect = encodeURIComponent(`${pathname}${search}${hash}`);
+  return `${ROUTES.login}?redirect=${redirect}`;
+}
+
 /**
  * URL trang đăng nhập khi phiên hết hạn. `pathname` của trình duyệt có cả base (`/SchoolarsGo/`)
  * còn router đã gắn `basename`: phải bỏ base khỏi `redirect`, nếu không sẽ về `/SchoolarsGo/SchoolarsGo/...`.
@@ -8,10 +14,10 @@ export function buildLoginUrl({ base, pathname, search, hash = '', code }) {
   const basePath = base.replace(/\/$/, '');
   const insideBase = basePath && pathname.startsWith(`${basePath}/`);
   const appPath = insideBase ? pathname.slice(basePath.length) : pathname;
-  const redirect = encodeURIComponent(`${appPath}${search}${hash}`);
+  const loginPath = buildLoginPath(appPath, search, hash);
   const reason = code === 'SESSION_REVOKED' ? '&reason=SESSION_REVOKED' : '';
 
-  return `${basePath}${ROUTES.login}?redirect=${redirect}${reason}`;
+  return `${basePath}${loginPath}${reason}`;
 }
 
 // Trình duyệt coi "\" như "/" và bỏ ký tự điều khiển (tab, xuống dòng): "/\evil.com", "/<tab>/evil.com" thành "//evil.com"

@@ -25,20 +25,15 @@ const CV_GENERATION_CONFIG = Object.freeze({ responseMimeType: 'application/json
 // Tên lỗi thư viện pdfjs (unpdf) ném khi PDF hỏng, thiếu hoặc có mật khẩu
 const CV_FILE_ERROR_NAMES = Object.freeze(['InvalidPDFException', 'MissingPDFException', 'FormatError', 'PasswordException']);
 
-// Luật kiểm tra bản nháp AI trả về
+// Luật kiểm tra bản nháp AI trả về (thang điểm chứng chỉ theo loại: constants/eligibility.js)
 const CV_DEGREES = Object.freeze(['Bachelor', 'Master', 'PhD']);
 const CV_MAX_CERTIFICATES = 10;
 const CV_CERTIFICATE_TYPE_MAX = 20;
-const CV_CERTIFICATE_SCORE_MAX = 120;
 const CV_CERTIFICATE_LEVEL_MAX = 20;
 const CV_BIRTH_YEAR_MIN = 1940;
 const CV_BIRTH_YEAR_MAX = new Date().getFullYear();
 const CV_MAJOR_MAX = 100;
 const CV_EXPERIENCE_MAX = 2000;
-const CV_IELTS_NAME = 'ielts';
-const CV_IELTS_MAX_SCORE = 9;
-const GPA_TARGET_SCALE = 4;
-const GPA_DECIMALS = 2;
 
 // Xóa thông tin liên hệ và giấy tờ tùy thân trước khi gửi chữ CV cho AI bên ngoài (R17). Mỗi mẫu chỉ dùng lượng từ đơn giản, không lồng nhau, để chuỗi dài không làm regex chạy mãi
 const CV_HIDDEN_MARK = '[ẩn]';
@@ -71,8 +66,7 @@ export {
   CV_MAX_FILE_SIZE, CV_UPLOAD_FIELD, CV_FILE_NAME_PATTERN, CV_FILE_NAME_ERROR, CV_MIME,
   CV_READ_TIMEOUT_MS, CV_AI_TIMEOUT_MS, CV_MIN_TEXT_LENGTH, CV_MAX_TEXT_LENGTH, CV_RATE_WINDOW_MS,
   CV_TAG_OPEN, CV_TAG_CLOSE, CV_GENERATION_CONFIG,
-  CV_DEGREES, CV_MAX_CERTIFICATES, CV_CERTIFICATE_TYPE_MAX, CV_CERTIFICATE_SCORE_MAX, CV_MAJOR_MAX, CV_EXPERIENCE_MAX,
+  CV_DEGREES, CV_MAX_CERTIFICATES, CV_CERTIFICATE_TYPE_MAX, CV_MAJOR_MAX, CV_EXPERIENCE_MAX,
   CV_CERTIFICATE_LEVEL_MAX, CV_BIRTH_YEAR_MIN, CV_BIRTH_YEAR_MAX, CV_BIRTH_DATE_PATTERN,
-  CV_IELTS_NAME, CV_IELTS_MAX_SCORE, GPA_TARGET_SCALE, GPA_DECIMALS,
   CV_HIDDEN_MARK, CV_CONTACT_PATTERNS, CV_FILE_ERROR_NAMES,
 };

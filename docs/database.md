@@ -60,6 +60,12 @@
 | target_major | varchar(255) | NULLABLE | Ngành học mong muốn |
 | target_degree | varchar(50) | NULLABLE | Bậc học (Bachelor, Master, PhD) |
 | target_intake | varchar(50) | NULLABLE | Kỳ nhập học dự kiến |
+| current_degree | varchar(20) | NULLABLE | Bậc đang học (Bachelor, Master, PhD), migration 008 |
+| major | varchar(100) | NULLABLE | Ngành đang học, migration 008 |
+| nationality | char(2) | NULLABLE | Mã ISO quốc tịch (VN…), migration 008. NULL = chưa khai → xét điều kiện "Chưa rõ" |
+| birth_year | smallint | NULLABLE, CHECK 1940–2100 | Năm sinh, migration 008. NULL = chưa khai |
+| experience | text | NULLABLE | Kinh nghiệm, migration 008 |
+| certificates | jsonb | NOT NULL, DEFAULT '[]', CHECK là mảng | `[{ "type": "ielts", "score": 7.0 }]`, migration 008 |
 | created_at | timestamp | DEFAULT now() | Thời điểm tạo |
 | updated_at | timestamp | DEFAULT now() | Thời điểm cập nhật |
 
@@ -111,6 +117,8 @@
 | language | varchar(50) | NULLABLE | Ngôn ngữ giảng dạy |
 | min_gpa | decimal(3,2) | NULLABLE | GPA tối thiểu (thang 4.0) |
 | min_ielts | decimal(2,1) | NULLABLE | IELTS tối thiểu |
+| eligible_nationalities | text[] | NULLABLE | Mã ISO quốc tịch được nhận, migration 008. **NULL = học bổng không ghi → "Chưa rõ"**, không phải "nhận mọi quốc tịch". Chỉ admin nhập; bộ kéo học bổng không điền |
+| max_age | smallint | NULLABLE, CHECK 10–100 | Tuổi tối đa, migration 008. NULL = không ghi → "Chưa rõ". Chỉ admin nhập |
 | eligibility | text | NULLABLE | Điều kiện ứng tuyển |
 | requirements | text | NULLABLE | Hồ sơ yêu cầu |
 | benefits | text | NULLABLE | Quyền lợi |
@@ -122,6 +130,8 @@
 | source | varchar(100) | NULLABLE | Nguồn (scholars4dev, own...) |
 | created_at | timestamp | DEFAULT now() | Thời điểm tạo |
 | updated_at | timestamp | DEFAULT now() | Thời điểm cập nhật |
+
+> Ghi chú trong `backend/scripts/migrations/008_profileEligibility.sql` ("NULL = nhận mọi quốc tịch") đã cũ: từ AI gợi ý Phần 2, NULL nghĩa là chưa rõ (`eligibility.service`). Không sửa migration đã chạy; mô tả đúng là bảng trên.
 
 **Indexes:**
 - `CREATE INDEX idx_scholarships_country ON scholarships(country);`

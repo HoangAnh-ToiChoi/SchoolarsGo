@@ -47,4 +47,9 @@ const scholarshipQuerySchema = z.object({
   search: z.string().max(255).optional(),
 });
 
-export { scholarshipQuerySchema, DEGREES };
+// GET /scholarships/:id/eligibility chỉ nhận UUID (trang chi tiết đã có id sau khi tải theo slug)
+const scholarshipIdParamsSchema = z.object({
+  id: z.string().uuid('id học bổng phải là UUID hợp lệ'),
+});
+
+export { scholarshipQuerySchema, scholarshipIdParamsSchema, DEGREES };

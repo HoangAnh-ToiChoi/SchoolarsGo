@@ -15,8 +15,11 @@ export const DEMO_PROFILE = {
   target_country: 'Nhật Bản',
   target_major: null,
   target_degree: 'Master',
+  nationality: 'VN',
+  birth_year: 2000,
 };
 
+// Bậc học của dữ liệu minh họa coi như admin nhập (nguồn tin cậy), trừ d12 là bài kéo về đoán từ thân bài
 export const DEMO_SCHOLARSHIPS = [
   // d1 đủ mọi trường để demo trang chi tiết đầy đủ; d2 và d12 thiếu dữ liệu để demo phần bị ẩn
   {
@@ -33,6 +36,8 @@ export const DEMO_SCHOLARSHIPS = [
     field_of_study: 'Chính sách công, Kinh tế, Khoa học dữ liệu',
     min_gpa: 3.0,
     min_ielts: 6.5,
+    eligible_nationalities: ['VN'],
+    max_age: 35,
     amount: 45000,
     currency: 'USD',
     description:
@@ -40,7 +45,7 @@ export const DEMO_SCHOLARSHIPS = [
     benefits:
       '- Toàn bộ học phí chương trình thạc sĩ\n- Trợ cấp sinh hoạt hằng tháng\n- Vé máy bay khứ hồi hạng phổ thông\n- Trợ cấp visa và chi phí khi đến Anh',
     eligibility:
-      '- Quốc tịch Việt Nam, cam kết về nước ít nhất 2 năm\n- Đã tốt nghiệp đại học\n- Tối thiểu 2 năm kinh nghiệm làm việc',
+      '- Quốc tịch Việt Nam, cam kết về nước ít nhất 2 năm\n- Đã tốt nghiệp đại học\n- Tối thiểu 2 năm kinh nghiệm làm việc\n- Không quá 35 tuổi',
     requirements: '- CV\n- Bài luận (4 bài)\n- Bảng điểm đại học\n- 2 thư giới thiệu\n- Chứng chỉ IELTS\n- Hộ chiếu',
     application_url: 'https://www.chevening.org/scholarships/',
     source: 'chevening.org',
@@ -64,6 +69,7 @@ export const DEMO_SCHOLARSHIPS = [
     provider: 'Quỹ Khuyến học Việt Nam',
     country: 'Vietnam',
     degree: 'Bachelor',
+    degree_source: 'body',
     coverage: 'Partial',
     deadline: null,
     language: 'Vietnamese',
@@ -71,7 +77,7 @@ export const DEMO_SCHOLARSHIPS = [
     source: 'khuyenhoc.vn',
     source_url: 'https://example.org/hoc-bong-thap-sang-uoc-mo',
   },
-];
+].map((s) => ({ degree_source: 'admin', ...s }));
 
 // Đơn ứng tuyển minh họa đủ 3 chặng (chuẩn bị, chờ kết quả, đã có kết quả).
 // Học bổng đi kèm ở khóa `scholarships` giống hệt backend (tên bảng Supabase).

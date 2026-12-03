@@ -74,6 +74,17 @@ test('bậc học admin gửi lên được ghi là admin xác nhận; không g�
   assert.equal('degree_source' in calls[2][2], false);
 });
 
+test('tạo / sửa học bổng: quốc tịch và tuổi tối đa admin nhập được chuyển nguyên xuống model', async () => {
+  const calls = recordingModel({ id: 's1' });
+
+  await adminService.addScholarship({ title: 'A', eligible_nationalities: ['VN'], max_age: 35 });
+  await adminService.modifyScholarship('s1', { eligible_nationalities: null, max_age: null });
+
+  assert.deepEqual(calls[0][1].eligible_nationalities, ['VN']);
+  assert.equal(calls[0][1].max_age, 35);
+  assert.deepEqual(calls[1][2], { eligible_nationalities: null, max_age: null });
+});
+
 test('admin mở khóa đăng nhập: xóa trạng thái khóa và trả user với trạng thái đã về 0', async () => {
   const resets = [];
   modelRef.current = { findUserById: async id => ({ id, email: 'a@b.com', login_lock_level: 3, login_locked_until: null, login_blocked_at: new Date() }) };

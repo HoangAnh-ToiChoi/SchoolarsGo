@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 
 import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
 import PageLoader from '~/components/common/pageLoader';
-import { ROUTES } from '~/utils/routes';
+import { buildLoginPath } from '~/utils/session';
 
 const ProtectedRoute = ({ children }) => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -12,7 +12,7 @@ const ProtectedRoute = ({ children }) => {
 
   if (isLoading) return <PageLoader />;
   if (!isAuthenticated) {
-    return <Navigate to={`${ROUTES.login}?redirect=${encodeURIComponent(`${location.pathname}${location.search}${location.hash}`)}`} replace />;
+    return <Navigate to={buildLoginPath(location.pathname, location.search, location.hash)} replace />;
   }
 
   return children;
