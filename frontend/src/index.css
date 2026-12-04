@@ -22,6 +22,13 @@
   }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-thumb { @apply rounded bg-line-strong; }
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
 }
 
 /* ── Class dùng chung của các trang CHƯA làm lại (components/legacy và trang cũ).
