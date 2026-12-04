@@ -9,6 +9,7 @@ import { demoAlertResponse, demoNewMatches } from '~/utils/demo/demoAlerts';
 import { evaluateDemoEligibility } from '~/utils/demo/evaluateDemoEligibility';
 import { NOTIFICATION_TYPE } from '~/utils/constants';
 import { getDeadlineInfo, sortByDeadline } from '~/utils/scholarship';
+import { buildDemoRecommendations } from '~/utils/demo/demoRecommend';
 import { filterDemoScholarships } from '~/utils/demo/filterDemoScholarships';
 
 // Axios adapter giả lập API cho bản demo tĩnh. Chỉ dùng khi VITE_DEMO_MODE=true.
@@ -150,6 +151,12 @@ export function demoAdapter(config) {
   const alertResult = demoAlertResponse(method, url, parseBody(config.data));
   if (alertResult?.error) return fail(config, alertResult.error, alertResult.status);
   if (alertResult) return ok(config, { success: true, data: alertResult.data });
+
+  if (method === 'POST' && url === '/recommend') {
+    const body = parseBody(config.data);
+    const data = buildDemoRecommendations(DEMO_PROFILE, DEMO_SCHOLARSHIPS, Number(body.top_n) || 10);
+    return ok(config, { success: true, data, meta: { source: 'rules' } });
+  }
 
   if (method === 'GET' && url === '/profile') return ok(config, { success: true, data: DEMO_PROFILE });
   // Khôi phục phiên lúc mở app; thiếu thì bản demo tự đăng xuất ngay
