@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { SparklesIcon } from '@heroicons/react/20/solid';
 
 import { useUpdateProfile } from '~/hooks/useProfile';
 import { Button } from '~/components/ui/button';
@@ -68,7 +68,7 @@ export default function ProfileForm({ profile = {} }) {
             onClick={cvAutofill.open}
             className="gap-1.5"
           >
-            <Sparkles className="size-3.5 text-brand-600" aria-hidden="true" />
+            <SparklesIcon className="size-4 text-brand-600" aria-hidden="true" />
             <span>{FAST_FILL_SLOT.label}</span>
           </Button>
         </div>
