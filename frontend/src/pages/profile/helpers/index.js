@@ -9,5 +9,5 @@ export { getSubmitLabel } from './getSubmitLabel';
 export { getFieldMessage } from './getFieldMessage';
 export { validateCvFile } from './validateCvFile';
 export { mapCvError } from './mapCvError';
-export { buildCvDiffRows } from './buildCvDiffRows';
+export { buildCvDiffRows, createCertificateRowId } from './buildCvDiffRows';
 export { buildCvUpdatePayload } from './buildCvUpdatePayload';

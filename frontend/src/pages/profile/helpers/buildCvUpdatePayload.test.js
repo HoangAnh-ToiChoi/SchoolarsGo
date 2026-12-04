@@ -8,7 +8,7 @@ test('chỉ gửi các dòng được tick và bỏ qua dòng không tick kể c
     { key: 'gpa', value: '3.75', checked: true },
     { key: 'birth_year', value: '', checked: false },
     { key: 'major', value: '  Data Science ', checked: true },
-    { key: 'certificates', value: [{ type: 'TOEIC', score: '850', level: '' }], checked: true },
+    { key: 'certificates', value: [{ _id: 'cert-1', type: 'TOEIC', score: '850', level: '' }], checked: true },
     { key: 'experience', value: '', checked: false },
   ];
 

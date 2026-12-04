@@ -18,10 +18,18 @@ function formatCurrentDisplay(key, value) {
   return String(value);
 }
 
+let nextCertId = 1;
+
+/** Tạo mã khóa cục bộ ổn định cho mỗi dòng chứng chỉ trong form xác nhận CV. */
+export function createCertificateRowId() {
+  return `cert-${nextCertId++}`;
+}
+
 function normalizeDraftValue(key, value) {
   if (key === 'certificates') {
     return Array.isArray(value)
       ? value.map((c) => ({
+          _id: createCertificateRowId(),
           type: c?.type ?? '',
           score: c?.score !== undefined && c?.score !== null ? String(c.score) : '',
           level: c?.level ?? '',

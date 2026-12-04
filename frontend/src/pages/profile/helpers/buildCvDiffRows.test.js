@@ -24,6 +24,7 @@ test('ghép cột Hiện tại từ profile và chỉ tick sẵn các trường 
 
   assert.equal(byKey.certificates.currentDisplay, 'IELTS 6.5');
   assert.equal(byKey.certificates.checked, true);
+  assert.ok(byKey.certificates.value[0]._id);
 
   assert.equal(byKey.current_degree.currentDisplay, 'Cử nhân (Bachelor)');
   assert.equal(byKey.current_degree.checked, false);

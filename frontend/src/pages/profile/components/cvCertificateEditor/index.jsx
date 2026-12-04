@@ -2,9 +2,8 @@ import { PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
 
 import { Button } from '~/components/ui/button';
 import { CONTROL_CLASS, CV_MAX_CERTIFICATES } from '~/pages/profile/constants';
+import { createCertificateRowId } from '~/pages/profile/helpers';
 import { cn } from '~/utils/cn';
-
-const EMPTY_CERT = { type: '', score: '', level: '' };
 
 export default function CvCertificateEditor({ value = [], onChange }) {
   const items = Array.isArray(value) ? value : [];
@@ -20,7 +19,7 @@ export default function CvCertificateEditor({ value = [], onChange }) {
 
   const addItem = () => {
     if (items.length >= CV_MAX_CERTIFICATES) return;
-    onChange([...items, { ...EMPTY_CERT }]);
+    onChange([...items, { _id: createCertificateRowId(), type: '', score: '', level: '' }]);
   };
 
   return (
@@ -29,7 +28,7 @@ export default function CvCertificateEditor({ value = [], onChange }) {
         <p className="text-label text-fg-muted">Chưa có chứng chỉ nào được trích xuất.</p>
       ) : (
         items.map((item, index) => (
-          <div key={index} className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] sm:items-center">
+          <div key={item._id ?? index} className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] sm:items-center">
             <input
               type="text"
               value={item.type ?? ''}
