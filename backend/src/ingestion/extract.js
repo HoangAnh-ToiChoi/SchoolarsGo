@@ -1,12 +1,14 @@
 import { vnToday } from '~/utils/deadline.js';
 import { findCountry } from './countries.js';
+import { extractRequirements } from './requirements.js';
 
 /**
  * BƯỚC 3 — Đọc nội dung bài, tìm thông tin học bổng bằng luật chữ (regex). Miễn phí, không gọi AI.
  * Chỗ nào không tìm được thì để null; aiExtract.js (nếu bật) sẽ điền tiếp.
  *
  * extractInfo(post) trả về `info`:
- *   { deadline, degree, degreeKnown, country, provider, coverage, language, minGpa, minIelts }
+ *   { deadline, degree, degreeKnown, country, provider, coverage, language, minGpa, minIelts,
+ *     fieldOfStudy, nationalities, maxAge }   (3 trường cuối: requirements.js)
  * deadline là ngày lịch 'YYYY-MM-DD' (hạn tới hết ngày đó giờ VN, xem utils/deadline.js), coverage là giá trị chuẩn.
  */
 function extractInfo(post, { now }) {
@@ -20,6 +22,7 @@ function extractInfo(post, { now }) {
     language: 'English',
     minGpa: findMinGpa(text),
     minIelts: findMinIelts(text),
+    ...extractRequirements(text),
   };
 }
 

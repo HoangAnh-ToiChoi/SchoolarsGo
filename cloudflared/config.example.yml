@@ -1,0 +1,17 @@
+# Mẫu cấu hình Cloudflare Tunnel (B14). Chép thành cloudflared/config.yml (đã .gitignore) rồi điền <...>.
+# Hướng dẫn: docs/deploy/cloudflareTunnel.md
+tunnel: <TUNNEL_ID>
+credentials-file: <ĐƯỜNG_DẪN_TUYỆT_ĐỐI>/cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  # Frontend (vite preview hoặc nginx phục vụ frontend/dist)
+  - hostname: app.<DOMAIN>
+    service: http://localhost:4173
+  # Backend Express
+  - hostname: api.<DOMAIN>
+    service: http://localhost:5000
+  # Dịch vụ AI (uvicorn trong ai/)
+  - hostname: ai.<DOMAIN>
+    service: http://localhost:8000
+  # Mọi host khác: trả 404, không lộ dịch vụ nào khác trên máy
+  - service: http_status:404

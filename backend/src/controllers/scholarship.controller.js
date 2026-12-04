@@ -1,5 +1,6 @@
 import scholarshipService from '~/services/scholarship.service.js';
 import eligibilityService from '~/services/eligibility.service.js';
+import similarService from '~/services/similar.service.js';
 
 class ScholarshipController {
   async getAll(req, res) {
@@ -20,6 +21,11 @@ class ScholarshipController {
   async getById(req, res) {
     const data = await scholarshipService.getById(req.params.id, req.user?.id);
     return res.success(data);
+  }
+
+  async getSimilar(req, res) {
+    const { items, source } = await similarService.getSimilar(req.params.id);
+    return res.success(items, 'OK', { source });
   }
 
   async getEligibility(req, res) {

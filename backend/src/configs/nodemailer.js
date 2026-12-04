@@ -1,26 +1,61 @@
 import nodemailer from 'nodemailer';
 
-const createTransport = () => {
-  if (!process.env.SMTP_HOST) return null;
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT) || 587,
-    secure: process.env.SMTP_SECURE === 'true',
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-  });
-};
+import { isProduction } from '~/configs/app.config.js';
 
-async function sendResetEmail(email, resetLink) {
-  const transport = createTransport();
-  if (!transport) {
-    // Link chứa token đặt lại mật khẩu: production ghi log là lộ cho ai đọc được log (Railway, Sentry). Chỉ in khi dev
-    if (process.env.NODE_ENV === 'production') console.warn('[Mailer] SMTP chưa cấu hình, không gửi được email đặt lại mật khẩu');
-    else console.info(`[Mailer] SMTP chưa cấu hình. Reset link cho ${email}: ${resetLink}`);
-    return;
+const DEFAULT_FROM = '"ScholarsGo" <no-reply@scholarsgo.com>';
+
+/**
+ * Hai cách cấu hình (ưu tiên SMTP_* nếu có):
+ *   SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS   máy chủ SMTP bất kỳ
+ *   MAIL_AUTH_USER, GOOGLE_API_PASSWORD                         Gmail + App Password (cách của BE_BTVN_DAY69)
+ * Không có cả hai thì không gửi được: trả null, nơi gọi tự quyết định ghi log.
+ */
+function getMailSettings() {
+  if (process.env.SMTP_HOST) {
+    return {
+      transport: {
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT) || 587,
+        secure: process.env.SMTP_SECURE === 'true',
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      },
+      from: process.env.SMTP_FROM || DEFAULT_FROM,
+    };
   }
 
-  await transport.sendMail({
-    from: process.env.SMTP_FROM || '"ScholarsGo" <no-reply@scholarsgo.com>',
+  const gmailUser = process.env.MAIL_AUTH_USER;
+  if (!gmailUser) return null;
+
+  // App Password Google hiện dạng "xxxx xxxx xxxx xxxx": bỏ khoảng trắng. Gmail chỉ cho gửi dưới tên chính tài khoản
+  const pass = (process.env.GOOGLE_API_PASSWORD || '').replace(/\s/g, '');
+  return {
+    transport: { service: 'gmail', auth: { user: gmailUser, pass } },
+    from: `"ScholarsGo" <${gmailUser}>`,
+  };
+}
+
+let cachedTransport = null;
+
+function getTransport(settings) {
+  cachedTransport ??= nodemailer.createTransport(settings.transport);
+  return cachedTransport;
+}
+
+function isMailConfigured() {
+  return getMailSettings() !== null;
+}
+
+/** Gửi một email. Trả false khi chưa cấu hình mail (không ném lỗi); lỗi SMTP thì ném cho nơi gọi xử lý. */
+async function sendMail({ to, subject, html, text, headers }) {
+  const settings = getMailSettings();
+  if (!settings) return false;
+
+  await getTransport(settings).sendMail({ from: settings.from, to, subject, html, text, headers });
+  return true;
+}
+
+async function sendResetEmail(email, resetLink) {
+  const sent = await sendMail({
     to: email,
     subject: 'Đặt lại mật khẩu ScholarsGo',
     html: `
@@ -36,6 +71,51 @@ async function sendResetEmail(email, resetLink) {
       </div>
     `,
   });
+  if (sent) return;
+
+  // Link chứa token đặt lại mật khẩu: production ghi log là lộ cho ai đọc được log (Railway, Sentry). Chỉ in khi dev
+  if (isProduction()) console.warn('[Mailer] Mail chưa cấu hình, không gửi được email đặt lại mật khẩu');
+  else console.info(`[Mailer] Mail chưa cấu hình. Reset link cho ${email}: ${resetLink}`);
 }
 
-export { sendResetEmail };
+// Khung chung cho mail tài khoản: tiêu đề, một đoạn chữ, một nút. Link do BE tự dựng (FRONTEND_URL + token hex)
+function accountMailHtml(intro, link, action, footer) {
+  return `<div style="font-family:'Be Vietnam Pro',Arial,sans-serif;max-width:480px;margin:auto;color:#3F3F46">
+    <h2 style="color:#4F46E5;margin:0 0 12px">ScholarsGo</h2>
+    <p style="line-height:1.6">${intro}</p>
+    <p><a href="${link}" style="display:inline-block;background:#4F46E5;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">${action}</a></p>
+    <p style="font-size:12px;line-height:1.6">${footer}</p>
+  </div>`;
+}
+
+// Chưa cấu hình mail: dev in link ra terminal để vẫn bấm xác minh được; production không in (link là chìa khóa tài khoản)
+async function sendAccountMail(email, subject, html, link) {
+  const sent = await sendMail({ to: email, subject, html });
+  if (sent) return;
+
+  if (isProduction()) console.warn(`[Mailer] Mail chưa cấu hình, không gửi được: ${subject}`);
+  else console.info(`[Mailer] Mail chưa cấu hình. ${subject} cho ${email}: ${link}`);
+}
+
+async function sendVerifyEmail(email, verifyLink) {
+  const html = accountMailHtml(
+    'Cảm ơn bạn đã đăng ký. Bấm nút dưới để xác minh email, xác minh xong mới đăng nhập được. Liên kết có hiệu lực 24 giờ.',
+    verifyLink,
+    'Xác minh email',
+    'Nếu bạn không đăng ký ScholarsGo, hãy bỏ qua email này: tài khoản sẽ không dùng được khi chưa xác minh.'
+  );
+  await sendAccountMail(email, 'Xác minh email ScholarsGo', html, verifyLink);
+}
+
+// Ai đó đăng ký bằng email đã có tài khoản: báo cho chủ email thay vì báo "email đã tồn tại" cho người đăng ký
+async function sendAccountExistsEmail(email, forgotLink) {
+  const html = accountMailHtml(
+    'Có người vừa đăng ký ScholarsGo bằng email này, nhưng email đã có tài khoản. Nếu là bạn và quên mật khẩu, bấm nút dưới để đặt lại.',
+    forgotLink,
+    'Đặt lại mật khẩu',
+    'Nếu không phải bạn, hãy bỏ qua email này. Tài khoản của bạn không thay đổi gì.'
+  );
+  await sendAccountMail(email, 'Email của bạn đã có tài khoản ScholarsGo', html, forgotLink);
+}
+
+export { sendResetEmail, sendVerifyEmail, sendAccountExistsEmail, sendMail, isMailConfigured };
