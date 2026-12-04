@@ -158,7 +158,24 @@ export function demoAdapter(config) {
     return ok(config, { success: true, data, meta: { source: 'rules' } });
   }
 
-  if (method === 'GET' && url === '/profile') return ok(config, { success: true, data: DEMO_PROFILE });
+  if (method === 'GET' && url === '/profile') return ok(config, { success: true, data: { ...DEMO_PROFILE } });
+  if (method === 'PUT' && url === '/profile') {
+    Object.assign(DEMO_PROFILE, parseBody(config.data));
+    return ok(config, { success: true, data: { ...DEMO_PROFILE } });
+  }
+  if (method === 'POST' && url === '/profile/cv') {
+    return ok(config, {
+      success: true,
+      data: {
+        gpa: 3.65,
+        certificates: [{ type: 'IELTS', score: 7.5 }],
+        birth_year: 2001,
+        current_degree: 'Bachelor',
+        major: 'Computer Science',
+        experience: '1 năm thực tập phát triển phần mềm',
+      },
+    });
+  }
   // Khôi phục phiên lúc mở app; thiếu thì bản demo tự đăng xuất ngay
   if (method === 'GET' && url === '/auth/me') return ok(config, { success: true, data: DEMO_USER });
   if (method === 'POST' && url === '/auth/logout') return ok(config, { success: true });

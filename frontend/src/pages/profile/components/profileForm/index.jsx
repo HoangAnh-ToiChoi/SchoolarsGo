@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { SparklesIcon } from '@heroicons/react/20/solid';
 
 import { useUpdateProfile } from '~/hooks/useProfile';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/utils/cn';
+import CvAutofillDialog from '~/pages/profile/components/cvAutofillDialog';
 import { PROFILE_SIGNAL_FIELDS, ELIGIBILITY_FIELDS, FUTURE_SIGNAL_FIELDS, FAST_FILL_SLOT, CONTROL_CLASS as controlClass } from '~/pages/profile/constants';
 import { validateGPA, validateBirthYear, toProfilePayload, withCurrentOption } from '~/pages/profile/helpers';
+import { useCvAutofill } from '~/pages/profile/hooks';
 import { getProfileCompletion } from '~/utils/profileCompletion';
 
 // Ô nhập thật: trường tín hiệu cho gợi ý + quốc tịch, năm sinh (xét điều kiện học bổng)
@@ -15,6 +17,14 @@ export default function ProfileForm({ profile = {} }) {
   const updateProfile = useUpdateProfile();
   const [form, setForm] = useState({});
   const [errors, setErrors] = useState({});
+  const clearAppliedKeys = (keys) => {
+    setForm((prev) => {
+      const next = { ...prev };
+      keys.forEach((k) => delete next[k]);
+      return next;
+    });
+  };
+  const cvAutofill = useCvAutofill(profile, clearAppliedKeys);
 
   const currentProfile = { ...profile, ...form };
   // Tính trên cả phần đang gõ dở để thanh tiến độ đổi ngay khi điền
@@ -44,27 +54,24 @@ export default function ProfileForm({ profile = {} }) {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-5 rounded-tile border border-line bg-surface p-6 shadow-tile sm:p-8"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-        <h2 className="text-lg font-semibold text-heading">Thông tin cá nhân</h2>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled
-          aria-label={`${FAST_FILL_SLOT.label} (${FAST_FILL_SLOT.badge})`}
-          className="gap-1.5"
-        >
-          <Sparkles className="size-3.5 text-brand-600" aria-hidden="true" />
-          <span>{FAST_FILL_SLOT.label}</span>
-          <span className="rounded bg-canvas px-1.5 py-0.5 text-micro text-fg-muted">
-            {FAST_FILL_SLOT.badge}
-          </span>
-        </Button>
-      </div>
+    <>
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-5 rounded-tile border border-line bg-surface p-6 shadow-tile sm:p-8"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+          <h2 className="text-lg font-semibold text-heading">Thông tin cá nhân</h2>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={cvAutofill.open}
+            className="gap-1.5"
+          >
+            <SparklesIcon className="size-4 text-brand-600" aria-hidden="true" />
+            <span>{FAST_FILL_SLOT.label}</span>
+          </Button>
+        </div>
 
       {/* Thanh tiến độ AI Recommend */}
       <div className="rounded-inner border border-line bg-canvas p-4">
@@ -167,9 +174,11 @@ export default function ProfileForm({ profile = {} }) {
         ))}
       </div>
 
-      <Button type="submit" disabled={updateProfile.isPending}>
-        {updateProfile.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
-      </Button>
-    </form>
+        <Button type="submit" disabled={updateProfile.isPending}>
+          {updateProfile.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
+        </Button>
+      </form>
+      <CvAutofillDialog controller={cvAutofill} />
+    </>
   );
 }

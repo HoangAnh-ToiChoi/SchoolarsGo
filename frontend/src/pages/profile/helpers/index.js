@@ -7,3 +7,7 @@ export { withCurrentOption } from './withCurrentOption';
 export { validateNewPassword } from './validateNewPassword';
 export { getSubmitLabel } from './getSubmitLabel';
 export { getFieldMessage } from './getFieldMessage';
+export { validateCvFile } from './validateCvFile';
+export { mapCvError } from './mapCvError';
+export { buildCvDiffRows, createCertificateRowId } from './buildCvDiffRows';
+export { buildCvUpdatePayload } from './buildCvUpdatePayload';
