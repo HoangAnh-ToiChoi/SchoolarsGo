@@ -5,7 +5,7 @@ import { RECOMMEND_SKELETON_COUNT } from '~/pages/recommend/constants';
 // Khung chờ 2 cột khớp kích thước RecommendCard để trang không bị nhảy khi dữ liệu về
 export default function RecommendSkeleton() {
   return (
-    <div role="status" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div role="status" className="grid grid-cols-[repeat(auto-fill,minmax(min(360px,100%),1fr))] gap-4">
       <span className="sr-only">Đang tải danh sách học bổng gợi ý…</span>
       {Array.from({ length: RECOMMEND_SKELETON_COUNT }, (_, i) => (
         <Card key={i} className="flex flex-col gap-4 p-5" aria-hidden="true">

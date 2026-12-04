@@ -39,7 +39,7 @@ export default function RecommendPage() {
             enrichmentGaps={first?.profile_enrichment_gaps}
             source={source}
           />
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(360px,100%),1fr))] gap-4">
             {items.map((item, index) => (
               <Reveal key={item.scholarship.id} index={index} className="flex min-w-0">
                 <RecommendCard item={item} />

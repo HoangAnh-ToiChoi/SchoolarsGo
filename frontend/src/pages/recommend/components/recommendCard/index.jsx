@@ -68,7 +68,7 @@ export default function RecommendCard({ item }) {
         {reasons.length > 0 ? (
           <ul className="mt-2 space-y-1.5">
             {reasons.map((reason, idx) => (
-              <li key={idx} className="flex items-start gap-2 text-ui text-fg-secondary">
+              <li key={`${idx}-${reason}`} className="flex items-start gap-2 text-ui text-fg-secondary">
                 <CheckCircleIcon className="mt-0.5 size-4 shrink-0 text-open-fg" aria-hidden="true" />
                 <span className="min-w-0 break-words">{reason}</span>
               </li>
