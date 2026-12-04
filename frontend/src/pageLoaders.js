@@ -8,6 +8,7 @@ export const PAGE_LOADERS = {
   register: () => import('~/pages/register'),
   forgotPassword: () => import('~/pages/forgotPassword'),
   resetPassword: () => import('~/pages/resetPassword'),
+  verifyEmail: () => import('~/pages/verifyEmail'),
   applications: () => import('~/pages/applications'),
   applicationDetail: () => import('~/pages/applicationDetail'),
   saved: () => import('~/pages/saved'),

@@ -25,7 +25,7 @@ const { getAuthSecrets } = await import('~/configs/jwt.config.js');
 const { isAllowedOrigin } = await import('~/configs/cors.config.js');
 
 const { JWT_ACCESS_SECRET, JWT_REFRESH_SECRET } = process.env;
-const activeUser = (role = 'user') => ({ findSessionUserById: async () => ({ id: 'u1', role, is_active: true }) });
+const activeUser = (role = 'user') => ({ findSessionUserById: async () => ({ id: 'u1', role, is_active: true, email_verified_at: '2026-01-01T00:00:00Z' }) });
 
 class MemorySessions {
   rows = new Map();
@@ -167,7 +167,7 @@ test('T15: allowed CORS origins are exact and reject deceptive or null origins',
 const accessFor = (role = 'user') => tokens.signAccess({ userId: 'u1', sessionId: 's1', role });
 
 test('authenticate: live session returns user id, session id and role read from the DB', async () => {
-  sessionModelRef.current = { findActiveWithUser: async () => ({ id: 's1', user_id: 'u1', role: 'user', is_active: true }) };
+  sessionModelRef.current = { findActiveWithUser: async () => ({ id: 's1', user_id: 'u1', role: 'user', is_active: true, email_verified_at: '2026-01-01T00:00:00Z' }) };
   // Token ghi role admin nhưng DB đã hạ xuống user: phải tin DB
   assert.deepEqual(await sessions.authenticate(accessFor('admin')), { id: 'u1', sid: 's1', role: 'user' });
 });

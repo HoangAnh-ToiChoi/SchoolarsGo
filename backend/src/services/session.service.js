@@ -11,6 +11,7 @@ import {
   DEVICE_UNKNOWN_PLATFORM,
   SESSION_REVOKE_REASON,
 } from '~/constants/auth.js';
+import { isEmailVerified } from '~/utils/emailVerification.js';
 import sessionModel from '~/models/session.model.js';
 import authModel from '~/models/auth.model.js';
 import tokenService from './token.service.js';
@@ -38,6 +39,8 @@ class SessionService {
     const claims = tokenService.verifyAccess(rawToken);
     const session = await sessionModel.findActiveWithUser(claims.sid);
     if (!session || !session.is_active) throw new AppError(authorization.SESSION_REVOKED);
+    // Phiên mở trước khi bật xác minh (hoặc người chưa xác minh) không dùng được API nào cần đăng nhập
+    if (!isEmailVerified(session)) throw new AppError(authorization.EMAIL_NOT_VERIFIED);
 
     return { id: session.user_id, sid: session.id, role: session.role };
   }
@@ -57,6 +60,7 @@ class SessionService {
       await sessionModel.revoke(session.id, SESSION_REVOKE_REASON.LOCKED);
       throw new AppError(authorization.SESSION_REVOKED);
     }
+    if (!isEmailVerified(user)) throw new AppError(authorization.EMAIL_NOT_VERIFIED);
 
     return this.#rotate(session, user, hash);
   }

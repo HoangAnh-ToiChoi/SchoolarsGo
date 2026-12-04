@@ -15,15 +15,18 @@ after(async () => {
 });
 
 describe('Đăng ký / đăng nhập', () => {
-  it('đăng ký đặt cookie httpOnly và không trả password_hash', async () => {
+  it('đăng ký không mở phiên, chưa xác minh email thì không đăng nhập được', async () => {
     const client = createClient();
+    const email = uniqueEmail('reg');
     const res = await client.request('POST', '/api/auth/register', {
-      body: { email: uniqueEmail('reg'), password: 'Review#12345', full_name: 'Reg User' },
+      body: { email, password: 'Review#12345', full_name: 'Reg User' },
     });
     assert.ok(res.status < 300, JSON.stringify(res.json));
-    assert.ok(res.setCookies.length >= 2, 'thiếu cookie phiên');
-    for (const c of res.setCookies) assert.match(c, /HttpOnly/i, c.split(';')[0].split('=')[0]);
-    assert.doesNotMatch(JSON.stringify(res.json), /password_hash|refresh_token/);
+    assert.equal(res.setCookies.length, 0, 'đăng ký không được đặt cookie phiên');
+    assert.doesNotMatch(JSON.stringify(res.json), /password_hash|refresh_token|verify_token/);
+    const login = await createClient().request('POST', '/api/auth/login', { body: { email, password: 'Review#12345' } });
+    assert.equal(login.status, 403);
+    assert.equal(login.json.code, 'EMAIL_NOT_VERIFIED');
   });
 
   it('email khác chữ hoa/thường là cùng một tài khoản', async () => {
@@ -35,7 +38,12 @@ describe('Đăng ký / đăng nhập', () => {
     const second = await createClient().request('POST', '/api/auth/register', {
       body: { email: email.toUpperCase(), password: 'Review#12345', full_name: 'Case Two' },
     });
-    assert.equal(second.status, 409, `tạo được tài khoản trùng: status ${second.status}`);
+    // Không báo "email đã tồn tại": trả y hệt lần đăng ký đầu, chỉ có một tài khoản
+    assert.equal(second.status, first.status, `lộ email đã tồn tại: status ${second.status}`);
+    assert.equal(second.json.message, first.json.message);
+    const [{ count }] = await sql('SELECT count(*)::int AS count FROM users WHERE email = $1', [email]);
+    assert.equal(count, 1, 'tạo được tài khoản trùng');
+    await sql('UPDATE users SET email_verified_at = now() WHERE email = $1', [email]);
     const login = await createClient().request('POST', '/api/auth/login', {
       body: { email: ` ${email.toUpperCase()} `, password: 'Review#12345' },
     });

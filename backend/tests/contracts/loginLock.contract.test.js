@@ -33,7 +33,7 @@ function fakeLockModel() {
 }
 
 beforeEach(() => {
-  user = { id: 'u1', role: 'user', is_active: true, password_hash: 'h', failed_login_count: 0, login_lock_level: 0, login_locked_until: null, login_blocked_at: null };
+  user = { id: 'u1', role: 'user', is_active: true, email_verified_at: '2026-01-01T00:00:00Z', password_hash: 'h', failed_login_count: 0, login_lock_level: 0, login_locked_until: null, login_blocked_at: null };
   authModelRef.current = { findByEmailWithCredentials: async () => ({ ...user }), updateLastLogin: async () => {} };
   loginLockModelRef.current = fakeLockModel();
   sessionModelRef.current = { createWithLimit: async () => {} };

@@ -1,7 +1,9 @@
 import { Router } from 'express';
 
 import authController from '~/controllers/auth.controller.js';
-import { registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema } from '~/validations/auth.validation.js';
+import {
+  registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, verifyEmailSchema, resendVerificationSchema,
+} from '~/validations/auth.validation.js';
 import validate from '~/middlewares/validate.js';
 import { auth } from '~/middlewares/auth.js';
 import {
@@ -12,6 +14,8 @@ import {
   resetPasswordLimiter,
   refreshLimiter,
   changePasswordLimiter,
+  verifyEmailLimiter,
+  resendVerificationLimiter,
 } from '~/middlewares/rateLimiter.js';
 
 const router = Router();
@@ -26,6 +30,8 @@ router.get('/sessions', auth, authController.sessions);
 router.delete('/sessions/:id', auth, authController.endSession);
 router.patch('/password', auth, changePasswordLimiter, validate(changePasswordSchema), authController.changePassword);
 router.post('/forgotPassword', forgotPasswordIpLimiter, forgotPasswordLimiter, validate(forgotPasswordSchema), authController.forgotPassword);
+router.post('/verifyEmail', verifyEmailLimiter, validate(verifyEmailSchema), authController.verifyEmail);
+router.post('/resendVerification', resendVerificationLimiter, validate(resendVerificationSchema), authController.resendVerification);
 router.post('/resetPassword', resetPasswordLimiter, validate(resetPasswordSchema), authController.resetPassword);
 
 export default router;

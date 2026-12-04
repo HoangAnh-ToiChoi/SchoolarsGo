@@ -11,9 +11,11 @@ Nguồn: issue #58, mục #4 và #7. Hai mục này đi chung: muốn đăng ký
 
 ## Cần sếp chốt trước khi code
 
-- [ ] **Tài khoản đang có** khi chạy migration: coi như đã xác minh (đề xuất) hay bắt xác minh lại?
-- [ ] **Chưa xác minh có được đăng nhập không?** Đề xuất: không. Hiện tại đăng ký xong là đăng nhập luôn (`register` gọi `sessionService.start`), PR này sẽ đổi hành vi đó.
-- [ ] **Link xác minh sống bao lâu?** Đề xuất 24 giờ.
+- [x] **Tài khoản đang có:** bắt xác minh lại hết, **trừ admin** (sếp chốt 2026-12-04). Code miễn theo role, migration 024 đánh dấu admin đã xác minh.
+- [x] **Chưa xác minh có được dùng không?** Không: không đăng nhập, phiên cũ bị chặn ở mọi request và khi làm mới.
+- [x] **Link xác minh sống bao lâu?** 24 giờ.
+
+**Trạng thái (2026-12-04):** đã làm BE + FE, migration 024 đã chạy trên Supabase, chưa commit. Integration test (`auth.test.js`, helper `registerUser`) đã sửa theo luồng mới nhưng chưa chạy ở máy (không có Docker). Phần quên mật khẩu tốn thời gian như nhau cho email có / không có: chưa làm.
 
 ## Cấu trúc thư mục
 

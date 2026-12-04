@@ -13,4 +13,6 @@ export const authService = {
   changePassword: (data) => api.patch('/auth/password', data),
   forgotPassword: (email) => api.post('/auth/forgotPassword', { email }),
   resetPassword: (token, password) => api.post('/auth/resetPassword', { token, password }),
+  verifyEmail: (token) => api.post('/auth/verifyEmail', { token }),
+  resendVerification: (email) => api.post('/auth/resendVerification', { email }),
 };

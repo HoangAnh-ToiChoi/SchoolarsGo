@@ -38,6 +38,10 @@ const authorization = Object.freeze({
   CREATE_USER_FAILED: { statusCode: 500, code: 'CREATE_USER_FAILED', message: 'Không thể tạo tài khoản.' },
   INVALID_RESET_TOKEN: { statusCode: 400, code: 'INVALID_RESET_TOKEN', message: 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.' },
   EXPIRED_RESET_TOKEN: { statusCode: 400, code: 'EXPIRED_RESET_TOKEN', message: 'Liên kết đã hết hạn. Vui lòng yêu cầu lại.' },
+  // Chưa bấm link xác minh: không đăng nhập, không dùng API cần đăng nhập (FE đưa về trang đăng nhập + nút gửi lại)
+  EMAIL_NOT_VERIFIED: { statusCode: 403, code: 'EMAIL_NOT_VERIFIED', message: 'Email chưa được xác minh. Vui lòng bấm link trong hộp thư.' },
+  INVALID_VERIFY_TOKEN: { statusCode: 400, code: 'INVALID_VERIFY_TOKEN', message: 'Liên kết xác minh không hợp lệ hoặc đã được dùng.' },
+  EXPIRED_VERIFY_TOKEN: { statusCode: 400, code: 'EXPIRED_VERIFY_TOKEN', message: 'Liên kết xác minh đã hết hạn. Vui lòng gửi lại.' },
   LOGIN_REQUIRED: { statusCode: 401, code: 'UNAUTHORIZED', message: 'Vui lòng đăng nhập để tiếp tục' },
   FORBIDDEN: { statusCode: 403, code: 'FORBIDDEN', message: 'Không có quyền truy cập' },
   ORIGIN_NOT_ALLOWED: { statusCode: 403, code: 'ORIGIN_NOT_ALLOWED', message: 'Nguồn gửi yêu cầu không được phép.' },
