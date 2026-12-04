@@ -25,7 +25,7 @@ Mã `R##` là mã phát hiện trong báo cáo review (`docs/review/01-phat-hien
 | 2 | **Migration production 009 → 010 → 011** | ⏳ | Lệnh ở mục 2. Kiểm: `select count(*) from pg_policies where schemaname = 'public'` = 0. Trong repo RLS đã khóa (R04, M1), production chưa |
 | 3 | **Env production**: Railway `NODE_ENV=production`, `JWT_*_SECRET` không phải chuỗi mẫu → merge #57; Vercel `BACKEND_URL` | ⏳ | Thiếu `NODE_ENV` thì guard JWT không bật, cookie mất `secure`, rate limit chạy mức dev. Kiểm `https://<domain-vercel>/api/health` |
 | 4 | **Lưới test trước refactor** (R11, M8) | 🟡 chờ merge | #59: CI chạy cho `dev`/`main`, chạy test thật, kiểm quy ước trên PR. Nhánh `fix/schemaBaseline`: 48 test đặc tả vào `tests/integration/` (17 lỗi đã biết gắn `todo` R##) + job CI Integration trên Supabase local. Nhánh `fix/feHelperTests`: 16 helper FE có test. Còn: chủ repo bật branch protection `dev`/`main` bắt buộc các check |
-| 5 | **DB dựng lại được từ repo** (R03, M5) | 🟡 chờ merge | Nhánh `fix/schemaBaseline`: `000_baseline.sql` (từ `database.sql`), `007_userColumns.sql`, sửa `001`, `012_chatMessages.sql`, `npm run migrate` + bảng `schema_migrations`, LAB `docs/lab.md`. Còn: đối chiếu schema production bằng script chỉ đọc khi có quyền; production chạy `npm run migrate -- --env=.env.cloud --allow-remote` sau 009–011 |
+| 5 | **DB dựng lại được từ repo** (R03, M5) | 🟡 chờ merge | Nhánh `fix/schemaBaseline`: `000_baseline.sql` (từ `database.sql`), `007_userColumns.sql`, sửa `001`, `012_chatMessages.sql`, `npm run migrate` + bảng `schema_migrations`, LAB `docs/lab.md`. Còn: đối chiếu schema production bằng script chỉ đọc khi có quyền; production chạy `npm run migrate -- --env=.env.production --allow-remote` sau 009–011 |
 | 6a | **Upload** (R06, R07, M7) | 🟡 chờ merge `fix/uploadSafety` | `middlewares/upload.js` chỉ kiểm đuôi file, lưu MIME do client gửi; bucket `documents` public (`getPublicUrl`). Nhánh: kiểm byte đầu bằng `file-type`, lưu MIME theo nội dung; migration 013 (cột `storage_path`, bucket private); API trả link ký 1 giờ; xóa tài liệu xóa đúng file (R06). Production: chạy 013 **trước** khi deploy backend |
 | 6b | **Kéo học bổng ghi đè admin** (R08) | 🟡 chờ merge `fix/ingestionGuard` | Migration 014 `admin_locked_at` (admin sửa / ẩn thì khóa, dòng đang ẩn mà chưa quá hạn được khóa luôn); `save.js` không đụng dòng đã khóa. Dòng admin sửa nội dung trước 014 không nhận ra được |
 | 6c | **Khóa chống trùng** (R09) | 🟡 chờ merge `fix/ingestionGuard` | `dedupKey` bỏ dấu, giữ đuôi phân biệt sau " - ", tiêu đề chung chung → NULL; kỳ năm sau làm mới dòng cũ đã quá hạn. Còn: cột `title UNIQUE` |
@@ -48,12 +48,12 @@ Chưa làm theo quyết định ngày 25/11/2026 ("về vấn đề thu hồi kh
 
 Trạng thái 27/11/2026: **#48–#53, #55, #56 đã merge vào `dev`**; #54 (file này), #57, #59 còn mở. `main` chưa nhận các PR này (sau `dev` 46 commit).
 
-**Chạy migration trên production theo thứ tự 009 → 010 → 011, trước khi đưa `dev` sang `main`.** 011 chạy được ngay và nên chạy ngay vì khóa anon đã lộ. Trong `backend/`, trên `dev` mới nhất, `.env.cloud` trỏ tới DB production:
+**Chạy migration trên production theo thứ tự 009 → 010 → 011, trước khi đưa `dev` sang `main`.** 011 chạy được ngay và nên chạy ngay vì khóa anon đã lộ. Trong `backend/`, trên `dev` mới nhất, `.env.production` trỏ tới DB production:
 
 ```bash
-node scripts/applyMigration.js --file=009_searchIndexes.sql --env=.env.cloud --allow-remote
-node scripts/applyMigration.js --file=010_realtimeSignals.sql --env=.env.cloud --allow-remote
-node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.cloud --allow-remote
+node scripts/applyMigration.js --file=009_searchIndexes.sql --env=.env.production --allow-remote
+node scripts/applyMigration.js --file=010_realtimeSignals.sql --env=.env.production --allow-remote
+node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.production --allow-remote
 ```
 
 **Đợt 3** (sau Đợt 2): BE xếp chồng `fix/recommendRules` → `refactor/backendConventions` → `fix/aiSafety` (trên `fix/backendHardening`); FE `fix/frontendResilience` (trên `fix/dependencies`). Không có migration. `fix/aiSafety`: `npm ci` trong `backend/` (đổi SDK sang `@google/genai`).
@@ -61,8 +61,8 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.cloud --all
 **Sau khi merge các nhánh Đợt 2** (thứ tự merge: #59 → `fix/schemaBaseline` → `fix/feHelperTests` → `fix/dependencies` → `fix/uploadSafety` / `fix/ingestionGuard` / `fix/backendHardening`), trên production, trong `backend/`:
 
 1. Kiểm dữ liệu trước (chỉ đọc): `SELECT gpa_scale, count(*) FROM profiles GROUP BY 1` (giá trị khác 4 / 5 / 10 thì PUT /profile có gửi `gpa_scale` sẽ bị 400); `SELECT lower(email), count(*) FROM users GROUP BY 1 HAVING count(*) > 1` (cặp trùng phải gộp tay).
-2. `npm run migrate -- --env=.env.cloud --allow-remote --dry-run` rồi bỏ `--dry-run`: 013 (bucket `documents` private; báo thiếu quyền `storage.buckets` thì tắt Public trong Dashboard), 014 (khóa học bổng admin đã ẩn), 015 (email chữ thường). **Deploy backend ngay sau đó**: code mới đọc `storage_path`, code cũ mất link tải khi bucket đã private.
-3. `node --import ./register.js scripts/recomputeDedupKeys.js --env=.env.cloud --allow-remote` (xem) → thêm `--apply`, trước lượt kéo học bổng kế tiếp.
+2. `npm run migrate -- --env=.env.production --allow-remote --dry-run` rồi bỏ `--dry-run`: 013 (bucket `documents` private; báo thiếu quyền `storage.buckets` thì tắt Public trong Dashboard), 014 (khóa học bổng admin đã ẩn), 015 (email chữ thường). **Deploy backend ngay sau đó**: code mới đọc `storage_path`, code cũ mất link tải khi bucket đã private.
+3. `node --import ./register.js scripts/recomputeDedupKeys.js --env=.env.production --allow-remote` (xem) → thêm `--apply`, trước lượt kéo học bổng kế tiếp.
 4. Kiểm: `SELECT count(*) FROM documents WHERE storage_path IS NULL` (khác 0 là URL cũ không nhận ra, tài liệu đó không có link tải); `curl https://<backend>/api/health` → `data.db = "ok"`.
 5. **Tài khoản `admin@scholarsgo.com`** (mật khẩu cũ gõ cứng trong `seedAdmin.js`, còn trong lịch sử git): có trên DB thật thì đổi mật khẩu hoặc khóa.
 
@@ -149,3 +149,11 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.cloud --all
 - Danh sách mã ISO 3166-1 nằm ở hai nơi (`backend/src/constants/country.js`, `frontend/src/utils/constants.js`): sửa một bên thì sửa cả bên kia.
 - % hồ sơ hoàn thiện ở FE (7 trường) và độ đầy đủ hồ sơ của gợi ý ở BE (`recommend.service`, ngưỡng 30%) là hai luật khác nhau; chưa thống nhất.
 - Bản demo tính xét điều kiện bằng bản rút gọn ở FE (`utils/demo/evaluateDemoEligibility.js`): đổi luật hoặc chữ ở `eligibility.service` thì sửa cả đây.
+- Đợt B9–B15 (`docs/plans/beRemainingTasks.md`), rà bảo mật: 5 việc còn sót đã làm 2026-12-04 (migration 025):
+  - ✅ Email tóm tắt có link hủy ký HMAC (không cần đăng nhập) + header `List-Unsubscribe` / One-Click. Gửi cho email chưa xác minh: hết, vì đăng ký phải xác minh email (migration 024).
+  - ✅ `/recommend` chỉ gửi hồ sơ sang AI khi `profiles.ai_consent = true`; mức 2 cần cả `match_alerts` và `ai_consent`. Còn thiếu: câu chữ trong chính sách bảo mật + công tắc ở FE (F10).
+  - ✅ Mức 2 xoay vòng theo `profiles.last_matched_at` (lâu chưa xét trước).
+  - ✅ `/similar` gộp request trùng đang chạy; kết quả luật cache 5 phút.
+  - ✅ Email tóm tắt giành quyền gửi bằng UPDATE có điều kiện trước khi gửi, gửi lỗi thì trả lại: nhiều instance không gửi trùng.
+  - Ngưỡng mức 2 (`PROFILE_MATCH_THRESHOLD = 0.35`) là tạm, chờ A6.
+  - FE: F10 (công tắc `match_alerts`, `email_digest`, hiện `match_reasons` dạng chữ thường), F15 (đổi "Học bổng tương tự" sang `GET /scholarships/:id/similar`).

@@ -23,6 +23,10 @@ const PROFILE_CERTIFICATE_LEVEL_MAX = 20;
 const PROFILE_UPDATABLE_FIELDS = Object.freeze([
   'bio', 'gpa', 'gpa_scale', 'english_level', 'target_country', 'target_major', 'target_degree', 'target_intake',
   'current_degree', 'major', 'nationality', 'birth_year', 'experience', 'certificates',
+  // Công tắc thông báo (migration 023): mức 2 theo hồ sơ (mặc định tắt), email tóm tắt hằng tuần (mặc định bật)
+  'match_alerts', 'email_digest',
+  // Đồng ý gửi hồ sơ sang dịch vụ AI (migration 025). Chưa đồng ý: gợi ý chấm theo luật, không gửi gì ra ngoài
+  'ai_consent',
 ]);
 
 export {

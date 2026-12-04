@@ -61,12 +61,26 @@ const apiLimiter = isProd
   ? createLimiter(100, 60, 'Quá nhiều yêu cầu, vui lòng thử lại sau.')
   : createLimiter(500, 60, 'Quá nhiều yêu cầu, vui lòng thử lại sau.');
 
+// Xác minh email: 20 lần / 15 phút / IP (chặn đoán token). Gửi lại mail: 3 lần / 15 phút / IP + email (không spam hộp thư người khác)
+const verifyEmailLimiter = createLimiter(isProd ? 20 : 200, 15 * 60, 'Quá nhiều yêu cầu xác minh, vui lòng thử lại sau.');
+const resendVerificationLimiter = createLimiter(isProd ? 3 : 100, 15 * 60, 'Bạn đã yêu cầu gửi lại quá nhiều lần, vui lòng thử lại sau 15 phút.', {
+  keyGenerator: ipAndEmailKey,
+});
+
 // Đổi mật khẩu: 10 lần / 15 phút / người dùng (đã đăng nhập, nên đếm theo tài khoản, không theo IP)
 const changePasswordLimiter = createLimiter(10, 15 * 60, 'Quá nhiều lần đổi mật khẩu, vui lòng thử lại sau.', { keyGenerator: req => req.user.id });
 
 // Tải lên 20 lần / phút, làm mới phiên 30 lần / 15 phút
 const uploadLimiter = createLimiter(20, 60, 'Quá nhiều yêu cầu tải lên, vui lòng thử lại sau.');
 const refreshLimiter = createLimiter(30, 15 * 60, 'Quá nhiều yêu cầu làm mới phiên, vui lòng thử lại sau.');
+// Học bổng tương tự: công khai và có thể gọi dịch vụ AI, 30 lần / phút / IP (một người xem nhiều trang vẫn đủ)
+const similarLimiter = createLimiter(30, 60, 'Quá nhiều yêu cầu, vui lòng thử lại sau.');
+// Link hủy email tóm tắt (công khai): 20 lần / 15 phút / IP, chặn dò token
+const unsubscribeLimiter = createLimiter(20, 15 * 60, 'Quá nhiều yêu cầu, vui lòng thử lại sau.');
+// Gợi ý: mỗi lần gửi tới 200 học bổng sang dịch vụ AI. 10 lần / phút / người dùng (dev rộng hơn để chạy test). Cần chạy sau auth
+const recommendLimiter = createLimiter(isProd ? 10 : 100, 60, 'Bạn lấy gợi ý quá nhanh, vui lòng thử lại sau một phút.', {
+  keyGenerator: req => req.user.id,
+});
 
 // Đọc CV tốn lượt Gemini: giới hạn / ngày / người theo configs/cv.config.js. Cần chạy sau auth để có req.user.
 const cvLimiter = rateLimit({
@@ -89,5 +103,10 @@ export {
   uploadLimiter,
   refreshLimiter,
   cvLimiter,
+  similarLimiter,
+  unsubscribeLimiter,
+  verifyEmailLimiter,
+  resendVerificationLimiter,
+  recommendLimiter,
   createLimiter,
 };

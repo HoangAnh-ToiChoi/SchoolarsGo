@@ -1,9 +1,10 @@
 import crypto from 'node:crypto';
 
-import { sendResetEmail } from '~/configs/nodemailer.js';
+import { sendResetEmail, sendVerifyEmail, sendAccountExistsEmail } from '~/configs/nodemailer.js';
 import { toSessionUser } from '~/utils/sessionUser.js';
+import { isEmailVerified } from '~/utils/emailVerification.js';
 import { AppError, authorization } from '~/constants/errors.js';
-import { RESET_TOKEN_TTL_MS, SESSION_REVOKE_REASON } from '~/constants/auth.js';
+import { RESET_TOKEN_TTL_MS, VERIFY_TOKEN_TTL_MS, SESSION_REVOKE_REASON } from '~/constants/auth.js';
 import authModel from '~/models/auth.model.js';
 import hashService from '~/utils/hash.js';
 import sessionService from './session.service.js';
@@ -12,15 +13,64 @@ import tokenService from './token.service.js';
 import { getFrontendUrl } from '~/configs/app.config.js';
 
 class AuthService {
-  async register(email, password, fullName, userAgent) {
-    if (await authModel.findByEmail(email)) throw new AppError(authorization.USER_EXISTS);
+  /**
+   * Đăng ký không mở phiên: phải bấm link xác minh rồi mới đăng nhập được.
+   * Email mới hay đã có đều trả cùng một kết quả (không lộ email nào đã có tài khoản); chủ email đã có nhận mail báo.
+   */
+  async register(email, password, fullName) {
+    // Băm mật khẩu cả khi email đã có: hai nhánh tốn thời gian như nhau, không đo thời gian để dò email được
+    const passwordHash = await hashService.hash(password);
+    const existing = await authModel.findVerificationByEmail(email);
+    if (existing) {
+      this.#inBackground(this.#notifyExisting(existing));
+      return;
+    }
 
-    const user = await authModel.createUser({ email, passwordHash: await hashService.hash(password), fullName });
+    const user = await authModel.createUser({ email, passwordHash, fullName });
     if (!user) throw new AppError(authorization.CREATE_USER_FAILED);
 
-    const session = await sessionService.start(user, userAgent);
+    this.#inBackground(this.#issueVerification(user));
+  }
 
-    return session;
+  // Có tài khoản nhưng chưa xác minh: gửi lại link (người đăng ký lại chính là chủ email). Đã xác minh: báo "đã có tài khoản"
+  async #notifyExisting(user) {
+    if (user.is_active === false) return;
+    if (!isEmailVerified(user)) return this.#issueVerification(user);
+
+    const forgotLink = `${getFrontendUrl()}/forgotPassword`;
+    await sendAccountExistsEmail(user.email, forgotLink);
+  }
+
+  // Token mới thay token cũ (link cũ hết tác dụng). DB chỉ giữ hash
+  async #issueVerification(user) {
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = tokenService.hashToken(rawToken);
+    const expiresAt = new Date(Date.now() + VERIFY_TOKEN_TTL_MS).toISOString();
+    await authModel.saveVerifyToken(user.id, tokenHash, expiresAt);
+
+    const verifyLink = `${getFrontendUrl()}/verifyEmail?token=${rawToken}`;
+    await sendVerifyEmail(user.email, verifyLink);
+  }
+
+  // Gửi mail sau khi trả response: thời gian SMTP không làm lộ nhánh nào đã chạy. Lỗi chỉ ghi mã, không ghi địa chỉ email
+  #inBackground(task) {
+    task.catch(err => console.warn('[Auth] Gửi mail xác minh thất bại:', err.code ?? err.message));
+  }
+
+  async verifyEmail(rawToken) {
+    const tokenHash = tokenService.hashToken(rawToken);
+    const user = await authModel.findByVerifyToken(tokenHash);
+    if (!user) throw new AppError(authorization.INVALID_VERIFY_TOKEN);
+    if (new Date(user.verify_token_expires) < new Date()) throw new AppError(authorization.EXPIRED_VERIFY_TOKEN);
+
+    await authModel.markEmailVerified(user.id);
+  }
+
+  /** Luôn trả như nhau dù email có hay không, đã xác minh hay chưa. */
+  async resendVerification(email) {
+    const user = await authModel.findVerificationByEmail(email);
+    const needsLink = user && user.is_active !== false && !isEmailVerified(user);
+    if (needsLink) this.#inBackground(this.#issueVerification(user));
   }
 
   async login(email, password, userAgent) {
@@ -28,6 +78,8 @@ class AuthService {
     if (user) loginLockService.assertCanTry(user);
     await this.#verifyPassword(user, password);
     if (user.is_active === false) throw new AppError(authorization.ACCOUNT_LOCKED);
+    // Chỉ báo sau khi đúng mật khẩu: người không biết mật khẩu không dò được email nào chưa xác minh
+    if (!isEmailVerified(user)) throw new AppError(authorization.EMAIL_NOT_VERIFIED);
 
     await loginLockService.reset(user.id);
     await authModel.updateLastLogin(user.id);

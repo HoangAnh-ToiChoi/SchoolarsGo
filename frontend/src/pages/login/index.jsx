@@ -9,6 +9,7 @@ import { cn } from '~/utils/cn';
 import { ROUTES } from '~/utils/routes';
 import LoginNotice from './components/loginNotice';
 import { getLoginNotice } from './helpers';
+import { LOGIN_REASON_MESSAGES } from './constants';
 import { useRetryCountdown } from './hooks';
 
 const LoginPage = () => {
@@ -21,7 +22,8 @@ const LoginPage = () => {
   const remainingSeconds = useRetryCountdown(notice?.retryAfterSeconds ?? 0, notice);
   const lockedOut = notice?.kind === 'locked' && remainingSeconds > 0;
 
-  const sessionRevoked = new URLSearchParams(location.search).get('reason') === 'SESSION_REVOKED';
+  const reason = new URLSearchParams(location.search).get('reason');
+  const reasonMessage = LOGIN_REASON_MESSAGES[reason];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -37,8 +39,8 @@ const LoginPage = () => {
         </div>
 
         <div className="bg-ink-900 border border-ink-800 rounded-card p-8">
-          {sessionRevoked && <p role="status" className="mb-5 rounded-lg border border-warning-700 bg-warning-900/30 p-3 text-sm text-warning-200">Tài khoản của bạn đã đăng nhập trên thiết bị khác. Vui lòng đăng nhập lại.</p>}
-          <LoginNotice notice={notice} remainingSeconds={remainingSeconds} />
+          {reasonMessage && !notice && <p role="status" className="mb-5 rounded-lg border border-warning-700 bg-warning-900/30 p-3 text-sm text-warning-200">{reasonMessage}</p>}
+          <LoginNotice notice={notice} remainingSeconds={remainingSeconds} email={form.email} />
           <form onSubmit={handleSubmit} className="space-y-5">
             <Input
               label="Email"

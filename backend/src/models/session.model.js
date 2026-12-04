@@ -48,7 +48,7 @@ class SessionModel {
              AND last_used_at < now() - make_interval(secs => $2)
            FOR UPDATE SKIP LOCKED)
        )
-       SELECT s.id, s.user_id, u.role, u.is_active
+       SELECT s.id, s.user_id, u.role, u.is_active, u.email_verified_at
        FROM user_sessions s JOIN users u ON u.id = s.user_id
        WHERE s.id = $1 AND s.revoked_at IS NULL AND s.expires_at > now()`,
       [sessionId, SESSION_TOUCH_INTERVAL_SECONDS]

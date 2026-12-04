@@ -30,9 +30,20 @@ const resetPasswordSchema = z.object({
   password: newPasswordSchema,
 });
 
+// Token xác minh là 64 ký tự hex (32 byte). Chặn chuỗi lạ trước khi băm và tra DB
+const verifyEmailSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/, 'Liên kết xác minh không hợp lệ'),
+});
+
+const resendVerificationSchema = z.object({
+  email: emailSchema,
+});
+
 const changePasswordSchema = z.object({
   current_password: z.string().min(1, 'Mật khẩu hiện tại không được để trống'),
   new_password: newPasswordSchema,
 });
 
-export { registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema };
+export {
+  registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, verifyEmailSchema, resendVerificationSchema,
+};

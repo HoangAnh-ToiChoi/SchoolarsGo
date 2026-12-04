@@ -1,7 +1,13 @@
 import { AppError, recommend as recommendErrors } from '~/constants/errors.js';
+import { OVERALL } from '~/constants/eligibility.js';
+import { RANK_SOURCE, RECOMMEND_RANK_POOL } from '~/constants/rank.js';
 import { extractIeltsScore } from '~/utils/helpers.js';
+import { vnToday } from '~/utils/deadline.js';
+import { toRankItem, toRankProfile } from '~/utils/rankPayload.js';
 import recommendModel from '~/models/recommend.model.js';
 import recommendMatchService from '~/services/recommendMatch.service.js';
+import eligibilityService from '~/services/eligibility.service.js';
+import rankClient from '~/services/rankClient.js';
 import {
   RECOMMEND_CORE_PROFILE_FIELDS,
   RECOMMEND_SUPPORTING_PROFILE_FIELDS,
@@ -102,6 +108,36 @@ class RecommendService {
       .map(item => ({ ...item, scholarship: byId.get(item.scholarship.id) }));
   }
 
+  // Học bổng chắc chắn không đủ điều kiện (có tiêu chí "Thiếu") thì không gợi ý; "Chưa rõ" vẫn giữ
+  #isNotIneligible(profile, scholarship, today) {
+    const { overall } = eligibilityService.evaluate(profile, scholarship, today);
+    return overall !== OVERALL.INELIGIBLE;
+  }
+
+  // Bước AI (B9): chấm lại các ứng viên đầu bảng theo luật. AI lỗi → null, nơi gọi giữ thứ tự theo luật
+  async #rankWithAi(profile, byRules, topN) {
+    const pool = byRules.slice(0, RECOMMEND_RANK_POOL);
+    const items = pool.map(item => toRankItem(item.scholarship, { withRequirements: true }));
+    const response = await rankClient.rank(toRankProfile(profile), items, { limit: topN, explain: true });
+    if (!response) return null;
+
+    const byId = new Map(pool.map(item => [item.scholarship.id, item]));
+    const known = response.results.filter(result => byId.has(result.id));
+    return known.map(result => this.#withAiScore(byId.get(result.id), result, response.model));
+  }
+
+  #withAiScore(item, result, model) {
+    const aiReasons = (result.reasons ?? []).map(reason => reason.text);
+    const reasons = aiReasons.length > 0 ? aiReasons : item.reasons;
+
+    return { ...item, match_score: result.score, reasons, match_source: RANK_SOURCE.AI, version: `rank_v1:${model}` };
+  }
+
+  #withRulesSource(item) {
+    return { ...item, match_source: RANK_SOURCE.RULES };
+  }
+
+  /** Mỗi phần tử có `match_source`: `ai` (dịch vụ /rank chấm) hoặc `rules` (dự phòng theo luật). */
   async recommend(userId, topN = 10) {
     const rawProfile = await recommendModel.findProfileByUserId(userId);
     const profile = rawProfile ? this.#normalizeProfile(rawProfile) : null;
@@ -113,16 +149,21 @@ class RecommendService {
     }
 
     const candidates = await recommendModel.findCandidates();
-    const ranked = candidates
+    const today = vnToday();
+    const byRules = candidates
+      .filter(scholarship => this.#isNotIneligible(profile, scholarship, today))
       .map(scholarship => this.#buildRecommendation(profile, readiness, scholarship))
       .filter(item => item.eligibility_blockers.length === 0)
       .filter(item => item.match_score > RECOMMEND_MIN_MATCH_SCORE)
-      .sort((a, b) => b.match_score - a.match_score)
-      .slice(0, topN);
-    const top = await this.#attachDetails(ranked);
+      .sort((a, b) => b.match_score - a.match_score);
 
-    // Điểm nối dịch vụ RAG sau này (docs/rankContract.md): xếp hạng lại / viết lý do cho `top`
-    return top;
+    // Chỉ gửi hồ sơ sang dịch vụ AI khi người dùng đã đồng ý (profiles.ai_consent); chưa đồng ý thì chấm theo luật
+    const canUseAi = profile.ai_consent === true && byRules.length > 0;
+    const byAi = canUseAi ? await this.#rankWithAi(profile, byRules, topN) : null;
+    const byRulesTop = byRules.slice(0, topN);
+    const ranked = byAi ?? byRulesTop.map(item => this.#withRulesSource(item));
+
+    return this.#attachDetails(ranked);
   }
 }
 

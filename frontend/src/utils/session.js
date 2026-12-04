@@ -10,12 +10,15 @@ export function buildLoginPath(pathname, search = '', hash = '') {
  * URL trang đăng nhập khi phiên hết hạn. `pathname` của trình duyệt có cả base (`/SchoolarsGo/`)
  * còn router đã gắn `basename`: phải bỏ base khỏi `redirect`, nếu không sẽ về `/SchoolarsGo/SchoolarsGo/...`.
  */
+// Lý do trang đăng nhập hiện thông báo riêng (pages/login)
+const LOGIN_REASON_CODES = ['SESSION_REVOKED', 'EMAIL_NOT_VERIFIED'];
+
 export function buildLoginUrl({ base, pathname, search, hash = '', code }) {
   const basePath = base.replace(/\/$/, '');
   const insideBase = basePath && pathname.startsWith(`${basePath}/`);
   const appPath = insideBase ? pathname.slice(basePath.length) : pathname;
   const loginPath = buildLoginPath(appPath, search, hash);
-  const reason = code === 'SESSION_REVOKED' ? '&reason=SESSION_REVOKED' : '';
+  const reason = LOGIN_REASON_CODES.includes(code) ? `&reason=${code}` : '';
 
   return `${basePath}${loginPath}${reason}`;
 }

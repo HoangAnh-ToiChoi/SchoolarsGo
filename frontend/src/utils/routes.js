@@ -12,6 +12,7 @@ export const ROUTES = Object.freeze({
   register: '/register',
   forgotPassword: '/forgotPassword',
   resetPassword: '/resetPassword',
+  verifyEmail: '/verifyEmail',
   saved: '/saved',
   compare: '/compare',
   news: '/news',

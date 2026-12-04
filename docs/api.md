@@ -44,27 +44,31 @@
 
 Authentication uses an HttpOnly access cookie (15 minutes, path `/api`) and refresh cookie (7 days, path `/api/auth`). Refresh tokens rotate on use; only their SHA-256 hashes are stored.
 
-### POST /api/auth/register and POST /api/auth/login
-Create an account or start a session. Both return `{ user }` with only `id`, `full_name`, `avatar_url`, and `role`; credentials are set as cookies. Register also accepts `full_name`.
+### POST /api/auth/register
+Tạo tài khoản, **không mở phiên**. Phải bấm link xác minh trong mail rồi mới đăng nhập được (admin được miễn).
 
-**Body:**
+Body: `{ "email", "password", "full_name" }`. Email mới hay email đã có tài khoản đều trả **cùng một response** (không lộ email nào đã đăng ký):
+
 ```json
-{
-  "email": "user@example.com",
-  "password": "securePassword123",
-  "full_name": "Nguyen Van A"
-}
+{ "success": true, "data": null, "message": "Đã gửi email xác minh. Vui lòng kiểm tra hộp thư để kích hoạt tài khoản." }
 ```
 
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "user": { "id": "uuid", "full_name": "...", "avatar_url": null, "role": "user" }
-  }
-}
-```
+Mail gửi sau khi trả response: email mới → link `FRONTEND_URL/verifyEmail?token=…` (sống 24 giờ, DB chỉ giữ hash); email đã có nhưng chưa xác minh → link mới (link cũ hết tác dụng); email đã xác minh → mail "đã có tài khoản" kèm link Quên mật khẩu.
+
+### POST /api/auth/verifyEmail
+Body `{ "token": "<64 ký tự hex>" }`. Đúng → 200, xóa token (dùng một lần). Lỗi: 400 `INVALID_VERIFY_TOKEN` (sai / đã dùng), 400 `EXPIRED_VERIFY_TOKEN`, 400 `VALIDATION_ERROR` (không phải hex 64). Giới hạn 20 lần / 15 phút / IP.
+
+### POST /api/auth/resendVerification
+Body `{ "email" }`. Luôn 200 cùng một câu; chỉ gửi mail khi email có tài khoản, đang hoạt động và chưa xác minh. Giới hạn 3 lần / 15 phút / IP + email.
+
+### GET / POST /api/digest/unsubscribe?token=…
+Link hủy trong email tóm tắt (công khai, token `<userId>.<HMAC>`). GET trả trang HTML có nút xác nhận (trình quét link không tắt nhầm); POST tắt `email_digest` và trả trang HTML kết quả. POST cũng là đích của header `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. Token sai → trang báo link không hợp lệ (không lỗi JSON). 20 lần / 15 phút / IP.
+
+### POST /api/auth/login
+Body `{ "email", "password" }`. Trả `{ user }` (`id`, `full_name`, `avatar_url`, `role`), phiên đặt bằng cookie httpOnly. Đúng mật khẩu nhưng chưa xác minh email → 403 `EMAIL_NOT_VERIFIED` (FE hiện nút gửi lại); sai mật khẩu vẫn chỉ báo `INVALID_CREDENTIALS`.
+
+### Chưa xác minh email
+Mọi route cần đăng nhập và `POST /auth/refresh` trả 403 `EMAIL_NOT_VERIFIED` cho phiên của tài khoản chưa xác minh (vd. phiên mở trước migration 024). FE đưa về `/login?reason=EMAIL_NOT_VERIFIED`.
 
 ---
 
@@ -185,6 +189,15 @@ Get scholarship detail.
 
 ---
 
+### GET /api/scholarships/:id/similar
+Học bổng gần nội dung nhất (công khai, tối đa 6, không gồm chính nó). `:id` là UUID.
+
+- `data`: mảng thẻ học bổng (cùng cột với `GET /api/scholarships`), đúng thứ tự giống nhất trước. `meta.source`: `ai` (dịch vụ `/v1/similar`) hoặc `rules` (AI lỗi: cùng nước / bậc học / ngành).
+- Kết quả AI giữ trong bộ nhớ server 1 giờ theo id. Giới hạn 30 lần / phút / IP → 429.
+- Lỗi: 400 `VALIDATION_ERROR`, 404 `SCHOLARSHIP_NOT_FOUND` (không có, đã tắt hoặc hết hạn).
+
+---
+
 ### GET /api/scholarships/:id/eligibility
 Xét hồ sơ người đang đăng nhập với 5 điều kiện cứng của học bổng (auth required). `:id` là UUID (slug → 400).
 
@@ -211,7 +224,7 @@ Xét hồ sơ người đang đăng nhập với 5 điều kiện cứng của h
 - `ielts`: điểm cao nhất từ `certificates` và `english_level`. Chỉ quy đổi tên chứng chỉ khớp chính xác (IELTS / IELTS Academic, TOEFL / TOEFL iBT, TOEIC / TOEIC L&R / TOEIC Listening & Reading); TOEIC Speaking, TOEFL ITP… và TOEFL ≤ 6 (có thể là thang 1–6) không quy đổi.
 - `nationality`: `need` là các mã ISO nối bằng `", "`, `have` là mã ISO; FE tự hiện tên nước.
 - Lỗi: 400 `VALIDATION_ERROR` (id không phải UUID), 401, 404 `SCHOLARSHIP_NOT_FOUND` (không có, đã tắt hoặc đã hết hạn).
-- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`) chỉ do admin nhập qua `POST` / `PATCH /api/admin/scholarships`; bộ kéo học bổng không điền, nên để trống là "Chưa rõ". Mã quốc tịch phải có trong ISO 3166-1 alpha-2 (`UK` tự đổi thành `GB`), sai → 400. `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
+- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`): admin nhập qua `POST` / `PATCH /api/admin/scholarships`; bộ kéo học bổng chỉ điền khi bài ghi rõ bằng nhãn (học bổng thêm từ lượt kéo sau B15), còn lại để trống là "Chưa rõ". Mã quốc tịch phải có trong ISO 3166-1 alpha-2 (`UK` tự đổi thành `GB`), sai → 400. `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
 - Thay đổi có chủ ý của phần này: C26–C28 trong `docs/intentionalChanges.md`.
 
 ---
@@ -254,6 +267,8 @@ Update profile (auth required).
 ```
 
 - `gpa`, `target_degree`, `nationality`, `birth_year` nhận `null` để xóa giá trị (không đổi thành 0 / chuỗi rỗng).
+- `ai_consent` (boolean, mặc định `false`): đồng ý gửi hồ sơ sang dịch vụ AI. Chưa bật thì `/recommend` chấm theo luật và không có thông báo mức 2. Cần migration 025.
+- `match_alerts` (boolean, mặc định `false`): bật thông báo mức 2 "học bổng mới hợp hồ sơ". `email_digest` (boolean, mặc định `true`): nhận email tóm tắt 8:00 thứ Hai. Chỉ nhận `true` / `false`, chuỗi → 400. Cần migration 023.
 - `certificates` (tối đa 10): mỗi mục có `score` hoặc `level`. Điểm theo thang của loại: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120; ngoài thang → 400.
 
 ---
@@ -567,6 +582,8 @@ Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông
 
 `type`: `deadline` (nhắc hạn) hoặc `new_match` (học bổng mới khớp theo dõi). Hai loại được lấy riêng rồi trộn theo thời gian mới nhất: `deadline` theo `limit`, `new_match` tối đa 50 trong 30 ngày gần nhất, nên học bổng mới về nhiều không đẩy nhắc hạn ra ngoài. `new_match` không cần hạn nộp; ẩn khi học bổng quá hạn hoặc `is_active = false`. `alert` = `{ "id", "filters" }` của theo dõi đã tạo thông báo, `null` nếu là nhắc hạn hoặc theo dõi đã bị xóa.
 
+`new_match` có thêm `match_level`: `1` = khớp theo dõi (bộ lọc), `2` = hợp hồ sơ (AI chấm, chỉ khi người dùng bật `match_alerts`); `match_reasons` là mảng câu lý do của mức 2 (FE hiện như chữ thường, không render HTML), `null` ở mức 1 và nhắc hạn. Một học bổng đã báo ở mức 1 thì không báo lại ở mức 2; mức 2 tối đa 5 thông báo / tuần / người.
+
 `application_id` lấy theo trạng thái hiện tại: có đơn nháp → id đơn (FE mở `/applications/:id`, kể cả khi lưu trước rồi mới tạo nháp); `null` → nhắc học bổng đã lưu (FE mở trang học bổng).
 
 ### GET /api/channels/user
@@ -636,10 +653,14 @@ Get scholarship recommendations based on user profile (auth required).
 {
   "success": true,
   "data": [
-    { "scholarship": {...}, "match_score": 0.92, "reasons": ["GPA phù hợp", "Ngành Computer Science"] }
-  ]
+    { "scholarship": {...}, "match_score": 0.92, "reasons": ["GPA phù hợp", "Ngành Computer Science"], "match_source": "ai" }
+  ],
+  "meta": { "source": "ai" }
 }
 ```
+
+- Học bổng có tiêu chí "Thiếu" ở `GET /scholarships/:id/eligibility` (quốc tịch sai, quá tuổi…) không được gợi ý; "Chưa rõ" vẫn giữ.
+- `meta.source` / `match_source`: `ai` khi dịch vụ `/v1/rank` chấm 200 ứng viên đầu theo luật (lý do do AI viết); `rules` khi AI tắt, quá giờ hoặc lỗi (chấm theo luật như trước). Người dùng không thấy lỗi AI.
 
 ---
 

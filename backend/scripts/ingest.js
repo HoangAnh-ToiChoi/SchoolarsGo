@@ -2,9 +2,9 @@
  * Kéo học bổng từ các nguồn bên ngoài (module src/ingestion).
  *
  * Cách dùng (trong backend/):
- *   node scripts/ingest.js --env=.env.cloud --allow-remote --dry-run          -- chạy thử tất cả nguồn, không ghi DB
- *   node scripts/ingest.js --env=.env.cloud --allow-remote --source=scholars4dev --dry-run
- *   node scripts/ingest.js --env=.env.cloud --allow-remote                    -- kéo thật
+ *   node scripts/ingest.js --env=.env.production --allow-remote --dry-run          -- chạy thử tất cả nguồn, không ghi DB
+ *   node scripts/ingest.js --env=.env.production --allow-remote --source=scholars4dev --dry-run
+ *   node scripts/ingest.js --env=.env.production --allow-remote                    -- kéo thật
  *   node scripts/ingest.js --allow-remote --incremental                        -- chỉ bài mới / vừa sửa (GitHub Actions mỗi 2 giờ)
  *
  * Tuỳ chọn:
@@ -25,7 +25,7 @@ import dotenv from 'dotenv';
 const argValue = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=').slice(1).join('=');
 const hasFlag = (name) => process.argv.includes(`--${name}`);
 
-// Nạp .env gốc (chứa GEMINI_API_KEY...) rồi để --env (ví dụ .env.cloud) ghi đè các biến PG_*
+// Nạp .env gốc (chứa GEMINI_API_KEY...) rồi để --env (ví dụ .env.production) ghi đè các biến PG_*
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 if (argValue('env')) dotenv.config({ path: path.resolve(__dirname, '..', argValue('env')), override: true });
@@ -72,7 +72,7 @@ function printResult(stats, verbose) {
   }
 }
 
-// Không tự chạy: PG_* trỏ một DB mà SUPABASE_* trỏ DB khác (vd. --env=.env.cloud) thì thông báo ghi nhầm chỗ
+// Không tự chạy: PG_* trỏ một DB mà SUPABASE_* trỏ DB khác (vd. --env=.env.production) thì thông báo ghi nhầm chỗ
 async function notifyAlerts() {
   const { hasSupabaseConfig } = await import('../src/configs/supabase.js');
   if (!hasSupabaseConfig()) {

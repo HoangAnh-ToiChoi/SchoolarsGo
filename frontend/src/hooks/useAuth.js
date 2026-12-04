@@ -51,23 +51,18 @@ export const useLogin = () => {
   });
 };
 
-export const useRegister = () => {
-  const queryClient = useQueryClient();
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
+// Đăng ký không đăng nhập luôn: trang đăng ký đổi sang màn "Kiểm tra hộp thư" (isSuccess), phải xác minh email trước
+export const useRegister = () => useMutation({
+  mutationFn: data => authService.register(data),
+  onError: error => toast.error(error.message || 'Đăng ký thất bại'),
+});
 
-  return useMutation({
-    mutationFn: data => authService.register(data),
-    onSuccess: response => {
-      const { user } = response.data.data;
-      queryClient.clear();
-      dispatch(loggedIn(user));
-      toast.success('Đăng ký thành công! Chào mừng bạn đến với ScholarsGo');
-      navigate(ROUTES.home);
-    },
-    onError: error => toast.error(error.message || 'Đăng ký thất bại'),
-  });
-};
+// Gửi lại mail xác minh (trang đăng ký, đăng nhập, xác minh). Server luôn trả cùng một câu dù email có hay không
+export const useResendVerification = () => useMutation({
+  mutationFn: email => authService.resendVerification(email),
+  onSuccess: () => toast.success('Nếu email cần xác minh, link mới sẽ tới hộp thư trong vài phút.'),
+  onError: error => toast.error(error.message || 'Không gửi lại được, vui lòng thử lại'),
+});
 
 export const useLogout = () => {
   const queryClient = useQueryClient();

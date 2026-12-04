@@ -26,6 +26,10 @@ function toRow({ post, info, score, now }) {
     language: truncate(info.language || 'English', 50),
     min_gpa: info.minGpa ?? null,
     min_ielts: info.minIelts ?? null,
+    // Yêu cầu xét điều kiện (B15): null = bài không ghi, xét điều kiện báo "Chưa rõ"
+    field_of_study: truncate(info.fieldOfStudy, 255),
+    eligible_nationalities: info.nationalities ?? null,
+    max_age: info.maxAge ?? null,
     summary: truncate(post.excerpt, 1000),
     source: truncate(post.sourceName, 100),
     source_url: truncate(post.link, 2048),

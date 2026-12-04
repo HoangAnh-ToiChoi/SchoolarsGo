@@ -27,9 +27,9 @@ Các script dùng cho development, seeding và debugging. Chạy với `node scr
 | `cleanDb.sql` | Cùng nội dung ở dạng SQL, dán vào Supabase SQL Editor nếu không muốn chạy script. |
 
 ```bash
-# Supabase Cloud (copy .env.cloud.example thành .env.cloud, điền mật khẩu DB)
-node scripts/cleanDb.js --env=.env.cloud --allow-remote                           # đếm
-node scripts/cleanDb.js --env=.env.cloud --allow-remote --confirm=<PG_HOST> --yes # xoá thật
+# Production (copy .env.production.example thành .env.production, điền giá trị production)
+node scripts/cleanDb.js --env=.env.production --allow-remote                           # đếm
+node scripts/cleanDb.js --env=.env.production --allow-remote --confirm=<PG_HOST> --yes # xoá thật
 
 ```
 
@@ -43,9 +43,9 @@ Dự án chạy theo **Supabase Cloud** (không dùng Docker nữa):
 | Thứ | Vai trò |
 |---|---|
 | `backend/.env` | Cấu hình chính (Supabase URL, key, `PG_*`) |
-| `backend/.env.cloud` | Cấu hình riêng cho script chạy tay (tự tạo từ `.env.cloud.example`, không commit) |
+| `backend/.env.production` | Cấu hình riêng cho script chạy tay (tự tạo từ `.env.production.example`, không commit) |
 
-Tạo bảng: `npm run migrate` (DB local) hoặc `npm run migrate -- --env=.env.cloud --allow-remote` (Supabase Cloud), sau đó `ADMIN_EMAIL=… ADMIN_PASSWORD=… node scripts/seedAdmin.js --env=<file env>` (thêm `--allow-remote` cho DB thật). Script chạy `migrations/000_baseline.sql` → mới nhất, bỏ qua file đã ghi trong bảng `schema_migrations`.
+Tạo bảng: `npm run migrate` (DB local) hoặc `npm run migrate -- --env=.env.production --allow-remote` (Supabase Cloud), sau đó `ADMIN_EMAIL=… ADMIN_PASSWORD=… node scripts/seedAdmin.js --env=<file env>` (thêm `--allow-remote` cho DB thật). Script chạy `migrations/000_baseline.sql` → mới nhất, bỏ qua file đã ghi trong bảng `schema_migrations`.
 
 ## Kéo học bổng từ nguồn bên ngoài
 

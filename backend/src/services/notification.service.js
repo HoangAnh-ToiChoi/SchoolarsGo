@@ -155,6 +155,9 @@ class NotificationService {
       // Lấy từ trạng thái hiện tại: lưu trước rồi mới tạo nháp thì dòng cũ không có đơn, xóa nháp thì về trang học bổng
       application_id: isDeadline ? reason.application_id : row.application_id,
       alert: row.scholarship_alerts ?? null,
+      // new_match: 1 = khớp theo dõi, 2 = hợp hồ sơ (kèm lý do AI viết, F10 hiển thị)
+      match_level: row.match_level ?? null,
+      match_reasons: row.match_reasons ?? null,
       read_at: row.read_at,
       created_at: row.created_at,
       scholarship: { id, slug, title, provider, deadline },

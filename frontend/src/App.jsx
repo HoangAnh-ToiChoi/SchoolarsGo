@@ -18,6 +18,7 @@ const LoginPage = lazy(PAGE_LOADERS.login);
 const RegisterPage = lazy(PAGE_LOADERS.register);
 const ForgotPasswordPage = lazy(PAGE_LOADERS.forgotPassword);
 const ResetPasswordPage = lazy(PAGE_LOADERS.resetPassword);
+const VerifyEmailPage = lazy(PAGE_LOADERS.verifyEmail);
 const ApplicationsPage = lazy(PAGE_LOADERS.applications);
 const ApplicationDetailPage = lazy(PAGE_LOADERS.applicationDetail);
 const SavedPage = lazy(PAGE_LOADERS.saved);
@@ -64,6 +65,7 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgotPassword" element={<ForgotPasswordPage />} />
         <Route path="/resetPassword" element={<ResetPasswordPage />} />
+        <Route path="/verifyEmail" element={<VerifyEmailPage />} />
 
         <Route element={<UserLayout />}>
           <Route index element={<HomePage />} />

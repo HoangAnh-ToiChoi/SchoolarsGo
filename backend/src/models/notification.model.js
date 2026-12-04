@@ -3,7 +3,7 @@ import { NOTIFICATION_TYPE, NOTIFICATION_UNIQUE_KEY } from '~/constants/notifica
 import { fetchAllPages } from '~/utils/fetchAllPages.js';
 
 const NOTIFICATION_COLUMNS =
-  'id, type, milestone, deadline_day, application_id, read_at, created_at, scholarships(id, slug, title, provider, deadline, is_active), scholarship_alerts(id, filters)';
+  'id, type, milestone, deadline_day, application_id, match_level, match_reasons, read_at, created_at, scholarships(id, slug, title, provider, deadline, is_active), scholarship_alerts(id, filters)';
 
 class NotificationModel {
   /**

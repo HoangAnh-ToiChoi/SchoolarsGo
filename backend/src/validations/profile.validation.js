@@ -51,6 +51,10 @@ const profileUpdateSchema = z.object({
   birth_year: z.coerce.number().int().min(PROFILE_BIRTH_YEAR_MIN).max(PROFILE_BIRTH_YEAR_MAX).nullable().optional(),
   experience: z.string().max(PROFILE_EXPERIENCE_MAX).optional(),
   certificates: z.array(certificateSchema).max(PROFILE_MAX_CERTIFICATES).optional(),
+  // Công tắc thông báo: chỉ nhận true / false thật (không coerce: chuỗi "false" thành true)
+  match_alerts: z.boolean().optional(),
+  email_digest: z.boolean().optional(),
+  ai_consent: z.boolean().optional(),
 });
 
 export { profileUpdateSchema };

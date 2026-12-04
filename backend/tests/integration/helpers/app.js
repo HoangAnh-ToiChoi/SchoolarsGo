@@ -140,7 +140,7 @@ export function uniqueEmail(tag) {
   return `it.${tag}.${Date.now()}.${counter}@example.test`.toLowerCase();
 }
 
-/** Đăng ký + giữ phiên. Trả { client, email, password, user }. */
+/** Đăng ký, đánh dấu đã xác minh email trong DB (thay cho bấm link), rồi đăng nhập để giữ phiên. Trả { client, email, password, user }. */
 export async function registerUser(tag = 'u') {
   const client = createClient();
   const email = uniqueEmail(tag);
@@ -149,6 +149,9 @@ export async function registerUser(tag = 'u') {
     body: { email, password, full_name: `Test ${tag}` },
   });
   if (res.status >= 300) throw new Error(`register ${res.status}: ${JSON.stringify(res.json)}`);
+  await sql('UPDATE users SET email_verified_at = now() WHERE email = $1', [email]);
+  const login = await client.request('POST', '/api/auth/login', { body: { email, password } });
+  if (login.status !== 200) throw new Error(`login ${login.status}: ${JSON.stringify(login.json)}`);
   const me = await client.request('GET', '/api/auth/me');
   return { client, email, password, user: me.json?.data };
 }

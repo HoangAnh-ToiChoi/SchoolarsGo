@@ -3,9 +3,19 @@ import authCookieController from '~/controllers/authCookie.controller.js';
 
 class AuthController {
   async register(req, res) {
-    const result = await authService.register(req.body.email, req.body.password, req.body.full_name, req.get('user-agent'));
-    authCookieController.set(res, result);
-    return res.success({ user: result.user }, 'Đăng ký thành công');
+    await authService.register(req.body.email, req.body.password, req.body.full_name);
+    // Cùng một câu cho email mới và email đã có: không lộ email nào đã đăng ký
+    return res.success(null, 'Đã gửi email xác minh. Vui lòng kiểm tra hộp thư để kích hoạt tài khoản.');
+  }
+
+  async verifyEmail(req, res) {
+    await authService.verifyEmail(req.body.token);
+    return res.success(null, 'Email đã được xác minh. Bạn có thể đăng nhập.');
+  }
+
+  async resendVerification(req, res) {
+    await authService.resendVerification(req.body.email);
+    return res.success(null, 'Nếu email cần xác minh, bạn sẽ nhận được link mới trong vài phút.');
   }
 
   async login(req, res) {

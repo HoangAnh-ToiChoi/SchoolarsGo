@@ -54,3 +54,9 @@ AGENTS.md
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# Cloudflare Tunnel: file credentials (<tunnel-id>.json) và cert.pem là khóa, không commit (docs/deploy/cloudflareTunnel.md)
+.cloudflared/
+cloudflared/*.json
+cloudflared/cert.pem
+cloudflared/config.yml

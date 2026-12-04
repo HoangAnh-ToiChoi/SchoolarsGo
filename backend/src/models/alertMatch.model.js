@@ -1,6 +1,7 @@
 import getSupabase from '~/configs/supabase.js';
 import { SUPABASE_MAX_ROWS } from '~/constants/supabase.js';
 import { NOTIFICATION_TYPE } from '~/constants/notification.js';
+import { MATCH_LEVEL } from '~/constants/profileMatch.js';
 import { fetchAllPages } from '~/utils/fetchAllPages.js';
 import { applyScholarshipFilters, onlyOpen } from '~/utils/scholarshipFilter.js';
 
@@ -45,12 +46,13 @@ class AlertMatchModel {
       .order('id', { ascending: true }));
   }
 
-  /** Mỗi dòng là một lượt báo đã dùng từ mốc `since`. */
+  /** Mỗi dòng là một lượt báo mức 1 đã dùng từ mốc `since` (mức 2 đếm riêng ở profileMatch.model). */
   async findUsedQuotaSince(since) {
     return fetchAllPages(() => getSupabase()
       .from('notifications')
       .select('user_id, alert_filters')
       .eq('type', NOTIFICATION_TYPE.NEW_MATCH)
+      .eq('match_level', MATCH_LEVEL.FILTER)
       .gte('created_at', since)
       .order('created_at', { ascending: true })
       .order('id', { ascending: true }));

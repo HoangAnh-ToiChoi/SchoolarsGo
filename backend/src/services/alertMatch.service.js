@@ -3,6 +3,7 @@ import { NOTIFICATION_TYPE } from '~/constants/notification.js';
 import alertModel from '~/models/alert.model.js';
 import alertMatchModel from '~/models/alertMatch.model.js';
 import notificationModel from '~/models/notification.model.js';
+import profileMatchService from '~/services/profileMatch.service.js';
 import { alertFilterKey, isFilterError } from '~/utils/alertFilter.js';
 import { parseUtc, vnWeekStart } from '~/utils/deadline.js';
 
@@ -30,9 +31,22 @@ class AlertMatchService {
     const parts = this.#chunk(rows, ALERT_INSERT_CHUNK);
 
     await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)));
+    const profileMatched = await this.#notifyProfileMatches(scholarships, now);
     await this.#markChecked(scholarships, now);
 
-    return { checked: scholarships.length, notified: rows.length };
+    return { checked: scholarships.length, notified: rows.length + profileMatched };
+  }
+
+  // Mức 2 chạy sau mức 1 (cặp đã báo ở mức 1 không báo lại). try/catch có chủ ý: mức 2 lỗi chỉ bỏ mức 2,
+  // mức 1 đã ghi và học bổng vẫn được đánh dấu đã xét
+  async #notifyProfileMatches(scholarships, now) {
+    const ids = scholarships.map(scholarship => scholarship.id);
+    try {
+      return await profileMatchService.notify(ids, now);
+    } catch (err) {
+      console.warn('[Alert] Bỏ qua thông báo mức 2:', err.message);
+      return 0;
+    }
   }
 
   async #markChecked(scholarships, now) {

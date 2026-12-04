@@ -60,6 +60,9 @@ api.interceptors.response.use(response => response, async function(error) {
   }
 
   if (status === 401 && data?.code === 'SESSION_REVOKED') sessionEnded(data.code);
+  // Phiên của tài khoản chưa xác minh email (mở trước khi bật xác minh): về trang đăng nhập để gửi lại mail.
+  // Riêng /auth/login thì để form đăng nhập tự hiện nút gửi lại
+  if (status === 403 && data?.code === 'EMAIL_NOT_VERIFIED' && !config?.url?.includes('/auth/login')) sessionEnded(data.code);
   // `details` (errors của server) mang số liệu cho FE, vd. số giây còn bị khóa đăng nhập; 429 giữ thông báo của server
   if (status === 429) return Promise.reject(Object.assign(new Error(data?.message || 'Quá nhiều yêu cầu, vui lòng thử lại sau'), { status, code: data?.code, details: data?.errors }));
   if (data?.message) return Promise.reject(Object.assign(new Error(data.message), { status, code: data.code, details: data.errors }));

@@ -8,10 +8,11 @@ import { Input } from '~/components/legacy';
 import { cn } from '~/utils/cn';
 import { ROUTES } from '~/utils/routes';
 import { PASSWORD_MIN_LENGTH } from '~/utils/constants';
+import CheckInbox from '~/pages/register/components/checkInbox';
 
 const RegisterPage = () => {
   const [form, setForm] = useState({ email: '', password: '', full_name: '' });
-  const { mutate, isPending } = useRegister();
+  const { mutate, isPending, isSuccess } = useRegister();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -27,6 +28,8 @@ const RegisterPage = () => {
         </div>
 
         <div className="bg-ink-900 border border-ink-800 rounded-card p-8">
+          {isSuccess ? <CheckInbox email={form.email} /> : (
+          <>
           <form onSubmit={handleSubmit} className="space-y-5">
             <Input
               label="Họ và tên"
@@ -81,6 +84,8 @@ const RegisterPage = () => {
               Đăng nhập
             </Link>
           </p>
+          </>
+          )}
         </div>
       </div>
     </motion.div>

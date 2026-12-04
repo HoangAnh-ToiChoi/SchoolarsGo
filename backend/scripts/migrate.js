@@ -4,7 +4,7 @@
  * Cách dùng (trong backend/):
  *   npm run migrate                                        -- DB local (PG_* trong .env hoặc biến đã export)
  *   npm run migrate -- --dry-run                           -- chỉ liệt kê file sẽ chạy, không ghi gì vào DB
- *   npm run migrate -- --env=.env.cloud --allow-remote     -- Supabase Cloud
+ *   npm run migrate -- --env=.env.production --allow-remote     -- DB production
  *
  * Railway chạy script này trước mỗi lần deploy (railway.json: preDeployCommand, cờ --if-auto). Chỉ chạy khi biến
  * AUTO_MIGRATE=true: bật sau khi đã chạy tay lần đầu và kiểm schema production. Lỗi thì Railway không deploy bản mới.
