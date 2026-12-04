@@ -8,7 +8,7 @@ import RecommendSkeleton from '~/pages/recommend/components/recommendSkeleton';
 import RecommendStatusCard from '~/pages/recommend/components/recommendStatusCard';
 import RecommendSummaryBanner from '~/pages/recommend/components/recommendSummaryBanner';
 import { RECOMMEND_TOP_N } from '~/pages/recommend/constants';
-import { classifyRecommendState } from '~/pages/recommend/helpers';
+import { classifyRecommendState, getRecommendDescription } from '~/pages/recommend/helpers';
 
 export default function RecommendPage() {
   const { data, isLoading, error, refetch } = useRecommend(RECOMMEND_TOP_N);
@@ -18,11 +18,7 @@ export default function RecommendPage() {
   const isSlow = useSlowLoading(status === 'loading');
 
   const first = items[0];
-  const description = status === 'loading'
-    ? 'Đang phân tích hồ sơ và tìm học bổng phù hợp…'
-    : status === 'data'
-      ? `Tìm thấy ${items.length} học bổng phù hợp với hồ sơ của bạn`
-      : 'Gợi ý học bổng dựa trên điều kiện và mục tiêu du học của bạn';
+  const description = getRecommendDescription(status, items.length);
 
   return (
     <section className="flex min-w-0 flex-col gap-5" aria-labelledby="recommend-title">
