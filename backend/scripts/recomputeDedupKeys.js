@@ -5,7 +5,7 @@
  *
  * Cách dùng (trong backend/), mặc định chỉ in thay đổi, không ghi:
  *   node --import ./register.js scripts/recomputeDedupKeys.js --env=<file env>
- *   node --import ./register.js scripts/recomputeDedupKeys.js --env=.env.cloud --allow-remote --apply
+ *   node --import ./register.js scripts/recomputeDedupKeys.js --env=.env.production --allow-remote --apply
  *
  * Khóa mới trùng khóa của dòng khác (cột dedup_key UNIQUE) thì giữ khóa cũ và báo ra để xem tay.
  */

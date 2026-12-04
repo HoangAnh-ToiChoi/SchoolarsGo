@@ -3,7 +3,7 @@
  *
  * Cách dùng (trong backend/):
  *   node scripts/applyMigration.js --file=003_ingestion.sql                                  -- DB local
- *   node scripts/applyMigration.js --file=003_ingestion.sql --env=.env.cloud --allow-remote  -- Supabase Cloud
+ *   node scripts/applyMigration.js --file=003_ingestion.sql --env=.env.production --allow-remote  -- Supabase Cloud
  *
  * Các file migration viết dạng idempotent (IF NOT EXISTS) nên chạy lại nhiều lần không sao.
  */

@@ -29,4 +29,4 @@ Số = lớn nhất hiện có + 1, 3 chữ số (`ls backend/scripts/migrations
 - Model chọn cột mới cụ thể (không SELECT *).
 
 ## 4. Kiểm tra
-Có Supabase local (`docs/lab.md`) → `npm run migrate` hai lần (lần 2 phải "0 migration chưa áp"), rồi `npm run test:integration` (bắt bảng thiếu RLS). Không có → đọc lại toàn file, tự hỏi "chạy lần hai có lỗi không?"; CI job Integration sẽ dựng DB từ trống và chạy lại. Lên DB thật: người dùng chạy `npm run migrate -- --env=.env.cloud --allow-remote` — Claude không chạy lên DB thật khi chưa được yêu cầu.
+Có Supabase local (`docs/lab.md`) → `npm run migrate` hai lần (lần 2 phải "0 migration chưa áp"), rồi `npm run test:integration` (bắt bảng thiếu RLS). Không có → đọc lại toàn file, tự hỏi "chạy lần hai có lỗi không?"; CI job Integration sẽ dựng DB từ trống và chạy lại. Lên DB thật: người dùng chạy `npm run migrate -- --env=.env.production --allow-remote` — Claude không chạy lên DB thật khi chưa được yêu cầu.

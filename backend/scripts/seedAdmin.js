@@ -3,7 +3,7 @@
  *
  * Cách dùng (trong backend/):
  *   ADMIN_EMAIL=ban@vi-du.com ADMIN_PASSWORD='mật-khẩu-dài' node scripts/seedAdmin.js --env=<file env LAB>
- *   ... --env=.env.cloud --allow-remote        -- DB thật (Supabase Cloud)
+ *   ... --env=.env.production --allow-remote        -- DB production
  *
  * Email và mật khẩu bắt buộc lấy từ biến môi trường: repo public, trước đây gõ cứng trong file này
  * nên ai cũng biết mật khẩu admin của bất kỳ DB nào từng chạy script. Mật khẩu không bao giờ được in ra.

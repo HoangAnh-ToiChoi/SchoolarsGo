@@ -63,10 +63,10 @@ Dữ liệu đi qua các bước:
 
 ```bash
 npm run test:ingestion                                                      # test (không cần mạng, không cần DB)
-node scripts/ingest.js --env=.env.cloud --allow-remote --dry-run --verbose  # chạy thử, không ghi DB
-node scripts/ingest.js --env=.env.cloud --allow-remote                      # kéo thật
-node scripts/ingest.js --env=.env.cloud --allow-remote --incremental        # chỉ bài mới / vừa sửa từ lượt thành công gần nhất
-node scripts/applyMigration.js --file=003_ingestion.sql --env=.env.cloud --allow-remote   # migration
+node scripts/ingest.js --env=.env.production --allow-remote --dry-run --verbose  # chạy thử, không ghi DB
+node scripts/ingest.js --env=.env.production --allow-remote                      # kéo thật
+node scripts/ingest.js --env=.env.production --allow-remote --incremental        # chỉ bài mới / vừa sửa từ lượt thành công gần nhất
+node scripts/applyMigration.js --file=003_ingestion.sql --env=.env.production --allow-remote   # migration
 ```
 
 Khi server chạy: kéo học bổng **Chủ nhật 2:00**, tắt học bổng quá hạn **mỗi đêm 3:00** (GMT+7), xem `src/jobs/scholarshipScraper.js`.

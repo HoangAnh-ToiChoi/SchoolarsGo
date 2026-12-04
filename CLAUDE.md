@@ -114,7 +114,7 @@ npm run dev | lint              # nodemon src/server.js · lint 0 lỗi
 npm run test:contract           # test service với model giả, không cần DB
 npm run test:ingestion          # test module kéo học bổng, không cần mạng / DB
 npm run ingest:dry              # chạy thử kéo học bổng, không ghi DB
-npm run migrate                 # áp migration chưa chạy (000 → mới nhất), ghi vào schema_migrations; DB thật thêm --env=.env.cloud --allow-remote
+npm run migrate                 # áp migration chưa chạy (000 → mới nhất), ghi vào schema_migrations; DB thật thêm --env=.env.production --allow-remote
 npm run test:integration        # app thật qua HTTP trên Supabase local (docs/lab.md); thiếu env thì tự bỏ qua
 ```
 

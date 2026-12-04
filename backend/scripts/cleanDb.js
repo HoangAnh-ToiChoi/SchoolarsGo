@@ -5,9 +5,9 @@
  *   node scripts/cleanDb.js                                  -- local: chỉ ĐẾM
  *   node scripts/cleanDb.js --yes                            -- local: xoá thật
  *
- *   Supabase Cloud (đọc kết nối từ backend/.env.cloud):
- *   node scripts/cleanDb.js --env=.env.cloud --allow-remote                           -- chỉ ĐẾM
- *   node scripts/cleanDb.js --env=.env.cloud --allow-remote --confirm=<PG_HOST> --yes -- xoá thật
+ *   Supabase Cloud (đọc kết nối từ backend/.env.production):
+ *   node scripts/cleanDb.js --env=.env.production --allow-remote                           -- chỉ ĐẾM
+ *   node scripts/cleanDb.js --env=.env.production --allow-remote --confirm=<PG_HOST> --yes -- xoá thật
  *
  * DB không phải localhost thì phải có --allow-remote, và muốn xoá thật phải gõ lại đúng
  * tên host ở --confirm để không dọn nhầm. Nhớ backup trước (xem scripts/README.md).
@@ -20,7 +20,7 @@ import dotenv from 'dotenv';
 
 const argValue = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=')[1];
 
-// --env=.env.cloud để trỏ vào cloud; mặc định dùng .env (local)
+// --env=.env.production để trỏ vào cloud; mặc định dùng .env (local)
 const envFile = argValue('env') || '.env';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '..', envFile) });
