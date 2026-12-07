@@ -30,7 +30,7 @@ export default function CvAutofillDialog({ controller }) {
   const checkedCount = rows.filter((r) => r.checked).length;
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange} dismissible={!isSaving}>
       <DialogHeader>
         <DialogTitle>Điền nhanh hồ sơ từ CV</DialogTitle>
         <DialogDescription>
@@ -111,7 +111,9 @@ export default function CvAutofillDialog({ controller }) {
             onChange={updateRowValue}
           />
           {validationErrors._form && (
-            <p role="alert" className="text-label font-medium text-urgent-fg">{validationErrors._form}</p>
+            <p role="alert" className="rounded-control border border-urgent-line bg-urgent-bg px-3 py-2 text-label font-medium text-urgent-fg">
+              {validationErrors._form}
+            </p>
           )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close} disabled={isSaving}>

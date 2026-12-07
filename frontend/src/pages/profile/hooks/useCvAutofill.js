@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useUpdateProfile } from '~/hooks/useProfile';
 import {
@@ -27,6 +27,8 @@ export function useCvAutofill(profile, onApplied) {
   const [rows, setRows] = useState([]);
   const [validationErrors, setValidationErrors] = useState({});
 
+  useEffect(() => () => abortRef.current?.abort(), []);
+
   const resetDraft = () => {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -50,6 +52,7 @@ export function useCvAutofill(profile, onApplied) {
   };
 
   const handleOpenChange = (nextOpen) => {
+    if (!nextOpen && updateProfile.isPending) return;
     if (!nextOpen) close();
     else setIsOpen(true);
   };
@@ -124,10 +127,14 @@ export function useCvAutofill(profile, onApplied) {
       setValidationErrors(errors);
       return;
     }
+    setValidationErrors({});
     updateProfile.mutate(payload, {
       onSuccess: () => {
         onApplied?.(Object.keys(payload));
         close();
+      },
+      onError: (error) => {
+        setValidationErrors((prev) => ({ ...prev, _form: error?.message || 'Lưu hồ sơ thất bại. Vui lòng thử lại.' }));
       },
     });
   };
