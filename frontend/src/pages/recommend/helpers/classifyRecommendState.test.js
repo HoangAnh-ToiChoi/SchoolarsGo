@@ -17,11 +17,20 @@ test('trả về error cho lỗi mạng hoặc lỗi máy chủ khác', () => {
   assert.equal(classifyRecommendState({ isLoading: false, error: new Error('Network error'), items: [] }), 'error');
 });
 
+test('trả về offline khi query bị paused vì mất mạng và chưa có dữ liệu', () => {
+  assert.equal(classifyRecommendState({ isLoading: false, fetchStatus: 'paused', error: null, items: [] }), 'offline');
+  assert.equal(classifyRecommendState({ isLoading: false, fetchStatus: 'paused', error: null, items: undefined }), 'offline');
+});
+
 test('trả về empty khi danh sách rỗng hoặc không phải mảng', () => {
-  assert.equal(classifyRecommendState({ isLoading: false, error: null, items: [] }), 'empty');
+  assert.equal(classifyRecommendState({ isLoading: false, fetchStatus: 'idle', error: null, items: [] }), 'empty');
   assert.equal(classifyRecommendState({ isLoading: false, error: null, items: null }), 'empty');
 });
 
-test('trả về data khi có ít nhất một gợi ý', () => {
+test('trả về data khi có ít nhất một gợi ý kể cả khi refetch bị paused', () => {
   assert.equal(classifyRecommendState({ isLoading: false, error: null, items: [{ scholarship: { id: '1' } }] }), 'data');
+  assert.equal(
+    classifyRecommendState({ isLoading: false, fetchStatus: 'paused', error: null, items: [{ scholarship: { id: '1' } }] }),
+    'data'
+  );
 });
