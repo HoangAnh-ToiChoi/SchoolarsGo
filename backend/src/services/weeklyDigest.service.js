@@ -45,7 +45,7 @@ class WeeklyDigestService {
     const claimedAt = now.toISOString();
     const today = vnToday(now);
     let sent = 0;
-    // Gửi theo nhóm nhỏ (await trong vòng lặp có chủ ý: giới hạn số kết nối SMTP cùng lúc)
+    // Gửi theo nhóm nhỏ (await trong vòng lặp có chủ ý: giới hạn số kết nối Gmail cùng lúc)
     for (const group of this.#chunk(userIds, DIGEST_SEND_CONCURRENCY)) {
       const results = await Promise.all(group.map(userId => this.#handleUser(byUser.get(userId), optedOut.has(userId), today, claimedAt)));
       sent += results.filter(Boolean).length;
@@ -70,7 +70,7 @@ class WeeklyDigestService {
     return sent;
   }
 
-  // try/catch có chủ ý: một người gửi lỗi (hộp thư sai, SMTP từ chối) không chặn người khác; không ghi địa chỉ ra log
+  // try/catch có chủ ý: một người gửi lỗi (hộp thư sai, Gmail từ chối) không chặn người khác; không ghi địa chỉ ra log
   async #send(userId, { email, full_name: name }, groups) {
     const unsubscribeUrl = this.#unsubscribeUrl(userId);
     const { html, text } = buildDigestMail({ name, ...groups, frontendUrl: getFrontendUrl(), unsubscribeUrl });

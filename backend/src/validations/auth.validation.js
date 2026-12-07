@@ -39,11 +39,18 @@ const resendVerificationSchema = z.object({
   email: emailSchema,
 });
 
+// ID token Google là JWT ba phần, vài trăm tới hơn 1.000 ký tự
+// password chỉ gửi khi nối Google vào tài khoản mật khẩu đã có (lần đầu)
+const googleLoginSchema = z.object({
+  credential: z.string().min(20).max(4096),
+  password: z.string().min(1).max(PASSWORD_MAX_LENGTH).optional(),
+});
+
 const changePasswordSchema = z.object({
   current_password: z.string().min(1, 'Mật khẩu hiện tại không được để trống'),
   new_password: newPasswordSchema,
 });
 
 export {
-  registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, verifyEmailSchema, resendVerificationSchema,
+  registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, verifyEmailSchema, resendVerificationSchema, googleLoginSchema,
 };

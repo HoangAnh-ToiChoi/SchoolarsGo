@@ -4,6 +4,8 @@ import api from '~/utils/apiClient';
 export const authService = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
+  // password chỉ gửi khi nối Google vào tài khoản mật khẩu đã có (lần đầu)
+  googleLogin: (credential, password) => api.post('/auth/google', { credential, password }),
   logout: () => api.post('/auth/logout'),
   getMe: () => api.get('/auth/me'),
   refresh: () => api.post('/auth/refresh'),

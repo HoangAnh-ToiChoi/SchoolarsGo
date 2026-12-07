@@ -27,7 +27,7 @@ const hasFlag = (name) => process.argv.includes(`--${name}`);
 
 // Nạp .env gốc (chứa GEMINI_API_KEY...) rồi để --env (ví dụ .env.production) ghi đè các biến PG_*
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
+dotenv.config({ path: path.resolve(__dirname, '..', '.env.local') });
 if (argValue('env')) dotenv.config({ path: path.resolve(__dirname, '..', argValue('env')), override: true });
 
 // Nạp động sau dotenv.config: database.config tạo Pool từ biến PG_* ngay lúc import
@@ -39,7 +39,7 @@ async function buildAiModel() {
   const { getIngestionUseAi, getGeminiApiKey } = await import('../src/configs/gemini.config.js');
   if (hasFlag('no-ai') || !getIngestionUseAi()) return null;
   if (!getGeminiApiKey()) {
-    console.warn('⚠️  Chưa có GEMINI_API_KEY nên chỉ dùng luật chữ (không có AI). Điền khoá vào backend/.env để bật.');
+    console.warn('⚠️  Chưa có GEMINI_API_KEY nên chỉ dùng luật chữ (không có AI). Điền khoá vào backend/.env.local để bật.');
     return null;
   }
   console.log('🤖 Gemini bật: dùng để điền nước, bậc học, đơn vị cấp, hạn nộp còn thiếu.');

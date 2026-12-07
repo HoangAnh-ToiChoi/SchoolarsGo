@@ -51,6 +51,33 @@ export const useLogin = () => {
   });
 };
 
+// Lỗi thuộc bước "nhập mật khẩu để nối Google": hiện trên form nối, không bật toast
+const GOOGLE_LINK_ERRORS = ['GOOGLE_LINK_PASSWORD_REQUIRED', 'INVALID_CREDENTIALS', 'LOGIN_TEMP_LOCKED', 'LOGIN_BLOCKED'];
+
+// Đăng nhập bằng Google: token Google đổi lấy phiên của app, sau đó y hệt đăng nhập mật khẩu
+export const useGoogleLogin = () => {
+  const queryClient = useQueryClient();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  return useMutation({
+    mutationFn: ({ credential, password }) => authService.googleLogin(credential, password),
+    onSuccess: response => {
+      const { user } = response.data.data;
+      queryClient.clear();
+      dispatch(loggedIn(user));
+      toast.success(`Chào mừng ${user.full_name}!`);
+      navigate(getRedirect(location.search), { replace: true });
+    },
+    // Cần mật khẩu để nối, hoặc nhập sai mật khẩu: GoogleSignInButton hiện ngay trên ô nhập, không toast
+    onError: error => {
+      if (GOOGLE_LINK_ERRORS.includes(error.code)) return;
+      toast.error(error.message || 'Đăng nhập bằng Google thất bại');
+    },
+  });
+};
+
 // Đăng ký không đăng nhập luôn: trang đăng ký đổi sang màn "Kiểm tra hộp thư" (isSuccess), phải xác minh email trước
 export const useRegister = () => useMutation({
   mutationFn: data => authService.register(data),

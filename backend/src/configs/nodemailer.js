@@ -2,27 +2,12 @@ import nodemailer from 'nodemailer';
 
 import { isProduction } from '~/configs/app.config.js';
 
-const DEFAULT_FROM = '"ScholarsGo" <no-reply@scholarsgo.com>';
-
 /**
- * Hai cách cấu hình (ưu tiên SMTP_* nếu có):
- *   SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS   máy chủ SMTP bất kỳ
- *   MAIL_AUTH_USER, GOOGLE_API_PASSWORD                         Gmail + App Password (cách của BE_BTVN_DAY69)
- * Không có cả hai thì không gửi được: trả null, nơi gọi tự quyết định ghi log.
+ * Gửi mail bằng Gmail + App Password, giống bài BE_BTVN_DAY69: chỉ cần MAIL_AUTH_USER và GOOGLE_API_PASSWORD
+ * (service: 'gmail' để Nodemailer tự biết máy chủ Gmail, không khai host / port).
+ * Thiếu MAIL_AUTH_USER thì không gửi được: trả null, nơi gọi tự quyết định ghi log.
  */
 function getMailSettings() {
-  if (process.env.SMTP_HOST) {
-    return {
-      transport: {
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT) || 587,
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-      },
-      from: process.env.SMTP_FROM || DEFAULT_FROM,
-    };
-  }
-
   const gmailUser = process.env.MAIL_AUTH_USER;
   if (!gmailUser) return null;
 
@@ -45,7 +30,7 @@ function isMailConfigured() {
   return getMailSettings() !== null;
 }
 
-/** Gửi một email. Trả false khi chưa cấu hình mail (không ném lỗi); lỗi SMTP thì ném cho nơi gọi xử lý. */
+/** Gửi một email. Trả false khi chưa cấu hình mail (không ném lỗi); Gmail từ chối thì ném cho nơi gọi xử lý. */
 async function sendMail({ to, subject, html, text, headers }) {
   const settings = getMailSettings();
   if (!settings) return false;
