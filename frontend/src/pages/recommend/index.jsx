@@ -7,13 +7,13 @@ import RecommendCard from '~/pages/recommend/components/recommendCard';
 import RecommendSkeleton from '~/pages/recommend/components/recommendSkeleton';
 import RecommendStatusCard from '~/pages/recommend/components/recommendStatusCard';
 import RecommendSummaryBanner from '~/pages/recommend/components/recommendSummaryBanner';
-import { RECOMMEND_TOP_N } from '~/pages/recommend/constants';
+import { DEFAULT_RANK_SOURCE, RECOMMEND_STATUS_CARD_STATES, RECOMMEND_TOP_N } from '~/pages/recommend/constants';
 import { classifyRecommendState, getRecommendDescription } from '~/pages/recommend/helpers';
 
 export default function RecommendPage() {
   const { data, isLoading, fetchStatus, error, refetch } = useRecommend(RECOMMEND_TOP_N);
   const items = data?.items ?? [];
-  const source = data?.meta?.source ?? items[0]?.match_source ?? 'rules';
+  const source = data?.meta?.source ?? items[0]?.match_source ?? DEFAULT_RANK_SOURCE;
   const status = classifyRecommendState({ isLoading, fetchStatus, error, items });
   const isSlow = useSlowLoading(status === 'loading');
 
@@ -27,7 +27,7 @@ export default function RecommendPage() {
 
       {status === 'loading' && <RecommendSkeleton />}
 
-      {(status === 'incomplete_profile' || status === 'offline' || status === 'error' || status === 'empty') && (
+      {RECOMMEND_STATUS_CARD_STATES.includes(status) && (
         <RecommendStatusCard status={status} error={error} onRetry={() => refetch()} />
       )}
 

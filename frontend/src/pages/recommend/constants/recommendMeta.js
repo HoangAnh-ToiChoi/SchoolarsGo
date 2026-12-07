@@ -1,5 +1,7 @@
 export const RECOMMEND_TOP_N = 10;
 export const RECOMMEND_SKELETON_COUNT = 4;
+export const DEFAULT_RANK_SOURCE = 'rules';
+export const RECOMMEND_STATUS_CARD_STATES = ['incomplete_profile', 'offline', 'error', 'empty'];
 
 export const RECOMMEND_PROFILE_ERROR_CODES = ['PROFILE_REQUIRED', 'PROFILE_INCOMPLETE'];
 
