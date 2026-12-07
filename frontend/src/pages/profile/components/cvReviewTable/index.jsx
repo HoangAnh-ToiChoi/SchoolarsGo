@@ -95,9 +95,15 @@ export default function CvReviewTable({ rows, errors, onToggle, onChange }) {
               </div>
 
               <div className="min-w-0 space-y-1">
-                <label htmlFor={`cv-field-${row.key}`} className="block text-label font-medium text-fg-muted sm:hidden">
-                  Đọc từ CV
-                </label>
+                {row.type === 'certificates' ? (
+                  <p className="block text-label font-medium text-fg-muted sm:sr-only">
+                    Đọc từ CV ({row.label})
+                  </p>
+                ) : (
+                  <label htmlFor={`cv-field-${row.key}`} className="block text-label font-medium text-fg-muted sm:sr-only">
+                    Đọc từ CV ({row.label})
+                  </label>
+                )}
                 <RowEditor row={row} error={fieldError} onChange={onChange} />
                 {fieldError && <p className="text-label text-urgent-fg">{fieldError}</p>}
               </div>
