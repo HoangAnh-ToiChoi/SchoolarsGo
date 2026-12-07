@@ -11,6 +11,15 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+api.interceptors.request.use((config) => {
+  // Để trình duyệt tự gắn boundary multipart/form-data khi gửi FormData
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData && config.headers) {
+    if (typeof config.headers.delete === 'function') config.headers.delete('Content-Type');
+    else delete config.headers['Content-Type'];
+  }
+  return config;
+});
+
 let refreshPromise;
 const NO_REFRESH = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
 
@@ -37,6 +46,7 @@ const sessionEnded = code => {
 };
 
 api.interceptors.response.use(response => response, async function(error) {
+  if (axios.isCancel(error)) return Promise.reject(error);
   const { response, config } = error;
   if (!response) return Promise.reject(new Error('Không thể kết nối máy chủ, vui lòng kiểm tra kết nối internet'));
   const { status, data } = response;
