@@ -8,8 +8,16 @@ export const PASSWORD_MIN_LENGTH = 8;
 // chuông vẫn tự làm mới theo chu kỳ. Khóa anon/publishable là khóa công khai, được phép nằm trong bundle.
 export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+// Đăng nhập bằng Google (OAuth Client ID loại Web, không bí mật). Trống thì ẩn nút Google
+export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+// Thư viện Google Identity Services: phải tải từ đúng địa chỉ này, Google không cho tự lưu bản riêng
+export const GOOGLE_GSI_SRC = 'https://accounts.google.com/gsi/client';
 export const REALTIME_SCHOLARSHIPS = { topic: 'scholarships', event: 'inserted' };
 export const REALTIME_NOTIFICATION_EVENT = 'notification';
+// Kết nối Realtime hỏng thì thử lại thưa dần: 1s, 2s, 5s, 10s, 30s, 1 phút, rồi 5 phút / lần.
+// Mặc định của thư viện chỉ dừng ở 10s nên mạng chặn / cấu hình sai là thử lại mãi (~6 lần / phút)
+export const REALTIME_RECONNECT_DELAYS_MS = [1000, 2000, 5000, 10000, 30000, 60000];
+export const REALTIME_RECONNECT_MAX_MS = 5 * 60 * 1000;
 
 // Loại thông báo trên chuông
 export const NOTIFICATION_TYPE = { deadline: 'deadline', newMatch: 'new_match' };

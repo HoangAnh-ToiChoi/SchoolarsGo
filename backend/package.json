@@ -5,8 +5,8 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "dev": "nodemon --import ./register.js src/server.js",
-    "start": "node --import ./register.js src/server.js",
+    "dev": "nodemon --import ./register.js src/server.js dotenv_config_path=.env.local",
+    "start": "node --import ./register.js src/server.js dotenv_config_path=.env.local",
     "test:contract": "node --import ./register.js --import ./tests/setupEnv.js --experimental-test-module-mocks --test tests/contracts/*.test.js",
     "test:ingestion": "node --import ./register.js --test tests/ingestion/*.test.js",
     "ingest": "node --import ./register.js scripts/ingest.js",
@@ -38,6 +38,7 @@
     "express": "^5.1.0",
     "express-rate-limit": "^7.1.5",
     "file-type": "^22.3.0",
+    "google-auth-library": "^11.3.4",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "mammoth": "^1.13.0",

@@ -20,7 +20,7 @@ Bỏ `realtime` khỏi `-x` nếu cần thử chuông thông báo realtime (migr
 
 ## 2. File env riêng cho LAB
 
-Tạo file **ngoài repo** (ví dụ `~/scholarsgo-lab.env`), không dùng `backend/.env`:
+Tạo file **ngoài repo** (ví dụ `~/scholarsgo-lab.env`), không dùng `backend/.env.local`:
 
 ```bash
 NODE_ENV=test
@@ -46,14 +46,14 @@ CORS_ORIGINS=http://localhost:5173
 Trong `backend/`:
 
 ```bash
-export DOTENV_CONFIG_PATH=~/scholarsgo-lab.env   # chặn app nạp backend/.env thật
+export DOTENV_CONFIG_PATH=~/scholarsgo-lab.env   # chặn app nạp backend/.env.local thật
 set -a; . "$DOTENV_CONFIG_PATH"; set +a
 
 npm run migrate -- --env="$DOTENV_CONFIG_PATH"   # 000 → mới nhất; chạy lại phải báo "0 migration chưa áp"
 npm run test:integration                          # app thật qua HTTP: auth, IDOR, admin, upload, đầu vào, nghiệp vụ, RLS
 ```
 
-`test:integration` tự bỏ qua khi thiếu biến Supabase, khi DB không phải localhost, hoặc khi có `backend/.env` mà chưa đặt `DOTENV_CONFIG_PATH`.
+`test:integration` tự bỏ qua khi thiếu biến Supabase, khi DB không phải localhost, hoặc khi có `backend/.env.local` mà chưa đặt `DOTENV_CONFIG_PATH`.
 
 Test gắn `todo: 'R## …'` là **lỗi đã biết** (danh sách ở `docs/pendingWork.md`): vẫn chạy, in kết quả, nhưng không làm lệnh thất bại. Sửa xong lỗi nào thì gỡ `todo` của test đó để nó thành test bắt buộc.
 

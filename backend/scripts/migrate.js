@@ -2,7 +2,7 @@
  * Chạy mọi migration chưa áp trong scripts/migrations/ theo thứ tự số, ghi lại vào bảng schema_migrations.
  *
  * Cách dùng (trong backend/):
- *   npm run migrate                                        -- DB local (PG_* trong .env hoặc biến đã export)
+ *   npm run migrate                                        -- DB trong .env.local (PG_*) hoặc biến đã export
  *   npm run migrate -- --dry-run                           -- chỉ liệt kê file sẽ chạy, không ghi gì vào DB
  *   npm run migrate -- --env=.env.production --allow-remote     -- DB production
  *
@@ -45,7 +45,7 @@ function hasFlag(name) {
 }
 
 function loadEnv() {
-  const envFile = argValue('env') || '.env';
+  const envFile = argValue('env') || '.env.local';
   const envPath = path.resolve(__dirname, '..', envFile);
   dotenv.config({ path: envPath });
 }

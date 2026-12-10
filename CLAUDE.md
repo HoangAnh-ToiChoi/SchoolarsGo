@@ -115,6 +115,7 @@ npm run test:contract           # test service với model giả, không cần D
 npm run test:ingestion          # test module kéo học bổng, không cần mạng / DB
 npm run ingest:dry              # chạy thử kéo học bổng, không ghi DB
 npm run migrate                 # áp migration chưa chạy (000 → mới nhất), ghi vào schema_migrations; DB thật thêm --env=.env.production --allow-remote
+# env: backend/.env.local (local, npm run dev / start nạp qua dotenv_config_path) · backend/.env.production (script chạy lên production) · frontend/.env.local
 npm run test:integration        # app thật qua HTTP trên Supabase local (docs/lab.md); thiếu env thì tự bỏ qua
 ```
 
@@ -165,7 +166,7 @@ backend/tests/       contracts/ (test service) · ingestion/ (test module kéo h
 ### 4.4 ESM + Express 5
 
 - `"type": "module"`: `import` / `export` có đuôi `.js`, không `require`. Nhiều hàm xuất `export { a, b }`.
-- **Import nội bộ dùng `~/` (= `backend/src/`), không `../`**; cùng thư mục thì `./`. `register.js` + `aliasLoader.js` dạy Node hiểu `~/`, nên mọi lệnh chạy `src/` phải có `--import ./register.js` (script `dev`, `start`, `test:*`, `ingest`, `railway.json` đã có); `jsconfig.json` chỉ cho VS Code.
+- **Import nội bộ dùng `~/` (= `backend/src/`), không `../`**; cùng thư mục thì `./`. `register.js` (một file: tự đăng ký làm hook) dạy Node hiểu `~/`, nên mọi lệnh chạy `src/` phải có `--import ./register.js` (script `dev`, `start`, `test:*`, `ingest`, `railway.json` đã có).
 - `__dirname` = `path.dirname(fileURLToPath(import.meta.url))`. Cần đặt biến môi trường trước khi nạp module → `await import()`.
 - Express 5: `req.query` chỉ đọc (`validate` đã xử lý), `req.body` luôn là object.
 

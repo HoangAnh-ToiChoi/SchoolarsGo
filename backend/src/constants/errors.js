@@ -39,6 +39,17 @@ const authorization = Object.freeze({
   INVALID_RESET_TOKEN: { statusCode: 400, code: 'INVALID_RESET_TOKEN', message: 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.' },
   EXPIRED_RESET_TOKEN: { statusCode: 400, code: 'EXPIRED_RESET_TOKEN', message: 'Liên kết đã hết hạn. Vui lòng yêu cầu lại.' },
   // Chưa bấm link xác minh: không đăng nhập, không dùng API cần đăng nhập (FE đưa về trang đăng nhập + nút gửi lại)
+  // Đăng nhập bằng Google
+  GOOGLE_NOT_CONFIGURED: { statusCode: 503, code: 'GOOGLE_NOT_CONFIGURED', message: 'Chưa bật đăng nhập bằng Google.' },
+  GOOGLE_TOKEN_INVALID: { statusCode: 401, code: 'GOOGLE_TOKEN_INVALID', message: 'Không xác thực được tài khoản Google. Vui lòng thử lại.' },
+  // Email đã có tài khoản mật khẩu (đã xác minh): lần đầu nối Google phải nhập mật khẩu. details.email để FE hiện ô nhập
+  googleLinkPasswordRequired: email => ({
+    statusCode: 409,
+    code: 'GOOGLE_LINK_PASSWORD_REQUIRED',
+    message: 'Email này đã có tài khoản. Nhập mật khẩu để nối với Google.',
+    details: { email },
+  }),
+  GOOGLE_ACCOUNT_MISMATCH: { statusCode: 409, code: 'GOOGLE_ACCOUNT_MISMATCH', message: 'Email này đã nối với một tài khoản Google khác.' },
   EMAIL_NOT_VERIFIED: { statusCode: 403, code: 'EMAIL_NOT_VERIFIED', message: 'Email chưa được xác minh. Vui lòng bấm link trong hộp thư.' },
   INVALID_VERIFY_TOKEN: { statusCode: 400, code: 'INVALID_VERIFY_TOKEN', message: 'Liên kết xác minh không hợp lệ hoặc đã được dùng.' },
   EXPIRED_VERIFY_TOKEN: { statusCode: 400, code: 'EXPIRED_VERIFY_TOKEN', message: 'Liên kết xác minh đã hết hạn. Vui lòng gửi lại.' },

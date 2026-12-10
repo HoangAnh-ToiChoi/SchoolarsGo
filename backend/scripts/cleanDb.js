@@ -21,7 +21,7 @@ import dotenv from 'dotenv';
 const argValue = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=')[1];
 
 // --env=.env.production để trỏ vào cloud; mặc định dùng .env (local)
-const envFile = argValue('env') || '.env';
+const envFile = argValue('env') || '.env.local';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '..', envFile) });
 

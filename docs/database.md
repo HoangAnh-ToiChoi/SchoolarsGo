@@ -35,10 +35,11 @@
 | login_lock_level | integer | NOT NULL, DEFAULT 0 | Số lần đã bị khóa đăng nhập: 0 chưa bị, 1 và 2 khóa tạm, 3 bị block |
 | login_locked_until | timestamptz | NULLABLE | Còn khóa đăng nhập tạm tới lúc này |
 | login_blocked_at | timestamptz | NULLABLE | Thời điểm bị block hẳn; đặt lại mật khẩu thì về NULL |
+| google_sub | varchar(255) | UNIQUE (partial), NULLABLE | Mã định danh tài khoản Google (`sub` trong ID token, migration 026) |
 | created_at | timestamp | DEFAULT now() | Thời điểm tạo |
 | updated_at | timestamp | DEFAULT now() | Thời điểm cập nhật |
 
-**Indexes:** `CREATE INDEX idx_users_email ON users(email);`
+**Indexes:** `CREATE INDEX idx_users_email ON users(email);` · `CREATE UNIQUE INDEX idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;`
 
 **Khóa đăng nhập (migration `021_loginLockout.sql`):** sai 10 lần khóa 10 phút, sai thêm 5 lần khóa 20 phút, sai thêm 5 lần nữa thì block email cho tới khi đặt lại mật khẩu. Đăng nhập đúng hoặc đặt lại mật khẩu thì bốn cột về mặc định. Chi tiết luật và mã lỗi ở `docs/api.md` mục "Login lockout per email".
 
@@ -315,7 +316,7 @@ Migration `011_rlsLockdown.sql` (25/11/2026): **mọi bảng bật RLS, không c
 Dự án dùng Supabase Cloud (không còn dùng Docker):
 
 1. Tạo project ở supabase.com.
-2. Điền `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` và các biến `PG_*` vào `backend/.env` (xem `backend/.env.example`).
+2. Điền `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` và các biến `PG_*` vào `backend/.env.local` (xem `backend/.env.example`).
 3. Tạo bảng: trong `backend/` chạy `npm run migrate -- --allow-remote` (chạy `scripts/migrations/000_baseline.sql` → mới nhất, ghi lại vào bảng `schema_migrations`). DB đã dựng tay từ trước thì cứ chạy thường: mọi file chạy lại không lỗi, phần còn thiếu được bù. Xem trước bằng `--dry-run` (không ghi gì).
 
 Dựng DB trên máy (Supabase local) để thử và chạy test tích hợp: `docs/lab.md`.

@@ -10,7 +10,7 @@ const LOCAL_HOSTS = ['127.0.0.1', 'localhost'];
 // Cổng mặc định của Supabase local (supabase/config.jsonc): tunnel tới DB thật trên localhost thường dùng cổng khác
 const LAB_PG_PORT = '54322';
 const LAB_API_PORT = '54321';
-const REAL_ENV_FILES = ['.env', '.env.cloud', '.env.production'];
+const REAL_ENV_FILES = ['.env', '.env.local', '.env.cloud', '.env.production'];
 const BACKEND_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 function parseUrl(url) {
@@ -28,13 +28,13 @@ function notLocalReason({ PG_HOST, PG_PORT, SUPABASE_URL }) {
   return localDb && localApi ? null : `chỉ chạy trên Supabase local (DB :${LAB_PG_PORT}, API :${LAB_API_PORT})`;
 }
 
-// app.js nạp dotenv/config: không có DOTENV_CONFIG_PATH thì nó đọc backend/.env thật (SMTP, khóa AI…)
+// npm run dev / start nạp backend/.env.local (dotenv_config_path); test có thể trỏ DOTENV_CONFIG_PATH vào file env riêng cho LAB
 function realEnvReason({ DOTENV_CONFIG_PATH }) {
   if (DOTENV_CONFIG_PATH && REAL_ENV_FILES.includes(path.basename(DOTENV_CONFIG_PATH))) {
     return `DOTENV_CONFIG_PATH trỏ vào ${path.basename(DOTENV_CONFIG_PATH)}: dùng file env riêng cho LAB`;
   }
-  const hasRealEnv = existsSync(path.join(BACKEND_DIR, '.env'));
-  return hasRealEnv && !DOTENV_CONFIG_PATH ? 'có backend/.env thật mà chưa đặt DOTENV_CONFIG_PATH' : null;
+  const hasRealEnv = existsSync(path.join(BACKEND_DIR, '.env.local'));
+  return hasRealEnv && !DOTENV_CONFIG_PATH ? 'có backend/.env.local thật mà chưa đặt DOTENV_CONFIG_PATH' : null;
 }
 
 function unsafeReason(env) {
