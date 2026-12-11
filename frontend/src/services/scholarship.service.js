@@ -8,4 +8,6 @@ export const scholarshipService = {
   getCountries: () => api.get('/scholarships/countries'),
   // Cần đăng nhập; id là UUID (không nhận slug)
   getEligibility: (id) => api.get(`/scholarships/${id}/eligibility`),
+  // Công khai; id là UUID (không nhận slug). Trả tối đa 6 học bổng gần nội dung nhất, không gồm chính nó
+  getSimilar: (id) => api.get(`/scholarships/${id}/similar`),
 };
