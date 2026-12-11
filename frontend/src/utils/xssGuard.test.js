@@ -29,7 +29,7 @@ test('chỉ tin nhắn chat được render HTML thô và phải qua sanitizeHtm
   assert.deepEqual(filesMatching(/dangerouslySetInnerHTML/), HTML_ALLOWED_FILES);
 
   const bubble = files.find((file) => file.name === HTML_ALLOWED_FILES[0]);
-  assert.match(bubble.code, /sanitizeHtml\(/);
+  assert.ok(bubble.code.includes('sanitizeHtml('));
 });
 
 test('không dùng API gán HTML hay chạy chuỗi thành mã', () => {

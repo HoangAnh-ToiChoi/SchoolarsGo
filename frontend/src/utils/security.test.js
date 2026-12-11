@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 import { safeUrl } from './security.js';
+import { buildSections } from '~/pages/scholarshipDetail/helpers/buildSections.js';
 
 test('giữ nguyên link http, https, mailto hợp lệ', () => {
   assert.equal(safeUrl('https://www.chevening.org/scholarships/'), 'https://www.chevening.org/scholarships/');
@@ -35,4 +38,34 @@ test('giá trị không phải chuỗi hoặc chỉ có khoảng trắng thì kh
   [null, undefined, '', '   ', 42, {}, ['https://example.org']].forEach((value) => {
     assert.equal(safeUrl(value), undefined);
   });
+});
+
+test('chuỗi script trong tên và mô tả học bổng bị React thoát thành chữ thuần, không thực thi HTML', () => {
+  const scraped = {
+    title: 'Học bổng <script>alert(1)</script><img src=x onerror=alert(2)>',
+    description: 'Mô tả <svg onload=alert(3)> <b>chi tiết</b>',
+    eligibility: '- Tốt nghiệp đại học <script>fetch("https://evil.example")</script>',
+    benefits: '- <iframe src="javascript:alert(4)"></iframe> Học phí',
+  };
+  const sections = buildSections(scraped);
+  const markup = renderToStaticMarkup(
+    React.createElement(
+      'article',
+      null,
+      React.createElement('h1', null, scraped.title),
+      sections.map((section) =>
+        React.createElement(
+          'section',
+          { key: section.id },
+          section.text ? React.createElement('p', null, section.text) : null,
+          section.items?.map((item, idx) => React.createElement('li', { key: idx }, item))
+        )
+      )
+    )
+  );
+
+  assert.doesNotMatch(markup, /<script|<img|<svg|<iframe|<[^>]*\son(?:error|load)\s*=/i);
+  assert.match(markup, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.match(markup, /&lt;img src=x onerror=alert\(2\)&gt;/);
+  assert.match(markup, /&lt;svg onload=alert\(3\)&gt;/);
 });

@@ -1,6 +1,7 @@
 import { differenceInCalendarDays } from 'date-fns';
 
 import { formatDate } from './format.js';
+import { ROUTES } from './routes.js';
 
 // Ngưỡng màu nhãn hạn nộp (ngày). Đổi ở đây là đổi cho toàn hệ thống.
 export const DEADLINE_URGENT_DAYS = 10;
@@ -122,8 +123,12 @@ export const COUNTRY_LABELS = {
 
 export const labelOf = (labels, value) => labels[value] ?? value;
 
-// Đường dẫn trang chi tiết: ưu tiên slug (URL dễ đọc), chưa có slug thì dùng id
-export const scholarshipPath = (scholarship) => `/scholarships/${scholarship?.slug || scholarship?.id}`;
+// Đường dẫn trang chi tiết: ưu tiên slug (URL dễ đọc), chưa có slug thì dùng id; thiếu cả hai về danh sách
+// slug lấy từ dữ liệu cào: mã hóa để ký tự như "/", "?", "#", ".." không đổi được đường dẫn đích
+export const scholarshipPath = (scholarship) => {
+  const slugOrId = scholarship?.slug || scholarship?.id;
+  return slugOrId ? `/scholarships/${encodeURIComponent(slugOrId)}` : ROUTES.scholarships;
+};
 
 // Sắp theo hạn nộp tăng dần; chưa công bố hạn xếp cuối (dùng ở trang đã lưu, đơn ứng tuyển, thông báo)
 export function sortByDeadline(items, getDeadline = (item) => item.deadline) {

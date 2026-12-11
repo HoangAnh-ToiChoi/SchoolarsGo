@@ -45,7 +45,12 @@ export default function DocumentSection() {
 
   // Link tệp đi qua safeUrl: không mở / tải khi không phải http, https (dữ liệu từ server nhưng vẫn phòng thủ)
   const getSafeFileUrl = (doc) => {
-    const url = safeUrl(doc.url || doc.file_url);
+    const raw = doc.url || doc.file_url;
+    if (!raw) {
+      toast.error('Tệp này chưa có đường dẫn tải');
+      return undefined;
+    }
+    const url = safeUrl(raw);
     if (!url) toast.error('Không mở được tệp: đường dẫn không hợp lệ');
     return url;
   };
