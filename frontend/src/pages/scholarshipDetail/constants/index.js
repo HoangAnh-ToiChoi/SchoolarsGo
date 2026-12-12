@@ -11,3 +11,4 @@ export {
   ELIGIBILITY_MESSAGE,
 } from './eligibility.js';
 export { DESKTOP_MEDIA_QUERY, ASIDE_LABEL } from './detailLayout.js';
+export { SIMILAR_LIMIT, SIMILAR_MESSAGE } from './similar.js';

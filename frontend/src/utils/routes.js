@@ -27,10 +27,8 @@ export const ROUTES = Object.freeze({
   scholarships: '/scholarships',
   scholarshipDetail: (itemOrSlug) => {
     if (!itemOrSlug) return '/scholarships';
-    if (typeof itemOrSlug === 'object') {
-      return `/scholarships/${itemOrSlug.slug || itemOrSlug.id}`;
-    }
-    return `/scholarships/${itemOrSlug}`;
+    const key = typeof itemOrSlug === 'object' ? itemOrSlug.slug || itemOrSlug.id : itemOrSlug;
+    return key ? `/scholarships/${encodeURIComponent(key)}` : '/scholarships';
   },
   admin: Object.freeze({
     dashboard: '/admin',

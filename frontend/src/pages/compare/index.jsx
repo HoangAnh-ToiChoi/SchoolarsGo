@@ -94,13 +94,17 @@ const ComparisonPage = () => {
               ))}
               <tr className="border-t border-ink-800">
                 <td className="px-4 py-4 text-body-sm font-medium text-ink-300">Nộp đơn</td>
-                {scholarships.map((s, i) => (
-                  <td key={s.id} className={`px-4 py-4 text-center ${i === 0 ? 'bg-primary-400/8' : ''}`}>
-                    {s.application_url
-                      ? <a href={safeUrl(s.application_url)} target="_blank" rel="noopener noreferrer" className="btnPrimary btnSm">Nộp đơn</a>
-                      : <span className="text-ink-700 text-body-sm">—</span>}
-                  </td>
-                ))}
+                {scholarships.map((s, i) => {
+                  // Kiểm kết quả safeUrl, không kiểm chuỗi thô: link độc hại thì hiện "—" thay vì nút hỏng
+                  const applyUrl = safeUrl(s.application_url);
+                  return (
+                    <td key={s.id} className={`px-4 py-4 text-center ${i === 0 ? 'bg-primary-400/8' : ''}`}>
+                      {applyUrl
+                        ? <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="btnPrimary btnSm">Nộp đơn</a>
+                        : <span className="text-ink-700 text-body-sm">—</span>}
+                    </td>
+                  );
+                })}
               </tr>
             </tbody>
           </table>

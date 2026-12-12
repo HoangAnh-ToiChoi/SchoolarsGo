@@ -1,7 +1,22 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { getDeadlineLabel } from './scholarship.js';
+import { getDeadlineLabel, scholarshipPath } from './scholarship.js';
+
+describe('scholarshipPath', () => {
+  it('ưu tiên slug, không có thì dùng id', () => {
+    assert.equal(scholarshipPath({ id: 'u1', slug: 'chevening-scholarship' }), '/scholarships/chevening-scholarship');
+    assert.equal(scholarshipPath({ id: 'u1', slug: null }), '/scholarships/u1');
+  });
+
+  it('mã hóa slug lạ để không đổi được đường dẫn đích và trả fallback khi thiếu', () => {
+    assert.equal(scholarshipPath({ slug: '../admin' }), '/scholarships/..%2Fadmin');
+    assert.equal(scholarshipPath({ slug: 'a?x=1#b' }), '/scholarships/a%3Fx%3D1%23b');
+    assert.equal(scholarshipPath({}), '/scholarships');
+    assert.equal(scholarshipPath(null), '/scholarships');
+  });
+});
+
 
 describe('getDeadlineLabel', () => {
   const fixedToday = new Date('2026-11-21T00:00:00.000Z');
