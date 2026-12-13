@@ -21,6 +21,8 @@ export const REALTIME_RECONNECT_MAX_MS = 5 * 60 * 1000;
 
 // Loại thông báo trên chuông
 export const NOTIFICATION_TYPE = { deadline: 'deadline', newMatch: 'new_match' };
+// Mức của thông báo new_match (khớp backend/src/constants/profileMatch.js: 1 = bộ lọc, 2 = hợp hồ sơ)
+export const MATCH_LEVEL = Object.freeze({ filter: 1, profile: 2 });
 
 // Số theo dõi học bổng tối đa mỗi người (giống backend)
 export const ALERT_MAX_PER_USER = 5;

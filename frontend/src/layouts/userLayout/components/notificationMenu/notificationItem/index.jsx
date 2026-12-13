@@ -9,7 +9,7 @@ import { TONE_CLASS } from '~/utils/palette';
 
 export default function NotificationItem({ item, onRead }) {
   const unread = !item.read_at;
-  const { tone, to, strong, text, note } = getNotificationView(item);
+  const { tone, to, strong, text, note, reasons } = getNotificationView(item);
   const Icon = item.type === NOTIFICATION_TYPE.newMatch ? SparklesIcon : ClockIcon;
 
   return (
@@ -23,7 +23,16 @@ export default function NotificationItem({ item, onRead }) {
             {strong && <span className="font-semibold">{strong} </span>}
             {text}
           </span>
-          <span className="mt-0.5 block text-xs text-fg-muted">{note}</span>
+          <span className="mt-0.5 block text-label text-fg-muted">{note}</span>
+          {reasons.length > 0 && (
+            <ul className="mt-1.5 space-y-0.5 border-l-2 border-brand-200 pl-2 text-label text-fg-secondary">
+              {reasons.map((reason, idx) => (
+                <li key={`${idx}-${reason}`} className="break-words">
+                  {reason}
+                </li>
+              ))}
+            </ul>
+          )}
         </span>
         {unread && (
           <span className="mt-2 size-2 shrink-0 rounded-full bg-brand-600">
