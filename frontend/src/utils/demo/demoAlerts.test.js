@@ -29,4 +29,11 @@ describe('demoAlerts', () => {
     assert.equal(demoNewMatches()[0].alert, null);
     assert.equal(demoNewMatches()[1].days_left, null);
   });
+
+  it('có thông báo mức 2 hợp hồ sơ kèm lý do dạng mảng chuỗi', () => {
+    const level2 = demoNewMatches().find((item) => item.match_level === 2);
+    assert.ok(level2);
+    assert.equal(level2.alert, null);
+    assert.ok(Array.isArray(level2.match_reasons) && level2.match_reasons.length > 0);
+  });
 });
