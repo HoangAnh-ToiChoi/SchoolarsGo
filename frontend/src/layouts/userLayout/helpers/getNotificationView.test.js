@@ -44,6 +44,15 @@ describe('getNotificationView', () => {
 
     const level2Empty = getNotificationView({ type: 'new_match', match_level: 2, match_reasons: null, scholarship, alert: null });
     assert.deepEqual(level2Empty.reasons, []);
+
+    const level2Mixed = getNotificationView({
+      type: 'new_match',
+      match_level: 2,
+      match_reasons: [null, 123, { text: 'obj' }, '  Lý do hợp lệ  '],
+      scholarship,
+      alert: null,
+    });
+    assert.deepEqual(level2Mixed.reasons, ['Lý do hợp lệ']);
   });
 
   it('nhắc hạn: giữ câu cũ, kể cả khi thiếu type', () => {

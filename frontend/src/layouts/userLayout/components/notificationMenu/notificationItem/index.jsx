@@ -18,7 +18,7 @@ export default function NotificationItem({ item, onRead }) {
         <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full', TONE_CLASS[tone]?.box)}>
           <Icon className="size-4" aria-hidden="true" />
         </span>
-        <span className="min-w-0 flex-1 break-words">
+        <div className="min-w-0 flex-1 break-words">
           <span className={cn('block text-ui-lg leading-snug text-fg', unread && 'font-medium')}>
             {strong && <span className="font-semibold">{strong} </span>}
             {text}
@@ -33,7 +33,7 @@ export default function NotificationItem({ item, onRead }) {
               ))}
             </ul>
           )}
-        </span>
+        </div>
         {unread && (
           <span className="mt-2 size-2 shrink-0 rounded-full bg-brand-600">
             <span className="sr-only">Chưa đọc</span>

@@ -13,14 +13,15 @@ import {
 import NotificationItem from '~/layouts/userLayout/components/notificationMenu/notificationItem';
 import { getNotificationMenuState } from '~/layouts/userLayout/helpers';
 import { useNotifications } from '~/hooks/useNotifications';
-import { selectIsAuthenticated } from '~/store/slices/authSlice';
+import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
 import { ROUTES } from '~/utils/routes';
 
 // Chuông trên header: bấm là sổ danh sách thông báo ngay tại chỗ, không có trang thông báo riêng.
 export default function NotificationMenu() {
+  const isAuthLoading = useSelector(selectAuthLoading);
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { items, unreadCount, isLoading, isError, fetchStatus, refetch, markRead, markAllRead } = useNotifications();
-  const state = getNotificationMenuState({ isAuthenticated, isLoading, isError, fetchStatus, count: items.length });
+  const state = getNotificationMenuState({ isAuthLoading, isAuthenticated, isLoading, isError, fetchStatus, count: items.length });
 
   return (
     <DropdownMenu>

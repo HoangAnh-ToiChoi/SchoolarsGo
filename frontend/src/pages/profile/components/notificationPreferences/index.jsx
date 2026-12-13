@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { InformationCircleIcon } from '@heroicons/react/24/solid';
 
 import { NOTIFICATION_PREFERENCE_ITEMS } from '~/pages/profile/constants';
@@ -7,7 +8,8 @@ import { cn } from '~/utils/cn';
 
 // Khối công tắc cài đặt thông báo mức 2 theo hồ sơ, quyền AI và email tóm tắt hằng tuần (F18)
 export default function NotificationPreferences({ profile }) {
-  const { isSaving, togglePreference } = useNotificationPreferences();
+  const idPrefix = useId();
+  const { pendingKey, isSaving, togglePreference } = useNotificationPreferences();
   const notice = getNotificationPrefNotice(profile);
 
   return (
@@ -15,8 +17,9 @@ export default function NotificationPreferences({ profile }) {
       <ul className="space-y-2.5">
         {NOTIFICATION_PREFERENCE_ITEMS.map((item) => {
           const checked = resolvePreferenceValue(profile, item);
-          const labelId = `pref-label-${item.key}`;
-          const descId = `pref-desc-${item.key}`;
+          const labelId = `${idPrefix}-label-${item.key}`;
+          const descId = `${idPrefix}-desc-${item.key}`;
+          const isCurrentPending = pendingKey === item.key;
 
           return (
             <li
@@ -35,6 +38,7 @@ export default function NotificationPreferences({ profile }) {
                 type="button"
                 role="switch"
                 aria-checked={checked}
+                aria-busy={isCurrentPending}
                 aria-labelledby={labelId}
                 aria-describedby={descId}
                 onClick={() => togglePreference(item, checked)}

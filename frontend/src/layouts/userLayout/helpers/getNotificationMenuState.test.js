@@ -4,7 +4,11 @@ import assert from 'node:assert/strict';
 import { getNotificationMenuState } from './getNotificationMenuState.js';
 
 describe('getNotificationMenuState', () => {
-  it('trả về guest khi chưa đăng nhập', () => {
+  it('chờ khi đang khôi phục phiên và trả về guest khi chắc chắn chưa đăng nhập', () => {
+    assert.equal(
+      getNotificationMenuState({ isAuthLoading: true, isAuthenticated: false, isLoading: false, isError: false, count: 0 }),
+      'loading'
+    );
     assert.equal(getNotificationMenuState({ isAuthenticated: false, isLoading: false, isError: false, count: 0 }), 'guest');
   });
 
