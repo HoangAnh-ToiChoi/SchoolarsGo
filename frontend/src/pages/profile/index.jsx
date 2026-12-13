@@ -62,7 +62,7 @@ export default function ProfilePage({ embedded = false }) {
       <SessionList />
       <ChangePasswordForm />
       <ProfileForm profile={profile} />
-      <AlertSection />
+      <AlertSection profile={profile} />
       <DocumentSection />
     </div>
   );

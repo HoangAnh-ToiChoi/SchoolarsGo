@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { BellIcon, Cog6ToothIcon } from '@heroicons/react/24/solid';
+import { BellIcon, Cog6ToothIcon, SignalSlashIcon } from '@heroicons/react/24/solid';
 
 import { Button } from '~/components/ui/button';
 import {
@@ -11,14 +11,17 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdownMenu';
 import NotificationItem from '~/layouts/userLayout/components/notificationMenu/notificationItem';
+import { getNotificationMenuState } from '~/layouts/userLayout/helpers';
 import { useNotifications } from '~/hooks/useNotifications';
-import { selectIsAuthenticated } from '~/store/slices/authSlice';
+import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
 import { ROUTES } from '~/utils/routes';
 
 // Chuông trên header: bấm là sổ danh sách thông báo ngay tại chỗ, không có trang thông báo riêng.
 export default function NotificationMenu() {
+  const isAuthLoading = useSelector(selectAuthLoading);
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const { items, unreadCount, isLoading, isError, refetch, markRead, markAllRead } = useNotifications();
+  const { items, unreadCount, isLoading, isError, fetchStatus, refetch, markRead, markAllRead } = useNotifications();
+  const state = getNotificationMenuState({ isAuthLoading, isAuthenticated, isLoading, isError, fetchStatus, count: items.length });
 
   return (
     <DropdownMenu>
@@ -56,7 +59,7 @@ export default function NotificationMenu() {
                 event.preventDefault();
                 markAllRead();
               }}
-              className="h-7 rounded-control px-2 text-xs font-semibold text-brand-600 focus:bg-brand-50 focus:text-brand-600"
+              className="h-7 rounded-control px-2 text-label font-semibold text-brand-600 focus:bg-brand-50 focus:text-brand-600"
             >
               Đánh dấu đã đọc
             </DropdownMenuItem>
@@ -64,16 +67,18 @@ export default function NotificationMenu() {
         </div>
         <DropdownMenuSeparator className="-mx-1.5 bg-line-soft" />
 
-        {!isAuthenticated ? (
+        {state === 'guest' && (
           <EmptyState text="Đăng nhập để nhận nhắc hạn nộp và tin học bổng mới khớp bộ lọc bạn theo dõi.">
             <DropdownMenuItem asChild className="mt-3 h-8 justify-center rounded-control px-3 text-ui font-semibold text-brand-600 focus:bg-brand-50">
               <Link to={ROUTES.login}>Đăng nhập</Link>
             </DropdownMenuItem>
           </EmptyState>
-        ) : isLoading ? (
-          <EmptyState text="Đang tải thông báo…" />
-        ) : isError ? (
-          <EmptyState text="Không tải được thông báo.">
+        )}
+
+        {state === 'loading' && <EmptyState text="Đang tải thông báo…" role="status" />}
+
+        {state === 'offline' && (
+          <EmptyState icon={SignalSlashIcon} text="Đang chờ kết nối mạng để tải thông báo." role="status">
             <DropdownMenuItem
               onSelect={(event) => {
                 event.preventDefault();
@@ -84,9 +89,27 @@ export default function NotificationMenu() {
               Thử lại
             </DropdownMenuItem>
           </EmptyState>
-        ) : items.length === 0 ? (
-          <EmptyState text="Chưa có thông báo. Lưu học bổng để được nhắc trước hạn nộp 14, 7 và 1 ngày, hoặc theo dõi bộ lọc để biết khi có học bổng mới." />
-        ) : (
+        )}
+
+        {state === 'error' && (
+          <EmptyState text="Không tải được thông báo." role="alert">
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault();
+                refetch();
+              }}
+              className="mt-3 h-8 justify-center rounded-control px-3 text-ui font-semibold text-brand-600 focus:bg-brand-50"
+            >
+              Thử lại
+            </DropdownMenuItem>
+          </EmptyState>
+        )}
+
+        {state === 'empty' && (
+          <EmptyState text="Chưa có thông báo. Lưu học bổng để được nhắc trước hạn nộp 14, 7 và 1 ngày, hoặc bật theo dõi để biết khi có học bổng mới." />
+        )}
+
+        {state === 'data' && (
           <div className="max-h-[min(420px,calc(100dvh-188px))] overflow-y-auto py-1">
             {items.map((item) => (
               <NotificationItem key={item.id} item={item} onRead={() => markRead(item.id)} />
@@ -110,10 +133,10 @@ export default function NotificationMenu() {
   );
 }
 
-function EmptyState({ text, children }) {
+function EmptyState({ text, icon: Icon = BellIcon, role, children }) {
   return (
-    <div className="flex flex-col items-center px-6 py-8 text-center">
-      <BellIcon className="size-6 text-fg-muted" aria-hidden="true" />
+    <div role={role} className="flex flex-col items-center px-6 py-8 text-center">
+      <Icon className="size-6 text-fg-muted" aria-hidden="true" />
       <p className="mt-2 text-ui text-fg-muted">{text}</p>
       {children}
     </div>

@@ -16,3 +16,4 @@ export {
   CV_EXPERIENCE_MAX,
   CV_FIELDS_META,
 } from './cvAutofill';
+export { NOTIFICATION_PREFERENCE_ITEMS, PROFILE_MATCH_WEEKLY_LIMIT } from './notificationPreferences';

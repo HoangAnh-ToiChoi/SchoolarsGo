@@ -10,8 +10,8 @@ export default function AlertItem({ alert }) {
   return (
     <li className="flex items-center justify-between gap-3 rounded-inner border border-line p-4">
       <div className="min-w-0">
-        <p className="break-words text-sm font-medium text-fg">{summary}</p>
-        <p className="mt-0.5 text-xs text-fg-muted">{alert.enabled ? 'Đang báo' : 'Đã tắt'}</p>
+        <p className="break-words text-ui font-medium text-fg">{summary}</p>
+        <p className="mt-0.5 text-label text-fg-muted">{alert.enabled ? 'Đang báo' : 'Đã tắt'}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <button
@@ -41,7 +41,7 @@ export default function AlertItem({ alert }) {
           onClick={confirmRemove}
           disabled={isPending}
           aria-label={`Xóa theo dõi ${summary}`}
-          className="text-fg-muted hover:bg-urgent-bg hover:text-urgent-fg"
+          className="h-control w-10 text-fg-muted hover:bg-urgent-bg hover:text-urgent-fg"
         >
           <TrashIcon aria-hidden="true" />
         </Button>

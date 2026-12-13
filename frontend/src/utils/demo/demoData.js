@@ -17,6 +17,9 @@ export const DEMO_PROFILE = {
   target_degree: 'Master',
   nationality: 'VN',
   birth_year: 2000,
+  match_alerts: false,
+  email_digest: true,
+  ai_consent: false,
 };
 
 // Bậc học của dữ liệu minh họa coi như admin nhập (nguồn tin cậy), trừ d12 là bài kéo về đoán từ thân bài

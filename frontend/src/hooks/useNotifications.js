@@ -66,8 +66,13 @@ export function useNotifications() {
     unreadCount: query.data?.meta?.unread ?? items.filter((n) => !n.read_at).length,
     isLoading: query.isLoading,
     isError: query.isError,
+    fetchStatus: query.fetchStatus,
     refetch: query.refetch,
-    markRead: (id) => markRead.mutate(id),
+    markRead: (id) => {
+      const current = items.find((n) => n.id === id);
+      if (current?.read_at) return;
+      markRead.mutate(id);
+    },
     markAllRead: () => markAllRead.mutate(),
   };
 }
