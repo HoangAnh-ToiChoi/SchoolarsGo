@@ -7,7 +7,7 @@ import { ALERT_MAX_PER_USER } from '~/utils/constants';
 import { ALERTS_ANCHOR } from '~/utils/routes';
 
 export default function AlertSection() {
-  const { data: alerts, isLoading, isLoadingError, refetch } = useAlerts();
+  const { data: alerts, isLoading, isLoadingError, fetchStatus, refetch } = useAlerts();
   // Hai khối phía trên đổi chiều cao khi tải xong
   const { isLoading: isAccountLoading } = useAccount();
   const { isLoading: isSessionsLoading } = useSessions();
@@ -29,10 +29,16 @@ export default function AlertSection() {
           </span>
         )}
       </div>
-      <p className="mb-5 mt-3 text-sm text-fg-muted">
+      <p className="mb-5 mt-3 text-ui text-fg-muted">
         Mỗi theo dõi báo tối đa {ALERT_WEEKLY_LIMIT} học bổng mỗi tuần. Tắt rồi bật lại không báo bù.
       </p>
-      <AlertList alerts={alerts ?? []} isLoading={isLoading} isError={isLoadingError} onRetry={refetch} />
+      <AlertList
+        alerts={alerts ?? []}
+        isLoading={isLoading}
+        isError={isLoadingError}
+        fetchStatus={fetchStatus}
+        onRetry={refetch}
+      />
     </section>
   );
 }
