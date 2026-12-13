@@ -1,4 +1,5 @@
 import AlertList from '~/pages/profile/components/alertList';
+import NotificationPreferences from '~/pages/profile/components/notificationPreferences';
 import { useAlerts } from '~/hooks/useAlerts';
 import { useAccount, useSessions } from '~/hooks/useAuth';
 import { ALERT_WEEKLY_LIMIT } from '~/pages/profile/constants';
@@ -6,7 +7,7 @@ import { useScrollToAnchor } from '~/pages/profile/hooks';
 import { ALERT_MAX_PER_USER } from '~/utils/constants';
 import { ALERTS_ANCHOR } from '~/utils/routes';
 
-export default function AlertSection() {
+export default function AlertSection({ profile }) {
   const { data: alerts, isLoading, isLoadingError, fetchStatus, refetch } = useAlerts();
   // Hai khối phía trên đổi chiều cao khi tải xong
   const { isLoading: isAccountLoading } = useAccount();
@@ -29,16 +30,23 @@ export default function AlertSection() {
           </span>
         )}
       </div>
-      <p className="mb-5 mt-3 text-ui text-fg-muted">
-        Mỗi theo dõi báo tối đa {ALERT_WEEKLY_LIMIT} học bổng mỗi tuần. Tắt rồi bật lại không báo bù.
-      </p>
-      <AlertList
-        alerts={alerts ?? []}
-        isLoading={isLoading}
-        isError={isLoadingError}
-        fetchStatus={fetchStatus}
-        onRetry={refetch}
-      />
+      <div className="mt-4">
+        <NotificationPreferences profile={profile} />
+      </div>
+
+      <div className="mt-6 border-t border-line pt-5">
+        <h3 className="text-block-title text-heading">Theo dõi theo bộ lọc</h3>
+        <p className="mb-4 mt-1.5 text-ui text-fg-muted">
+          Mỗi theo dõi báo tối đa {ALERT_WEEKLY_LIMIT} học bổng mỗi tuần. Tắt rồi bật lại không báo bù.
+        </p>
+        <AlertList
+          alerts={alerts ?? []}
+          isLoading={isLoading}
+          isError={isLoadingError}
+          fetchStatus={fetchStatus}
+          onRetry={refetch}
+        />
+      </div>
     </section>
   );
 }
