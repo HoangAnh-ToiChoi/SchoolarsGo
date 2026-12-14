@@ -52,7 +52,7 @@ class AuthService {
     await sendVerifyEmail(user.email, verifyLink);
   }
 
-  // Gửi mail sau khi trả response: thời gian SMTP không làm lộ nhánh nào đã chạy. Lỗi chỉ ghi mã, không ghi địa chỉ email
+  // Gửi mail sau khi trả response: thời gian gửi mail không làm lộ nhánh nào đã chạy. Lỗi chỉ ghi mã, không ghi địa chỉ email
   #inBackground(task) {
     task.catch(err => console.warn('[Auth] Gửi mail xác minh thất bại:', err.code ?? err.message));
   }

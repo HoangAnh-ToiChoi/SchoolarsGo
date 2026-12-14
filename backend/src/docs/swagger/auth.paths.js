@@ -30,6 +30,15 @@ const loginBody = {
   },
 };
 
+const googleLoginBody = {
+  type: 'object',
+  required: ['credential'],
+  properties: {
+    credential: { type: 'string', description: 'Google ID token từ nút Đăng nhập với Google' },
+    password: { type: 'string', description: 'Mật khẩu ScholarsGo (chỉ gửi lần đầu khi nối tài khoản đã xác minh)' },
+  },
+};
+
 const changePasswordBody = {
   type: 'object',
   required: ['current_password', 'new_password'],
@@ -62,6 +71,20 @@ const authPaths = {
         401: { description: 'Email hoặc password sai; còn ≤ 3 lần trước khi khóa thì kèm errors.attempts_left' },
         403: { description: 'LOGIN_BLOCKED: email bị khóa hẳn do sai quá nhiều lần, đặt lại mật khẩu để mở' },
         429: { description: 'LOGIN_TEMP_LOCKED: khóa tạm 10 phút rồi gấp đôi, kèm errors.retry_after_seconds' },
+      },
+    },
+  },
+  '/api/auth/google': {
+    post: {
+      summary: 'Đăng nhập hoặc nối tài khoản bằng Google ID token',
+      tags: TAGS,
+      requestBody: { required: true, content: jsonContent(googleLoginBody) },
+      responses: {
+        200: jsonResponse('Đăng nhập thành công', SESSION_USER_BODY),
+        401: { description: 'GOOGLE_TOKEN_INVALID hoặc INVALID_CREDENTIALS khi nối tài khoản' },
+        403: { description: 'ACCOUNT_LOCKED hoặc LOGIN_BLOCKED' },
+        409: { description: 'GOOGLE_LINK_PASSWORD_REQUIRED (cần mật khẩu để nối lần đầu) hoặc GOOGLE_ACCOUNT_MISMATCH' },
+        503: { description: 'GOOGLE_NOT_CONFIGURED' },
       },
     },
   },

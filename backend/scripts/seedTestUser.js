@@ -17,7 +17,7 @@ import bcrypt from 'bcryptjs';
 import pg from 'pg';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../.env.local') });
 const { Pool } = pg;
 
 // Mật khẩu tài khoản test gõ cứng và repo public: chỉ được tạo trên DB local, không bao giờ trên DB thật
@@ -83,7 +83,7 @@ async function seedTestUser() {
     // 4. Gợi ý cấu hình .env nếu chưa có hai secret JWT
     if (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET) {
       console.log('⚠️  Lưu ý: Backend hiện chưa cấu hình đủ JWT access/refresh secrets.');
-      console.log('   Vui lòng thêm vào backend/.env:');
+      console.log('   Vui lòng thêm vào backend/.env.local:');
       console.log('   JWT_ACCESS_SECRET=<secret ngẫu nhiên riêng, tối thiểu 32 ký tự>');
       console.log('   JWT_REFRESH_SECRET=<secret ngẫu nhiên khác, tối thiểu 32 ký tự>\n');
     }

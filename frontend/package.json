@@ -7,10 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src/ vite.config.js testRegister.js testAliasLoader.js --ext .js,.jsx",
-    "lint:fix": "eslint src/ vite.config.js testRegister.js testAliasLoader.js --ext .js,.jsx --fix",
+    "lint": "eslint src/ vite.config.js testRegister.js --ext .js,.jsx",
+    "lint:fix": "eslint src/ vite.config.js testRegister.js --ext .js,.jsx --fix",
     "build:pages": "vite build --mode pages",
-    "test": "node --import ./testRegister.js --test 'src/**/*.test.js'"
+    "test": "node --import ./testRegister.js --test \"src/**/*.test.js\""
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

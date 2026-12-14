@@ -64,6 +64,14 @@ Body `{ "email" }`. Luôn 200 cùng một câu; chỉ gửi mail khi email có t
 ### GET / POST /api/digest/unsubscribe?token=…
 Link hủy trong email tóm tắt (công khai, token `<userId>.<HMAC>`). GET trả trang HTML có nút xác nhận (trình quét link không tắt nhầm); POST tắt `email_digest` và trả trang HTML kết quả. POST cũng là đích của header `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. Token sai → trang báo link không hợp lệ (không lỗi JSON). 20 lần / 15 phút / IP.
 
+### POST /api/auth/google
+Đăng nhập bằng Google. Body `{ "credential": "<ID token từ nút Đăng nhập với Google>", "password"?: "<chỉ khi nối lần đầu>" }`. BE kiểm token bằng `google-auth-library` (chữ ký, hạn, `aud` = `GOOGLE_CLIENT_ID`, `email_verified`), rồi mở phiên bằng cookie của app y hệt `/auth/login`; token Google không lưu lại.
+
+- Đã nối Google (`users.google_sub`) → vào tài khoản đó. Chưa nối nhưng có tài khoản cùng email **đã xác minh** → lần đầu phải gửi kèm `password` của tài khoản đó (thiếu → 409 `GOOGLE_LINK_PASSWORD_REQUIRED`, `errors.email`; sai → `INVALID_CREDENTIALS`, đếm vào khóa đăng nhập), đúng thì nối và từ lần sau vào thẳng. Tài khoản cùng email chưa xác minh thì mật khẩu cũ đổi thành ngẫu nhiên và mọi phiên cũ bị đá (chặn người đăng ký trước bằng email của người khác). Chưa có → tạo tài khoản mới, coi như đã xác minh.
+- `avatar_url` cập nhật theo ảnh Google ở mỗi lần đăng nhập.
+- Lỗi: 401 `GOOGLE_TOKEN_INVALID`, 409 `GOOGLE_ACCOUNT_MISMATCH` (email đã nối tài khoản Google khác), 403 `ACCOUNT_LOCKED`, 503 `GOOGLE_NOT_CONFIGURED` (thiếu `GOOGLE_CLIENT_ID`). Chung giới hạn lượt với `/auth/login`.
+- `user.avatar_url` ở mọi response phiên: ảnh tự đặt / ảnh Google; chưa có thì Gravatar theo email (`?d=404`, FE tự hiện chữ cái đầu khi không có ảnh).
+
 ### POST /api/auth/login
 Body `{ "email", "password" }`. Trả `{ user }` (`id`, `full_name`, `avatar_url`, `role`), phiên đặt bằng cookie httpOnly. Đúng mật khẩu nhưng chưa xác minh email → 403 `EMAIL_NOT_VERIFIED` (FE hiện nút gửi lại); sai mật khẩu vẫn chỉ báo `INVALID_CREDENTIALS`.
 

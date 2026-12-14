@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 
 import { useLogin } from '~/hooks/useAuth';
 import { Input } from '~/components/legacy';
+import GoogleSignInButton from '~/components/common/googleSignInButton';
 import { cn } from '~/utils/cn';
 import { ROUTES } from '~/utils/routes';
 import LoginNotice from './components/loginNotice';
@@ -85,6 +86,8 @@ const LoginPage = () => {
               ) : 'Đăng nhập'}
             </button>
           </form>
+
+          <GoogleSignInButton />
 
           <p className="text-center text-ink-400 text-sm mt-6">
             Chưa có tài khoản?{' '}

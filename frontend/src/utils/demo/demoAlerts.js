@@ -1,5 +1,5 @@
 import { DEMO_SCHOLARSHIPS } from '~/utils/demo/demoData';
-import { ALERT_MAX_PER_USER, NOTIFICATION_TYPE } from '~/utils/constants';
+import { ALERT_MAX_PER_USER, MATCH_LEVEL, NOTIFICATION_TYPE } from '~/utils/constants';
 import { getDeadlineInfo } from '~/utils/scholarship';
 import { pickUsedFilters, summarizeFilters } from '~/utils/scholarshipFilter';
 
@@ -9,22 +9,30 @@ let alerts = [
   { id: 'al2', filters: { coverage: 'Full', min_ielts: 6.5 }, enabled: false, created_at: new Date().toISOString() },
 ];
 
-// d12: theo dõi đã xóa và chưa công bố hạn nộp, để xem được đủ các dạng thông báo
+// d12: theo dõi đã xóa và chưa công bố hạn nộp; d6: thông báo mức 2 hợp hồ sơ kèm lý do (F18)
 const NEW_MATCHES = [
-  { scholarshipId: 'd5', alertId: 'al1' },
-  { scholarshipId: 'd12', alertId: null },
+  { scholarshipId: 'd5', alertId: 'al1', matchLevel: MATCH_LEVEL.filter, matchReasons: null },
+  { scholarshipId: 'd12', alertId: null, matchLevel: MATCH_LEVEL.filter, matchReasons: null },
+  {
+    scholarshipId: 'd6',
+    alertId: null,
+    matchLevel: MATCH_LEVEL.profile,
+    matchReasons: ['Đạt yêu cầu bậc Thạc sĩ và IELTS 6.5', 'Học bổng toàn phần phù hợp định hướng du học của bạn'],
+  },
 ];
 
 const copy = (alert) => ({ ...alert, filters: { ...alert.filters } });
 
-/** Thông báo "học bổng mới khớp"; theo dõi đã xóa thì alert = null như backend. */
+/** Thông báo "học bổng mới khớp" (mức 1 bộ lọc và mức 2 hợp hồ sơ); theo dõi đã xóa thì alert = null như backend. */
 export function demoNewMatches() {
-  return NEW_MATCHES.map(({ scholarshipId, alertId }) => {
+  return NEW_MATCHES.map(({ scholarshipId, alertId, matchLevel, matchReasons }) => {
     const scholarship = DEMO_SCHOLARSHIPS.find((s) => s.id === scholarshipId);
     const alert = alerts.find((a) => a.id === alertId);
     return {
       id: `m-${scholarshipId}`,
       type: NOTIFICATION_TYPE.newMatch,
+      match_level: matchLevel,
+      match_reasons: matchReasons ? [...matchReasons] : null,
       scholarship,
       application_id: null,
       days_left: getDeadlineInfo(scholarship.deadline).daysLeft,

@@ -1,5 +1,6 @@
 import authService from '~/services/auth.service.js';
 import authCookieController from '~/controllers/authCookie.controller.js';
+import googleAuthService from '~/services/googleAuth.service.js';
 
 class AuthController {
   async register(req, res) {
@@ -20,6 +21,13 @@ class AuthController {
 
   async login(req, res) {
     const result = await authService.login(req.body.email, req.body.password, req.get('user-agent'));
+    authCookieController.set(res, result);
+    return res.success({ user: result.user }, 'Đăng nhập thành công');
+  }
+
+  // Đăng nhập bằng Google: token Google đổi lấy phiên riêng của app (cookie như đăng nhập mật khẩu)
+  async googleLogin(req, res) {
+    const result = await googleAuthService.login(req.body.credential, req.get('user-agent'), req.body.password);
     authCookieController.set(res, result);
     return res.success({ user: result.user }, 'Đăng nhập thành công');
   }

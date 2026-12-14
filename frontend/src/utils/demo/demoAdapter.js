@@ -10,6 +10,7 @@ import { evaluateDemoEligibility } from '~/utils/demo/evaluateDemoEligibility';
 import { NOTIFICATION_TYPE } from '~/utils/constants';
 import { getDeadlineInfo, sortByDeadline } from '~/utils/scholarship';
 import { buildDemoRecommendations } from '~/utils/demo/demoRecommend';
+import { buildDemoSimilarScholarships } from '~/utils/demo/demoSimilar';
 import { filterDemoScholarships } from '~/utils/demo/filterDemoScholarships';
 
 // Axios adapter giả lập API cho bản demo tĩnh. Chỉ dùng khi VITE_DEMO_MODE=true.
@@ -73,6 +74,13 @@ export function demoAdapter(config) {
     const item = DEMO_SCHOLARSHIPS.find((s) => s.id === eligibility[1]);
     if (!item) return fail(config, 'Không tìm thấy học bổng', 404);
     return ok(config, { success: true, data: evaluateDemoEligibility(DEMO_PROFILE, item) });
+  }
+
+  const similar = url.match(/^\/scholarships\/([\w-]+)\/similar$/);
+  if (method === 'GET' && similar) {
+    const item = DEMO_SCHOLARSHIPS.find((s) => s.id === similar[1]);
+    if (!item) return fail(config, 'Không tìm thấy học bổng', 404);
+    return ok(config, { success: true, data: buildDemoSimilarScholarships(item, DEMO_SCHOLARSHIPS), meta: { source: 'rules' } });
   }
 
   const detail = url.match(/^\/scholarships\/([\w-]+)$/);

@@ -9,6 +9,7 @@ import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import { cn } from '~/utils/cn';
+import { safeUrl } from '~/utils/security';
 
 export default function DocumentSection() {
   const { data: documents, isLoading, isError, refetch } = useDocuments();
@@ -42,13 +43,25 @@ export default function DocumentSection() {
     if (file) handleUpload(file);
   };
 
+  // Link tệp đi qua safeUrl: không mở / tải khi không phải http, https (dữ liệu từ server nhưng vẫn phòng thủ)
+  const getSafeFileUrl = (doc) => {
+    const raw = doc.url || doc.file_url;
+    if (!raw) {
+      toast.error('Tệp này chưa có đường dẫn tải');
+      return undefined;
+    }
+    const url = safeUrl(raw);
+    if (!url) toast.error('Không mở được tệp: đường dẫn không hợp lệ');
+    return url;
+  };
+
   const handleView = (doc) => {
-    const url = doc.url || doc.file_url;
+    const url = getSafeFileUrl(doc);
     if (url) window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleDownload = (doc) => {
-    const url = doc.url || doc.file_url;
+    const url = getSafeFileUrl(doc);
     if (!url) return;
 
     const link = document.createElement('a');

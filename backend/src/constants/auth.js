@@ -27,6 +27,11 @@ const LOGIN_BLOCK_AT_LEVEL = 3;
 // Còn từng này lần sai là bắt đầu cảnh báo "sắp bị khóa"
 const LOGIN_WARN_ATTEMPTS_LEFT = 3;
 const PASSWORD_MAX_LENGTH = 128;
+// Avatar mặc định lấy từ Gravatar theo email (docs.gravatar.com): SHA-256 của email chữ thường.
+// d=404: email chưa có Gravatar thì trả 404, FE tự hiện chữ cái đầu tên. s: cạnh ảnh (px), 80 đủ cho avatar 32–36px màn Retina
+const GRAVATAR_BASE_URL = 'https://www.gravatar.com/avatar/';
+const GRAVATAR_SIZE = 80;
+const GRAVATAR_DEFAULT = '404';
 
 // Đoán tên thiết bị từ User-Agent: gặp mẫu nào trước dùng mẫu đó (Edge và Chrome cùng chứa "Chrome/").
 const DEVICE_BROWSERS = [
@@ -52,9 +57,14 @@ const SESSION_REVOKE_REASON = Object.freeze({
   ROLE_CHANGED: 'role_changed',
   PASSWORD_RESET: 'password_reset',
   PASSWORD_CHANGED: 'password_changed',
+  // Tài khoản chưa xác minh được nối với Google: phiên mở bằng mật khẩu cũ (có thể của người khác) bị đá
+  GOOGLE_LINKED: 'google_linked',
 });
 
 export {
+  GRAVATAR_BASE_URL,
+  GRAVATAR_SIZE,
+  GRAVATAR_DEFAULT,
   ACCESS_TTL_MS,
   SESSION_TTL_MS,
   REFRESH_RACE_WINDOW_MS,

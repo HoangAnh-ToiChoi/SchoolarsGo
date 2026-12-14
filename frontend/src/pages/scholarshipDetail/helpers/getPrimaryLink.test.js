@@ -1,7 +1,3 @@
-if (typeof window === 'undefined') {
-  globalThis.window = { location: { origin: 'http://localhost' } };
-}
-
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -81,6 +77,17 @@ describe('getPrimaryLink', () => {
     assert.equal(result.primary.label, 'Tạo đơn ứng tuyển');
     assert.equal(result.primary.isExternal, false);
     assert.equal(result.sourceUrl, null);
+    assert.equal(result.showSourceLink, false);
+  });
+
+  it('bỏ application_url độc hại và dùng source_url an toàn làm liên kết chính', () => {
+    const result = getPrimaryLink({
+      application_url: 'javascript:alert(document.cookie)',
+      source_url: 'https://scholarship-board.com/post/123',
+    });
+
+    assert.equal(result.primary.href, 'https://scholarship-board.com/post/123');
+    assert.equal(result.primary.label, 'Xem bài đăng gốc');
     assert.equal(result.showSourceLink, false);
   });
 

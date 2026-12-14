@@ -2,7 +2,7 @@ import { Router } from 'express';
 
 import authController from '~/controllers/auth.controller.js';
 import {
-  registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, verifyEmailSchema, resendVerificationSchema,
+  registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, verifyEmailSchema, resendVerificationSchema, googleLoginSchema,
 } from '~/validations/auth.validation.js';
 import validate from '~/middlewares/validate.js';
 import { auth } from '~/middlewares/auth.js';
@@ -22,6 +22,7 @@ const router = Router();
 
 router.post('/register', registerLimiter, validate(registerSchema), authController.register);
 router.post('/login', loginIpLimiter, validate(loginSchema), authController.login);
+router.post('/google', loginIpLimiter, validate(googleLoginSchema), authController.googleLogin);
 router.post('/refresh', refreshLimiter, authController.refresh);
 router.post('/logout', authController.logout);
 router.get('/me', auth, authController.me);

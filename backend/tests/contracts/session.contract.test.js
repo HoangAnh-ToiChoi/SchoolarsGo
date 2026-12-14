@@ -1,5 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { mockService, srcUrl } from './helpers/mockService.js';
 import { toSessionUser } from '~/utils/sessionUser.js';
@@ -154,8 +155,11 @@ test('T10/T11: role, lock and password reset revoke only the affected user sessi
 test('T13/T14: session ownership errors and public user fields are constrained', async () => {
   sessionModelRef.current = { revokeForUser: async () => null };
   await assert.rejects(sessions.endOne('u1', 'other-session'), error => error.statusCode === 404);
-  assert.deepEqual(toSessionUser({ id: 'u1', full_name: 'A', avatar_url: null, role: 'user', email: 'private@example.com', phone: '1' }),
-    { id: 'u1', full_name: 'A', avatar_url: null, role: 'user' });
+  // Chưa đặt ảnh: avatar là Gravatar theo bản băm SHA-256 của email; email và SĐT không lộ ra ngoài
+  const publicUser = toSessionUser({ id: 'u1', full_name: 'A', avatar_url: null, role: 'user', email: ' Private@Example.com ', phone: '1' });
+  const emailHash = crypto.createHash('sha256').update('private@example.com').digest('hex');
+  assert.deepEqual(publicUser, { id: 'u1', full_name: 'A', avatar_url: `https://www.gravatar.com/avatar/${emailHash}?s=80&d=404`, role: 'user' });
+  assert.doesNotMatch(JSON.stringify(publicUser), /private@example\.com|"1"/i);
 });
 
 test('T15: allowed CORS origins are exact and reject deceptive or null origins', () => {

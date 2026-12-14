@@ -33,7 +33,7 @@ function hasFlag(name) {
 
 // Biến đã export trong shell thắng file env (dotenv không ghi đè)
 function loadEnv() {
-  const envFile = argValue('env') || '.env';
+  const envFile = argValue('env') || '.env.local';
   dotenv.config({ path: path.resolve(__dirname, '..', envFile) });
 }
 

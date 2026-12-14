@@ -16,7 +16,7 @@ Các script dùng cho development, seeding và debugging. Chạy với `node scr
 
 ## Notes
 
-- Tất cả scripts dùng `dotenv` để load `.env`
+- Tất cả scripts dùng `dotenv` để load `.env.local` (mặc định) hoặc file trong `--env=`
 - Scripts trong thư mục này chỉ chạy local, không chạy trên production
 
 ## Dọn dữ liệu cũ
@@ -42,7 +42,7 @@ Dự án chạy theo **Supabase Cloud** (không dùng Docker nữa):
 
 | Thứ | Vai trò |
 |---|---|
-| `backend/.env` | Cấu hình chính (Supabase URL, key, `PG_*`) |
+| `backend/.env.local` | Cấu hình chính (Supabase URL, key, `PG_*`) |
 | `backend/.env.production` | Cấu hình riêng cho script chạy tay (tự tạo từ `.env.production.example`, không commit) |
 
 Tạo bảng: `npm run migrate` (DB local) hoặc `npm run migrate -- --env=.env.production --allow-remote` (Supabase Cloud), sau đó `ADMIN_EMAIL=… ADMIN_PASSWORD=… node scripts/seedAdmin.js --env=<file env>` (thêm `--allow-remote` cho DB thật). Script chạy `migrations/000_baseline.sql` → mới nhất, bỏ qua file đã ghi trong bảng `schema_migrations`.

@@ -29,7 +29,7 @@ function hasFlag(name) {
 }
 
 function createPool() {
-  dotenv.config({ path: path.resolve(__dirname, '..', argValue('env') || '.env') });
+  dotenv.config({ path: path.resolve(__dirname, '..', argValue('env') || '.env.local') });
   const host = process.env.PG_HOST || 'localhost';
   if (!LOCAL_HOSTS.includes(host) && !hasFlag('allow-remote')) {
     throw new Error(`PG_HOST là "${host}", không phải localhost. Thêm --allow-remote nếu thật sự muốn.`);

@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 
 import { useRegister } from '~/hooks/useAuth';
 import { Input } from '~/components/legacy';
+import GoogleSignInButton from '~/components/common/googleSignInButton';
 import { cn } from '~/utils/cn';
 import { ROUTES } from '~/utils/routes';
 import { PASSWORD_MIN_LENGTH } from '~/utils/constants';
@@ -77,6 +78,8 @@ const RegisterPage = () => {
               ) : 'Tạo tài khoản'}
             </button>
           </form>
+
+          <GoogleSignInButton text="signup_with" />
 
           <p className="text-center text-ink-400 text-sm mt-6">
             Đã có tài khoản?{' '}

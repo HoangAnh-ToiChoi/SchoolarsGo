@@ -19,7 +19,7 @@ module.exports = {
   overrides: [
     {
       // File chạy bằng Node (cấu hình Vite, loader của npm test): có process, không có window
-      files: ['vite.config.js', 'testRegister.js', 'testAliasLoader.js', '.eslintrc.cjs'],
+      files: ['vite.config.js', 'testRegister.js', '.eslintrc.cjs'],
       env: { node: true, browser: false },
     },
     {

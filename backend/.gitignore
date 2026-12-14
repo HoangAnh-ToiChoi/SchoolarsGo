@@ -34,3 +34,7 @@ coverage/
 # Mọi file env (.env.lab, .env.staging…) đều có thể chứa mật khẩu DB; chỉ commit file mẫu
 .env.*
 !.env*.example
+
+# File OAuth Client tải từ Google Cloud Console (có client_secret): giữ ở máy, KHÔNG đẩy lên git
+googleOAuthClient.secret.json
+client_secret_*.json
