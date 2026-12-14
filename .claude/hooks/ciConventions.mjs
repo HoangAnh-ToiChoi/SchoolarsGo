@@ -1,11 +1,12 @@
-// CI: kiểm file đã đổi trong PR theo cùng luật với hook Stop, để code người viết tay cũng qua cổng này.
-// Cách dùng (ở gốc repo, cần lịch sử git đủ để tìm merge-base): node .claude/hooks/ciConventions.mjs origin/dev
-import { conventionProblems, missingTestProblems, readBackendTestSources, sourceFiles } from './lib/changeCheck.mjs';
+// CI: kiểm file đã đổi theo cùng luật với hook Stop, để code người viết tay cũng qua cổng này.
+// Cách dùng (ở gốc repo, cần lịch sử git đủ để tìm merge-base): node .claude/hooks/ciConventions.mjs <nhánh hoặc commit gốc>
+//   PR vào dev: origin/dev · push vào dev: commit trước lần push (github.event.before)
+import { changedFileProblems, readBackendTestSources, sourceFiles } from './lib/changeCheck.mjs';
 import { git, readWorking, REPO_ROOT } from './lib/hookIo.mjs';
 
 const baseRef = process.argv[2];
 if (!baseRef) {
-  console.error('Thiếu nhánh gốc, ví dụ: node .claude/hooks/ciConventions.mjs origin/dev');
+  console.error('Thiếu nhánh/commit gốc, ví dụ: node .claude/hooks/ciConventions.mjs origin/dev');
   process.exit(2);
 }
 
@@ -19,9 +20,8 @@ const changed = git(['diff', '--name-only', '--diff-filter=ACMR', mergeBase, 'HE
 const files = sourceFiles(changed);
 
 const readBase = (relPath) => git(['show', `${mergeBase}:${relPath}`]);
-const readers = { readBase, readHead: readWorking };
 const testSources = readBackendTestSources(REPO_ROOT);
-const problems = [...conventionProblems(files, readers), ...missingTestProblems(files, { ...readers, testSources })];
+const problems = changedFileProblems(files, { readBase, readHead: readWorking, testSources });
 
 if (problems.length) {
   console.error(`Vi phạm quy ước CLAUDE.md so với ${baseRef}:\n${problems.join('\n')}`);
