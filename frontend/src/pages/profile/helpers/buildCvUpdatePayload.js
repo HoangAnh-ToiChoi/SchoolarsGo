@@ -9,21 +9,6 @@ import {
 import { validateBirthYear } from '~/pages/profile/helpers/validateBirthYear';
 import { validateGPA } from '~/pages/profile/helpers/validateGPA';
 
-const SCORE_MAX_BY_NAME = {
-  ielts: 9,
-  ieltsacademic: 9,
-  toefl: 120,
-  toeflibt: 120,
-  toeic: 990,
-  toeiclr: 990,
-  toeiclisteningreading: 990,
-  toeiclisteningandreading: 990,
-};
-
-function normalizeCertName(type) {
-  return String(type || '').toLowerCase().replace(/[^a-z]/g, '');
-}
-
 function validateCertificates(items) {
   if (!Array.isArray(items) || items.length === 0) return { error: 'Vui lòng nhập ít nhất 1 chứng chỉ hoặc bỏ chọn dòng này.' };
   if (items.length > CV_MAX_CERTIFICATES) return { error: `Tối đa ${CV_MAX_CERTIFICATES} chứng chỉ.` };
@@ -47,13 +32,10 @@ function validateCertificates(items) {
     const entry = { type };
     if (rawScore !== '') {
       const score = Number(rawScore);
-      const max = SCORE_MAX_BY_NAME[normalizeCertName(type)] ?? 120;
-      if (!Number.isFinite(score) || score < 0 || score > max) {
-        return { error: `Điểm ${type} phải trong khoảng 0–${max}.` };
+      if (!Number.isFinite(score) || score < 0) {
+        return { error: `Điểm ${type} phải là số không âm hợp lệ.` };
       }
       entry.score = score;
-    } else if (normalizeCertName(type).startsWith('ielts')) {
-      return { error: 'IELTS bắt buộc nhập điểm số (0–9).' };
     }
     if (level !== '') entry.level = level;
     cleaned.push(entry);

@@ -35,7 +35,7 @@ export default function CvCertificateEditor({ value = [], onChange }) {
               onChange={(e) => updateItem(index, 'type', e.target.value)}
               placeholder="Loại (IELTS, TOEIC...)"
               aria-label={`Loại chứng chỉ ${index + 1}`}
-              className={cn(CONTROL_CLASS, 'h-9 text-label')}
+              className={cn(CONTROL_CLASS, 'h-control text-label')}
             />
             <input
               type="number"
@@ -45,7 +45,7 @@ export default function CvCertificateEditor({ value = [], onChange }) {
               onChange={(e) => updateItem(index, 'score', e.target.value)}
               placeholder="Điểm"
               aria-label={`Điểm chứng chỉ ${index + 1}`}
-              className={cn(CONTROL_CLASS, 'h-9 text-label')}
+              className={cn(CONTROL_CLASS, 'h-control text-label')}
             />
             <input
               type="text"
@@ -53,13 +53,13 @@ export default function CvCertificateEditor({ value = [], onChange }) {
               onChange={(e) => updateItem(index, 'level', e.target.value)}
               placeholder="Mức (B2...)"
               aria-label={`Mức chứng chỉ ${index + 1}`}
-              className={cn(CONTROL_CLASS, 'h-9 text-label')}
+              className={cn(CONTROL_CLASS, 'h-control text-label')}
             />
             <button
               type="button"
               onClick={() => removeItem(index)}
               aria-label={`Xóa chứng chỉ ${index + 1}`}
-              className="flex h-9 w-9 items-center justify-center rounded-control border border-line text-fg-muted transition-colors hover:bg-urgent-bg hover:text-urgent-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="flex h-control w-10 items-center justify-center rounded-control border border-line text-fg-muted transition-colors hover:bg-urgent-bg hover:text-urgent-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <TrashIcon className="size-4" aria-hidden="true" />
             </button>
@@ -68,7 +68,7 @@ export default function CvCertificateEditor({ value = [], onChange }) {
       )}
 
       {items.length < CV_MAX_CERTIFICATES && (
-        <Button type="button" variant="outline" size="sm" onClick={addItem} className="h-8 gap-1 text-label">
+        <Button type="button" variant="outline" onClick={addItem} className="h-control gap-1.5 text-label">
           <PlusIcon className="size-3.5" aria-hidden="true" />
           Thêm chứng chỉ
         </Button>

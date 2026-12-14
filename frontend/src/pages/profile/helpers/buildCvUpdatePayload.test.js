@@ -32,9 +32,15 @@ test('báo lỗi khi không tick dòng nào hoặc dòng được tick sai miề
   assert.equal(badGpa.payload, null);
   assert.ok(badGpa.errors.gpa);
 
-  const badIelts = buildCvUpdatePayload([
-    { key: 'certificates', value: [{ type: 'IELTS', score: '9.5', level: '' }], checked: true },
+  const negativeCertScore = buildCvUpdatePayload([
+    { key: 'certificates', value: [{ type: 'IELTS', score: '-1', level: '' }], checked: true },
   ], 2026);
-  assert.equal(badIelts.payload, null);
-  assert.ok(badIelts.errors.certificates);
+  assert.equal(negativeCertScore.payload, null);
+  assert.ok(negativeCertScore.errors.certificates);
+
+  const missingScoreAndLevel = buildCvUpdatePayload([
+    { key: 'certificates', value: [{ type: 'JLPT', score: '', level: '' }], checked: true },
+  ], 2026);
+  assert.equal(missingScoreAndLevel.payload, null);
+  assert.ok(missingScoreAndLevel.errors.certificates);
 });
