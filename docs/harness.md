@@ -49,6 +49,10 @@ Chạy thử bước quy ước trên máy: `node .claude/hooks/ciConventions.mj
 
 Bước push vào dev chạy **sau** khi code đã vào dev nên không chặn được: job Harness đỏ ở `dev` nghĩa là phải mở ngay nhánh `fix/…` sửa. Hook Stop chỉ so với HEAD (commit rồi là không còn thấy), nên bước này là chốt duy nhất cho đường merge thẳng.
 
+### Quét định kỳ (`.github/workflows/drift.yml`)
+
+Hook và CI chỉ bắt vi phạm **mới**, nên lỗi cũ còn sót và code lệch dần không ai nhắc. Mỗi thứ Hai 8:00 (giờ VN, hoặc bấm chạy tay) workflow checkout `dev`, chạy `node .claude/hooks/driftReport.mjs` (cùng luật, quét **toàn bộ** `backend/src` + `frontend/src`, service nào cũng phải có test) và gom vào **một** issue `[drift] Lệch quy ước CLAUDE.md trên dev`: còn vi phạm thì mở / cập nhật, hết thì đóng. Không tự sửa code: dọn bằng nhánh `fix/…` nhỏ. Chạy tay ở máy: `node .claude/hooks/driftReport.mjs`.
+
 ## Agent (`.claude/agents/`)
 
 | Agent | Khi nào | Gốc ECC |
@@ -62,7 +66,7 @@ Bước push vào dev chạy **sau** khi code đã vào dev nên không chặn �
 
 | Lệnh | Làm gì |
 |---|---|
-| `/verify` | Lint + build + test theo phần đã đổi, đối chiếu checklist, báo PASS/FAIL |
+| `/verify` | Lint + build + test theo phần đã đổi, `ciConventions` so với dev, đo cuộn ngang FE ở 360/768/1024/1280px bằng Playwright MCP trên bản demo, đối chiếu checklist, báo PASS/FAIL |
 | `/review-diff [base]` | Gọi song song be/fe/security-reviewer, gộp và xác minh phát hiện |
 | `/new-endpoint` | Thêm API đúng luồng validation → test → model → service → controller → route |
 | `/new-page` | Thêm trang FE đúng cấu trúc, đủ 4 trạng thái, đăng ký `PAGE_LOADERS` |

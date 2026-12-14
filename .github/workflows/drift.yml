@@ -1,0 +1,65 @@
+name: Drift (lệch quy ước)
+
+# Mỗi tuần quét TOÀN BỘ code trên dev theo luật của hook (.claude/hooks/driftReport.mjs), kể cả lỗi cũ mà
+# hook / CI không bắt lại (chúng chỉ bắt vi phạm mới). Gom vào một issue duy nhất: còn vi phạm thì mở / cập nhật,
+# hết thì đóng. Không sửa code, không mở PR: người dọn bằng nhánh fix/… nhỏ.
+# GitHub chỉ chạy lịch trên nhánh mặc định (main) nên checkout dev tường minh.
+
+on:
+  schedule:
+    - cron: '0 1 * * 1' # 8:00 thứ Hai giờ Việt Nam
+  workflow_dispatch:
+
+concurrency:
+  group: drift-report
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    name: Quét lệch quy ước trên dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # driftReport: exit 0 = sạch, 1 = còn vi phạm, khác = script lỗi (để job đỏ, không ghi đè issue bằng báo cáo hỏng)
+      - name: Quét
+        id: scan
+        run: |
+          set +e
+          node .claude/hooks/driftReport.mjs > drift.md
+          code=$?
+          set -e
+          case "$code" in
+            0) echo "found=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "found=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::driftReport lỗi (exit $code)"; exit "$code" ;;
+          esac
+          cat drift.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mở / cập nhật / đóng issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FOUND: ${{ steps.scan.outputs.found }}
+          TITLE: '[drift] Lệch quy ước CLAUDE.md trên dev'
+        run: |
+          number=$(gh issue list --state open --search "in:title drift" --json number,title \
+            --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
+          if [ "$FOUND" = true ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file drift.md
+            else
+              gh issue create --title "$TITLE" --body-file drift.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Lần quét $(git rev-parse --short HEAD) trên dev không còn vi phạm."
+          fi
