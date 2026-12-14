@@ -11,9 +11,11 @@ on:
 permissions:
   contents: read
 
+# PR: lần push mới thay lần cũ. Push vào dev/main: mỗi lần push có khoảng commit riêng phải kiểm,
+# hủy lần trước là bỏ lọt khoảng đó nên chỉ xếp hàng, không hủy.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   backend:
@@ -136,11 +138,19 @@ jobs:
       - name: Test luật của hook
         run: node --test .claude/hooks/tests/*.test.mjs
 
-      # Cùng luật với hook Stop của Claude Code, áp cho cả code viết tay. Chỉ gác PR vào dev:
+      # Cùng luật với hook Stop của Claude Code, áp cho cả code viết tay. Chỉ gác đường vào dev:
       # PR dev → main mang theo lịch sử cũ đã được gác ở bước này rồi.
-      - name: Quy ước CLAUDE.md trên file đã đổi
+      - name: Quy ước CLAUDE.md trên file đã đổi (PR vào dev)
         if: github.event_name == 'pull_request' && github.base_ref == 'dev'
         run: node .claude/hooks/ciConventions.mjs origin/dev
+
+      # Merge thẳng vào dev (CLAUDE.md bước 5) không qua PR: kiểm đúng khoảng commit vừa push.
+      # Bước này báo sau khi đã vào dev (không chặn được), job đỏ là tín hiệu phải sửa ngay trên nhánh fix/….
+      - name: Quy ước CLAUDE.md trên file đã đổi (push vào dev)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node .claude/hooks/ciConventions.mjs "$BEFORE"
 
   # Check bắt buộc phải luôn báo kết quả: không dùng `paths:` ở cấp workflow (PR không đụng ai/ sẽ kẹt),
   # job tự kiểm ai/, contracts/ có đổi không rồi mới chạy. Chỉ chạy ranker mock, không tải model.

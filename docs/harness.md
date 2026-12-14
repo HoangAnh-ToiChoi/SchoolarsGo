@@ -8,7 +8,7 @@ Chọn lọc từ [ECC](https://github.com/affaan-m/ECC) (submodule `vendor/ecc`
 
 | Sự kiện | Hook | Làm gì | Gốc ECC |
 |---|---|---|---|
-| SessionStart | `sessionContext.mjs` | Báo nhánh hiện tại, cảnh báo nếu đang ở main/dev, thiếu nhánh dev, thiếu `node_modules` | session-start (bỏ phần nhớ phiên) |
+| SessionStart | `sessionContext.mjs` | Báo nhánh hiện tại, cảnh báo nếu đang ở main/dev, thiếu nhánh dev (tra `upstream/dev` → `origin/dev` → `dev`), thiếu `node_modules`, **nhánh thiếu commit sửa luật harness đã có trên dev** (hook đang kiểm theo luật cũ) | session-start (bỏ phần nhớ phiên) |
 | PreToolUse Bash | `guardBash.mjs` | **Chặn** `--no-verify`, commit trên main/dev, merge vào dev thiếu `--no-ff`, sửa main tại chỗ, push main, force-push dev, `git add .env` | block-no-verify + luật git của dự án |
 | PreToolUse Write/Edit | `guardFiles.mjs` | **Chặn** sửa `.env*`, `vendor/`; **hỏi** khi sửa cấu hình eslint/prettier hoặc migration đã commit | config-protection |
 | PostToolUse Write/Edit | `checkConventions.mjs` | Kiểm file vừa sửa theo luật máy dò được; **chỉ báo vi phạm mới** (so với HEAD) để file legacy không bị nhắc mãi; file legacy vượt ngưỡng → nhắc tách | quality-gate, console-warn |
@@ -36,16 +36,18 @@ Tắt tạm cho một máy: thêm `"disableAllHooks": true` vào `.claude/settin
 
 ## CI (`.github/workflows/ci.yml`)
 
-Hook chỉ chặn Claude; CI chặn mọi người. Chạy khi push vào `dev`/`main` và khi mở PR vào `dev`/`main` (kể cả PR từ fork).
+Hook chỉ chặn Claude; CI chặn mọi người. Chạy khi push vào `dev`/`main` và khi mở PR vào `dev`/`main` (kể cả PR từ fork). PR: lần push mới hủy lần cũ; push vào `dev`/`main`: xếp hàng, không hủy (mỗi lần push có khoảng commit riêng phải kiểm).
 
 | Job | Bước |
 |---|---|
 | Backend | `npm ci` · `lint` · `test:contract` · `test:ingestion` (Node 22: contract test cần `--experimental-test-module-mocks`) |
 | Frontend | `npm ci` · `lint` · `npm test` (hàm thuần) · `build` |
 | Integration | Supabase local (CLI 3.4.0) · `npm run migrate` hai lần (lần 2 không còn gì để áp) · `npm run test:integration`. Test `todo` = lỗi đã biết (mã R##), không làm job đỏ |
-| Harness | `node --test .claude/hooks/tests/*.test.mjs` · **chỉ PR vào dev:** `node .claude/hooks/ciConventions.mjs origin/dev` — cùng luật với hook Stop, chỉ báo vi phạm mới so với merge-base, gồm `service-test` và `helper-test` |
+| Harness | `node --test .claude/hooks/tests/*.test.mjs` · **PR vào dev:** `node .claude/hooks/ciConventions.mjs origin/dev` · **push vào dev** (merge thẳng theo `CLAUDE.md` bước 5): `ciConventions.mjs <github.event.before>` — cùng luật với hook Stop, chỉ báo vi phạm mới, gồm `service-test` và `helper-test` |
 
 Chạy thử bước quy ước trên máy: `node .claude/hooks/ciConventions.mjs upstream/dev` (tên remote theo máy mình). PR `dev → main` không chạy bước này vì mang theo lịch sử cũ đã được gác khi vào dev.
+
+Bước push vào dev chạy **sau** khi code đã vào dev nên không chặn được: job Harness đỏ ở `dev` nghĩa là phải mở ngay nhánh `fix/…` sửa. Hook Stop chỉ so với HEAD (commit rồi là không còn thấy), nên bước này là chốt duy nhất cho đường merge thẳng.
 
 ## Agent (`.claude/agents/`)
 
