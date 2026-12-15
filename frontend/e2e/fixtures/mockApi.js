@@ -115,8 +115,29 @@ function parseJsonBody(request) {
   }
 }
 
-export async function installMockApi(page, { authenticated = false } = {}) {
+export async function installMockApi(page, { authenticated = false, withAlerts = false } = {}) {
+  if (authenticated) {
+    await page.addInitScript((summary) => {
+      window.localStorage.setItem('scholarsgo.session', JSON.stringify(summary));
+    }, { full_name: E2E_USER.full_name, avatar_url: E2E_USER.avatar_url });
+  }
   const now = new Date().toISOString();
+  const initialAlerts = withAlerts
+    ? [
+        {
+          id: '60000000-0000-4000-8000-000000000091',
+          filters: { country: 'Japan', degree: 'Master', coverage: 'Full', search: 'Artificial Intelligence' },
+          enabled: true,
+          created_at: now,
+        },
+        {
+          id: '60000000-0000-4000-8000-000000000092',
+          filters: { country: 'UK', degree: 'PhD' },
+          enabled: false,
+          created_at: now,
+        },
+      ]
+    : [];
   const state = {
     authenticated,
     user: { ...E2E_USER },
@@ -170,7 +191,7 @@ export async function installMockApi(page, { authenticated = false } = {}) {
         scholarship: E2E_SCHOLARSHIPS[0],
       },
     ],
-    alerts: [],
+    alerts: initialAlerts,
     notifications: [
       {
         id: '50000000-0000-4000-8000-000000000002',
