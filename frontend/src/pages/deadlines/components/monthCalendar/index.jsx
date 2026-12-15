@@ -18,7 +18,7 @@ export default function MonthCalendar({ month, onMonthChange, selected, onSelect
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-block-title capitalize">{format(month, 'MMMM yyyy', { locale: vi })}</h2>
         <div className="flex items-center gap-1">
           <button

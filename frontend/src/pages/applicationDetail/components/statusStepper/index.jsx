@@ -27,7 +27,7 @@ export default function StatusStepper({ status }) {
           return (
             <li
               key={step.key}
-              className="relative flex flex-col items-center text-center"
+              className="relative flex min-w-0 flex-col items-center px-0.5 text-center"
               aria-current={active ? 'step' : undefined}
             >
               {/* Đường nối với chặng trước */}
@@ -58,7 +58,7 @@ export default function StatusStepper({ status }) {
               </span>
               <span
                 className={cn(
-                  'mt-2 text-label leading-tight',
+                  'mt-2 break-words text-label leading-tight',
                   failed
                     ? 'font-semibold text-urgent-fg'
                     : won
