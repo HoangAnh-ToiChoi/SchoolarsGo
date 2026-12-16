@@ -24,14 +24,14 @@ export default function MonthCalendar({ month, onMonthChange, selected, onSelect
           <button
             type="button"
             onClick={() => onMonthChange(new Date())}
-            className="h-8 rounded-control px-2.5 text-ui font-semibold text-fg-secondary transition-colors hover:bg-hover hover:text-fg"
+            className="h-8 rounded-control px-2.5 text-ui font-semibold text-fg-secondary transition-colors hover:bg-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             Hôm nay
           </button>
-          <button type="button" onClick={() => onMonthChange(addMonths(month, -1))} aria-label="Tháng trước" className="flex size-8 items-center justify-center rounded-control text-fg-secondary transition-colors hover:bg-hover hover:text-fg">
+          <button type="button" onClick={() => onMonthChange(addMonths(month, -1))} aria-label="Tháng trước" className="flex size-8 items-center justify-center rounded-control text-fg-secondary transition-colors hover:bg-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
             <ChevronLeftIcon className="size-5" aria-hidden="true" />
           </button>
-          <button type="button" onClick={() => onMonthChange(addMonths(month, 1))} aria-label="Tháng sau" className="flex size-8 items-center justify-center rounded-control text-fg-secondary transition-colors hover:bg-hover hover:text-fg">
+          <button type="button" onClick={() => onMonthChange(addMonths(month, 1))} aria-label="Tháng sau" className="flex size-8 items-center justify-center rounded-control text-fg-secondary transition-colors hover:bg-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
             <ChevronRightIcon className="size-5" aria-hidden="true" />
           </button>
         </div>
@@ -55,7 +55,7 @@ export default function MonthCalendar({ month, onMonthChange, selected, onSelect
               aria-selected={isSelected}
               aria-label={`${format(day, 'EEEE dd/MM', { locale: vi })}${dayEvents.length ? `, ${dayEvents.length} mốc` : ''}`}
               className={cn(
-                'flex h-16 flex-col items-center justify-start gap-1.5 rounded-inner border pt-2 text-sm transition-colors duration-150',
+                'flex h-16 flex-col items-center justify-start gap-1.5 rounded-inner border pt-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
                 isSelected ? 'border-brand-600 bg-brand-50 font-bold text-brand-700' : 'border-transparent hover:bg-hover',
                 !isSameMonth(day, month) && !isSelected && 'text-fg-muted/60',
                 isToday(day) && !isSelected && 'border-brand-200 font-semibold text-brand-600'
