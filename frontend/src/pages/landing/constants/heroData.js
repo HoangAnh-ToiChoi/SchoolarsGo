@@ -1,5 +1,5 @@
 export const HERO_COPY = {
-  eyebrow: 'Dành cho sinh viên Việt Nam săn học bổng trong nước & quốc tế',
+  eyebrow: 'Nền tảng săn học bổng cho sinh viên Việt Nam',
   title: 'Tìm đúng học bổng phù hợp, biết rõ mình đủ điều kiện hay chưa',
   description:
     'ScholarsGo tổng hợp học bổng đang mở về một nơi, tự điền hồ sơ từ CV trong vài chục giây, chấm độ phù hợp kèm lý do cụ thể và nhắc hạn nộp để bạn không bỏ lỡ cơ hội.',
