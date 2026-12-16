@@ -3,6 +3,7 @@
 // nên Vite chỉ tạo một file cho mỗi trang dù được gọi ở hai nơi.
 export const PAGE_LOADERS = {
   home: () => import('~/pages/home'),
+  landing: () => import('~/pages/landing'),
   scholarshipDetail: () => import('~/pages/scholarshipDetail'),
   login: () => import('~/pages/login'),
   register: () => import('~/pages/register'),

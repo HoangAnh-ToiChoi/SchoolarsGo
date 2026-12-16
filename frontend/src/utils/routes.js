@@ -8,6 +8,7 @@ export const ALERTS_ANCHOR = 'scholarshipAlerts';
 
 export const ROUTES = Object.freeze({
   home: '/',
+  landing: '/welcome',
   login: '/login',
   register: '/register',
   forgotPassword: '/forgotPassword',

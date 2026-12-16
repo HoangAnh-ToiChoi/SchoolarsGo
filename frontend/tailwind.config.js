@@ -97,6 +97,8 @@ export default {
       },
       fontSize: {
         // Design v2
+        'landing-hero': ['44px', { lineHeight: '52px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'landing-section': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
         'hero-title': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
         'display-sm': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
         'page-title': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '700' }],
