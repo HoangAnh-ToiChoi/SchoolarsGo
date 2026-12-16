@@ -90,6 +90,13 @@ async function collectOverflowReport(page) {
   });
 }
 
+async function waitForLayoutStable(page) {
+  await page.evaluate(async function waitForFontsAndPaint() {
+    if (document.fonts?.ready) await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
 async function assertNoHorizontalOverflow(page, label) {
   const report = await collectOverflowReport(page);
   expect(
@@ -121,8 +128,8 @@ for (const vp of VIEWPORTS) {
     for (const target of REDESIGNED_PAGES) {
       await page.goto(target.path);
       await expect(page.getByRole('heading', { name: target.waitForHeading }).first()).toBeVisible();
-      // Đợi layout ổn định sau khi dữ liệu và animation render xong
-      await page.waitForTimeout(250);
+      // Đợi font và 2 khung hình vẽ xong trước khi đo kích thước tràn ngang
+      await waitForLayoutStable(page);
       await assertNoHorizontalOverflow(page, `${vp.name}:${target.name}`);
 
       if (target.name === 'home') {

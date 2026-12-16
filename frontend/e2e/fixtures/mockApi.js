@@ -217,7 +217,7 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
     },
   };
 
-  await page.route('**/api/**', async (route) => {
+  await page.route('**/api/**', async function handleApiRoute(route) {
     const request = route.request();
     const method = request.method().toUpperCase();
     const urlObj = new URL(request.url());
@@ -325,10 +325,15 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
     if (method === 'GET' && path === '/scholarships') {
       const country = urlObj.searchParams.get('country');
       const degree = urlObj.searchParams.get('degree');
+      const coverage = urlObj.searchParams.get('coverage');
+      const scope = urlObj.searchParams.get('scope');
       const search = (urlObj.searchParams.get('search') || '').toLowerCase();
       const filtered = E2E_SCHOLARSHIPS.filter((s) => {
         if (country && s.country !== country) return false;
         if (degree && s.degree !== degree) return false;
+        if (coverage && s.coverage !== coverage) return false;
+        if (scope === 'domestic' && s.country !== 'Vietnam') return false;
+        if (scope === 'abroad' && s.country === 'Vietnam') return false;
         if (search && !s.title.toLowerCase().includes(search) && !s.provider.toLowerCase().includes(search)) return false;
         return true;
       }).map((s) => ({ ...s, is_saved: state.savedIds.has(s.id) }));

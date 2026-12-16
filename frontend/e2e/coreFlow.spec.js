@@ -79,6 +79,8 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → 
   const matchAlertsSwitch = page.getByRole('switch', { name: 'Gợi ý học bổng mới theo hồ sơ' });
   await matchAlertsSwitch.click();
   await expect(matchAlertsSwitch).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(() => apiState.log.profileUpdates.length).toBe(2);
+  expect(apiState.log.profileUpdates[1]).toEqual({ match_alerts: true });
   await expect(page.getByText(/Cần bật.*Cho phép AI phân tích hồ sơ/)).toBeVisible();
 
   // 5. Mở chuông nhận thông báo (mức 1 vừa sinh + mức 2 có lý do), bấm mở chi tiết và đánh dấu đã đọc
