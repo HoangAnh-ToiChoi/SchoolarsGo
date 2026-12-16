@@ -1,7 +1,10 @@
+import { useId } from 'react';
+
 import { cn } from '~/utils/cn';
 
 const Input = ({ label, icon: Icon, error, helperText, wrapperClassName, className, id, ...props }) => {
-  const inputId = id || props.name;
+  const autoId = useId();
+  const inputId = id || props.name || autoId;
 
   return (
     <div className={wrapperClassName}>

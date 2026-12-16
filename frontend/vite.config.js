@@ -132,5 +132,17 @@ export default defineConfig(({ mode }) => {
                 },
             },
         },
+        preview: {
+            port: 4173,
+            headers: {
+                "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+            },
+            proxy: {
+                "/api": {
+                    target: apiProxyTarget,
+                    changeOrigin: true,
+                },
+            },
+        },
     };
 });

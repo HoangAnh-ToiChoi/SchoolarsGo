@@ -10,7 +10,9 @@
     "lint": "eslint src/ vite.config.js testRegister.js --ext .js,.jsx",
     "lint:fix": "eslint src/ vite.config.js testRegister.js --ext .js,.jsx --fix",
     "build:pages": "vite build --mode pages",
-    "test": "node --import ./testRegister.js --test \"src/**/*.test.js\""
+    "test": "node --import ./testRegister.js --test \"src/**/*.test.js\"",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
@@ -39,6 +41,7 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.16",
     "eslint": "^8.56.0",
