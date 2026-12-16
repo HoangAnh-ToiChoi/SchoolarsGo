@@ -3,16 +3,19 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 
 import UserLayout from '~/layouts/userLayout';
+import ErrorBoundary from '~/components/common/errorBoundary';
 import ProtectedRoute from '~/components/common/ProtectedRoute';
 import PageLoader from '~/components/common/pageLoader';
 import { selectAuthLoading, selectIsAdmin, selectIsAuthenticated } from '~/store/slices/authSlice';
 import { PAGE_LOADERS } from '~/pageLoaders';
 import { useSessionBootstrap } from '~/hooks/useAuth';
+import { resolveRootView } from '~/pages/landing/helpers';
 import { ROUTES } from '~/utils/routes';
 import { buildLoginPath } from '~/utils/session';
 
 // Mỗi trang là một thư mục pages/<tên>/index.jsx, tải lười để giảm dung lượng lần đầu (hàm tải ở pageLoaders.js)
 const HomePage = lazy(PAGE_LOADERS.home);
+const LandingPage = lazy(PAGE_LOADERS.landing);
 const ScholarshipDetailPage = lazy(PAGE_LOADERS.scholarshipDetail);
 const LoginPage = lazy(PAGE_LOADERS.login);
 const RegisterPage = lazy(PAGE_LOADERS.register);
@@ -47,10 +50,23 @@ function AdminRoute({ children }) {
   return children;
 }
 
-// Link cũ /scholarships?search=… chuyển về trang chủ, giữ nguyên từ khóa và bộ lọc
-function LegacySearchRedirect() {
+// Route gốc '/': khách thấy Landing Page độc lập (không UserLayout); người đã đăng nhập vào thẳng ứng dụng
+function RootEntry() {
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const isAuthLoading = useSelector(selectAuthLoading);
   const { search } = useLocation();
-  return <Navigate to={{ pathname: ROUTES.home, search }} replace />;
+  const view = resolveRootView({ isAuthenticated, isAuthLoading, search });
+
+  if (view === 'loader') return <PageLoader />;
+  if (view === 'redirect') return <Navigate to={{ pathname: ROUTES.scholarships, search }} replace />;
+  if (view === 'landing') {
+    return (
+      <ErrorBoundary resetKey={ROUTES.home}>
+        <LandingPage />
+      </ErrorBoundary>
+    );
+  }
+  return <UserLayout />;
 }
 
 const guard = (page) => <ProtectedRoute>{page}</ProtectedRoute>;
@@ -60,16 +76,27 @@ export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        {/* Trang xác thực đứng riêng, không có header/sidebar */}
+        {/* Trang xác thực & Landing Page đứng riêng, không dùng khung sidebar/header của ứng dụng */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgotPassword" element={<ForgotPasswordPage />} />
         <Route path="/resetPassword" element={<ResetPasswordPage />} />
         <Route path="/verifyEmail" element={<VerifyEmailPage />} />
+        <Route
+          path={ROUTES.landing}
+          element={
+            <ErrorBoundary resetKey={ROUTES.landing}>
+              <LandingPage />
+            </ErrorBoundary>
+          }
+        />
+
+        <Route path={ROUTES.home} element={<RootEntry />}>
+          <Route index element={<HomePage />} />
+        </Route>
 
         <Route element={<UserLayout />}>
-          <Route index element={<HomePage />} />
-          <Route path="scholarships" element={<LegacySearchRedirect />} />
+          <Route path="scholarships" element={<HomePage />} />
           <Route path="scholarships/:slug" element={<ScholarshipDetailPage />} />
           <Route path="saved" element={guard(<SavedPage />)} />
           <Route path="compare" element={<ComparePage />} />
