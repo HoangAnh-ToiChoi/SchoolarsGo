@@ -45,6 +45,23 @@ export function missingTestProblems(files, { readBase, readHead, testSources }) 
   return problems;
 }
 
+/**
+ * Đủ checklist cho tập file đã đổi (dùng chung cho Stop và CI).
+ * Mỗi lần đọc bản gốc là một lần gọi `git show`; hai bước kiểm cùng cần nó nên nhớ lại kết quả, mỗi file chỉ gọi git một lần.
+ */
+export function changedFileProblems(files, { readBase, readHead, testSources }) {
+  const readers = { readBase: remember(readBase), readHead: remember(readHead) };
+  return [...conventionProblems(files, readers), ...missingTestProblems(files, { ...readers, testSources })];
+}
+
+function remember(read) {
+  const cache = new Map();
+  return (relPath) => {
+    if (!cache.has(relPath)) cache.set(relPath, read(relPath));
+    return cache.get(relPath);
+  };
+}
+
 /** Gộp nội dung mọi file test backend để tra service nào đã có test. */
 export function readBackendTestSources(repoRoot) {
   const dir = path.join(repoRoot, 'backend/tests');

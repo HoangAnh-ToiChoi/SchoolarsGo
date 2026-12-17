@@ -5,7 +5,7 @@ import { checkFile, newFindings } from '../lib/conventions.mjs';
 import { checkGitCommand } from '../lib/gitPolicy.mjs';
 import { fixImportOrder, importOrderProblems } from '../lib/importOrder.mjs';
 import { fileDecision } from '../lib/filePolicy.mjs';
-import { conventionProblems, missingTestProblems, sourceFiles } from '../lib/changeCheck.mjs';
+import { changedFileProblems, conventionProblems, missingTestProblems, sourceFiles } from '../lib/changeCheck.mjs';
 
 const rules = (path, content) => checkFile(path, content).map((f) => f.rule);
 
@@ -166,6 +166,20 @@ test('changeCheck: service mới và helper mới phải có test; file cũ thì
   const rulesFound = missingTestProblems(Object.keys(head), { ...readers, testSources: "import('~/services/tested.service.js')" })
     .map((p) => p.match(/^- (\S+) \[([\w-]+)\]/).slice(1).join(' '));
   assert.deepEqual(rulesFound, ['backend/src/services/new.service.js service-test', 'frontend/src/pages/x/helpers/toGpa4.js helper-test']);
+});
+
+test('changeCheck: gộp đủ hai bước, mỗi file chỉ đọc bản gốc một lần', () => {
+  const calls = [];
+  const base = { 'backend/src/models/a.model.js': 'class A {}' };
+  const head = { 'backend/src/models/a.model.js': "class A {}\nconsole.log('x');", 'backend/src/services/new.service.js': 'class B {}' };
+  const readers = readersOf(base, head);
+  const readBase = (p) => {
+    calls.push(p);
+    return readers.readBase(p);
+  };
+  const problems = changedFileProblems(Object.keys(head), { readBase, readHead: readers.readHead, testSources: '' });
+  assert.deepEqual(problems.map((p) => p.match(/\[([\w-]+)\]/)[1]), ['console-log', 'service-test']);
+  assert.deepEqual(calls, Object.keys(head));
 });
 
 const joinLines = (...lines) => lines.join('\n');
