@@ -1,69 +1,49 @@
-import { Link } from 'react-router-dom';
-import { ArrowRightIcon, CheckCircleIcon } from '@heroicons/react/20/solid';
+import { useMemo } from 'react';
 
-import { Button } from '~/components/ui/button';
-import ProductShowcase from '~/pages/landing/components/productShowcase';
-import { HERO_COPY, TRUST_CUES } from '~/pages/landing/constants';
-import { ROUTES } from '~/utils/routes';
+import studentSrc from '~/pages/landing/assets/student.webp';
+import OrbitCard from '~/pages/landing/components/orbitCard';
+import SceneFooter from '~/pages/landing/components/sceneFooter';
+import { HERO_COPY, ORBIT_CARD_COUNT, ORBIT_SEED, SCENE_FIGURE_WIDTH, SCENE_TILT_DEG, STUDENT_IMAGE } from '~/pages/landing/constants';
+import { createOrbits } from '~/pages/landing/helpers';
+import { useSceneCards, useSceneParallax, useStageLayout } from '~/pages/landing/hooks';
 
-// Khối mở đầu căn giữa thoáng đãng kiểu editorial kèm cửa sổ xem thử sản phẩm tương tác phía dưới
-export default function HeroSection({ isAuthenticated }) {
+// Cả hệ nghiêng nhẹ theo chuột: --px / --py (-1..1) do useSceneParallax ghi lên khung cảnh
+const SYSTEM_TILT = `perspective(1200px) rotateX(calc(var(--py, 0) * ${-SCENE_TILT_DEG.x}deg)) rotateY(calc(var(--px, 0) * ${SCENE_TILT_DEG.y}deg))`;
+
+// Cảnh mở đầu, đúng một màn hình: cậu sinh viên ở tâm, thẻ học bổng thật bay quỹ đạo elip quanh cậu ấy
+// (nửa sau nằm sau ảnh, nửa trước nằm trước ảnh), chân cảnh nền trong suốt ở đáy.
+export default function HeroSection() {
+  const sceneRef = useSceneParallax();
+  const { stageRef, figureRef, layoutRef, isNarrow } = useStageLayout();
+  const { status, cards } = useSceneCards();
+  const size = isNarrow ? 'narrow' : 'wide';
+  const count = ORBIT_CARD_COUNT[size];
+  const orbits = useMemo(() => createOrbits(count, { seed: ORBIT_SEED, size }), [count, size]);
+  const isLoading = status === 'loading';
+  // Đang tải: mọi quỹ đạo bay khung chờ. Ít học bổng hơn số quỹ đạo thì chỉ bay đủ số thẻ có
+  const visibleOrbits = isLoading ? orbits : orbits.slice(0, cards.length);
+
   return (
-    <section aria-labelledby="landing-hero-title" className="border-b border-line-soft bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="inline-flex max-w-full items-center rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1 text-label font-semibold text-brand-600">
-            <span className="truncate">{HERO_COPY.eyebrow}</span>
-          </p>
+    <section ref={sceneRef} aria-labelledby="landing-hero-title" className="relative flex h-scene min-h-scene flex-col overflow-hidden bg-surface">
+      <h1 id="landing-hero-title" className="sr-only">{HERO_COPY.title}</h1>
 
-          <h1
-            id="landing-hero-title"
-            className="mt-5 break-words text-hero-title text-heading sm:text-landing-hero"
-          >
-            {HERO_COPY.title}
-          </h1>
-
-          <p className="mx-auto mt-4 max-w-2xl text-ui-lg text-fg-muted sm:text-body">
-            {HERO_COPY.description}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {isAuthenticated ? (
-              <Button asChild className="h-control rounded-control px-6">
-                <Link to={ROUTES.home}>
-                  {HERO_COPY.authenticatedCta}
-                  <ArrowRightIcon aria-hidden="true" />
-                </Link>
-              </Button>
-            ) : (
-              <>
-                <Button asChild className="h-control rounded-control px-6">
-                  <Link to={ROUTES.register}>
-                    {HERO_COPY.primaryCta}
-                    <ArrowRightIcon aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="h-control rounded-control px-6">
-                  <Link to={ROUTES.scholarships}>{HERO_COPY.secondaryCta}</Link>
-                </Button>
-              </>
-            )}
+      <div ref={stageRef} className="relative min-h-0 flex-1">
+        <div className="absolute inset-0 flex items-center justify-center transition-transform duration-300 ease-out" style={{ transform: SYSTEM_TILT }}>
+          <div ref={figureRef} className="relative z-10 w-[var(--figure-mobile)] md:w-[var(--figure)]" style={SCENE_FIGURE_WIDTH}>
+            {/* Vòng tròn nền hồng nhạt, luôn nằm đúng sau nhân vật */}
+            <div aria-hidden="true" className="absolute left-1/2 top-1/2 aspect-square w-4/5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-50" />
+            <img src={studentSrc} {...STUDENT_IMAGE} className="fadeBottom relative block h-auto w-full" />
           </div>
 
-          <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5">
-            {TRUST_CUES.map((cue) => (
-              <li key={cue} className="flex items-center gap-1.5 text-ui text-fg-soft">
-                <CheckCircleIcon className="size-4 shrink-0 text-open-fg" aria-hidden="true" />
-                <span>{cue}</span>
-              </li>
+          <ul className="absolute left-1/2 top-1/2" aria-label="Học bổng sắp hết hạn" aria-busy={isLoading}>
+            {visibleOrbits.map((orbit, index) => (
+              <OrbitCard key={index} orbit={orbit} layoutRef={layoutRef} card={isLoading ? null : cards[index]} />
             ))}
           </ul>
         </div>
-
-        <div className="mt-10 sm:mt-14">
-          <ProductShowcase />
-        </div>
       </div>
+
+      <SceneFooter />
     </section>
   );
 }

@@ -5,11 +5,11 @@
 /* ── BẢNG MÀU: toàn dự án chỉ có 5 màu gốc (cộng nền trắng). ĐỔI MÀU CHỈ SỬA 5 DÒNG NÀY.
    Giá trị là kênh R G B; tailwind.config.js tự pha các sắc đậm/nhạt từ đây. */
 :root {
-  --c-primary: 79 70 229; /* #4F46E5 tím chàm — nút, liên kết, mục đang chọn */
-  --c-neutral: 63 63 70; /* #3F3F46 xám than — chữ, tiêu đề, viền, nền phụ */
+  --c-primary: 204 44 44; /* #CC2C2C đỏ — CHỈ nút chính, liên kết, mục đang chọn (hover #A82222 = brand-700) */
+  --c-neutral: 29 29 31; /* #1D1D1F mực — chữ, tiêu đề, viền; chữ phụ #6E6E73 = fg-muted; nền #F5F5F7 = canvas */
   --c-success: 6 118 71; /* #067647 xanh lá — còn nhiều thời gian, thành công */
   --c-warning: 181 71 8; /* #B54708 cam — sắp hết hạn, cảnh báo */
-  --c-danger: 180 35 24; /* #B42318 đỏ — gấp, lỗi, xóa */
+  --c-danger: 180 35 24; /* #B42318 đỏ báo — hạn gấp, lỗi, xóa. Token riêng, không dùng chung với primary */
   --radius: 0.625rem;
 }
 
@@ -28,6 +28,18 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
+  }
+}
+
+@layer utilities {
+  /* Ảnh mờ dần ở mép dưới (nhân vật landing): không còn đường cắt cứng ở đáy ảnh */
+  .fadeBottom {
+    -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 98%);
+    mask-image: linear-gradient(to bottom, black 78%, transparent 98%);
+  }
+  /* Viền sáng quanh chữ: chữ mực vẫn đọc được khi nằm đè lên ảnh hoặc thẻ (chân cảnh mở đầu landing) */
+  .textHalo {
+    text-shadow: 0 1px 6px #fff, 0 0 2px #fff;
   }
 }
 
