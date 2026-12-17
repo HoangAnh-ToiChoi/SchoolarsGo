@@ -31,13 +31,38 @@ Lỗi → sửa nguyên nhân rồi chạy lại. **Không** sửa cấu hình l
 
 ## 3. Quét quy ước toàn bộ file đã đổi
 
-Hook Stop `stopGate` sẽ quét khi kết thúc, nhưng chạy chủ động để thấy sớm:
+Cùng lệnh CI chạy (luật của hook Stop, chỉ báo vi phạm mới so với nhánh gốc). Remote của repo nhóm theo máy mình (`upstream` hoặc `origin`):
 ```bash
-git diff --name-only HEAD | grep -E '^(backend|frontend)/src/'
+node .claude/hooks/ciConventions.mjs upstream/dev
 ```
-Với mỗi file, đối chiếu `.claude/hooks/lib/conventions.mjs` (hook PostToolUse đã báo khi sửa — xác nhận không còn tồn).
+Còn vi phạm → sửa, không bỏ qua.
 
-## 4. Checklist CLAUDE.md (tự trả lời, có dẫn chứng)
+## 4. Kiểm giao diện FE bằng Playwright (khi đổi `frontend/src`)
+
+Bản demo dùng dữ liệu minh họa nên không cần backend:
+```bash
+cd frontend && npm run build:pages && npx vite preview --mode pages --port 4178 --strictPort   # chạy nền
+```
+Với Playwright MCP: `browser_navigate` tới `http://localhost:4178/SchoolarsGo/`, rồi với **mỗi** độ rộng 360 / 768 / 1024 / 1280 gọi `browser_resize` (cao 800) và một `browser_evaluate` duyệt các trang vừa đổi (đường dẫn lấy từ `ROUTES` trong `src/utils/routes.js`):
+```js
+async () => {
+  const routes = ['/', '/saved']; // thay bằng các trang vừa đổi
+  const bad = [];
+  for (const route of routes) {
+    history.pushState({}, '', '/SchoolarsGo' + route);
+    dispatchEvent(new PopStateEvent('popstate'));
+    await new Promise((r) => setTimeout(r, 1200));
+    const root = document.documentElement;
+    const overflow = root.scrollWidth - root.clientWidth;
+    if (overflow > 0) bad.push({ route, overflow });
+  }
+  return { width: innerWidth, bad };
+}
+```
+`bad` rỗng ở cả 4 độ rộng mới ghi ✅. Có trang tràn → tìm phần tử có `getBoundingClientRect().right > innerWidth`, sửa ở component gốc. Xong thì `browser_close` và dừng preview (theo id tác vụ nền).
+Không dùng iframe để đo nhiều độ rộng một lần: CSP của trang chặn framing. Chưa bật Playwright MCP → ghi "chưa kiểm", không ghi PASS.
+
+## 5. Checklist CLAUDE.md (tự trả lời, có dẫn chứng)
 
 - [ ] Số dòng: file vừa sửa/tạo không vượt ngưỡng (controller 100 · service BE 200 · model 250 · component 200 · hook 150 · service FE 200)
 - [ ] FE: đối chiếu checklist R1–R11 trong `docs/frontendRules/frontendRules.md`; lỗi vừa sửa đã ghi "Nhật ký quy tắc"; không còn `helper.js` / `constants.js` / `useXxx.js` lẻ ở gốc trang
@@ -45,10 +70,10 @@ Với mỗi file, đối chiếu `.claude/hooks/lib/conventions.mjs` (hook PostT
 - [ ] BE route mới có `auth`/`requireRole`; dữ liệu người dùng lọc `user_id`
 - [ ] BE query: không SELECT * · không N+1 · đọc song song `Promise.all` · service mới có test
 - [ ] BE lỗi: `new AppError(nhom.MA)` từ `constants/errors.js`; `process.env` chỉ trong `configs/`
-- [ ] FE không cuộn ngang ở 360 / 768 / 1024 / 1280px (chưa kiểm bằng mắt → ghi "chưa kiểm", gợi ý người dùng xem hoặc dùng Playwright MCP nếu đã bật)
+- [ ] FE không cuộn ngang ở 360 / 768 / 1024 / 1280px: lấy kết quả bước 4, không tự khai
 - [ ] Không console.log, import thừa, code bị comment
 
-## 5. Báo cáo
+## 6. Báo cáo
 
 ```
 ## Verify — PASS | FAIL
@@ -60,6 +85,7 @@ Với mỗi file, đối chiếu `.claude/hooks/lib/conventions.mjs` (hook PostT
 | FE build | … |
 | FE test helpers | … |
 | Quy ước | ✅ / ❌ (liệt kê) |
+| FE cuộn ngang 360–1280 | ✅ n trang × 4 độ rộng / ❌ trang + độ rộng / ⚠️ chưa kiểm |
 | Checklist | ✅ / ⚠️ mục chưa kiểm được |
 Việc còn lại: …
 ```

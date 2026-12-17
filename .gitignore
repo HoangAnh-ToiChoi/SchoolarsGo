@@ -62,3 +62,6 @@ __pycache__/
 cloudflared/*.json
 cloudflared/cert.pem
 cloudflared/config.yml
+
+# Log / snapshot của Playwright MCP (bước kiểm giao diện trong /verify)
+.playwright-mcp/
