@@ -1,0 +1,1 @@
+import{u as o,d as r}from"./data-CUbMOs2m.js";import{a6 as n,s as m,n as a}from"./index-My5uz1rN.js";const c={recommend:e=>n.post("/recommend",{top_n:e})},u=["recommend"],l=(e=10,t=!0)=>{const s=o(m);return r({queryKey:[...u,e],queryFn:()=>c.recommend(e).then(a),enabled:!!t&&s,staleTime:5*60*1e3,retry:!1})};export{u as R,l as u};
