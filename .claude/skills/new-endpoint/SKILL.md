@@ -6,7 +6,7 @@ argument-hint: "<nhóm> <method> <đường dẫn> — mô tả"
 
 # Endpoint mới — ScholarsGo
 
-Đọc mục "Backend" trong CLAUDE.md. Mẫu tham chiếu: `backend/src/{routes/saved.routes.js, controllers/saved.controller.js, services/saved.service.js, models/saved.model.js}`, `validations/notification.validation.js`, `tests/contracts/notification.contract.test.js`.
+Đọc `backend/CLAUDE.md` (mục 4). Mẫu tham chiếu: `backend/src/{routes/saved.routes.js, controllers/saved.controller.js, services/saved.service.js, models/saved.model.js}`, `validations/notification.validation.js`, `tests/contracts/notification.contract.test.js`.
 
 ## 0. Làm rõ (hỏi nếu `$ARGUMENTS` chưa nói)
 - Ai được gọi: công khai / `optionalAuth` / `auth` / admin?
@@ -27,7 +27,7 @@ argument-hint: "<nhóm> <method> <đường dẫn> — mô tả"
 ## 2. Ràng buộc
 - `async function` / method `async ten() {}`; không async arrow. Import `~/…` có đuôi `.js`.
 - Ngưỡng: controller 100 · service 200 · model 250 dòng — sắp vượt thì tách nhóm.
-- Lọc phức tạp → mẫu 2 bước (CLAUDE.md "Query").
+- Lọc phức tạp → mẫu 2 bước (`backend/CLAUDE.md` 4.10).
 
 ## 3. Kết thúc
 Chạy `/verify` (BE lint + test:contract). Báo lại: file đã tạo, route + quyền, mã lỗi mới, test đã thêm.

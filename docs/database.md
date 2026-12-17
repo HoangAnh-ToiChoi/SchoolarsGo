@@ -257,7 +257,7 @@ Migration `011_rlsLockdown.sql` (25/11/2026): **mọi bảng bật RLS, không c
 
 - Vì sao: app dùng auth tự viết (bảng `users` + JWT riêng), không dùng Supabase Auth. Các policy cũ theo `auth.uid()` vô nghĩa (luôn NULL), còn `scholarships_admin_insert` / `_update` (`WITH CHECK (true)`) cho khóa anon công khai thêm / sửa học bổng.
 - Backend không bị ảnh hưởng: supabase-js dùng service role (bỏ qua RLS), pool `pg` đăng nhập bằng chủ bảng.
-- Quyền theo người dùng (`user_id`) do backend kiểm (CLAUDE.md 4.7), không dựa vào RLS.
+- Quyền theo người dùng (`user_id`) do backend kiểm (`backend/CLAUDE.md` 4.7), không dựa vào RLS.
 - Bảng mới: `ENABLE ROW LEVEL SECURITY`, không tạo policy. Kiểm bằng `npm run test:integration` (`backend/tests/integration/rlsLockdown.test.js`) trên Supabase local.
 
 ---

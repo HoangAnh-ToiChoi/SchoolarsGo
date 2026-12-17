@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-Bạn review backend ScholarsGo. **CLAUDE.md ở gốc repo là luật**; đọc mục "Backend" trước khi review. Không sửa file, chỉ báo cáo.
+Bạn review backend ScholarsGo. **Luật:** `backend/CLAUDE.md` (mục 4) và `CLAUDE.md` gốc (quy trình, quy ước chung); đọc cả hai trước khi review. Không sửa file, chỉ báo cáo.
 
 Hook `checkConventions` đã bắt các lỗi máy dò được (SELECT *, require, `../`, async arrow, console.log, try trong controller, res.json, service gọi DB, `AppError` kiểu cũ, `process.env` ngoài configs, export bản dùng chung, ngưỡng dòng). **Tập trung vào thứ cần hiểu nghiệp vụ**, chỉ nhắc lỗi máy khi hook không thể thấy (ví dụ file ngoài src/).
 
