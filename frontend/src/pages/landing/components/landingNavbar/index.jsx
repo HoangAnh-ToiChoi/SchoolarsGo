@@ -39,7 +39,7 @@ export default function LandingNavbar({ isAuthenticated }) {
 
         <div className="hidden items-center gap-2 md:flex">
           {isAuthenticated ? (
-            <Button asChild className="h-control rounded-control px-4">
+            <Button asChild className="h-control rounded-full px-4">
               <Link to={ROUTES.home}>
                 {HERO_COPY.authenticatedCta}
                 <ArrowRightIcon aria-hidden="true" />
@@ -47,10 +47,10 @@ export default function LandingNavbar({ isAuthenticated }) {
             </Button>
           ) : (
             <>
-              <Button asChild variant="ghost" className="h-control rounded-control px-3.5 text-fg-secondary">
+              <Button asChild variant="ghost" className="h-control rounded-full px-3.5 text-fg-secondary">
                 <Link to={ROUTES.login}>Đăng nhập</Link>
               </Button>
-              <Button asChild className="h-control rounded-control px-4">
+              <Button asChild className="h-control rounded-full px-4">
                 <Link to={ROUTES.register}>{HERO_COPY.primaryCta}</Link>
               </Button>
             </>
@@ -91,7 +91,7 @@ export default function LandingNavbar({ isAuthenticated }) {
 
           <div className="mt-3 flex flex-col gap-2 border-t border-line-soft pt-3">
             {isAuthenticated ? (
-              <Button asChild className="h-control w-full rounded-control">
+              <Button asChild className="h-control w-full rounded-full">
                 <Link to={ROUTES.home} onClick={() => setMenuOpen(false)}>
                   {HERO_COPY.authenticatedCta}
                   <ArrowRightIcon aria-hidden="true" />
@@ -99,12 +99,12 @@ export default function LandingNavbar({ isAuthenticated }) {
               </Button>
             ) : (
               <>
-                <Button asChild variant="outline" className="h-control w-full rounded-control">
+                <Button asChild variant="outline" className="h-control w-full rounded-full">
                   <Link to={ROUTES.login} onClick={() => setMenuOpen(false)}>
                     Đăng nhập
                   </Link>
                 </Button>
-                <Button asChild className="h-control w-full rounded-control">
+                <Button asChild className="h-control w-full rounded-full">
                   <Link to={ROUTES.register} onClick={() => setMenuOpen(false)}>
                     {HERO_COPY.primaryCta}
                   </Link>

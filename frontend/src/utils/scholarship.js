@@ -118,7 +118,7 @@ export const COUNTRY_LABELS = {
   UK: 'Anh', 'United Kingdom': 'Anh', USA: 'Mỹ', 'United States': 'Mỹ', Germany: 'Đức', France: 'Pháp',
   Japan: 'Nhật Bản', 'South Korea': 'Hàn Quốc', Korea: 'Hàn Quốc', Australia: 'Úc', Canada: 'Canada',
   Netherlands: 'Hà Lan', Sweden: 'Thụy Điển', Singapore: 'Singapore', 'New Zealand': 'New Zealand',
-  China: 'Trung Quốc', Taiwan: 'Đài Loan', Vietnam: 'Việt Nam',
+  China: 'Trung Quốc', Taiwan: 'Đài Loan', Vietnam: 'Việt Nam', International: 'Quốc tế',
 };
 
 export const labelOf = (labels, value) => labels[value] ?? value;

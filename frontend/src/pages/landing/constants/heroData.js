@@ -8,13 +8,6 @@ export const HERO_COPY = {
   authenticatedCta: 'Vào trang học bổng',
 };
 
-export const TRUST_CUES = [
-  'Miễn phí cho sinh viên',
-  'Đọc CV PDF / DOCX tự động',
-  'Đối chiếu tiêu chí Đạt · Thiếu · Chưa rõ',
-  'Nhắc hạn & báo học bổng mới',
-];
-
 export const SHOWCASE_TABS = [
   {
     id: 'recommend',

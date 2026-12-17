@@ -15,11 +15,11 @@ const tone = (name, pct = 100, dark = 0) => {
 // Thang 50–900 từ một màu gốc (600 = đúng màu gốc)
 const scale = (name) => ({
   50: tone(name, 7), 100: tone(name, 13), 200: tone(name, 26), 300: tone(name, 45), 400: tone(name, 75),
-  500: tone(name, 90), 600: tone(name), 700: tone(name, 100, 18), 800: tone(name, 100, 34), 900: tone(name, 100, 50),
+  500: tone(name, 90), 600: tone(name), 700: tone(name, 100, 17.6), 800: tone(name, 100, 34), 900: tone(name, 100, 50),
 });
 
 // Bộ màu cho nhãn: chữ, nền, viền
-const badge = (name) => ({ fg: tone(name, 100, name === 'primary' ? 10 : 0), bg: tone(name, 7), line: tone(name, 26) });
+const badge = (name) => ({ fg: tone(name), bg: tone(name, 7), line: tone(name, 26) });
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -45,45 +45,53 @@ export default {
         // Tên dùng trong component mới
         brand: scale('primary'),
         heading: tone('neutral'),
-        canvas: tone('neutral', 3),
+        canvas: tone('neutral', 4),
         surface: '#FFFFFF',
         hover: tone('neutral', 6),
         track: tone('neutral', 9),
         line: { DEFAULT: tone('neutral', 13), soft: tone('neutral', 7), strong: tone('neutral', 24) },
-        fg: { DEFAULT: tone('neutral', 100, 45), secondary: tone('neutral', 100, 15), soft: tone('neutral'), muted: tone('neutral', 82) },
+        // neutral gốc là mực #1D1D1F; chữ phụ 64% ≈ #6E6E73
+        fg: { DEFAULT: tone('neutral'), secondary: tone('neutral', 88), soft: tone('neutral', 76), muted: tone('neutral', 64) },
         urgent: badge('danger'),
         soon: badge('warning'),
         open: badge('success'),
-        abroad: badge('primary'),
-        domestic: badge('neutral'),
+        // Nhãn phạm vi không dùng đỏ (đỏ chỉ cho nút chính và hạn gấp): Du học nền mực, Trong nước nền trắng viền mực
+        abroad: { fg: '#FFFFFF', bg: tone('neutral'), line: tone('neutral') },
+        domestic: { fg: tone('neutral'), bg: '#FFFFFF', line: tone('neutral') },
         // Token của shadcn/ui
         background: '#FFFFFF',
-        foreground: tone('neutral', 100, 45),
+        foreground: tone('neutral'),
         border: tone('neutral', 13),
         input: tone('neutral', 13),
         ring: tone('primary'),
-        card: { DEFAULT: '#FFFFFF', foreground: tone('neutral', 100, 45) },
-        popover: { DEFAULT: '#FFFFFF', foreground: tone('neutral', 100, 45) },
-        secondary: { DEFAULT: tone('neutral', 6), foreground: tone('neutral', 100, 45) },
-        muted: { DEFAULT: tone('neutral', 6), foreground: tone('neutral', 82) },
-        accent: { DEFAULT: tone('neutral', 6), foreground: tone('neutral', 100, 45) },
+        card: { DEFAULT: '#FFFFFF', foreground: tone('neutral') },
+        popover: { DEFAULT: '#FFFFFF', foreground: tone('neutral') },
+        secondary: { DEFAULT: tone('neutral', 6), foreground: tone('neutral') },
+        muted: { DEFAULT: tone('neutral', 6), foreground: tone('neutral', 64) },
+        accent: { DEFAULT: tone('neutral', 6), foreground: tone('neutral') },
         destructive: { DEFAULT: tone('danger'), foreground: '#FFFFFF' },
         // Trang cũ (chưa làm lại) dùng thang ink: 950 sáng nhất → 100 đậm nhất
         ink: {
           950: '#FFFFFF', 900: tone('neutral', 4), 800: tone('neutral', 10), 700: tone('neutral', 20),
           600: tone('neutral', 32), 500: tone('neutral', 62), 400: tone('neutral', 80), 300: tone('neutral', 92),
-          200: tone('neutral'), 100: tone('neutral', 100, 45),
+          200: tone('neutral'), 100: tone('neutral'),
         },
       },
       fontFamily: {
         sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+        // Chữ nghiêng nhấn: mỗi tiêu đề chỉ một cụm (landing)
+        accent: ['"Playfair Display"', 'Georgia', 'serif'],
       },
       height: {
         header: '64px',
+        scene: 'calc(100svh - 64px)', // cảnh mở đầu landing: đúng một màn hình trừ thanh trên
         control: '40px', // điều khiển trong header, nút chuẩn
         nav: '38px',     // mục sidebar, trường nhập form
         filter: '34px',  // nút bộ lọc
         calendar: '460px', // chiều cao khối lịch / sự kiện hạn nộp
+      },
+      minHeight: {
+        scene: '34rem', // màn thấp vẫn đủ chỗ cho nhân vật + thẻ
       },
       width: {
         sidebar: '256px',
@@ -149,6 +157,7 @@ export default {
         tile: '0 1px 2px rgba(16,24,40,.04)',
         'tile-hover': '0 12px 28px -12px color-mix(in srgb, rgb(var(--c-primary)) 35%, transparent), 0 2px 6px rgba(16,24,40,.05)',
         menu: '0 16px 40px -12px rgba(16,24,40,.18), 0 2px 6px rgba(16,24,40,.05)',
+        float: '0 18px 40px -18px rgba(17,17,20,.35)', // thẻ học bổng lơ lửng ở cảnh mở đầu landing
         search: '0 1px 2px rgba(16,24,40,.06), 0 6px 16px -6px rgba(16,24,40,.12)',
         // Legacy
         'glow':    '0 0 20px color-mix(in srgb, rgb(var(--c-primary)) 25%, transparent)',
