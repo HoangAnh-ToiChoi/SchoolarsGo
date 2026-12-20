@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 
+import { useRealtimeSignal } from '~/hooks/useRealtimeSignal';
 import { notificationService } from '~/services/notification.service';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
-import { useRealtimeSignal } from '~/hooks/useRealtimeSignal';
-import { useUserChannel } from '~/hooks/useUserChannel';
-import { REALTIME_NOTIFICATION_EVENT } from '~/utils/constants';
 import { toPage } from '~/utils/apiPayload';
+import { REALTIME_NOTIFICATION_EVENT } from '~/utils/constants';
+import { useUserChannel } from './useUserChannel';
 
 const KEY = ['notifications'];
 // Dự phòng khi realtime tắt hoặc mất kết nối: mở tab lâu thì vẫn thấy nhắc hạn mới

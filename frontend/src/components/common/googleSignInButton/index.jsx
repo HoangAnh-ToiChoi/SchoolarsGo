@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 
 import GoogleLinkForm from '~/components/common/googleSignInButton/components/googleLinkForm';
+import { useGoogleButton } from '~/components/common/googleSignInButton/hooks';
 import { useGoogleLogin } from '~/hooks/useAuth';
-import { useGoogleButton } from '~/hooks/useGoogleButton';
 import { GOOGLE_CLIENT_ID } from '~/utils/constants';
 
 const LINK_REQUIRED = 'GOOGLE_LINK_PASSWORD_REQUIRED';

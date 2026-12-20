@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ExternalLink, Clock, Newspaper } from 'lucide-react';
 
-import { useNews } from '~/hooks/useNews';
+import { useNews } from '~/pages/news/hooks';
 import { Card, CardContent } from '~/components/legacy';
 import LoadingSpinner from '~/components/common/LoadingSpinner';
 import PageHeader from '~/components/legacy/PageHeader';
