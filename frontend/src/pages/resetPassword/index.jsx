@@ -9,7 +9,7 @@ import { Input } from '~/components/legacy';
 import { ROUTES } from '~/utils/routes';
 import { PASSWORD_MIN_LENGTH } from '~/utils/constants';
 
-const ResetPasswordPage = () => {
+export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const [form, setForm] = useState({ password: '', confirm: '' });
@@ -88,6 +88,4 @@ const ResetPasswordPage = () => {
       </div>
     </motion.div>
   );
-};
-
-export default ResetPasswordPage;
+}

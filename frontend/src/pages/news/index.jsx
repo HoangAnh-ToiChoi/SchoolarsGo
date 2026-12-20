@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ExternalLink, Clock, Newspaper } from 'lucide-react';
 
-import { useNews } from '~/hooks/useNews';
+import { useNews } from '~/pages/news/hooks';
 import { Card, CardContent } from '~/components/legacy';
 import LoadingSpinner from '~/components/common/LoadingSpinner';
 import PageHeader from '~/components/legacy/PageHeader';
@@ -60,7 +60,7 @@ const NewsCard = ({ item }) => (
   </a>
 );
 
-const NewsPage = () => {
+export default function NewsPage() {
   const [activeCategory, setActiveCategory] = useState('Tất cả');
   const { data, isLoading } = useNews({ limit: 40 });
 
@@ -125,6 +125,4 @@ const NewsPage = () => {
       </div>
     </div>
   );
-};
-
-export default NewsPage;
+}

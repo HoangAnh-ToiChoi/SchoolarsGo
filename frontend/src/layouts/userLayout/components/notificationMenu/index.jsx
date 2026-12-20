@@ -12,7 +12,7 @@ import {
 } from '~/components/ui/dropdownMenu';
 import NotificationItem from '~/layouts/userLayout/components/notificationMenu/notificationItem';
 import { getNotificationMenuState } from '~/layouts/userLayout/helpers';
-import { useNotifications } from '~/hooks/useNotifications';
+import { useNotifications } from '~/layouts/userLayout/hooks';
 import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
 import { ROUTES } from '~/utils/routes';
 

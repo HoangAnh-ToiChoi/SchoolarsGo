@@ -7,6 +7,9 @@ import { checkFile, formatFindings, newFindings } from './conventions.mjs';
 const SOURCE_FILE = /^(backend|frontend)\/src\//;
 const SERVICE_FILE = /^backend\/src\/services\/(.+)\.js$/;
 const HELPER_FILE = /^(frontend\/src\/.+\/helpers\/)(?!index\.js$)([^/]+?)(?<!\.test)\.js$/;
+const SHARED_FE_FILE = /^frontend\/src\/(utils|hooks)\/([^/]+?)(?<!\.test)\.js$/;
+// Hạ tầng toàn app dùng trực tiếp từ main.jsx (không thuộc trang hay layout nào)
+const SINGLE_USE_INFRA = new Set(['frontend/src/utils/sentry.js']);
 
 export function sourceFiles(files) {
   return files.filter((f) => SOURCE_FILE.test(f));
@@ -45,13 +48,53 @@ export function missingTestProblems(files, { readBase, readHead, testSources }) 
   return problems;
 }
 
+/** R11: file mới trong frontend/src/utils/ hoặc hooks/ gốc phải có ≥ 2 nơi import, trừ hạ tầng gốc app. */
+export function sharedScopeProblems(files, { readBase, readHead, frontendSources }) {
+  if (!Array.isArray(frontendSources)) return [];
+  const problems = [];
+  for (const relPath of files) {
+    const isNew = readBase(relPath) === '' && readHead(relPath) !== null;
+    if (!isNew || SINGLE_USE_INFRA.has(relPath)) continue;
+
+    const match = relPath.match(SHARED_FE_FILE);
+    if (!match) continue;
+
+    const [, folder, base] = match;
+    const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const aliasRe = new RegExp(`['"]~/${folder}/${escaped}(?:\\.js)?['"]`);
+    const relativeRe = new RegExp(`['"]\\./${escaped}(?:\\.js)?['"]`);
+    const sameFolderPrefix = `frontend/src/${folder}/`;
+
+    const importers = [];
+    for (const src of frontendSources) {
+      if (src.relPath === relPath) continue;
+      const inSameFolder = src.relPath.startsWith(sameFolderPrefix) && !src.relPath.slice(sameFolderPrefix.length).includes('/');
+      if (aliasRe.test(src.content) || (inSameFolder && relativeRe.test(src.content))) {
+        importers.push(src.relPath.replace(/^frontend\/src\//, ''));
+      }
+    }
+
+    if (importers.length < 2) {
+      const detail = importers.length ? ` (${importers.join(', ')})` : '';
+      problems.push(
+        `- ${relPath} [shared-single-use] R11: file dùng chung chỉ có ${importers.length} nơi import${detail} — chuyển về pages/<trang>/ hoặc layouts/<layout>/ (chỉ đặt ở utils/ hooks/ gốc khi ≥ 2 nơi dùng).`,
+      );
+    }
+  }
+  return problems;
+}
+
 /**
  * Đủ checklist cho tập file đã đổi (dùng chung cho Stop và CI).
- * Mỗi lần đọc bản gốc là một lần gọi `git show`; hai bước kiểm cùng cần nó nên nhớ lại kết quả, mỗi file chỉ gọi git một lần.
+ * Mỗi lần đọc bản gốc là một lần gọi `git show`; các bước kiểm cùng cần nó nên nhớ lại kết quả, mỗi file chỉ gọi git một lần.
  */
-export function changedFileProblems(files, { readBase, readHead, testSources }) {
+export function changedFileProblems(files, { readBase, readHead, testSources, frontendSources }) {
   const readers = { readBase: remember(readBase), readHead: remember(readHead) };
-  return [...conventionProblems(files, readers), ...missingTestProblems(files, { ...readers, testSources })];
+  return [
+    ...conventionProblems(files, readers),
+    ...missingTestProblems(files, { ...readers, testSources }),
+    ...sharedScopeProblems(files, { ...readers, frontendSources }),
+  ];
 }
 
 function remember(read) {
@@ -72,5 +115,20 @@ export function readBackendTestSources(repoRoot) {
       .join('\n');
   } catch {
     return '';
+  }
+}
+
+/** Đọc mọi file nguồn non-test trong frontend/src để kiểm tra số nơi import cho luật R11. */
+export function readFrontendSources(repoRoot) {
+  const dir = path.join(repoRoot, 'frontend/src');
+  try {
+    return readdirSync(dir, { recursive: true })
+      .filter((f) => /\.(js|jsx)$/.test(f) && !f.endsWith('.test.js'))
+      .map((f) => ({
+        relPath: `frontend/src/${f.replace(/\\/g, '/')}`,
+        content: readFileSync(path.join(dir, f), 'utf8'),
+      }));
+  } catch {
+    return [];
   }
 }

@@ -7,7 +7,7 @@ import { useForgotPassword } from '~/hooks/useAuth';
 import { Input } from '~/components/legacy';
 import { ROUTES } from '~/utils/routes';
 
-const ForgotPasswordPage = () => {
+export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const { mutate, isPending } = useForgotPassword({ onSuccess: () => setSubmitted(true) });
@@ -67,6 +67,4 @@ const ForgotPasswordPage = () => {
       </div>
     </motion.div>
   );
-};
-
-export default ForgotPasswordPage;
+}

@@ -5,7 +5,13 @@ import { checkFile, newFindings } from '../lib/conventions.mjs';
 import { checkGitCommand } from '../lib/gitPolicy.mjs';
 import { fixImportOrder, importOrderProblems } from '../lib/importOrder.mjs';
 import { fileDecision } from '../lib/filePolicy.mjs';
-import { changedFileProblems, conventionProblems, missingTestProblems, sourceFiles } from '../lib/changeCheck.mjs';
+import {
+  changedFileProblems,
+  conventionProblems,
+  missingTestProblems,
+  sharedScopeProblems,
+  sourceFiles,
+} from '../lib/changeCheck.mjs';
 
 const rules = (path, content) => checkFile(path, content).map((f) => f.rule);
 
@@ -180,6 +186,29 @@ test('changeCheck: gộp đủ hai bước, mỗi file chỉ đọc bản gốc 
   const problems = changedFileProblems(Object.keys(head), { readBase, readHead: readers.readHead, testSources: '' });
   assert.deepEqual(problems.map((p) => p.match(/\[([\w-]+)\]/)[1]), ['console-log', 'service-test']);
   assert.deepEqual(calls, Object.keys(head));
+});
+
+test('changeCheck: R11 bắt file mới trong utils/ hooks/ gốc chỉ có < 2 nơi import; miễn demo và sentry', () => {
+  const head = {
+    'frontend/src/utils/lone.js': 'export const a = 1;',
+    'frontend/src/hooks/useLone.js': 'export function useLone() {}',
+    'frontend/src/utils/shared.js': 'export const b = 2;',
+    'frontend/src/utils/demo/mock.js': 'export const d = 1;',
+    'frontend/src/utils/sentry.js': 'export const s = 1;',
+    'frontend/src/utils/oldLone.js': 'export const old = 1;',
+  };
+  const base = { 'frontend/src/utils/oldLone.js': 'export const old = 1;' };
+  const frontendSources = [
+    { relPath: 'frontend/src/pages/a/index.jsx', content: "import { a } from '~/utils/lone';\nimport { b } from '~/utils/shared';" },
+    { relPath: 'frontend/src/pages/b/index.jsx', content: "import { b } from '~/utils/shared';\nimport { useLone } from '~/hooks/useLone';" },
+    { relPath: 'frontend/src/main.jsx', content: "import { s } from '~/utils/sentry';" },
+  ];
+  const found = sharedScopeProblems(Object.keys(head), { ...readersOf(base, head), frontendSources })
+    .map((p) => p.match(/^- (\S+) \[([\w-]+)\]/).slice(1).join(' '));
+  assert.deepEqual(found, [
+    'frontend/src/utils/lone.js shared-single-use',
+    'frontend/src/hooks/useLone.js shared-single-use',
+  ]);
 });
 
 const joinLines = (...lines) => lines.join('\n');

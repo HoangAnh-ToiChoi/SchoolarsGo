@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 
+import { nextTicketRefetchMs } from '~/layouts/userLayout/helpers';
 import { channelService } from '~/services/channel.service';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
-import { isRealtimeEnabled } from '~/utils/realtime';
-import { nextTicketRefetchMs } from '~/utils/realtimeTicket';
 import { toPayload } from '~/utils/apiPayload';
+import { isRealtimeEnabled } from '~/utils/realtime';
 
 /**
  * Vé nghe kênh Realtime riêng của người dùng `{ topic, token, expires_at }`, tự xin vé mới trước khi hết hạn.

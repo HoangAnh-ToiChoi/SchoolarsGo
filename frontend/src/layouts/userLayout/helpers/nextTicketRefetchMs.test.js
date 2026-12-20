@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { nextTicketRefetchMs, TICKET_MIN_REFRESH_MS, TICKET_REFRESH_MARGIN_MS } from './realtimeTicket.js';
+import { nextTicketRefetchMs, TICKET_MIN_REFRESH_MS, TICKET_REFRESH_MARGIN_MS } from './nextTicketRefetchMs.js';
 
 const NOW = Date.parse('2026-12-03T10:00:00.000Z');
 

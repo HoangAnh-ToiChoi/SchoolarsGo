@@ -1,7 +1,7 @@
 // CI: kiểm file đã đổi theo cùng luật với hook Stop, để code người viết tay cũng qua cổng này.
 // Cách dùng (ở gốc repo, cần lịch sử git đủ để tìm merge-base): node .claude/hooks/ciConventions.mjs <nhánh hoặc commit gốc>
 //   PR vào dev: origin/dev · push vào dev: commit trước lần push (github.event.before)
-import { changedFileProblems, readBackendTestSources, sourceFiles } from './lib/changeCheck.mjs';
+import { changedFileProblems, readBackendTestSources, readFrontendSources, sourceFiles } from './lib/changeCheck.mjs';
 import { git, readWorking, REPO_ROOT } from './lib/hookIo.mjs';
 
 const baseRef = process.argv[2];
@@ -21,7 +21,8 @@ const files = sourceFiles(changed);
 
 const readBase = (relPath) => git(['show', `${mergeBase}:${relPath}`]);
 const testSources = readBackendTestSources(REPO_ROOT);
-const problems = changedFileProblems(files, { readBase, readHead: readWorking, testSources });
+const frontendSources = readFrontendSources(REPO_ROOT);
+const problems = changedFileProblems(files, { readBase, readHead: readWorking, testSources, frontendSources });
 
 if (problems.length) {
   console.error(`Vi phạm quy ước CLAUDE.md so với ${baseRef}:\n${problems.join('\n')}`);
