@@ -56,7 +56,7 @@ const SkeletonCard = () => (
   </div>
 );
 
-const AdminDashboardPage = () => {
+export default function AdminDashboardPage() {
   const { data: stats, isLoading: statsLoading, error: statsError } = useAdminStats();
   const { data: chart, isLoading: chartLoading } = useAdminChartStats();
 
@@ -122,7 +122,7 @@ const AdminDashboardPage = () => {
                   <XAxis dataKey="week" tick={{ fontSize: 11, fill: color('neutral', { mix: 80 }) }} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: color('neutral', { mix: 80 }) }} tickLine={false} axisLine={false} />
                   <Tooltip
-                    contentStyle={{ background: '#FFFFFF', border: `1px solid ${color('neutral', { mix: 13 })}`, borderRadius: 8, color: color('neutral'), fontSize: 13 }}
+                    contentStyle={{ background: color('surface'), border: `1px solid ${color('neutral', { mix: 13 })}`, borderRadius: 8, color: color('neutral'), fontSize: 13 }}
                     labelStyle={{ color: color('primary') }}
                   />
                   <Area type="monotone" dataKey="count" name="Đăng ký" stroke={color('primary')} strokeWidth={2} fill="url(#colorCount)" dot={{ r: 3, fill: color('primary') }} />
@@ -147,7 +147,7 @@ const AdminDashboardPage = () => {
                   <XAxis dataKey="name" tick={{ fontSize: 11, fill: color('neutral', { mix: 80 }) }} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: color('neutral', { mix: 80 }) }} tickLine={false} axisLine={false} />
                   <Tooltip
-                    contentStyle={{ background: '#FFFFFF', border: `1px solid ${color('neutral', { mix: 13 })}`, borderRadius: 8, color: color('neutral'), fontSize: 13 }}
+                    contentStyle={{ background: color('surface'), border: `1px solid ${color('neutral', { mix: 13 })}`, borderRadius: 8, color: color('neutral'), fontSize: 13 }}
                   />
                   <Bar dataKey="value" name="Số đơn" radius={[6, 6, 0, 0]}>
                     {appByStatus.map((entry) => (
@@ -162,6 +162,4 @@ const AdminDashboardPage = () => {
       </div>
     </div>
   );
-};
-
-export default AdminDashboardPage;
+}

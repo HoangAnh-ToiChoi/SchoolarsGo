@@ -13,7 +13,7 @@ import { getLoginNotice } from './helpers';
 import { LOGIN_REASON_MESSAGES } from './constants';
 import { useRetryCountdown } from './hooks';
 
-const LoginPage = () => {
+export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
   const { mutate, isPending, error } = useLogin();
   const location = useLocation();
@@ -99,6 +99,4 @@ const LoginPage = () => {
       </div>
     </motion.div>
   );
-};
-
-export default LoginPage;
+}

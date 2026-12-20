@@ -3,8 +3,9 @@
 const readChannels = (name) =>
   getComputedStyle(document.documentElement).getPropertyValue(`--c-${name}`).trim().split(/\s+/).map(Number);
 
-// color('primary') · color('neutral', { mix: 60 }) = 60% màu + 40% trắng · color('danger', { alpha: 0.2 })
+// color('primary') · color('surface') · color('neutral', { mix: 60 }) = 60% màu + 40% trắng · color('danger', { alpha: 0.2 })
 export function color(name, { mix = 100, alpha = 1 } = {}) {
+  if (name === 'surface') return alpha === 1 ? 'rgb(255, 255, 255)' : `rgba(255, 255, 255, ${alpha})`;
   const [r, g, b] = readChannels(name).map((c) => Math.round(c * (mix / 100) + 255 * (1 - mix / 100)));
   return alpha === 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }

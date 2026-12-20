@@ -37,7 +37,7 @@ const ROWS = [
   { label: 'Phạm vi', key: 'coverage' },
 ];
 
-const ComparisonPage = () => {
+export default function ComparisonPage() {
   const [params] = useSearchParams();
   const ids = (params.get('ids') || '').split(',').filter(Boolean).slice(0, 3);
   const queries = useScholarships(ids);
@@ -112,6 +112,4 @@ const ComparisonPage = () => {
       </div>
     </div>
   );
-};
-
-export default ComparisonPage;
+}

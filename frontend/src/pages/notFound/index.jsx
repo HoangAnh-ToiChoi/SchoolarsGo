@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 
 import { ROUTES } from '~/utils/routes';
 
-const NotFoundPage = () => {
+export default function NotFoundPage() {
   return (
     <motion.div className="min-h-screen bg-ink-950 flex flex-col items-center justify-center px-4 text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
       <FileQuestion className="w-16 h-16 text-ink-700 mx-auto mb-6" />
@@ -15,6 +15,4 @@ const NotFoundPage = () => {
       <Link to={ROUTES.home} className="btnPrimary btnLg">Về Trang Chủ</Link>
     </motion.div>
   );
-};
-
-export default NotFoundPage;
+}

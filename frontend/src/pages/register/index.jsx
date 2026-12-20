@@ -11,7 +11,7 @@ import { ROUTES } from '~/utils/routes';
 import { PASSWORD_MIN_LENGTH } from '~/utils/constants';
 import CheckInbox from '~/pages/register/components/checkInbox';
 
-const RegisterPage = () => {
+export default function RegisterPage() {
   const [form, setForm] = useState({ email: '', password: '', full_name: '' });
   const { mutate, isPending, isSuccess } = useRegister();
 
@@ -93,6 +93,4 @@ const RegisterPage = () => {
       </div>
     </motion.div>
   );
-};
-
-export default RegisterPage;
+}

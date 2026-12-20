@@ -60,7 +60,7 @@ function renderApp() {
               duration: 3000,
               style: {
                 background: color('neutral', { alpha: 0.95 }),
-                color: '#FFFFFF',
+                color: color('surface'),
                 borderRadius: '9999px',
                 padding: '10px 20px',
                 fontSize: '0.875rem',
@@ -70,10 +70,10 @@ function renderApp() {
                 maxWidth: '360px',
               },
               success: {
-                iconTheme: { primary: color('success', { mix: 75 }), secondary: '#FFFFFF' },
+                iconTheme: { primary: color('success', { mix: 75 }), secondary: color('surface') },
               },
               error: {
-                iconTheme: { primary: color('danger', { mix: 75 }), secondary: '#FFFFFF' },
+                iconTheme: { primary: color('danger', { mix: 75 }), secondary: color('surface') },
               },
             }}
           />
