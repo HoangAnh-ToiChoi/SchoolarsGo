@@ -213,6 +213,16 @@ Tổng vượt 8 GB, nên bắt buộc: `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_LOA
 
 Vượt mục tiêu thì cắt theo thứ tự: giảm ứng viên rerank → giảm số đoạn → rút lịch sử → đổi model nhỏ hơn.
 
+**Đo thật 21/12/2026 (spike T9, [minh chứng](../evidence/2026-12-21-laptop-spikeRam.md)):** M2 8 GB, Ollama 0.40, `num_ctx` 4096, prompt ~1 900 token (5 đoạn + 6 lượt), chưa nạp reranker.
+
+| Model (Q4_K_M) | Tới chữ đầu p50 / p95 | Prefill p50 | Sinh | Encode + Qdrant p95 | Model nạp | Swap tăng | Pressure | Kết luận |
+|---|---|---|---|---|---|---|---|---|
+| llama3.2 3b | 5,2 / 6,9 s | 3,8 s | 20,3 tok/s | 0,65 s | 2,3 GB | +0,5 GB | đỏ | gần đạt |
+| qwen3 4b instruct-2507 | 8,3 / 19,5 s | 4,3 s | 18,7 tok/s | 5,4 s | 2,9 GB | +1,0 GB | vàng | không đạt |
+| gemma3 4b | 33,5 / 45,2 s | 9,7 s | 14,1 tok/s | 20,7 s | 2,8 GB | +4,4 GB | đỏ | không đạt |
+
+bge-m3 fp16 MPS thật: Python +2,1–2,3 GB (không phải ~1,1 GB như ước lượng). Encode câu hỏi tranh GPU với Ollama. Đề xuất cho Phần 2 (chờ nhóm duyệt): model mặc định `llama3.2:3b-instruct-q4_K_M`, `num_ctx` 4096 thay 8192, không nạp reranker local (hoặc CPU, ít ứng viên, đo lại); Groq qua `LLM_BASE_URL` là phương án dự phòng khi demo.
+
 ## 9. Colab, Hugging Face, Groq
 
 **Repo Hugging Face (riêng tư):** một dataset `<tài khoản HF của nhóm>/scholarsgoRag` (chunk, vector, bộ câu hỏi chuẩn, kết quả eval) và một model repo `<tài khoản HF của nhóm>/scholarsgoRewriter` (LoRA + GGUF). File parquet; mỗi lần chạy gom thành một commit (`upload_folder`); ảnh chụp dữ liệu cho eval gắn tag `snapshot-YYYY-MM-DD`. Free có 100 GB lưu riêng tư, dư cho dự án.

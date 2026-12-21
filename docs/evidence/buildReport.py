@@ -85,6 +85,36 @@ SMOKE = [
     ("hit@5 · MRR@10 · recall@20 · faithfulness", f"{NOT_RUN}: chờ bộ câu hỏi chuẩn (goldset) và giám khảo Groq, Phần 3"),
 ]
 
+SPIKE_NOTE = {
+    "Ngày giờ": "21/12/2026 22:08:53 – 22:57 giờ VN (lần 1 21:26–22:03 hỏng vì timeout, không có số)",
+    "Notebook / commit": "python -m chatbot.cli spike · feat/chatbotPart1 d35008e",
+    "Việc đang chạy": "một lượt chat thật: encode câu hỏi → Qdrant hybrid top-5 → prompt 5 đoạn + 6 lượt → Ollama stream",
+    "GPU / runtime": "MacBook M2 8 GB, Ollama 0.40.13 (Metal), Docker Qdrant + Postgres; không có ảnh Activity Monitor",
+    "Model / revision": "qwen3:4b-instruct-2507 0edcdef34593 · llama3.2:3b-instruct a80c4f17acd5 · gemma3:4b-it 68ceab7e468a "
+                        "(Q4_K_M) · bge-m3 @ 5617a9f61b02 MPS fp16",
+    "Snapshot dữ liệu": "Qdrant 149 điểm (dataset 5e29b819) · 10 câu smokeQueries.txt; chưa gắn tag snapshot",
+    "Tham số chính": "3 vòng × 10 câu, bỏ vòng đầu · num_ctx 4096 · tối đa 300 token · NUM_PARALLEL 1 · 3 cặp song song",
+    "Số liệu": "tới chữ đầu p95: llama3.2 6,9 s · qwen3 19,5 s · gemma3 45,2 s; sinh p50 20,3 / 18,7 / 14,1 tok/s; "
+               "swap tăng +0,5 / +1,0 / +4,4 GB; pressure đỏ / vàng / đỏ",
+    "Thời gian chạy": "~48 phút cho 3 model (mỗi model một tiến trình)",
+    "Nhận xét": "Chỉ llama3.2 3b gần đạt (trượt encode + Qdrant p95 0,65 s và pressure đỏ). Chưa nạp reranker. "
+                "Đề xuất: llama3.2 cho sinh local, num_ctx 4096, không rerank local; Groq làm dự phòng.",
+}
+
+SPIKE_TABLE = [
+    ("Chỉ số", "llama3.2 3b", "qwen3 4b", "gemma3 4b"),
+    ("Tới chữ đầu p50 / p95 (s)", "5,22 / 6,91", "8,29 / 19,50", "33,45 / 45,22"),
+    ("Prefill p50 (s)", "3,81", "4,32", "9,65"),
+    ("Encode + Qdrant p95 (s)", "0,65", "5,36", "20,69"),
+    ("Sinh p50 (tok/s)", "20,3", "18,7", "14,1"),
+    ("Model nạp (ollama ps)", "2,34 GB", "2,90 GB", "2,80 GB"),
+    ("RAM đỉnh Python (bge-m3)", "2,41 GB", "2,22 GB", "2,45 GB"),
+    ("Swap tăng", "+481 MB", "+953 MB", "+4 453 MB"),
+    ("Memory pressure cao nhất", "đỏ", "vàng", "đỏ"),
+    ("2 yêu cầu cùng lúc: người sau tới chữ đầu p50", "15,5 s", "35,2 s", "52,9 s"),
+    ("Kết luận (ngưỡng mục 8)", "gần đạt", "không đạt", "không đạt"),
+]
+
 PLACEHOLDERS = [
     ("Pipeline train (LoRA rewriter)", "Phần 5",
      "Ảnh cần chụp: cell cấu hình (model nền, rank, lr, epoch), nvidia-smi, biểu đồ loss, bảng so không viết lại / prompt / LoRA."),
@@ -160,7 +190,21 @@ def build() -> Path:
     doc.add_heading("Kết quả 10 truy vấn thử (hybrid dense + sparse, RRF k = 60, chưa rerank)", 2)
     key_value_table(doc, SMOKE)
 
-    doc.add_heading("D. Mục chưa chạy (khung)", 1)
+    doc.add_heading("D. Spike RAM / độ trễ trên laptop (T9)", 1)
+    figure(doc, HERE / "diagrams" / "06-spikeTtft.png", "Độ trễ theo model, vẽ từ JSON thật của lần chạy (cột p50, gạch p95).")
+    figure(doc, HERE / "diagrams" / "07-spikeRam.png", "RAM Ollama, Python và swap cả máy, lấy mẫu mỗi giây (CSV thật).")
+    key_value_table(doc, note_rows(SPIKE_NOTE), (4.5, 12.0))
+    grid = doc.add_table(rows=0, cols=4)
+    grid.style = "Table Grid"
+    for index, row in enumerate(SPIKE_TABLE):
+        cells = grid.add_row().cells
+        for cell, value in zip(cells, row, strict=True):
+            cell.text = value
+            if index == 0:
+                shade(cell, "EEF0FF")
+    doc.add_paragraph()
+
+    doc.add_heading("E. Mục chưa chạy (khung)", 1)
     for title, part, guide in PLACEHOLDERS:
         doc.add_heading(title, 2)
         doc.add_paragraph(f"{NOT_RUN} — dự kiến {part}. {guide}")
