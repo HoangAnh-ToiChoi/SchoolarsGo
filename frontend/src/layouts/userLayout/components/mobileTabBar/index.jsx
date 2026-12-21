@@ -27,7 +27,7 @@ export default function MobileTabBar() {
                   active ? 'font-bold text-brand-600' : 'font-medium text-fg-muted hover:text-heading'
                 }`}
               >
-                {active && <span aria-hidden="true" className="absolute inset-x-3 top-0 h-0.5 rounded-b-pill bg-brand-600" />}
+                {active && <span aria-hidden="true" className="absolute inset-x-3 top-0 h-indicator rounded-b-pill bg-brand-600" />}
                 <Icon className="size-5 shrink-0" aria-hidden="true" />
                 <span className="max-w-full truncate">{item.label}</span>
               </Link>

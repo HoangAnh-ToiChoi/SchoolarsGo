@@ -81,11 +81,12 @@ export default {
       },
       height: {
         header: '64px',
-        control: '44px', // nút chuẩn, ô nhập form UI 2.0 (vùng chạm ≥ 44px)
-        chip: '32px',    // chip lọc, chip hạn nộp bo tròn
-        tabbar: '68px',  // thanh 5 tab cố định đáy trên điện thoại (< 768px)
-        nav: '38px',     // mục sidebar admin, điều hướng phụ
-        filter: '36px',  // nút lọc phụ
+        control: '44px',   // nút chuẩn, ô nhập form UI 2.0 (vùng chạm ≥ 44px)
+        chip: '32px',      // chip lọc, chip hạn nộp bo tròn
+        tabbar: '68px',    // thanh 5 tab cố định đáy trên điện thoại (< 768px)
+        indicator: '3px',  // vạch đỏ báo tab đang chọn ở MobileTabBar
+        nav: '38px',       // mục sidebar admin, điều hướng phụ
+        filter: '36px',    // nút lọc phụ
         calendar: '460px', // chiều cao khối lịch / sự kiện hạn nộp
       },
       width: {
@@ -118,6 +119,7 @@ export default {
         'block-title': ['15px', { lineHeight: '22px', fontWeight: '700' }],
         'ui-lg': ['15px', { lineHeight: '22px' }],
         'ui': ['14px', { lineHeight: '21px' }],
+        'chip': ['13px', { lineHeight: '18px' }],
         'label': ['12px', { lineHeight: '16px' }],
         'label-sm': ['11px', { lineHeight: '14px' }],
         'caption-sm': ['11px', { lineHeight: '14px' }],

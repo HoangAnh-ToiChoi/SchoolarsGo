@@ -10,7 +10,7 @@ export default function DeadlineBadge({ deadline }) {
   return (
     <span
       title={badge}
-      className="inline-flex h-chip max-w-full items-center gap-2 rounded-pill border border-line bg-surface px-3 text-ui font-semibold text-heading"
+      className="inline-flex h-chip max-w-full items-center gap-2 rounded-pill border border-line bg-surface px-3 text-chip font-semibold text-heading"
     >
       <span className={`size-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
       <span className="truncate">{label}</span>

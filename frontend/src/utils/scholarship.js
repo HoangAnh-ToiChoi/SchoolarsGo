@@ -114,6 +114,17 @@ export const SCOPE_LABELS = { international: 'Du học', domestic: 'Trong nướ
 // DB lưu tiếng Anh; hiển thị tiếng Việt, không có trong bảng thì giữ nguyên
 export const DEGREE_LABELS = { Bachelor: 'Đại học', Master: 'Thạc sĩ', PhD: 'Tiến sĩ', Any: 'Mọi bậc' };
 
+export const COVERAGE_LABELS = {
+  Full: 'Toàn phần',
+  Partial: 'Bán phần',
+  Tuition: 'Học phí',
+  Stipend: 'Sinh hoạt phí',
+  Accommodation: 'Chỗ ở',
+  'Full Tuition': 'Miễn toàn bộ học phí',
+  'Full funding': 'Toàn phần',
+  'Partial funding': 'Bán phần',
+};
+
 export const COUNTRY_LABELS = {
   UK: 'Anh', 'United Kingdom': 'Anh', USA: 'Mỹ', 'United States': 'Mỹ', Germany: 'Đức', France: 'Pháp',
   Japan: 'Nhật Bản', 'South Korea': 'Hàn Quốc', Korea: 'Hàn Quốc', Australia: 'Úc', Canada: 'Canada',

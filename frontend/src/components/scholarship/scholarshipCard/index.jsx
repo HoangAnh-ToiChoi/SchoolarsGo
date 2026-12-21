@@ -4,7 +4,7 @@ import { Badge } from '~/components/ui/badge';
 import DeadlineBadge from '~/components/scholarship/deadlineBadge';
 import SaveButton from '~/components/scholarship/saveButton';
 import { cn } from '~/utils/cn';
-import { COUNTRY_LABELS, DEGREE_LABELS, getScope, labelOf, scholarshipPath, SCOPE_LABELS } from '~/utils/scholarship';
+import { COUNTRY_LABELS, COVERAGE_LABELS, DEGREE_LABELS, getScope, labelOf, scholarshipPath, SCOPE_LABELS } from '~/utils/scholarship';
 
 // Thẻ học bổng UI 2.0: bo 20px, viền mảnh, bóng nhẹ.
 // Hàng trên: nhãn loại (Du học mực đặc / Trong nước viền mực) + quốc gia + nút lưu tròn 36px.
@@ -21,8 +21,9 @@ export default function ScholarshipCard({
   const { id, title, provider, country, degree, coverage, deadline } = scholarship;
   const scope = getScope(scholarship);
   const countryLabel = labelOf(COUNTRY_LABELS, country);
+  const coverageLabel = labelOf(COVERAGE_LABELS, coverage);
   const degreeLabel = labelOf(DEGREE_LABELS, degree);
-  const metaLine = [coverage, degreeLabel, provider].filter(Boolean).join(' · ');
+  const metaLine = [coverageLabel, degreeLabel, provider].filter(Boolean).join(' · ');
 
   return (
     <div className="group relative flex w-full transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none">
