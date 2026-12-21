@@ -32,3 +32,8 @@ def is_open(row: ScholarshipRow, today: date) -> bool:
     if not row.is_active:
         return False
     return row.deadline is None or to_vn_date(row.deadline) >= today
+
+
+# Cùng luật is_open viết bằng SQL cho bảng scholarships local (cột deadline = ngày lịch VN lúc 00:00).
+# Tham số duy nhất là vn_today(). Sửa luật thì sửa cả hai chỗ trong file này.
+OPEN_SQL = "is_active AND (deadline IS NULL OR deadline::date >= %s)"
