@@ -105,6 +105,9 @@ export default {
         search: '520px',   // ô tìm kiếm viên thuốc trên Header
         auth: '420px',     // cột form Auth
       },
+      minWidth: {
+        compare: '600px',  // chiều rộng tối thiểu bảng So sánh 3 cột (cuộn ngang trong khung riêng trên mobile)
+      },
       fontSize: {
         // UI 2.0
         'landing-hero': ['44px', { lineHeight: '52px', letterSpacing: '-0.025em', fontWeight: '800' }],

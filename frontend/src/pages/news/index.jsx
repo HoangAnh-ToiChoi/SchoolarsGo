@@ -1,128 +1,107 @@
 import { useState } from 'react';
-import { ExternalLink, Clock, Newspaper } from 'lucide-react';
+import { SignalSlashIcon } from '@heroicons/react/20/solid';
 
+import PageHeader from '~/components/common/pageHeader';
+import SlowLoading from '~/components/common/slowLoading';
+import { Button } from '~/components/ui/button';
+import { useSlowLoading } from '~/hooks/useSlowLoading';
+import FeaturedNewsCard from '~/pages/news/components/featuredNewsCard';
+import NewsCard from '~/pages/news/components/newsCard';
+import NewsSkeleton from '~/pages/news/components/newsSkeleton';
+import { NEWS_CATEGORIES, NEWS_SOURCES_NOTE } from '~/pages/news/constants';
+import { splitFeaturedNews } from '~/pages/news/helpers';
 import { useNews } from '~/pages/news/hooks';
-import { Card, CardContent } from '~/components/legacy';
-import LoadingSpinner from '~/components/common/LoadingSpinner';
-import PageHeader from '~/components/legacy/PageHeader';
-import { safeUrl } from '~/utils/security';
 
-const CATEGORIES = ['Tất cả', 'Học bổng', 'Du học', 'Visa', 'Giáo dục'];
-
-const TAG_STYLE = {
-  'Học bổng': 'bg-primary-400/10 text-primary-400',
-  'Visa': 'bg-success-500/10 text-success-400',
-  'Du học': 'bg-primary-500/10 text-primary-400',
-  'Giáo dục': 'bg-ink-800 text-ink-300',
-};
-
-const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&q=80';
-
-const formatDate = (dateStr) => {
-  try {
-    return new Date(dateStr).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  } catch {
-    return '';
-  }
-};
-
-const NewsCard = ({ item }) => (
-  <a href={safeUrl(item.link)} target="_blank" rel="noopener noreferrer" className="group block">
-    <Card hover className="h-full overflow-hidden bg-ink-900 border border-ink-800">
-      <div className="relative h-44 overflow-hidden bg-ink-800">
-        <img
-          src={safeUrl(item.imageUrl) || FALLBACK_IMG}
-          alt={item.title}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }}
-        />
-      </div>
-      <CardContent className="p-4">
-        <div className="mb-2 flex items-center gap-2">
-          <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${TAG_STYLE[item.category] || TAG_STYLE['Giáo dục']}`}>
-            {item.category}
-          </span>
-          <span className="text-xs text-ink-500">{item.source}</span>
-        </div>
-        <h3 className="line-clamp-2 font-bold text-ink-100 group-hover:text-primary-400 transition-colors">
-          {item.title}
-        </h3>
-        {item.description && (
-          <p className="mt-1.5 line-clamp-2 text-sm text-ink-400">{item.description}</p>
-        )}
-        <p className="mt-3 flex items-center gap-1 text-xs text-ink-500">
-          <Clock className="w-3 h-3" />
-          {formatDate(item.pubDate)}
-          <ExternalLink className="ml-auto w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-primary-400" />
-        </p>
-      </CardContent>
-    </Card>
-  </a>
-);
-
+// Trang Tin tức du học & học bổng UI 2.0 (Khuôn B): chip lọc nền mực, 1 bài nổi bật lớn + lưới bài viết,
+// đủ 5 trạng thái (loading, offline, error, empty, data).
 export default function NewsPage() {
   const [activeCategory, setActiveCategory] = useState('Tất cả');
-  const { data, isLoading } = useNews({ limit: 40 });
+  const { data, isLoading, isError, fetchStatus, refetch } = useNews({ limit: 40 });
+  const isSlow = useSlowLoading(isLoading);
 
   const allNews = data ?? [];
   const filtered = activeCategory === 'Tất cả'
     ? allNews
-    : allNews.filter((n) => n.category === activeCategory);
+    : allNews.filter((item) => item.category === activeCategory);
+  const { featured, rest } = splitFeaturedNews(filtered);
+  const isOffline = !isLoading && !isError && fetchStatus === 'paused' && allNews.length === 0;
 
   return (
-    <div className="bg-ink-950 min-h-screen">
+    <section className="flex min-w-0 flex-col gap-6" aria-labelledby="news-title">
       <PageHeader
-        title="Tin tức giáo dục & học bổng"
-        description="Cập nhật tin tức mới nhất về học bổng, du học, visa và giáo dục quốc tế từ các nguồn uy tín."
-        icon={Newspaper}
+        title={<span id="news-title">Tin tức du học &amp; học bổng</span>}
+        description="Tổng hợp tin tức mới nhất về học bổng, du học, visa và giáo dục quốc tế từ các nguồn uy tín."
       />
 
-      <div className="containerPage py-8">
-        {/* Filter tabs */}
-        <div className="mb-8 flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => (
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="group" aria-label="Lọc danh mục tin tức">
+        {NEWS_CATEGORIES.map((category) => {
+          const active = activeCategory === category;
+          return (
             <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                activeCategory === cat
-                  ? 'bg-primary-400 text-ink-950'
-                  : 'bg-ink-900 text-ink-400 border border-ink-800 hover:border-primary-400/50 hover:text-primary-400'
+              key={category}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setActiveCategory(category)}
+              className={`inline-flex h-control shrink-0 items-center rounded-pill border px-4 text-chip font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-chip sm:px-3.5 ${
+                active
+                  ? 'border-heading bg-heading text-white'
+                  : 'border-line bg-surface text-heading hover:border-line-strong'
               }`}
             >
-              {cat}
+              {category}
             </button>
-          ))}
-          <span className="ml-auto self-center text-sm text-ink-500">
-            {filtered.length} tin
-          </span>
-        </div>
-
-        {isLoading && <div className="flex justify-center py-20"><LoadingSpinner /></div>}
-
-        {!isLoading && filtered.length === 0 && (
-          <Card className="bg-ink-900 border border-ink-800">
-            <CardContent className="flex min-h-48 items-center justify-center text-center text-ink-400">
-              Không có tin tức nào trong danh mục này.
-            </CardContent>
-          </Card>
-        )}
-
-        {!isLoading && filtered.length > 0 && (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((item) => (
-              <NewsCard key={item.id} item={item} />
-            ))}
-          </div>
-        )}
-
-        {/* Sources */}
-        {!isLoading && (
-          <p className="mt-10 text-center text-xs text-ink-500">
-            Nguồn: VnExpress Giáo dục · Tuổi Trẻ Giáo dục · Study International · ICEF Monitor
-          </p>
+          );
+        })}
+        {!isLoading && !isError && !isOffline && (
+          <span className="ml-auto shrink-0 text-ui text-fg-muted">{filtered.length} bài viết</span>
         )}
       </div>
-    </div>
+
+      {isSlow && <SlowLoading />}
+
+      {isLoading && <NewsSkeleton />}
+
+      {isOffline && (
+        <div role="status" className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center">
+          <SignalSlashIcon className="size-7 text-fg-muted" aria-hidden="true" />
+          <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
+          <p className="mt-1 text-ui text-fg-muted">Tin tức sẽ tự động tải lại khi có mạng.</p>
+          <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4">
+            Thử lại
+          </Button>
+        </div>
+      )}
+
+      {isError && (
+        <div role="alert" className="rounded-tile border border-line bg-surface p-10 text-center">
+          <p className="text-block-title text-heading">Không tải được tin tức</p>
+          <p className="mt-1 text-ui text-fg-muted">Đã có sự cố khi tải tin tức mới nhất. Vui lòng thử lại.</p>
+          <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4">
+            Thử lại
+          </Button>
+        </div>
+      )}
+
+      {!isLoading && !isError && !isOffline && filtered.length === 0 && (
+        <div className="rounded-tile border border-dashed border-line bg-surface p-10 text-center">
+          <p className="text-block-title text-heading">Chưa có bài viết trong mục này</p>
+          <p className="mt-1 text-ui text-fg-muted">Thử chọn danh mục khác hoặc quay lại sau.</p>
+        </div>
+      )}
+
+      {!isLoading && !isError && !isOffline && featured && (
+        <>
+          <FeaturedNewsCard item={featured} />
+          {rest.length > 0 && (
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-5">
+              {rest.map((item) => (
+                <NewsCard key={item.id} item={item} />
+              ))}
+            </div>
+          )}
+          <p className="pt-2 text-center text-label text-fg-muted">{NEWS_SOURCES_NOTE}</p>
+        </>
+      )}
+    </section>
   );
 }
