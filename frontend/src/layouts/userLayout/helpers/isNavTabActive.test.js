@@ -12,9 +12,13 @@ describe('isNavTabActive', () => {
     assert.equal(isNavTabActive('explore', { pathname: ROUTES.saved }), false);
   });
 
-  it('phân biệt Tổng quan và Hồ sơ khi dùng query ?tab=profile', () => {
+  it('phân biệt Tổng quan và Hồ sơ cho cả route /profile và query cũ ?tab=profile', () => {
     assert.equal(isNavTabActive('dashboard', { pathname: ROUTES.dashboard, search: '' }), true);
     assert.equal(isNavTabActive('profile', { pathname: ROUTES.dashboard, search: '' }), false);
+
+    assert.equal(isNavTabActive('profile', { pathname: ROUTES.profile, search: '' }), true);
+    assert.equal(isNavTabActive('profile', { pathname: ROUTES.profile, search: '?section=alerts' }), true);
+    assert.equal(isNavTabActive('dashboard', { pathname: ROUTES.profile, search: '' }), false);
 
     assert.equal(isNavTabActive('dashboard', { pathname: ROUTES.dashboard, search: '?tab=profile' }), false);
     assert.equal(isNavTabActive('profile', { pathname: ROUTES.dashboard, search: '?tab=profile' }), true);

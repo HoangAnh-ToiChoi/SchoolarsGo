@@ -26,6 +26,7 @@ const ApplicationsPage = lazy(PAGE_LOADERS.applications);
 const ApplicationDetailPage = lazy(PAGE_LOADERS.applicationDetail);
 const SavedPage = lazy(PAGE_LOADERS.saved);
 const DashboardPage = lazy(PAGE_LOADERS.dashboard);
+const ProfilePage = lazy(PAGE_LOADERS.profile);
 const DeadlinesPage = lazy(PAGE_LOADERS.deadlines);
 const RecommendPage = lazy(PAGE_LOADERS.recommend);
 const ComparePage = lazy(PAGE_LOADERS.compare);
@@ -101,7 +102,7 @@ export default function App() {
           <Route path="saved" element={guard(<SavedPage />)} />
           <Route path="compare" element={<ComparePage />} />
           <Route path="news" element={<NewsPage />} />
-          <Route path="profile" element={<Navigate to={ROUTES.profile} replace />} />
+          <Route path="profile" element={guard(<ProfilePage />)} />
           <Route path="dashboard" element={guard(<DashboardPage />)} />
           <Route path="applications" element={guard(<ApplicationsPage />)} />
           <Route path="applications/:id" element={guard(<ApplicationDetailPage />)} />

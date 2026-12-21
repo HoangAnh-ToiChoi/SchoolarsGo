@@ -14,6 +14,7 @@ export const PAGE_LOADERS = {
   applicationDetail: () => import('~/pages/applicationDetail'),
   saved: () => import('~/pages/saved'),
   dashboard: () => import('~/pages/dashboard'),
+  profile: () => import('~/pages/profile'),
   deadlines: () => import('~/pages/deadlines'),
   recommend: () => import('~/pages/recommend'),
   compare: () => import('~/pages/compare'),
@@ -28,7 +29,7 @@ export const PAGE_LOADERS = {
 
 // Các trang người dùng hay mở, đều nhẹ (2–20KB). Không gồm dashboard (kéo theo framer-motion) và trang admin
 // (dashboard admin kéo theo thư viện biểu đồ recharts ~350KB): những trang này tải khi bấm vào.
-const PREFETCH_PAGES = ['scholarshipDetail', 'saved', 'applications', 'applicationDetail', 'deadlines', 'recommend', 'compare', 'news', 'chat'];
+const PREFETCH_PAGES = ['scholarshipDetail', 'saved', 'applications', 'applicationDetail', 'deadlines', 'recommend', 'compare', 'news', 'profile', 'chat'];
 
 // Tải trước khi trình duyệt rảnh, để lúc bấm chuyển trang là có ngay, không phải chờ tải file
 export function prefetchPages() {
