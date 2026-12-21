@@ -1,5 +1,6 @@
 """LLM gọi qua API chuẩn OpenAI tại LLM_BASE_URL: Ollama trên laptop hoặc Groq (cổng chuyển model)."""
 
+import asyncio
 import json
 from collections.abc import AsyncIterator
 from typing import Protocol
@@ -12,6 +13,8 @@ Message = dict[str, str]
 # Bài báo Caraman (Phụ lục A): temperature > 0,3 làm giảm điểm
 TEMPERATURE = 0.3
 TIMEOUT_SECONDS = 60.0
+RATE_LIMIT_RETRIES = 2
+RATE_LIMIT_MAX_WAIT_S = 20.0
 
 
 class ChatModel(Protocol):
@@ -53,6 +56,13 @@ class OpenAICompatibleChat:
             base_url=base_url.rstrip("/"), headers=headers, timeout=timeout, transport=transport
         )
 
+    async def _wait_if_rate_limited(self, response: httpx.Response, attempt: int) -> bool:
+        """Groq gói free giới hạn token / phút: 429 trước chữ đầu thì chờ theo retry-after rồi gọi lại."""
+        if response.status_code != 429 or attempt >= RATE_LIMIT_RETRIES:
+            return False
+        await asyncio.sleep(min(float(response.headers.get("retry-after") or 2), RATE_LIMIT_MAX_WAIT_S))
+        return True
+
     async def stream(self, messages: list[Message]) -> AsyncIterator[str]:
         body = {
             "model": self._model,
@@ -61,13 +71,17 @@ class OpenAICompatibleChat:
             "temperature": TEMPERATURE,
             "stream_options": {"include_usage": True},
         }
-        async with self._client.stream("POST", "/chat/completions", json=body) as response:
-            response.raise_for_status()
-            async for line in response.aiter_lines():
-                if (token := parse_stream_line(line)) is not None:
-                    yield token
-                else:
-                    record_usage(parse_usage_line(line))
+        for attempt in range(RATE_LIMIT_RETRIES + 1):
+            async with self._client.stream("POST", "/chat/completions", json=body) as response:
+                if await self._wait_if_rate_limited(response, attempt):
+                    continue
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    if (token := parse_stream_line(line)) is not None:
+                        yield token
+                    else:
+                        record_usage(parse_usage_line(line))
+                return
 
     def response_format(self, schema: dict) -> dict:
         if self._json_mode == "json_object":
@@ -83,7 +97,10 @@ class OpenAICompatibleChat:
             "temperature": TEMPERATURE,
             "response_format": self.response_format(schema),
         }
-        response = await self._client.post("/chat/completions", json=body)
+        for attempt in range(RATE_LIMIT_RETRIES + 1):
+            response = await self._client.post("/chat/completions", json=body)
+            if not await self._wait_if_rate_limited(response, attempt):
+                break
         response.raise_for_status()
         payload = response.json()
         record_usage(payload.get("usage"))

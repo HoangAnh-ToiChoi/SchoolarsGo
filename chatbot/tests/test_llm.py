@@ -83,3 +83,35 @@ def test_factory_picks_by_mode():
     assert isinstance(make_chat_model(live), OpenAICompatibleChat)
     with pytest.raises(RuntimeError, match="LLM_MODEL"):
         make_chat_model(Settings(mode="live", llm_model=""))
+
+
+async def test_openai_compatible_chat_retries_rate_limit(monkeypatch):
+    calls = {"n": 0}
+
+    async def no_sleep(seconds):
+        calls["slept"] = seconds
+
+    monkeypatch.setattr("chatbot.llm.client.asyncio.sleep", no_sleep)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(429, headers={"retry-after": "3"})
+        if json.loads(request.content)["stream"]:
+            return httpx.Response(
+                200, text='data: {"choices": [{"delta": {"content": "ok"}}]}\n\ndata: [DONE]'
+            )
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"a": 1}'}}]})
+
+    chat = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(handler))
+    assert [token async for token in chat.stream([{"role": "user", "content": "hi"}])] == ["ok"]
+    assert calls == {"n": 2, "slept": 3.0}
+    calls["n"] = 0
+    assert await chat.complete_json([{"role": "user", "content": "hi"}], {"type": "object"}) == {"a": 1}
+
+    def always_limited(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(429)
+
+    limited = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(always_limited))
+    with pytest.raises(httpx.HTTPStatusError):
+        [token async for token in limited.stream([{"role": "user", "content": "hi"}])]
