@@ -11,6 +11,16 @@ cp .env.example .env   # điền CHATBOT_KEY, PG_PASSWORD
 uv run --env-file .env python -m chatbot.cli serve   # http://127.0.0.1:8002
 ```
 
+## Qdrant + Postgres (Docker)
+
+```bash
+docker compose up -d                                   # Qdrant 768m, Postgres 384m, chỉ nghe 127.0.0.1
+uv run --env-file .env python -m chatbot.cli migrate   # chạy lại nhiều lần không lỗi
+docker compose down                                    # tắt khi không làm (dữ liệu giữ trong volume)
+```
+
+Migration ở `chatbot/migrations/00N_ten.sql`: chỉ `CREATE ... IF NOT EXISTS`, không `DROP`; lệnh `migrate` chạy lại mọi file trong một giao dịch.
+
 ## Hợp đồng với Express
 
 File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock).
@@ -54,7 +64,9 @@ uv run ruff check . && uv run ruff format --check .
 | `chatbot/nodes/` | các node; phần việc thật nằm trong `Deps` (`chatbot/deps.py`) |
 | `chatbot/mock.py` | `Deps` bản mock: phân loại ý định bằng từ khóa, tài liệu mẫu cố định |
 | `chatbot/main.py`, `chatbot/auth.py`, `chatbot/sse.py` | FastAPI, kiểm chữ ký HMAC, định dạng SSE |
-| `chatbot/cli.py` | `serve` |
+| `chatbot/cli.py` | `serve`, `migrate` |
+| `chatbot/migrate.py`, `chatbot/migrations/` | migration Postgres local |
+| `docker-compose.yml` | Qdrant + Postgres có giới hạn RAM |
 | `chatbot/chat_queue.py` | hàng đợi một câu một lúc, tối đa 3 người chờ |
 | `chatbot/retrieval/`, `chatbot/data/` | truy xuất, làm sạch / chunk / encode: Đợt B |
 
@@ -70,3 +82,5 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 6. Nguồn loại `scholarship` dùng đường dẫn trong app (`/scholarships/<slug>`), FE mở trang chi tiết; loại khác dùng URL gốc.
 7. Chữ ký không kèm nonce: trong 60 s một request bắt được trên đường có thể gửi lại. Chấp nhận vì đường đi là HTTPS (ngrok) và người dùng chỉ là nhóm + vài người thử; cần chặn thì thêm bộ nhớ chữ ký đã dùng.
 8. `mode` gửi chuỗi trần (`"ai"` / `"basic"`), không bọc object. Mỗi `token` là một từ kèm khoảng trắng sau.
+9. Migration không có bảng ghi phiên bản: mọi file idempotent nên chạy lại hết mỗi lần. Khi cần đổi cột thì viết `ALTER ... IF NOT EXISTS` ở file mới.
+10. Postgres local mở cổng 5433 (không đụng Postgres có sẵn), compose không đặt `restart` để Docker không tự bật khi mở máy.

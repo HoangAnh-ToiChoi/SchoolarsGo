@@ -1,0 +1,35 @@
+# Qdrant + Postgres local cho chatbot. RAM máy chỉ 8 GB: giới hạn cứng từng container (thiết kế mục 8).
+# Không đặt restart: chỉ bật khi có người đang làm (docker compose up -d / down).
+name: scholarsgoChatbot
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.4
+    mem_limit: 768m
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrantData:/qdrant/storage
+
+  postgres:
+    image: postgres:16.16-alpine
+    mem_limit: 384m
+    environment:
+      POSTGRES_USER: chatbot
+      POSTGRES_DB: chatbot
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?Thiếu PG_PASSWORD trong chatbot/.env}
+    # Bộ đệm nhỏ cho vừa giới hạn 384m; cổng 5433 để không đụng Postgres có sẵn trên máy
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=20"]
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgData:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatbot -d chatbot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  qdrantData:
+  pgData:
