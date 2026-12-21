@@ -1,0 +1,73 @@
+import { beforeEach, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { buildDemoChatTurn, demoChatAiResponse, resetDemoChatAi, streamDemoMessage } from './demoChatAi.js';
+
+const consent = () => demoChatAiResponse('PUT', '/chatAi/consent', { chat: true, shareQuestions: false });
+const conversations = () => demoChatAiResponse('GET', '/chatAi/conversations').data;
+
+describe('demoChatAi', () => {
+  beforeEach(resetDemoChatAi);
+
+  it('đường dẫn khác → null; trạng thái ban đầu chưa đồng ý', () => {
+    assert.equal(demoChatAiResponse('GET', '/saved'), null);
+    const status = demoChatAiResponse('GET', '/chatAi/status').data;
+    assert.equal(status.online, true);
+    assert.equal(status.consent.chat, false);
+  });
+
+  it('đồng ý rồi rút lại: rút lại thì tắt luôn chia sẻ câu hỏi', () => {
+    assert.equal(demoChatAiResponse('PUT', '/chatAi/consent', { chat: true, shareQuestions: true }).data.shareQuestions, true);
+    const withdrawn = demoChatAiResponse('PUT', '/chatAi/consent', { chat: false, shareQuestions: true }).data;
+    assert.deepEqual(withdrawn, { chat: false, shareQuestions: false, version: null, consentedAt: null });
+  });
+
+  it('chưa đồng ý → 403 CHAT_CONSENT_REQUIRED, không tạo hội thoại', () => {
+    const turn = buildDemoChatTurn({ message: 'hi' });
+    assert.equal(turn.status, 403);
+    assert.equal(turn.code, 'CHAT_CONSENT_REQUIRED');
+    assert.equal(conversations().length, 0);
+  });
+
+  it('hội thoại mới: chuỗi sự kiện như Express, done kèm conversationId + messageId, lưu 2 tin', () => {
+    consent();
+    const { events } = buildDemoChatTurn({ message: 'Chevening cần gì?' });
+    const names = events.map((e) => e.event);
+
+    assert.equal(names[0], 'mode');
+    assert.equal(events[0].data, 'ai');
+    assert.deepEqual(names.slice(1, 5), ['step', 'step', 'step', 'step']);
+    assert.deepEqual(names.slice(-2), ['sources', 'done']);
+    const answer = events.filter((e) => e.event === 'token').map((e) => e.data).join('');
+    assert.match(answer, /minh họa/);
+
+    const done = events.at(-1).data;
+    const detail = demoChatAiResponse('GET', `/chatAi/conversations/${done.conversationId}`).data;
+    assert.equal(detail.title, 'Chevening cần gì?');
+    assert.deepEqual(detail.messages.map((m) => m.role), ['user', 'assistant']);
+    assert.equal(detail.messages[1].id, done.messageId);
+    assert.equal(detail.messages[1].sources.length, 2);
+  });
+
+  it('thử lại cùng clientMessageId không lưu lại câu hỏi; hội thoại không có → 404; xóa được', () => {
+    consent();
+    const first = buildDemoChatTurn({ message: 'a', clientMessageId: 'k1' }).events.at(-1).data;
+    buildDemoChatTurn({ conversationId: first.conversationId, message: 'a', clientMessageId: 'k1' });
+    const url = `/chatAi/conversations/${first.conversationId}`;
+    assert.deepEqual(demoChatAiResponse('GET', url).data.messages.map((m) => m.role), ['user', 'assistant', 'assistant']);
+
+    assert.equal(buildDemoChatTurn({ conversationId: 'khong-co', message: 'a' }).status, 404);
+    demoChatAiResponse('DELETE', url);
+    assert.equal(demoChatAiResponse('GET', url).status, 404);
+    assert.equal(conversations().length, 0);
+  });
+
+  it('streamDemoMessage: gọi onEvent theo thứ tự, lỗi đồng ý ném Error có code', async () => {
+    await assert.rejects(streamDemoMessage({ body: { message: 'hi' }, onEvent: () => {} }), { code: 'CHAT_CONSENT_REQUIRED', status: 403 });
+    consent();
+    const received = [];
+    await streamDemoMessage({ body: { message: 'hi' }, onEvent: (event) => received.push(event) });
+    assert.equal(received[0], 'mode');
+    assert.equal(received.at(-1), 'done');
+  });
+});

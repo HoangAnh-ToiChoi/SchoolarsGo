@@ -32,6 +32,11 @@ async function postMessage(body, signal) {
  * phiên (hoặc đăng xuất), rồi gửi lại đúng một lần.
  */
 async function streamMessage({ body, signal, onEvent }) {
+  // Bản demo (GitHub Pages) không có máy chủ: phát câu trả lời minh họa ở cùng lớp với fetch + SSE
+  if (import.meta.env.VITE_DEMO_MODE === 'true') {
+    const { streamDemoMessage } = await import('~/utils/demo/demoChatAi');
+    return streamDemoMessage({ body, signal, onEvent });
+  }
   let response = await postMessage(body, signal);
   if (response.status === 401) {
     const error = await readErrorBody(response);

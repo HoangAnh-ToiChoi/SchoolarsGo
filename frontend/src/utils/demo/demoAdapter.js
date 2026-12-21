@@ -6,6 +6,7 @@ import {
   DEMO_USER,
 } from '~/utils/demo/demoData';
 import { demoAlertResponse, demoNewMatches } from '~/utils/demo/demoAlerts';
+import { demoChatAiResponse } from '~/utils/demo/demoChatAi';
 import { evaluateDemoEligibility } from '~/utils/demo/evaluateDemoEligibility';
 import { NOTIFICATION_TYPE } from '~/utils/constants';
 import { getDeadlineInfo, sortByDeadline } from '~/utils/scholarship';
@@ -159,6 +160,10 @@ export function demoAdapter(config) {
   const alertResult = demoAlertResponse(method, url, parseBody(config.data));
   if (alertResult?.error) return fail(config, alertResult.error, alertResult.status);
   if (alertResult) return ok(config, { success: true, data: alertResult.data });
+
+  const chatAiResult = demoChatAiResponse(method, url, parseBody(config.data));
+  if (chatAiResult?.error) return fail(config, chatAiResult.error, chatAiResult.status);
+  if (chatAiResult) return ok(config, { success: true, data: chatAiResult.data });
 
   if (method === 'POST' && url === '/recommend') {
     const body = parseBody(config.data);
