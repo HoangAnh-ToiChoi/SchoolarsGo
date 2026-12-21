@@ -70,6 +70,10 @@ uv run ruff check . && uv run ruff format --check .
 | `chatbot/chat_queue.py` | hàng đợi một câu một lúc, tối đa 3 người chờ |
 | `chatbot/retrieval/`, `chatbot/data/` | truy xuất, làm sạch / chunk / encode: Đợt B |
 
+## Cẩm nang (`handbook/`)
+
+Mỗi bài một file Markdown, nhóm tự viết: một `# Tiêu đề`, các mục `##` / `###` (chunk theo heading, breadcrumb `Bài › H2 › H3`), cuối bài có `## Nguồn tham khảo` liệt kê link (link đầu tiên làm URL của thẻ nguồn). Mục để trống không tạo chunk. Không đặt file `.md` khác vào thư mục này: mọi file `.md` đều được nạp.
+
 ## Quyết định tạm
 
 Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nhất. Đổi thì sửa ở đây và trong code.
