@@ -40,3 +40,8 @@ def test_server_live_not_ready(monkeypatch):
     monkeypatch.setenv("CHATBOT_MODE", "live")
     with pytest.raises(RuntimeError, match="Phần 2"):
         create_app_from_env()
+
+
+def test_blank_encode_device_means_auto(monkeypatch):
+    monkeypatch.setenv("ENCODE_DEVICE", "")
+    assert Settings().encode_device is None

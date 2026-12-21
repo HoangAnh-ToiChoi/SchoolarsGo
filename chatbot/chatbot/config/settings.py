@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Mode = Literal["mock", "live"]
@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     max_waiting: int = 3
     signature_max_skew_seconds: int = 60
     max_body_bytes: int = 64_000
+
+    @field_validator("encode_device", mode="before")
+    @classmethod
+    def _blank_is_none(cls, value: str | None) -> str | None:
+        # Dòng "ENCODE_DEVICE=" để trống trong .env nghĩa là để FlagEmbedding tự chọn thiết bị
+        return value or None
 
 
 def get_settings() -> Settings:
