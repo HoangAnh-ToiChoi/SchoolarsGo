@@ -115,3 +115,20 @@ async def test_openai_compatible_chat_retries_rate_limit(monkeypatch):
     limited = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(always_limited))
     with pytest.raises(httpx.HTTPStatusError):
         [token async for token in limited.stream([{"role": "user", "content": "hi"}])]
+
+
+async def test_llm_options_sent_only_when_set():
+    from chatbot.factory import llm_options
+
+    assert llm_options(Settings(mode="live")) == {}
+    options = llm_options(Settings(mode="live", llm_reasoning_effort="low", llm_max_tokens=600))
+    assert options == {"reasoning_effort": "low", "max_completion_tokens": 600}
+    bodies = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    chat = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(handler), options=options)
+    await chat.complete_json([{"role": "user", "content": "hi"}], {"type": "object"})
+    assert bodies[0]["reasoning_effort"] == "low" and bodies[0]["max_completion_tokens"] == 600

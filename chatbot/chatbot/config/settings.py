@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # json_schema (strict) khi server hỗ trợ; json_object cho model / server chỉ nhận chế độ JSON thường
     llm_json_mode: JsonMode = "json_schema"
     llm_timeout_seconds: float = 60.0
+    # gpt-oss (Groq) suy luận trước khi trả lời: low + trần token để không chạm giới hạn token / phút (A7)
+    llm_reasoning_effort: str = ""
+    llm_max_tokens: int = 0
     # bge chỉ bật khi sinh ở Groq: cộng reranker với Ollama trên M2 8 GB sẽ swap (spike T9)
     rerank: RerankMode = "none"
     # Nhãn biến thể ghi vào turn_metrics để so A/B (ablation) trên Grafana

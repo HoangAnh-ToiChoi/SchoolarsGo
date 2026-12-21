@@ -47,10 +47,12 @@ class OpenAICompatibleChat:
         transport: httpx.AsyncBaseTransport | None = None,
         timeout: float = TIMEOUT_SECONDS,
         json_mode: str = "json_schema",
+        options: dict | None = None,
     ) -> None:
         self.name = model
         self._model = model
         self._json_mode = json_mode
+        self._options = options or {}
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/"), headers=headers, timeout=timeout, transport=transport
@@ -70,6 +72,7 @@ class OpenAICompatibleChat:
             "stream": True,
             "temperature": TEMPERATURE,
             "stream_options": {"include_usage": True},
+            **self._options,
         }
         for attempt in range(RATE_LIMIT_RETRIES + 1):
             async with self._client.stream("POST", "/chat/completions", json=body) as response:
@@ -96,6 +99,7 @@ class OpenAICompatibleChat:
             "stream": False,
             "temperature": TEMPERATURE,
             "response_format": self.response_format(schema),
+            **self._options,
         }
         for attempt in range(RATE_LIMIT_RETRIES + 1):
             response = await self._client.post("/chat/completions", json=body)

@@ -52,7 +52,18 @@ def make_chat_model(settings: Settings) -> ChatModel:
         settings.llm_api_key,
         timeout=settings.llm_timeout_seconds,
         json_mode=settings.llm_json_mode,
+        options=llm_options(settings),
     )
+
+
+def llm_options(settings: Settings) -> dict:
+    """Tham số thêm vào mọi lần gọi LLM; để trống thì không gửi (Ollama không hiểu reasoning_effort)."""
+    options: dict = {}
+    if settings.llm_reasoning_effort:
+        options["reasoning_effort"] = settings.llm_reasoning_effort
+    if settings.llm_max_tokens:
+        options["max_completion_tokens"] = settings.llm_max_tokens
+    return options
 
 
 def make_spike_chat(settings: Settings, model: str) -> OllamaChat | MockOllamaChat:
