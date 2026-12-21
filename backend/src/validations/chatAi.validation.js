@@ -1,0 +1,26 @@
+import { z } from 'zod';
+
+import { CHAT_AI_MESSAGE_MAX } from '~/constants/chat.js';
+
+// FE gửi null khi chưa có hội thoại / không gắn học bổng
+const chatAiMessageSchema = z.object({
+  conversationId: z.string().uuid('conversationId không hợp lệ').nullish(),
+  scholarshipId: z.string().uuid('scholarshipId không hợp lệ').nullish(),
+  message: z
+    .string()
+    .trim()
+    .min(1, 'Nội dung tin nhắn không được rỗng')
+    .max(CHAT_AI_MESSAGE_MAX, `Tin nhắn không được vượt quá ${CHAT_AI_MESSAGE_MAX} ký tự`),
+});
+
+const conversationParamsSchema = z.object({
+  id: z.string().uuid('id hội thoại không hợp lệ'),
+});
+
+// Chỉ nhận đồng ý (chat: true); ô chia sẻ câu hỏi là lựa chọn riêng, không tích sẵn
+const chatAiConsentSchema = z.object({
+  chat: z.literal(true),
+  shareQuestions: z.boolean(),
+});
+
+export { chatAiMessageSchema, conversationParamsSchema, chatAiConsentSchema };

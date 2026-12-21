@@ -1,0 +1,177 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { mockService, srcUrl } from './helpers/mockService.js';
+import { CHAT_AI_CONSENT_VERSION, CHAT_AI_HISTORY_CHARS } from '~/constants/chat.js';
+import { chatAi as chatAiErrors, scholarship as scholarshipErrors } from '~/constants/errors.js';
+import { chatAiConsentSchema, chatAiMessageSchema } from '~/validations/chatAi.validation.js';
+
+const modelRef = mockService(srcUrl('models/chatAi.model.js'));
+const clientRef = mockService(srcUrl('services/chatbotClient.service.js'));
+const { default: chatAiService } = await import('~/services/chatAi.service.js');
+
+const USER = '11111111-1111-4111-8111-111111111111';
+const OTHER = '22222222-2222-4222-8222-222222222222';
+const CONV = '33333333-3333-4333-8333-333333333333';
+const SCH = '44444444-4444-4444-8444-444444444444';
+const CONSENTED = { chat_consent_at: '2026-12-21T00:00:00Z', chat_consent_version: '2026-12-21', chat_share_questions: false };
+
+const rejectsWith = (promise, error) => assert.rejects(promise, { statusCode: error.statusCode, code: error.code });
+
+// Model giả có trạng thái: hội thoại thuộc về USER, tin nhắn lưu lại để kiểm
+function fakeModel({ consent = CONSENTED, conversations = [{ id: CONV, user_id: USER, title: 't', scholarship_id: null }], recent = [], profile = null, scholarships = [SCH] } = {}) {
+  const inserted = [];
+  const created = [];
+  const own = (id, userId) => conversations.find(c => c.id === id && c.user_id === userId) ?? null;
+  modelRef.current = {
+    findConsent: async () => consent,
+    saveConsent: async (userId, fields) => ({ ...fields }),
+    findChatProfile: async () => profile,
+    scholarshipExists: async id => scholarships.includes(id),
+    findConversations: async userId => conversations.filter(c => c.user_id === userId),
+    findConversation: async (id, userId) => own(id, userId),
+    findMessages: async (id, userId) => (own(id, userId) ? [{ id: 'm1', role: 'user', content: 'hi' }] : []),
+    findRecentMessages: async () => [...recent],
+    createConversation: async row => {
+      created.push(row);
+      return { id: 'new-conv', scholarship_id: row.scholarshipId ?? null };
+    },
+    deleteConversation: async (id, userId) => (own(id, userId) ? 1 : 0),
+    insertMessage: async row => {
+      inserted.push(row);
+      return { id: 'msg' };
+    },
+  };
+  return { inserted, created };
+}
+
+test('getStatus: gộp trạng thái laptop và đồng ý của người dùng', async () => {
+  fakeModel();
+  clientRef.current = { getStatus: async () => ({ online: true, queueLength: 2 }) };
+
+  const status = await chatAiService.getStatus(USER);
+
+  assert.deepEqual(status, {
+    online: true,
+    queueLength: 2,
+    consent: { chat: true, shareQuestions: false, version: '2026-12-21', consentedAt: '2026-12-21T00:00:00Z' },
+  });
+});
+
+test('getStatus: chưa có dòng profiles thì coi như chưa đồng ý', async () => {
+  fakeModel({ consent: null });
+  clientRef.current = { getStatus: async () => ({ online: false, queueLength: 0 }) };
+
+  const status = await chatAiService.getStatus(USER);
+
+  assert.equal(status.consent.chat, false);
+  assert.equal(status.online, false);
+});
+
+test('setConsent: lưu thời điểm + phiên bản hiện hành + ô chia sẻ câu hỏi', async () => {
+  fakeModel();
+  const consent = await chatAiService.setConsent(USER, { chat: true, shareQuestions: true });
+
+  assert.equal(consent.chat, true);
+  assert.equal(consent.shareQuestions, true);
+  assert.equal(consent.version, CHAT_AI_CONSENT_VERSION);
+});
+
+test('chatAiConsentSchema: chat phải là true, shareQuestions bắt buộc', () => {
+  assert.equal(chatAiConsentSchema.safeParse({ chat: false, shareQuestions: true }).success, false);
+  assert.equal(chatAiConsentSchema.safeParse({ chat: true }).success, false);
+  assert.equal(chatAiConsentSchema.safeParse({ chat: true, shareQuestions: false }).success, true);
+});
+
+test('chatAiMessageSchema: tin rỗng, quá dài, id sai thì 400; null được chấp nhận', () => {
+  assert.equal(chatAiMessageSchema.safeParse({ message: '   ' }).success, false);
+  assert.equal(chatAiMessageSchema.safeParse({ message: 'a'.repeat(2001) }).success, false);
+  assert.equal(chatAiMessageSchema.safeParse({ message: 'hi', conversationId: 'abc' }).success, false);
+  assert.equal(chatAiMessageSchema.safeParse({ message: 'hi', conversationId: null, scholarshipId: null }).success, true);
+});
+
+test('listConversations / getConversation: chỉ thấy hội thoại của mình, của người khác → 404', async () => {
+  fakeModel();
+
+  assert.equal((await chatAiService.listConversations(USER)).length, 1);
+  assert.equal((await chatAiService.listConversations(OTHER)).length, 0);
+  const conversation = await chatAiService.getConversation(USER, CONV);
+  assert.equal(conversation.messages.length, 1);
+  await rejectsWith(chatAiService.getConversation(OTHER, CONV), chatAiErrors.CONVERSATION_NOT_FOUND);
+});
+
+test('deleteConversation: xóa của mình được, không thấy → 404', async () => {
+  fakeModel();
+
+  assert.deepEqual(await chatAiService.deleteConversation(USER, CONV), { deleted: true });
+  await rejectsWith(chatAiService.deleteConversation(OTHER, CONV), chatAiErrors.CONVERSATION_NOT_FOUND);
+});
+
+test('startTurn: chưa đồng ý → 403 CHAT_CONSENT_REQUIRED, không lưu gì', async () => {
+  const { inserted } = fakeModel({ consent: { chat_consent_at: null } });
+
+  await rejectsWith(chatAiService.startTurn(USER, { message: 'hi' }), chatAiErrors.CONSENT_REQUIRED);
+  assert.equal(inserted.length, 0);
+});
+
+test('startTurn: hội thoại của người khác → 404', async () => {
+  fakeModel();
+  await rejectsWith(chatAiService.startTurn(OTHER, { conversationId: CONV, message: 'hi' }), chatAiErrors.CONVERSATION_NOT_FOUND);
+});
+
+test('startTurn: hội thoại mới gắn học bổng không tồn tại → 404', async () => {
+  fakeModel({ scholarships: [] });
+  await rejectsWith(chatAiService.startTurn(USER, { scholarshipId: SCH, message: 'hi' }), scholarshipErrors.NOT_EXISTS);
+});
+
+test('startTurn: hội thoại mới lấy tiêu đề từ câu hỏi, gắn học bổng, lưu câu hỏi', async () => {
+  const { inserted, created } = fakeModel();
+
+  const turn = await chatAiService.startTurn(USER, { scholarshipId: SCH, message: 'Học bổng này cần IELTS bao nhiêu?' });
+
+  assert.equal(turn.conversationId, 'new-conv');
+  assert.equal(turn.scholarshipId, SCH);
+  assert.deepEqual(created[0], { userId: USER, title: 'Học bổng này cần IELTS bao nhiêu?', scholarshipId: SCH });
+  assert.deepEqual(inserted[0], { conversation_id: 'new-conv', user_id: USER, role: 'user', content: 'Học bổng này cần IELTS bao nhiêu?' });
+});
+
+test('startTurn: lịch sử cũ trước, cắt độ dài, lượt trợ lý kèm nguồn (title + scholarshipId)', async () => {
+  const recent = [
+    { role: 'assistant', content: 'x'.repeat(5000), sources: [{ n: 1, title: 'Chevening', url: '/scholarships/c', kind: 'scholarship', scholarshipId: SCH }] },
+    { role: 'user', content: 'Chevening là gì?', sources: [] },
+  ];
+  fakeModel({ recent });
+
+  const turn = await chatAiService.startTurn(USER, { conversationId: CONV, message: 'Cái đó cần IELTS bao nhiêu?' });
+
+  assert.deepEqual(turn.history[0], { role: 'user', content: 'Chevening là gì?' });
+  assert.equal(turn.history[1].content.length, CHAT_AI_HISTORY_CHARS);
+  assert.deepEqual(turn.history[1].sources, [{ title: 'Chevening', scholarshipId: SCH }]);
+});
+
+test('startTurn: hồ sơ rút gọn đúng 11 trường, GPA ngoài 0–4 thành null, chứng chỉ chỉ type + score', async () => {
+  const profile = {
+    gpa: '8.5', gpa_scale: '4.0', english_level: 'IELTS 7.0', target_country: 'UK', target_major: null,
+    target_degree: 'Master', target_intake: 2027, current_degree: 'Bachelor', major: 'Economics', nationality: 'VN',
+    certificates: [{ type: 'ielts', score: 7 }, { type: 'jlpt', level: 'N2' }],
+  };
+  fakeModel({ profile });
+
+  const { profile: sent } = await chatAiService.startTurn(USER, { conversationId: CONV, message: 'hi' });
+
+  assert.equal(Object.keys(sent).length, 11);
+  assert.equal(sent.gpa, null);
+  assert.equal(sent.target_intake, '2027');
+  assert.deepEqual(sent.certificates, [{ type: 'ielts', score: 7 }, { type: 'jlpt', score: null }]);
+  assert.equal('bio' in sent || 'full_name' in sent || 'experience' in sent, false);
+});
+
+test('startTurn: chưa có hồ sơ thì gửi hồ sơ rỗng (mọi trường null)', async () => {
+  fakeModel({ profile: null });
+
+  const { profile: sent } = await chatAiService.startTurn(USER, { conversationId: CONV, message: 'hi' });
+
+  assert.equal(sent.gpa, null);
+  assert.deepEqual(sent.certificates, []);
+  assert.equal(sent.nationality, null);
+});
