@@ -1,10 +1,35 @@
-import { CHAT_AI_EVENTS, CHAT_AI_MODES } from '~/constants/chat.js';
+import {
+  CHAT_AI_EVENTS,
+  CHAT_AI_HISTORY_SOURCES,
+  CHAT_AI_MODES,
+  CHAT_AI_SOURCE_TITLE_MAX,
+  CHAT_AI_SOURCE_URL_MAX,
+} from '~/constants/chat.js';
 import { chatAi as chatAiErrors } from '~/constants/errors.js';
 import chatAiModel from '~/models/chatAi.model.js';
+import chatAiService from '~/services/chatAi.service.js';
 import chatService from '~/services/chat.service.js';
 import chatbotClient from '~/services/chatbotClient.service.js';
 
 const FORWARDED_EVENTS = new Set(CHAT_AI_EVENTS);
+const SOURCE_KINDS = new Set(['scholarship', 'handbook', 'programPage']);
+const SAFE_URL = /^(https?:\/\/|\/(?!\/))/i;
+
+// Tối đa 10 nguồn; url chỉ http(s) hoặc đường dẫn nội bộ; kind trong danh sách
+function toSafeSources(data) {
+  if (!Array.isArray(data)) return [];
+  return data
+    .filter(item => item && SOURCE_KINDS.has(item.kind) && typeof item.url === 'string' && SAFE_URL.test(item.url))
+    .slice(0, CHAT_AI_HISTORY_SOURCES)
+    .map(item => ({
+      n: Number.isInteger(item.n) ? item.n : null,
+      title: String(item.title ?? '').slice(0, CHAT_AI_SOURCE_TITLE_MAX),
+      url: item.url.slice(0, CHAT_AI_SOURCE_URL_MAX),
+      updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : null,
+      kind: item.kind,
+      scholarshipId: typeof item.scholarshipId === 'string' ? item.scholarshipId : null,
+    }));
+}
 
 /**
  * Trả lời một lượt đã chuẩn bị (chatAi.service.startTurn) qua SSE. `stream` = { send(event, data), signal }.
@@ -22,6 +47,8 @@ class ChatAiTurnService {
     } catch (err) {
       console.error('[ChatAi] lượt chat lỗi:', err.message);
       stream.send('error', this.#errorData(chatAiErrors.STREAM_FAILED));
+    } finally {
+      chatAiService.endTurn(turn.userId);
     }
   }
 
@@ -50,8 +77,19 @@ class ChatAiTurnService {
     if (event === 'mode' || !FORWARDED_EVENTS.has(event)) return;
 
     if (event === 'token' && typeof data === 'string') answer.content += data;
-    if (event === 'sources' && Array.isArray(data)) answer.sources = data;
-    if (event === 'error') answer.incomplete = true;
+    if (event === 'sources') {
+      // Không tin nguyên văn dữ liệu laptop (url có thể đến từ trang cào về): lọc rồi mới lưu / gửi FE
+      answer.sources = toSafeSources(data);
+      stream.send(event, answer.sources);
+      return;
+    }
+    if (event === 'error') {
+      // Chỉ chuyển mã dạng HẰNG_SỐ, lời nhắn do Express đặt: không đưa chữ từ laptop thẳng tới người dùng
+      answer.incomplete = true;
+      const code = typeof data?.code === 'string' && /^[A-Z_]{1,40}$/.test(data.code) ? data.code : chatAiErrors.STREAM_FAILED.code;
+      stream.send('error', { code, message: chatAiErrors.STREAM_FAILED.message });
+      return;
+    }
     if (event === 'done') {
       // `done` phát lại sau khi lưu để kèm messageId
       answer.done = true;

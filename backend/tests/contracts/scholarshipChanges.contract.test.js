@@ -78,12 +78,25 @@ function runMiddleware(headerValue) {
 }
 
 test('requireInternalKey: đúng khóa thì qua; sai / thiếu khóa → 401; chưa đặt INTERNAL_KEY thì luôn 401', () => {
-  process.env.INTERNAL_KEY = 'internal-secret';
+  const key = 'internal-secret-0123456789abcdefghij';
+  process.env.INTERNAL_KEY = key;
   const invalid = { statusCode: internalErrors.KEY_INVALID.statusCode, code: internalErrors.KEY_INVALID.code };
 
-  assert.equal(runMiddleware('internal-secret'), true);
-  assert.throws(() => runMiddleware('internal-secreT'), invalid);
+  assert.equal(runMiddleware(key), true);
+  assert.throws(() => runMiddleware(`${key.slice(0, -1)}J`), invalid);
   assert.throws(() => runMiddleware(undefined), invalid);
   delete process.env.INTERNAL_KEY;
   assert.throws(() => runMiddleware(''), invalid);
+});
+
+test('requireInternalKey: khóa ngắn hơn 32 ký tự hoặc trùng CHATBOT_KEY coi như chưa đặt → 401', () => {
+  const invalid = { statusCode: internalErrors.KEY_INVALID.statusCode, code: internalErrors.KEY_INVALID.code };
+  process.env.INTERNAL_KEY = 'short-key';
+  assert.throws(() => runMiddleware('short-key'), invalid);
+  const shared = 'shared-key-0123456789abcdefghijklmnop';
+  process.env.INTERNAL_KEY = shared;
+  process.env.CHATBOT_KEY = shared;
+  assert.throws(() => runMiddleware(shared), invalid);
+  delete process.env.INTERNAL_KEY;
+  delete process.env.CHATBOT_KEY;
 });

@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
@@ -15,6 +15,12 @@ const OTHER = '22222222-2222-4222-8222-222222222222';
 const CONV = '33333333-3333-4333-8333-333333333333';
 const SCH = '44444444-4444-4444-8444-444444444444';
 const CONSENTED = { chat_consent_at: '2026-12-21T00:00:00Z', chat_consent_version: '2026-12-21', chat_share_questions: false };
+
+// Lượt thành công giữ chỗ "đang chạy" tới khi chatAiTurn gọi endTurn: test tự giải phóng
+afterEach(() => {
+  chatAiService.endTurn(USER);
+  chatAiService.endTurn(OTHER);
+});
 
 const rejectsWith = (promise, error) => assert.rejects(promise, { statusCode: error.statusCode, code: error.code });
 
@@ -77,8 +83,9 @@ test('setConsent: lưu thời điểm + phiên bản hiện hành + ô chia sẻ
   assert.equal(consent.version, CHAT_AI_CONSENT_VERSION);
 });
 
-test('chatAiConsentSchema: chat phải là true, shareQuestions bắt buộc', () => {
-  assert.equal(chatAiConsentSchema.safeParse({ chat: false, shareQuestions: true }).success, false);
+test('chatAiConsentSchema: chat là boolean (false = rút lại), shareQuestions bắt buộc', () => {
+  assert.equal(chatAiConsentSchema.safeParse({ chat: 'yes', shareQuestions: true }).success, false);
+  assert.equal(chatAiConsentSchema.safeParse({ chat: false, shareQuestions: false }).success, true);
   assert.equal(chatAiConsentSchema.safeParse({ chat: true }).success, false);
   assert.equal(chatAiConsentSchema.safeParse({ chat: true, shareQuestions: false }).success, true);
 });
@@ -174,4 +181,26 @@ test('startTurn: chưa có hồ sơ thì gửi hồ sơ rỗng (mọi trường 
   assert.equal(sent.gpa, null);
   assert.deepEqual(sent.certificates, []);
   assert.equal(sent.nationality, null);
+});
+
+test('setConsent: chat false rút lại đồng ý, tắt luôn chia sẻ câu hỏi', async () => {
+  fakeModel();
+  const consent = await chatAiService.setConsent(USER, { chat: false, shareQuestions: true });
+  assert.deepEqual(consent, { chat: false, shareQuestions: false, version: null, consentedAt: null });
+});
+
+test('startTurn: đồng ý phiên bản cũ → 403, phải đồng ý lại', async () => {
+  fakeModel({ consent: { ...CONSENTED, chat_consent_version: '2020-01-01' } });
+  await rejectsWith(chatAiService.startTurn(USER, { message: 'hi' }), chatAiErrors.CONSENT_REQUIRED);
+});
+
+test('startTurn: đang có lượt chạy → 429; lỗi chuẩn bị lượt thì không giữ chỗ', async () => {
+  fakeModel();
+  await chatAiService.startTurn(USER, { conversationId: CONV, message: 'một' });
+  await rejectsWith(chatAiService.startTurn(USER, { conversationId: CONV, message: 'hai' }), chatAiErrors.TURN_IN_PROGRESS);
+  chatAiService.endTurn(USER);
+
+  await rejectsWith(chatAiService.startTurn(USER, { conversationId: 'khong-co', message: 'hi' }), chatAiErrors.CONVERSATION_NOT_FOUND);
+  const turn = await chatAiService.startTurn(USER, { conversationId: CONV, message: 'ba' });
+  assert.equal(turn.message, 'ba');
 });

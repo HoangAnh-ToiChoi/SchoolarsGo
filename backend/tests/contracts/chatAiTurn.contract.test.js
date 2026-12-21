@@ -133,3 +133,26 @@ test('lưu câu trả lời lỗi sau khi SSE đã mở → sự kiện error CH
   assert.equal(stream.sent.at(-1)[1].code, 'CHAT_STREAM_FAILED');
   mock.restoreAll();
 });
+
+test('nguồn từ laptop được lọc: bỏ url javascript:, kind lạ; error chỉ giữ mã, lời nhắn do Express đặt', async () => {
+  const saved = fakeModel();
+  const dirty = [
+    ...SOURCES,
+    { n: 2, title: 'x', url: 'javascript:alert(1)', kind: 'scholarship' },
+    { n: 3, title: 'y', url: 'https://ok.example/a', kind: 'lạ' },
+    { n: 4, title: 'z'.repeat(500), url: 'https://ok.example/b', kind: 'handbook', extra: 'bỏ' },
+  ];
+  fakeChatbot([['token', 'A'], ['sources', dirty], ['error', { code: '<b>X</b>', message: '<script>' }], ['done', { intent: 'rag' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream, { firstEventMs: 1000 });
+
+  const sources = stream.sent.find(([event]) => event === 'sources')[1];
+  assert.deepEqual(sources.map(source => source.n), [1, 4]);
+  assert.equal(sources[1].title.length, 200);
+  assert.equal('extra' in sources[1], false);
+  assert.deepEqual(saved[0].sources, sources);
+  const error = stream.sent.find(([event]) => event === 'error')[1];
+  assert.equal(error.code, 'CHAT_STREAM_FAILED');
+  assert.notEqual(error.message, '<script>');
+});

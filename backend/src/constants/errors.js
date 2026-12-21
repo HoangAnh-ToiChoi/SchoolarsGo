@@ -192,6 +192,7 @@ const admin = Object.freeze({
 // Chatbot RAG (/chatAi) và route nội bộ cho laptop
 const chatAi = Object.freeze({
   CONSENT_REQUIRED: { statusCode: 403, code: 'CHAT_CONSENT_REQUIRED', message: 'Bạn cần đồng ý lưu hội thoại trước khi dùng trợ lý AI.' },
+  TURN_IN_PROGRESS: { statusCode: 429, code: 'CHAT_TURN_IN_PROGRESS', message: 'Câu hỏi trước của bạn chưa trả lời xong.' },
   CONVERSATION_NOT_FOUND: { statusCode: 404, code: 'CONVERSATION_NOT_FOUND', message: 'Không tìm thấy hội thoại.' },
   // Không trả thành response: là lý do chuyển chế độ cơ bản (ghi log) và mã của sự kiện SSE `error` khi laptop mất giữa chừng
   CHATBOT_OFFLINE: { statusCode: 503, code: 'CHATBOT_OFFLINE', message: 'Trợ lý AI đang tắt.' },

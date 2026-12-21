@@ -17,9 +17,9 @@ const conversationParamsSchema = z.object({
   id: z.string().uuid('id hội thoại không hợp lệ'),
 });
 
-// Chỉ nhận đồng ý (chat: true); ô chia sẻ câu hỏi là lựa chọn riêng, không tích sẵn
+// chat: true = đồng ý, false = rút lại đồng ý; ô chia sẻ câu hỏi là lựa chọn riêng, không tích sẵn
 const chatAiConsentSchema = z.object({
-  chat: z.literal(true),
+  chat: z.boolean(),
   shareQuestions: z.boolean(),
 });
 

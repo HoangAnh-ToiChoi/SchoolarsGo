@@ -9,8 +9,13 @@ function getChatbotConfig() {
 }
 
 // Khóa riêng cho /internal/*: khác CHATBOT_KEY để lộ một khóa không mở được chiều kia
+const INTERNAL_KEY_MIN_LENGTH = 32;
+
+// Khóa ngắn hoặc trùng CHATBOT_KEY coi như chưa đặt (route nội bộ luôn 401): tránh bị dò khóa
 function getInternalKey() {
-  return process.env.INTERNAL_KEY || '';
+  const key = process.env.INTERNAL_KEY || '';
+  if (key.length < INTERNAL_KEY_MIN_LENGTH || key === process.env.CHATBOT_KEY) return '';
+  return key;
 }
 
 export { getChatbotConfig, getInternalKey };

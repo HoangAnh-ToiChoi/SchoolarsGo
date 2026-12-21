@@ -16,7 +16,9 @@ const PROFILE_TEXT_FIELDS = [
   'gpa_scale', 'english_level', 'target_country', 'target_major', 'target_degree',
   'target_intake', 'current_degree', 'major', 'nationality',
 ];
-const GPA_MAX = 4; // profiles.gpa đã quy về thang 4; laptop chỉ nhận 0–4
+const GPA_MAX = 4;
+// Mỗi người một lượt đang chạy: nhiều kết nối song song của một tài khoản không chiếm hết hàng đợi laptop
+const activeTurns = new Set(); // profiles.gpa đã quy về thang 4; laptop chỉ nhận 0–4
 
 // Hội thoại, đồng ý và chuẩn bị một lượt hỏi của /chatAi. Phần stream câu trả lời ở chatAiTurn.service.js
 class ChatAiService {
@@ -25,11 +27,12 @@ class ChatAiService {
     return { ...health, consent: this.#toConsent(consent) };
   }
 
-  async setConsent(userId, { shareQuestions }) {
+  async setConsent(userId, { chat, shareQuestions }) {
+    // Rút lại đồng ý: xóa mốc + phiên bản, tắt luôn chia sẻ câu hỏi
     const saved = await chatAiModel.saveConsent(userId, {
-      chat_consent_at: new Date().toISOString(),
-      chat_consent_version: CHAT_AI_CONSENT_VERSION,
-      chat_share_questions: shareQuestions,
+      chat_consent_at: chat ? new Date().toISOString() : null,
+      chat_consent_version: chat ? CHAT_AI_CONSENT_VERSION : null,
+      chat_share_questions: chat && shareQuestions,
     });
     return this.#toConsent(saved);
   }
@@ -58,9 +61,25 @@ class ChatAiService {
    * Kiểm đồng ý + quyền với hội thoại, lưu câu hỏi, gom 6 lượt gần nhất và hồ sơ rút gọn.
    * Ném lỗi trước khi mở SSE nên FE nhận response lỗi chuẩn (403 / 404).
    */
-  async startTurn(userId, { conversationId, scholarshipId, message }) {
+  async startTurn(userId, input) {
+    if (activeTurns.has(userId)) throw new AppError(chatAiErrors.TURN_IN_PROGRESS);
+    activeTurns.add(userId);
+    try {
+      return await this.#prepareTurn(userId, input);
+    } catch (err) {
+      activeTurns.delete(userId);
+      throw err;
+    }
+  }
+
+  // Gọi khi lượt trả lời xong (chatAiTurn.service.run), kể cả khi lỗi
+  endTurn(userId) {
+    activeTurns.delete(userId);
+  }
+
+  async #prepareTurn(userId, { conversationId, scholarshipId, message }) {
     const consent = await chatAiModel.findConsent(userId);
-    if (!consent?.chat_consent_at) throw new AppError(chatAiErrors.CONSENT_REQUIRED);
+    if (!this.#toConsent(consent).chat) throw new AppError(chatAiErrors.CONSENT_REQUIRED);
 
     const conversation = conversationId
       ? await this.#ownConversation(userId, conversationId)
@@ -143,7 +162,8 @@ class ChatAiService {
 
   #toConsent(row) {
     return {
-      chat: Boolean(row?.chat_consent_at),
+      // Đổi nội dung đồng ý (tăng CHAT_AI_CONSENT_VERSION) thì phải đồng ý lại
+      chat: Boolean(row?.chat_consent_at) && row?.chat_consent_version === CHAT_AI_CONSENT_VERSION,
       shareQuestions: row?.chat_share_questions === true,
       version: row?.chat_consent_version ?? null,
       consentedAt: row?.chat_consent_at ?? null,
