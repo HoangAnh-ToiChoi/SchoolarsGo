@@ -1,0 +1,177 @@
+"""Dựng báo cáo minh chứng chatbot dạng .docx từ sơ đồ (diagrams/), ảnh (images/) và số liệu ghi trong file này.
+
+Chạy (trong docs/evidence/):
+    uv run --with python-docx --with matplotlib python diagrams/diagrams.py diagrams
+    uv run --with python-docx python buildReport.py
+
+Thêm một lần chạy có số liệu: thêm ảnh vào images/, thêm một mục vào EVIDENCE (hoặc điền mục khung), chạy lại.
+Chỉ ghi số đã đo; mục chưa chạy để khung "Chưa chạy", không điền số ước lượng.
+"""
+
+from pathlib import Path
+
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "scholarsgoChatbotEvidence.docx"
+NOTE_FIELDS = ("Ngày giờ", "Notebook / commit", "Việc đang chạy", "GPU / runtime", "Model / revision",
+               "Snapshot dữ liệu", "Tham số chính", "Số liệu", "Thời gian chạy", "Nhận xét")
+NOT_RUN = "Chưa chạy"
+
+DIAGRAMS = [
+    ("1. Sơ đồ kiến trúc tổng", "01-kienTruc.png",
+     "Ô viền liền: đã chạy. Ô viền đứt: kế hoạch Phần 2–5. Express ký HMAC và gọi laptop qua ngrok; laptop chỉ nghe 127.0.0.1."),
+    ("2. Lineage dữ liệu", "02-lineage.png",
+     "Số trên từng ô là số đếm thật của lần chạy 21/12/2026 (DB production, chỉ đọc, chỉ cột công khai)."),
+    ("3. ERD", "03-erd.png",
+     "Postgres local lấy từ chatbot/chatbot/db/migrations/001_init.sql; Supabase lấy từ backend/scripts/migrations/012, 025. "
+     "programs (viền đứt) đã có bảng nhưng chưa có dữ liệu (Phần 4)."),
+    ("4. DAG pipeline dữ liệu", "04-dagPipeline.png",
+     "Điều phối bằng CLI, không dùng Airflow (quyết định 21/12/2026: RAM M2 8 GB). Mỗi bước chạy lại được."),
+    ("5. DAG xử lý một câu hỏi (LangGraph)", "05-langgraph.png",
+     "Đồ thị đang chạy ở chế độ mock (Phần 1); bản live (LLM, rerank, SQL thật) ở Phần 2."),
+]
+
+QUALITY = [
+    ("Học bổng xuất từ production", "111"),
+    ("Đang mở (is_active và hạn ≥ hôm nay giờ VN)", "89"),
+    ("Đã đóng", "22 (15 bị tắt, 7 quá hạn)"),
+    ("needs_review (không có chữ ở 4 cột nội dung)", "29"),
+    ("Trùng nội dung", "0"),
+    ("Cột eligibility / requirements / benefits trống", "111/111"),
+    ("Cột summary có chữ", "82/111 (TB 376 ký tự)"),
+    ("Văn bản bị clean() sửa", "0/82"),
+    ("Học bổng mở có hạn nộp / IELTS / GPA", "39 / 12 / 5 (trên 89)"),
+    ("Học bổng mở có số tiền, trường, ngành, kỳ nhập học", "0 / 89"),
+    ("Cột provider chứa câu mô tả cào lẫn (> 80 ký tự)", "23/89"),
+    ("Bản ghi không phải học bổng", "có (ví dụ \"Australia Student Visa Guide 2026\")"),
+    ("Chunk", "149 = 89 keyInfo + 60 summary · TB 466, min 304, max 675 ký tự"),
+    ("Test hồi quy clean() trên fixture giả 20 dòng", "đạt (pytest, 121 test toàn chatbot/)"),
+]
+
+COLAB = {
+    "Ngày giờ": "21/12/2026 20:01–20:32 giờ VN",
+    "Notebook / commit": "chatbot/notebooks/encode.ipynb · feat/chatbotPart1 6824ae5–19068e4",
+    "Việc đang chạy": "encode chunk + 10 câu truy vấn thử, đẩy lên dataset HF riêng tư",
+    "GPU / runtime": "Colab Pro, GPU T4 15 GB, RAM 12,7 GB",
+    "Model / revision": "BAAI/bge-m3 @ 5617a9f61b028005a4858fdac845db406aefb181",
+    "Snapshot dữ liệu": "dataset Kundzai/scholarsgoRag commit 5e29b819 (vector), e7e6aabf (câu hỏi); chưa gắn tag snapshot",
+    "Tham số chính": "batch 64 · max 1024 token · dense chuẩn hóa L2 · sparse lexical weights",
+}
+
+EVIDENCE = [
+    ("Lỗi lần chạy đầu: SecretNotFoundError", "2026-12-21-colab-encodeLoad-01.png", {
+        **COLAB, "Việc đang chạy": "đọc Colab Secrets",
+        "Số liệu": "—", "Thời gian chạy": "0 s (dừng ở ô đọc secret)",
+        "Nhận xét": "Cột Tên của secret điền nhầm link dataset; sửa thành HF_TOKEN, thêm HF_DATASET_REPO, bật quyền truy cập."}),
+    ("Encode lại: bỏ qua chunk đã có", "2026-12-21-colab-encodeLoad-02.png", {
+        **COLAB, "Số liệu": "encode 0/149 (đã có vector đúng nội dung và encoder)", "Thời gian chạy": "hub push 2 s",
+        "Nhận xét": "Chạy tiếp được đúng thiết kế. Tab Colab còn bản notebook cũ nên chưa có ô encodeQueries."}),
+    ("Encode 10 câu truy vấn thử", "2026-12-21-colab-encodeLoad-03.png", {
+        **COLAB, "Số liệu": "10 câu → queries.parquet; hub push 4/4 file (59,6 kB)", "Thời gian chạy": "hub push 3 s",
+        "Nhận xét": "Laptop không tải bge-m3: câu hỏi encode trên Colab, laptop chỉ truy vấn Qdrant."}),
+]
+
+SMOKE = [
+    ("Câu trong phạm vi có kết quả đúng ở top-3", "8/9"),
+    ("Câu đúng ở top-1", "6/9"),
+    ("Điểm RRF câu ngoài phạm vi", "≤ 0,017 (các câu khác 0,029–0,033)"),
+    ("Độ trễ truy vấn Qdrant (không tính encode)", "TB 3,7 ms · p95 5,7 ms (100 lượt)"),
+    ("Qdrant sau nạp", "149 điểm · 148 MiB / 768 MiB"),
+    ("hit@5 · MRR@10 · recall@20 · faithfulness", f"{NOT_RUN}: chờ bộ câu hỏi chuẩn (goldset) và giám khảo Groq, Phần 3"),
+]
+
+PLACEHOLDERS = [
+    ("Pipeline train (LoRA rewriter)", "Phần 5",
+     "Ảnh cần chụp: cell cấu hình (model nền, rank, lr, epoch), nvidia-smi, biểu đồ loss, bảng so không viết lại / prompt / LoRA."),
+    ("Giao diện chat có số đo", "Phần 2",
+     "Ảnh cần chụp: câu trả lời có trích nguồn [n], câu nối tiếp, chế độ cơ bản khi laptop tắt, thời gian tới chữ đầu."),
+    ("Dashboard Grafana: A/B hai phiên bản", "Phần 2/3",
+     "Grafana trong docker-compose đọc bảng log chat ở Postgres local; so hai phiên bản theo điểm giám khảo và độ trễ."),
+    ("Dashboard Grafana: độ trễ", "Phần 2/3", "Độ trễ từng bước understand → retrieve → rerank → generate, thời gian tới chữ đầu (p50, p95)."),
+    ("Dashboard Grafana: token", "Phần 2/3", "Token vào / ra mỗi lượt và theo ngày."),
+    ("Dashboard Grafana: số lần gọi tool", "Phần 2/3", "Số lần gọi hàm SQL và truy xuất RAG mỗi lượt, theo ý định."),
+]
+
+
+def shade(cell, hex_fill):
+    props = cell._tc.get_or_add_tcPr()
+    fill = OxmlElement("w:shd")
+    fill.set(qn("w:val"), "clear")
+    fill.set(qn("w:fill"), hex_fill)
+    props.append(fill)
+
+
+def key_value_table(doc, rows, widths=(6.0, 10.5)):
+    table = doc.add_table(rows=0, cols=2)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for key, value in rows:
+        cells = table.add_row().cells
+        cells[0].text, cells[1].text = key, value
+        shade(cells[0], "EEF0FF")
+        for cell, width in zip(cells, widths, strict=True):
+            cell.width = Cm(width)
+            for paragraph in cell.paragraphs:
+                for run in paragraph.runs:
+                    run.font.size = Pt(9.5)
+    doc.add_paragraph()
+
+
+def note_rows(note: dict) -> list[tuple[str, str]]:
+    return [(field, note.get(field, NOT_RUN)) for field in NOTE_FIELDS]
+
+
+def figure(doc, path: Path, caption: str, width_cm: float = 16.0):
+    doc.add_picture(str(path), width=Cm(width_cm))
+    paragraph = doc.add_paragraph(caption)
+    paragraph.runs[0].italic = True
+    paragraph.runs[0].font.size = Pt(9)
+
+
+def build() -> Path:
+    doc = Document()
+    doc.styles["Normal"].font.name = "Arial"
+    doc.styles["Normal"].font.size = Pt(11)
+    for section in doc.sections:
+        section.left_margin = section.right_margin = Cm(2.0)
+    doc.add_heading("ScholarsGo · Chatbot RAG tư vấn học bổng — Minh chứng", 0)
+    doc.add_paragraph("Số liệu đo thật, chép từ docs/evidence/*.md. Mục chưa chạy để khung, ghi rõ phần dự kiến.")
+
+    doc.add_heading("A. Sơ đồ", 1)
+    for title, image, caption in DIAGRAMS:
+        doc.add_heading(title, 2)
+        figure(doc, HERE / "diagrams" / image, caption)
+
+    doc.add_heading("B. Kiểm tra chất lượng dữ liệu", 1)
+    doc.add_paragraph("Lần chạy 21/12/2026 19:54–20:15 giờ VN · laptop M2 · prepare.report.json + đếm trên file xuất. "
+                      "Chỉ số tổng hợp, không có dữ liệu người dùng.")
+    key_value_table(doc, QUALITY)
+
+    doc.add_heading("C. Encode trên Colab và truy vấn thử", 1)
+    for title, image, note in EVIDENCE:
+        doc.add_heading(title, 2)
+        figure(doc, HERE / "images" / image, title, 15.0)
+        key_value_table(doc, note_rows(note), (4.5, 12.0))
+    doc.add_heading("Kết quả 10 truy vấn thử (hybrid dense + sparse, RRF k = 60, chưa rerank)", 2)
+    key_value_table(doc, SMOKE)
+
+    doc.add_heading("D. Mục chưa chạy (khung)", 1)
+    for title, part, guide in PLACEHOLDERS:
+        doc.add_heading(title, 2)
+        doc.add_paragraph(f"{NOT_RUN} — dự kiến {part}. {guide}")
+        key_value_table(doc, note_rows({}), (4.5, 12.0))
+
+    # Mẫu mặc định của python-docx thiếu w:zoom/@w:percent: thêm để file đúng schema OOXML
+    for zoom in doc.settings.element.findall(qn("w:zoom")):
+        zoom.set(qn("w:percent"), "100")
+    doc.save(OUT)
+    return OUT
+
+
+if __name__ == "__main__":
+    print(build())

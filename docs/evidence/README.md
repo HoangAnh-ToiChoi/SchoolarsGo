@@ -10,6 +10,18 @@
 - Số liệu ghi trong file ghi chú phải khớp với số trong ảnh; số dùng trong báo cáo đồ án lấy từ đây.
 - Eval luôn ghi tag snapshot dữ liệu (`snapshot-YYYY-MM-DD`) và revision model, để chạy lại được.
 
+## Báo cáo .docx
+
+`scholarsgoChatbotEvidence.docx` gom sơ đồ (`diagrams/`), ảnh (`images/`) và số liệu thành một file nộp đồ án. Dựng lại sau mỗi lần chạy có số liệu:
+
+```bash
+cd docs/evidence
+uv run --with matplotlib python diagrams/diagrams.py diagrams   # chỉ khi sơ đồ đổi
+uv run --with python-docx python buildReport.py
+```
+
+Thêm minh chứng: chép ảnh vào `images/`, thêm một mục vào `EVIDENCE` trong `buildReport.py` (ghi chú dưới ảnh: ngày giờ, notebook / commit, việc, GPU, model / revision, snapshot, tham số, số liệu, thời gian, nhận xét), hoặc điền mục khung ở `PLACEHOLDERS`. Chỉ ghi số đã đo.
+
 ## Platform cần có ảnh
 
 | Platform | Ảnh nên có |
