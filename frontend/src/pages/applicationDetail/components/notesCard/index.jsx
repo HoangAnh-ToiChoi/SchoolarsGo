@@ -11,10 +11,11 @@ export default function NotesCard({ notes, saving, onSave }) {
   const dirty = draft !== null && draft !== (notes ?? '');
 
   return (
-    <Card className="flex flex-col p-4 sm:p-5">
+    <Card className="flex flex-col rounded-tile p-5 shadow-tile">
       <label htmlFor="application-notes" className="text-block-title text-heading">
-        Ghi chú
+        Ghi chú riêng
       </label>
+      <p className="mt-0.5 text-label text-fg-muted">Chỉ mình bạn thấy ghi chú này.</p>
       <textarea
         id="application-notes"
         rows={6}
