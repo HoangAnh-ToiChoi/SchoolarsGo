@@ -4,7 +4,11 @@
   "message": "Điều kiện và hạn nộp học bổng Chevening?",
   "history": [
     { "role": "user", "content": "Học bổng Chevening là gì?" },
-    { "role": "assistant", "content": "Chevening là học bổng thạc sĩ toàn phần của chính phủ Anh [1]." }
+    {
+      "role": "assistant",
+      "content": "Chevening là học bổng thạc sĩ toàn phần của chính phủ Anh [1].",
+      "sources": [{ "title": "Học bổng Chevening 2027", "scholarshipId": "9b1f0c2e-2027-4c4c-8a8a-00000000c027" }]
+    }
   ],
   "profile": {
     "gpa": 3.4,

@@ -122,3 +122,21 @@ async def test_complete_json_rejects_non_json():
     chat = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(handler))
     with pytest.raises(ValueError):
         await chat.complete_json([{"role": "user", "content": "x"}], UNDERSTAND_SCHEMA)
+
+
+async def test_follow_up_may_use_scholarship_cited_in_history():
+    from chatbot.schemas.chat import SourceRef, Turn
+
+    history = [
+        Turn(role="user", content="học bổng ở Anh"),
+        Turn(
+            role="assistant",
+            content="Có Chevening [1]",
+            sources=[SourceRef(title="Chevening", scholarshipId="s-1")],
+        ),
+    ]
+    request = ChatRequest(message="cái đó cần IELTS bao nhiêu?", history=history)
+    result = await understand_with(ScriptedChat(GOOD))(request)
+    assert result.filters.scholarshipId == "s-1"
+    prompt = understand_messages(request, date(2026, 12, 21))[1]["content"]
+    assert "Nguồn trợ lý đã dùng: Chevening (id s-1)" in prompt

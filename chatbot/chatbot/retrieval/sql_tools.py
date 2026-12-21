@@ -107,6 +107,7 @@ def to_doc(record: dict, tool: str) -> Doc:
         updatedAt=row.updated_at,
         kind="scholarship",
         text="\n".join(parts),
+        scholarshipId=row.id,
     )
 
 

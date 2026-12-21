@@ -10,14 +10,23 @@ MAX_TURN_CHARS = 4000
 # Express gửi 6 lượt gần nhất = tối đa 12 tin (người dùng + trợ lý)
 MAX_HISTORY_MESSAGES = 12
 MAX_ID_CHARS = 64
+MAX_SOURCES_PER_TURN = 10
 
 Intent = Literal["greeting", "outOfScope", "sql", "rag", "hybrid"]
 DocKind = Literal["scholarship", "handbook", "programPage"]
 
 
+class SourceRef(ContractModel):
+    # Nguồn trợ lý đã trích ở lượt trước (Express lưu từ sự kiện sources, gửi lại trong history)
+    title: str = Field(max_length=MAX_TURN_CHARS)
+    scholarshipId: str | None = Field(default=None, max_length=MAX_ID_CHARS)
+
+
 class Turn(ContractModel):
     role: Literal["user", "assistant"]
     content: str = Field(max_length=MAX_TURN_CHARS)
+    # Tùy chọn: để câu nối tiếp ("cái đó", "học bổng đầu tiên") lọc đúng học bổng của lượt trước
+    sources: list[SourceRef] = Field(default_factory=list, max_length=MAX_SOURCES_PER_TURN)
 
 
 class Certificate(ContractModel):
@@ -80,6 +89,7 @@ class Doc(ContractModel):
     updatedAt: str | None = None
     kind: DocKind
     text: str
+    scholarshipId: str | None = None
 
 
 class NumberedDoc(Doc):

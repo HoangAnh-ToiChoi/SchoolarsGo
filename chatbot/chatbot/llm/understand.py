@@ -23,11 +23,16 @@ class JsonChat(Protocol):
     async def complete_json(self, messages: list[Message], schema: dict) -> dict: ...
 
 
+def known_scholarship_ids(request: ChatRequest) -> set[str]:
+    cited = {source.scholarshipId for turn in request.history for source in turn.sources}
+    return {request.scholarshipId, *cited} - {None}
+
+
 def to_understanding(data: dict, request: ChatRequest) -> Understanding:
     understanding = Understanding.model_validate(data)
     filters = understanding.filters
-    # LLM chỉ biết id học bổng đang xem: id khác là bịa (hoặc bị chèn lệnh) → bỏ
-    if filters.scholarshipId != request.scholarshipId:
+    # LLM chỉ biết id học bổng đang xem và id nguồn các lượt trước: id khác là bịa (hoặc bị chèn lệnh) → bỏ
+    if filters.scholarshipId not in known_scholarship_ids(request):
         filters = filters.model_copy(update={"scholarshipId": None})
     return understanding.model_copy(
         update={

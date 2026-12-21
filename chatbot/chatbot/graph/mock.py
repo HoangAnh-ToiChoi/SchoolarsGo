@@ -23,6 +23,7 @@ RAG_WORDS = (
     "điều kiện", "giấy tờ", "quyền lợi", "thế nào", "kinh nghiệm", "visa", "bài luận", "so sánh", "là gì",
 )  # fmt: skip
 
+CHEVENING_ID = "9b1f0c2e-2027-4c4c-8a8a-00000000c027"
 CHEVENING = Doc(
     id="scholarship:chevening-2027",
     title="Học bổng Chevening 2027",
@@ -30,6 +31,7 @@ CHEVENING = Doc(
     updatedAt="2026-12-01",
     kind="scholarship",
     text="Học bổng Chevening 2027 › Hạn nộp: 2027-11-05. IELTS tối thiểu 6.5.",
+    scholarshipId=CHEVENING_ID,
 )
 CHEVENING_ELIGIBILITY = Doc(
     id="scholarship:chevening-2027#eligibility",
@@ -38,6 +40,7 @@ CHEVENING_ELIGIBILITY = Doc(
     updatedAt="2026-12-01",
     kind="scholarship",
     text="Học bổng Chevening 2027 › Điều kiện: có bằng cử nhân, 2 năm kinh nghiệm làm việc.",
+    scholarshipId=CHEVENING_ID,
 )
 IELTS_HANDBOOK = Doc(
     id="handbook:ielts#chuan-bi",

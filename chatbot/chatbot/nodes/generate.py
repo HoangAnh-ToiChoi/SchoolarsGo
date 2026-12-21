@@ -23,7 +23,10 @@ def number_docs(docs: list[Doc]) -> list[NumberedDoc]:
 def sources_of(docs: list[NumberedDoc]) -> list[dict]:
     seen: dict[int, dict] = {}
     for doc in docs:
-        seen.setdefault(doc.n, {"n": doc.n, **doc.model_dump(include={"title", "url", "updatedAt", "kind"})})
+        seen.setdefault(
+            doc.n,
+            {"n": doc.n, **doc.model_dump(include={"title", "url", "updatedAt", "kind", "scholarshipId"})},
+        )
     return list(seen.values())
 
 

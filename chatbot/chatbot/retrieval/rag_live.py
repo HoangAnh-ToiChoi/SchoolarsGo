@@ -39,6 +39,7 @@ def chunk_doc(chunk: Chunk) -> Doc:
         updatedAt=chunk.updatedAt,
         kind=chunk.kind,
         text=chunk.text,
+        scholarshipId=chunk.scholarshipId,
     )
 
 

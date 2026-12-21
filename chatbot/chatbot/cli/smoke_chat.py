@@ -16,7 +16,7 @@ from chatbot.config.settings import get_settings
 from chatbot.data.queries import read_query_lines
 from chatbot.graph.build import build_graph, stream_events
 from chatbot.graph.chat_queue import ChatQueue
-from chatbot.schemas.chat import ChatRequest, Turn
+from chatbot.schemas.chat import ChatRequest, SourceRef, Turn
 from chatbot.spike import probes
 from chatbot.telemetry.metrics import start_turn
 
@@ -38,7 +38,7 @@ async def run_turn(graph, queue: ChatQueue, request: ChatRequest) -> dict:
             if item["event"] == "token":
                 answer.append(item["data"])
             elif item["event"] == "sources":
-                sources = [source["title"] for source in item["data"]]
+                sources = item["data"]
             elif item["event"] == "done":
                 intent = item["data"].get("intent")
     finally:
@@ -48,7 +48,8 @@ async def run_turn(graph, queue: ChatQueue, request: ChatRequest) -> dict:
         "question": request.message,
         "history": len(request.history),
         "intent": intent,
-        "sources": sources,
+        "sources": [source["title"] for source in sources],
+        "sourceRefs": [SourceRef(title=s["title"], scholarshipId=s.get("scholarshipId")) for s in sources],
         "answer": "".join(answer),
         "latencyMs": metrics.latency_ms,
         "tokensIn": metrics.tokens_in,
@@ -61,10 +62,15 @@ async def run_turn(graph, queue: ChatQueue, request: ChatRequest) -> dict:
 async def run_all(graph, questions: list[str]) -> list[dict]:
     queue = ChatQueue(max_waiting=3)
     rows = [await run_turn(graph, queue, ChatRequest(message=question)) for question in questions]
+    for row in rows:
+        row.pop("sourceRefs")
     for first, second in FOLLOW_UPS:
         opener = await run_turn(graph, queue, ChatRequest(message=first))
-        history = [Turn(role="user", content=first), Turn(role="assistant", content=opener["answer"][:3000])]
-        rows.append(await run_turn(graph, queue, ChatRequest(message=second, history=history)))
+        answer = Turn(role="assistant", content=opener["answer"][:3000], sources=opener.pop("sourceRefs"))
+        history = [Turn(role="user", content=first), answer]
+        follow_up = await run_turn(graph, queue, ChatRequest(message=second, history=history))
+        follow_up.pop("sourceRefs")
+        rows.append(follow_up)
     return rows
 
 
