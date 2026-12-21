@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { DocumentMagnifyingGlassIcon, ExclamationTriangleIcon } from '@heroicons/react/24/solid';
+import { DocumentMagnifyingGlassIcon, ExclamationTriangleIcon, SignalSlashIcon } from '@heroicons/react/24/solid';
 
 import Reveal from '~/components/common/reveal';
 import SlowLoading from '~/components/common/slowLoading';
@@ -23,7 +23,7 @@ import { useCreateApplicationAction, useIsDesktop } from '~/pages/scholarshipDet
 // học bổng tương tự cuối trang và thanh hành động dính đáy trên điện thoại (< md).
 export default function ScholarshipDetailPage() {
   const { slug } = useParams();
-  const { data: scholarship, isLoading, isError, error, refetch } = useScholarship(slug);
+  const { data: scholarship, isLoading, isError, error, fetchStatus, refetch } = useScholarship(slug);
   const isSlow = useSlowLoading(isLoading);
   const isDesktop = useIsDesktop();
   const sections = useMemo(() => (scholarship ? buildSections(scholarship) : []), [scholarship]);
@@ -41,6 +41,17 @@ export default function ScholarshipDetailPage() {
         icon={ExclamationTriangleIcon}
         title="Không tải được học bổng"
         description={error?.message || 'Có lỗi khi kết nối máy chủ, vui lòng thử lại.'}
+        onRetry={() => refetch()}
+      />
+    );
+  }
+
+  if (!scholarship && fetchStatus === 'paused') {
+    return (
+      <DetailMessage
+        icon={SignalSlashIcon}
+        title="Đang chờ kết nối mạng"
+        description="Mất kết nối mạng nên chưa thể tải thông tin học bổng. Kết nối lại mạng rồi bấm thử lại."
         onRetry={() => refetch()}
       />
     );

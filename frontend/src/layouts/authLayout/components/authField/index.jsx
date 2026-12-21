@@ -33,12 +33,12 @@ export default function AuthField({
         id={fieldId}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={describedBy}
-        className={cn(
-          'h-control w-full rounded-inner border bg-surface px-3.5 text-ui text-heading outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-fg-muted',
+        className={`text-ui ${cn(
+          'h-control w-full rounded-inner border bg-surface px-3.5 text-heading outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-fg-muted',
           error
             ? 'border-danger-600 ring-2 ring-danger-600/15 focus:border-danger-600'
             : 'border-line hover:border-line-strong focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15'
-        )}
+        )}`}
         {...inputProps}
       />
 

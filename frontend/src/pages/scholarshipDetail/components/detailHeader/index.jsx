@@ -76,7 +76,7 @@ export default function DetailHeader({ scholarship }) {
         {tiles.map((tile) => (
           <div key={tile.label} className="min-w-0 rounded-inner border border-line-soft bg-canvas px-4 py-3">
             <dt className="text-label font-semibold text-fg-muted">{tile.label}</dt>
-            <dd className={cn('mt-1 truncate text-block-title text-heading', tile.valueClass)} title={tile.value}>
+            <dd className={`text-block-title ${cn('mt-1 truncate text-heading', tile.valueClass)}`} title={tile.value}>
               {tile.value}
             </dd>
             {tile.note && (
