@@ -1,0 +1,29 @@
+# Minh chứng chatbot RAG
+
+Ảnh chụp màn hình + ghi chú cho mỗi lần chạy có số liệu: encode, trích `programs`, Contextual Retrieval, huấn luyện LoRA (Colab), eval và ablation, đo RAM / độ trễ trên M2, và ảnh từng platform. Thiết kế: `docs/plans/ragChatbot.md`.
+
+## Quy ước
+
+- Mỗi lần chạy = **một file ghi chú** `YYYY-MM-DD-<platform>-<việc>.md` (chép từ `_template.md`) + ảnh trong `images/` cùng tiền tố, đánh số `-01.png`, `-02.png`…
+- Chụp đủ: cấu hình (cell tham số, `nvidia-smi` / runtime), quá trình (log, biểu đồ loss), kết quả (bảng số), thời gian chạy.
+- **Che trước khi lưu:** token Hugging Face / Groq / Langfuse, `x-internal-key`, email, IP công khai, URL ngrok, dữ liệu người dùng thật. Ảnh lộ khóa thì xóa ảnh và đổi khóa.
+- Số liệu ghi trong file ghi chú phải khớp với số trong ảnh; số dùng trong báo cáo đồ án lấy từ đây.
+- Eval luôn ghi tag snapshot dữ liệu (`snapshot-YYYY-MM-DD`) và revision model, để chạy lại được.
+
+## Platform cần có ảnh
+
+| Platform | Ảnh nên có |
+|---|---|
+| Colab | GPU/runtime, cấu hình, log, loss, kết quả encode / trích / LoRA |
+| Hugging Face | Dataset và repo model riêng tư: danh sách file, commit, tag snapshot |
+| Laptop M2 | Activity Monitor (RAM), bảng độ trễ từng bước, `ollama ps` |
+| Qdrant | Collection: số điểm, vector `dense` + `sparse`, payload index |
+| Langfuse | Trace một câu hỏi (đã che PII): các bước understand → retrieve → rerank → generate |
+| Eval / Groq | Bảng hit@5, MRR@10, recall@20, faithfulness, tỷ lệ từ chối đúng; bảng ablation |
+| GitHub Actions | Lần chạy CI xanh (job Chatbot), lần chạy Release + smoke test |
+| Web `/chat` | Câu trả lời có trích nguồn `[n]`, câu nối tiếp, chế độ cơ bản khi laptop tắt |
+
+## Nhật ký
+
+| Ngày | Platform | Việc | Kết quả chính | Ghi chú |
+|---|---|---|---|---|

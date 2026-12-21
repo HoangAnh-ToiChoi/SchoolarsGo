@@ -4,6 +4,17 @@ Trạng thái: **thiết kế đã duyệt 16/12/2026**, chưa có kế hoạch 
 
 Nguồn: buổi brainstorm 15–16/12/2026 và bản research của nhóm (đã sửa, xem Phụ lục A). Dữ kiện bên ngoài (Colab, Hugging Face, ngrok, Groq) đã kiểm trên trang chính thức ngày 16/12/2026; giá và hạn mức có thể đổi, kiểm lại khi bắt đầu từng phần.
 
+> **Cập nhật 21/12/2026 sau review** (thay phần tương ứng bên dưới; các mục sẽ được viết lại khi lập kế hoạch Phần 1):
+> - Lịch sử hội thoại lưu ở **Supabase qua Express**; Express gửi 6 lượt gần nhất cho laptop, laptop gần như không giữ trạng thái (thay mục 4, 5 "Lưu trữ trên laptop": bỏ `conversations`, `consents` trên laptop).
+> - Đồng ý dùng chatbot lưu ở **Supabase** (cột mới trong `profiles`, cạnh `ai_consent`); Express kiểm trước khi gọi laptop.
+> - Laptop lấy học bổng qua **route nội bộ của Express** (`/internal/scholarships/changes`, khóa riêng), không giữ khóa Supabase nào.
+> - Tunnel: **ngrok domain tĩnh** cho tới khi nhóm có tên miền riêng (khi đó chuyển sang Cloudflare Tunnel, đã có `cloudflared/config.example.yml`).
+> - `/chat` cũ: chế độ cơ bản dùng regex hiện có nhưng **lưu chung bảng hội thoại mới**; gỡ `POST /chat` và `chat_messages` sau khi bản mới chạy ổn.
+> - Phần 1–5 **đều bắt buộc**; dùng **LangGraph từ đầu**.
+> - Spike tuần 1 không đạt (swap / > 8 s tới chữ đầu) → **chuyển phần sinh sang Groq** qua `LLM_BASE_URL`, truy xuất + rerank vẫn trên laptop.
+> - Ý định thêm: câu lai chạy **song song sql + rag rồi gộp**; câu so sánh = rag với 2 học bổng; "học bổng nào hợp với tôi" = `searchScholarships` theo hồ sơ + link `/recommend`.
+> - Bắt đầu `chatbot/` ngay, không chờ các mục MUST của `pendingWork.md`; phần Express làm sau.
+
 ---
 
 ## 0. Tóm tắt
@@ -109,6 +120,27 @@ Chatbot kiểm `consents` trước khi trả lời: chưa đồng ý → 403 `CH
 | `programs` | Crawl `source_url` và `application_url` của học bổng (đi đúng 1 bước, tôn trọng robots.txt, giới hạn tốc độ), parse sang Markdown, Colab trích bằng model lớn theo schema | Đợt chạy tay; trang đổi nội dung (so hash) thì trích lại |
 
 `source_url` là bài trên trang tổng hợp (scholars4dev…), `application_url` thường là trang trường. Nội dung trang crawl về coi là **dữ liệu không tin cậy** (mục 6).
+
+### Làm sạch tài liệu
+
+Chạy trước bước chunk, dùng chung một hàm `clean()` (trong `chatbot/`, có test) cho cả laptop và Colab. Mục tiêu: chỉ giữ nội dung chính, giữ đủ cấu trúc (heading, danh sách, bảng) để chunk theo khối.
+
+| Nguồn | Làm sạch |
+|---|---|
+| `scholarships` | Các cột `summary`, `eligibility`, `requirements`, `benefits` đã qua ingestion nhưng còn rác cào: bỏ thẻ HTML / entity sót, dòng kiểu "Apply now", "Related posts", nút chia sẻ, emoji trang trí; gộp dòng bị ngắt; bỏ đoạn lặp giữa các cột. Cột rỗng hoặc quá ngắn (dưới ~50 ký tự) thì không tạo chunk |
+| Cẩm nang | Nhóm tự viết: chỉ chuẩn hóa định dạng Markdown |
+| Trang crawl (`programs`) | Lấy phần nội dung chính (ví dụ `trafilatura`), bỏ menu, header / footer, sidebar, banner cookie, form, `script` / `style`; bảng HTML chuyển sang bảng Markdown. PDF trích bằng PyMuPDF, bỏ header / footer lặp và số trang |
+
+**Chuẩn hóa chung:** Unicode NFC (tiếng Việt có hai cách mã hóa dấu, lệch nhau thì sparse và BM25 trượt), gộp khoảng trắng, bỏ ký tự điều khiển và ký tự zero-width. Giữ nguyên số tiền, ngày, điểm GPA / IELTS như bản gốc, không tự đổi định dạng.
+
+**An toàn:** bỏ văn bản ẩn (`display:none`, `hidden`, comment HTML, chữ cùng màu nền) vì đây là chỗ hay giấu prompt injection gián tiếp (mục 6).
+
+**Kiểm chất lượng:**
+
+- Bỏ trùng theo hash của văn bản đã chuẩn hóa (cùng một bài đăng lại ở nhiều trang).
+- Sau làm sạch còn dưới 200 ký tự, hoặc dưới 20% độ dài gốc → gắn `needs_review`, không nạp tự động.
+- Giữ 10–20 trang mẫu (trước / sau làm sạch) làm test hồi quy cho `clean()`.
+- Metadata mỗi chunk có `cleanVersion`; đổi `clean()` thì tăng phiên bản và encode lại các chunk bị ảnh hưởng.
 
 ### Chunk và metadata
 
@@ -254,7 +286,7 @@ Chưa đạt thì sửa ở chunking, metadata, prompt viết lại trước. **
 
 | Phần | Nội dung | Xong khi |
 |---|---|---|
-| **1. Hạ tầng + nạp dữ liệu** (tuần 1) | `chatbot/` khung, Docker Qdrant + Postgres có giới hạn RAM, đồng bộ `scholarships`, cẩm nang, chunk, encode trên Colab, nạp Qdrant, repo HF | Truy vấn thử trả đúng chunk; bắt đầu viết bộ câu hỏi chuẩn |
+| **1. Hạ tầng + nạp dữ liệu** (tuần 1) | `chatbot/` khung, Docker Qdrant + Postgres có giới hạn RAM, đồng bộ `scholarships`, cẩm nang, làm sạch, chunk, encode trên Colab, nạp Qdrant, repo HF | Truy vấn thử trả đúng chunk; bắt đầu viết bộ câu hỏi chuẩn |
 | **2. Pipeline lõi** (tuần 2–3) | LangGraph đủ các bước, hàm SQL, SSE, hàng đợi, đồng ý, xóa, che PII, Langfuse · Express `/chatAi` + dự phòng · FE `/chat`, nút "Hỏi về học bổng này", hiện bước, thẻ nguồn, nhãn chế độ cơ bản · ngrok | Người thử dùng được từ web đã deploy; đo RAM và độ trễ thật |
 | **3. Eval + ablation** (tuần 3–4) | Hoàn thiện 100–150 câu, ảnh chụp có tag, script eval, giám khảo Groq, chọn model laptop, ablation truy xuất + Contextual Retrieval | Có mốc cơ sở, đặt ngưỡng cổng, **đủ 3 tiêu chí bảo vệ** |
 | **4. programs** (tuần 5) | Crawl `source_url` + `application_url`, trích trên Colab, duyệt, hàm `programsOf` | Câu hỏi về chương trình học trả lời có nguồn |
@@ -347,3 +379,5 @@ Kết luận giữ nguyên: bắt đầu bằng RAG chunk + hybrid + rerank; Gra
 | 16/12 | Lịch sử hội thoại trên Postgres laptop; hàng đợi một luồng, đầy thì chế độ cơ bản; ngrok domain tĩnh (không có tên miền riêng); cập nhật chỉ mục tăng dần khi khởi động; hồ sơ do Express gửi; ô đồng ý bắt buộc; xóa cứng |
 | 16/12 | Ý định gợi ý học bổng tách thành feature riêng, làm sau chatbot; chỉ phần thu câu hỏi người thử được dời |
 | 16/12 | Hugging Face chỉ dùng làm kho model + dataset + repo LoRA, không chạy model; gọi LLM qua `LLM_BASE_URL`, cổng 2 quyết định có chuyển phần sinh câu trả lời hay không |
+| 21/12 | Thêm bước làm sạch tài liệu trước khi chunk (mục 5). Không thêm giám sát lúc chạy / vòng cải tiến liên tục vì nhóm chỉ dùng một model nhỏ trên laptop |
+| 21/12 | Chốt sau review: lịch sử + đồng ý ở Supabase qua Express; laptop lấy dữ liệu qua route nội bộ Express; ngrok tới khi có tên miền; gộp `/chat` cũ; Phần 1–5 bắt buộc; LangGraph từ đầu; spike không đạt thì sinh trên Groq; thêm nhánh lai sql + rag, so sánh, gợi ý theo hồ sơ; bắt đầu không chờ MUST |
