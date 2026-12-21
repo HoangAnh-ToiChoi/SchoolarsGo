@@ -1,20 +1,23 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, AlertTriangle, WifiOff } from 'lucide-react';
+import { CheckCircleIcon, ExclamationTriangleIcon, SignalSlashIcon } from '@heroicons/react/24/outline';
 
 import ResendVerification from '~/components/common/resendVerification';
+import { Button } from '~/components/ui/button';
 import { ROUTES } from '~/utils/routes';
 
-// Kết quả xác minh: thành công (đi đăng nhập), link hỏng / hết hạn (gửi lại), lỗi mạng (thử lại)
+// Kết quả xác minh: thành công (đi đăng nhập), link hỏng/hết hạn (gửi lại), lỗi mạng (thử lại).
 export default function VerifyResult({ view, message, onRetry }) {
   if (view === 'success') {
     return (
       <div role="status" className="flex flex-col items-center gap-4 text-center">
-        <CheckCircle2 className="h-10 w-10 text-open-fg" aria-hidden="true" />
-        <h2 className="text-xl font-semibold text-ink-100">Email đã được xác minh</h2>
-        <p className="text-sm text-ink-400">Tài khoản đã sẵn sàng. Đăng nhập để bắt đầu tìm học bổng.</p>
-        <Link to={ROUTES.login} className="h-10 w-full rounded-button bg-primary-400 px-4 text-sm font-semibold leading-10 text-ink-950 hover:bg-primary-300">
-          Đăng nhập
-        </Link>
+        <span className="flex size-12 items-center justify-center rounded-pill bg-open-bg text-open-fg">
+          <CheckCircleIcon className="size-6" aria-hidden="true" />
+        </span>
+        <h2 className="text-card-title text-heading">Email đã được xác minh</h2>
+        <p className="text-ui text-fg-secondary">Tài khoản đã sẵn sàng. Đăng nhập để bắt đầu tìm học bổng.</p>
+        <Button asChild className="w-full">
+          <Link to={ROUTES.login}>Đăng nhập</Link>
+        </Button>
       </div>
     );
   }
@@ -22,20 +25,26 @@ export default function VerifyResult({ view, message, onRetry }) {
   if (view === 'networkError') {
     return (
       <div role="alert" className="flex flex-col items-center gap-4 text-center">
-        <WifiOff className="h-10 w-10 text-soon-fg" aria-hidden="true" />
-        <p className="text-sm text-ink-400">{message || 'Không kết nối được máy chủ.'}</p>
-        <button type="button" onClick={onRetry} className="h-10 w-full rounded-button border border-primary-400 text-sm font-semibold text-primary-400 hover:bg-primary-400/10">
+        <span className="flex size-12 items-center justify-center rounded-pill bg-soon-bg text-soon-fg">
+          <SignalSlashIcon className="size-6" aria-hidden="true" />
+        </span>
+        <p className="text-ui text-fg-secondary">{message || 'Không kết nối được máy chủ.'}</p>
+        <Button type="button" variant="outline" onClick={onRetry} className="w-full">
           Thử lại
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
     <div role="alert" className="flex flex-col items-center gap-4 text-center">
-      <AlertTriangle className="h-10 w-10 text-urgent-fg" aria-hidden="true" />
-      <h2 className="text-xl font-semibold text-ink-100">Link xác minh không dùng được</h2>
-      <p className="text-sm text-ink-400">{message || 'Link không hợp lệ, đã dùng hoặc đã hết hạn.'} Nhập email để nhận link mới.</p>
+      <span className="flex size-12 items-center justify-center rounded-pill bg-brand-50 text-danger-600">
+        <ExclamationTriangleIcon className="size-6" aria-hidden="true" />
+      </span>
+      <h2 className="text-card-title text-heading">Đường dẫn xác minh không dùng được</h2>
+      <p className="text-ui text-fg-secondary">
+        {message || 'Đường dẫn không hợp lệ, đã dùng hoặc đã hết hạn.'} Nhập email để nhận đường dẫn mới.
+      </p>
       <ResendVerification className="w-full text-left" />
     </div>
   );

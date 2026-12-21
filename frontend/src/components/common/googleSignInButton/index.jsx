@@ -30,10 +30,10 @@ export default function GoogleSignInButton({ text = 'continue_with' }) {
 
   return (
     <div className="mt-6 flex flex-col gap-4">
-      <div className="flex items-center gap-3 text-xs text-ink-500" aria-hidden="true">
-        <span className="h-px flex-1 bg-ink-800" />
-        hoặc
-        <span className="h-px flex-1 bg-ink-800" />
+      <div className="flex items-center gap-3 text-label text-fg-muted" aria-hidden="true">
+        <span className="h-px flex-1 bg-line" />
+        hoặc dùng email
+        <span className="h-px flex-1 bg-line" />
       </div>
       <div ref={containerRef} aria-busy={isPending} className="flex min-h-control justify-center" />
       {link && (

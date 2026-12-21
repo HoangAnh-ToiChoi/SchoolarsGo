@@ -1,18 +1,28 @@
 import { Link } from 'react-router-dom';
-import { FileQuestion } from 'lucide-react';
-import { motion } from 'framer-motion';
 
+import { Button } from '~/components/ui/button';
 import { ROUTES } from '~/utils/routes';
 
+// Trang 404 theo UI 2.0 (Khuôn A): tiêu đề nhấn Playfair đỏ + 2 nút viên thuốc (chính + viền).
 export default function NotFoundPage() {
   return (
-    <motion.div className="min-h-screen bg-ink-950 flex flex-col items-center justify-center px-4 text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-      <FileQuestion className="w-16 h-16 text-ink-700 mx-auto mb-6" />
-      <h1 className="text-6xl font-extrabold text-ink-100 mb-3">404</h1>
-      <p className="text-lg text-ink-400 mb-8 max-w-md">
-        Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển.
+    <section className="mx-auto flex min-h-[65vh] max-w-xl flex-col items-center justify-center px-4 py-12 text-center">
+      <p className="text-label font-semibold uppercase tracking-widest text-brand-600">404</p>
+      <h1 className="mt-3 text-hero-title font-extrabold text-heading sm:text-landing-hero">
+        Trang này đã{' '}
+        <em className="font-display font-semibold italic text-brand-600">hết hạn nộp</em> rồi.
+      </h1>
+      <p className="mt-4 max-w-md text-ui-lg text-fg-muted">
+        Đường dẫn bạn truy cập không tồn tại hoặc học bổng đã được chuyển sang địa chỉ khác.
       </p>
-      <Link to={ROUTES.home} className="btnPrimary btnLg">Về Trang Chủ</Link>
-    </motion.div>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <Button asChild>
+          <Link to={ROUTES.home}>Về trang chủ</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to={ROUTES.scholarships}>Tìm học bổng</Link>
+        </Button>
+      </div>
+    </section>
   );
 }
