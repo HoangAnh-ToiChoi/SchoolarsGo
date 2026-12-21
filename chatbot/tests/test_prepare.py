@@ -12,7 +12,9 @@ def test_prepare_fixture_report(prepared):
     assert report.closedIds == [fixture_id(s) for s in ("06", "07", "19")]
     assert report.needsReviewIds == [fixture_id(s) for s in ("03", "09", "20")]
     assert report.duplicateIds == [fixture_id("01")]
-    assert report.indexed == 13
+    # 13 học bổng đủ chữ + 3 học bổng cần duyệt (chỉ có chunk "Thông tin chính")
+    assert report.indexed == 16
+    assert report.remove_ids == sorted([*report.closedIds, *report.duplicateIds])
     assert report.chunks == len(chunks)
     assert fixture_id("18") in {chunk.scholarshipId for chunk in chunks}  # hạn hôm nay vẫn mở
 

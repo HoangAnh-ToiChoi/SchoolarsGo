@@ -126,3 +126,7 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 15. Prompt sinh câu trả lời (`llm/prompt.py`) đã có từ bây giờ: bản mock cũng đi qua prompt thật (MockChat đếm thẻ `<source>`), để Phần 2 chỉ thay model.
 16. `search` nhận nhiều câu và gộp RRF ở phía code (`search_many`): chuẩn bị cho truy bằng câu gốc + `rewrittenVi` + `queryEn` (thiết kế mục 3).
 17. Lệnh `llm` hỏi thử LLM tại `LLM_BASE_URL` và in thời gian tới chữ đầu: dùng cho spike T9.
+18. Dữ liệu production (21/12/2026) chỉ có `summary`: 3 cột `eligibility`, `requirements`, `benefits` trống ở 111/111 học bổng. Mỗi học bổng còn mở có thêm chunk "Thông tin chính" (`#keyInfo`, `data/key_info.py`) ghép từ cột có cấu trúc, viết tiếng Việt, bỏ trường trống, kể cả học bổng `needs_review` (khi đó chỉ có chunk này). Chunk vẫn `kind = scholarship` để không đổi hợp đồng `sources` với FE.
+19. Câu hỏi về GPA, IELTS, hạn nộp, số tiền ưu tiên nhánh SQL; chunk "Thông tin chính" chỉ giúp truy xuất tìm đúng học bổng.
+20. Cột `provider` dài hơn 80 ký tự (câu mô tả cào lẫn vào, 23/89 học bổng mở) không đưa vào "Thông tin chính".
+21. 5 bài cẩm nang trong `handbook/` còn trống: nhóm cần viết nội dung trước khi eval nhóm câu hỏi visa / IELTS / hồ sơ.

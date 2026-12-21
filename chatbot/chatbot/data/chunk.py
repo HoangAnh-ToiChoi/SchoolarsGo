@@ -5,6 +5,7 @@ import unicodedata
 from pathlib import Path
 
 from chatbot.data.clean import CLEAN_VERSION, SCHOLARSHIP_BLOCKS, CleanedScholarship
+from chatbot.data.key_info import KEY_INFO_BLOCK, KEY_INFO_LABEL, key_info_text
 from chatbot.schemas.data import Chunk
 
 # ~300 token tiếng Việt: đủ một khối điều kiện thường gặp, prompt 4–5 đoạn vẫn vừa ngân sách prefill (mục 8)
@@ -45,32 +46,38 @@ def split_long(text: str, limit: int = MAX_CHUNK_CHARS) -> list[str]:
     return [part.strip() for part in parts if part.strip()]
 
 
-def scholarship_chunks(item: CleanedScholarship) -> list[Chunk]:
+def _scholarship_chunk(item: CleanedScholarship, block_id: str, label: str, body: str) -> Chunk:
     row = item.row
+    return Chunk(
+        chunkId=f"scholarship:{row.id}#{block_id}",
+        kind="scholarship",
+        text=f"{item.title}{BREADCRUMB}{label}\n\n{body}",
+        title=item.title,
+        # Thẻ nguồn mở trang chi tiết trong app (quyết định tạm 6)
+        url=f"/scholarships/{row.slug or row.id}",
+        scholarshipId=row.id,
+        slug=row.slug,
+        country=row.country,
+        degree=row.degree,
+        deadline=row.deadline,
+        sourceUrl=row.source_url,
+        updatedAt=row.updated_at,
+        cleanVersion=CLEAN_VERSION,
+    )
+
+
+def key_info_chunk(item: CleanedScholarship) -> Chunk:
+    return _scholarship_chunk(item, KEY_INFO_BLOCK, KEY_INFO_LABEL, key_info_text(item.row, item.title))
+
+
+def scholarship_chunks(item: CleanedScholarship) -> list[Chunk]:
     chunks = []
     for key, body in item.blocks.items():
         parts = split_long(body)
         for index, part in enumerate(parts, start=1):
             label = BLOCK_LABELS[key] if len(parts) == 1 else f"{BLOCK_LABELS[key]} ({index}/{len(parts)})"
             suffix = "" if len(parts) == 1 else f"-{index}"
-            chunks.append(
-                Chunk(
-                    chunkId=f"scholarship:{row.id}#{key}{suffix}",
-                    kind="scholarship",
-                    text=f"{item.title}{BREADCRUMB}{label}\n\n{part}",
-                    title=item.title,
-                    # Thẻ nguồn mở trang chi tiết trong app (quyết định tạm 6)
-                    url=f"/scholarships/{row.slug or row.id}",
-                    scholarshipId=row.id,
-                    slug=row.slug,
-                    country=row.country,
-                    degree=row.degree,
-                    deadline=row.deadline,
-                    sourceUrl=row.source_url,
-                    updatedAt=row.updated_at,
-                    cleanVersion=CLEAN_VERSION,
-                )
-            )
+            chunks.append(_scholarship_chunk(item, f"{key}{suffix}", label, part))
     return chunks
 
 

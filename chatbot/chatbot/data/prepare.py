@@ -8,7 +8,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 from pydantic import BaseModel
 
-from chatbot.data.chunk import handbook_chunks, scholarship_chunks
+from chatbot.data.chunk import handbook_chunks, key_info_chunk, scholarship_chunks
 from chatbot.data.clean import CLEAN_VERSION, clean_scholarship, dedupe
 from chatbot.data.open_filter import is_open
 from chatbot.schemas.data import Chunk, ScholarshipRow
@@ -26,8 +26,8 @@ class PrepareReport(BaseModel):
 
     @property
     def remove_ids(self) -> list[str]:
-        # Không nạp tự động và phải gỡ khỏi chỉ mục nếu lần trước đã nạp
-        return sorted({*self.closedIds, *self.needsReviewIds, *self.duplicateIds})
+        # Gỡ hẳn khỏi chỉ mục. Học bổng needs_review vẫn còn chunk "Thông tin chính" nên không nằm ở đây
+        return sorted({*self.closedIds, *self.duplicateIds})
 
 
 def prepare(
@@ -37,17 +37,22 @@ def prepare(
     cleaned = [clean_scholarship(row) for row in open_rows]
     reviewable = [item for item in cleaned if not item.needsReview]
     kept, duplicates = dedupe(reviewable)
-    chunks = [chunk for item in sorted(kept, key=lambda x: x.row.id) for chunk in scholarship_chunks(item)]
+    needs_review = [item for item in cleaned if item.needsReview]
+    chunks = []
+    # Học bổng cần duyệt chỉ có chunk "Thông tin chính" (từ cột có cấu trúc), chưa nạp phần chữ cào về
+    for item in sorted(kept + needs_review, key=lambda x: x.row.id):
+        chunks.append(key_info_chunk(item))
+        chunks.extend([] if item.needsReview else scholarship_chunks(item))
     if handbook_dir:
         for path in sorted(handbook_dir.glob("*.md")):
             chunks.extend(handbook_chunks(path, path.read_text(encoding="utf-8")))
     report = PrepareReport(
         today=today.isoformat(),
         total=len(rows),
-        indexed=len(kept),
+        indexed=len(kept) + len(needs_review),
         chunks=len(chunks),
         closedIds=sorted(row.id for row in rows if not is_open(row, today)),
-        needsReviewIds=sorted(item.row.id for item in cleaned if item.needsReview),
+        needsReviewIds=sorted(item.row.id for item in needs_review),
         duplicateIds=sorted(item.row.id for item in duplicates),
     )
     return chunks, report
