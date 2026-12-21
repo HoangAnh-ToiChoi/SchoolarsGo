@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from chatbot.data.chunk import handbook_chunks, key_info_chunk, scholarship_chunks
 from chatbot.data.clean import CLEAN_VERSION, clean_scholarship, dedupe
 from chatbot.data.open_filter import is_open
+from chatbot.data.scope_filter import is_scholarship
 from chatbot.schemas.data import Chunk, ScholarshipRow
 
 
@@ -23,17 +24,18 @@ class PrepareReport(BaseModel):
     closedIds: list[str]
     needsReviewIds: list[str]
     duplicateIds: list[str]
+    notScholarshipIds: list[str] = []
 
     @property
     def remove_ids(self) -> list[str]:
         # Gỡ hẳn khỏi chỉ mục. Học bổng needs_review vẫn còn chunk "Thông tin chính" nên không nằm ở đây
-        return sorted({*self.closedIds, *self.duplicateIds})
+        return sorted({*self.closedIds, *self.duplicateIds, *self.notScholarshipIds})
 
 
 def prepare(
     rows: list[ScholarshipRow], handbook_dir: Path | None, today: date
 ) -> tuple[list[Chunk], PrepareReport]:
-    open_rows = [row for row in rows if is_open(row, today)]
+    open_rows = [row for row in rows if is_open(row, today) and is_scholarship(row)]
     cleaned = [clean_scholarship(row) for row in open_rows]
     reviewable = [item for item in cleaned if not item.needsReview]
     kept, duplicates = dedupe(reviewable)
@@ -54,6 +56,7 @@ def prepare(
         closedIds=sorted(row.id for row in rows if not is_open(row, today)),
         needsReviewIds=sorted(item.row.id for item in needs_review),
         duplicateIds=sorted(item.row.id for item in duplicates),
+        notScholarshipIds=sorted(row.id for row in rows if is_open(row, today) and not is_scholarship(row)),
     )
     return chunks, report
 

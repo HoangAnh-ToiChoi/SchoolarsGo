@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from chatbot.data.open_filter import to_vn_date
+from chatbot.data.scope_filter import is_scholarship
 from chatbot.schemas.data import ScholarshipRow
 
 SYNC_KEY = "scholarshipsSyncedAt"
@@ -23,6 +24,8 @@ UPSERT_SQL = (
     + ", ".join(f"{column} = EXCLUDED.{column}" for column in COLUMNS if column != "id")
     + ", synced_at = now()"
 )
+# Bài không phải học bổng chép từ lần trước thì gỡ, để nhánh SQL không trả chúng
+DELETE_SQL = "DELETE FROM scholarships WHERE id = ANY(%s)"
 STATE_SQL = (
     "INSERT INTO sync_state (key, value) VALUES (%s, %s) "
     "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()"
@@ -54,6 +57,11 @@ def watermark(rows: list[ScholarshipRow]) -> str | None:
 def sync_rows(cursor: Cursor, rows: list[ScholarshipRow]) -> int:
     if not rows:
         return 0
-    cursor.executemany(UPSERT_SQL, [row_params(row) for row in rows])
+    kept = [row for row in rows if is_scholarship(row)]
+    dropped = [row.id for row in rows if not is_scholarship(row)]
+    if kept:
+        cursor.executemany(UPSERT_SQL, [row_params(row) for row in kept])
+    if dropped:
+        cursor.execute(DELETE_SQL, (dropped,))
     cursor.execute(STATE_SQL, (SYNC_KEY, watermark(rows)))
-    return len(rows)
+    return len(kept)
