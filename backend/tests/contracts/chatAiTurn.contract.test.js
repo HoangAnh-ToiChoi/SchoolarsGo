@@ -129,8 +129,9 @@ test('lưu câu trả lời lỗi sau khi SSE đã mở → sự kiện error CH
 
   await chatAiTurnService.run(TURN, stream);
 
-  assert.equal(stream.sent.at(-1)[0], 'error');
-  assert.equal(stream.sent.at(-1)[1].code, 'CHAT_STREAM_FAILED');
+  assert.equal(stream.sent.at(-2)[0], 'error');
+  assert.equal(stream.sent.at(-2)[1].code, 'CHAT_STREAM_FAILED');
+  assert.deepEqual(stream.sent.at(-1), ['done', { conversationId: 'c1', intent: null, messageId: null }]);
   mock.restoreAll();
 });
 

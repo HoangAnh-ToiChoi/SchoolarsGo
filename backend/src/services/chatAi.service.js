@@ -48,7 +48,7 @@ class ChatAiService {
     ]);
     if (!conversation) throw new AppError(chatAiErrors.CONVERSATION_NOT_FOUND);
 
-    return { ...conversation, messages };
+    return { ...conversation, messages: messages.reverse() };
   }
 
   async deleteConversation(userId, conversationId) {

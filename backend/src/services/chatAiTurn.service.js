@@ -47,6 +47,8 @@ class ChatAiTurnService {
     } catch (err) {
       console.error('[ChatAi] lượt chat lỗi:', err.message);
       stream.send('error', this.#errorData(chatAiErrors.STREAM_FAILED));
+      // done luôn là sự kiện cuối để FE biết lượt đã kết thúc (chưa lưu được nên không có messageId)
+      stream.send('done', { conversationId: turn.conversationId, intent: null, messageId: null });
     } finally {
       chatAiService.endTurn(turn.userId);
     }

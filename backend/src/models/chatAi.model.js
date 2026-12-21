@@ -88,7 +88,8 @@ class ChatAiModel {
       .select(MESSAGE_COLUMNS)
       .eq('conversation_id', conversationId)
       .eq('user_id', userId)
-      .order('created_at', { ascending: true })
+      // `limit` tin MỚI nhất (mới trước); service đảo lại để hiện cũ trước
+      .order('created_at', { ascending: false })
       .limit(limit);
     if (error) throw error;
     return data || [];

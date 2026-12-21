@@ -36,7 +36,7 @@ function fakeModel({ consent = CONSENTED, conversations = [{ id: CONV, user_id: 
     scholarshipExists: async id => scholarships.includes(id),
     findConversations: async userId => conversations.filter(c => c.user_id === userId),
     findConversation: async (id, userId) => own(id, userId),
-    findMessages: async (id, userId) => (own(id, userId) ? [{ id: 'm1', role: 'user', content: 'hi' }] : []),
+    findMessages: async (id, userId) => (own(id, userId) ? [{ id: 'm2', role: 'assistant', content: 'đáp' }, { id: 'm1', role: 'user', content: 'hi' }] : []),
     findRecentMessages: async () => [...recent],
     createConversation: async row => {
       created.push(row);
@@ -103,7 +103,8 @@ test('listConversations / getConversation: chỉ thấy hội thoại của mìn
   assert.equal((await chatAiService.listConversations(USER)).length, 1);
   assert.equal((await chatAiService.listConversations(OTHER)).length, 0);
   const conversation = await chatAiService.getConversation(USER, CONV);
-  assert.equal(conversation.messages.length, 1);
+  // Model trả mới trước, service đảo lại thành cũ trước
+  assert.deepEqual(conversation.messages.map(m => m.id), ['m1', 'm2']);
   await rejectsWith(chatAiService.getConversation(OTHER, CONV), chatAiErrors.CONVERSATION_NOT_FOUND);
 });
 
