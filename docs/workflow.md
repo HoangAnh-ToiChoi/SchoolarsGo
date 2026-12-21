@@ -70,7 +70,7 @@ Mỗi PR vào `dev`/`main`:
    ▼
  CI xanh + người duyệt   → merge PR vào dev
    ▼
- Định kỳ                 dev → main · build:pages → nhánh gh-pages (bản demo)
+ Định kỳ                 dev → main (xem docs/release.md) · build:pages → nhánh gh-pages (bản demo)
 ```
 
 Ba điểm hay quên:
