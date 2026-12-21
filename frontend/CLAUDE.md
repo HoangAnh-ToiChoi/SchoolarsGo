@@ -70,38 +70,37 @@ pages/deadlines/
 - **XSS:** không `dangerouslySetInnerHTML` (bắt buộc thì qua `sanitizeHtml()`); URL từ dữ liệu qua `safeUrl()`; link tab mới có `rel="noopener noreferrer"`.
 - **Accessibility:** thẻ thật (`<button>`, `<a href>`, `<label>`); nút chỉ có icon có `aria-label`; icon trang trí `aria-hidden`; hover và focus nhìn thấy được.
 
-### 5.6 Thiết kế
+### 5.6 Thiết kế (UI 2.0)
 
-**Chỉ 5 màu**, khai báo duy nhất trong `src/index.css`:
+**Chỉ 5 màu gốc**, khai báo duy nhất trong `src/index.css` theo quy tắc 60·30·10 (nền trắng/xám sương, chữ mực `#1D1D1F`, đỏ `#CC2C2C` chỉ để bấm):
 
 | Màu | Mã | Dùng cho |
 |---|---|---|
-| primary | `#4F46E5` | nút chính, liên kết, "Du học" |
-| neutral | `#3F3F46` | chữ, viền, "Trong nước" |
-| success | `#067647` | hạn > 30 ngày |
-| warning | `#B54708` | hạn 11–30 ngày |
-| danger | `#B42318` | hạn ≤ 10 ngày, lỗi, xóa |
+| primary | `#CC2C2C` | nút chính (viên thuốc), 1 cụm nhấn tiêu đề, chấm hạn gấp ≤ 10 ngày, gạch chân tab chọn |
+| neutral | `#1D1D1F` | tiêu đề, chữ chính, nút phụ, nhãn "Du học", viền, nền tối `#111114` |
+| success | `#067647` | chấm hạn > 30 ngày, đạt điều kiện, thành công |
+| warning | `#B54708` | chấm hạn 11–30 ngày, cảnh báo |
+| danger | `#B42318` | lỗi form (kèm icon + chữ), xóa |
 
-- Component **không viết mã màu** (`#…`, `text-blue-500`): dùng token `brand-600`, `heading`, `fg`, `fg-muted`, `line`, `canvas`, `hover`, `urgent`/`soon`/`open`, `abroad`/`domestic`. Màu trong JS → `color()` ở `utils/palette.js`. Chưa làm chế độ tối.
+- Component **không viết mã màu** (`#…`, `text-blue-500`): dùng token `brand-600`, `brand-700`, `brand-50`, `heading`, `fg`, `fg-muted`, `line`, `canvas`, `canvas-dark`, `hover`, `urgent`/`soon`/`open`, `abroad`/`domestic`. Màu trong JS → `color()` ở `utils/palette.js` (màu trắng: `color('surface')`). Chưa làm chế độ tối.
 
 **Bố cục và trang**
 
-- **Bố cục:** header 64px (logo | tìm kiếm giữa | chuông + tài khoản), sidebar 256px `sticky`, lề nội dung `p-4 sm:p-6 lg:p-8`; dưới `lg` sidebar thành menu trượt (`Sheet`). **Thông báo** không có trang riêng: bấm chuông sổ danh sách (`notificationMenu`).
-- **Tìm kiếm:** một thanh duy nhất trên header, kết quả ở trang chủ. Chi tiết học bổng `/scholarships/:slug` (tạo bằng `scholarshipPath()`).
-- **Danh sách học bổng** dùng `ScholarshipGrid` + `ScholarshipCard`; danh sách đơn dạng dòng (học bổng | giấy tờ | trạng thái).
-- **Trang chi tiết** gói trong 1280×800: đầu trang (tên, nhãn, hành động bên phải) + cột chính | cột phụ `sticky`.
+- **Bố cục người dùng (Khuôn B & C):** không dùng sidebar trái; dùng Header 2 tầng (hàng 1: logo | ô tìm kiếm viên thuốc | chuông + avatar; hàng 2: dải 8 tab ngang), nội dung `max-w-app` (1240px); dưới `md` (768px) dùng thanh 5 tab cố định đáy (`h-tabbar` 68px). **Admin (Khuôn D)** giữ sidebar tối `240px` (`bg-canvas-dark`). **Thông báo** không có trang riêng: bấm chuông sổ danh sách (`notificationMenu`).
+- **Tìm kiếm:** một thanh viên thuốc duy nhất trên header, kết quả ở trang chủ. Chi tiết học bổng `/scholarships/:slug` (tạo bằng `scholarshipPath()`).
+- **Danh sách học bổng** dùng `ScholarshipGrid` + `ScholarshipCard`; nhãn "Du học" (viên mực đặc) và "Trong nước" (nền trắng viền mực) không dùng đỏ.
 - **Nút quay lại** luôn dùng `BackLink`, nhãn ghi tên trang sẽ về ("Đơn ứng tuyển"), không ghi "Quay lại".
-- Mỗi vùng chỉ 1 nút chính (nền tím). Nhãn luôn mang nghĩa; hạn nộp dùng `getDeadlineInfo()` (ngưỡng 10 và 30 ngày).
-- Lưới `auto-fill` + `minmax(min(Npx,100%),1fr)`; chữ không tràn (`min-w-0`, `truncate`). Lỗi lặp nhiều nơi → sửa ở component gốc.
+- Mỗi vùng chỉ 1 nút chính (đỏ đặc `rounded-pill`). Hạn nộp dùng `DeadlineBadge` / `getDeadlineInfo()` (ngưỡng 10 và 30 ngày, hiển thị chấm tròn + chữ trên nền trắng).
+- Lưới `auto-fill` + `minmax(min(270px,100%),1fr)`; chữ không tràn (`min-w-0`, `truncate`). Lỗi lặp nhiều nơi → sửa ở component gốc.
 
 **Kích thước và kiểu chữ**
 
 | | Giá trị |
 |---|---|
-| Điều khiển / mục sidebar | 40px / 38px |
-| Bo góc | thẻ 14px · ô con 10px · nút 8px |
+| Nút / ô nhập / vùng chạm | `44px` (`h-control`) · chip `32px` (`h-chip`) · tab đáy mobile `68px` (`h-tabbar`) |
+| Bo góc | nút & chip `9999px` (`rounded-pill`) · thẻ `20px` (`rounded-tile`) · khối lớn `24–32px` (`rounded-panel`/`rounded-modal`) · ô nhập `12px` (`rounded-input`) |
 | Khoảng cách | bội số 4 |
-| Font | Be Vietnam Pro |
-| Cỡ chữ | tiêu đề trang 24 · tiêu đề thẻ 17 · tiêu đề khối 15 · thân 13–14 · nhãn 11.5–12 |
+| Font | Be Vietnam Pro (400–800) · Playfair Display italic 600 (chỉ 1 cụm nhấn ở tiêu đề landing/đầu trang/auth) |
+| Cỡ chữ | tiêu đề trang `28` · tiêu đề thẻ `17` · tiêu đề khối `15` · thân `14–15` · nhãn `12` |
 
-- Icon Heroicons solid. Chuyển động 150–220ms. Không gradient, không emoji trang trí.
+- Không gradient, không icon trang trí màu đỏ, không emoji trang trí. Chuyển động 150–220ms, tôn trọng `prefers-reduced-motion`.

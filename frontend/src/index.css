@@ -2,15 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── BẢNG MÀU: toàn dự án chỉ có 5 màu gốc (cộng nền trắng). ĐỔI MÀU CHỈ SỬA 5 DÒNG NÀY.
+/* ── BẢNG MÀU UI 2.0: 5 màu gốc (cộng nền trắng). ĐỔI MÀU CHỈ SỬA 5 DÒNG NÀY.
    Giá trị là kênh R G B; tailwind.config.js tự pha các sắc đậm/nhạt từ đây. */
 :root {
-  --c-primary: 79 70 229; /* #4F46E5 tím chàm — nút, liên kết, mục đang chọn */
-  --c-neutral: 63 63 70; /* #3F3F46 xám than — chữ, tiêu đề, viền, nền phụ */
-  --c-success: 6 118 71; /* #067647 xanh lá — còn nhiều thời gian, thành công */
-  --c-warning: 181 71 8; /* #B54708 cam — sắp hết hạn, cảnh báo */
-  --c-danger: 180 35 24; /* #B42318 đỏ — gấp, lỗi, xóa */
-  --radius: 0.625rem;
+  --c-primary: 204 44 44; /* #CC2C2C đỏ thương hiệu — chỉ dùng cho nút bấm, từ nhấn, chấm hạn gấp, tab chọn */
+  --c-neutral: 29 29 31; /* #1D1D1F mực đen — tiêu đề, chữ chính, nút phụ, viền, nền tối */
+  --c-success: 6 118 71; /* #067647 xanh lá — hạn > 30 ngày, đạt điều kiện, thành công */
+  --c-warning: 181 71 8; /* #B54708 cam — hạn 11–30 ngày, cảnh báo */
+  --c-danger: 180 35 24; /* #B42318 đỏ lỗi — lỗi form, xóa */
+  --radius: 0.75rem;
 }
 
 @layer base {

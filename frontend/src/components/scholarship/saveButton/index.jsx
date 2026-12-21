@@ -9,7 +9,7 @@ import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { cn } from '~/utils/cn';
 
 // Nút lưu/bỏ lưu học bổng. Chưa đăng nhập thì nhắc đăng nhập.
-// withLabel: hiện cả chữ (trang chi tiết); mặc định chỉ có icon (thẻ học bổng).
+// withLabel: hiện cả chữ (trang chi tiết); mặc định nút tròn 36px chỉ có icon (thẻ học bổng UI 2.0).
 export default function SaveButton({ scholarshipId, withLabel = false, className }) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { data: saved } = useSavedScholarships();
@@ -28,6 +28,7 @@ export default function SaveButton({ scholarshipId, withLabel = false, className
   };
 
   const Icon = isSaved ? BookmarkIcon : BookmarkOutlineIcon;
+  const savedTone = isSaved ? 'border-brand-200 bg-brand-50 text-brand-600 hover:bg-brand-50' : '';
 
   return (
     <Button
@@ -36,14 +37,9 @@ export default function SaveButton({ scholarshipId, withLabel = false, className
       size={withLabel ? 'default' : 'icon'}
       onClick={handleClick}
       disabled={toggleSave.isPending}
-      // Có chữ thì chữ đã là tên nút; chỉ có icon thì cần aria-label
       aria-label={withLabel ? undefined : isSaved ? 'Bỏ lưu học bổng' : 'Lưu học bổng'}
       aria-pressed={isSaved}
-      className={cn(
-        withLabel ? 'h-control gap-1.5 px-3 text-ui-lg' : 'size-8',
-        isSaved && 'border-brand-200 bg-brand-50 text-brand-600',
-        className
-      )}
+      className={`${withLabel ? 'text-ui' : ''} ${cn(withLabel ? 'h-control gap-1.5 px-4' : 'size-9 border-line', savedTone, className)}`}
     >
       <Icon aria-hidden="true" />
       {withLabel && (isSaved ? 'Đã lưu' : 'Lưu học bổng')}

@@ -1,19 +1,25 @@
 import { Card } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 
-// Khung chờ cùng kích thước với ScholarshipCard để trang không bị nhảy khi tải xong
+// Khung chờ khớp kích thước và bố cục ScholarshipCard UI 2.0 để tránh nhảy bố cục khi tải xong
 export default function ScholarshipCardSkeleton() {
   return (
-    <Card className="flex flex-col gap-4 p-5" aria-hidden="true">
-      <div className="flex gap-1.5">
-        <Skeleton className="h-6 w-40" />
-        <Skeleton className="h-6 w-16" />
-        <Skeleton className="ml-auto size-8" />
+    <Card className="flex flex-col p-5" aria-hidden="true">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-6 w-20 rounded-pill" />
+          <Skeleton className="h-4 w-16 rounded-pill" />
+        </div>
+        <Skeleton className="size-9 rounded-pill" />
       </div>
-      <Skeleton className="h-5 w-3/4" />
-      <Skeleton className="h-4 w-1/2" />
-      <Skeleton className="h-14 w-full rounded-inner" />
-      <Skeleton className="h-6 w-28 self-center" />
+      <div className="mt-4 space-y-2">
+        <Skeleton className="h-5 w-4/5" />
+        <Skeleton className="h-4 w-3/5" />
+      </div>
+      <div className="mt-6 flex items-center justify-between gap-2 border-t border-line-soft pt-3.5">
+        <Skeleton className="h-chip w-32 rounded-pill" />
+        <Skeleton className="h-4 w-24 rounded-pill" />
+      </div>
     </Card>
   );
 }

@@ -42,31 +42,31 @@ export default {
         success: scale('success'),
         warning: scale('warning'),
         danger: scale('danger'),
-        // Tên dùng trong component mới
-        brand: scale('primary'),
+        // Tên dùng trong component UI 2.0 (nền trắng/xám sương, chữ mực #1D1D1F, đỏ #CC2C2C chỉ để bấm)
+        brand: { ...scale('primary'), 50: '#FFF1F2', 700: '#A82222', dark: '#FF6B6B', 'dark-soft': '#FF8A8A' },
         heading: tone('neutral'),
-        canvas: tone('neutral', 3),
+        canvas: { DEFAULT: '#F5F5F7', dark: '#111114' },
         surface: '#FFFFFF',
-        hover: tone('neutral', 6),
-        track: tone('neutral', 9),
-        line: { DEFAULT: tone('neutral', 13), soft: tone('neutral', 7), strong: tone('neutral', 24) },
-        fg: { DEFAULT: tone('neutral', 100, 45), secondary: tone('neutral', 100, 15), soft: tone('neutral'), muted: tone('neutral', 82) },
+        hover: tone('neutral', 5),
+        track: tone('neutral', 8),
+        line: { DEFAULT: '#E5E7EB', soft: '#F3F4F6', strong: '#D1D5DB' },
+        fg: { DEFAULT: tone('neutral'), secondary: '#3F3F46', soft: '#3F3F46', muted: '#6E6E73' },
         urgent: badge('danger'),
         soon: badge('warning'),
-        open: badge('success'),
-        abroad: badge('primary'),
-        domestic: badge('neutral'),
+        open: { fg: tone('success'), bg: '#E7F5EE', line: tone('success', 26) },
+        abroad: { fg: '#FFFFFF', bg: tone('neutral'), line: tone('neutral') },
+        domestic: { fg: tone('neutral'), bg: '#FFFFFF', line: tone('neutral') },
         // Token của shadcn/ui
         background: '#FFFFFF',
-        foreground: tone('neutral', 100, 45),
-        border: tone('neutral', 13),
-        input: tone('neutral', 13),
+        foreground: tone('neutral'),
+        border: '#E5E7EB',
+        input: '#E5E7EB',
         ring: tone('primary'),
-        card: { DEFAULT: '#FFFFFF', foreground: tone('neutral', 100, 45) },
-        popover: { DEFAULT: '#FFFFFF', foreground: tone('neutral', 100, 45) },
-        secondary: { DEFAULT: tone('neutral', 6), foreground: tone('neutral', 100, 45) },
-        muted: { DEFAULT: tone('neutral', 6), foreground: tone('neutral', 82) },
-        accent: { DEFAULT: tone('neutral', 6), foreground: tone('neutral', 100, 45) },
+        card: { DEFAULT: '#FFFFFF', foreground: tone('neutral') },
+        popover: { DEFAULT: '#FFFFFF', foreground: tone('neutral') },
+        secondary: { DEFAULT: tone('neutral'), foreground: '#FFFFFF' },
+        muted: { DEFAULT: '#F5F5F7', foreground: '#6E6E73' },
+        accent: { DEFAULT: tone('neutral', 5), foreground: tone('neutral') },
         destructive: { DEFAULT: tone('danger'), foreground: '#FFFFFF' },
         // Trang cũ (chưa làm lại) dùng thang ink: 950 sáng nhất → 100 đậm nhất
         ink: {
@@ -77,37 +77,47 @@ export default {
       },
       fontFamily: {
         sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
       },
       height: {
         header: '64px',
-        control: '40px', // điều khiển trong header, nút chuẩn
-        nav: '38px',     // mục sidebar, trường nhập form
-        filter: '34px',  // nút bộ lọc
+        control: '44px', // nút chuẩn, ô nhập form UI 2.0 (vùng chạm ≥ 44px)
+        chip: '32px',    // chip lọc, chip hạn nộp bo tròn
+        tabbar: '68px',  // thanh 5 tab cố định đáy trên điện thoại (< 768px)
+        nav: '38px',     // mục sidebar admin, điều hướng phụ
+        filter: '36px',  // nút lọc phụ
         calendar: '460px', // chiều cao khối lịch / sự kiện hạn nộp
       },
       width: {
-        sidebar: '256px',
+        sidebar: '240px',
         menu: '340px',          // khối cột tiến trình / menu ứng tuyển
-        'action-panel': '280px', // drawer điều hướng di động / panel hành động
+        'action-panel': '280px', // panel hành động
         drawer: '280px',
         'detail-panel': '360px', // dropdown thông báo / panel chi tiết
         'menu-lg': '360px',
         'user-menu': '248px',    // menu tài khoản người dùng
         'menu-sm': '248px',
       },
+      maxWidth: {
+        app: '1240px',     // chiều rộng tối đa Header + nội dung app
+        content: '1200px', // chiều rộng tối đa khung nội dung trang
+        search: '520px',   // ô tìm kiếm viên thuốc trên Header
+        auth: '420px',     // cột form Auth
+      },
       fontSize: {
-        // Design v2
-        'landing-hero': ['44px', { lineHeight: '52px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        // UI 2.0
+        'landing-hero': ['44px', { lineHeight: '52px', letterSpacing: '-0.025em', fontWeight: '800' }],
         'landing-section': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
-        'hero-title': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'hero-title': ['32px', { lineHeight: '40px', letterSpacing: '-0.025em', fontWeight: '800' }],
+        'auth-title': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '800' }],
         'display-sm': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
-        'page-title': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '700' }],
-        'stat': ['22px', { lineHeight: '28px', fontWeight: '700' }],
+        'page-title': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'stat': ['24px', { lineHeight: '30px', fontWeight: '800' }],
         'countdown': ['22px', { lineHeight: '1', fontWeight: '700' }],
         'card-title': ['17px', { lineHeight: '23px', letterSpacing: '-0.015em', fontWeight: '700' }],
-        'block-title': ['15px', { lineHeight: '20px', fontWeight: '700' }],
-        'ui-lg': ['14px', { lineHeight: '20px' }],
-        'ui': ['13px', { lineHeight: '18px' }],
+        'block-title': ['15px', { lineHeight: '22px', fontWeight: '700' }],
+        'ui-lg': ['15px', { lineHeight: '22px' }],
+        'ui': ['14px', { lineHeight: '21px' }],
         'label': ['12px', { lineHeight: '16px' }],
         'label-sm': ['11px', { lineHeight: '14px' }],
         'caption-sm': ['11px', { lineHeight: '14px' }],
@@ -123,33 +133,37 @@ export default {
         'caption':   ['0.75rem', { lineHeight: '1.4' }],
       },
       borderRadius: {
-        // Design v2
+        // UI 2.0
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
-        tile: '14px',   // thẻ
-        inner: '10px',  // ô con trong thẻ, ô tìm kiếm
-        control: '8px', // nút, mục menu
+        pill: '9999px',   // nút, chip lọc, chip hạn nộp, ô tìm kiếm
+        tile: '20px',     // thẻ học bổng, thẻ nội dung
+        panel: '24px',    // khối lớn
+        modal: '32px',    // modal / dải CTA lớn
+        inner: '12px',    // ô con trong thẻ, ô nhập form
+        control: '12px',  // ô nhập, mục menu
         // Legacy
-        'card': '0.75rem', 'button': '0.5rem', 'input': '0.5rem', 'badge': '0.25rem', 'tag': '9999px',
+        'card': '0.75rem', 'button': '0.5rem', 'input': '0.75rem', 'badge': '0.25rem', 'tag': '9999px',
       },
       spacing: {
         'page':          '2rem',
         'section':       '5rem',
-        'sticky-offset': '88px', // Header (64px) + khoảng cách (24px)
-        'sticky':        '88px',
-        'filter-top':    '72px', // Header (64px) + khoảng cách (8px)
+        'sticky-offset': '120px', // Header 2 tầng + khoảng cách
+        'sticky':        '120px',
+        'filter-top':    '72px',  // Header hàng 1 (64px) + 8px
         'filter':        '72px',
+        'tabbar':        '68px',  // Chiều cao MobileTabBar để ComparisonBar nâng lên tránh đè
         4.5:             '1.125rem', // 18px
         18:              '4.5rem',   // 72px
         21:              '5.25rem',  // 84px
       },
       boxShadow: {
-        // Design v2
-        tile: '0 1px 2px rgba(16,24,40,.04)',
-        'tile-hover': '0 12px 28px -12px color-mix(in srgb, rgb(var(--c-primary)) 35%, transparent), 0 2px 6px rgba(16,24,40,.05)',
-        menu: '0 16px 40px -12px rgba(16,24,40,.18), 0 2px 6px rgba(16,24,40,.05)',
-        search: '0 1px 2px rgba(16,24,40,.06), 0 6px 16px -6px rgba(16,24,40,.12)',
+        // UI 2.0
+        tile: '0 12px 32px -16px rgba(17,17,20,.18)',
+        'tile-hover': '0 18px 40px -16px rgba(17,17,20,.26)',
+        menu: '0 16px 40px -12px rgba(17,17,20,.18), 0 2px 6px rgba(17,17,20,.05)',
+        search: '0 1px 2px rgba(17,17,20,.06), 0 6px 16px -6px rgba(17,17,20,.10)',
         // Legacy
         'glow':    '0 0 20px color-mix(in srgb, rgb(var(--c-primary)) 25%, transparent)',
         'glow-lg': '0 0 40px color-mix(in srgb, rgb(var(--c-primary)) 35%, transparent)',
