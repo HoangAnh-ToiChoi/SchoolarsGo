@@ -166,3 +166,16 @@ async def test_run_model_records_timeouts_and_keeps_going(loaded_client):
     assert len(run.turns) == 1 and len(run.errors) == 1 and "ReadTimeout" in run.errors[0]
     report = build_report([run], [], {})
     assert report["models"][0]["passed"] is False
+
+
+def test_cli_smoke_chat_in_mock(tmp_path, monkeypatch, capsys):
+    from chatbot.cli.main import main
+
+    monkeypatch.setenv("CHATBOT_MODE", "mock")
+    queries = tmp_path / "q.txt"
+    queries.write_text("xin chào\nhạn nộp học bổng Chevening\n", encoding="utf-8")
+    main(["smokeChat", "--queries", str(queries), "--out-dir", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert "[greeting]" in out and "[sql]" in out
+    saved = json.loads(next(tmp_path.glob("smokeChat-*.json")).read_text(encoding="utf-8"))
+    assert len(saved["rows"]) == 5 and saved["rows"][-1]["history"] == 2
