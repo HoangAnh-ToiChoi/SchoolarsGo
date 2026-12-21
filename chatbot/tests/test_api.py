@@ -150,3 +150,35 @@ def test_oversized_body_returns_413():
     with TestClient(make_app()) as client:
         response = client.post("/v1/chat", content=body, headers=signed_headers(body))
     assert response.status_code == 413
+
+
+def test_chunked_oversized_body_returns_413():
+    body = b'{"message": "' + b"x" * 70_000 + b'"}'
+
+    def chunks():
+        for start in range(0, len(body), 8192):
+            yield body[start : start + 8192]
+
+    with TestClient(make_app()) as client:
+        response = client.post("/v1/chat", content=chunks(), headers=signed_headers(body))
+    assert response.status_code == 413
+
+
+def test_non_numeric_content_length_returns_413_not_500():
+    body = b'{"message": "hi"}'
+    headers = {**signed_headers(body), "content-length": "abc"}
+    with TestClient(make_app()) as client:
+        response = client.post("/v1/chat", content=body, headers=headers)
+    assert response.status_code in (400, 413)
+
+
+def test_missing_signature_rejected_before_reading_body():
+    def exploding_stream():
+        raise AssertionError("không được đọc body khi thiếu chữ ký")
+        yield b""
+
+    with TestClient(make_app()) as client:
+        response = client.post(
+            "/v1/chat", content=exploding_stream(), headers={"content-type": "application/json"}
+        )
+    assert response.status_code == 401

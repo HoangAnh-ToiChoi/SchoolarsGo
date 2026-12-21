@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
 from starlette.background import BackgroundTask
 
-from chatbot.api.auth import verify_signature
+from chatbot.api.auth import check_signature_headers, verify_signature
 from chatbot.api.errors import ApiError, register_errors
 from chatbot.api.sse import format_sse
 from chatbot.config.settings import Settings, get_settings, require
@@ -23,12 +23,23 @@ logger = logging.getLogger("scholarsgo.chatbot")
 SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 
+async def read_capped_body(request: Request, limit: int) -> bytes:
+    """Đọc từng khúc, dừng ngay khi vượt giới hạn: request chunked không có content-length vẫn bị chặn."""
+    declared = request.headers.get("content-length", "")
+    if declared and (not declared.isdigit() or int(declared) > limit):
+        raise ApiError(413, ErrorCode.PAYLOAD_TOO_LARGE)
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw.extend(chunk)
+        if len(raw) > limit:
+            raise ApiError(413, ErrorCode.PAYLOAD_TOO_LARGE)
+    return bytes(raw)
+
+
 async def read_signed_body(request: Request, settings: Settings, now: float) -> ChatRequest:
-    if int(request.headers.get("content-length") or 0) > settings.max_body_bytes:
-        raise ApiError(413, ErrorCode.PAYLOAD_TOO_LARGE)
-    raw = await request.body()
-    if len(raw) > settings.max_body_bytes:
-        raise ApiError(413, ErrorCode.PAYLOAD_TOO_LARGE)
+    # Kiểm header chữ ký + thời gian trước khi đọc body: người không có khóa không làm laptop đọc gì thêm
+    check_signature_headers(request.headers, now, settings.signature_max_skew_seconds)
+    raw = await read_capped_body(request, settings.max_body_bytes)
     verify_signature(settings.key, request.headers, raw, now, settings.signature_max_skew_seconds)
     return ChatRequest.model_validate_json(raw)
 
