@@ -226,3 +226,50 @@ jobs:
       - if: steps.changes.outputs.run == 'true'
         working-directory: ai
         run: uv run pytest -q
+
+  # Dịch vụ chatbot RAG (docs/plans/ragChatbot.md). Cùng cách với job ai: luôn báo kết quả để làm check bắt buộc được,
+  # tự bỏ qua khi chưa có chatbot/ hoặc PR không đổi chatbot/, contracts/chat/. Chỉ chạy chế độ mock, không tải model.
+  chatbot:
+    name: Chatbot (ruff + pytest, mock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # cần lịch sử để so với nhánh gốc
+
+      - name: chatbot/ hoặc contracts/chat/ có đổi không
+        id: changes
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if [ ! -f chatbot/pyproject.toml ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Chưa có chatbot/pyproject.toml: bỏ qua"
+          elif git diff --quiet "$BASE" HEAD -- chatbot contracts/chat .github/workflows/ci.yml; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Không đổi chatbot/, contracts/chat/ hay ci.yml: bỏ qua"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.changes.outputs.run == 'true'
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: chatbot/uv.lock
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: chatbot
+        run: uv sync --locked
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: chatbot
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: chatbot
+        env:
+          CHATBOT_MODE: mock # không gọi Ollama, Qdrant hay mạng ngoài
+        run: uv run pytest -q
