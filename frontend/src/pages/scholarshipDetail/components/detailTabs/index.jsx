@@ -4,20 +4,24 @@ import DocumentGrid from '~/pages/scholarshipDetail/components/detailTabs/docume
 import EmptyDetail from '~/pages/scholarshipDetail/components/detailTabs/emptyDetail';
 import TextContent from '~/pages/scholarshipDetail/components/detailTabs/textContent';
 
-// Nội dung chi tiết chia tab: mỗi lúc chỉ hiện một mục nên trang ngắn, không phải cuộn qua hết các mục.
-// Chỉ nhận những mục có dữ liệu (xem buildSections trong helper.js).
+// Nội dung chi tiết học bổng dạng tab gạch chân UI 2.0 (cuộn ngang mượt trên điện thoại).
 export default function DetailTabs({ sections }) {
   if (sections.length === 0) return <EmptyDetail />;
 
   return (
-    <Tabs defaultValue={sections[0].id} className="mt-6">
-      <TabsList className="max-w-full justify-start overflow-x-auto">
+    <Tabs defaultValue={sections[0].id} className="rounded-tile border border-line bg-surface p-5 shadow-tile sm:p-6">
+      <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-line bg-transparent p-0">
         {sections.map((section) => (
-          <TabsTrigger key={section.id} value={section.id}>
+          <TabsTrigger
+            key={section.id}
+            value={section.id}
+            className="h-11 shrink-0 rounded-none border-b-2 border-transparent bg-transparent px-3.5 font-medium text-fg-muted shadow-none transition-colors hover:text-heading data-[state=active]:border-brand-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-heading data-[state=active]:shadow-none"
+          >
             {section.title}
           </TabsTrigger>
         ))}
       </TabsList>
+
       {sections.map((section) => (
         <TabsContent key={section.id} value={section.id} className="mt-5">
           <SectionPanel section={section} />
@@ -27,12 +31,10 @@ export default function DetailTabs({ sections }) {
   );
 }
 
-// Chọn cách hiển thị theo loại dữ liệu của mục
 function SectionPanel({ section }) {
   const { id, text, items = [] } = section;
 
   if (text) return <TextContent>{text}</TextContent>;
-  // Dữ liệu chỉ có một đoạn văn (không xuống dòng) thì hiện như đoạn văn, không ép thành danh sách
   if (items.length === 1) return <TextContent>{items[0]}</TextContent>;
   if (id === 'documents') return <DocumentGrid items={items} />;
 

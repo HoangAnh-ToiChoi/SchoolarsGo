@@ -1,62 +1,86 @@
-import { ArrowTopRightOnSquareIcon, DocumentPlusIcon } from '@heroicons/react/16/solid';
+import { Link } from 'react-router-dom';
+import { ArrowTopRightOnSquareIcon, SparklesIcon } from '@heroicons/react/20/solid';
 
 import ExternalLink from '~/components/common/externalLink';
-import SaveButton from '~/components/scholarship/saveButton';
+import DeadlineBadge from '~/components/scholarship/deadlineBadge';
 import { Button } from '~/components/ui/button';
-import { Card } from '~/components/ui/card';
-import { cn } from '~/utils/cn';
-import DeadlineCountdown from '~/pages/scholarshipDetail/components/deadlineCountdown';
 import { getPrimaryLink } from '~/pages/scholarshipDetail/helpers';
 import { useCreateApplicationAction } from '~/pages/scholarshipDetail/hooks';
+import { formatCurrency, formatDate } from '~/utils/format';
+import { ROUTES } from '~/utils/routes';
+import { COVERAGE_LABELS, labelOf } from '~/utils/scholarship';
 
-// Khung hành động dính bên phải: đếm ngược hạn nộp, nút nộp đơn, tạo đơn ứng tuyển, lưu.
+// Cột hành động dính bên phải theo UI 2.0: hạn nộp, giá trị, 1 nút đỏ duy nhất "Bắt đầu ứng tuyển"
+// và thẻ phụ "Chưa chắc mình hợp? — Hỏi AI về học bổng này".
 export default function ActionPanel({ scholarship }) {
-  const { primary, sourceUrl, showSourceLink } = getPrimaryLink(scholarship);
+  const { primary } = getPrimaryLink(scholarship);
   const { handleCreateApplication, isPending } = useCreateApplicationAction(scholarship?.id);
 
+  const deadlineText = scholarship?.deadline ? formatDate(scholarship.deadline) : 'Chưa công bố';
+  const amountText = scholarship?.amount ? formatCurrency(scholarship.amount, scholarship.currency) : null;
+  const coverageText = labelOf(COVERAGE_LABELS, scholarship?.coverage);
+  const valueText = amountText || coverageText || 'Theo công bố của nhà tài trợ';
+
   return (
-    <div className="flex flex-col gap-3.5">
-      <Card role="region" aria-label="Nộp hồ sơ" className="p-5">
-        <DeadlineCountdown deadline={scholarship?.deadline} />
+    <div className="flex flex-col gap-4">
+      <section
+        aria-label="Nộp hồ sơ"
+        className="rounded-tile border border-line bg-surface p-5 shadow-tile"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-label font-semibold uppercase tracking-wide text-fg-muted">Hạn nộp</p>
+            <p className="mt-0.5 text-card-title text-heading">{deadlineText}</p>
+          </div>
+          <DeadlineBadge deadline={scholarship?.deadline} />
+        </div>
+
+        <dl className="mt-4 border-t border-line-soft pt-4 text-ui">
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-fg-muted">Giá trị</dt>
+            <dd className="text-right font-semibold text-heading">{valueText}</dd>
+          </div>
+        </dl>
+
+        <Button
+          type="button"
+          onClick={handleCreateApplication}
+          disabled={isPending}
+          className="mt-5 w-full"
+        >
+          {isPending ? 'Đang tạo đơn…' : 'Bắt đầu ứng tuyển'}
+        </Button>
+        <p className="mt-2 text-center text-label text-fg-muted">
+          Tạo đơn để theo dõi giấy tờ và nhận nhắc hạn.
+        </p>
 
         {primary?.isExternal && primary?.href && (
-          <Button asChild className="mt-4 h-10 w-full rounded-inner text-sm">
+          <Button asChild variant="outline" className="mt-3 w-full">
             <ExternalLink href={primary.href}>
               {primary.label}
               <ArrowTopRightOnSquareIcon aria-hidden="true" />
             </ExternalLink>
           </Button>
         )}
+      </section>
 
-        <div className={cn('flex flex-wrap gap-2', primary?.isExternal ? 'mt-2.5' : 'mt-4')}>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleCreateApplication}
-            disabled={isPending}
-            className="h-10 flex-1 gap-1.5 px-3 text-sm"
-          >
-            <DocumentPlusIcon aria-hidden="true" />
-            {isPending ? 'Đang tạo…' : 'Tạo đơn ứng tuyển'}
-          </Button>
-          <SaveButton scholarshipId={scholarship?.id} withLabel className="h-10 flex-1" />
+      <section
+        aria-label="Hỏi AI về học bổng"
+        className="rounded-tile border border-line bg-surface p-5 shadow-tile"
+      >
+        <div className="flex items-start gap-2.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-canvas text-heading">
+            <SparklesIcon className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-block-title text-heading">Chưa chắc mình hợp?</p>
+            <p className="mt-0.5 text-label text-fg-muted">Hỏi AI đánh giá nhanh cơ hội và giấy tờ cho học bổng này.</p>
+          </div>
         </div>
-      </Card>
-
-      {(scholarship?.source || showSourceLink) && (
-        <p className="text-center text-xs text-fg-muted">
-          {scholarship?.source && <>Nguồn: {scholarship.source}</>}
-          {scholarship?.source && showSourceLink && ' · '}
-          {showSourceLink && (
-            <ExternalLink
-              href={sourceUrl}
-              className="rounded-control font-semibold text-brand-600 outline-none hover:text-brand-700 hover:underline focus-visible:ring-2 focus-visible:ring-brand-600/40"
-            >
-              Xem bài đăng gốc
-            </ExternalLink>
-          )}
-        </p>
-      )}
+        <Button asChild variant="outline" className="mt-4 w-full">
+          <Link to={ROUTES.chat}>Hỏi AI</Link>
+        </Button>
+      </section>
     </div>
   );
 }
