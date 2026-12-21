@@ -55,3 +55,18 @@ Không có ảnh; số liệu từ `.data/smokeChat-20261221-232756.json`.
 - **Phân loại ý định tốt hơn hẳn 3B local:** "cách nấu phở bò" → `outOfScope` (câu mẫu, không truy xuất); câu nối tiếp "hạn nộp của học bổng đầu tiên" → `sql`, trả đúng 15/01/2027 kèm [1]. Model hay dùng SQL hơn RAG (8/13 lượt).
 - **Reranker chiếm ~2,9 GB:** Python 5,0 GB khi có cả bge-m3 + reranker. Chỉ chạy được khi không nạp model Ollama (sinh ở Groq), đúng như quyết định.
 - Vẫn thấy dữ liệu bẩn (fellowship, khóa học lẫn trong kết quả "học bổng"); câu "cái đó cần IELTS bao nhiêu" truy sai học bổng → cần đưa `scholarshipId` của lượt trước vào lịch sử (Express gửi kèm nguồn) ở Đợt B.
+
+## Lần 3 — giảm token suy luận, lọc dữ liệu, nguồn cho câu nối tiếp (23:46 giờ VN)
+
+Thay đổi trước khi chạy (feat/chatbotPart1 `358f124`, `4ab4c99`): `LLM_REASONING_EFFORT=low`, `LLM_MAX_TOKENS=700`; lọc 4 bản ghi không phải học bổng (visa guide ×2, khóa học, quỹ) → Qdrant 141 chunk, Postgres 107 dòng; sự kiện `sources` kèm `scholarshipId`, history gửi lại nguồn lượt trước. Cùng Groq `openai/gpt-oss-20b` + reranker bge.
+
+| Chỉ số (13 lượt) | Lần 2 | Lần 3 |
+|---|---|---|
+| Token ra mỗi lượt p50 | 1 210 | **367** |
+| Token vào mỗi lượt p50 | 3 137 | 2 818 |
+| Tới chữ đầu: 3 lượt đầu | 1,7–2,2 s | **1,2–1,6 s** |
+| Tới chữ đầu p50 (cả 13 lượt) | 16,5 s | 13,2 s |
+| RAM Python (bge-m3 + reranker) | 5,0 GB | 5,1 GB |
+
+- Vẫn bị 429 từ lượt 4: mỗi lượt gọi Groq 2 lần (understand + sinh) với ~3k token vào, gói free nhanh chạm trần token / phút. Khi không bị giới hạn, một lượt mất ~1,3–1,9 s. Với nhiều người thử cần gói trả phí hoặc gộp / rút prompt.
+- Câu nối tiếp "còn điều kiện để nộp thì sao?" giờ truy đúng học bổng RTP (lần 2 ra visa guide). "cái đó cần IELTS bao nhiêu?" sau lượt liệt kê nhiều học bổng vẫn mơ hồ → không lọc (đúng thiết kế: không chắc thì null).
