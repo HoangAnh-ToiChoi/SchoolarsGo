@@ -52,3 +52,49 @@ Ví dụ trước / sau làm sạch: cả 82 bản tóm tắt không đổi sau 
 - `clean()` không sửa gì trên dữ liệu thật; test hồi quy trên fixture giả vẫn giữ để chặn rác khi crawl `programs` (Phần 4).
 - Một số tiêu đề còn đuôi SEO (ví dụ "… | Study in UK | 140 Scholarships"), chưa xử lý.
 - Tiếp theo: encode trên Colab (GPU T4), kéo `vectors.parquet` về, nạp Qdrant, 10 truy vấn thử.
+
+## Lần chạy 2 · thêm chunk "Thông tin chính" (20:15 giờ VN)
+
+Cùng file xuất ở lần 1 (không đọc lại DB). Code: `feat/chatbotPart1` commit `08ecb32` (`data/key_info.py`). Lệnh: `prepare` rồi `hub push`.
+
+| Chỉ số | Lần 2 | Lần 1 |
+|---|---|---|
+| Học bổng vào chỉ mục | 89 (60 đủ chữ + 29 `needs_review` chỉ có "Thông tin chính") | 60 |
+| Chunk | 149 = 89 `#keyInfo` + 60 `#summary` | 60 |
+| Độ dài `#keyInfo` (ký tự) | TB 458 · min 330 · max 675 | — |
+| Độ dài mọi chunk (ký tự) | TB 466 · min 304 · max 675 | TB 477 · min 304 · max 614 |
+| `removeScholarshipIds` | 22 (chỉ học bổng đã đóng) | 51 |
+| Dataset HF | `Kundzai/scholarsgoRag` riêng tư · commit `ac4ed360` | `ce62c56b` |
+
+Cột có cấu trúc trong 89 học bổng đang mở: `provider`, `country`, `degree`, `language` 89 · `coverage` 66 · `deadline` 39 · `min_ielts` 12 · `min_gpa` 5 · `amount`, `university`, `field_of_study`, `intake` 0. `provider` dài hơn 80 ký tự (câu mô tả cào lẫn vào) ở 23 học bổng: bỏ khỏi chunk.
+
+Ví dụ `#keyInfo` (dữ liệu công khai):
+
+```
+National University of Singapore Scholarships 2027 for International Students › Thông tin chính
+
+Học bổng: National University of Singapore Scholarships 2027 for International Students
+Đơn vị cấp: National University of Singapore
+Quốc gia: Singapore
+Bậc học: Mọi bậc học (Any)
+Hạn nộp: chưa công bố
+Ngôn ngữ giảng dạy: English
+GPA tối thiểu: 3.5/4.0
+IELTS tối thiểu: 6
+Phạm vi tài trợ: Toàn phần (Full)
+Nguồn: https://scholarshiproar.com/national-university-of-singapore-scholarships/
+```
+
+```
+KTH Scholarships › Thông tin chính
+
+Học bổng: KTH Scholarships
+Đơn vị cấp: KTH Royal Institute of Technology in Sweden
+Quốc gia: Sweden
+Bậc học: Thạc sĩ (Master)
+Hạn nộp: 15/01/2027 (nhận hồ sơ tới hết ngày, giờ Việt Nam)
+Ngôn ngữ giảng dạy: English
+Nguồn: https://www.scholars4dev.com/kth-tuition-fee-waivers-for-non-eu-students/
+```
+
+Nhận xét: 50/89 học bổng mở không có hạn (`deadline` NULL), `min_gpa` / `min_ielts` rất thưa: nhánh SQL sẽ thường trả "chưa có thông tin" cho câu hỏi con số. Nên bổ sung dữ liệu ở bộ kéo học bổng hoặc ở Phần 4 (crawl `programs`).
