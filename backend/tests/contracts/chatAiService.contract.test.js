@@ -25,7 +25,7 @@ afterEach(() => {
 const rejectsWith = (promise, error) => assert.rejects(promise, { statusCode: error.statusCode, code: error.code });
 
 // Model giả có trạng thái: hội thoại thuộc về USER, tin nhắn lưu lại để kiểm
-function fakeModel({ consent = CONSENTED, conversations = [{ id: CONV, user_id: USER, title: 't', scholarship_id: null }], recent = [], profile = null, scholarships = [SCH] } = {}) {
+function fakeModel({ consent = CONSENTED, conversations = [{ id: CONV, user_id: USER, title: 't', scholarship_id: null }], recent = [], profile = null, scholarships = [SCH], saved = [] } = {}) {
   const inserted = [];
   const created = [];
   const own = (id, userId) => conversations.find(c => c.id === id && c.user_id === userId) ?? null;
@@ -38,6 +38,8 @@ function fakeModel({ consent = CONSENTED, conversations = [{ id: CONV, user_id: 
     findConversation: async (id, userId) => own(id, userId),
     findMessages: async (id, userId) => (own(id, userId) ? [{ id: 'm2', role: 'assistant', content: 'đáp' }, { id: 'm1', role: 'user', content: 'hi' }] : []),
     findRecentMessages: async () => [...recent],
+    findUserMessageByClientId: async (userId, clientId, conversationId) =>
+      saved.find(m => m.user_id === userId && m.client_message_id === clientId && (!conversationId || m.conversation_id === conversationId)) ?? null,
     createConversation: async row => {
       created.push(row);
       return { id: 'new-conv', scholarship_id: row.scholarshipId ?? null };
@@ -204,4 +206,70 @@ test('startTurn: đang có lượt chạy → 429; lỗi chuẩn bị lượt th
   await rejectsWith(chatAiService.startTurn(USER, { conversationId: 'khong-co', message: 'hi' }), chatAiErrors.CONVERSATION_NOT_FOUND);
   const turn = await chatAiService.startTurn(USER, { conversationId: CONV, message: 'ba' });
   assert.equal(turn.message, 'ba');
+});
+
+const CLIENT_ID = '55555555-5555-4555-8555-555555555555';
+const OTHER_CLIENT_ID = '66666666-6666-4666-8666-666666666666';
+
+test('chatAiMessageSchema: clientMessageId tùy chọn, phải là uuid', () => {
+  assert.equal(chatAiMessageSchema.safeParse({ message: 'hi', clientMessageId: CLIENT_ID }).success, true);
+  assert.equal(chatAiMessageSchema.safeParse({ message: 'hi', clientMessageId: null }).success, true);
+  assert.equal(chatAiMessageSchema.safeParse({ message: 'hi', clientMessageId: 'abc' }).success, false);
+});
+
+test('startTurn: lần đầu có clientMessageId thì lưu câu hỏi kèm khóa', async () => {
+  const { inserted } = fakeModel();
+
+  await chatAiService.startTurn(USER, { conversationId: CONV, message: 'hi', clientMessageId: CLIENT_ID });
+
+  assert.deepEqual(inserted[0], { conversation_id: CONV, user_id: USER, role: 'user', content: 'hi', client_message_id: CLIENT_ID });
+});
+
+test('startTurn: thử lại cùng clientMessageId không lưu lại câu hỏi, lịch sử bỏ bản trùng và câu trả lời dở', async () => {
+  const saved = [{ id: 'q2', conversation_id: CONV, user_id: USER, client_message_id: CLIENT_ID }];
+  // Mới trước: câu trả lời dở của lần trước, câu hỏi đã lưu, rồi lượt cũ
+  const recent = [
+    { id: 'a2', role: 'assistant', content: 'dở', sources: [] },
+    { id: 'q2', role: 'user', content: 'Cái đó cần IELTS bao nhiêu?', sources: [] },
+    { id: 'a1', role: 'assistant', content: 'Chevening là học bổng của UK', sources: [] },
+    { id: 'q1', role: 'user', content: 'Chevening là gì?', sources: [] },
+  ];
+  const { inserted } = fakeModel({ saved, recent });
+
+  const turn = await chatAiService.startTurn(USER, { conversationId: CONV, message: 'Cái đó cần IELTS bao nhiêu?', clientMessageId: CLIENT_ID });
+
+  assert.equal(inserted.length, 0);
+  assert.deepEqual(turn.history.map(t => t.content), ['Chevening là gì?', 'Chevening là học bổng của UK']);
+});
+
+test('startTurn: khác clientMessageId thì vẫn lưu câu hỏi mới', async () => {
+  const saved = [{ id: 'q2', conversation_id: CONV, user_id: USER, client_message_id: CLIENT_ID }];
+  const { inserted } = fakeModel({ saved });
+
+  await chatAiService.startTurn(USER, { conversationId: CONV, message: 'hi', clientMessageId: OTHER_CLIENT_ID });
+
+  assert.equal(inserted.length, 1);
+  assert.equal(inserted[0].client_message_id, OTHER_CLIENT_ID);
+});
+
+test('startTurn: hội thoại mới lỗi trước khi FE nhận conversationId, thử lại dùng lại hội thoại đã tạo', async () => {
+  const saved = [{ id: 'q1', conversation_id: CONV, user_id: USER, client_message_id: CLIENT_ID }];
+  const { inserted, created } = fakeModel({ saved });
+
+  const turn = await chatAiService.startTurn(USER, { conversationId: null, message: 'hi', clientMessageId: CLIENT_ID });
+
+  assert.equal(turn.conversationId, CONV);
+  assert.equal(created.length, 0);
+  assert.equal(inserted.length, 0);
+});
+
+test('startTurn: clientMessageId của người khác không được dùng lại (tạo hội thoại mới)', async () => {
+  const saved = [{ id: 'q1', conversation_id: CONV, user_id: USER, client_message_id: CLIENT_ID }];
+  const { inserted, created } = fakeModel({ saved });
+
+  const turn = await chatAiService.startTurn(OTHER, { message: 'hi', clientMessageId: CLIENT_ID });
+
+  assert.equal(turn.conversationId, 'new-conv');
+  assert.equal(created.length, 1);
+  assert.equal(inserted.length, 1);
 });

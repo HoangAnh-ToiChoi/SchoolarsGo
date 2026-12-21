@@ -11,6 +11,8 @@ const chatAiMessageSchema = z.object({
     .trim()
     .min(1, 'Nội dung tin nhắn không được rỗng')
     .max(CHAT_AI_MESSAGE_MAX, `Tin nhắn không được vượt quá ${CHAT_AI_MESSAGE_MAX} ký tự`),
+  // FE tạo một lần cho mỗi câu hỏi, giữ nguyên khi bấm "Thử lại": câu hỏi không bị lưu hai lần
+  clientMessageId: z.string().uuid('clientMessageId không hợp lệ').nullish(),
 });
 
 const conversationParamsSchema = z.object({

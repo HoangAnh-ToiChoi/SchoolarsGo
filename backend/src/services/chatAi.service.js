@@ -77,27 +77,47 @@ class ChatAiService {
     activeTurns.delete(userId);
   }
 
-  async #prepareTurn(userId, { conversationId, scholarshipId, message }) {
+  async #prepareTurn(userId, { conversationId, scholarshipId, message, clientMessageId }) {
     const consent = await chatAiModel.findConsent(userId);
     if (!this.#toConsent(consent).chat) throw new AppError(chatAiErrors.CONSENT_REQUIRED);
 
-    const conversation = conversationId
-      ? await this.#ownConversation(userId, conversationId)
+    // "Thử lại": câu hỏi đã lưu ở lần trước thì dùng lại, kể cả hội thoại mới mà FE chưa kịp nhận conversationId
+    const retried = clientMessageId
+      ? await chatAiModel.findUserMessageByClientId(userId, clientMessageId, conversationId)
+      : null;
+    const ownId = retried?.conversation_id ?? conversationId;
+    const conversation = ownId
+      ? await this.#ownConversation(userId, ownId)
       : await this.#newConversation(userId, scholarshipId, message);
     const [recent, profile] = await Promise.all([
-      chatAiModel.findRecentMessages(conversation.id, userId, CHAT_AI_HISTORY_MESSAGES),
+      chatAiModel.findRecentMessages(conversation.id, userId, CHAT_AI_HISTORY_MESSAGES + (retried ? 2 : 0)),
       chatAiModel.findChatProfile(userId),
     ]);
-    await chatAiModel.insertMessage({ conversation_id: conversation.id, user_id: userId, role: 'user', content: message });
+    if (!retried) {
+      await chatAiModel.insertMessage({
+        conversation_id: conversation.id,
+        user_id: userId,
+        role: 'user',
+        content: message,
+        ...(clientMessageId && { client_message_id: clientMessageId }),
+      });
+    }
 
     return {
       userId,
       conversationId: conversation.id,
       scholarshipId: conversation.scholarship_id,
       message,
-      history: recent.reverse().map(row => this.#toTurn(row)),
+      history: this.#historyBefore(recent, retried?.id).reverse().map(row => this.#toTurn(row)),
       profile: this.#toChatProfile(profile),
     };
+  }
+
+  // `recent` mới trước. Thử lại: bỏ câu hỏi đã lưu và mọi tin sau nó (câu trả lời dở) để lịch sử không chứa bản trùng
+  #historyBefore(recent, retriedId) {
+    if (!retriedId) return recent;
+    const index = recent.findIndex(row => row.id === retriedId);
+    return recent.slice(index + 1, index + 1 + CHAT_AI_HISTORY_MESSAGES);
   }
 
   async #ownConversation(userId, conversationId) {

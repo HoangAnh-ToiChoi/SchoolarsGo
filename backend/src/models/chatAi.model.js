@@ -6,7 +6,7 @@ const CHAT_PROFILE_COLUMNS =
   'gpa, gpa_scale, certificates, english_level, target_country, target_major, target_degree, target_intake, current_degree, major, nationality';
 const CONVERSATION_COLUMNS = 'id, title, scholarship_id, created_at, updated_at';
 const MESSAGE_COLUMNS = 'id, role, content, sources, mode, incomplete, created_at';
-const HISTORY_COLUMNS = 'role, content, sources';
+const HISTORY_COLUMNS = 'id, role, content, sources';
 
 // Mọi truy vấn hội thoại / tin nhắn lọc theo user_id: không phải của mình thì như không tồn tại (404)
 class ChatAiModel {
@@ -106,6 +106,20 @@ class ChatAiModel {
       .limit(limit);
     if (error) throw error;
     return data || [];
+  }
+
+  /** Câu hỏi đã lưu ở lần gửi trước (cùng clientMessageId); không truyền conversationId thì tìm trong mọi hội thoại của người dùng. */
+  async findUserMessageByClientId(userId, clientMessageId, conversationId) {
+    let query = getSupabase()
+      .from('chat_ai_messages')
+      .select('id, conversation_id')
+      .eq('user_id', userId)
+      .eq('client_message_id', clientMessageId)
+      .eq('role', 'user');
+    if (conversationId) query = query.eq('conversation_id', conversationId);
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (error) throw error;
+    return data;
   }
 
   async insertMessage(row) {
