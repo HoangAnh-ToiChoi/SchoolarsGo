@@ -464,6 +464,11 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
       return json(route, { success: true, data: { updated: state.notifications.length } });
     }
 
+    // Chat history
+    if (method === 'GET' && path === '/chat/history') {
+      return json(route, { success: true, data: [] });
+    }
+
     return json(route, { success: false, message: `Unmocked E2E endpoint: ${method} ${path}` }, 404);
   });
 

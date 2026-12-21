@@ -25,9 +25,11 @@ const REDESIGNED_PAGES = [
     path: '/applications/40000000-0000-4000-8000-000000000001',
     waitForHeading: /MEXT Research Student Scholarship/,
   },
-  { name: 'deadlines', path: '/deadlines', waitForHeading: /Lịch deadline/ },
+  { name: 'deadlines', path: '/deadlines', waitForHeading: /Lịch (deadline|hạn nộp)/ },
   { name: 'recommend', path: '/recommend', waitForHeading: /Gợi ý cho bạn/ },
-  { name: 'profile', path: '/dashboard?tab=profile', waitForHeading: /Hồ sơ cá nhân|Hồ sơ học thuật|Theo dõi học bổng/ },
+  { name: 'dashboard', path: '/dashboard', waitForHeading: /Chào / },
+  { name: 'profile', path: '/profile', waitForHeading: /Thông tin cá nhân|Hồ sơ|Nguyễn Minh Anh|Tài khoản/ },
+  { name: 'chat', path: '/chat', waitForHeading: /Hỏi AI|ScholarsBot/ },
 ];
 
 async function collectOverflowReport(page) {
@@ -177,12 +179,16 @@ for (const vp of VIEWPORTS) {
       }
 
       if (target.name === 'profile') {
+        // Kiểm tra mục Nhắc học bổng mới tại /profile?section=alerts
+        await page.goto('/profile?section=alerts');
         await expect(
           page.getByText('Thạc sĩ · Từ khóa: Artificial Intelligence · Nhật Bản · Toàn phần (Full)'),
         ).toBeVisible();
+        await waitForLayoutStable(page);
         await assertNoHorizontalOverflow(page, `${vp.name}:profile+alerts`);
 
-        // Mở dialog Điền nhanh từ CV ở cả trạng thái chọn file và bảng xác nhận
+        // Mở mục Hồ sơ học tập và kiểm tra dialog Điền nhanh từ CV ở cả trạng thái chọn file và bảng xác nhận
+        await page.goto('/profile?section=academic');
         await page.getByRole('button', { name: 'Điền nhanh từ CV' }).click();
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
