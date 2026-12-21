@@ -221,7 +221,7 @@ Vượt mục tiêu thì cắt theo thứ tự: giảm ứng viên rerank → gi
 | qwen3 4b instruct-2507 | 8,3 / 19,5 s | 4,3 s | 18,7 tok/s | 5,4 s | 2,9 GB | +1,0 GB | vàng | không đạt |
 | gemma3 4b | 33,5 / 45,2 s | 9,7 s | 14,1 tok/s | 20,7 s | 2,8 GB | +4,4 GB | đỏ | không đạt |
 
-bge-m3 fp16 MPS thật: Python +2,1–2,3 GB (không phải ~1,1 GB như ước lượng). Encode câu hỏi tranh GPU với Ollama. Đề xuất cho Phần 2 (chờ nhóm duyệt): model mặc định `llama3.2:3b-instruct-q4_K_M`, `num_ctx` 4096 thay 8192, không nạp reranker local (hoặc CPU, ít ứng viên, đo lại); Groq qua `LLM_BASE_URL` là phương án dự phòng khi demo.
+bge-m3 fp16 MPS thật: Python +2,1–2,3 GB (không phải ~1,1 GB như ước lượng). Encode câu hỏi tranh GPU với Ollama. **Đã duyệt 21/12 (23:06):** model mặc định `llama3.2:3b-instruct-q4_K_M`, `num_ctx` 4096 thay 8192, không nạp reranker local (hoặc CPU, ít ứng viên, đo lại); Groq qua `LLM_BASE_URL` là phương án dự phòng khi demo.
 
 ## 9. Colab, Hugging Face, Groq
 
@@ -392,3 +392,4 @@ Kết luận giữ nguyên: bắt đầu bằng RAG chunk + hybrid + rerank; Gra
 | 21/12 | Thêm bước làm sạch tài liệu trước khi chunk (mục 5). Không thêm giám sát lúc chạy / vòng cải tiến liên tục vì nhóm chỉ dùng một model nhỏ trên laptop |
 | 21/12 | Chốt sau review: lịch sử + đồng ý ở Supabase qua Express; laptop lấy dữ liệu qua route nội bộ Express; ngrok tới khi có tên miền; gộp `/chat` cũ; Phần 1–5 bắt buộc; LangGraph từ đầu; spike không đạt thì sinh trên Groq; thêm nhánh lai sql + rag, so sánh, gợi ý theo hồ sơ; bắt đầu không chờ MUST |
 | 21/12 | Không dùng Airflow: pipeline dữ liệu điều phối bằng CLI (RAM M2 8 GB), DAG chỉ vẽ sơ đồ. Dashboard dùng **Grafana thật** đọc Postgres local: khi có log chat (Phần 2/3) thêm bảng `turn_metrics` (conversationId đã băm, phiên bản A/B, ý định, độ trễ từng node, token vào/ra, số lần gọi tool, model + revision, thời điểm) và service Grafana trong `chatbot/docker-compose.yml` (127.0.0.1, `mem_limit` ~200m, datasource Postgres và dashboard JSON nằm trong repo) |
+| 21/12 | Sau spike T9: sinh local bằng `llama3.2:3b-instruct-q4_K_M`, `num_ctx` 4096, không nạp reranker local (giữ thứ tự RRF; rerank CPU ít ứng viên chỉ khi đo lại đạt); Groq qua `LLM_BASE_URL` là dự phòng khi demo |
