@@ -27,3 +27,4 @@
 
 | Ngày | Platform | Việc | Kết quả chính | Ghi chú |
 |---|---|---|---|---|
+| 2026-12-21 | Laptop M2 · Supabase · HF | Xuất học bổng production + làm sạch, chunk | 111 học bổng → 89 mở → 60 vào chỉ mục, 60 chunk (TB 477 ký tự); chỉ có `summary` | [ghi chú](2026-12-21-laptop-exportPrepare.md) · dataset `ce62c56b` |
