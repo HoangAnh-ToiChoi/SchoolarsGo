@@ -1,41 +1,19 @@
 import asyncio
-import dataclasses
 import json
 import re
-from pathlib import Path
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from chatbot.auth import sign
-from chatbot.config import Settings
-from chatbot.events import EVENT_NAMES
-from chatbot.main import create_app
-from chatbot.mock import MOCK_DEPS
+from chatbot.schemas.events import EVENT_NAMES
+from tests.conftest import CONTRACTS, NOW, make_app, signed_headers
 
-CONTRACTS = Path(__file__).resolve().parents[2] / "contracts" / "chat"
-KEY = "test-key"
-NOW = 1_800_000_000
 SSE_BLOCK = re.compile(r"event: (\w+)\ndata: (.+)\n\n")
 
 
 def contract_text(name: str) -> str:
     return (CONTRACTS / name).read_text(encoding="utf-8")
-
-
-def signed_headers(body: bytes, timestamp: int = NOW, user_id: str = "u-1", key: str = KEY) -> dict[str, str]:
-    return {
-        "x-timestamp": str(timestamp),
-        "x-user-id": user_id,
-        "x-signature": sign(key, str(timestamp), user_id, body),
-        "content-type": "application/json",
-    }
-
-
-def make_app(**deps_overrides):
-    deps = dataclasses.replace(MOCK_DEPS, **deps_overrides)
-    return create_app(Settings(key=KEY), deps=deps, clock=lambda: NOW)
 
 
 async def post_chat(app, body: bytes) -> httpx.Response:

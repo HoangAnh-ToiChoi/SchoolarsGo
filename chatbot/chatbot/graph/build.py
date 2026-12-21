@@ -3,32 +3,34 @@ from collections.abc import AsyncIterator
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
-from chatbot.chat_queue import ChatQueue, Ticket
-from chatbot.deps import Deps
-from chatbot.nodes.flow import choose_branch, done_node, queue_node, route_node
+from chatbot.graph.chat_queue import ChatQueue, Ticket
+from chatbot.graph.deps import Deps
+from chatbot.graph.routing import BRANCHES, choose_branch
+from chatbot.graph.state import ChatState
+from chatbot.nodes.flow import done_node, queue_node, route_node
 from chatbot.nodes.generate import make_generate_node
 from chatbot.nodes.replies import greeting_node, out_of_scope_node
 from chatbot.nodes.retrieve import make_rag_node, make_sql_node
 from chatbot.nodes.understand import make_understand_node
-from chatbot.schemas import ChatRequest
-from chatbot.state import ChatState
-
-BRANCHES = ("greeting", "outOfScope", "sql", "rag")
+from chatbot.schemas.chat import ChatRequest
 
 
 def build_graph(deps: Deps) -> CompiledStateGraph:
     """queue → understand → route → (greeting | outOfScope | sql | rag | sql + rag) → generate → done."""
     builder = StateGraph(ChatState)
-    builder.add_node("queue", queue_node)
-    builder.add_node("understand", make_understand_node(deps))
-    builder.add_node("route", route_node)
-    builder.add_node("greeting", greeting_node)
-    builder.add_node("outOfScope", out_of_scope_node)
-    builder.add_node("sql", make_sql_node(deps))
-    builder.add_node("rag", make_rag_node(deps))
-    builder.add_node("generate", make_generate_node(deps))
-    builder.add_node("done", done_node)
-
+    nodes = {
+        "queue": queue_node,
+        "understand": make_understand_node(deps),
+        "route": route_node,
+        "greeting": greeting_node,
+        "outOfScope": out_of_scope_node,
+        "sql": make_sql_node(deps),
+        "rag": make_rag_node(deps),
+        "generate": make_generate_node(deps),
+        "done": done_node,
+    }
+    for name, node in nodes.items():
+        builder.add_node(name, node)
     builder.add_edge(START, "queue")
     builder.add_edge("queue", "understand")
     builder.add_edge("understand", "route")

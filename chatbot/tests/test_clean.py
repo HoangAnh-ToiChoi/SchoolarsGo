@@ -1,25 +1,18 @@
 import json
 import unicodedata
-from pathlib import Path
 
 import pytest
 
 from chatbot.data.clean import CLEAN_VERSION, clean_scholarship, clean_text, dedupe
-from chatbot.data.records import ScholarshipRow
-
-FIXTURES = Path(__file__).parent / "fixtures"
-
-
-def sample_rows() -> list[ScholarshipRow]:
-    lines = (FIXTURES / "scholarships.sample.jsonl").read_text(encoding="utf-8").splitlines()
-    return [ScholarshipRow.model_validate_json(line) for line in lines]
+from chatbot.schemas.data import ScholarshipRow
+from tests.conftest import FIXTURES
 
 
-def test_regression_on_fixture():
+def test_regression_on_fixture(sample_rows):
     # Hồi quy trước / sau: clean() đổi làm lệch file mẫu thì xem diff, đúng ý thì sinh lại, tăng CLEAN_VERSION
     expected = json.loads((FIXTURES / "scholarships.cleaned.json").read_text(encoding="utf-8"))
     actual = {}
-    for row in sample_rows():
+    for row in sample_rows:
         item = clean_scholarship(row)
         actual[row.id] = {"title": item.title, "needsReview": item.needsReview, "blocks": item.blocks}
     assert actual == expected
@@ -74,8 +67,8 @@ def test_short_result_needs_review():
     assert item.needsReview
 
 
-def test_dedupe_keeps_latest_and_ignores_empty():
-    rows = {row.id[-2:]: row for row in sample_rows()}
+def test_dedupe_keeps_latest_and_ignores_empty(sample_rows):
+    rows = {row.id[-2:]: row for row in sample_rows}
     items = [clean_scholarship(rows[key]) for key in ("01", "05", "09")]
     kept, dropped = dedupe(items)
     assert [item.row.id[-2:] for item in dropped] == ["01"]

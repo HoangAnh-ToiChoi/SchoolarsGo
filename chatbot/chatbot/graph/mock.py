@@ -5,10 +5,12 @@ Dùng cho CI và cho FE / Express làm song song.
 
 import re
 import unicodedata
-from collections.abc import AsyncIterator
 
-from chatbot.deps import Deps, Doc, NumberedDoc, Understanding
-from chatbot.schemas import ChatRequest, Intent
+from chatbot.graph.deps import Deps
+from chatbot.llm.answer import make_complete
+from chatbot.llm.mock import MockChat
+from chatbot.retrieval.rerank import KeepOrderReranker
+from chatbot.schemas.chat import ChatRequest, Doc, Intent, Understanding
 
 MOCK_MODEL = "mock"
 GREETING = re.compile(r"^(xin chào|chào|hello|hi|alo)\b")
@@ -81,16 +83,11 @@ async def search_rag(understanding: Understanding) -> list[Doc]:
     return [CHEVENING_ELIGIBILITY, IELTS_HANDBOOK]
 
 
+_RERANKER = KeepOrderReranker()
+
+
 async def rerank(understanding: Understanding, docs: list[Doc]) -> list[Doc]:
-    return docs[:5]
-
-
-async def complete(request: ChatRequest, docs: list[NumberedDoc]) -> AsyncIterator[str]:
-    citations = " ".join(sorted({f"[{doc.n}]" for doc in docs}))
-    answer = f"Đây là câu trả lời mẫu dựa trên {len(docs)} đoạn tài liệu {citations}."
-    for word in answer.split(" ")[:-1]:
-        yield word + " "
-    yield answer.split(" ")[-1]
+    return await _RERANKER.rerank(understanding.rewrittenVi, docs)
 
 
 MOCK_DEPS = Deps(
@@ -99,5 +96,5 @@ MOCK_DEPS = Deps(
     search_sql=search_sql,
     search_rag=search_rag,
     rerank=rerank,
-    complete=complete,
+    complete=make_complete(MockChat()),
 )

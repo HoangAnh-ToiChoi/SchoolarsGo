@@ -1,8 +1,8 @@
 from langgraph.types import StreamWriter
 
-from chatbot.deps import Deps
-from chatbot.events import event
-from chatbot.state import ChatState
+from chatbot.graph.deps import Deps
+from chatbot.graph.state import ChatState
+from chatbot.schemas.events import event
 
 
 def make_sql_node(deps: Deps):

@@ -1,20 +1,13 @@
-from datetime import date
 from pathlib import Path
 
-from chatbot.cli import main
+from chatbot.cli.main import main
 from chatbot.data.chunk import MAX_CHUNK_CHARS, handbook_chunks, slugify, split_long
-from chatbot.data.prepare import prepare, read_chunks, read_rows
-
-FIXTURES = Path(__file__).parent / "fixtures"
-TODAY = date(2026, 12, 21)
+from chatbot.data.prepare import read_chunks
+from tests.conftest import SAMPLE_JSONL, fixture_id
 
 
-def fixture_id(suffix: str) -> str:
-    return f"00000000-0000-4000-8000-0000000000{suffix}"
-
-
-def test_prepare_fixture_report():
-    chunks, report = prepare(read_rows(FIXTURES / "scholarships.sample.jsonl"), None, TODAY)
+def test_prepare_fixture_report(prepared):
+    chunks, report = prepared
     assert report.total == 20
     assert report.closedIds == [fixture_id(s) for s in ("06", "07", "19")]
     assert report.needsReviewIds == [fixture_id(s) for s in ("03", "09", "20")]
@@ -24,8 +17,7 @@ def test_prepare_fixture_report():
     assert fixture_id("18") in {chunk.scholarshipId for chunk in chunks}  # hạn hôm nay vẫn mở
 
 
-def test_scholarship_chunk_has_breadcrumb_and_metadata():
-    chunks, _ = prepare(read_rows(FIXTURES / "scholarships.sample.jsonl"), None, TODAY)
+def test_scholarship_chunk_has_breadcrumb_and_metadata(chunks):
     chunk = next(c for c in chunks if c.chunkId == f"scholarship:{fixture_id('02')}#eligibility")
     assert chunk.text.startswith("Học bổng Giả Đại học Melbourne › Điều kiện\n\n- Có bằng cử nhân")
     assert (chunk.kind, chunk.country) == ("scholarship", "Australia")
@@ -58,7 +50,7 @@ def test_slugify_vietnamese():
 
 
 def test_cli_prepare_writes_parquet_and_report(tmp_path):
-    source = str(FIXTURES / "scholarships.sample.jsonl")
+    source = str(SAMPLE_JSONL)
     main(["prepare", "--in", source, "--handbook", str(tmp_path), "--out", str(tmp_path)])
     assert (tmp_path / "prepare.report.json").exists()
     assert len(read_chunks(tmp_path / "chunks.parquet")) > 0

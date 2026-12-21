@@ -62,8 +62,12 @@ Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", m
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `CHATBOT_MODE` | `mock` | `mock`: không gọi Ollama, Qdrant, mạng ngoài. `live` thêm ở Đợt B |
-| `CHATBOT_KEY` | (bắt buộc) | khóa HMAC chung với Express; thiếu thì không khởi động |
+| `CHATBOT_KEY` | (bắt buộc với `serve`) | khóa HMAC chung với Express; thiếu thì không khởi động |
 | `DATABASE_URL` | | Postgres local (lệnh `migrate`) |
+| `QDRANT_URL` | `http://127.0.0.1:6333` | lệnh `load`, `search` |
+| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | Ollama local | lệnh `llm`; API live ở Phần 2 |
+| `HF_TOKEN`, `HF_DATASET_REPO` | | lệnh `hub` |
+| `ENCODE_DEVICE` | tự chọn | `mps` trên M2, `cuda:0` trên Colab |
 
 ## Test
 
@@ -74,19 +78,28 @@ uv run ruff check . && uv run ruff format --check .
 
 ## Cấu trúc
 
-| Đường dẫn | Việc |
-|---|---|
-| `chatbot/config.py` | đọc biến môi trường |
-| `chatbot/schemas.py` | kiểu dữ liệu hợp đồng (Pydantic, `extra="ignore"`) |
-| `chatbot/graph.py`, `chatbot/state.py` | đồ thị LangGraph `queue → understand → route → (greeting \| outOfScope \| sql \| rag \| sql + rag) → generate → done` |
-| `chatbot/nodes/` | các node; phần việc thật nằm trong `Deps` (`chatbot/deps.py`) |
-| `chatbot/mock.py` | `Deps` bản mock: phân loại ý định bằng từ khóa, tài liệu mẫu cố định |
-| `chatbot/main.py`, `chatbot/auth.py`, `chatbot/sse.py` | FastAPI, kiểm chữ ký HMAC, định dạng SSE |
-| `chatbot/cli.py` | `serve`, `migrate` |
-| `chatbot/migrate.py`, `chatbot/migrations/` | migration Postgres local |
-| `docker-compose.yml` | Qdrant + Postgres có giới hạn RAM |
-| `chatbot/chat_queue.py` | hàng đợi một câu một lúc, tối đa 3 người chờ |
-| `chatbot/retrieval/`, `chatbot/data/` | truy xuất, làm sạch / chunk / encode: Đợt B |
+```
+chatbot/
+  config/settings.py    nơi duy nhất đọc biến môi trường (pydantic-settings)
+  factory.py            nơi duy nhất chọn mock / live theo CHATBOT_MODE, tạo client Postgres, Qdrant, LLM, encoder
+  schemas/              base (ContractModel extra="ignore") · chat (request, Understanding, Doc) · data (dòng export, Chunk)
+                        events (tên sự kiện SSE + mã lỗi, dùng chung cho API và node)
+  api/                  app (FastAPI /health, /v1/chat) · auth (HMAC) · sse · errors
+  graph/                build (đồ thị + stream) · routing · state · deps (giao diện node) · chat_queue · mock
+  nodes/                flow (queue, route, done) · understand · retrieve (sql, rag) · replies · generate
+  llm/                  client (API chuẩn OpenAI qua LLM_BASE_URL) · mock · prompt (thẻ <source>, trích [n]) · answer
+  retrieval/            encoder (bge-m3, mock) · qdrant_store (hybrid dense + sparse) · fusion (RRF) · rerank
+  data/                 export_reader · open_filter (luật còn mở của backend) · clean · chunk · prepare · vectors · load
+  db/                   migrate + migrations/00N_ten.sql (Postgres local)
+  cli/                  main (một entrypoint) + mỗi nhóm lệnh một module: serve, migrate, prepare, encode, index, hub, llm
+tests/conftest.py       fixture / factory dùng chung (dữ liệu mẫu, Qdrant :memory:, app ký sẵn)
+```
+
+Luồng một câu hỏi: `api/app` kiểm chữ ký → `graph/chat_queue` cấp vé → `graph/build` chạy node → node gọi `Deps` (mock hoặc live, do `factory` chọn) → sự kiện SSE định nghĩa ở `schemas/events`.
+
+Luồng dữ liệu: `data/export_reader` → `open_filter` → `clean` → `chunk` → `vectors` (encoder) → `load` (`retrieval/qdrant_store`).
+
+Thêm bản live cho một phần việc: viết lớp theo cùng `Protocol` (`Encoder`, `ChatModel`, `Reranker`) hoặc cùng chữ ký trong `Deps`, rồi chọn nó trong `factory.py`; không rẽ nhánh theo mode ở nơi khác.
 
 ## Cẩm nang (`handbook/`)
 
@@ -96,7 +109,7 @@ Mỗi bài một file Markdown, nhóm tự viết: một `# Tiêu đề`, các m
 
 Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nhất. Đổi thì sửa ở đây và trong code.
 
-1. `config`, `schemas`, `graph`, `cli` là một file mỗi thứ, không phải thư mục như bảng T1 ghi: chưa đủ nội dung để tách.
+1. ~~Một file mỗi thứ~~: đã tách thành package theo bảng T1 (refactor 21/12).
 2. Request có thêm `history` (tối đa 12 tin = 6 lượt), theo cập nhật 21/12: lịch sử nằm ở Supabase, Express gửi kèm.
 3. Câu lai (`hybrid`) không có node riêng: `route` rẽ cùng lúc sang `sql` và `rag`, `generate` gộp. Nguồn trùng URL (SQL và RAG cùng một học bổng) dùng chung một số `[n]`.
 4. Không dùng checkpointer: lịch sử ở Supabase (cập nhật 21/12), mỗi request mang theo `history`.
@@ -110,3 +123,6 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 12. Cẩm nang chưa có trang trên web: thẻ nguồn trỏ tới link đầu tiên ở mục "Nguồn tham khảo", chưa có thì `handbook/<tên file>`.
 13. `load` thay cả học bổng: xóa mọi chunk của học bổng có trong lần nạp rồi ghi lại (khối bị bỏ không còn sót), nạp cẩm nang thì thay toàn bộ cẩm nang.
 14. `CHATBOT_MODE=live` mở cho lệnh dữ liệu (`encode`, `search`); API `serve` vẫn chỉ `mock` tới khi có LLM thật (Phần 2).
+15. Prompt sinh câu trả lời (`llm/prompt.py`) đã có từ bây giờ: bản mock cũng đi qua prompt thật (MockChat đếm thẻ `<source>`), để Phần 2 chỉ thay model.
+16. `search` nhận nhiều câu và gộp RRF ở phía code (`search_many`): chuẩn bị cho truy bằng câu gốc + `rewrittenVi` + `queryEn` (thiết kế mục 3).
+17. Lệnh `llm` hỏi thử LLM tại `LLM_BASE_URL` và in thời gian tới chữ đầu: dùng cho spike T9.

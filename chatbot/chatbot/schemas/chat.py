@@ -1,6 +1,8 @@
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
+
+from chatbot.schemas.base import ContractModel
 
 MAX_MESSAGE_CHARS = 2000
 MAX_TURN_CHARS = 4000
@@ -9,11 +11,7 @@ MAX_HISTORY_MESSAGES = 12
 MAX_ID_CHARS = 64
 
 Intent = Literal["greeting", "outOfScope", "sql", "rag", "hybrid"]
-
-
-class ContractModel(BaseModel):
-    # Bên nhận bỏ qua trường lạ: thêm trường mới vào hợp đồng không làm vỡ bản cũ
-    model_config = ConfigDict(extra="ignore")
+DocKind = Literal["scholarship", "handbook", "programPage"]
 
 
 class Turn(ContractModel):
@@ -49,15 +47,28 @@ class ChatRequest(ContractModel):
     profile: Profile = Field(default_factory=Profile)
 
 
-class Source(ContractModel):
-    n: int
-    title: str
-    url: str
-    updatedAt: str | None = None
-    kind: Literal["scholarship", "handbook", "programPage"]
-
-
 class HealthResponse(ContractModel):
     ok: bool
     queueLength: int
     model: str
+
+
+class Understanding(ContractModel):
+    # Kết quả một lần gọi LLM ở bước understand (thiết kế mục 3)
+    rewrittenVi: str
+    queryEn: str
+    intent: Intent
+    filters: dict[str, Any] = Field(default_factory=dict)
+
+
+class Doc(ContractModel):
+    id: str
+    title: str
+    url: str
+    updatedAt: str | None = None
+    kind: DocKind
+    text: str
+
+
+class NumberedDoc(Doc):
+    n: int

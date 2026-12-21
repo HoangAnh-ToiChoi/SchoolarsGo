@@ -1,8 +1,7 @@
-from typing import Literal
-
 from pydantic import Field
 
-from chatbot.schemas import ContractModel
+from chatbot.schemas.base import ContractModel
+from chatbot.schemas.chat import DocKind
 
 
 class ScholarshipRow(ContractModel):
@@ -35,12 +34,9 @@ class ScholarshipRow(ContractModel):
     updated_at: str
 
 
-ChunkKind = Literal["scholarship", "handbook", "programPage"]
-
-
 class Chunk(ContractModel):
     chunkId: str
-    kind: ChunkKind
+    kind: DocKind
     # Văn bản đem encode: mở đầu bằng breadcrumb "Tên › Khối"
     text: str
     title: str

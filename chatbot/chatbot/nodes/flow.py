@@ -1,10 +1,9 @@
 from langchain_core.runnables import RunnableConfig
 from langgraph.types import StreamWriter
 
-from chatbot.events import event
-from chatbot.state import ChatState
-
-RETRIEVAL_INTENTS = ("sql", "rag", "hybrid")
+from chatbot.graph.routing import RETRIEVAL_INTENTS
+from chatbot.graph.state import ChatState
+from chatbot.schemas.events import event
 
 
 async def queue_node(state: ChatState, config: RunnableConfig, writer: StreamWriter) -> dict:
@@ -19,14 +18,6 @@ def route_node(state: ChatState, writer: StreamWriter) -> dict:
     if state["understanding"].intent in RETRIEVAL_INTENTS:
         writer(event("step", "retrieve"))
     return {}
-
-
-def choose_branch(state: ChatState) -> str | list[str]:
-    intent = state["understanding"].intent
-    # Câu lai: tra SQL và RAG song song, generate gộp kết quả của cả hai
-    if intent == "hybrid":
-        return ["sql", "rag"]
-    return intent
 
 
 def done_node(state: ChatState, writer: StreamWriter) -> dict:

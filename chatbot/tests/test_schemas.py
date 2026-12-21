@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from chatbot.schemas import MAX_HISTORY_MESSAGES, ChatRequest
+from chatbot.schemas.chat import MAX_HISTORY_MESSAGES, ChatRequest
 
 
 def test_minimal_request_fills_defaults():

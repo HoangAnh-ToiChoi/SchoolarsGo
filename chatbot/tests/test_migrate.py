@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from chatbot.migrate import migration_files, run_migrations
+from chatbot.db.migrate import migration_files, run_migrations
 
 COMPOSE = Path(__file__).resolve().parents[1] / "docker-compose.yml"
 REQUIRED_TABLES = {"scholarships", "programs", "question_samples", "sync_state"}

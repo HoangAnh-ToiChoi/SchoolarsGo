@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from chatbot.chat_queue import ChatQueue, QueueFull
+from chatbot.graph.chat_queue import ChatQueue, QueueFull
 
 pytestmark = pytest.mark.anyio
 

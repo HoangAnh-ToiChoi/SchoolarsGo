@@ -1,7 +1,6 @@
 from typing import TypedDict
 
-from chatbot.deps import Doc, Understanding
-from chatbot.schemas import ChatRequest
+from chatbot.schemas.chat import ChatRequest, Doc, Understanding
 
 
 class ChatState(TypedDict, total=False):

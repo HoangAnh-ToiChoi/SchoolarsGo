@@ -10,8 +10,8 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from chatbot.data.records import Chunk
 from chatbot.retrieval.encoder import Encoded, Encoder
+from chatbot.schemas.data import Chunk
 
 SCHEMA = pa.schema(
     [

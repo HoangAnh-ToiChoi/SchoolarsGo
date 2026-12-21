@@ -1,4 +1,4 @@
-from chatbot.state import ChatState
+from chatbot.graph.state import ChatState
 
 GREETING_REPLY = (
     "Chào bạn! Mình là trợ lý học bổng của ScholarsGo. Bạn muốn hỏi về học bổng hay hồ sơ du học nào?"

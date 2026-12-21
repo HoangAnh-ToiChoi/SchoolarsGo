@@ -2,9 +2,10 @@ import re
 
 from langgraph.types import StreamWriter
 
-from chatbot.deps import Deps, Doc, NumberedDoc
-from chatbot.events import event
-from chatbot.state import ChatState
+from chatbot.graph.deps import Deps
+from chatbot.graph.state import ChatState
+from chatbot.schemas.chat import Doc, NumberedDoc
+from chatbot.schemas.events import event
 
 WORD_WITH_SPACE = re.compile(r"\S+\s*")
 

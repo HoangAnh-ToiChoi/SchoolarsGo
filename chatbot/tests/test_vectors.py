@@ -1,33 +1,13 @@
-from datetime import date
-from pathlib import Path
-
 import pytest
 from qdrant_client import QdrantClient
 
-from chatbot import cli
+from chatbot import factory
+from chatbot.cli.main import main
 from chatbot.data.load import StaleVectors, load_index
-from chatbot.data.prepare import prepare, read_rows, write_chunks, write_report
+from chatbot.data.prepare import write_chunks, write_report
 from chatbot.data.vectors import compare_vectors, encode_chunks, read_vectors
 from chatbot.retrieval.encoder import MockEncoder
 from chatbot.retrieval.qdrant_store import COLLECTION, hybrid_search
-
-FIXTURES = Path(__file__).parent / "fixtures"
-TODAY = date(2026, 12, 21)
-
-
-@pytest.fixture
-def prepared():
-    return prepare(read_rows(FIXTURES / "scholarships.sample.jsonl"), None, TODAY)
-
-
-@pytest.fixture
-def chunks(prepared):
-    return prepared[0]
-
-
-@pytest.fixture
-def client():
-    return QdrantClient(":memory:")
 
 
 def test_mock_encoder_is_normalized_and_deterministic():
@@ -98,11 +78,11 @@ def test_cli_encode_load_search_in_mock(prepared, tmp_path, monkeypatch, capsys)
     write_report(tmp_path / "prepare.report.json", report)
     client = QdrantClient(":memory:")
     monkeypatch.setenv("CHATBOT_MODE", "mock")
-    monkeypatch.setattr(cli, "qdrant_client", lambda: client)
+    monkeypatch.setattr(factory, "make_qdrant", lambda settings: client)
     data = [str(tmp_path / name) for name in ("chunks.parquet", "vectors.parquet", "prepare.report.json")]
-    cli.main(["encode", "--chunks", data[0], "--out", data[1]])
-    cli.main(["load", "--chunks", data[0], "--vectors", data[1], "--report", data[2]])
-    cli.main(["search", "Erasmus Mundus châu Âu", "--limit", "1"])
+    main(["encode", "--chunks", data[0], "--out", data[1]])
+    main(["load", "--chunks", data[0], "--vectors", data[1], "--report", data[2]])
+    main(["search", "Erasmus Mundus châu Âu", "--limit", "1"])
     assert "00000000-0000-4000-8000-000000000014" in capsys.readouterr().out
 
 

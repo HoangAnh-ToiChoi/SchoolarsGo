@@ -7,7 +7,7 @@ import unicodedata
 
 from pydantic import BaseModel
 
-from chatbot.data.records import ScholarshipRow
+from chatbot.schemas.data import ScholarshipRow
 
 # Đổi bất kỳ luật nào dưới đây thì tăng số này: chunk mang cleanVersion cũ phải encode lại
 CLEAN_VERSION = 1

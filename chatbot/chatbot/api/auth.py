@@ -3,7 +3,8 @@ import hmac
 import re
 from collections.abc import Mapping
 
-from chatbot.errors import ApiError
+from chatbot.api.errors import ApiError
+from chatbot.schemas.events import ErrorCode
 
 TIMESTAMP = re.compile(r"\d{1,12}", re.ASCII)
 MAX_USER_ID_CHARS = 64
@@ -21,15 +22,14 @@ def verify_signature(key: str, headers: Mapping[str, str], body: bytes, now: flo
     timestamp = headers.get("x-timestamp", "")
     signature = headers.get("x-signature", "")
     user_id = headers.get("x-user-id", "")
-    if not (timestamp and signature and user_id) or len(user_id) > MAX_USER_ID_CHARS:
-        raise ApiError(401, "UNAUTHORIZED", "Thiếu hoặc sai chữ ký")
-    if not TIMESTAMP.fullmatch(timestamp):
-        raise ApiError(401, "UNAUTHORIZED", "Thiếu hoặc sai chữ ký")
+    valid_user = 0 < len(user_id) <= MAX_USER_ID_CHARS
+    if not (signature and valid_user and TIMESTAMP.fullmatch(timestamp)):
+        raise ApiError(401, ErrorCode.UNAUTHORIZED)
     # Chữ ký cũ hơn 60 s bị từ chối: request bắt được trên đường đi không gửi lại được về sau
     if abs(now - int(timestamp)) > max_skew:
-        raise ApiError(401, "UNAUTHORIZED", "Chữ ký đã hết hạn")
+        raise ApiError(401, ErrorCode.UNAUTHORIZED, "Chữ ký đã hết hạn")
     expected = sign(key, timestamp, user_id, body)
     # So bằng bytes: compare_digest trên str có ký tự ngoài ASCII sẽ ném TypeError (thành 500)
     if not hmac.compare_digest(signature.encode(), expected.encode()):
-        raise ApiError(401, "UNAUTHORIZED", "Thiếu hoặc sai chữ ký")
+        raise ApiError(401, ErrorCode.UNAUTHORIZED)
     return user_id

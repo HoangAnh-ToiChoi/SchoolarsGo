@@ -6,28 +6,36 @@ from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
 from starlette.background import BackgroundTask
 
-from chatbot.auth import verify_signature
-from chatbot.chat_queue import ChatQueue, QueueFull, Ticket
-from chatbot.config import Settings, load_settings
-from chatbot.deps import Deps
-from chatbot.errors import ApiError, register_errors
-from chatbot.events import event
-from chatbot.graph import build_graph, stream_events
-from chatbot.mock import MOCK_DEPS
-from chatbot.schemas import ChatRequest, HealthResponse
-from chatbot.sse import format_sse
+from chatbot.api.auth import verify_signature
+from chatbot.api.errors import ApiError, register_errors
+from chatbot.api.sse import format_sse
+from chatbot.config.settings import Settings, get_settings, require
+from chatbot.factory import make_chat_deps
+from chatbot.graph.build import build_graph, stream_events
+from chatbot.graph.chat_queue import ChatQueue, QueueFull, Ticket
+from chatbot.graph.deps import Deps
+from chatbot.schemas.chat import ChatRequest, HealthResponse
+from chatbot.schemas.events import ErrorCode, event, stream_error
 
 logger = logging.getLogger("scholarsgo.chatbot")
 
 SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
-STREAM_ERROR = {"code": "CHATBOT_INTERNAL", "message": "Lỗi khi tạo câu trả lời"}
+
+
+async def read_signed_body(request: Request, settings: Settings, now: float) -> ChatRequest:
+    if int(request.headers.get("content-length") or 0) > settings.max_body_bytes:
+        raise ApiError(413, ErrorCode.PAYLOAD_TOO_LARGE)
+    raw = await request.body()
+    if len(raw) > settings.max_body_bytes:
+        raise ApiError(413, ErrorCode.PAYLOAD_TOO_LARGE)
+    verify_signature(settings.key, request.headers, raw, now, settings.signature_max_skew_seconds)
+    return ChatRequest.model_validate_json(raw)
 
 
 def create_app(
     settings: Settings, deps: Deps | None = None, clock: Callable[[], float] = time.time
 ) -> FastAPI:
-    # Đợt A chỉ có mock (load_settings đã chặn chế độ khác); live chọn Deps theo settings.mode ở Đợt B
-    deps = deps or MOCK_DEPS
+    deps = deps or make_chat_deps(settings)
     graph = build_graph(deps)
     queue = ChatQueue(max_waiting=settings.max_waiting)
     app = FastAPI(title="ScholarsGo Chatbot", version="1", docs_url=None, redoc_url=None, openapi_url=None)
@@ -42,7 +50,7 @@ def create_app(
         except Exception as exc:
             # Lỗi giữa chừng thành sự kiện error, không cắt ngang stream. Chỉ ghi loại lỗi, không ghi câu hỏi
             logger.error("chat failed: %s", type(exc).__name__)
-            yield format_sse(event("error", STREAM_ERROR))
+            yield format_sse(stream_error())
         finally:
             await queue.leave(ticket)
 
@@ -52,17 +60,11 @@ def create_app(
 
     @app.post("/v1/chat")
     async def chat(request: Request) -> StreamingResponse:
-        if int(request.headers.get("content-length") or 0) > settings.max_body_bytes:
-            raise ApiError(413, "PAYLOAD_TOO_LARGE", "Request quá lớn")
-        raw = await request.body()
-        if len(raw) > settings.max_body_bytes:
-            raise ApiError(413, "PAYLOAD_TOO_LARGE", "Request quá lớn")
-        verify_signature(settings.key, request.headers, raw, clock(), settings.signature_max_skew_seconds)
-        body = ChatRequest.model_validate_json(raw)
+        body = await read_signed_body(request, settings, clock())
         try:
             ticket = queue.join()
         except QueueFull:
-            raise ApiError(503, "CHATBOT_QUEUE_FULL", "Hàng đợi đã đầy") from None
+            raise ApiError(503, ErrorCode.QUEUE_FULL) from None
         logger.info("chat queue=%d", len(queue))
         # Trả vé cả ở tác vụ nền: client ngắt trước khi stream bắt đầu thì finally của chat_stream không chạy
         return StreamingResponse(
@@ -77,4 +79,7 @@ def create_app(
 
 def create_app_from_env() -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    return create_app(load_settings())
+    settings = get_settings()
+    # Laptop mở ra Internet qua ngrok: thiếu khóa thì không khởi động
+    require(settings.key, "CHATBOT_KEY")
+    return create_app(settings)

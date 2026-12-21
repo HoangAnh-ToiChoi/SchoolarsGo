@@ -2,8 +2,8 @@ import dataclasses
 
 import pytest
 
-from chatbot.graph import build_graph
-from chatbot.mock import MOCK_DEPS
+from chatbot.graph.build import build_graph
+from chatbot.graph.mock import MOCK_DEPS
 from chatbot.nodes.replies import GREETING_REPLY
 from tests.helpers import collect, shape
 

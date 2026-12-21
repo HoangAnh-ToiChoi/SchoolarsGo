@@ -1,6 +1,6 @@
-from chatbot.chat_queue import ChatQueue
-from chatbot.graph import stream_events
-from chatbot.schemas import ChatRequest
+from chatbot.graph.build import stream_events
+from chatbot.graph.chat_queue import ChatQueue
+from chatbot.schemas.chat import ChatRequest
 
 
 async def collect(graph, message: str, **fields) -> list[dict]:

@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from chatbot.data.chunk import handbook_chunks, scholarship_chunks
 from chatbot.data.clean import CLEAN_VERSION, clean_scholarship, dedupe
 from chatbot.data.open_filter import is_open
-from chatbot.data.records import Chunk, ScholarshipRow
+from chatbot.schemas.data import Chunk, ScholarshipRow
 
 
 class PrepareReport(BaseModel):
@@ -28,11 +28,6 @@ class PrepareReport(BaseModel):
     def remove_ids(self) -> list[str]:
         # Không nạp tự động và phải gỡ khỏi chỉ mục nếu lần trước đã nạp
         return sorted({*self.closedIds, *self.needsReviewIds, *self.duplicateIds})
-
-
-def read_rows(path: Path) -> list[ScholarshipRow]:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return [ScholarshipRow.model_validate_json(line) for line in lines if line.strip()]
 
 
 def prepare(

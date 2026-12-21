@@ -3,9 +3,8 @@ from datetime import UTC, date, datetime
 import pytest
 
 from chatbot.data.open_filter import is_open, to_vn_date, vn_today
-from chatbot.data.records import ScholarshipRow
-
-TODAY = date(2026, 12, 21)
+from chatbot.schemas.data import ScholarshipRow
+from tests.conftest import TODAY
 
 
 def row(**fields) -> ScholarshipRow:

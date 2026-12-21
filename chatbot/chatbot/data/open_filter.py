@@ -10,7 +10,7 @@ import re
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from chatbot.data.records import ScholarshipRow
+from chatbot.schemas.data import ScholarshipRow
 
 VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 # Chuỗi có múi giờ: "…Z" hoặc "…+07:00" / "…-0500" ở cuối (giống HAS_TIMEZONE của deadline.js)

@@ -5,10 +5,10 @@ from pathlib import Path
 
 from qdrant_client import QdrantClient
 
-from chatbot.data.records import Chunk
 from chatbot.data.vectors import read_vectors, text_hash
 from chatbot.retrieval.encoder import Encoded
 from chatbot.retrieval.qdrant_store import delete_sources, ensure_collection, upsert_chunks
+from chatbot.schemas.data import Chunk
 
 
 class StaleVectors(Exception):

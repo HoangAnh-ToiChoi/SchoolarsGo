@@ -5,7 +5,7 @@ import unicodedata
 from pathlib import Path
 
 from chatbot.data.clean import CLEAN_VERSION, SCHOLARSHIP_BLOCKS, CleanedScholarship
-from chatbot.data.records import Chunk
+from chatbot.schemas.data import Chunk
 
 # ~300 token tiếng Việt: đủ một khối điều kiện thường gặp, prompt 4–5 đoạn vẫn vừa ngân sách prefill (mục 8)
 MAX_CHUNK_CHARS = 1200

@@ -5,12 +5,12 @@ from collections.abc import Iterable
 
 from qdrant_client import QdrantClient, models
 
-from chatbot.data.records import Chunk
 from chatbot.retrieval.encoder import DENSE_SIZE, Encoded
+from chatbot.retrieval.fusion import RRF_K, rrf_fuse
+from chatbot.schemas.data import Chunk
 
 COLLECTION = "scholarsgo"
 PAYLOAD_INDEXES = ("country", "degree", "kind", "scholarshipId")
-RRF_K = 60
 CANDIDATES = 20
 UPSERT_BATCH = 256
 
@@ -97,3 +97,16 @@ def hybrid_search(
         with_payload=True,
     )
     return [Chunk.model_validate(point.payload) for point in result.points]
+
+
+def search_many(
+    client: QdrantClient, queries: list[Encoded], filters: dict[str, str] | None = None, limit: int = 5
+) -> list[Chunk]:
+    """Truy bằng nhiều câu (câu gốc, rewrittenVi, queryEn) rồi gộp RRF lần nữa ở phía code."""
+    found: dict[str, Chunk] = {}
+    rankings = []
+    for query in queries:
+        chunks = hybrid_search(client, query, filters, limit=CANDIDATES)
+        found.update((chunk.chunkId, chunk) for chunk in chunks)
+        rankings.append([chunk.chunkId for chunk in chunks])
+    return [found[chunk_id] for chunk_id in rrf_fuse(rankings)[:limit]]

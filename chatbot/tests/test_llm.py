@@ -1,0 +1,85 @@
+import json
+
+import httpx
+import pytest
+
+from chatbot.config.settings import Settings
+from chatbot.factory import make_chat_deps, make_chat_model, make_encoder
+from chatbot.llm.client import OpenAICompatibleChat, parse_stream_line
+from chatbot.llm.mock import MockChat
+from chatbot.llm.prompt import answer_messages
+from chatbot.retrieval.encoder import MockEncoder
+from chatbot.schemas.chat import ChatRequest, NumberedDoc
+
+pytestmark = pytest.mark.anyio
+
+
+def doc(n: int, title: str = "Học bổng A") -> NumberedDoc:
+    return NumberedDoc(id=f"d{n}", title=title, url="/x", kind="scholarship", text=f"nội dung {n}", n=n)
+
+
+def test_prompt_wraps_sources_and_keeps_history():
+    request = ChatRequest(
+        message="Hạn nộp?",
+        history=[
+            {"role": "user", "content": "Chevening là gì?"},
+            {"role": "assistant", "content": "Là học bổng"},
+        ],
+    )
+    messages = answer_messages(request, [doc(1, 'A "<b>"'), doc(2)])
+    assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
+    assert '<source n="1" title="A &quot;&lt;b&gt;&quot;">\nnội dung 1\n</source>' in messages[-1]["content"]
+    assert messages[-1]["content"].endswith("Câu hỏi: Hạn nộp?")
+
+
+def test_prompt_without_docs_says_so():
+    assert "(không có tài liệu)" in answer_messages(ChatRequest(message="x"), [])[-1]["content"]
+
+
+async def test_mock_chat_counts_sources():
+    messages = answer_messages(ChatRequest(message="x"), [doc(1), doc(1), doc(2)])
+    text = "".join([token async for token in MockChat().stream(messages)])
+    assert text == "Đây là câu trả lời mẫu dựa trên 3 đoạn tài liệu [1] [2]."
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ('data: {"choices":[{"delta":{"content":"Chào"}}]}', "Chào"),
+        ('data: {"choices":[{"delta":{}}]}', None),
+        ("data: [DONE]", None),
+        (": keep-alive", None),
+    ],
+)
+def test_parse_stream_line(line, expected):
+    assert parse_stream_line(line) == expected
+
+
+async def test_openai_compatible_chat_streams_tokens():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.update(url=str(request.url), auth=request.headers.get("authorization"))
+        seen["body"] = json.loads(request.content)
+        chunks = [{"choices": [{"delta": {"content": part}}]} for part in ("Xin ", "chào")]
+        lines = [f"data: {json.dumps(chunk)}" for chunk in chunks] + ["data: [DONE]"]
+        return httpx.Response(200, text="\n\n".join(lines))
+
+    chat = OpenAICompatibleChat("http://llm/v1/", "qwen", "secret", transport=httpx.MockTransport(handler))
+    tokens = [token async for token in chat.stream([{"role": "user", "content": "hi"}])]
+    assert tokens == ["Xin ", "chào"]
+    assert seen["url"] == "http://llm/v1/chat/completions"
+    assert seen["auth"] == "Bearer secret"
+    assert seen["body"]["stream"] is True
+    assert seen["body"]["temperature"] <= 0.3
+
+
+def test_factory_picks_by_mode():
+    mock = Settings(mode="mock")
+    assert isinstance(make_encoder(mock), MockEncoder)
+    assert isinstance(make_chat_model(mock), MockChat)
+    assert make_chat_deps(mock).model == "mock"
+    live = Settings(mode="live", llm_model="qwen3:4b")
+    assert isinstance(make_chat_model(live), OpenAICompatibleChat)
+    with pytest.raises(RuntimeError, match="LLM_MODEL"):
+        make_chat_model(Settings(mode="live", llm_model=""))

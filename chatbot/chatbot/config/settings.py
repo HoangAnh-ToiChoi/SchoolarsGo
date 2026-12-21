@@ -1,0 +1,37 @@
+"""Nơi duy nhất đọc biến môi trường (pydantic-settings). Danh sách biến: chatbot/.env.example."""
+
+from typing import Literal
+
+from pydantic import AliasChoices, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Mode = Literal["mock", "live"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(extra="ignore", populate_by_name=True)
+
+    # mock: không gọi Ollama, Qdrant, mạng ngoài (CI, FE / Express làm song song)
+    mode: Mode = Field(default="mock", validation_alias=AliasChoices("mode", "CHATBOT_MODE"))
+    key: str = Field(default="", validation_alias=AliasChoices("key", "CHATBOT_KEY"))
+    database_url: str = ""
+    qdrant_url: str = "http://127.0.0.1:6333"
+    llm_base_url: str = "http://127.0.0.1:11434/v1"
+    llm_model: str = ""
+    llm_api_key: str = ""
+    hf_dataset_repo: str = ""
+    encode_device: str | None = None
+    # Thiết kế mục 7: tối đa 3 người chờ, đầy thì Express chuyển chế độ cơ bản
+    max_waiting: int = 3
+    signature_max_skew_seconds: int = 60
+    max_body_bytes: int = 64_000
+
+
+def get_settings() -> Settings:
+    return Settings()
+
+
+def require(value: str, env_name: str) -> str:
+    if not value:
+        raise RuntimeError(f"Thiếu biến môi trường {env_name}")
+    return value
