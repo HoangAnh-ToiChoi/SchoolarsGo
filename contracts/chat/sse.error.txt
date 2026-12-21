@@ -1,0 +1,9 @@
+event: mode
+data: "ai"
+
+event: step
+data: "understand"
+
+event: error
+data: {"code":"CHATBOT_INTERNAL","message":"Lỗi khi tạo câu trả lời"}
+

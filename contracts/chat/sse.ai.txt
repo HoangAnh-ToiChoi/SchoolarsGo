@@ -1,0 +1,63 @@
+event: mode
+data: "ai"
+
+event: step
+data: "understand"
+
+event: step
+data: "retrieve"
+
+event: step
+data: "rerank"
+
+event: step
+data: "generate"
+
+event: token
+data: "Đây "
+
+event: token
+data: "là "
+
+event: token
+data: "câu "
+
+event: token
+data: "trả "
+
+event: token
+data: "lời "
+
+event: token
+data: "mẫu "
+
+event: token
+data: "dựa "
+
+event: token
+data: "trên "
+
+event: token
+data: "3 "
+
+event: token
+data: "đoạn "
+
+event: token
+data: "tài "
+
+event: token
+data: "liệu "
+
+event: token
+data: "[1] "
+
+event: token
+data: "[2]."
+
+event: sources
+data: [{"n":1,"title":"Học bổng Chevening 2027","url":"/scholarships/chevening-2027","updatedAt":"2026-12-01","kind":"scholarship"},{"n":2,"title":"Cẩm nang IELTS › Chuẩn bị","url":"https://example.org/handbook/ielts","updatedAt":null,"kind":"handbook"}]
+
+event: done
+data: {"conversationId":"c0a8f5e2-1111-4c4c-9a9a-000000000001","intent":"hybrid"}
+

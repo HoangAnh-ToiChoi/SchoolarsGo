@@ -1,0 +1,22 @@
+{
+  "conversationId": "c0a8f5e2-1111-4c4c-9a9a-000000000001",
+  "scholarshipId": null,
+  "message": "Điều kiện và hạn nộp học bổng Chevening?",
+  "history": [
+    { "role": "user", "content": "Học bổng Chevening là gì?" },
+    { "role": "assistant", "content": "Chevening là học bổng thạc sĩ toàn phần của chính phủ Anh [1]." }
+  ],
+  "profile": {
+    "gpa": 3.4,
+    "gpa_scale": "4.0",
+    "certificates": [{ "type": "ielts", "score": 7.0 }],
+    "english_level": "IELTS 7.0",
+    "target_country": "United Kingdom",
+    "target_major": "Public Policy",
+    "target_degree": "Master",
+    "target_intake": "2027",
+    "current_degree": "Bachelor",
+    "major": "Economics",
+    "nationality": "VN"
+  }
+}

@@ -1,0 +1,80 @@
+import logging
+import time
+from collections.abc import AsyncIterator, Callable
+
+from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
+from starlette.background import BackgroundTask
+
+from chatbot.auth import verify_signature
+from chatbot.chat_queue import ChatQueue, QueueFull, Ticket
+from chatbot.config import Settings, load_settings
+from chatbot.deps import Deps
+from chatbot.errors import ApiError, register_errors
+from chatbot.events import event
+from chatbot.graph import build_graph, stream_events
+from chatbot.mock import MOCK_DEPS
+from chatbot.schemas import ChatRequest, HealthResponse
+from chatbot.sse import format_sse
+
+logger = logging.getLogger("scholarsgo.chatbot")
+
+SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+STREAM_ERROR = {"code": "CHATBOT_INTERNAL", "message": "Lỗi khi tạo câu trả lời"}
+
+
+def create_app(
+    settings: Settings, deps: Deps | None = None, clock: Callable[[], float] = time.time
+) -> FastAPI:
+    # Đợt A chỉ có mock (load_settings đã chặn chế độ khác); live chọn Deps theo settings.mode ở Đợt B
+    deps = deps or MOCK_DEPS
+    graph = build_graph(deps)
+    queue = ChatQueue(max_waiting=settings.max_waiting)
+    app = FastAPI(title="ScholarsGo Chatbot", version="1", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.queue = queue
+    register_errors(app)
+
+    async def chat_stream(body: ChatRequest, ticket: Ticket) -> AsyncIterator[str]:
+        try:
+            yield format_sse(event("mode", "ai"))
+            async for item in stream_events(graph, body, queue, ticket):
+                yield format_sse(item)
+        except Exception as exc:
+            # Lỗi giữa chừng thành sự kiện error, không cắt ngang stream. Chỉ ghi loại lỗi, không ghi câu hỏi
+            logger.error("chat failed: %s", type(exc).__name__)
+            yield format_sse(event("error", STREAM_ERROR))
+        finally:
+            await queue.leave(ticket)
+
+    @app.get("/health", response_model=HealthResponse)
+    def health() -> HealthResponse:
+        return HealthResponse(ok=True, queueLength=len(queue), model=deps.model)
+
+    @app.post("/v1/chat")
+    async def chat(request: Request) -> StreamingResponse:
+        if int(request.headers.get("content-length") or 0) > settings.max_body_bytes:
+            raise ApiError(413, "PAYLOAD_TOO_LARGE", "Request quá lớn")
+        raw = await request.body()
+        if len(raw) > settings.max_body_bytes:
+            raise ApiError(413, "PAYLOAD_TOO_LARGE", "Request quá lớn")
+        verify_signature(settings.key, request.headers, raw, clock(), settings.signature_max_skew_seconds)
+        body = ChatRequest.model_validate_json(raw)
+        try:
+            ticket = queue.join()
+        except QueueFull:
+            raise ApiError(503, "CHATBOT_QUEUE_FULL", "Hàng đợi đã đầy") from None
+        logger.info("chat queue=%d", len(queue))
+        # Trả vé cả ở tác vụ nền: client ngắt trước khi stream bắt đầu thì finally của chat_stream không chạy
+        return StreamingResponse(
+            chat_stream(body, ticket),
+            media_type="text/event-stream",
+            headers=SSE_HEADERS,
+            background=BackgroundTask(queue.leave, ticket),
+        )
+
+    return app
+
+
+def create_app_from_env() -> FastAPI:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    return create_app(load_settings())

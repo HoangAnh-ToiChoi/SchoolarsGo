@@ -8,7 +8,28 @@ FastAPI + LangGraph, Python 3.11, quản lý bằng uv (cùng cách với `ai/`)
 cd chatbot
 uv sync
 cp .env.example .env   # điền CHATBOT_KEY, PG_PASSWORD
+uv run --env-file .env python -m chatbot.cli serve   # http://127.0.0.1:8002
 ```
+
+## Hợp đồng với Express
+
+File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock).
+
+| Route | Việc |
+|---|---|
+| `GET /health` | `{ ok, queueLength, model }`, không cần chữ ký |
+| `POST /v1/chat` | body `chatRequest.json` → SSE: `mode`, `queue`, `step`, `token`, `sources`, `done`, `error` |
+
+Chữ ký: header `x-timestamp` (giây Unix), `x-user-id`, `x-signature` = hex HMAC-SHA256(`CHATBOT_KEY`, `"{timestamp}.{userId}.{sha256hex(body)}"`). Thiếu, sai hoặc lệch giờ quá 60 s → 401 `UNAUTHORIZED`.
+
+| Lỗi trước khi stream (JSON `{ error: { code, message } }`) | Khi nào |
+|---|---|
+| 400 `INVALID_REQUEST` | body sai schema / JSON hỏng |
+| 401 `UNAUTHORIZED` | chữ ký |
+| 413 `PAYLOAD_TOO_LARGE` | body > 64 KB |
+| 503 `CHATBOT_QUEUE_FULL` | 1 đang chạy + 3 đang chờ: Express chuyển chế độ cơ bản |
+
+Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", message }` (`sse.error.txt`). `sse.basic.txt` là mẫu Express tự phát ở chế độ cơ bản, chatbot không phát.
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
@@ -32,6 +53,8 @@ uv run ruff check . && uv run ruff format --check .
 | `chatbot/graph.py`, `chatbot/state.py` | đồ thị LangGraph `queue → understand → route → (greeting \| outOfScope \| sql \| rag \| sql + rag) → generate → done` |
 | `chatbot/nodes/` | các node; phần việc thật nằm trong `Deps` (`chatbot/deps.py`) |
 | `chatbot/mock.py` | `Deps` bản mock: phân loại ý định bằng từ khóa, tài liệu mẫu cố định |
+| `chatbot/main.py`, `chatbot/auth.py`, `chatbot/sse.py` | FastAPI, kiểm chữ ký HMAC, định dạng SSE |
+| `chatbot/cli.py` | `serve` |
 | `chatbot/chat_queue.py` | hàng đợi một câu một lúc, tối đa 3 người chờ |
 | `chatbot/retrieval/`, `chatbot/data/` | truy xuất, làm sạch / chunk / encode: Đợt B |
 
@@ -45,3 +68,5 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 4. Không dùng checkpointer: lịch sử ở Supabase (cập nhật 21/12), mỗi request mang theo `history`.
 5. `done` = `{ conversationId, intent }`: `conversationId` lấy lại từ request; `messageId` do Express tạo khi lưu vào Supabase.
 6. Nguồn loại `scholarship` dùng đường dẫn trong app (`/scholarships/<slug>`), FE mở trang chi tiết; loại khác dùng URL gốc.
+7. Chữ ký không kèm nonce: trong 60 s một request bắt được trên đường có thể gửi lại. Chấp nhận vì đường đi là HTTPS (ngrok) và người dùng chỉ là nhóm + vài người thử; cần chặn thì thêm bộ nhớ chữ ký đã dùng.
+8. `mode` gửi chuỗi trần (`"ai"` / `"basic"`), không bọc object. Mỗi `token` là một từ kèm khoảng trắng sau.
