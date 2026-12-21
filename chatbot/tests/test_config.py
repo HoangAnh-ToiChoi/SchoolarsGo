@@ -35,11 +35,34 @@ def test_server_needs_key(monkeypatch):
         create_app_from_env()
 
 
-def test_server_live_not_ready(monkeypatch):
+def test_server_live_needs_llm_model(monkeypatch):
     monkeypatch.setenv("CHATBOT_KEY", "k")
     monkeypatch.setenv("CHATBOT_MODE", "live")
-    with pytest.raises(RuntimeError, match="Phần 2"):
+    monkeypatch.setenv("LLM_MODEL", "")
+    with pytest.raises(RuntimeError, match="LLM_MODEL"):
         create_app_from_env()
+
+
+def test_live_options_from_env(monkeypatch):
+    monkeypatch.setenv("RERANK", "bge")
+    monkeypatch.setenv("LLM_JSON_MODE", "json_object")
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "15")
+    settings = Settings()
+    assert (settings.rerank, settings.llm_json_mode) == ("bge", "json_object")
+    assert settings.llm_timeout_seconds == 15
+
+
+def test_live_defaults(monkeypatch):
+    for name in ("RERANK", "LLM_JSON_MODE"):
+        monkeypatch.delenv(name, raising=False)
+    settings = Settings()
+    assert (settings.rerank, settings.llm_json_mode) == ("none", "json_schema")
+
+
+def test_unknown_rerank_rejected(monkeypatch):
+    monkeypatch.setenv("RERANK", "cohere")
+    with pytest.raises(ValidationError):
+        Settings()
 
 
 def test_blank_encode_device_means_auto(monkeypatch):

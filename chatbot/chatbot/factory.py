@@ -5,17 +5,31 @@ from qdrant_client import QdrantClient
 
 from chatbot.config.settings import Settings, require
 from chatbot.graph.deps import Deps
+from chatbot.graph.live import LiveParts, build_live_deps
 from chatbot.graph.mock import MOCK_DEPS
 from chatbot.llm.client import ChatModel, OpenAICompatibleChat
 from chatbot.llm.mock import MockChat, MockOllamaChat
 from chatbot.llm.ollama import OllamaChat
 from chatbot.retrieval.encoder import BgeM3Encoder, Encoder, MockEncoder
+from chatbot.retrieval.rerank import BgeReranker, KeepOrderReranker, Reranker
 
 
 def make_chat_deps(settings: Settings) -> Deps:
     if settings.mode == "mock":
         return MOCK_DEPS
-    raise RuntimeError("API ở CHATBOT_MODE=live làm ở Phần 2 (understand, SQL, rerank thật)")
+    # Kiểm biến bắt buộc trước khi nạp model (bge-m3 ~2,3 GB): thiếu thì báo ngay, không chờ tải
+    chat = make_chat_model(settings)
+    database_url = require(settings.database_url, "DATABASE_URL")
+    parts = LiveParts(
+        chat=chat,
+        encoder=make_encoder(settings),
+        qdrant=make_qdrant(settings),
+        reranker=make_reranker(settings),
+        database_url=database_url,
+        json_mode=settings.llm_json_mode,
+        variant=settings.chat_variant,
+    )
+    return build_live_deps(parts)
 
 
 def make_encoder(settings: Settings) -> Encoder:
@@ -23,11 +37,19 @@ def make_encoder(settings: Settings) -> Encoder:
     return MockEncoder() if settings.mode == "mock" else BgeM3Encoder(device=settings.encode_device)
 
 
+def make_reranker(settings: Settings) -> Reranker:
+    if settings.mode == "mock" or settings.rerank == "none":
+        return KeepOrderReranker()
+    return BgeReranker(device=settings.encode_device)
+
+
 def make_chat_model(settings: Settings) -> ChatModel:
     if settings.mode == "mock":
         return MockChat()
     model = require(settings.llm_model, "LLM_MODEL")
-    return OpenAICompatibleChat(settings.llm_base_url, model, settings.llm_api_key)
+    return OpenAICompatibleChat(
+        settings.llm_base_url, model, settings.llm_api_key, timeout=settings.llm_timeout_seconds
+    )
 
 
 def make_spike_chat(settings: Settings, model: str) -> OllamaChat | MockOllamaChat:

@@ -28,13 +28,18 @@ def parse_stream_line(line: str) -> str | None:
 
 class OpenAICompatibleChat:
     def __init__(
-        self, base_url: str, model: str, api_key: str = "", transport: httpx.AsyncBaseTransport | None = None
+        self,
+        base_url: str,
+        model: str,
+        api_key: str = "",
+        transport: httpx.AsyncBaseTransport | None = None,
+        timeout: float = TIMEOUT_SECONDS,
     ) -> None:
         self.name = model
         self._model = model
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._client = httpx.AsyncClient(
-            base_url=base_url.rstrip("/"), headers=headers, timeout=TIMEOUT_SECONDS, transport=transport
+            base_url=base_url.rstrip("/"), headers=headers, timeout=timeout, transport=transport
         )
 
     async def stream(self, messages: list[Message]) -> AsyncIterator[str]:

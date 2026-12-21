@@ -122,7 +122,7 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 11. Học bổng trùng nội dung: giữ bản `updated_at` mới nhất, bản kia không vào chỉ mục (báo cáo `duplicateIds`).
 12. Cẩm nang chưa có trang trên web: thẻ nguồn trỏ tới link đầu tiên ở mục "Nguồn tham khảo", chưa có thì `handbook/<tên file>`.
 13. `load` thay cả học bổng: xóa mọi chunk của học bổng có trong lần nạp rồi ghi lại (khối bị bỏ không còn sót), nạp cẩm nang thì thay toàn bộ cẩm nang.
-14. `CHATBOT_MODE=live` mở cho lệnh dữ liệu (`encode`, `search`); API `serve` vẫn chỉ `mock` tới khi có LLM thật (Phần 2).
+14. ~~API `serve` chỉ `mock`~~: Phần 2 (A1) `serve` chạy được `CHATBOT_MODE=live`; `factory.make_chat_deps` kiểm `LLM_MODEL`, `DATABASE_URL` trước khi nạp bge-m3 / reranker.
 15. Prompt sinh câu trả lời (`llm/prompt.py`) đã có từ bây giờ: bản mock cũng đi qua prompt thật (MockChat đếm thẻ `<source>`), để Phần 2 chỉ thay model.
 16. `search` nhận nhiều câu và gộp RRF ở phía code (`search_many`): chuẩn bị cho truy bằng câu gốc + `rewrittenVi` + `queryEn` (thiết kế mục 3).
 17. Lệnh `llm` hỏi thử LLM tại `LLM_BASE_URL` và in thời gian tới chữ đầu: dùng cho spike T9.

@@ -7,6 +7,8 @@ from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Mode = Literal["mock", "live"]
+RerankMode = Literal["bge", "none"]
+JsonMode = Literal["json_schema", "json_object"]
 
 
 class Settings(BaseSettings):
@@ -20,6 +22,13 @@ class Settings(BaseSettings):
     llm_base_url: str = "http://127.0.0.1:11434/v1"
     llm_model: str = ""
     llm_api_key: str = ""
+    # json_schema (strict) khi server hỗ trợ; json_object cho model / server chỉ nhận chế độ JSON thường
+    llm_json_mode: JsonMode = "json_schema"
+    llm_timeout_seconds: float = 60.0
+    # bge chỉ bật khi sinh ở Groq: cộng reranker với Ollama trên M2 8 GB sẽ swap (spike T9)
+    rerank: RerankMode = "none"
+    # Nhãn biến thể ghi vào turn_metrics để so A/B (ablation) trên Grafana
+    chat_variant: str = "baseline"
     hf_dataset_repo: str = ""
     encode_device: str | None = None
     # Thiết kế mục 7: tối đa 3 người chờ, đầy thì Express chuyển chế độ cơ bản
