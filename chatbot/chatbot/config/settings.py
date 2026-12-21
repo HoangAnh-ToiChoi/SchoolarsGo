@@ -1,5 +1,6 @@
 """Nơi duy nhất đọc biến môi trường (pydantic-settings). Danh sách biến: chatbot/.env.example."""
 
+import re
 from typing import Literal
 
 from pydantic import AliasChoices, Field, field_validator
@@ -25,6 +26,12 @@ class Settings(BaseSettings):
     max_waiting: int = 3
     signature_max_skew_seconds: int = 60
     max_body_bytes: int = 64_000
+
+    @field_validator("hf_dataset_repo", mode="before")
+    @classmethod
+    def _repo_id(cls, value: str) -> str:
+        # Dán nguyên link dataset cũng được: API Hugging Face chỉ nhận "<tài khoản>/<tên>"
+        return re.sub(r"^https?://huggingface\.co/(?:datasets/)?", "", (value or "").strip()).strip("/")
 
     @field_validator("encode_device", mode="before")
     @classmethod

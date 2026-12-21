@@ -45,3 +45,12 @@ def test_server_live_not_ready(monkeypatch):
 def test_blank_encode_device_means_auto(monkeypatch):
     monkeypatch.setenv("ENCODE_DEVICE", "")
     assert Settings().encode_device is None
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["team/scholarsgoRag", "https://huggingface.co/datasets/team/scholarsgoRag/", " team/scholarsgoRag "],
+)
+def test_hf_dataset_repo_accepts_link(monkeypatch, raw):
+    monkeypatch.setenv("HF_DATASET_REPO", raw)
+    assert Settings().hf_dataset_repo == "team/scholarsgoRag"
