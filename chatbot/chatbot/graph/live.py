@@ -12,6 +12,7 @@ from chatbot.llm.answer import make_complete
 from chatbot.llm.client import OpenAICompatibleChat
 from chatbot.llm.understand import make_understand
 from chatbot.retrieval.encoder import Encoder
+from chatbot.retrieval.rag_live import make_search_rag
 from chatbot.retrieval.rerank import Reranker
 from chatbot.retrieval.sql_tools import make_search_sql
 from chatbot.schemas.chat import Doc, Understanding
@@ -40,7 +41,7 @@ def build_live_deps(parts: LiveParts) -> Deps:
         search_sql=make_search_sql(
             partial(psycopg.connect, parts.database_url, connect_timeout=CONNECT_TIMEOUT)
         ),
-        search_rag=mock.search_rag,
+        search_rag=make_search_rag(parts.encoder, parts.qdrant),
         rerank=rerank,
         complete=make_complete(parts.chat),
     )

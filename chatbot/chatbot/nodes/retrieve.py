@@ -15,7 +15,7 @@ def make_sql_node(deps: Deps):
 def make_rag_node(deps: Deps):
     async def rag_node(state: ChatState, writer: StreamWriter) -> dict:
         understanding = state["understanding"]
-        candidates = await deps.search_rag(understanding)
+        candidates = await deps.search_rag(state["request"], understanding)
         writer(event("step", "rerank"))
         return {"ragDocs": await deps.rerank(understanding, candidates)}
 

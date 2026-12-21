@@ -11,6 +11,7 @@ class Deps:
     model: str
     understand: Callable[[ChatRequest], Awaitable[Understanding]]
     search_sql: Callable[[Understanding], Awaitable[list[Doc]]]
-    search_rag: Callable[[Understanding], Awaitable[list[Doc]]]
+    # RAG nhận cả request: truy bằng câu gốc lẫn rewrittenVi, queryEn (thiết kế mục 3)
+    search_rag: Callable[[ChatRequest, Understanding], Awaitable[list[Doc]]]
     rerank: Callable[[Understanding, list[Doc]], Awaitable[list[Doc]]]
     complete: Callable[[ChatRequest, list[NumberedDoc]], AsyncIterator[str]]

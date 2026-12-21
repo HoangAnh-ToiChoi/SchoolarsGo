@@ -79,7 +79,7 @@ async def search_sql(understanding: Understanding) -> list[Doc]:
     return [CHEVENING]
 
 
-async def search_rag(understanding: Understanding) -> list[Doc]:
+async def search_rag(request: ChatRequest, understanding: Understanding) -> list[Doc]:
     return [CHEVENING_ELIGIBILITY, IELTS_HANDBOOK]
 
 

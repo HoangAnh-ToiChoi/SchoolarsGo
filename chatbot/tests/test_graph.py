@@ -75,7 +75,7 @@ async def test_hybrid_runs_sql_and_rag_once_and_generates_once():
 async def test_scholarship_id_becomes_default_filter():
     seen = {}
 
-    async def search_rag(understanding):
+    async def search_rag(request, understanding):
         seen.update(understanding.filters.model_dump(exclude_none=True))
         return []
 

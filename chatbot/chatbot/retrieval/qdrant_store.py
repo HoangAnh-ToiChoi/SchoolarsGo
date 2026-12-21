@@ -67,9 +67,14 @@ def upsert_chunks(
         client.upsert(collection_name=name, points=points[start : start + UPSERT_BATCH])
 
 
-def build_filter(filters: dict[str, str]) -> models.Filter | None:
+def _match(value: str | list[str]) -> models.Match:
+    # Danh sách = khớp một trong các giá trị (ví dụ bậc "Master" hoặc "Any")
+    return models.MatchAny(any=value) if isinstance(value, list) else models.MatchValue(value=value)
+
+
+def build_filter(filters: dict[str, str | list[str]]) -> models.Filter | None:
     conditions = [
-        models.FieldCondition(key=key, match=models.MatchValue(value=value))
+        models.FieldCondition(key=key, match=_match(value))
         for key, value in sorted(filters.items())
         if key in PAYLOAD_INDEXES and value
     ]
