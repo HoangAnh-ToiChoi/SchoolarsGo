@@ -1,23 +1,31 @@
 import { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { CheckIcon, ClipboardDocumentIcon } from '@heroicons/react/20/solid';
 
 import { COPY_RESET_MS } from '~/pages/chat/constants';
 
 export default function CopyButton({ text }) {
   const [copied, setCopied] = useState(false);
-  const handle = () => {
-    navigator.clipboard.writeText(text).then(() => {
+
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), COPY_RESET_MS);
     });
   };
+
   return (
     <button
-      onClick={handle}
-      className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg text-ink-500 hover:text-ink-300 hover:bg-ink-800"
-      title="Sao chép"
+      type="button"
+      onClick={handleCopy}
+      aria-label={copied ? 'Đã sao chép' : 'Sao chép câu trả lời'}
+      title={copied ? 'Đã sao chép' : 'Sao chép'}
+      className="inline-flex size-7 items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-hover hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
     >
-      {copied ? <Check className="w-3.5 h-3.5 text-success-400" /> : <Copy className="w-3.5 h-3.5" />}
+      {copied ? (
+        <CheckIcon className="size-4 text-open-fg" aria-hidden="true" />
+      ) : (
+        <ClipboardDocumentIcon className="size-4" aria-hidden="true" />
+      )}
     </button>
   );
 }

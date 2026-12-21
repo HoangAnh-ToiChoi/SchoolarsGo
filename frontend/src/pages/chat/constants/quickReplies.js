@@ -1,8 +1,8 @@
-import { Sparkles, GraduationCap, Globe, Clock } from 'lucide-react';
+import { AcademicCapIcon, ClockIcon, GlobeAltIcon, SparklesIcon } from '@heroicons/react/20/solid';
 
 export const QUICK_REPLIES = [
-  { text: 'Học bổng Thạc sĩ tại Úc', icon: GraduationCap },
-  { text: 'Học bổng toàn phần GPA 3.5', icon: Sparkles },
-  { text: 'Chevening scholarship', icon: Globe },
-  { text: 'Deadline sắp tới', icon: Clock },
+  { text: 'Học bổng Thạc sĩ tại Úc', icon: AcademicCapIcon },
+  { text: 'Học bổng toàn phần GPA 3.5', icon: SparklesIcon },
+  { text: 'Chevening scholarship', icon: GlobeAltIcon },
+  { text: 'Deadline sắp tới', icon: ClockIcon },
 ];
