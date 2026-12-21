@@ -16,7 +16,7 @@ import { useNotifications } from '~/layouts/userLayout/hooks';
 import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
 import { ROUTES } from '~/utils/routes';
 
-// Chuông trên header: bấm là sổ danh sách thông báo ngay tại chỗ, không có trang thông báo riêng.
+// Chuông trên header (nút tròn 40px, chấm đỏ 8px khi có tin chưa đọc): bấm là sổ danh sách ngay tại chỗ.
 export default function NotificationMenu() {
   const isAuthLoading = useSelector(selectAuthLoading);
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -30,16 +30,14 @@ export default function NotificationMenu() {
           variant="outline"
           size="icon-lg"
           aria-label={unreadCount ? `Thông báo, ${unreadCount} chưa đọc` : 'Thông báo'}
-          className="relative text-fg-soft hover:border-line hover:bg-hover hover:text-fg-soft data-[state=open]:bg-hover"
+          className="relative border-line bg-surface text-heading hover:border-line-strong hover:bg-hover data-[state=open]:bg-hover"
         >
           <BellIcon aria-hidden="true" />
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -right-1 -top-1 flex size-4.5 items-center justify-center rounded-full border-2 border-surface bg-destructive px-1 text-micro font-bold leading-none text-white"
-            >
-              {unreadCount > 9 ? '9+' : unreadCount}
-            </span>
+              className="absolute right-2 top-2 size-2 rounded-pill bg-brand-600 ring-2 ring-surface"
+            />
           )}
         </Button>
       </DropdownMenuTrigger>
@@ -48,7 +46,7 @@ export default function NotificationMenu() {
         align="end"
         sideOffset={8}
         collisionPadding={12}
-        className="w-detail-panel max-w-[calc(100vw-24px)] rounded-xl border-line p-1.5 shadow-menu"
+        className="w-detail-panel max-w-[calc(100vw-24px)] rounded-tile border-line p-1.5 shadow-menu"
       >
         <div className="flex items-center justify-between gap-2 px-2.5 pb-2 pt-1.5">
           <p className="text-block-title text-heading">Thông báo</p>
@@ -59,7 +57,7 @@ export default function NotificationMenu() {
                 event.preventDefault();
                 markAllRead();
               }}
-              className="h-7 rounded-control px-2 text-label font-semibold text-brand-600 focus:bg-brand-50 focus:text-brand-600"
+              className="h-7 rounded-pill px-2.5 text-xs font-semibold text-brand-600 focus:bg-brand-50 focus:text-brand-600"
             >
               Đánh dấu đã đọc
             </DropdownMenuItem>
@@ -69,7 +67,7 @@ export default function NotificationMenu() {
 
         {state === 'guest' && (
           <EmptyState text="Đăng nhập để nhận nhắc hạn nộp và tin học bổng mới khớp bộ lọc bạn theo dõi.">
-            <DropdownMenuItem asChild className="mt-3 h-8 justify-center rounded-control px-3 text-ui font-semibold text-brand-600 focus:bg-brand-50">
+            <DropdownMenuItem asChild className="mt-3 h-8 justify-center rounded-pill px-3 font-semibold text-brand-600 focus:bg-brand-50">
               <Link to={ROUTES.login}>Đăng nhập</Link>
             </DropdownMenuItem>
           </EmptyState>
@@ -84,7 +82,7 @@ export default function NotificationMenu() {
                 event.preventDefault();
                 refetch();
               }}
-              className="mt-3 h-8 justify-center rounded-control px-3 text-ui font-semibold text-brand-600 focus:bg-brand-50"
+              className="mt-3 h-8 justify-center rounded-pill px-3 font-semibold text-brand-600 focus:bg-brand-50"
             >
               Thử lại
             </DropdownMenuItem>
@@ -98,7 +96,7 @@ export default function NotificationMenu() {
                 event.preventDefault();
                 refetch();
               }}
-              className="mt-3 h-8 justify-center rounded-control px-3 text-ui font-semibold text-brand-600 focus:bg-brand-50"
+              className="mt-3 h-8 justify-center rounded-pill px-3 font-semibold text-brand-600 focus:bg-brand-50"
             >
               Thử lại
             </DropdownMenuItem>
@@ -120,7 +118,7 @@ export default function NotificationMenu() {
         {isAuthenticated && (
           <>
             <DropdownMenuSeparator className="-mx-1.5 bg-line-soft" />
-            <DropdownMenuItem asChild className="h-9 justify-center gap-2 rounded-control text-ui font-semibold text-brand-600 focus:bg-brand-50 focus:text-brand-600">
+            <DropdownMenuItem asChild className="h-9 justify-center gap-2 rounded-control font-semibold text-brand-600 focus:bg-brand-50 focus:text-brand-600">
               <Link to={ROUTES.scholarshipAlerts}>
                 <Cog6ToothIcon className="size-4" aria-hidden="true" />
                 Quản lý theo dõi
