@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 const SRC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Nơi duy nhất được render HTML thô: tin nhắn chat (sau sanitizeHtml, chỉ giữ vài thẻ, bỏ mọi thuộc tính)
-const HTML_ALLOWED_FILES = ['pages/chat/components/messageBubble/index.jsx'];
+// Không nơi nào render HTML thô: tin nhắn chat render bằng React (pages/chat/helpers/splitBoldText).
+// Bắt buộc phải thêm thì thêm file vào đây và đi qua sanitizeHtml()
+const HTML_ALLOWED_FILES = [];
 
 function listSourceFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -25,11 +26,11 @@ const files = listSourceFiles(SRC_DIR).map((path) => ({
 
 const filesMatching = (pattern) => files.filter((file) => pattern.test(file.code)).map((file) => file.name);
 
-test('chỉ tin nhắn chat được render HTML thô và phải qua sanitizeHtml', () => {
+test('chỉ file được phép mới render HTML thô và phải qua sanitizeHtml', () => {
   assert.deepEqual(filesMatching(/dangerouslySetInnerHTML/), HTML_ALLOWED_FILES);
 
-  const bubble = files.find((file) => file.name === HTML_ALLOWED_FILES[0]);
-  assert.ok(bubble.code.includes('sanitizeHtml('));
+  const unsanitized = files.filter((file) => HTML_ALLOWED_FILES.includes(file.name) && !file.code.includes('sanitizeHtml('));
+  assert.deepEqual(unsanitized.map((file) => file.name), []);
 });
 
 test('không dùng API gán HTML hay chạy chuỗi thành mã', () => {

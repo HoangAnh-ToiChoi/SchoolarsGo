@@ -1,0 +1,40 @@
+import { InformationCircleIcon } from '@heroicons/react/20/solid';
+
+import MessageText from '~/pages/chat/components/messageText';
+import SourceList from '~/pages/chat/components/sourceList';
+import { BASIC_MODE_LABEL } from '~/pages/chat/constants';
+import { cn } from '~/utils/cn';
+
+function BasicModeLabel() {
+  return (
+    <p className="mb-2 inline-flex items-center gap-1 rounded-pill bg-soon-bg px-2 py-0.5 text-label font-semibold text-soon-fg">
+      <InformationCircleIcon className="size-3.5" aria-hidden="true" />
+      {BASIC_MODE_LABEL}
+    </p>
+  );
+}
+
+/** Một tin nhắn. `progress` (lượt đang chạy) hiện dưới chữ đang nối dần. */
+export default function MessageBubble({ message, progress }) {
+  const isUser = message.role === 'user';
+
+  return (
+    <li className={cn('flex min-w-0', isUser ? 'justify-end' : 'justify-start')}>
+      <div
+        className={cn(
+          'min-w-0 max-w-bubble rounded-tile px-4 py-3',
+          isUser ? 'bg-heading text-white' : 'border border-line bg-surface text-fg'
+        )}
+      >
+        <span className="sr-only">{isUser ? 'Bạn hỏi:' : 'Trợ lý trả lời:'}</span>
+        {message.mode === 'basic' && <BasicModeLabel />}
+        {message.content && <MessageText text={message.content} />}
+        {progress}
+        {message.incomplete && (
+          <p className="mt-2 text-label text-soon-fg">Câu trả lời bị ngắt giữa chừng, có thể chưa đầy đủ.</p>
+        )}
+        {!isUser && <SourceList sources={message.sources} />}
+      </div>
+    </li>
+  );
+}
