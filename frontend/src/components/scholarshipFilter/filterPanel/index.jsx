@@ -15,8 +15,8 @@ export default function FilterPanel({ id, isOpen, draft, countryOptions, onField
     // Từ lg: căn giữa theo ô tìm kiếm như thiết kế.
     <div
       className={cn(
-        'fixed inset-x-3 top-filter z-40 max-h-[calc(100dvh-84px)] overflow-y-auto rounded-tile',
-        'lg:absolute lg:inset-x-auto lg:left-1/2 lg:top-[calc(100%+10px)] lg:max-h-none lg:w-[min(760px,calc(100vw-48px))] lg:-translate-x-1/2 lg:overflow-visible',
+        'absolute inset-x-0 top-full z-40 mt-2 max-h-[calc(100dvh-140px)] overflow-y-auto rounded-tile',
+        'lg:inset-x-auto lg:left-1/2 lg:mt-2.5 lg:max-h-none lg:w-[min(760px,calc(100vw-48px))] lg:-translate-x-1/2 lg:overflow-visible',
         !isOpen && 'hidden'
       )}
     >
@@ -25,7 +25,7 @@ export default function FilterPanel({ id, isOpen, draft, countryOptions, onField
         aria-label="Bộ lọc học bổng"
         className="rounded-tile border border-line bg-surface p-5 shadow-menu animate-in fade-in duration-200 motion-reduce:animate-none"
       >
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {FILTER_FIELDS.map((field) => (
             <FilterField
               key={field.key}

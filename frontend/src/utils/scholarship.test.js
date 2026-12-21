@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { getDeadlineLabel, scholarshipPath } from './scholarship.js';
+import { COVERAGE_LABELS, getDeadlineLabel, labelOf, scholarshipPath } from './scholarship.js';
 
 describe('scholarshipPath', () => {
   it('ưu tiên slug, không có thì dùng id', () => {
@@ -14,6 +14,15 @@ describe('scholarshipPath', () => {
     assert.equal(scholarshipPath({ slug: 'a?x=1#b' }), '/scholarships/a%3Fx%3D1%23b');
     assert.equal(scholarshipPath({}), '/scholarships');
     assert.equal(scholarshipPath(null), '/scholarships');
+  });
+});
+
+describe('COVERAGE_LABELS', () => {
+  it('dịch loại tài trợ tiếng Anh sang tiếng Việt và giữ nguyên nếu ngoài bảng', () => {
+    assert.equal(labelOf(COVERAGE_LABELS, 'Full'), 'Toàn phần');
+    assert.equal(labelOf(COVERAGE_LABELS, 'Partial'), 'Bán phần');
+    assert.equal(labelOf(COVERAGE_LABELS, 'Tuition'), 'Học phí');
+    assert.equal(labelOf(COVERAGE_LABELS, 'Khác'), 'Khác');
   });
 });
 
