@@ -1,115 +1,122 @@
-import { useSearchParams, Link } from 'react-router-dom';
-import { MapPin, Calendar, GraduationCap, DollarSign } from 'lucide-react';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { SignalSlashIcon, TrashIcon } from '@heroicons/react/20/solid';
 
 import BackLink from '~/components/common/backLink';
+import PageHeader from '~/components/common/pageHeader';
+import { Button } from '~/components/ui/button';
+import { Skeleton } from '~/components/ui/skeleton';
 import { useScholarship } from '~/hooks/useScholarship';
-import { formatCurrency, formatDate } from '~/utils/format';
-import LoadingSpinner from '~/components/common/LoadingSpinner';
-import { safeUrl } from '~/utils/security';
-import { scholarshipPath } from '~/utils/scholarship';
+import CompareTable from '~/pages/compare/components/compareTable';
+import { findBestCompareIndices } from '~/pages/compare/helpers';
+import { compareCleared, compareRemoved, selectCompareItems } from '~/store/slices/comparisonSlice';
 import { ROUTES } from '~/utils/routes';
 
-const useScholarships = (ids) => {
+function useComparedScholarships(ids) {
   const q1 = useScholarship(ids[0]);
   const q2 = useScholarship(ids[1]);
   const q3 = useScholarship(ids[2]);
-
   return [q1, q2, q3].slice(0, ids.length);
-};
+}
 
-const Cell = ({ children, highlight }) => (
-  <td className={`px-4 py-4 text-body-sm text-ink-300 text-center align-top ${highlight ? 'bg-primary-400/8' : ''}`}>
-    {children ?? <span className="text-ink-700">—</span>}
-  </td>
-);
-
-
-const ROWS = [
-  { label: 'Nhà cung cấp', key: 'provider' },
-  { label: 'Quốc gia', key: 'country', icon: MapPin },
-  { label: 'Bậc học', key: 'degree', icon: GraduationCap },
-  { label: 'Hạn nộp', key: 'deadline', format: (v) => (v ? formatDate(v, 'dd/MM/yyyy') : 'Chưa rõ hạn'), icon: Calendar },
-  { label: 'Học phí', key: 'amount', format: (v, s) => v ? formatCurrency(v, s.currency) : null, icon: DollarSign },
-  { label: 'GPA tối thiểu', key: 'min_gpa', format: (v) => v ? `${v}/4.0` : null },
-  { label: 'IELTS tối thiểu', key: 'min_ielts' },
-  { label: 'Ngành học', key: 'field_of_study' },
-  { label: 'Ngôn ngữ', key: 'language' },
-  { label: 'Phạm vi', key: 'coverage' },
-];
-
+// Trang So sánh học bổng UI 2.0 (Khuôn B): tối đa 3 cột, tô hồng ô tốt nhất từng tiêu chí.
 export default function ComparisonPage() {
-  const [params] = useSearchParams();
-  const ids = (params.get('ids') || '').split(',').filter(Boolean).slice(0, 3);
-  const queries = useScholarships(ids);
+  const dispatch = useDispatch();
+  const [params, setParams] = useSearchParams();
+  const storeItems = useSelector(selectCompareItems);
 
-  if (queries.some((q) => q.isLoading)) return <LoadingSpinner />;
+  const paramIds = (params.get('ids') || '').split(',').filter(Boolean).slice(0, 3);
+  const ids = paramIds.length > 0 ? paramIds : storeItems.map((item) => item.id).slice(0, 3);
+  const queries = useComparedScholarships(ids);
 
-  const scholarships = queries.map((q) => q.data).filter(Boolean);
+  const isLoading = queries.some((q) => q.isLoading);
+  const isError = queries.some((q) => q.isError);
+  const isOffline = !isLoading && !isError && queries.some((q) => q.fetchStatus === 'paused') && ids.length >= 2;
+  const scholarships = useMemo(() => queries.map((q) => q.data).filter(Boolean), [queries]);
+  const today = useMemo(() => new Date(), []);
+  const bestByRow = useMemo(() => findBestCompareIndices(scholarships, today), [scholarships, today]);
+
+  const handleRemove = (id) => {
+    dispatch(compareRemoved(id));
+    const remaining = ids.filter((itemId) => String(itemId) !== String(id));
+    if (remaining.length > 0) setParams({ ids: remaining.join(',') }, { replace: true });
+    else setParams({}, { replace: true });
+  };
+
+  const handleClearAll = () => {
+    dispatch(compareCleared());
+    setParams({}, { replace: true });
+  };
+
+  if (isLoading) {
+    return (
+      <section className="flex flex-col gap-5" role="status">
+        <span className="sr-only">Đang tải bảng so sánh học bổng…</span>
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-96 w-full rounded-tile" />
+      </section>
+    );
+  }
+
+  if (isError && scholarships.length < 2) {
+    return (
+      <section className="rounded-tile border border-line bg-surface p-10 text-center shadow-tile" role="alert">
+        <p className="text-block-title text-heading">Không tải được dữ liệu so sánh</p>
+        <p className="mt-1 text-ui text-fg-muted">Vui lòng kiểm tra kết nối và thử lại.</p>
+        <Button type="button" variant="outline" onClick={() => queries.forEach((q) => q.refetch())} className="mt-4">
+          Thử lại
+        </Button>
+      </section>
+    );
+  }
+
+  if (isOffline && scholarships.length < 2) {
+    return (
+      <section className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile" role="status">
+        <SignalSlashIcon className="size-7 text-fg-muted" aria-hidden="true" />
+        <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
+        <p className="mt-1 text-ui text-fg-muted">Bảng so sánh sẽ tự tải lại khi có mạng trở lại.</p>
+        <Button type="button" variant="outline" onClick={() => queries.forEach((q) => q.refetch())} className="mt-4">
+          Thử lại
+        </Button>
+      </section>
+    );
+  }
 
   if (scholarships.length < 2) {
     return (
-      <div className="containerPage py-16 text-center bg-ink-950 min-h-screen">
-        <p className="text-body text-ink-400 mb-4">Cần ít nhất 2 học bổng để so sánh</p>
-        <Link to={ROUTES.home} className="btnPrimary">Chọn học bổng</Link>
-      </div>
+      <section className="flex flex-col gap-5">
+        <BackLink to={ROUTES.home}>Khám phá</BackLink>
+        <div className="rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile">
+          <h1 className="text-page-title text-heading">So sánh học bổng</h1>
+          <p className="mt-2 text-ui text-fg-muted">
+            Chọn từ 2 đến 3 học bổng bằng nút &ldquo;So sánh&rdquo; để đối chiếu hạn nộp, giá trị và điều kiện đầu vào.
+          </p>
+          <Button asChild className="mt-5">
+            <Link to={ROUTES.home}>Chọn học bổng</Link>
+          </Button>
+        </div>
+      </section>
     );
   }
 
   return (
-    <div className="containerPage py-8 bg-ink-950 min-h-screen">
-      <BackLink to={ROUTES.home} className="mb-6">Trang chủ</BackLink>
+    <section className="flex min-w-0 flex-col gap-5" aria-labelledby="compare-title">
+      <BackLink to={ROUTES.home}>Khám phá</BackLink>
 
-      <h1 className="text-heading-1 text-ink-100 mb-8">So sánh học bổng</h1>
+      <PageHeader
+        title={<span id="compare-title">So sánh học bổng</span>}
+        description={`Đang đối chiếu ${scholarships.length} học bổng · Ô nổi bật màu hồng thể hiện tiêu chí lợi thế hơn.`}
+        actions={
+          <Button type="button" variant="outline" onClick={handleClearAll} className="gap-1.5 px-4">
+            <TrashIcon aria-hidden="true" />
+            Xóa tất cả
+          </Button>
+        }
+      />
 
-      <div className="bg-ink-900 border border-ink-800 rounded-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-ink-800">
-                <th className="px-4 py-4 text-left text-body-sm font-semibold text-ink-400 w-36">Tiêu chí</th>
-                {scholarships.map((s, i) => (
-                  <th key={s.id} className={`px-4 py-4 text-center ${i === 0 ? 'bg-primary-400/8' : ''}`}>
-                    <Link to={scholarshipPath(s)} className="text-body-sm font-bold text-ink-100 hover:text-primary-400 line-clamp-2">
-                      {s.title}
-                    </Link>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink-800">
-              {ROWS.map(({ label, key, format, icon: Icon }) => (
-                <tr key={key} className="hover:bg-ink-800/50">
-                  <td className="px-4 py-4 text-body-sm font-medium text-ink-300">
-                    <div className="flex items-center gap-1.5">
-                      {Icon && <Icon className="w-3.5 h-3.5 text-ink-500" />}
-                      {label}
-                    </div>
-                  </td>
-                  {scholarships.map((s, i) => (
-                    <Cell key={s.id} highlight={i === 0}>
-                      {format ? format(s[key], s) : s[key]}
-                    </Cell>
-                  ))}
-                </tr>
-              ))}
-              <tr className="border-t border-ink-800">
-                <td className="px-4 py-4 text-body-sm font-medium text-ink-300">Nộp đơn</td>
-                {scholarships.map((s, i) => {
-                  // Kiểm kết quả safeUrl, không kiểm chuỗi thô: link độc hại thì hiện "—" thay vì nút hỏng
-                  const applyUrl = safeUrl(s.application_url);
-                  return (
-                    <td key={s.id} className={`px-4 py-4 text-center ${i === 0 ? 'bg-primary-400/8' : ''}`}>
-                      {applyUrl
-                        ? <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="btnPrimary btnSm">Nộp đơn</a>
-                        : <span className="text-ink-700 text-body-sm">—</span>}
-                    </td>
-                  );
-                })}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+      <CompareTable scholarships={scholarships} bestByRow={bestByRow} onRemove={handleRemove} />
+    </section>
   );
 }

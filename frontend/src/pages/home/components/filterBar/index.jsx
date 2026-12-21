@@ -1,40 +1,71 @@
-import { PlusIcon } from '@heroicons/react/16/solid';
-
 import { ActiveFilters } from '~/components/scholarshipFilter';
-import { Button } from '~/components/ui/button';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 
-const QUICK_DEGREES = [
-  { value: 'Bachelor', label: 'Đại học' },
-  { value: 'Master', label: 'Thạc sĩ' },
-  { value: 'PhD', label: 'Tiến sĩ' },
+const QUICK_CHIPS = [
+  { id: 'all', label: 'Tất cả', kind: 'reset' },
+  { id: 'international', label: 'Du học', kind: 'scope', value: 'international' },
+  { id: 'domestic', label: 'Trong nước', kind: 'scope', value: 'domestic' },
+  { id: 'full', label: 'Toàn phần', kind: 'filter', key: 'coverage', value: 'Full' },
+  { id: 'master', label: 'Thạc sĩ', kind: 'filter', key: 'degree', value: 'Master' },
+  { id: 'bachelor', label: 'Đại học', kind: 'filter', key: 'degree', value: 'Bachelor' },
+  { id: 'phd', label: 'Tiến sĩ', kind: 'filter', key: 'degree', value: 'PhD' },
 ];
 
-// Hàng lọc của trang chủ: nhãn bộ lọc đang bật + nút lọc nhanh theo bậc học.
-// Bộ lọc đầy đủ mở bằng cách bấm vào thanh tìm kiếm trên header.
-export default function FilterBar() {
+// Hàng chip lọc viên thuốc UI 2.0 (chọn = nền mực #1D1D1F chữ trắng; chưa chọn = nền trắng viền #E5E7EB).
+// Điện thoại cuộn ngang mượt (vùng chạm 44px); desktop tự xuống dòng gọn (32px).
+export default function FilterBar({ scope, onScopeChange }) {
   const { filters, apply } = useScholarshipFilters();
 
+  const isAllActive = scope === 'all' && !filters.coverage && !filters.degree;
+
+  const isChipActive = (chip) => {
+    if (chip.kind === 'reset') return isAllActive;
+    if (chip.kind === 'scope') return scope === chip.value;
+    return filters[chip.key] === chip.value;
+  };
+
+  const handleChipClick = (chip) => {
+    if (chip.kind === 'reset') {
+      onScopeChange('all');
+      if (filters.coverage || filters.degree) {
+        apply({ ...filters, coverage: '', degree: '' });
+      }
+      return;
+    }
+
+    if (chip.kind === 'scope') {
+      onScopeChange(scope === chip.value ? 'all' : chip.value);
+      return;
+    }
+
+    const nextValue = filters[chip.key] === chip.value ? '' : chip.value;
+    apply({ ...filters, [chip.key]: nextValue });
+  };
+
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="group" aria-label="Bộ lọc nhanh">
+        {QUICK_CHIPS.map((chip) => {
+          const active = isChipActive(chip);
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => handleChipClick(chip)}
+              className={`inline-flex h-control shrink-0 items-center rounded-pill border px-4 text-chip font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-chip sm:px-3.5 ${
+                active
+                  ? 'border-heading bg-heading text-white'
+                  : 'border-line bg-surface text-heading hover:border-line-strong'
+              }`}
+            >
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
+
       <ActiveFilters />
-      {/* Đã chọn bậc học thì nhãn ở ActiveFilters lo việc bỏ chọn, ẩn nút lọc nhanh */}
-      {!filters.degree &&
-        QUICK_DEGREES.map((d) => (
-          <Button
-            key={d.value}
-            type="button"
-            variant="outline"
-            onClick={() => apply({ ...filters, degree: d.value })}
-            className="h-filter border-dashed border-line-strong px-3 text-ui font-medium text-fg"
-          >
-            <PlusIcon className="text-fg-muted" aria-hidden="true" />
-            {d.label}
-          </Button>
-        ))}
-      <span className="ml-auto text-ui text-fg-muted">
-        Sắp xếp: <strong className="font-semibold text-fg">Hạn nộp gần nhất</strong>
-      </span>
     </div>
   );
 }

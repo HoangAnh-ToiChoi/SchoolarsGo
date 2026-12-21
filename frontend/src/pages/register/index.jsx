@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Lock, User } from 'lucide-react';
-import { motion } from 'framer-motion';
 
-import { useRegister } from '~/hooks/useAuth';
-import { Input } from '~/components/legacy';
+import AuthLayout from '~/layouts/authLayout';
+import AuthField from '~/layouts/authLayout/components/authField';
 import GoogleSignInButton from '~/components/common/googleSignInButton';
-import { cn } from '~/utils/cn';
-import { ROUTES } from '~/utils/routes';
+import { Button } from '~/components/ui/button';
+import { useRegister } from '~/hooks/useAuth';
 import { PASSWORD_MIN_LENGTH } from '~/utils/constants';
+import { ROUTES } from '~/utils/routes';
 import CheckInbox from '~/pages/register/components/checkInbox';
 
 export default function RegisterPage() {
@@ -21,76 +20,68 @@ export default function RegisterPage() {
   };
 
   return (
-    <motion.div className="min-h-screen bg-ink-950 flex items-center justify-center px-4 py-16" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-ink-100 mb-2">Tạo tài khoản</h1>
-          <p className="text-ink-400">Miễn phí, không giới hạn</p>
-        </div>
-
-        <div className="bg-ink-900 border border-ink-800 rounded-card p-8">
-          {isSuccess ? <CheckInbox email={form.email} /> : (
-          <>
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <Input
+    <AuthLayout
+      title={isSuccess ? 'Kiểm tra hộp thư của bạn' : 'Tạo tài khoản'}
+      description={
+        isSuccess
+          ? 'Hoàn tất xác minh email để bắt đầu sử dụng ScholarsGo.'
+          : 'Miễn phí cho sinh viên. Tạo hồ sơ để nhận gợi ý học bổng và nhắc hạn nộp.'
+      }
+      headlineStart="Bắt đầu hành trình"
+      headlineAccent="săn học bổng."
+    >
+      {isSuccess ? (
+        <CheckInbox email={form.email} />
+      ) : (
+        <>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <AuthField
               label="Họ và tên"
-              icon={User}
               type="text"
+              autoComplete="name"
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-              placeholder="Nguyen Van A"
+              placeholder="Nguyễn Văn A"
               required
             />
-            <Input
+
+            <AuthField
               label="Email"
-              icon={Mail}
               type="email"
+              autoComplete="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="your@email.com"
+              placeholder="ban@email.com"
               required
             />
-            <Input
+
+            <AuthField
               label="Mật khẩu"
-              icon={Lock}
               type="password"
+              autoComplete="new-password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder={`Tối thiểu ${PASSWORD_MIN_LENGTH} ký tự`}
+              placeholder={`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự`}
+              hint={`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự, nên kết hợp chữ và số.`}
               required
               minLength={PASSWORD_MIN_LENGTH}
             />
 
-            <button
-              type="submit"
-              disabled={isPending}
-              className={cn(
-                'w-full py-3 px-6 rounded-button font-semibold transition-colors mt-2',
-                'bg-primary-400 text-ink-950 hover:bg-primary-300 hover:shadow-glow',
-                'disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2'
-              )}
-            >
-              {isPending ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-ink-950/30 border-t-ink-950 rounded-full animate-spin" />
-                  Đang xử lý...
-                </>
-              ) : 'Tạo tài khoản'}
-            </button>
+            <Button type="submit" disabled={isPending} className="mt-2 w-full">
+              {isPending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
+            </Button>
           </form>
 
           <GoogleSignInButton text="signup_with" />
 
-          <p className="text-center text-ink-400 text-sm mt-6">
+          <p className="mt-6 text-center text-ui text-fg-muted">
             Đã có tài khoản?{' '}
-            <Link to={ROUTES.login} className="text-primary-400 hover:text-primary-400 font-semibold transition-colors">
+            <Link to={ROUTES.login} className="font-semibold text-brand-600 transition-colors hover:text-brand-700">
               Đăng nhập
             </Link>
           </p>
-          </>
-          )}
-        </div>
-      </div>
-    </motion.div>
+        </>
+      )}
+    </AuthLayout>
   );
 }

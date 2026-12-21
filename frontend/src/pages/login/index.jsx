@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Mail, Lock } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { InformationCircleIcon } from '@heroicons/react/20/solid';
 
-import { useLogin } from '~/hooks/useAuth';
-import { Input } from '~/components/legacy';
+import AuthLayout from '~/layouts/authLayout';
+import AuthField from '~/layouts/authLayout/components/authField';
 import GoogleSignInButton from '~/components/common/googleSignInButton';
-import { cn } from '~/utils/cn';
+import { Button } from '~/components/ui/button';
+import { useLogin } from '~/hooks/useAuth';
 import { ROUTES } from '~/utils/routes';
-import LoginNotice from './components/loginNotice';
-import { getLoginNotice } from './helpers';
-import { LOGIN_REASON_MESSAGES } from './constants';
-import { useRetryCountdown } from './hooks';
+import LoginNotice from '~/pages/login/components/loginNotice';
+import { getLoginNotice } from '~/pages/login/helpers';
+import { LOGIN_REASON_MESSAGES } from '~/pages/login/constants';
+import { useRetryCountdown } from '~/pages/login/hooks';
 
 export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
@@ -32,71 +32,61 @@ export default function LoginPage() {
   };
 
   return (
-    <motion.div className="min-h-screen bg-ink-950 flex items-center justify-center px-4 py-16" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-ink-100 mb-2">Đăng nhập</h1>
-          <p className="text-ink-400">Chào mừng bạn quay trở lại ScholarsGo</p>
+    <AuthLayout
+      title="Chào mừng quay lại"
+      description="Đăng nhập để theo dõi học bổng đã lưu, gợi ý phù hợp và hạn nộp của bạn."
+    >
+      {reasonMessage && !notice && (
+        <div role="status" className="mb-5 flex items-start gap-2.5 rounded-inner border border-soon-line bg-soon-bg p-3.5 text-ui text-soon-fg">
+          <InformationCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{reasonMessage}</span>
         </div>
+      )}
 
-        <div className="bg-ink-900 border border-ink-800 rounded-card p-8">
-          {reasonMessage && !notice && <p role="status" className="mb-5 rounded-lg border border-warning-700 bg-warning-900/30 p-3 text-sm text-warning-200">{reasonMessage}</p>}
-          <LoginNotice notice={notice} remainingSeconds={remainingSeconds} email={form.email} />
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <Input
-              label="Email"
-              icon={Mail}
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="your@email.com"
-              required
-            />
-            <div>
-              <Input
-                label="Mật khẩu"
-                icon={Lock}
-                type="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="••••••••"
-                required
-              />
-              <div className="mt-1.5 text-right">
-                <Link to={ROUTES.forgotPassword} className="text-xs text-ink-500 hover:text-primary-400 transition-colors">
-                  Quên mật khẩu?
-                </Link>
-              </div>
-            </div>
+      <LoginNotice notice={notice} remainingSeconds={remainingSeconds} email={form.email} />
 
-            <button
-              type="submit"
-              disabled={isPending || lockedOut}
-              className={cn(
-                'w-full py-3 px-6 rounded-button font-semibold transition-colors mt-2',
-                'bg-primary-400 text-ink-950 hover:bg-primary-300 hover:shadow-glow',
-                'disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2'
-              )}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <AuthField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={form.email}
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
+          placeholder="ban@email.com"
+          required
+        />
+
+        <AuthField
+          label="Mật khẩu"
+          type="password"
+          autoComplete="current-password"
+          value={form.password}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          placeholder="••••••••"
+          required
+          rightSlot={
+            <Link
+              to={ROUTES.forgotPassword}
+              className="text-label font-semibold text-fg-muted transition-colors hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
-              {isPending ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-ink-950/30 border-t-ink-950 rounded-full animate-spin" />
-                  Đang xử lý...
-                </>
-              ) : 'Đăng nhập'}
-            </button>
-          </form>
-
-          <GoogleSignInButton />
-
-          <p className="text-center text-ink-400 text-sm mt-6">
-            Chưa có tài khoản?{' '}
-            <Link to={ROUTES.register} className="text-primary-400 hover:text-primary-400 font-semibold transition-colors">
-              Đăng ký ngay
+              Quên mật khẩu?
             </Link>
-          </p>
-        </div>
-      </div>
-    </motion.div>
+          }
+        />
+
+        <Button type="submit" disabled={isPending || lockedOut} className="mt-2 w-full">
+          {isPending ? 'Đang đăng nhập…' : 'Đăng nhập'}
+        </Button>
+      </form>
+
+      <GoogleSignInButton />
+
+      <p className="mt-6 text-center text-ui text-fg-muted">
+        Chưa có tài khoản?{' '}
+        <Link to={ROUTES.register} className="font-semibold text-brand-600 transition-colors hover:text-brand-700">
+          Tạo tài khoản
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }
