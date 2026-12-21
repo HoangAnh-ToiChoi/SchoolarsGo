@@ -5,30 +5,32 @@ import { cva } from "class-variance-authority";
 import { cn } from "~/utils/cn"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-pill text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
+        // UI 2.0: Chính (đỏ đặc chỉ dùng cho hành động chính)
         default:
-          "bg-primary text-primary-foreground hover:bg-primary-700",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline:
-          "border border-line bg-surface text-fg-secondary hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600",
+          "bg-brand-600 text-white hover:bg-brand-700",
+        // UI 2.0: Phụ (mực đặc #1D1D1F, chữ trắng)
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        // ScholarsGo: hành động phụ dạng chữ, hover hiện màu chủ đạo
+          "bg-heading text-white hover:bg-heading/90",
+        // UI 2.0: Viền (nền trắng, viền #D1D5DB, chữ mực)
+        outline:
+          "border border-line-strong bg-surface text-heading hover:bg-hover",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        ghost: "text-fg-secondary hover:bg-hover hover:text-heading",
         subtle: "text-fg-secondary hover:bg-brand-50 hover:text-brand-600",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-11 px-5 text-[14.5px]",
-        icon: "h-9 w-9",
-        // ScholarsGo: nút vuông 40px trong header
-        "icon-lg": "h-control w-10 rounded-inner [&_svg]:size-[18px]",
+        default: "h-control px-5 py-2",
+        sm: "h-9 px-4 text-xs",
+        lg: "h-12 px-6 text-base",
+        icon: "size-10",
+        // Nút tròn 40px trong header (chuông thông báo, nút đóng)
+        "icon-lg": "size-10 rounded-pill [&_svg]:size-[18px]",
       },
     },
     defaultVariants: {
