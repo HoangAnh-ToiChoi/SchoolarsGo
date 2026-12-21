@@ -11,6 +11,7 @@ const { default: chatAiTurnService } = await import('~/services/chatAiTurn.servi
 
 const TURN = {
   userId: 'u1',
+  consented: true,
   conversationId: 'c1',
   scholarshipId: null,
   message: 'Cái đó cần IELTS bao nhiêu?',
@@ -156,4 +157,21 @@ test('nguồn từ laptop được lọc: bỏ url javascript:, kind lạ; error
   const error = stream.sent.find(([event]) => event === 'error')[1];
   assert.equal(error.code, 'CHAT_STREAM_FAILED');
   assert.notEqual(error.message, '<script>');
+});
+
+test('chưa đồng ý dùng AI → không gọi laptop, chế độ cơ bản, vẫn lưu câu trả lời', async () => {
+  const saved = fakeModel();
+  const calls = fakeChatbot([['token', 'không được gọi']]);
+  chatRef.current = { chat: async () => 'Trả lời cơ bản' };
+  const stream = fakeStream();
+
+  await chatAiTurnService.run({ ...TURN, consented: false, profile: null }, stream);
+
+  assert.equal(calls.length, 0);
+  assert.deepEqual(stream.sent, [
+    ['mode', 'basic'],
+    ['token', 'Trả lời cơ bản'],
+    ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
+  ]);
+  assert.equal(saved[0].mode, 'basic');
 });

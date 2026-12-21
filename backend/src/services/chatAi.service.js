@@ -58,8 +58,8 @@ class ChatAiService {
   }
 
   /**
-   * Kiểm đồng ý + quyền với hội thoại, lưu câu hỏi, gom 6 lượt gần nhất và hồ sơ rút gọn.
-   * Ném lỗi trước khi mở SSE nên FE nhận response lỗi chuẩn (403 / 404).
+   * Kiểm quyền với hội thoại, lưu câu hỏi, gom 6 lượt gần nhất và hồ sơ rút gọn (chỉ khi đã đồng ý dùng AI).
+   * Ném lỗi trước khi mở SSE nên FE nhận response lỗi chuẩn (404 / 429).
    */
   async startTurn(userId, input) {
     if (activeTurns.has(userId)) throw new AppError(chatAiErrors.TURN_IN_PROGRESS);
@@ -78,8 +78,8 @@ class ChatAiService {
   }
 
   async #prepareTurn(userId, { conversationId, scholarshipId, message, clientMessageId }) {
-    const consent = await chatAiModel.findConsent(userId);
-    if (!this.#toConsent(consent).chat) throw new AppError(chatAiErrors.CONSENT_REQUIRED);
+    // Chưa đồng ý (hoặc đồng ý phiên bản cũ) vẫn hỏi được ở chế độ cơ bản: không gửi gì cho laptop
+    const consented = this.#toConsent(await chatAiModel.findConsent(userId)).chat;
 
     // "Thử lại": câu hỏi đã lưu ở lần trước thì dùng lại, kể cả hội thoại mới mà FE chưa kịp nhận conversationId
     const retried = clientMessageId
@@ -91,7 +91,7 @@ class ChatAiService {
       : await this.#newConversation(userId, scholarshipId, message);
     const [recent, profile] = await Promise.all([
       chatAiModel.findRecentMessages(conversation.id, userId, CHAT_AI_HISTORY_MESSAGES + (retried ? 2 : 0)),
-      chatAiModel.findChatProfile(userId),
+      consented ? chatAiModel.findChatProfile(userId) : null,
     ]);
     if (!retried) {
       await chatAiModel.insertMessage({
@@ -105,11 +105,12 @@ class ChatAiService {
 
     return {
       userId,
+      consented,
       conversationId: conversation.id,
       scholarshipId: conversation.scholarship_id,
       message,
       history: this.#historyBefore(recent, retried?.id).reverse().map(row => this.#toTurn(row)),
-      profile: this.#toChatProfile(profile),
+      profile: consented ? this.#toChatProfile(profile) : null,
     };
   }
 

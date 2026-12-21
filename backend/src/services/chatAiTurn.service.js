@@ -33,6 +33,7 @@ function toSafeSources(data) {
 
 /**
  * Trả lời một lượt đã chuẩn bị (chatAi.service.startTurn) qua SSE. `stream` = { send(event, data), signal }.
+ * Người dùng chưa đồng ý dùng AI (`turn.consented` false) → luôn chế độ cơ bản.
  * Laptop trả lời được → chuyển nguyên sự kiện, Express phát `mode` khi có sự kiện đầu tiên.
  * Laptop tắt / lỗi kết nối / hàng đợi đầy / 30 s chưa có sự kiện → chế độ cơ bản (chat.service regex).
  * Luôn kết thúc bằng `done { conversationId, intent, messageId }` sau khi đã lưu câu trả lời.
@@ -41,7 +42,8 @@ class ChatAiTurnService {
   async run(turn, stream, options = {}) {
     // try/catch có chủ ý: SSE đã mở nên lỗi (vd. lưu DB) không thành response lỗi được, phải thành sự kiện `error`
     try {
-      const reply = await this.#askChatbot(turn, stream, options);
+      // Chưa đồng ý dùng AI: chỉ chế độ cơ bản, không gọi laptop
+      const reply = turn.consented ? await this.#askChatbot(turn, stream, options) : null;
       const answer = reply ?? (await this.#answerBasic(turn, stream));
       await this.#finish(turn, answer, stream);
     } catch (err) {

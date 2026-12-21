@@ -8,7 +8,7 @@ class ChatAiController {
     return res.success(data);
   }
 
-  // Lỗi đồng ý / hội thoại ném ở startTurn, trước khi mở SSE, nên vẫn là response lỗi chuẩn
+  // Lỗi hội thoại / lượt đang chạy ném ở startTurn, trước khi mở SSE, nên vẫn là response lỗi chuẩn
   async sendMessage(req, res) {
     const turn = await chatAiService.startTurn(req.user.id, req.body);
     const stream = openSse(res);

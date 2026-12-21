@@ -117,11 +117,27 @@ test('deleteConversation: xóa của mình được, không thấy → 404', asy
   await rejectsWith(chatAiService.deleteConversation(OTHER, CONV), chatAiErrors.CONVERSATION_NOT_FOUND);
 });
 
-test('startTurn: chưa đồng ý → 403 CHAT_CONSENT_REQUIRED, không lưu gì', async () => {
+test('startTurn: chưa đồng ý vẫn hỏi được (chế độ cơ bản): lưu câu hỏi, không lấy hồ sơ', async () => {
   const { inserted } = fakeModel({ consent: { chat_consent_at: null } });
+  let profileRead = false;
+  modelRef.current.findChatProfile = async () => {
+    profileRead = true;
+    return { gpa: 3 };
+  };
 
-  await rejectsWith(chatAiService.startTurn(USER, { message: 'hi' }), chatAiErrors.CONSENT_REQUIRED);
-  assert.equal(inserted.length, 0);
+  const turn = await chatAiService.startTurn(USER, { message: 'hi' });
+
+  assert.equal(turn.consented, false);
+  assert.equal(turn.profile, null);
+  assert.equal(profileRead, false);
+  assert.equal(inserted.length, 1);
+});
+
+test('startTurn: đã đồng ý → consented true, có hồ sơ rút gọn', async () => {
+  fakeModel();
+  const turn = await chatAiService.startTurn(USER, { conversationId: CONV, message: 'hi' });
+  assert.equal(turn.consented, true);
+  assert.equal(Object.keys(turn.profile).length, 11);
 });
 
 test('startTurn: hội thoại của người khác → 404', async () => {
@@ -192,9 +208,10 @@ test('setConsent: chat false rút lại đồng ý, tắt luôn chia sẻ câu h
   assert.deepEqual(consent, { chat: false, shareQuestions: false, version: null, consentedAt: null });
 });
 
-test('startTurn: đồng ý phiên bản cũ → 403, phải đồng ý lại', async () => {
+test('startTurn: đồng ý phiên bản cũ → chế độ cơ bản (consented false), không 403', async () => {
   fakeModel({ consent: { ...CONSENTED, chat_consent_version: '2020-01-01' } });
-  await rejectsWith(chatAiService.startTurn(USER, { message: 'hi' }), chatAiErrors.CONSENT_REQUIRED);
+  const turn = await chatAiService.startTurn(USER, { message: 'hi' });
+  assert.equal(turn.consented, false);
 });
 
 test('startTurn: đang có lượt chạy → 429; lỗi chuẩn bị lượt thì không giữ chỗ', async () => {
