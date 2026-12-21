@@ -1,0 +1,124 @@
+import json
+from datetime import date
+
+import httpx
+import pytest
+
+from chatbot.graph.mock import understand as keyword_understand
+from chatbot.llm.client import OpenAICompatibleChat
+from chatbot.llm.understand import make_understand
+from chatbot.llm.understand_prompt import UNDERSTAND_SCHEMA, understand_messages
+from chatbot.schemas.chat import ChatRequest
+
+pytestmark = pytest.mark.anyio
+GOOD = {
+    "rewrittenVi": "Hạn nộp học bổng Chevening là ngày nào?",
+    "queryEn": "Chevening deadline",
+    "intent": "sql",
+    "filters": {"scholarshipId": "s-1", "country": "United Kingdom", "degree": "Master",
+                "deadlineAfter": "2027-01-01", "maxIelts": None, "maxGpa": None},
+}  # fmt: skip
+
+
+class ScriptedChat:
+    """LLM giả: mỗi lần gọi lấy một phần tử; Exception thì ném ra."""
+
+    def __init__(self, *replies) -> None:
+        self.replies = list(replies)
+        self.calls = 0
+
+    async def complete_json(self, messages, schema):
+        self.calls += 1
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+def understand_with(chat):
+    return make_understand(chat, fallback=keyword_understand, today=lambda: date(2026, 12, 21))
+
+
+async def test_valid_json_becomes_typed_understanding():
+    chat = ScriptedChat(GOOD)
+    result = await understand_with(chat)(ChatRequest(message="hạn nộp?", scholarshipId="s-1"))
+    assert result.intent == "sql"
+    assert result.filters.deadlineAfter == date(2027, 1, 1)
+    assert result.filters.scholarshipId == "s-1"
+    assert chat.calls == 1
+
+
+async def test_invented_scholarship_id_is_dropped():
+    result = await understand_with(ScriptedChat(GOOD))(ChatRequest(message="hạn nộp?"))
+    assert result.filters.scholarshipId is None
+
+
+async def test_broken_json_retries_once_then_succeeds():
+    chat = ScriptedChat(ValueError("JSON hỏng"), GOOD)
+    result = await understand_with(chat)(ChatRequest(message="hạn nộp?"))
+    assert (result.intent, chat.calls) == ("sql", 2)
+
+
+async def test_missing_field_twice_falls_back_to_keywords():
+    missing = {key: value for key, value in GOOD.items() if key != "intent"}
+    chat = ScriptedChat(missing, {**GOOD, "intent": "khác"})
+    result = await understand_with(chat)(ChatRequest(message="điều kiện học bổng thế nào"))
+    assert (result.intent, chat.calls) == ("rag", 2)
+    assert result.rewrittenVi == "điều kiện học bổng thế nào"
+
+
+async def test_network_error_falls_back_without_retry():
+    chat = ScriptedChat(httpx.ConnectError("tắt"), GOOD)
+    result = await understand_with(chat)(ChatRequest(message="xin chào"))
+    assert (result.intent, chat.calls) == ("greeting", 1)
+
+
+async def test_blank_rewrite_uses_original_message():
+    chat = ScriptedChat({**GOOD, "rewrittenVi": " ", "queryEn": ""})
+    result = await understand_with(chat)(ChatRequest(message="hạn nộp?"))
+    assert (result.rewrittenVi, result.queryEn) == ("hạn nộp?", "hạn nộp?")
+
+
+def test_prompt_has_last_six_turns_profile_and_default_scholarship():
+    history = [{"role": "user" if i % 2 == 0 else "assistant", "content": f"tin {i}"} for i in range(12)]
+    request = ChatRequest(
+        message="còn hạn nộp thì sao?",
+        scholarshipId="s-9",
+        history=history,
+        profile={"gpa": 3.4, "target_country": "Japan", "certificates": [{"type": "ielts", "score": 6.5}]},
+    )
+    system, user = understand_messages(request, date(2026, 12, 21))
+    assert system["role"] == "system" and "JSON" in system["content"]
+    content = user["content"]
+    assert "Hôm nay: 2026-12-21" in content and "Học bổng đang xem: s-9" in content
+    assert '"target_country": "Japan"' in content and "ielts 6.5" in content
+    assert "Người dùng: tin 0" in content and "Trợ lý: tin 11" in content
+    assert content.endswith("Câu hỏi mới: còn hạn nộp thì sao?")
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected"),
+    [("json_schema", "json_schema"), ("json_object", "json_object")],
+)
+async def test_complete_json_sends_non_stream_request(mode, expected):
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.update(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(GOOD)}}]})
+
+    chat = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(handler), json_mode=mode)
+    assert await chat.complete_json([{"role": "user", "content": "x"}], UNDERSTAND_SCHEMA) == GOOD
+    assert seen["stream"] is False and seen["temperature"] <= 0.3
+    assert seen["response_format"]["type"] == expected
+    if mode == "json_schema":
+        assert seen["response_format"]["json_schema"]["strict"] is True
+
+
+async def test_complete_json_rejects_non_json():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"choices": [{"message": {"content": "không phải JSON"}}]})
+
+    chat = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(handler))
+    with pytest.raises(ValueError):
+        await chat.complete_json([{"role": "user", "content": "x"}], UNDERSTAND_SCHEMA)

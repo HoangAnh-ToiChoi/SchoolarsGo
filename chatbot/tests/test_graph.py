@@ -76,7 +76,7 @@ async def test_scholarship_id_becomes_default_filter():
     seen = {}
 
     async def search_rag(understanding):
-        seen.update(understanding.filters)
+        seen.update(understanding.filters.model_dump(exclude_none=True))
         return []
 
     deps = dataclasses.replace(MOCK_DEPS, search_rag=search_rag)

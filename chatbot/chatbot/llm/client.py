@@ -34,9 +34,11 @@ class OpenAICompatibleChat:
         api_key: str = "",
         transport: httpx.AsyncBaseTransport | None = None,
         timeout: float = TIMEOUT_SECONDS,
+        json_mode: str = "json_schema",
     ) -> None:
         self.name = model
         self._model = model
+        self._json_mode = json_mode
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/"), headers=headers, timeout=timeout, transport=transport
@@ -49,3 +51,25 @@ class OpenAICompatibleChat:
             async for line in response.aiter_lines():
                 if (token := parse_stream_line(line)) is not None:
                     yield token
+
+    def response_format(self, schema: dict) -> dict:
+        if self._json_mode == "json_object":
+            return {"type": "json_object"}
+        return {"type": "json_schema", "json_schema": {"name": "result", "schema": schema, "strict": True}}
+
+    async def complete_json(self, messages: list[Message], schema: dict) -> dict:
+        """Một lần gọi không stream, trả object JSON. JSON hỏng → ValueError, lỗi mạng → httpx.HTTPError."""
+        body = {
+            "model": self._model,
+            "messages": messages,
+            "stream": False,
+            "temperature": TEMPERATURE,
+            "response_format": self.response_format(schema),
+        }
+        response = await self._client.post("/chat/completions", json=body)
+        response.raise_for_status()
+        content = response.json()["choices"][0]["message"]["content"]
+        data = json.loads(content)
+        if not isinstance(data, dict):
+            raise ValueError("LLM không trả object JSON")
+        return data

@@ -1,4 +1,5 @@
-from typing import Any, Literal
+from datetime import date
+from typing import Literal
 
 from pydantic import Field
 
@@ -53,12 +54,23 @@ class HealthResponse(ContractModel):
     model: str
 
 
+class Filters(ContractModel):
+    # Tham số cho hàm tra SQL cố định và lọc metadata Qdrant; LLM không tự viết SQL (thiết kế mục 3)
+    scholarshipId: str | None = Field(default=None, max_length=MAX_ID_CHARS)
+    country: str | None = None
+    degree: str | None = None
+    deadlineAfter: date | None = None
+    # Điểm của người dùng: tìm học bổng yêu cầu tối thiểu không quá mức này
+    maxIelts: float | None = Field(default=None, ge=0, le=9)
+    maxGpa: float | None = Field(default=None, ge=0, le=4)
+
+
 class Understanding(ContractModel):
     # Kết quả một lần gọi LLM ở bước understand (thiết kế mục 3)
     rewrittenVi: str
     queryEn: str
     intent: Intent
-    filters: dict[str, Any] = Field(default_factory=dict)
+    filters: Filters = Field(default_factory=Filters)
 
 
 class Doc(ContractModel):

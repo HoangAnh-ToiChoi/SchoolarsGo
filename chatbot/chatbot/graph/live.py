@@ -8,6 +8,7 @@ from chatbot.graph import mock
 from chatbot.graph.deps import Deps
 from chatbot.llm.answer import make_complete
 from chatbot.llm.client import OpenAICompatibleChat
+from chatbot.llm.understand import make_understand
 from chatbot.retrieval.encoder import Encoder
 from chatbot.retrieval.rerank import Reranker
 from chatbot.schemas.chat import Doc, Understanding
@@ -20,7 +21,6 @@ class LiveParts:
     qdrant: QdrantClient
     reranker: Reranker
     database_url: str
-    json_mode: str = "json_schema"
     variant: str = "baseline"
 
 
@@ -30,7 +30,7 @@ def build_live_deps(parts: LiveParts) -> Deps:
 
     return Deps(
         model=parts.chat.name,
-        understand=mock.understand,
+        understand=make_understand(parts.chat, fallback=mock.understand),
         search_sql=mock.search_sql,
         search_rag=mock.search_rag,
         rerank=rerank,

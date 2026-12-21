@@ -1,0 +1,56 @@
+"""Bước understand live: 1 lần gọi LLM ra JSON; hỏng thì thử lại 1 lần rồi về phân loại từ khóa (bản mock)."""
+
+import logging
+from collections.abc import Awaitable, Callable
+from datetime import date
+from typing import Protocol
+
+import httpx
+from pydantic import ValidationError
+
+from chatbot.data.open_filter import vn_today
+from chatbot.llm.client import Message
+from chatbot.llm.understand_prompt import UNDERSTAND_SCHEMA, understand_messages
+from chatbot.schemas.chat import ChatRequest, Understanding
+
+logger = logging.getLogger("scholarsgo.chatbot")
+ATTEMPTS = 2
+
+Understand = Callable[[ChatRequest], Awaitable[Understanding]]
+
+
+class JsonChat(Protocol):
+    async def complete_json(self, messages: list[Message], schema: dict) -> dict: ...
+
+
+def to_understanding(data: dict, request: ChatRequest) -> Understanding:
+    understanding = Understanding.model_validate(data)
+    filters = understanding.filters
+    # LLM chỉ biết id học bổng đang xem: id khác là bịa (hoặc bị chèn lệnh) → bỏ
+    if filters.scholarshipId != request.scholarshipId:
+        filters = filters.model_copy(update={"scholarshipId": None})
+    return understanding.model_copy(
+        update={
+            "rewrittenVi": understanding.rewrittenVi.strip() or request.message,
+            "queryEn": understanding.queryEn.strip() or request.message,
+            "filters": filters,
+        }
+    )
+
+
+def make_understand(chat: JsonChat, fallback: Understand, today: Callable[[], date] = vn_today) -> Understand:
+    async def understand(request: ChatRequest) -> Understanding:
+        messages = understand_messages(request, today())
+        for _ in range(ATTEMPTS):
+            try:
+                return to_understanding(await chat.complete_json(messages, UNDERSTAND_SCHEMA), request)
+            except (ValueError, ValidationError) as exc:
+                # JSON hỏng / thiếu trường: model nhỏ hay lệch một lần, gọi lại thường được
+                logger.warning("understand: JSON không hợp lệ (%s)", type(exc).__name__)
+            except httpx.HTTPError as exc:
+                # Lỗi mạng / server: thử lại chỉ thêm chờ, về luôn bản từ khóa
+                logger.warning("understand: lỗi gọi LLM (%s)", type(exc).__name__)
+                break
+        return await fallback(request)
+
+    return understand

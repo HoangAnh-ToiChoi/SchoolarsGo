@@ -26,7 +26,6 @@ def make_chat_deps(settings: Settings) -> Deps:
         qdrant=make_qdrant(settings),
         reranker=make_reranker(settings),
         database_url=database_url,
-        json_mode=settings.llm_json_mode,
         variant=settings.chat_variant,
     )
     return build_live_deps(parts)
@@ -48,7 +47,11 @@ def make_chat_model(settings: Settings) -> ChatModel:
         return MockChat()
     model = require(settings.llm_model, "LLM_MODEL")
     return OpenAICompatibleChat(
-        settings.llm_base_url, model, settings.llm_api_key, timeout=settings.llm_timeout_seconds
+        settings.llm_base_url,
+        model,
+        settings.llm_api_key,
+        timeout=settings.llm_timeout_seconds,
+        json_mode=settings.llm_json_mode,
     )
 
 
