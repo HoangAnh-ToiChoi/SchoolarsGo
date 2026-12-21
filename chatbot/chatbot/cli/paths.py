@@ -5,3 +5,4 @@ DATA_DIR = Path(".data")
 CHUNKS = DATA_DIR / "chunks.parquet"
 VECTORS = DATA_DIR / "vectors.parquet"
 REPORT = DATA_DIR / "prepare.report.json"
+SCHOLARSHIPS = DATA_DIR / "scholarships.jsonl"

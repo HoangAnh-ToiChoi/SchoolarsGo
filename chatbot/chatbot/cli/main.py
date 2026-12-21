@@ -1,8 +1,8 @@
 import argparse
 
-from chatbot.cli import encode, hub, index, llm, migrate, prepare, serve, smoke, spike
+from chatbot.cli import encode, hub, index, llm, migrate, prepare, serve, smoke, spike, sync_db
 
-COMMANDS = (serve, migrate, prepare, encode, index, smoke, hub, llm, spike)
+COMMANDS = (serve, migrate, sync_db, prepare, encode, index, smoke, hub, llm, spike)
 
 
 def main(argv: list[str] | None = None) -> None:

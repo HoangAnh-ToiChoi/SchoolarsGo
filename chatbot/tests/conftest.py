@@ -1,9 +1,12 @@
 """Fixture và factory dùng chung cho mọi test (chạy ở CHATBOT_MODE=mock, không mạng, không model)."""
 
 import dataclasses
+import os
+import uuid
 from datetime import date
 from pathlib import Path
 
+import psycopg
 import pytest
 from qdrant_client import QdrantClient
 
@@ -12,6 +15,7 @@ from chatbot.api.auth import sign
 from chatbot.config.settings import Settings
 from chatbot.data.export_reader import read_rows
 from chatbot.data.prepare import prepare
+from chatbot.db.migrate import migration_files, run_migrations
 from chatbot.graph.mock import MOCK_DEPS
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -63,3 +67,27 @@ def chunks(prepared):
 @pytest.fixture
 def client() -> QdrantClient:
     return QdrantClient(":memory:")
+
+
+@pytest.fixture
+def pg_connect():
+    """Postgres thật (chạy `uv run --env-file .env pytest`), mỗi test một schema riêng rồi xóa.
+
+    Trả hàm mở kết nối trỏ vào schema đó: không đụng bảng thật của laptop. Không có DATABASE_URL thì bỏ qua.
+    """
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        pytest.skip("cần DATABASE_URL (Postgres local)")
+    schema = f"pytest_{uuid.uuid4().hex[:12]}"
+
+    def connect() -> psycopg.Connection:
+        return psycopg.connect(url, options=f"-c search_path={schema}")
+
+    with psycopg.connect(url, autocommit=True) as admin:
+        admin.execute(f"CREATE SCHEMA {schema}")
+        try:
+            with connect() as connection:
+                run_migrations(connection, migration_files())
+            yield connect
+        finally:
+            admin.execute(f"DROP SCHEMA {schema} CASCADE")
