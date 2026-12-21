@@ -65,6 +65,27 @@ const CHAT_REPLY = {
     'Trợ lý AI đang tạm dừng để nâng cấp. Mình vẫn tìm được học bổng trong hệ thống: hãy hỏi kiểu "học bổng Nhật thạc sĩ GPA 3.2" hoặc "học bổng Úc IELTS 6.5".',
 };
 
+// ─── Chatbot RAG (/chatAi, docs/plans/ragChatbot.md mục 3, 4, 7) ───
+const CHAT_AI_MESSAGE_MAX = 2000; // khớp MAX_MESSAGE_CHARS phía laptop
+const CHAT_AI_HISTORY_MESSAGES = 12; // 6 lượt gần nhất (người dùng + trợ lý)
+// Laptop nhận body tối đa 64 KB: 12 tin × 1200 ký tự × ~3 byte UTF-8 còn chỗ cho câu hỏi và hồ sơ
+const CHAT_AI_HISTORY_CHARS = 1200;
+const CHAT_AI_HISTORY_SOURCES = 10; // khớp MAX_SOURCES_PER_TURN phía laptop
+const CHAT_AI_SOURCE_TITLE_MAX = 200;
+const CHAT_AI_TITLE_MAX = 80;
+const CHAT_AI_CONVERSATION_LIMIT = 50;
+const CHAT_AI_MESSAGE_LIMIT = 200;
+// Đổi nội dung ô đồng ý thì tăng phiên bản: người đồng ý bản cũ vẫn giữ mốc cũ để đối chiếu
+const CHAT_AI_CONSENT_VERSION = '2026-12-21';
+// ngrok free chỉ 20.000 request/tháng: chỉ hỏi /health khi có người dùng, cache 60 s, không poll
+const CHAT_AI_HEALTH_CACHE_MS = 60 * 1000;
+const CHAT_AI_HEALTH_TIMEOUT_MS = 5000;
+const CHAT_AI_FIRST_EVENT_MS = 30 * 1000;
+// Chỉ chuyển cho FE đúng các sự kiện của hợp đồng (contracts/chat/sse.*.txt)
+const CHAT_AI_EVENTS = Object.freeze(['mode', 'queue', 'step', 'token', 'sources', 'done', 'error']);
+const CHAT_AI_MODES = Object.freeze({ ai: 'ai', basic: 'basic' });
+const CHAT_AI_RATE_LIMIT = { max: 10, windowSeconds: 60, message: 'Bạn gửi tin quá nhanh, vui lòng thử lại sau một phút.' };
+
 export {
   CHAT_MAX_MESSAGES,
   CHAT_HISTORY_KEPT,
@@ -83,4 +104,19 @@ export {
   CHAT_VALIDATION,
   CHAT_RATE_LIMIT,
   CHAT_REPLY,
+  CHAT_AI_MESSAGE_MAX,
+  CHAT_AI_HISTORY_MESSAGES,
+  CHAT_AI_HISTORY_CHARS,
+  CHAT_AI_HISTORY_SOURCES,
+  CHAT_AI_SOURCE_TITLE_MAX,
+  CHAT_AI_TITLE_MAX,
+  CHAT_AI_CONVERSATION_LIMIT,
+  CHAT_AI_MESSAGE_LIMIT,
+  CHAT_AI_CONSENT_VERSION,
+  CHAT_AI_HEALTH_CACHE_MS,
+  CHAT_AI_HEALTH_TIMEOUT_MS,
+  CHAT_AI_FIRST_EVENT_MS,
+  CHAT_AI_EVENTS,
+  CHAT_AI_MODES,
+  CHAT_AI_RATE_LIMIT,
 };

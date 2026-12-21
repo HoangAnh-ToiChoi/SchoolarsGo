@@ -1,0 +1,9 @@
+event: mode
+data: "basic"
+
+event: token
+data: "Học bổng Chevening có hạn nộp 05/11/2027. Xem chi tiết tại trang học bổng."
+
+event: done
+data: {"conversationId":"c0a8f5e2-1111-4c4c-9a9a-000000000001","intent":null}
+
