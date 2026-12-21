@@ -35,16 +35,23 @@ def read_vectors(path: Path) -> dict[str, dict]:
     return {row["chunkId"]: row for row in pq.read_table(path).to_pylist()}
 
 
-def _row(chunk: Chunk, encoded: Encoded, encoder: str) -> dict:
+def vector_columns(encoded: Encoded) -> dict:
     indices = sorted(encoded.sparse)
     return {
-        "chunkId": chunk.chunkId,
-        "textHash": text_hash(chunk.text),
-        "encoder": encoder,
         "dense": encoded.dense,
         "sparseIndices": indices,
         "sparseValues": [encoded.sparse[index] for index in indices],
     }
+
+
+def to_encoded(row: dict) -> Encoded:
+    sparse = dict(zip(row["sparseIndices"], row["sparseValues"], strict=True))
+    return Encoded(dense=list(row["dense"]), sparse=sparse)
+
+
+def _row(chunk: Chunk, encoded: Encoded, encoder: str) -> dict:
+    identity = {"chunkId": chunk.chunkId, "textHash": text_hash(chunk.text), "encoder": encoder}
+    return {**identity, **vector_columns(encoded)}
 
 
 def _write(path: Path, rows: dict[str, dict]) -> None:

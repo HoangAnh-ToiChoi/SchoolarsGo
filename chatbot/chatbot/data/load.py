@@ -5,7 +5,7 @@ from pathlib import Path
 
 from qdrant_client import QdrantClient
 
-from chatbot.data.vectors import read_vectors, text_hash
+from chatbot.data.vectors import read_vectors, text_hash, to_encoded
 from chatbot.retrieval.encoder import Encoded
 from chatbot.retrieval.qdrant_store import delete_sources, ensure_collection, upsert_chunks
 from chatbot.schemas.data import Chunk
@@ -13,11 +13,6 @@ from chatbot.schemas.data import Chunk
 
 class StaleVectors(Exception):
     pass
-
-
-def _encoded(row: dict) -> Encoded:
-    sparse = dict(zip(row["sparseIndices"], row["sparseValues"], strict=True))
-    return Encoded(dense=list(row["dense"]), sparse=sparse)
 
 
 def match_vectors(chunks: list[Chunk], vectors: dict[str, dict]) -> list[Encoded]:
@@ -28,7 +23,7 @@ def match_vectors(chunks: list[Chunk], vectors: dict[str, dict]) -> list[Encoded
     encoders = {vectors[c.chunkId]["encoder"] for c in chunks}
     if len(encoders) > 1:
         raise StaleVectors(f"Vector từ nhiều encoder khác nhau: {sorted(encoders)}")
-    return [_encoded(vectors[c.chunkId]) for c in chunks]
+    return [to_encoded(vectors[c.chunkId]) for c in chunks]
 
 
 def removed_ids(report_path: Path | None) -> list[str]:

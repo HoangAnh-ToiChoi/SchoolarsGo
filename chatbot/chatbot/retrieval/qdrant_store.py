@@ -76,15 +76,15 @@ def build_filter(filters: dict[str, str]) -> models.Filter | None:
     return models.Filter(must=conditions) if conditions else None
 
 
-def hybrid_search(
+def hybrid_search_scored(
     client: QdrantClient,
     query: Encoded,
     filters: dict[str, str] | None = None,
     limit: int = 5,
     candidates: int = CANDIDATES,
     name: str = COLLECTION,
-) -> list[Chunk]:
-    """Lọc metadata → dense + sparse, mỗi nhánh `candidates` ứng viên → gộp RRF (k = 60)."""
+) -> list[tuple[Chunk, float]]:
+    """Lọc metadata → dense + sparse, mỗi nhánh `candidates` ứng viên → gộp RRF (k = 60). Điểm là điểm RRF."""
     query_filter = build_filter(filters or {})
     result = client.query_points(
         collection_name=name,
@@ -96,7 +96,13 @@ def hybrid_search(
         limit=limit,
         with_payload=True,
     )
-    return [Chunk.model_validate(point.payload) for point in result.points]
+    return [(Chunk.model_validate(point.payload), point.score) for point in result.points]
+
+
+def hybrid_search(
+    client: QdrantClient, query: Encoded, filters: dict[str, str] | None = None, limit: int = 5
+) -> list[Chunk]:
+    return [chunk for chunk, _ in hybrid_search_scored(client, query, filters, limit)]
 
 
 def search_many(
