@@ -1,13 +1,12 @@
 import { Link } from 'react-router-dom';
-import { InformationCircleIcon } from '@heroicons/react/24/solid';
+import { InformationCircleIcon } from '@heroicons/react/20/solid';
 
 import { Badge } from '~/components/ui/badge';
-import { Card } from '~/components/ui/card';
 import { RANK_SOURCE_FALLBACK_NOTE } from '~/pages/recommend/constants';
 import { buildRecommendBannerProps } from '~/pages/recommend/helpers';
 import { ROUTES } from '~/utils/routes';
 
-// Tóm tắt độ sẵn sàng hồ sơ, các trường còn thiếu và nguồn xếp hạng (AI hoặc dự phòng theo luật)
+// Thẻ tiến độ hoàn thiện hồ sơ trên trang Gợi ý UI 2.0 + thông báo nguồn xếp hạng (AI hoặc dự phòng theo luật).
 export default function RecommendSummaryBanner({ readiness, profileGaps, enrichmentGaps, source }) {
   const { readinessPct, missingCore, missingExtra, sourceLabel, isRulesFallback, hasMissing } = buildRecommendBannerProps({
     readiness,
@@ -17,44 +16,58 @@ export default function RecommendSummaryBanner({ readiness, profileGaps, enrichm
   });
 
   return (
-    <Card className="flex flex-col gap-3 p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Badge variant={isRulesFallback ? 'neutral' : 'brand'}>{sourceLabel}</Badge>
+    <section className="flex flex-col gap-3 rounded-tile border border-line bg-surface p-5 shadow-tile">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           {readinessPct !== null && (
-            <span className="text-ui font-medium text-fg-secondary">
-              Độ sẵn sàng hồ sơ: <strong className="text-heading">{readinessPct}%</strong>
-            </span>
+            <p className="text-block-title text-heading">
+              Hồ sơ hoàn thành <span className="text-brand-600">{readinessPct}%</span>
+            </p>
           )}
+          <Badge variant="neutral">{sourceLabel}</Badge>
         </div>
+
         {hasMissing && (
           <Link
             to={ROUTES.profile}
-            className="text-label font-semibold text-brand-600 outline-none hover:text-brand-700 hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="text-ui font-semibold text-brand-600 transition-colors hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             Bổ sung hồ sơ →
           </Link>
         )}
       </div>
 
+      {readinessPct !== null && (
+        <div
+          className="h-2 w-full overflow-hidden rounded-pill bg-track"
+          role="progressbar"
+          aria-valuenow={readinessPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Mức hoàn thành hồ sơ"
+        >
+          <div className="h-full rounded-pill bg-heading transition-[width] duration-300" style={{ width: `${readinessPct}%` }} />
+        </div>
+      )}
+
+      {missingCore && (
+        <p className="text-ui text-fg-secondary">
+          Thêm <strong className="font-semibold text-heading">{missingCore}</strong> để gợi ý chính xác hơn.
+        </p>
+      )}
+
+      {!missingCore && missingExtra && (
+        <p className="text-label text-fg-muted">
+          Có thể thêm <strong className="font-semibold text-heading">{missingExtra}</strong> để tăng độ khớp ngữ nghĩa.
+        </p>
+      )}
+
       {isRulesFallback && (
-        <p className="flex items-start gap-2 rounded-inner border border-line bg-canvas px-3 py-2 text-label text-fg-muted">
+        <p className="flex items-start gap-2 rounded-inner border border-line bg-canvas px-3.5 py-2.5 text-label text-fg-muted">
           <InformationCircleIcon className="mt-0.5 size-4 shrink-0 text-fg-soft" aria-hidden="true" />
           <span>{RANK_SOURCE_FALLBACK_NOTE}</span>
         </p>
       )}
-
-      {missingCore && (
-        <p className="rounded-inner border border-soon-line bg-soon-bg px-3 py-2 text-label text-soon-fg">
-          Bổ sung <strong>{missingCore}</strong> để điểm gợi ý chính xác hơn.
-        </p>
-      )}
-
-      {missingExtra && (
-        <p className="text-label text-fg-muted">
-          Có thể thêm <strong>{missingExtra}</strong> để tăng độ khớp ngữ nghĩa.
-        </p>
-      )}
-    </Card>
+    </section>
   );
 }

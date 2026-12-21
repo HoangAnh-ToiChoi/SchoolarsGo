@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { AdjustmentsHorizontalIcon } from '@heroicons/react/20/solid';
+import { useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { AdjustmentsHorizontalIcon, SignalSlashIcon } from '@heroicons/react/20/solid';
 
 import PageHeader from '~/components/common/pageHeader';
 import Pagination from '~/components/common/pagination';
@@ -10,39 +10,49 @@ import ScholarshipCard from '~/components/scholarship/scholarshipCard';
 import ScholarshipGrid from '~/components/scholarship/scholarshipGrid';
 import ScholarshipCardSkeleton from '~/components/scholarship/scholarshipCardSkeleton';
 import { Button } from '~/components/ui/button';
-import { useScholarships } from '~/hooks/useScholarship';
+import { useSavedScholarships, useScholarships } from '~/hooks/useScholarship';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
 import { PAGE_SIZE } from '~/utils/constants';
+import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { filterOpened } from '~/store/slices/uiSlice';
+import ExpiringSavedBanner from '~/pages/home/components/expiringSavedBanner';
 import FilterBar from '~/pages/home/components/filterBar';
-import ProfileProgressCard from '~/pages/home/components/profileProgressCard';
-import ScopeTabs from '~/pages/home/components/scopeTabs';
 import NewScholarshipsNotice from '~/pages/home/components/newScholarshipsNotice';
+import { countExpiringSaved } from '~/pages/home/helpers';
 import { useNewScholarships } from '~/pages/home/hooks';
 
-// Trang chủ = trang tìm học bổng: vào là thấy học bổng đang mở; từ khóa và bộ lọc
-// nhập ở thanh tìm kiếm trên header, lưu trên URL (/?search=DAAD&degree=Master).
-// Trang chỉ ghép component, không gọi API trực tiếp.
+// Trang Khám phá UI 2.0 (Khuôn B): tiêu đề + nút Bộ lọc, hàng chip viên thuốc nền mực,
+// banner hồng nhắc học bổng đã lưu sắp hết hạn ≤ 7 ngày (dữ liệu thật) và lưới thẻ học bổng.
 export default function HomePage() {
   const dispatch = useDispatch();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
   const [scope, setScope] = useState('all');
   const { filters, page, activeCount, setPage } = useScholarshipFilters();
-  // Lọc Du học / Trong nước ở server để phân trang và tổng số đúng
-  const { data, isLoading, isError, refetch } = useScholarships({
+
+  const { data, isLoading, isError, fetchStatus, refetch } = useScholarships({
     ...filters,
     scope: scope === 'all' ? undefined : scope,
     page,
     limit: PAGE_SIZE,
   });
-  // Tải quá 5 giây thì hiện thêm thông báo đang tải; có dữ liệu thì tự tắt
+  const { data: savedItems } = useSavedScholarships();
   const isSlow = useSlowLoading(isLoading);
-  // Học bổng mới kéo về trong lúc đang xem (realtime): hiện dải báo, bấm mới tải lại
   const newScholarships = useNewScholarships();
 
   const scholarships = data?.items ?? [];
+  const today = useMemo(() => new Date(), []);
+  const expiringSavedCount = useMemo(
+    () => (isAuthenticated ? countExpiringSaved(savedItems, today) : 0),
+    [isAuthenticated, savedItems, today]
+  );
 
-  // Đổi phạm vi thì quay về trang 1, tránh đứng ở trang không còn tồn tại
+  const isOffline = !isLoading && !isError && fetchStatus === 'paused' && scholarships.length === 0;
+  const pageTitle = filters.search ? `Kết quả cho “${filters.search}”` : 'Học bổng đang mở';
+  const description = data?.meta
+    ? `${data.meta.total} học bổng còn hạn`
+    : 'Đang cập nhật danh sách học bổng…';
+
   const handleScopeChange = (next) => {
     setScope(next);
     if (page > 1) setPage(1);
@@ -50,62 +60,72 @@ export default function HomePage() {
 
   return (
     <section className="flex min-w-0 flex-col gap-5" aria-labelledby="home-title">
-      <ProfileProgressCard />
       <PageHeader
-        title={<span id="home-title">{activeCount > 0 ? 'Kết quả tìm kiếm' : 'Học bổng đang mở'}</span>}
-        description={
-          data?.meta
-            ? `${data.meta.total} học bổng còn hạn${filters.search ? ` cho “${filters.search}”` : ''}`
-            : 'Đang cập nhật…'
-        }
+        title={<span id="home-title">{pageTitle}</span>}
+        description={description}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => dispatch(filterOpened())}
-              className="h-control rounded-inner px-3 text-ui"
-            >
-              <AdjustmentsHorizontalIcon aria-hidden="true" />
-              Bộ lọc
-              {activeCount > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-label-sm text-white">
-                  {activeCount}
-                </span>
-              )}
-            </Button>
-            <ScopeTabs value={scope} onChange={handleScopeChange} />
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => dispatch(filterOpened())}
+            className="gap-2 px-4"
+          >
+            <AdjustmentsHorizontalIcon aria-hidden="true" />
+            Bộ lọc
+            {activeCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-pill bg-heading px-1.5 text-label-sm font-bold text-white">
+                {activeCount}
+              </span>
+            )}
+          </Button>
         }
       />
-      <FilterBar />
+
+      <FilterBar scope={scope} onScopeChange={handleScopeChange} />
+      <ExpiringSavedBanner count={expiringSavedCount} />
       <NewScholarshipsNotice count={newScholarships.count} onShow={newScholarships.showNew} />
       {isSlow && <SlowLoading />}
 
-      {isError ? (
-        <div className="rounded-tile border border-line bg-surface p-8 text-center">
-          <p className="font-semibold">Không tải được học bổng</p>
-          <button type="button" onClick={() => refetch()} className="mt-2 text-sm font-semibold text-brand-600 hover:text-brand-700">
+      {isOffline && (
+        <div role="status" className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center">
+          <SignalSlashIcon className="size-7 text-fg-muted" aria-hidden="true" />
+          <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
+          <p className="mt-1 text-ui text-fg-muted">Danh sách học bổng sẽ tải lại ngay khi có mạng.</p>
+          <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4">
             Thử lại
-          </button>
+          </Button>
         </div>
-      ) : (
+      )}
+
+      {isError && (
+        <div role="alert" className="rounded-tile border border-line bg-surface p-10 text-center">
+          <p className="text-block-title text-heading">Không tải được danh sách học bổng</p>
+          <p className="mt-1 text-ui text-fg-muted">Đã có sự cố kết nối máy chủ. Vui lòng thử lại.</p>
+          <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4">
+            Thử lại
+          </Button>
+        </div>
+      )}
+
+      {!isError && !isOffline && (
         <ScholarshipGrid>
           {isLoading
             ? Array.from({ length: 6 }, (_, i) => <ScholarshipCardSkeleton key={i} />)
             : scholarships.map((s, i) => (
-                // Chỉ chạy hiệu ứng khi đã có dữ liệu; key gồm scope để đổi tab thì thẻ trượt lên lại
                 <Reveal key={`${scope}-${page}-${s.id}`} index={i} className="flex">
                   <ScholarshipCard scholarship={s} />
                 </Reveal>
               ))}
         </ScholarshipGrid>
       )}
-      {!isLoading && !isError && scholarships.length === 0 && (
-        <p className="rounded-tile border border-dashed border-line bg-surface p-8 text-center text-sm text-fg-muted">
-          Không có học bổng phù hợp. Thử bỏ bớt bộ lọc hoặc đổi từ khóa.
-        </p>
+
+      {!isLoading && !isError && !isOffline && scholarships.length === 0 && (
+        <div className="rounded-tile border border-dashed border-line bg-surface p-10 text-center">
+          <p className="text-block-title text-heading">Không tìm thấy học bổng phù hợp</p>
+          <p className="mt-1 text-ui text-fg-muted">Thử bỏ bớt chip lọc hoặc tìm với từ khóa rộng hơn.</p>
+        </div>
       )}
+
       {data?.meta && (
         <Pagination
           page={data.meta.page ?? page}
