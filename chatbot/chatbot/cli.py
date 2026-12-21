@@ -1,9 +1,12 @@
 import argparse
+from pathlib import Path
 
 import psycopg
 import uvicorn
 
 from chatbot.config import database_url
+from chatbot.data.open_filter import vn_today
+from chatbot.data.prepare import prepare, read_rows, write_chunks, write_report
 from chatbot.migrate import migration_files, run_migrations
 
 
@@ -26,6 +29,13 @@ def migrate(args: argparse.Namespace) -> None:
     print(f"Đã chạy {len(applied)} migration: {', '.join(applied)}")
 
 
+def prepare_data(args: argparse.Namespace) -> None:
+    chunks, report = prepare(read_rows(args.input), args.handbook, vn_today())
+    write_chunks(args.out / "chunks.parquet", chunks)
+    write_report(args.out / "prepare.report.json", report)
+    print(f"{report.indexed}/{report.total} học bổng, {report.chunks} chunk → {args.out}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m chatbot.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -34,6 +44,11 @@ def main(argv: list[str] | None = None) -> None:
     serve_parser.set_defaults(handler=serve)
     migrate_parser = commands.add_parser("migrate", help="tạo bảng Postgres local (idempotent)")
     migrate_parser.set_defaults(handler=migrate)
+    prepare_parser = commands.add_parser("prepare", help="JSONL học bổng + cẩm nang → chunks.parquet")
+    prepare_parser.add_argument("--in", dest="input", type=Path, required=True)
+    prepare_parser.add_argument("--handbook", type=Path, default=Path("handbook"))
+    prepare_parser.add_argument("--out", type=Path, default=Path(".data"))
+    prepare_parser.set_defaults(handler=prepare_data)
     args = parser.parse_args(argv)
     args.handler(args)
 

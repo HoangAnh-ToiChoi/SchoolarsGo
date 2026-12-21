@@ -1,0 +1,73 @@
+"""JSONL học bổng + cẩm nang → chunk (parquet) + báo cáo. Lệnh: python -m chatbot.cli prepare."""
+
+import json
+from datetime import date
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+from pydantic import BaseModel
+
+from chatbot.data.chunk import handbook_chunks, scholarship_chunks
+from chatbot.data.clean import CLEAN_VERSION, clean_scholarship, dedupe
+from chatbot.data.open_filter import is_open
+from chatbot.data.records import Chunk, ScholarshipRow
+
+
+class PrepareReport(BaseModel):
+    cleanVersion: int = CLEAN_VERSION
+    today: str
+    total: int
+    indexed: int
+    chunks: int
+    closedIds: list[str]
+    needsReviewIds: list[str]
+    duplicateIds: list[str]
+
+    @property
+    def remove_ids(self) -> list[str]:
+        # Không nạp tự động và phải gỡ khỏi chỉ mục nếu lần trước đã nạp
+        return sorted({*self.closedIds, *self.needsReviewIds, *self.duplicateIds})
+
+
+def read_rows(path: Path) -> list[ScholarshipRow]:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [ScholarshipRow.model_validate_json(line) for line in lines if line.strip()]
+
+
+def prepare(
+    rows: list[ScholarshipRow], handbook_dir: Path | None, today: date
+) -> tuple[list[Chunk], PrepareReport]:
+    open_rows = [row for row in rows if is_open(row, today)]
+    cleaned = [clean_scholarship(row) for row in open_rows]
+    reviewable = [item for item in cleaned if not item.needsReview]
+    kept, duplicates = dedupe(reviewable)
+    chunks = [chunk for item in sorted(kept, key=lambda x: x.row.id) for chunk in scholarship_chunks(item)]
+    if handbook_dir:
+        for path in sorted(handbook_dir.glob("*.md")):
+            chunks.extend(handbook_chunks(path, path.read_text(encoding="utf-8")))
+    report = PrepareReport(
+        today=today.isoformat(),
+        total=len(rows),
+        indexed=len(kept),
+        chunks=len(chunks),
+        closedIds=sorted(row.id for row in rows if not is_open(row, today)),
+        needsReviewIds=sorted(item.row.id for item in cleaned if item.needsReview),
+        duplicateIds=sorted(item.row.id for item in duplicates),
+    )
+    return chunks, report
+
+
+def write_chunks(path: Path, chunks: list[Chunk]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    table = pa.Table.from_pylist([chunk.model_dump() for chunk in chunks])
+    pq.write_table(table, path)
+
+
+def read_chunks(path: Path) -> list[Chunk]:
+    return [Chunk.model_validate(row) for row in pq.read_table(path).to_pylist()]
+
+
+def write_report(path: Path, report: PrepareReport) -> None:
+    content = {**report.model_dump(), "removeScholarshipIds": report.remove_ids}
+    path.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

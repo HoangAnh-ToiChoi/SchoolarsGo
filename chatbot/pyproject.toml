@@ -9,6 +9,7 @@ dependencies = [
   "pydantic>=2.7,<3",
   "langgraph>=1,<2",
   "psycopg[binary]>=3.2,<4",
+  "pyarrow>=17,<23",
 ]
 
 [dependency-groups]
