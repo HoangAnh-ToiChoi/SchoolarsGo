@@ -29,3 +29,4 @@
 |---|---|---|---|---|
 | 2026-12-21 | Laptop M2 · Supabase · HF | Xuất học bổng production + làm sạch, chunk | 111 học bổng → 89 mở → 60 vào chỉ mục, 60 chunk (TB 477 ký tự); chỉ có `summary` | [ghi chú](2026-12-21-laptop-exportPrepare.md) · dataset `ce62c56b` |
 | 2026-12-21 | Laptop M2 · HF | Thêm chunk "Thông tin chính" | 89 học bổng vào chỉ mục, 149 chunk (89 keyInfo + 60 summary), TB 466 ký tự | [ghi chú](2026-12-21-laptop-exportPrepare.md#lần-chạy-2--thêm-chunk-thông-tin-chính-2015-giờ-vn) · dataset `ac4ed360` |
+| 2026-12-21 | Colab T4 · HF · Qdrant | Encode bge-m3 + nạp Qdrant | 149 vector 1024 chiều (chuẩn 1,0), sparse TB 70 token; Qdrant 149 điểm, 148 MiB | [ghi chú](2026-12-21-colab-encodeLoad.md) · dataset `5e29b819` |
