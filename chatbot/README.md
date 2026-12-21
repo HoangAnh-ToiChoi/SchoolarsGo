@@ -130,3 +130,4 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 19. Câu hỏi về GPA, IELTS, hạn nộp, số tiền ưu tiên nhánh SQL; chunk "Thông tin chính" chỉ giúp truy xuất tìm đúng học bổng.
 20. Cột `provider` dài hơn 80 ký tự (câu mô tả cào lẫn vào, 23/89 học bổng mở) không đưa vào "Thông tin chính".
 21. 5 bài cẩm nang trong `handbook/` còn trống: nhóm cần viết nội dung trước khi eval nhóm câu hỏi visa / IELTS / hồ sơ.
+22. Không dùng Airflow: pipeline dữ liệu chạy bằng các lệnh CLI theo thứ tự (RAM M2 8 GB). Dashboard (A/B, độ trễ, token, số lần gọi tool) dùng Grafana đọc Postgres local, thêm ở Phần 2/3 khi có log chat.
