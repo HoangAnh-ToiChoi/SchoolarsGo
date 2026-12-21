@@ -32,3 +32,26 @@ Không có ảnh; số liệu từ `.data/smokeChat-20261221-232756.json`.
 - **Phân loại ý định của model 3B yếu:** "cách nấu phở bò" ra `rag` thay vì `outOfScope` (câu trả lời vẫn nói không có thông tin), "học bổng nào chỉ cần IELTS 6.0" ra `rag` thay vì `sql`.
 - **Dữ liệu bẩn lộ ra trong câu trả lời:** bản ghi "Australia Student Visa Guide 2026" (không phải học bổng) được trả làm học bổng IELTS 6.0 → cần lọc ở bước làm sạch / đánh dấu `needs_review`.
 - Lượt đầu chậm vì nạp model (Ollama + MPS); `serve` nên chạy một câu khởi động khi bật.
+
+## Lần 2 — Groq + reranker (23:38 giờ VN)
+
+| Mục | Giá trị |
+|---|---|
+| Commit | `feat/chatbotPart1` sau `fix: gọi LLM chờ theo retry-after khi bị 429` |
+| Model | understand + sinh: Groq `openai/gpt-oss-20b` (tài khoản không có `llama-3.3-70b-versatile`; có `gpt-oss-120b`, `gpt-oss-20b`, `qwen/qwen3.8-27b`) · bge-m3 MPS · **bge-reranker-v2-m3** @ `953dc6f6f85a` MPS fp16 (`RERANK=bge`) |
+| Chuẩn bị | Đã gỡ gemma3 4b + qwen3 4b khỏi Ollama theo duyệt của người dùng (đĩa trống 4,6 → 10 GB, sau tải reranker 8 GB); Ollama không nạp model trong lần này |
+
+| Chỉ số (13 lượt) | p50 | min | max |
+|---|---|---|---|
+| understand (Groq, JSON) | 8,4 s | 0,7 s | 15,7 s |
+| sql | 0,04 s | 0,03 s | 0,13 s |
+| rag (encode + Qdrant) | 2,8 s | 0,9 s | 4,9 s |
+| rerank 20 cặp | 3,0 s | 2,8 s | 13,1 s (lần đầu nạp model) |
+| Tới chữ đầu | 16,5 s | **1,7 s** | 28,1 s |
+| Token vào / ra mỗi lượt | 3 137 / 1 210 | | |
+| RAM Python: bge-m3 / + reranker | 2,16 GB / **5,0 GB** | | |
+
+- **3 lượt đầu (chưa bị giới hạn) tới chữ đầu 1,7–2,2 s** — đạt mục tiêu ≤ 8 s rất xa. Từ lượt 4, gói Groq miễn phí trả **429** (giới hạn token / phút): `gpt-oss-20b` sinh ~1 200 token ra mỗi lượt (gồm token suy luận) nên chạm trần nhanh; client chờ theo `retry-after` (đã thêm) nên không lỗi nhưng độ trễ đội lên 8–28 s. Cần: tắt / giảm suy luận (`reasoning_effort: low`), giới hạn `max_tokens`, hoặc model không suy luận; với nhiều người thử cần gói trả phí.
+- **Phân loại ý định tốt hơn hẳn 3B local:** "cách nấu phở bò" → `outOfScope` (câu mẫu, không truy xuất); câu nối tiếp "hạn nộp của học bổng đầu tiên" → `sql`, trả đúng 15/01/2027 kèm [1]. Model hay dùng SQL hơn RAG (8/13 lượt).
+- **Reranker chiếm ~2,9 GB:** Python 5,0 GB khi có cả bge-m3 + reranker. Chỉ chạy được khi không nạp model Ollama (sinh ở Groq), đúng như quyết định.
+- Vẫn thấy dữ liệu bẩn (fellowship, khóa học lẫn trong kết quả "học bổng"); câu "cái đó cần IELTS bao nhiêu" truy sai học bổng → cần đưa `scholarshipId` của lượt trước vào lịch sử (Express gửi kèm nguồn) ở Đợt B.
