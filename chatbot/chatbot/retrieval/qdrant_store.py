@@ -1,0 +1,99 @@
+"""Collection Qdrant: vector `dense` (1024, cosine) + `sparse` (bge-m3), truy vấn hybrid gộp RRF."""
+
+import uuid
+from collections.abc import Iterable
+
+from qdrant_client import QdrantClient, models
+
+from chatbot.data.records import Chunk
+from chatbot.retrieval.encoder import DENSE_SIZE, Encoded
+
+COLLECTION = "scholarsgo"
+PAYLOAD_INDEXES = ("country", "degree", "kind", "scholarshipId")
+RRF_K = 60
+CANDIDATES = 20
+UPSERT_BATCH = 256
+
+
+def point_id(chunk_id: str) -> str:
+    # Qdrant chỉ nhận số hoặc UUID làm id: UUID5 từ chunkId nên nạp lại cùng chunk thì ghi đè
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, chunk_id))
+
+
+def ensure_collection(client: QdrantClient, name: str = COLLECTION) -> None:
+    if client.collection_exists(name):
+        return
+    client.create_collection(
+        collection_name=name,
+        vectors_config={"dense": models.VectorParams(size=DENSE_SIZE, distance=models.Distance.COSINE)},
+        sparse_vectors_config={"sparse": models.SparseVectorParams()},
+    )
+    for field in PAYLOAD_INDEXES:
+        client.create_payload_index(name, field_name=field, field_schema=models.PayloadSchemaType.KEYWORD)
+
+
+def _sparse(encoded: Encoded) -> models.SparseVector:
+    indices = sorted(encoded.sparse)
+    return models.SparseVector(indices=indices, values=[encoded.sparse[i] for i in indices])
+
+
+def delete_sources(
+    client: QdrantClient, scholarship_ids: Iterable[str], handbook: bool, name: str = COLLECTION
+) -> None:
+    """Gỡ chunk cũ trước khi nạp: học bổng đổi nội dung / đã đóng, toàn bộ cẩm nang khi nạp lại cẩm nang."""
+    conditions: list[models.Condition] = []
+    ids = sorted(set(scholarship_ids))
+    if ids:
+        conditions.append(models.FieldCondition(key="scholarshipId", match=models.MatchAny(any=ids)))
+    if handbook:
+        conditions.append(models.FieldCondition(key="kind", match=models.MatchValue(value="handbook")))
+    if conditions:
+        selector = models.FilterSelector(filter=models.Filter(should=conditions))
+        client.delete(collection_name=name, points_selector=selector)
+
+
+def upsert_chunks(
+    client: QdrantClient, chunks: list[Chunk], vectors: list[Encoded], name: str = COLLECTION
+) -> None:
+    points = [
+        models.PointStruct(
+            id=point_id(chunk.chunkId),
+            vector={"dense": encoded.dense, "sparse": _sparse(encoded)},
+            payload=chunk.model_dump(),
+        )
+        for chunk, encoded in zip(chunks, vectors, strict=True)
+    ]
+    for start in range(0, len(points), UPSERT_BATCH):
+        client.upsert(collection_name=name, points=points[start : start + UPSERT_BATCH])
+
+
+def build_filter(filters: dict[str, str]) -> models.Filter | None:
+    conditions = [
+        models.FieldCondition(key=key, match=models.MatchValue(value=value))
+        for key, value in sorted(filters.items())
+        if key in PAYLOAD_INDEXES and value
+    ]
+    return models.Filter(must=conditions) if conditions else None
+
+
+def hybrid_search(
+    client: QdrantClient,
+    query: Encoded,
+    filters: dict[str, str] | None = None,
+    limit: int = 5,
+    candidates: int = CANDIDATES,
+    name: str = COLLECTION,
+) -> list[Chunk]:
+    """Lọc metadata → dense + sparse, mỗi nhánh `candidates` ứng viên → gộp RRF (k = 60)."""
+    query_filter = build_filter(filters or {})
+    result = client.query_points(
+        collection_name=name,
+        prefetch=[
+            models.Prefetch(query=query.dense, using="dense", limit=candidates, filter=query_filter),
+            models.Prefetch(query=_sparse(query), using="sparse", limit=candidates, filter=query_filter),
+        ],
+        query=models.RrfQuery(rrf=models.Rrf(k=RRF_K)),
+        limit=limit,
+        with_payload=True,
+    )
+    return [Chunk.model_validate(point.payload) for point in result.points]

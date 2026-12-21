@@ -21,6 +21,24 @@ docker compose down                                    # tắt khi không làm (
 
 Migration ở `chatbot/migrations/00N_ten.sql`: chỉ `CREATE ... IF NOT EXISTS`, không `DROP`; lệnh `migrate` chạy lại mọi file trong một giao dịch.
 
+## Dữ liệu: export → prepare → encode → load
+
+```bash
+# 1. backend/: xuất học bổng (chỉ cột công khai) ra thư mục đã .gitignore
+node scripts/exportScholarships.js --env=<file env> --out=../chatbot/.data/scholarships.jsonl
+# 2. chatbot/: lọc còn mở, làm sạch, chunk (+ cẩm nang) → .data/chunks.parquet, .data/prepare.report.json
+uv run python -m chatbot.cli prepare --in .data/scholarships.jsonl
+# 3. encode: CHATBOT_MODE=mock dùng encoder giả; live cần `uv sync --extra encode` và tải bge-m3 (~2,3 GB)
+CHATBOT_MODE=live uv run python -m chatbot.cli encode     # hoặc trên Colab: notebooks/encode.ipynb
+uv run python -m chatbot.cli hub push|pull                # dataset HF riêng tư (HF_TOKEN, HF_DATASET_REPO)
+uv run python -m chatbot.cli compare a.parquet b.parquet  # laptop vs Colab: 1 - cosine < 1e-3
+# 4. nạp Qdrant (gỡ học bổng đã đóng / needs_review / trùng theo báo cáo) và truy vấn thử
+uv run python -m chatbot.cli load
+CHATBOT_MODE=live uv run python -m chatbot.cli search "điều kiện học bổng Chevening" --country "United Kingdom"
+```
+
+`encode` chạy tiếp được: bỏ qua chunk đã encode đúng nội dung và đúng encoder (`BAAI/bge-m3` ghim revision trong `retrieval/encoder.py`). `load` dừng nếu thiếu vector hoặc vector của bản chunk cũ.
+
 ## Hợp đồng với Express
 
 File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock).
@@ -88,3 +106,7 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 8. `mode` gửi chuỗi trần (`"ai"` / `"basic"`), không bọc object. Mỗi `token` là một từ kèm khoảng trắng sau.
 9. Migration không có bảng ghi phiên bản: mọi file idempotent nên chạy lại hết mỗi lần. Khi cần đổi cột thì viết `ALTER ... IF NOT EXISTS` ở file mới.
 10. Postgres local mở cổng 5433 (không đụng Postgres có sẵn), compose không đặt `restart` để Docker không tự bật khi mở máy.
+11. Học bổng trùng nội dung: giữ bản `updated_at` mới nhất, bản kia không vào chỉ mục (báo cáo `duplicateIds`).
+12. Cẩm nang chưa có trang trên web: thẻ nguồn trỏ tới link đầu tiên ở mục "Nguồn tham khảo", chưa có thì `handbook/<tên file>`.
+13. `load` thay cả học bổng: xóa mọi chunk của học bổng có trong lần nạp rồi ghi lại (khối bị bỏ không còn sót), nạp cẩm nang thì thay toàn bộ cẩm nang.
+14. `CHATBOT_MODE=live` mở cho lệnh dữ liệu (`encode`, `search`); API `serve` vẫn chỉ `mock` tới khi có LLM thật (Phần 2).

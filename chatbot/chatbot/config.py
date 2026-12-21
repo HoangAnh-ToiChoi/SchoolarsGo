@@ -33,3 +33,11 @@ def database_url(env: Mapping[str, str] = os.environ) -> str:
     if not url:
         raise RuntimeError("Thiếu biến môi trường DATABASE_URL")
     return url
+
+
+def data_mode(env: Mapping[str, str] = os.environ) -> str:
+    # Lệnh dữ liệu (encode / search) đã có bản live: bge-m3 thật thay encoder giả
+    mode = env.get("CHATBOT_MODE", "mock")
+    if mode not in ("mock", "live"):
+        raise RuntimeError(f"CHATBOT_MODE={mode} không hợp lệ (mock | live)")
+    return mode
