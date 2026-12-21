@@ -22,11 +22,14 @@ describe('demoChatAi', () => {
     assert.deepEqual(withdrawn, { chat: false, shareQuestions: false, version: null, consentedAt: null });
   });
 
-  it('chưa đồng ý → 403 CHAT_CONSENT_REQUIRED, không tạo hội thoại', () => {
-    const turn = buildDemoChatTurn({ message: 'hi' });
-    assert.equal(turn.status, 403);
-    assert.equal(turn.code, 'CHAT_CONSENT_REQUIRED');
-    assert.equal(conversations().length, 0);
+  it('chưa đồng ý → chế độ cơ bản: mode basic, không nguồn, vẫn lưu hội thoại', () => {
+    const { events } = buildDemoChatTurn({ message: 'hi' });
+
+    assert.deepEqual(events.map((e) => e.event), ['mode', 'token', 'done']);
+    assert.equal(events[0].data, 'basic');
+    assert.match(events[1].data, /minh họa/);
+    assert.equal(events[2].data.intent, null);
+    assert.equal(conversations().length, 1);
   });
 
   it('hội thoại mới: chuỗi sự kiện như Express, done kèm conversationId + messageId, lưu 2 tin', () => {
@@ -62,8 +65,8 @@ describe('demoChatAi', () => {
     assert.equal(conversations().length, 0);
   });
 
-  it('streamDemoMessage: gọi onEvent theo thứ tự, lỗi đồng ý ném Error có code', async () => {
-    await assert.rejects(streamDemoMessage({ body: { message: 'hi' }, onEvent: () => {} }), { code: 'CHAT_CONSENT_REQUIRED', status: 403 });
+  it('streamDemoMessage: gọi onEvent theo thứ tự; hội thoại không có thì ném Error có code', async () => {
+    await assert.rejects(streamDemoMessage({ body: { conversationId: 'khong-co', message: 'hi' }, onEvent: () => {} }), { status: 404 });
     consent();
     const received = [];
     await streamDemoMessage({ body: { message: 'hi' }, onEvent: (event) => received.push(event) });

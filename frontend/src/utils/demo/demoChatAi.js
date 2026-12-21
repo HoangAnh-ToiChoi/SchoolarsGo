@@ -8,6 +8,10 @@ const ANSWER =
   'Đây là câu trả lời minh họa của bản demo, không gọi trợ lý AI thật. ' +
   'Học bổng Chevening yêu cầu tối thiểu 2 năm kinh nghiệm làm việc [1]. ' +
   'Bạn nên chuẩn bị IELTS từ 6.5 trở lên trước khi nộp hồ sơ [2].';
+// Chưa đồng ý dùng AI: backend trả lời bằng tra cứu có sẵn (chat.service), không có nguồn
+const BASIC_ANSWER =
+  'Đây là câu trả lời minh họa ở chế độ cơ bản của bản demo (tra cứu có sẵn, không gửi câu hỏi cho AI). ' +
+  'Bạn có thể xem danh sách học bổng ở trang chủ, hoặc bật trợ lý AI để có câu trả lời kèm nguồn.';
 const SOURCES = [
   { n: 1, title: 'Chevening Scholarship', url: '/scholarships/chevening-scholarship', updatedAt: '2026-12-01', kind: 'scholarship', scholarshipId: 'd1' },
   { n: 2, title: 'Cẩm nang IELTS › Chuẩn bị', url: 'https://example.org/handbook/ielts', updatedAt: null, kind: 'handbook', scholarshipId: null },
@@ -85,17 +89,29 @@ const message = (role, content, extra = {}) => ({
 /**
  * Một lượt hỏi của bản demo: lưu câu hỏi (cùng clientMessageId thì không lưu lại) + câu trả lời minh họa,
  * trả danh sách sự kiện SSE theo đúng thứ tự Express phát. Lỗi trước khi mở stream → { error, status, code }.
+ * Chưa đồng ý dùng AI → chế độ cơ bản như backend (mode basic, một token, không nguồn).
  */
 export function buildDemoChatTurn(body) {
-  if (!consent.chat) return { error: 'Bạn cần đồng ý lưu hội thoại trước khi dùng trợ lý AI.', status: 403, code: 'CHAT_CONSENT_REQUIRED' };
   const conversation = findOrCreateConversation(body);
-  if (!conversation) return { ...notFound(), code: 'CHAT_CONVERSATION_NOT_FOUND' };
+  if (!conversation) return { ...notFound(), code: 'CONVERSATION_NOT_FOUND' };
 
   const asked = body.clientMessageId && conversation.messages.some((m) => m.clientMessageId === body.clientMessageId);
   if (!asked) conversation.messages.push(message('user', body.message, { clientMessageId: body.clientMessageId ?? null }));
-  const reply = message('assistant', ANSWER, { sources: SOURCES, mode: 'ai' });
+  const reply = consent.chat
+    ? message('assistant', ANSWER, { sources: SOURCES, mode: 'ai' })
+    : message('assistant', BASIC_ANSWER, { mode: 'basic' });
   conversation.messages.push(reply);
   conversation.updated_at = reply.created_at;
+
+  if (!consent.chat) {
+    return {
+      events: [
+        { event: 'mode', data: 'basic' },
+        { event: 'token', data: BASIC_ANSWER },
+        { event: 'done', data: { conversationId: conversation.id, intent: null, messageId: reply.id } },
+      ],
+    };
+  }
 
   const tokens = ANSWER.split(/(?<= )/).map((word) => ({ event: 'token', data: word }));
   return {

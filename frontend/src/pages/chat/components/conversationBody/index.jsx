@@ -16,8 +16,11 @@ function ConversationMessage({ title, actionLabel, onAction }) {
   );
 }
 
+const AI_WELCOME = 'Trợ lý trả lời dựa trên dữ liệu của ScholarsGo và ghi số nguồn [n] để bạn kiểm tra lại.';
+const BASIC_WELCOME = 'Chế độ cơ bản trả lời bằng tra cứu có sẵn trên ScholarsGo. Bật trợ lý AI để có câu trả lời kèm nguồn.';
+
 // Thân khung chat theo 4 trạng thái: đang tải, lỗi (thử lại), rỗng (gợi ý câu hỏi), có tin
-export default function ConversationBody({ conversationId, query, chat, scholarship, onStartNew }) {
+export default function ConversationBody({ conversationId, query, chat, scholarship, basic, onStartNew }) {
   const view = getConversationView({ conversationId, query, hasTurn: Boolean(chat.turn) });
   const failure = chat.failure && <ChatFailure message={chat.failure.message} onRetry={chat.retry} disabled={chat.isStreaming} />;
 
@@ -33,7 +36,7 @@ export default function ConversationBody({ conversationId, query, chat, scholars
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <ChatWelcome
           title={scholarship ? `Hỏi về ${scholarship.title}` : 'Bạn muốn hỏi gì về học bổng?'}
-          description="Trợ lý trả lời dựa trên dữ liệu của ScholarsGo và ghi số nguồn [n] để bạn kiểm tra lại."
+          description={basic ? BASIC_WELCOME : AI_WELCOME}
           questions={scholarship ? SCHOLARSHIP_QUESTIONS : SUGGESTED_QUESTIONS}
           onAsk={chat.send}
           disabled={chat.isStreaming}

@@ -6,6 +6,7 @@ import ChatHeader from '~/pages/chat/components/chatHeader';
 import ConversationBody from '~/pages/chat/components/conversationBody';
 import ConversationList from '~/pages/chat/components/conversationList';
 import DeleteConversationDialog from '~/pages/chat/components/deleteConversationDialog';
+import EnableAiBar from '~/pages/chat/components/enableAiBar';
 import { useScholarship } from '~/hooks/useScholarship';
 import { useChatSelection, useChatTurn, useConversation, useConversations, useDeleteConversation } from '~/pages/chat/hooks';
 
@@ -18,6 +19,7 @@ export default function ChatWorkspace({ status }) {
   const scholarshipId = selection.scholarshipId ?? conversation.data?.scholarship_id ?? null;
   const { data: scholarship } = useScholarship(scholarshipId);
   const chat = useChatTurn({ conversationId, scholarshipId: selection.scholarshipId, onCreated: selection.openCreated });
+  const consented = Boolean(status.consent?.chat);
   const [listOpen, setListOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null);
   const removal = useDeleteConversation({
@@ -31,6 +33,7 @@ export default function ChatWorkspace({ status }) {
     query: conversations,
     activeId: conversationId,
     disabled: chat.isStreaming,
+    consented,
     onSelect: (id) => {
       setListOpen(false);
       selection.select(id);
@@ -64,11 +67,13 @@ export default function ChatWorkspace({ status }) {
           status={status}
           onOpenList={() => setListOpen(true)}
         />
+        {!consented && <EnableAiBar hadOldVersion={Boolean(status.consent?.version)} />}
         <ConversationBody
           conversationId={conversationId}
           query={conversation}
           chat={chat}
           scholarship={scholarship}
+          basic={!consented}
           onStartNew={selection.startNew}
         />
         <ChatComposer onSend={chat.send} disabled={chat.isStreaming} />

@@ -67,7 +67,7 @@ function ListBody({ query, activeId, onSelect, onDelete, disabled }) {
 }
 
 // Cột hội thoại: nút tạo mới + danh sách (mới cập nhật trước). Đang trả lời thì khóa để không bỏ dở lượt
-export default function ConversationList({ query, activeId, onSelect, onNew, onDelete, disabled }) {
+export default function ConversationList({ query, activeId, onSelect, onNew, onDelete, disabled, consented }) {
   return (
     <nav aria-label="Hội thoại" className="flex min-h-0 flex-1 flex-col gap-3">
       <Button type="button" variant="outline" onClick={onNew} disabled={disabled} className="w-full">
@@ -77,9 +77,11 @@ export default function ConversationList({ query, activeId, onSelect, onNew, onD
       <div className="min-h-0 flex-1 overflow-y-auto">
         <ListBody query={query} activeId={activeId} onSelect={onSelect} onDelete={onDelete} disabled={disabled} />
       </div>
-      <div className="border-t border-line pt-2">
-        <WithdrawConsentButton disabled={disabled} />
-      </div>
+      {consented && (
+        <div className="border-t border-line pt-2">
+          <WithdrawConsentButton disabled={disabled} />
+        </div>
+      )}
     </nav>
   );
 }

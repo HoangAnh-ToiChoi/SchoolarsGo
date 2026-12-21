@@ -2,14 +2,14 @@ import { InformationCircleIcon } from '@heroicons/react/20/solid';
 
 import MessageText from '~/pages/chat/components/messageText';
 import SourceList from '~/pages/chat/components/sourceList';
-import { BASIC_MODE_LABEL } from '~/pages/chat/constants';
+import { BASIC_LABEL } from '~/pages/chat/constants';
 import { cn } from '~/utils/cn';
 
 function BasicModeLabel() {
   return (
     <p className="mb-2 inline-flex items-center gap-1 rounded-pill bg-soon-bg px-2 py-0.5 text-label font-semibold text-soon-fg">
       <InformationCircleIcon className="size-3.5" aria-hidden="true" />
-      {BASIC_MODE_LABEL}
+      {BASIC_LABEL}
     </p>
   );
 }

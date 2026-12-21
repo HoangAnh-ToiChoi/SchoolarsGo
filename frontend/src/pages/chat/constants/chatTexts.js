@@ -1,5 +1,7 @@
 // Thiết kế ragChatbot.md mục 7: laptop tắt / hàng đợi đầy → Express trả lời bằng chế độ cơ bản
 export const BASIC_MODE_LABEL = 'Trợ lý AI đang tắt — chế độ cơ bản';
+// Nhãn câu trả lời chế độ cơ bản (laptop tắt hoặc người dùng chưa đồng ý dùng AI) và trạng thái khi chưa đồng ý
+export const BASIC_LABEL = 'Chế độ cơ bản';
 
 export const CHAT_MESSAGE_MAX = 2000; // khớp CHAT_AI_MESSAGE_MAX của backend
 export const CHAT_TITLE_MAX = 80; // backend đặt tên hội thoại = 80 ký tự đầu của câu hỏi đầu tiên

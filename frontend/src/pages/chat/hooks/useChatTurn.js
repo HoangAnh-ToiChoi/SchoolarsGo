@@ -5,8 +5,6 @@ import { CHAT_QUERY_KEYS, STREAM_BROKEN_MESSAGE } from '~/pages/chat/constants';
 import { appendTurnMessages, applyChatEvent, createDraft, getSendErrorMessage } from '~/pages/chat/helpers';
 import { chatAiService } from '~/services/chatAi.service';
 
-const CONSENT_REQUIRED = 'CHAT_CONSENT_REQUIRED';
-
 /**
  * Một lượt hỏi đáp qua SSE. `turn` = câu hỏi + bản nháp đang stream (hoặc gửi hỏng trước khi server lưu);
  * xong lượt thì ghi cả hai tin vào cache hội thoại và bỏ `turn`. `failure` = lỗi + câu hỏi để thử lại.
@@ -69,8 +67,6 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
       await chatAiService.streamMessage({ body, signal: controller.signal, onEvent });
     } catch (err) {
       if (controller.signal.aborted) return;
-      // Đồng ý đã bị rút / hết phiên bản: tải lại trạng thái để trang hiện lại ô đồng ý
-      if (err?.code === CONSENT_REQUIRED) queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.status });
       fail(question, clientMessageId, draft, draft.content ? STREAM_BROKEN_MESSAGE : getSendErrorMessage(err));
       return;
     }
