@@ -16,6 +16,7 @@ from chatbot.graph.chat_queue import ChatQueue, QueueFull, Ticket
 from chatbot.graph.deps import Deps
 from chatbot.schemas.chat import ChatRequest, HealthResponse
 from chatbot.schemas.events import ErrorCode, event, stream_error
+from chatbot.telemetry.metrics import start_turn
 
 logger = logging.getLogger("scholarsgo.chatbot")
 
@@ -43,9 +44,11 @@ def create_app(
     register_errors(app)
 
     async def chat_stream(body: ChatRequest, ticket: Ticket) -> AsyncIterator[str]:
+        metrics = start_turn()
         try:
             yield format_sse(event("mode", "ai"))
             async for item in stream_events(graph, body, queue, ticket):
+                metrics.observe(item)
                 yield format_sse(item)
         except Exception as exc:
             # Lỗi giữa chừng thành sự kiện error, không cắt ngang stream. Chỉ ghi loại lỗi, không ghi câu hỏi
@@ -53,6 +56,9 @@ def create_app(
             yield format_sse(stream_error())
         finally:
             await queue.leave(ticket)
+            metrics.finish()
+            if deps.record_turn:
+                await deps.record_turn(body, metrics)
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

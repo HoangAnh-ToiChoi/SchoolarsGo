@@ -1,0 +1,108 @@
+import dataclasses
+import hashlib
+import json
+
+import httpx
+import pytest
+
+from chatbot.graph.live import with_metrics
+from chatbot.graph.mock import MOCK_DEPS
+from chatbot.llm.answer import make_complete
+from chatbot.llm.client import OpenAICompatibleChat
+from chatbot.schemas.chat import ChatRequest
+from chatbot.telemetry.metrics import TurnMetrics
+from chatbot.telemetry.store import conversation_hash, make_record_turn
+from tests.conftest import make_app
+from tests.test_api import SSE_BLOCK, contract_text, post_chat
+
+pytestmark = pytest.mark.anyio
+NODES = {"understand", "sql", "rag", "rerank", "generate", "firstToken", "total"}
+
+
+def llm_transport(fail_after: int | None = None) -> httpx.MockTransport:
+    """LLM giả kiểu OpenAI: stream 'Xin chào [1].' rồi chunk usage; fail_after: ngắt sau n chữ."""
+
+    async def stream():
+        for index, part in enumerate(["Xin ", "chào ", "[1]."]):
+            if fail_after is not None and index == fail_after:
+                raise httpx.ReadError("Groq ngắt")
+            yield f"data: {json.dumps({'choices': [{'delta': {'content': part}}]})}\n\n".encode()
+        usage = {"choices": [], "usage": {"prompt_tokens": 120, "completion_tokens": 3}}
+        yield f"data: {json.dumps(usage)}\n\ndata: [DONE]\n\n".encode()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=stream())
+
+    return httpx.MockTransport(handler)
+
+
+def live_like_app(recorded: list, fail_after: int | None = None):
+    chat = OpenAICompatibleChat("http://llm/v1", "llama-test", transport=llm_transport(fail_after))
+
+    async def record_turn(request, metrics):
+        recorded.append((request, metrics))
+
+    deps = with_metrics(dataclasses.replace(MOCK_DEPS, complete=make_complete(chat), record_turn=record_turn))
+    return make_app(**{field.name: getattr(deps, field.name) for field in dataclasses.fields(deps)})
+
+
+def events_of(text: str) -> list[str]:
+    return [name for name, _ in SSE_BLOCK.findall(text)]
+
+
+async def test_live_like_chat_keeps_event_order_and_records_metrics():
+    recorded: list = []
+    body = contract_text("chatRequest.json").encode()
+    response = await post_chat(live_like_app(recorded), body)
+    expected = [name for name in events_of(contract_text("sse.ai.txt")) if name != "token"]
+    assert [name for name in events_of(response.text) if name != "token"] == expected
+    assert "Xin " in response.text
+    ((request, metrics),) = recorded
+    assert request.conversationId == "c0a8f5e2-1111-4c4c-9a9a-000000000001"
+    assert metrics.intent == "hybrid"
+    assert NODES <= set(metrics.latency_ms)
+    assert (metrics.tokens_in, metrics.tokens_out, metrics.tool_calls) == (120, 3, 2)
+
+
+async def test_llm_error_mid_stream_becomes_error_event():
+    recorded: list = []
+    body = contract_text("chatRequest.json").encode()
+    response = await post_chat(live_like_app(recorded, fail_after=2), body)
+    error_block = contract_text("sse.error.txt").split("\n\n")[-2] + "\n\n"
+    assert response.text.endswith(error_block)
+    assert '"Xin "' in response.text and "event: done" not in response.text
+    ((_, metrics),) = recorded
+    assert metrics.intent is None and "total" in metrics.latency_ms
+
+
+async def test_mock_app_still_matches_contract_and_records_nothing():
+    body = contract_text("chatRequest.json").encode()
+    assert MOCK_DEPS.record_turn is None
+    assert (await post_chat(make_app(), body)).text == contract_text("sse.ai.txt")
+
+
+def test_conversation_hash_is_sha256():
+    assert conversation_hash("c-1") == hashlib.sha256(b"c-1").hexdigest()
+    assert conversation_hash(None) is None
+
+
+async def test_record_turn_swallows_database_errors(caplog):
+    def broken_connect():
+        raise OSError("Postgres tắt")
+
+    await make_record_turn(broken_connect, "m", "baseline")(ChatRequest(message="x"), TurnMetrics())
+    assert "turn_metrics không ghi được: OSError" in caplog.text
+
+
+async def test_record_turn_writes_row_on_real_postgres(pg_connect):
+    metrics = TurnMetrics(intent="sql", tokens_in=10, tokens_out=5, tool_calls=1)
+    metrics.latency_ms.update(understand=12.5, total=40.0)
+    request = ChatRequest(conversationId="c-1", message="x")
+    await make_record_turn(pg_connect, "llama-test", "baseline")(request, metrics)
+    with pg_connect() as connection:
+        row = connection.execute(
+            "SELECT conversation_hash, variant, intent, latency_ms, tokens_in, tokens_out, tool_calls, model "
+            "FROM turn_metrics"
+        ).fetchone()
+    assert row == (conversation_hash("c-1"), "baseline", "sql", {"understand": 12.5, "total": 40.0}, 10, 5, 1,
+                   "llama-test")  # fmt: skip

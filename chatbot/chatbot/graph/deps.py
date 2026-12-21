@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
 
 from chatbot.schemas.chat import ChatRequest, Doc, NumberedDoc, Understanding
+from chatbot.telemetry.metrics import TurnMetrics
 
 
 @dataclass(frozen=True)
@@ -15,3 +16,5 @@ class Deps:
     search_rag: Callable[[ChatRequest, Understanding], Awaitable[list[Doc]]]
     rerank: Callable[[Understanding, list[Doc]], Awaitable[list[Doc]]]
     complete: Callable[[ChatRequest, list[NumberedDoc]], AsyncIterator[str]]
+    # Ghi số đo cuối lượt (turn_metrics). Bản mock không ghi
+    record_turn: Callable[[ChatRequest, TurnMetrics], Awaitable[None]] | None = None

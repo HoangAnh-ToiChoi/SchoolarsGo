@@ -6,6 +6,8 @@ from typing import Protocol
 
 import httpx
 
+from chatbot.telemetry.metrics import record_usage
+
 Message = dict[str, str]
 # Bài báo Caraman (Phụ lục A): temperature > 0,3 làm giảm điểm
 TEMPERATURE = 0.3
@@ -24,6 +26,13 @@ def parse_stream_line(line: str) -> str | None:
         return None
     choices = json.loads(line[len("data: ") :]).get("choices") or [{}]
     return choices[0].get("delta", {}).get("content") or None
+
+
+def parse_usage_line(line: str) -> dict | None:
+    """Chunk cuối khi bật stream_options.include_usage: số token vào / ra của cả lượt."""
+    if not line.startswith("data: {"):
+        return None
+    return json.loads(line[len("data: ") :]).get("usage")
 
 
 class OpenAICompatibleChat:
@@ -45,12 +54,20 @@ class OpenAICompatibleChat:
         )
 
     async def stream(self, messages: list[Message]) -> AsyncIterator[str]:
-        body = {"model": self._model, "messages": messages, "stream": True, "temperature": TEMPERATURE}
+        body = {
+            "model": self._model,
+            "messages": messages,
+            "stream": True,
+            "temperature": TEMPERATURE,
+            "stream_options": {"include_usage": True},
+        }
         async with self._client.stream("POST", "/chat/completions", json=body) as response:
             response.raise_for_status()
             async for line in response.aiter_lines():
                 if (token := parse_stream_line(line)) is not None:
                     yield token
+                else:
+                    record_usage(parse_usage_line(line))
 
     def response_format(self, schema: dict) -> dict:
         if self._json_mode == "json_object":
@@ -68,7 +85,9 @@ class OpenAICompatibleChat:
         }
         response = await self._client.post("/chat/completions", json=body)
         response.raise_for_status()
-        content = response.json()["choices"][0]["message"]["content"]
+        payload = response.json()
+        record_usage(payload.get("usage"))
+        content = payload["choices"][0]["message"]["content"]
         data = json.loads(content)
         if not isinstance(data, dict):
             raise ValueError("LLM không trả object JSON")

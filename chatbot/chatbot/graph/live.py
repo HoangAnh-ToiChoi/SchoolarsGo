@@ -1,5 +1,6 @@
 """Deps thật cho CHATBOT_MODE=live. Client (LLM, encoder, Qdrant, reranker) do chatbot/factory.py tạo."""
 
+import dataclasses
 from dataclasses import dataclass
 from functools import partial
 
@@ -16,6 +17,8 @@ from chatbot.retrieval.rag_live import make_search_rag
 from chatbot.retrieval.rerank import Reranker
 from chatbot.retrieval.sql_tools import make_search_sql
 from chatbot.schemas.chat import Doc, Understanding
+from chatbot.telemetry.metrics import timed, timed_stream
+from chatbot.telemetry.store import make_record_turn
 
 # Postgres local tắt thì báo lỗi nhanh, không treo lượt chat
 CONNECT_TIMEOUT = 5
@@ -31,17 +34,31 @@ class LiveParts:
     variant: str = "baseline"
 
 
+def with_metrics(deps: Deps) -> Deps:
+    """Bọc từng bước để đo độ trễ (time.perf_counter) và đếm lần gọi tool vào turn_metrics."""
+    return dataclasses.replace(
+        deps,
+        understand=timed("understand", deps.understand),
+        search_sql=timed("sql", deps.search_sql, tool=True),
+        search_rag=timed("rag", deps.search_rag, tool=True),
+        rerank=timed("rerank", deps.rerank),
+        complete=timed_stream("generate", deps.complete),
+    )
+
+
 def build_live_deps(parts: LiveParts) -> Deps:
+    connect = partial(psycopg.connect, parts.database_url, connect_timeout=CONNECT_TIMEOUT)
+
     async def rerank(understanding: Understanding, docs: list[Doc]) -> list[Doc]:
         return await parts.reranker.rerank(understanding.rewrittenVi, docs)
 
-    return Deps(
+    deps = Deps(
         model=parts.chat.name,
         understand=make_understand(parts.chat, fallback=mock.understand),
-        search_sql=make_search_sql(
-            partial(psycopg.connect, parts.database_url, connect_timeout=CONNECT_TIMEOUT)
-        ),
+        search_sql=make_search_sql(connect),
         search_rag=make_search_rag(parts.encoder, parts.qdrant),
         rerank=rerank,
         complete=make_complete(parts.chat),
+        record_turn=make_record_turn(connect, parts.chat.name, parts.variant),
     )
+    return with_metrics(deps)
