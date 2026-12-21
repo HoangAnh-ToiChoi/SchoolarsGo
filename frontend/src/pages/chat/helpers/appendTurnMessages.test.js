@@ -31,3 +31,11 @@ test('lượt có lỗi giữa chừng được đánh dấu chưa trọn', () =
   assert.equal(result.messages[1].incomplete, true);
   assert.ok(result.messages[1].id.startsWith('local-reply-'));
 });
+
+test('thử lại cùng clientMessageId: không thêm lại câu hỏi, chỉ nối câu trả lời mới', () => {
+  const first = appendTurnMessages(undefined, { conversationId: 'c1', question: 'x', clientMessageId: 'k1', draft: { ...draft, error: { code: 'E' } }, now });
+  const retried = appendTurnMessages(first, { conversationId: 'c1', question: 'x', clientMessageId: 'k1', draft, now });
+
+  assert.deepEqual(retried.messages.map((m) => m.role), ['user', 'assistant', 'assistant']);
+  assert.equal(retried.messages[0].id, 'local-q-k1');
+});

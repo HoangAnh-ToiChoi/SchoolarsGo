@@ -28,26 +28,27 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  function finish(question, draft) {
+  function finish(question, clientMessageId, draft) {
     const id = draft.done.conversationId ?? conversationId;
     queryClient.setQueryData(CHAT_QUERY_KEYS.conversation(id), (previous) =>
-      appendTurnMessages(previous, { conversationId: id, scholarshipId, question, draft, now: new Date() })
+      appendTurnMessages(previous, { conversationId: id, scholarshipId, question, clientMessageId, draft, now: new Date() })
     );
     queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversations });
     setTurn(null);
-    if (draft.error) setFailure({ question, message: draft.error.message || STREAM_BROKEN_MESSAGE });
+    if (draft.error) setFailure({ question, clientMessageId, message: draft.error.message || STREAM_BROKEN_MESSAGE });
     if (id && id !== conversationId) {
       createdIdRef.current = id;
       onCreated(id);
     }
   }
 
-  function fail(question, draft, message) {
+  function fail(question, clientMessageId, draft, message) {
     setTurn({ question, draft, streaming: false });
-    setFailure({ question, message });
+    setFailure({ question, clientMessageId, message });
   }
 
-  async function send(text) {
+  // clientMessageId: khóa của câu hỏi, giữ nguyên khi thử lại để server không lưu câu hỏi hai lần
+  async function send(text, clientMessageId = crypto.randomUUID()) {
     const question = text.trim();
     if (!question || turn?.streaming) return;
 
@@ -58,7 +59,7 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
     setFailure(null);
     setTurn({ question, draft, streaming: true });
 
-    const body = { conversationId, scholarshipId: conversationId ? null : scholarshipId, message: question };
+    const body = { conversationId, scholarshipId: conversationId ? null : scholarshipId, message: question, clientMessageId };
     const onEvent = (event, data) => {
       draft = applyChatEvent(draft, event, data);
       setTurn({ question, draft, streaming: true });
@@ -70,15 +71,15 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
       if (controller.signal.aborted) return;
       // Đồng ý đã bị rút / hết phiên bản: tải lại trạng thái để trang hiện lại ô đồng ý
       if (err?.code === CONSENT_REQUIRED) queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.status });
-      fail(question, draft, draft.content ? STREAM_BROKEN_MESSAGE : getSendErrorMessage(err));
+      fail(question, clientMessageId, draft, draft.content ? STREAM_BROKEN_MESSAGE : getSendErrorMessage(err));
       return;
     }
     if (controller.signal.aborted) return;
     if (!draft.done) {
-      fail(question, draft, draft.error?.message || STREAM_BROKEN_MESSAGE);
+      fail(question, clientMessageId, draft, draft.error?.message || STREAM_BROKEN_MESSAGE);
       return;
     }
-    finish(question, draft);
+    finish(question, clientMessageId, draft);
   }
 
   return {
@@ -86,6 +87,6 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
     failure,
     isStreaming: Boolean(turn?.streaming),
     send,
-    retry: () => failure && send(failure.question),
+    retry: () => failure && send(failure.question, failure.clientMessageId),
   };
 }
