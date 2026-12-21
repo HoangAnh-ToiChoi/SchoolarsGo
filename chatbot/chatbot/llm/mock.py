@@ -18,3 +18,31 @@ class MockChat:
         for word in words[:-1]:
             yield word + " "
         yield words[-1]
+
+
+class MockOllamaChat(MockChat):
+    """Cùng giao diện OllamaChat (dòng JSON + số đo cuối) để test spike không cần Ollama."""
+
+    def __init__(self, name: str = "mock") -> None:
+        self.name = name
+
+    async def chunks(self, messages: list[Message]) -> AsyncIterator[dict]:
+        count = 0
+        async for word in self.stream(messages):
+            count += 1
+            yield {"message": {"role": "assistant", "content": word}, "done": False}
+        prompt_tokens = sum(len(message["content"]) for message in messages) // 4
+        yield {
+            "done": True,
+            "prompt_eval_count": prompt_tokens,
+            "prompt_eval_duration": 1_000_000,
+            "eval_count": count,
+            "eval_duration": count * 1_000_000,
+            "load_duration": 0,
+        }
+
+    async def unload(self) -> None:
+        return None
+
+    async def info(self) -> dict:
+        return {"model": self.name, "digest": "mock", "contextLength": 4096}

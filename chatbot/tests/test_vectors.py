@@ -105,7 +105,7 @@ def test_bge_m3_encoder_converts_output(monkeypatch):
             dense = [[3.0, 4.0] for _ in texts]
             return {"dense_vecs": dense, "lexical_weights": [{"17": 0.5} for _ in texts]}
 
-    def fake_download(repo, revision):
+    def fake_download(repo, revision, ignore_patterns=None):
         calls["revision"] = revision
         return "/models/bge-m3"
 

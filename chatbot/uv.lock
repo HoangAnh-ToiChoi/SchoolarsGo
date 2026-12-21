@@ -1617,6 +1617,9 @@ dependencies = [
 encode = [
     { name = "flagembedding" },
 ]
+spike = [
+    { name = "psutil" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -1632,6 +1635,7 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.27,<1" },
     { name = "huggingface-hub", specifier = ">=0.30,<2" },
     { name = "langgraph", specifier = ">=1,<2" },
+    { name = "psutil", marker = "extra == 'spike'", specifier = ">=5.9,<8" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
     { name = "pyarrow", specifier = ">=17,<23" },
     { name = "pydantic", specifier = ">=2.7,<3" },
@@ -1639,7 +1643,7 @@ requires-dist = [
     { name = "qdrant-client", specifier = ">=1.15,<2" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30,<1" },
 ]
-provides-extras = ["encode"]
+provides-extras = ["encode", "spike"]
 
 [package.metadata.requires-dev]
 dev = [

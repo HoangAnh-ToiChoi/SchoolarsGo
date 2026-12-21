@@ -13,6 +13,8 @@ BGE_M3_REPO = "BAAI/bge-m3"
 BGE_M3_REVISION = "5617a9f61b028005a4858fdac845db406aefb181"
 # Chunk tối đa ~1200 ký tự (data/chunk.py) ≈ 400 token: 1024 đủ dư, ngắn hơn 8192 mặc định cho nhanh
 BGE_M3_MAX_TOKENS = 1024
+# FlagEmbedding chỉ đọc bản PyTorch: bỏ bản ONNX (2,3 GB) và ảnh README
+BGE_M3_IGNORE = ["onnx/*", "imgs/*", "*.jpg"]
 TOKEN = re.compile(r"\w+")
 
 
@@ -63,7 +65,7 @@ class BgeM3Encoder:
         from FlagEmbedding import BGEM3FlagModel
         from huggingface_hub import snapshot_download
 
-        path = snapshot_download(BGE_M3_REPO, revision=BGE_M3_REVISION)
+        path = snapshot_download(BGE_M3_REPO, revision=BGE_M3_REVISION, ignore_patterns=BGE_M3_IGNORE)
         # fp16 chỉ nhanh trên GPU / MPS; CPU dùng fp32 cho đúng số
         self._model = BGEM3FlagModel(path, use_fp16=device not in (None, "cpu"), devices=device)
         self._batch_size = batch_size
