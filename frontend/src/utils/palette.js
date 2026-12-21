@@ -10,12 +10,12 @@ export function color(name, { mix = 100, alpha = 1 } = {}) {
   return alpha === 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-// Bảng màu theo mức gấp: text (chữ), box (nền + chữ khối), dot (chấm lịch)
+// Bảng màu theo mức gấp: text (chữ), box (nền + chữ khối), dot (chấm hạn nộp / lịch)
 export const TONE_CLASS = {
-  urgent:  { text: 'text-urgent-fg', box: 'bg-urgent-bg text-urgent-fg', dot: 'bg-urgent-fg' },
+  urgent:  { text: 'text-urgent-fg', box: 'bg-brand-50 text-brand-600',  dot: 'bg-brand-600' },
   soon:    { text: 'text-soon-fg',   box: 'bg-soon-bg text-soon-fg',     dot: 'bg-soon-fg' },
   open:    { text: 'text-open-fg',   box: 'bg-open-bg text-open-fg',     dot: 'bg-open-fg' },
   neutral: { text: 'text-heading',   box: 'bg-hover text-fg-muted',      dot: 'bg-line-strong' },
-  brand:   { text: 'text-brand-600', box: 'bg-brand-50 text-brand-600', dot: 'bg-brand-600' },
+  brand:   { text: 'text-brand-600', box: 'bg-brand-50 text-brand-600',  dot: 'bg-brand-600' },
 };
 
