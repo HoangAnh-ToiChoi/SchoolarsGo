@@ -360,6 +360,21 @@
   "nhanXet": "Đã có test cho từng trường hợp. Phía Express chưa deploy. Kết quả dev đã lưu: 0 câu hỏng vì hạn mức."
  },
  {
+  "ngayGio": "22/12/2026 19:41–20:40",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Giữ ấm bge-m3 trong chatbot: mỗi 30 giây, trong 30 phút sau lượt chat",
+  "lyDo": "Sau 4 phút nghỉ, máy 8 GB đẩy model ra swap nên câu đầu rất chậm",
+  "truoc": "nghỉ 4 phút: p50 3,6 s, lớn nhất 18,6 s (5 lượt); nghỉ 40 giây: p50 1,1 s, p95 2,0 s, lớn nhất 5,8 s (30 lượt)",
+  "sau": "nghỉ 4 phút: p50 1,2 s, p95 và lớn nhất 3,1 s (10 lượt); nghỉ 40 giây: p50 1,0 s, p95 3,1 s, lớn nhất 3,7 s (20 lượt); liên tiếp: p50 0,18 s, lớn nhất 2,2 s (22 lượt)",
+  "soMau": "52 lượt",
+  "duLieu": "câu dev, chỉ mục 136 chunk (v1)",
+  "thamSo": "WARM_INTERVAL_SECONDS=30, WARM_WINDOW_SECONDS=1800; swap toàn máy 3,4–8,1 GB",
+  "commit": "09292fd, 5d10d16 (Express), ab6a369 (số đo)",
+  "file": "chatbot/eval/results/serveLatency.json",
+  "trangThai": "Đo khi máy swap",
+  "nhanXet": "Chỉ gồm embed và truy xuất, chưa gồm Groq. Trước và sau đo ở hai cách khác nhau: lần trước có hai bản bge-m3 cùng mở, lần này một bản, nên không quy hết phần giảm cho việc giữ ấm. Nhóm hết thời gian giữ ấm mới có 1 lượt thì máy ngủ (gập nắp 20:42): không có số liệu để so."
+ },
+ {
   "ngayGio": "22/12/2026 18:28",
   "giaiDoan": "Truy xuất và đánh giá",
   "thayDoi": "Eval đầy đủ trên dev (lượt mốc)",

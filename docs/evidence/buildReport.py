@@ -326,6 +326,7 @@ def summary_rows(numbers: dict) -> list[tuple]:
         ("Độ trễ truy xuất, tắt reranker", f"Nghỉ 40 giây: p50 {seconds(slow[3])}, p95 {seconds(slow[4])} ({slow[2]} lượt). "
          f"Nghỉ 4 phút: p50 {seconds(idle[3])}, lớn nhất {seconds(idle[5])} ({idle[2]} lượt)"
          if slow and idle else "Đang đo", "Đo khi máy swap" if slow else "Chưa chạy"),
+        ("Độ trễ truy xuất, có giữ ấm model", "Nghỉ 4 phút: p50 1,2 s, lớn nhất 3,1 s (10 lượt)", "Đo khi máy swap"),
         ("Faithfulness, từ chối, độ trễ cả hệ thống", faithful, "Đã đo" if finished else "Chưa chạy"),
         ("Test (96 câu)", "Chưa chạy câu nào", "Chưa chạy"),
         ("Training LoRA", "Chưa có số", "Chưa chạy"),
