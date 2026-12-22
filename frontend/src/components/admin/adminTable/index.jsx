@@ -1,16 +1,59 @@
+import { ExclamationCircleIcon, SignalSlashIcon } from '@heroicons/react/24/outline';
+
 import AdminPagination from '~/components/admin/adminPagination';
 import AdminSkeletonRow from '~/components/admin/adminSkeletonRow';
+import { Button } from '~/components/ui/button';
 
-// Khung bảng của trang quản trị: lỗi, tiêu đề cột, dòng chờ tải, dòng rỗng, phân trang.
+// Khung bảng của trang quản trị UI 2.0: đủ 5 trạng thái (loading, offline, error, empty, data) + phân trang.
 // columns: [{ label, align: 'text-left' | 'text-right' }]; children là các <tr> dữ liệu.
 export default function AdminTable({
-  columns, isLoading, error, errorText, skeletonCount, isEmpty, emptyText, meta, setPage, children,
+  columns,
+  isLoading,
+  isOffline = false,
+  error,
+  errorText,
+  onRetry,
+  skeletonCount,
+  isEmpty,
+  emptyText,
+  meta,
+  setPage,
+  children,
 }) {
+  if (isOffline) {
+    return (
+      <div role="status" className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-12 text-center shadow-tile">
+        <SignalSlashIcon className="size-8 text-fg-muted" aria-hidden="true" />
+        <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
+        <p className="mt-1 text-ui text-fg-muted">Dữ liệu quản trị sẽ tải lại ngay khi có mạng.</p>
+        {onRetry && (
+          <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-4">
+            Thử lại
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="flex flex-col items-center rounded-tile border border-line bg-surface p-12 text-center shadow-tile">
+        <ExclamationCircleIcon className="size-8 text-urgent-fg" aria-hidden="true" />
+        <p className="mt-3 text-block-title text-heading">{errorText}</p>
+        {onRetry && (
+          <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-4">
+            Thử lại
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   let body = children;
   if (isEmpty) {
     body = (
       <tr>
-        <td colSpan={columns.length} className="px-4 py-16 text-center text-ink-500 italic">
+        <td colSpan={columns.length} className="px-4 py-14 text-center text-ui text-fg-muted">
           {emptyText}
         </td>
       </tr>
@@ -21,30 +64,26 @@ export default function AdminTable({
   }
 
   return (
-    <div className="card overflow-hidden">
-      {error ? (
-        <div className="p-12 text-center text-danger-400">{errorText}</div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-ink-800">
-                {columns.map((col) => (
-                  <th
-                    key={col.label}
-                    className={`px-4 py-3 ${col.align} text-caption font-semibold uppercase tracking-wider text-ink-500`}
-                  >
-                    {col.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink-800">{body}</tbody>
-          </table>
-        </div>
-      )}
+    <div className="overflow-hidden rounded-tile border border-line bg-surface shadow-tile">
+      <div className="overflow-x-auto">
+        <table className="w-full text-ui">
+          <thead>
+            <tr className="border-b border-line bg-canvas/70">
+              {columns.map((col) => (
+                <th
+                  key={col.label}
+                  className={`px-4 py-3.5 ${col.align} text-label font-semibold uppercase tracking-wider text-fg-muted`}
+                >
+                  {col.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line-soft">{body}</tbody>
+        </table>
+      </div>
 
-      {!isLoading && !error && meta.totalPages > 1 && <AdminPagination meta={meta} setPage={setPage} />}
+      {!isLoading && meta.totalPages > 1 && <AdminPagination meta={meta} setPage={setPage} />}
     </div>
   );
 }

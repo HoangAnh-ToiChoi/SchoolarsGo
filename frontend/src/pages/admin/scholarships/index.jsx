@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '@heroicons/react/20/solid';
 
 import AdminPageTitle from '~/components/admin/adminPageTitle';
 import AdminTable from '~/components/admin/adminTable';
+import { Button } from '~/components/ui/button';
 import { useScholarships } from '~/hooks/useScholarship';
 import { ADMIN_PAGE_SIZE, EMPTY_META } from '~/utils/constants';
 import EditScholarshipModal from '~/pages/admin/scholarships/components/editScholarshipModal';
@@ -13,27 +14,30 @@ import { useScholarshipActions } from '~/pages/admin/scholarships/hooks';
 
 export default function AdminScholarshipsPage() {
   const [page, setPage] = useState(1);
-  const { data, isLoading, error } = useScholarships({ page, limit: ADMIN_PAGE_SIZE });
+  const { data, isLoading, error, fetchStatus, refetch } = useScholarships({ page, limit: ADMIN_PAGE_SIZE });
   const actions = useScholarshipActions();
 
   const scholarships = data?.items ?? [];
   const meta = data?.meta || EMPTY_META;
+  const isOffline = !isLoading && !error && fetchStatus === 'paused' && scholarships.length === 0;
 
   return (
-    <div className="p-6 lg:p-10">
-      <div className="flex items-center justify-between mb-8">
+    <div className="mx-auto max-w-app p-4 sm:p-6 lg:p-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <AdminPageTitle title="Quản lý học bổng" total={meta.total} unit="học bổng" />
-        <button onClick={actions.openCreate} className="btnPrimary">
-          <Plus className="w-4 h-4" />
+        <Button type="button" onClick={actions.openCreate}>
+          <PlusIcon aria-hidden="true" />
           Thêm học bổng
-        </button>
+        </Button>
       </div>
 
       <AdminTable
         columns={SCHOLARSHIP_COLUMNS}
         isLoading={isLoading}
+        isOffline={isOffline}
         error={error}
-        errorText="Không thể tải dữ liệu."
+        errorText="Không thể tải danh sách học bổng."
+        onRetry={() => refetch()}
         skeletonCount={SCHOLARSHIP_SKELETON_ROWS}
         isEmpty={scholarships.length === 0}
         emptyText="Chưa có học bổng nào"

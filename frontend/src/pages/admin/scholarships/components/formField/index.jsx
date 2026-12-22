@@ -7,7 +7,7 @@ export default function FormField({ label, className, children }) {
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="inputLabel">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-label font-semibold text-heading">{label}</label>
       {cloneElement(children, { id })}
     </div>
   );

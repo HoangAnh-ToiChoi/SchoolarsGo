@@ -10,22 +10,25 @@ import { useUserActions, useUserFilters } from '~/pages/admin/users/hooks';
 
 export default function AdminUsersPage() {
   const { filters, setPage, ...filterProps } = useUserFilters();
-  const { data, isLoading, error } = useAdminUsers(filters);
+  const { data, isLoading, error, fetchStatus, refetch } = useAdminUsers(filters);
   const actions = useUserActions();
 
   const users = data?.items ?? [];
   const meta = data?.meta || EMPTY_META;
+  const isOffline = !isLoading && !error && fetchStatus === 'paused' && users.length === 0;
 
   return (
-    <div className="p-6 lg:p-10">
-      <AdminPageTitle title="Quản lý người dùng" total={meta.total} unit="người dùng" className="mb-8" />
+    <div className="mx-auto max-w-app p-4 sm:p-6 lg:p-10">
+      <AdminPageTitle title="Quản lý người dùng" total={meta.total} unit="người dùng" className="mb-6" />
       <UserFilters {...filterProps} />
 
       <AdminTable
         columns={USER_COLUMNS}
         isLoading={isLoading}
+        isOffline={isOffline}
         error={error}
         errorText="Không thể tải dữ liệu. Kiểm tra quyền admin."
+        onRetry={() => refetch()}
         skeletonCount={USER_SKELETON_ROWS}
         isEmpty={users.length === 0}
         emptyText="Không tìm thấy người dùng nào"

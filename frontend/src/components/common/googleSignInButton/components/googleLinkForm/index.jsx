@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
+
+import { Button } from '~/components/ui/button';
 
 // Popup nối Google: email đã có tài khoản mật khẩu, lần đầu nối phải nhập mật khẩu (chứng minh là chủ tài khoản ở cả hai phía).
 // Dùng thẻ <dialog> của trình duyệt: có lớp nền mờ, Esc để đóng, giữ con trỏ bàn phím trong popup
@@ -28,14 +31,16 @@ export default function GoogleLinkForm({ email, errorMessage, isPending, onSubmi
       ref={dialogRef}
       onCancel={handleCancel}
       aria-labelledby="googleLinkTitle"
-      className="w-full max-w-md rounded-card border border-ink-800 bg-ink-950 p-0 text-left shadow-card-hover backdrop:bg-ink-100/40"
+      className="m-auto w-full max-w-md rounded-panel border border-line bg-surface p-0 text-left text-fg shadow-menu backdrop:bg-neutral-900/45"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-6">
-        <h2 id="googleLinkTitle" className="text-lg font-semibold text-ink-100">Nối tài khoản Google</h2>
-        <p className="text-sm text-ink-400">
-          <span className="font-semibold text-ink-200 break-all">{email}</span> đã có tài khoản. Nhập mật khẩu của tài khoản này để nối với Google. Từ lần sau bấm Google là vào thẳng.
+        <h2 id="googleLinkTitle" className="text-card-title text-heading">Nối tài khoản Google</h2>
+        <p className="text-ui text-fg-muted">
+          <span className="break-all font-semibold text-heading">{email}</span> đã có tài khoản. Nhập mật khẩu của tài khoản này để nối với Google. Từ lần sau bấm Google là vào thẳng.
         </p>
-        <label htmlFor="googleLinkPassword" className="text-sm text-ink-300">Mật khẩu ScholarsGo</label>
+        <label htmlFor="googleLinkPassword" className="text-label font-semibold text-heading">
+          Mật khẩu ScholarsGo
+        </label>
         <input
           id="googleLinkPassword"
           type="password"
@@ -44,16 +49,21 @@ export default function GoogleLinkForm({ email, errorMessage, isPending, onSubmi
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="h-10 rounded-button border border-ink-700 bg-ink-950 px-3 text-sm text-ink-100 outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+          className="h-control rounded-inner border border-line bg-surface px-3.5 text-ui text-heading outline-none transition-colors focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-ring/20"
         />
-        {errorMessage && <p role="alert" className="text-sm text-urgent-fg">{errorMessage}</p>}
+        {errorMessage && (
+          <p role="alert" className="flex items-start gap-1.5 text-label font-medium text-urgent-fg">
+            <ExclamationCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </p>
+        )}
         <div className="mt-2 flex gap-2">
-          <button type="submit" disabled={isPending || !password} className="h-10 flex-1 rounded-button bg-primary-400 text-sm font-semibold text-ink-950 hover:bg-primary-300 disabled:cursor-not-allowed disabled:opacity-50">
+          <Button type="submit" disabled={isPending || !password} className="flex-1">
             {isPending ? 'Đang nối…' : 'Nối và đăng nhập'}
-          </button>
-          <button type="button" onClick={onCancel} className="h-10 rounded-button border border-ink-700 px-4 text-sm text-ink-300 hover:bg-ink-900">
+          </Button>
+          <Button type="button" variant="outline" onClick={onCancel}>
             Hủy
-          </button>
+          </Button>
         </div>
       </form>
     </dialog>
