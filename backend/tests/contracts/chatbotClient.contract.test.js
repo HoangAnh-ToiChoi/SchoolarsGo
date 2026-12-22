@@ -141,6 +141,16 @@ test('streamChat quá hạn chưa có sự kiện đầu → hủy, chưa bắt 
   assert.deepEqual(result, { started: false, reason: 'CHATBOT_OFFLINE' });
 });
 
+test('streamChat LLM hết hạn mức (sse.limited.txt) → chuyển mã CHATBOT_LLM_LIMITED cho nơi gọi', async () => {
+  handler = sseHandler(readContract('sse.limited.txt'));
+
+  const { result, events } = await collect();
+
+  assert.deepEqual(result, { started: true, interrupted: false });
+  assert.equal(events.at(-1)[0], 'error');
+  assert.equal(events.at(-1)[1].code, 'CHATBOT_LLM_LIMITED');
+});
+
 test('streamChat lỗi giữa chừng (sự kiện error của sse.error.txt) → chuyển nguyên sự kiện error', async () => {
   handler = sseHandler(readContract('sse.error.txt'));
 

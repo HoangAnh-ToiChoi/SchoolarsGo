@@ -125,6 +125,46 @@ test('laptop báo lỗi giữa chừng → chuyển sự kiện error, lưu ph�
   assert.equal(saved[0].incomplete, true);
 });
 
+test('laptop báo LLM hết hạn mức trước chữ đầu → chế độ cơ bản lý do busy, không phát error', async () => {
+  const saved = fakeModel();
+  // Đúng thứ tự sự kiện của contracts/chat/sse.limited.txt
+  fakeChatbot([['mode', 'ai'], ['step', 'understand'], ['error', { code: 'CHATBOT_LLM_LIMITED', message: 'x' }]]);
+  let guide;
+  chatRef.current = {
+    chat: async (messages, options) => {
+      guide = options.guide;
+      return 'Danh sách học bổng';
+    },
+  };
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.equal(guide, CHAT_AI_BASIC_GUIDE.busy);
+  assert.deepEqual(stream.sent, [
+    ['mode', 'ai'],
+    ['step', 'understand'],
+    ['mode', { mode: 'basic', reason: 'busy' }],
+    ['token', 'Danh sách học bổng'],
+    ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
+  ]);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].mode, 'basic');
+  assert.equal(saved[0].incomplete, false);
+});
+
+test('LLM hết hạn mức khi đã có chữ → giữ phần đã có, báo error, không trộn câu trả lời cơ bản', async () => {
+  const saved = fakeModel();
+  fakeChatbot([['mode', 'ai'], ['token', 'Chevening '], ['error', { code: 'CHATBOT_LLM_LIMITED', message: 'x' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.deepEqual(stream.sent.map(([event]) => event), ['mode', 'token', 'error', 'done']);
+  assert.equal(saved[0].content, 'Chevening ');
+  assert.equal(saved[0].incomplete, true);
+});
+
 test('kết nối tới laptop đứt giữa chừng → phát error CHATBOT_OFFLINE, lưu incomplete', async () => {
   const saved = fakeModel();
   fakeChatbot([['mode', 'ai'], ['token', 'Xin ']], { started: true, interrupted: true });

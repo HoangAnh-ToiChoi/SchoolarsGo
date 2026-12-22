@@ -1,0 +1,9 @@
+event: mode
+data: "ai"
+
+event: step
+data: "understand"
+
+event: error
+data: {"code":"CHATBOT_LLM_LIMITED","message":"Trợ lý AI tạm hết hạn mức"}
+

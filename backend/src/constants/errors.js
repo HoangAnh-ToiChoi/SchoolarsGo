@@ -196,6 +196,7 @@ const chatAi = Object.freeze({
   // Không trả thành response: là lý do chuyển chế độ cơ bản (ghi log) và mã của sự kiện SSE `error` khi laptop mất giữa chừng
   CHATBOT_OFFLINE: { statusCode: 503, code: 'CHATBOT_OFFLINE', message: 'Trợ lý AI đang tắt.' },
   CHATBOT_QUEUE_FULL: { statusCode: 503, code: 'CHATBOT_QUEUE_FULL', message: 'Trợ lý AI đang bận, hàng đợi đã đầy.' },
+  CHATBOT_LLM_LIMITED: { statusCode: 503, code: 'CHATBOT_LLM_LIMITED', message: 'Trợ lý AI tạm hết hạn mức.' },
   STREAM_FAILED: { statusCode: 500, code: 'CHAT_STREAM_FAILED', message: 'Lỗi khi lưu hoặc gửi câu trả lời.' },
 });
 
