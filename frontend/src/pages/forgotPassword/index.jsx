@@ -3,18 +3,14 @@ import { EnvelopeOpenIcon } from '@heroicons/react/24/outline';
 
 import AuthLayout from '~/layouts/authLayout';
 import AuthField from '~/layouts/authLayout/components/authField';
-import SlowLoading from '~/components/common/slowLoading';
-import { Button } from '~/components/ui/button';
+import AuthSubmit from '~/layouts/authLayout/components/authSubmit';
 import { useForgotPassword } from '~/hooks/useAuth';
-import { useSlowLoading } from '~/hooks/useSlowLoading';
-import { AUTH_SLOW_MS } from '~/utils/constants';
 import { ROUTES } from '~/utils/routes';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const { mutate, isPending } = useForgotPassword({ onSuccess: () => setSubmitted(true) });
-  const isSlow = useSlowLoading(isPending, AUTH_SLOW_MS);
+  const { mutate, isPending } = useForgotPassword();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -55,12 +51,12 @@ export default function ForgotPasswordPage() {
             placeholder="ban@email.com"
             required
           />
-          <Button type="submit" loading={isPending} className="mt-2 w-full">
-            {isPending ? 'Đang gửi…' : 'Gửi đường dẫn'}
-          </Button>
-          {isSlow && (
-            <SlowLoading message="Đang gửi email xác nhận, máy chủ phản hồi hơi chậm…" />
-          )}
+          <AuthSubmit
+            isPending={isPending}
+            label="Gửi đường dẫn"
+            pendingLabel="Đang gửi…"
+            slowMessage="Đang gửi email xác nhận, máy chủ phản hồi hơi chậm…"
+          />
         </form>
       )}
     </AuthLayout>
