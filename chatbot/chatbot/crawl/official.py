@@ -7,7 +7,7 @@ from chatbot.crawl.fetch import host_of
 
 # Form nộp đơn: là applicationUrl, không phải trang giới thiệu học bổng
 FORM = re.compile(
-    r"(^|\.)(forms?|docs\.google|jotform|typeform|gateway-to|apply|portal)\b|smapply|submittable"
+    r"(^|\.)(forms?|docs\.google|jotform|typeform|gateway-to|apply|portal)\b|smapply|submittable|tfaforms"
 )
 SUBPAGE = re.compile(
     r"eligib|deadline|key dates|important dates|timeline|how to apply|apply for|"

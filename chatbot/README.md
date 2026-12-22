@@ -277,6 +277,7 @@ uv run --env-file .env python -m chatbot.cli programsLoad --in .data/programsOut
 uv run --env-file .env python -m chatbot.cli programsReview     # xem; thêm --approve <mã> hoặc --reject <mã>
 ```
 
+- **Colab:** `notebooks/programs.ipynb` chạy bước `programsExtract`, tải `programsInput.json` lên khi được hỏi.
 - **Trang gốc:** `officialUrl` / `applicationUrl` có `status` là `approved` (người duyệt) hoặc `autoApproved` (máy duyệt) trong `crawl/approvedV2.json`. Bỏ form nộp đơn, trang tổng hợp, học bổng đã qua hạn chung hoặc không nhận người Việt.
 - **Một bước:** trang gốc và tối đa 5 trang cùng host mà nó link trực tiếp, không đi tiếp từ trang con. Tôn trọng robots.txt, cách nhau ít nhất 5 giây mỗi host; 401 / 403 / 429 thì dừng cả host. trafilatura lấy nội dung chính, bỏ menu và văn bản ẩn.
 - **Kiểm bằng code:** mỗi giá trị cần câu trích nguyên văn chứa đúng con số / ngày; bỏ học phí chỉ dành cho sinh viên bản xứ. Code không biết câu trích có đúng chương trình không, nên dòng nào cũng vào với `needs_review = true`.

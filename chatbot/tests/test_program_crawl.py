@@ -66,6 +66,7 @@ def test_only_approved_open_official_links_are_starts():
         record("notForVn", officialUrl=approved("https://u3.edu/"), eligibleForVietnam=approved(False)),
         record("aggregator", officialUrl=approved("https://www.scholars4dev.com/1/")),
         record("scheme", officialUrl=approved("file:///etc/passwd")),
+        record("form", officialUrl=approved("https://www.tfaforms.com/1")),
         record("empty", officialUrl=approved(None)),
     ]
     assert approved_starts(records, TODAY) == {url: ["a", "b"], "https://u0.edu/": ["auto"]}
