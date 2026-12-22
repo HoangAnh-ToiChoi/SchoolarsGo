@@ -1196,7 +1196,7 @@
   "commit": "b759cac, c735cf1",
   "file": "chatbot/chatbot/cli/programs.py",
   "trangThai": "Tạm thời",
-  "nhanXet": "Mọi dòng vẫn mang nhãn chưa kiểm chứng. 1/20 sai vẫn cho phép tỷ lệ sai thật tới khoảng 24%.",
+  "nhanXet": "Mọi dòng vẫn mang nhãn chưa kiểm chứng. 1/20 sai vẫn cho phép tỷ lệ sai thật tới khoảng 25%.",
   "phase": "phan4ChuongTrinhHoc"
  },
  {
