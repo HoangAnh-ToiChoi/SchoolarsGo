@@ -15,10 +15,27 @@ from chatbot.enrich.auto import PAST_DEADLINE, decide, pending, single_values
 
 # Trang chính thức + tối đa 2 trang được trích nhiều nhất: đủ hạn nộp và điều kiện mà không phình tiền model
 MAX_PAGES = 3
+LATIN_NAME = re.compile(r"(?<!\w)[A-Z][A-Za-z0-9&.'-]*(?!\w)")
 TEXT_FIELDS = ("eligibility", "requirements", "benefits")
 NO_DEADLINE = "9999-12-31"
 # "Erasmus Mundus EDISS: tên dài…": trang riêng của chương trình thường chỉ ghi mã, không ghi đủ tên dài
 PROGRAMME_CODE = re.compile(r"^Erasmus Mundus ([^:]{2,25}):")
+
+
+def page_name(title: str) -> str:
+    """Tên để tìm trên trang chính thức. Tên có chữ Việt là do mình đặt: chỉ giữ tên riêng chữ La-tinh."""
+    code = PROGRAMME_CODE.match(title)
+    if code:
+        return code.group(1)
+    # Học bổng hiệp định đăng bằng tiếng Việt: trang ghi đúng tên tiếng Việt
+    if title.isascii() or "Hiệp định" in title:
+        return title
+    name = re.sub(r"\([^)]*\)|Việt Nam|Đài Loan", " ", title)
+    if name.startswith("DAAD EPOS – "):
+        name = name.split(" – ")[1].split(",")[0]
+    # Từ ngắn dưới 4 chữ chỉ giữ khi là viết tắt: "Nha khoa", "Sau đại học" cũng viết hoa đầu câu
+    own = [word for word in LATIN_NAME.findall(name) if len(word) > 3 or word.isupper()]
+    return " ".join(own) or title
 
 
 def page_urls(record: dict) -> list[str]:
@@ -80,11 +97,10 @@ def to_item(record: dict, texts: dict[str, str], statuses: dict[str, str]) -> di
     kind = "official" if record.get("sourceKind") in (None, "official") else "aggregator"
     urls = page_urls(record)
     official = record.get("officialUrl")
-    code = PROGRAMME_CODE.match(record["title"])
     return {
         "scholarshipId": record["scholarshipId"],
         "title": record["title"],
-        "pageName": code.group(1) if code else record.get("pageName") or record["title"],
+        "pageName": page_name(record["title"]),
         "country": norm.country(record.get("country")) or "",
         "sourceUrl": official or (urls or [""])[0],
         "officialUrl": official,
