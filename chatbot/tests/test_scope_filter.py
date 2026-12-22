@@ -16,6 +16,21 @@ from chatbot.schemas.data import ScholarshipRow
         ("Monash University Graduate Research Scholarships 2026-2027: Funding Opportunities", True),
         ("Breakthrough Energy Fellows 2027: Full-Time Climate Innovation Fellowship and Funding", True),
         ("Global Korea Scholarship FAQs 2026 | Your Complete GKS Guide", True),
+        # Bài tổng hợp theo quốc tịch, không phải một học bổng
+        ("Fully Funded Scholarships for African Students 2027", False),
+        ("Fully Funded Scholarships for Nigerian Students 2027", False),
+        ("Fully Funded Scholarships for Kenyan 2027 (Updated Guide and List)", False),
+        ("Fully-Funded Scholarships for Ugandan Students 2027", False),
+        ("Scholarships for Indian Students 2027", False),
+        # Học bổng thật có "Fully Funded" / "Scholarships for": giữ
+        ("Ton Duc Thang University Scholarships 2027 (Fully Funded)", True),
+        ("Fully Funded PhD in Global Development History (DEVHIST Project)", True),
+        ("SI Scholarship for Global Professionals in Sweden: Fully Funded Master's Scholarship", True),
+        ("University of Oxford Scholarships 2027 for International Students (Fully Funded)", True),
+        ("British Council Scholarships for Women in STEM 2026-27 Fully Funded Master's", True),
+        ("Danish Government Scholarships for Non-EU Students", True),
+        ("Fully Funded Equity Initiative Fellowship 2027-2028 for Health Equity Leaders", True),
+        ("MINARET Doctoral Network 2027: 15 Fully Funded PhD Positions in Europe with MSCA Funding", True),
     ],
 )
 def test_is_scholarship_by_title(sample_rows, title, expected):
