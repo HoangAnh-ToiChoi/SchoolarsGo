@@ -1214,5 +1214,53 @@
   "trangThai": "Đã đo",
   "nhanXet": "Đáp án mẫu soạn theo v1 nên phép so này bất lợi cho v2: 1 câu đáp án đã cũ, 3 câu danh sách có thêm học bổng mới. 2 câu là lỗi dựng dữ liệu thật (g141 mất học bổng đã hết hạn, g015 mất hạn tuyển sinh). 5 câu có thể do model dao động, chưa chạy lặp để xác nhận. Kết luận: chưa bật v2.",
   "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 05:19–05:29",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Mở rộng thêm nguồn Nhật, DAAD, trường và Erasmus Mundus",
+  "lyDo": "Số học bổng còn ít",
+  "truoc": "238 bản ghi, 208 có trang chính thức",
+  "sau": "343 bản ghi, 310 có trang; 33 không lấy được (bị chặn, robots.txt không cho phép, trang quá lớn hoặc lỗi) và không vượt chặn. Hạn nộp: 98 máy tự duyệt, 69 chờ người",
+  "soMau": "310 học bổng",
+  "duLieu": "Trang chính thức công khai; câu trích giữ trên máy",
+  "thamSo": "gpt-oss-120b, prompt 3, hai lượt đối chiếu; ba lượt trích 0,14 + 0,18 + 0,39 USD, cộng dồn đợt mở rộng 1,97/2,5 USD",
+  "commit": "68e5c74, 8771ae4",
+  "file": "chatbot/crawl/expansionApproval.json",
+  "trangThai": "Tạm thời",
+  "nhanXet": "Chưa có người kiểm giá trị máy tự duyệt; bảng duyệt có 100 mẫu kiểm.",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 05:23–05:30",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Chặn thêm ba kiểu sai của bước máy tự duyệt và lọc",
+  "lyDo": "MIDE được tự duyệt hạn 30/09/2027 dù trang ghi kỳ này không có học bổng; Kubota Fund bị loại vì tên có chữ Fund",
+  "truoc": "Hạn ghi 'trước ngày X' được nhận là ngày X",
+  "sau": "Hạn dạng 'trước ngày' chờ người duyệt; MIDE, EMLE, Kamenori giữ ngoài v2 kèm lý do; học bổng chọn tay không bị lọc theo tên",
+  "soMau": "3 học bổng bị giữ",
+  "duLieu": "crawl/v2Hold.json",
+  "thamSo": "Luật bằng code, có test",
+  "commit": "8bef873, 8771ae4",
+  "file": "chatbot/chatbot/enrich/auto.py",
+  "trangThai": "Tạm thời",
+  "nhanXet": "Kiểu sai của MIDE (hạn chương trình bị hiểu là hạn học bổng) chưa có luật chung, các học bổng khác có thể mắc.",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 05:29–05:32",
+  "giaiDoan": "Truy xuất",
+  "thayDoi": "Dựng và nạp lại bản v2",
+  "lyDo": "Gộp nguồn mới và các sửa lỗi",
+  "truoc": "237 học bổng, 566 chunk",
+  "sau": "320 học bổng trong bảng: 270 còn mở và vào index (194 mới), 107 có hạn nộp, 50 đã đóng; 88 chờ người duyệt nên chưa có trong bản này; 662 chunk",
+  "soMau": "320 học bổng",
+  "duLieu": "Kết quả buildV2",
+  "thamSo": "bge-m3, encode thêm 98 chunk",
+  "commit": "8771ae4",
+  "file": "chatbot/crawl/v2Build.json",
+  "trangThai": "Tạm thời",
+  "nhanXet": "Chatbot vẫn phục vụ v1. Chưa chạy eval trên bản này.",
+  "phase": "dot3MoRong"
  }
 ]
