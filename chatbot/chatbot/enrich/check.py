@@ -15,6 +15,8 @@ JAPANESE_DATE = re.compile(
     r"(令和)?\s?(\d{1,4})\s?年\s?(\d{1,2})\s?月\s?(\d{1,2})\s?日"
     r"(?:\s?\([^)]*\))?(?:\s?(?:~|〜|から)\s?(\d{1,2})\s?月\s?(\d{1,2})\s?日)?"
 )
+# Trang tách chữ thành "20 26年": ghép lại, nếu không sẽ đọc ra năm 26
+SPLIT_YEAR = re.compile(r"(?<!\d)(20)\s(\d{2})(?=\s?年)")
 REIWA = re.compile(r"令和\s?(\d{1,2})\s?年")
 REIWA_START = 2018
 NUMBER = re.compile(r"\d[\d.,]*\d|\d")
@@ -47,7 +49,10 @@ def dates_in(text: str) -> set[date]:
 
 def japanese_dates(text: str) -> set[date | None]:
     result = set()
-    for reiwa, year, month, day, end_month, end_day in JAPANESE_DATE.findall(text):
+    for reiwa, year, month, day, end_month, end_day in JAPANESE_DATE.findall(SPLIT_YEAR.sub(r"\1\2", text)):
+        if not reiwa and len(year) < 4:
+            # "26年9月30日" có thể là năm 2026 hoặc niên hiệu: không đoán
+            continue
         start = _date(int(year) + (REIWA_START if reiwa else 0), int(month), int(day))
         result.add(start)
         end = _date(start.year, int(end_month), int(end_day)) if start and end_month else None
@@ -76,6 +81,7 @@ def numbers_in(text: str) -> set[float]:
 
 
 def years_in(text: str) -> set[int]:
+    text = SPLIT_YEAR.sub(r"\1\2", text)
     years = {int(year) + REIWA_START for year in REIWA.findall(text)}
     for first, second in YEAR.findall(text):
         years.add(int(first))

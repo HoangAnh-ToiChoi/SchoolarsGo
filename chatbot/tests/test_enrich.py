@@ -93,6 +93,8 @@ def test_dates_numbers_years():
     assert dates_in("締切は2027年1月29日(金)から4月20日") == dates_in("２０２７年１月２９日～4月20日") == end
     assert dates_in("令和8年5月20日") == {date(2026, 5, 20)} and years_in("令和8年度") == {2026}
     assert dates_in("2026年12月1日～1月15日") == {date(2026, 12, 1)}
+    assert dates_in("20 26年9月30日") == {date(2026, 9, 30)} and years_in("20 26年度") == {2026}
+    assert dates_in("26年9月30日") == set()
     assert dates_in("September 1(Tue.), 2026") == {date(2026, 9, 1)} and years_in("は2027年度") == {2027}
     assert numbers_in("£10,000 and 6.5.") == {10000, 6.5}
     assert years_in("2026-27") == years_in("2026/2027") == {2026, 2027}
