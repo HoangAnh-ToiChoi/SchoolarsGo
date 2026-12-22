@@ -1,5 +1,3 @@
-import { forwardRef } from 'react';
-
 import { cn } from '~/utils/cn';
 
 /**
@@ -7,10 +5,7 @@ import { cn } from '~/utils/cn';
  * Tự động áp dụng lề âm để tràn hết bề ngang vùng nội dung và chạm đỉnh layout, đồng thời
  * bù đắp padding ngang tương ứng để nội dung bên trong thẳng hàng với trang.
  */
-const PageBand = forwardRef(function PageBand(
-  { as: Component = 'div', className, children, ...props },
-  ref
-) {
+export function PageBand({ as: Component = 'div', className, children, ref, ...props }) {
   return (
     <Component
       ref={ref}
@@ -23,7 +18,6 @@ const PageBand = forwardRef(function PageBand(
       {children}
     </Component>
   );
-});
+}
 
-export { PageBand };
 export default PageBand;
