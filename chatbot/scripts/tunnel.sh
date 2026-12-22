@@ -8,7 +8,7 @@ domain=${NGROK_DOMAIN:-$(sed -n 's/^NGROK_DOMAIN=//p' .env 2>/dev/null | tail -1
 port=${CHATBOT_PORT:-$(sed -n 's/^CHATBOT_PORT=//p' .env 2>/dev/null | tail -1)}
 port=${port:-8002}
 if [ -z "$domain" ]; then
-  echo "Thiếu NGROK_DOMAIN (vd. ten-ban.ngrok-free.app) trong chatbot/.env" >&2
+  echo "Thiếu NGROK_DOMAIN (vd. ten-ban.ngrok-free.dev) trong chatbot/.env" >&2
   exit 1
 fi
 # Chatbot chỉ nghe 127.0.0.1; ngrok là đường vào duy nhất từ Express, mọi request phải có chữ ký HMAC
