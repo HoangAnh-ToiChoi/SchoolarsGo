@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -74,16 +75,33 @@ def show(value: float | None) -> str:
 
 def score(args: argparse.Namespace) -> None:
     answers = json.loads((OUT / "answerKey.json").read_text(encoding="utf-8"))["answers"]
-    results = json.loads(args.input.read_text(encoding="utf-8"))["results"]
+    output = json.loads(args.input.read_text(encoding="utf-8"))
+    results, tables = output["results"], {}
     missing = answers.keys() - {row["scholarshipId"][:8] for row in results}
     if missing:
         raise SystemExit(f"thiếu kết quả của {sorted(missing)}")
     for part in ("raw", "kept"):
-        table = total([grade(Extracted(**row[part]), answers[row["scholarshipId"][:8]]) for row in results])
+        table = tables[part] = total(
+            [grade(Extracted(**row[part]), answers[row["scholarshipId"][:8]]) for row in results]
+        )
         print(f"\n{'Model trả về' if part == 'raw' else 'Sau khi bỏ trường không đạt kiểm'}")
         for name, cell in table.items():
             counts = f"đúng {cell['correct']:2} sai {cell['wrong']:2} sót {cell['missed']:2}"
             print(f"  {name:20} {counts}  chính xác {show(cell['precision'])}, phủ {show(cell['coverage'])}")
+    if args.save:
+        # Chỉ số đếm, không có câu trích hay nội dung trang của bên thứ ba
+        saved = json.loads(args.save.read_text(encoding="utf-8")) if args.save.exists() else {}
+        calls = [call for row in results for call in row["calls"]]
+        saved[args.input.stem] = {
+            "model": output["model"],
+            "promptVersion": output["promptVersion"],
+            "outputSha256": hashlib.sha256(args.input.read_bytes()).hexdigest(),
+            "scholarships": len(results),
+            "calls": len(calls),
+            "seconds": round(sum(call["seconds"] for call in calls)),
+            **tables,
+        }
+        args.save.write_text(json.dumps(saved, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def register(commands: argparse._SubParsersAction) -> None:
@@ -98,4 +116,5 @@ def register(commands: argparse._SubParsersAction) -> None:
     parser.set_defaults(handler=run)
     grading = commands.add_parser("enrichScore", help="chấm kết quả trích với đáp án đọc tay")
     grading.add_argument("--in", dest="input", type=Path, required=True)
+    grading.add_argument("--save", type=Path, help="ghi bảng điểm vào file JSON, khóa là tên file kết quả")
     grading.set_defaults(handler=score)
