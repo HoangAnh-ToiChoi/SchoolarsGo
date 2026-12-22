@@ -9,7 +9,7 @@ import pytest
 
 from chatbot.cli import enrich as cli
 from chatbot.crawl.official import choose_official, is_form, subpages
-from chatbot.crawl.text import page_text, plain
+from chatbot.crawl.text import page_text, plain, words
 from chatbot.enrich.check import check, dates_in, numbers_in, years_in
 from chatbot.enrich.extract import extract_one
 from chatbot.enrich.grade import grade, total, years
@@ -121,6 +121,14 @@ def test_check_rejects_invented_quotes_and_pages():
     assert "cycle: bằng chứng dẫn trang không có trong nguồn" in issues
 
 
+def test_quotes_ignore_typography_but_not_wording():
+    page = words("Bachelor’s transcript\n- Curriculum Vitae\n- £10,000 a year")
+    assert words("bachelor's transcript, Curriculum Vitae") in page
+    assert words("£10,000") in page
+    for wrong in ("£1,000", "£10,00", "transcript bachelor's", "bachelor"):
+        assert words(wrong) not in page
+
+
 def test_closed_needs_an_announced_past_date():
     assert is_closed(record(), date(2027, 7, 1))
     assert not is_closed(record(), date(2027, 6, 30))
@@ -128,20 +136,22 @@ def test_closed_needs_an_announced_past_date():
 
 
 def reply(quote: str) -> dict:
-    empty = {
-        name: [] for name in ("deadlines", "eligibility", "requirements", "benefits", "minIelts", "minGpa")
-    }
+    lists = ("deadlines", "minIelts", "minGpa", "fields", "eligibility", "requirements", "benefits")
+    singles = ("deadlineStatus", "eligibleForVietnam", "cycle", "applicationUrl", "officialUrl")
+    amounts = [
+        {"quote": "The award pays £10,000 towards tuition", "page": 1, "value": 10000, "unit": "GBP"},
+        {"quote": "The award pays £10,000 towards tuition", "page": 1, "value": 50, "unit": "%"},
+    ]
     output = {
-        **empty, "degrees": ["Master"], "deadlineStatus": None, "eligibleForVietnam": None,
-        "amounts": [],
-        "fields": [], "cycle": None, "applicationUrl": None,
-        "evidence": [{"field": "degrees", "page": 1, "quote": quote}],
+        **{name: [] for name in lists},
+        **{name: None for name in singles},
+        "degrees": [{"quote": quote, "page": 1, "value": "Master"}], "amounts": amounts,
     }  # fmt: skip
     return {"message": {"content": json.dumps(output)}, "eval_count": 5}
 
 
 @pytest.mark.parametrize(("second", "kept"), [("for Master students", ["Master"]), ("bịa lần nữa", [])])
-def test_model_fixes_once_then_unproven_fields_are_dropped(second, kept):
+def test_model_fixes_once_then_unproven_values_are_dropped(second, kept):
     bodies, answers = [], [reply("câu bịa"), reply(second)]
 
     def handler(request):
@@ -153,6 +163,9 @@ def test_model_fixes_once_then_unproven_fields_are_dropped(second, kept):
         row = extract_one(client, "m", item)
     assert len(bodies) == 2 and "câu trích không có nguyên văn" in bodies[1]["messages"][-1]["content"]
     assert row["kept"]["degrees"] == kept
+    # Bỏ riêng số không có trong câu trích, giữ số còn lại của cùng trường
+    assert [item["value"] for item in row["raw"]["amounts"]] == [10000, 50]
+    assert [item["value"] for item in row["kept"]["amounts"]] == [10000]
 
 
 def run_cli(tmp_path, monkeypatch, vram: int, broken: set[str]) -> list[str]:
@@ -186,7 +199,7 @@ def run_cli(tmp_path, monkeypatch, vram: int, broken: set[str]) -> list[str]:
 def test_one_failure_keeps_the_rest_and_a_rerun_resumes(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="1 học bổng lỗi"):
         run_cli(tmp_path, monkeypatch, vram=100, broken={"A"})
-    assert run_cli(tmp_path, monkeypatch, vram=100, broken=set()) == ["A"]
+    assert set(run_cli(tmp_path, monkeypatch, vram=100, broken=set())) == {"A"}
     saved = json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))["results"]
     assert {row["scholarshipId"] for row in saved} == {"A", "B"}
 

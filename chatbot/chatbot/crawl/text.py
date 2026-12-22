@@ -5,6 +5,7 @@ trang, script, form.
 """
 
 import re
+import unicodedata
 from html.parser import HTMLParser
 from urllib.parse import urljoin
 
@@ -120,3 +121,15 @@ def plain(text: str) -> str:
     """Bỏ ký hiệu tiêu đề và URL của link, gộp khoảng trắng: dạng dùng để so câu trích nguyên văn."""
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
     return " ".join(re.sub(r"(?m)^(#+|-) ", "", text).replace("|", " ").split())
+
+
+WORD = re.compile(r"[£$€¥%]|[^\W_]+(?:[.,'][^\W_]+)*")
+
+
+def words(text: str) -> str:
+    """Chuỗi từ và số để so câu trích: bỏ khác biệt về dấu nháy cong, dấu câu, ngắt dòng, hoa thường.
+
+    Thứ tự từ vẫn phải y nguyên. Có khoảng trắng hai đầu để không khớp giữa chừng một từ.
+    """
+    text = unicodedata.normalize("NFKC", plain(text)).replace("’", "'").replace("‘", "'")
+    return f" {' '.join(WORD.findall(text.casefold()))} "

@@ -29,9 +29,9 @@ def values_of(name: str, value) -> set:
     if name == "degrees":
         return set(value)
     if name == "cycle":
-        return {years(value)}
+        return {years(value)} - {()}
     if name == "applicationUrl":
-        return {value.rstrip("/")}
+        return {re.sub(r"^https?://", "", value).rstrip("/")}
     return {value}
 
 

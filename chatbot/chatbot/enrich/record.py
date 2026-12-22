@@ -60,7 +60,9 @@ class Extracted(Strict):
     amounts: list[Amount] = []
     fields: list[str] = []
     cycle: str | None = None
+    # Link nộp đơn; trang chỉ giới thiệu học bổng thì ghi ở officialUrl
     applicationUrl: str | None = None
+    officialUrl: str | None = None
     evidence: dict[str, list[Evidence]] = {}
 
 
@@ -69,7 +71,6 @@ class Record(Extracted):
 
     scholarshipId: str
     title: str
-    officialUrl: str | None = None
     sources: list[dict] = []
     issues: list[str] = []
     reviewStatus: ReviewStatus = "pending"

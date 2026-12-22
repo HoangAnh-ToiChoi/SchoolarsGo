@@ -3,7 +3,7 @@
 import re
 from datetime import date
 
-from chatbot.crawl.text import plain
+from chatbot.crawl.text import words
 from chatbot.enrich.record import EVIDENCED, Extracted
 
 MONTHS = ("january february march april may june july august september october november december").split()
@@ -59,13 +59,13 @@ def years_in(text: str) -> set[int]:
 def check(record: Extracted, pages: dict[str, str]) -> list[str]:
     """Danh sách lỗi, rỗng là đạt. `pages`: URL → văn bản trang (page_text)."""
     issues = []
-    texts = {url: plain(text).casefold() for url, text in pages.items()}
+    texts = {url: words(text) for url, text in pages.items()}
     quotes: dict[str, str] = {}
     for name, items in record.evidence.items():
         for item in items:
             if item.url not in texts:
                 issues.append(f"{name}: bằng chứng dẫn trang không có trong nguồn")
-            elif not item.quote.strip() or plain(item.quote).casefold() not in texts[item.url]:
+            elif not words(item.quote).strip() or words(item.quote) not in texts[item.url]:
                 issues.append(f"{name}: câu trích không có nguyên văn trong trang")
             else:
                 quotes[name] = quotes.get(name, "") + "\n" + item.quote
@@ -83,6 +83,8 @@ def check(record: Extracted, pages: dict[str, str]) -> list[str]:
             if item.value not in numbers:
                 issues.append(f"{name}: số {item.value:g} không có trong câu trích")
     cycle = years_in(record.cycle or "")
+    if record.cycle is not None and not cycle:
+        issues.append("cycle: không có năm")
     if cycle and not cycle <= years_in(quotes.get("cycle", "")):
         issues.append("cycle: năm không có trong câu trích")
     # Hạn nộp của kỳ 2027/2028 rơi vào 2026–2028; lệch xa hơn là lấy nhầm hạn của kỳ khác
@@ -91,6 +93,8 @@ def check(record: Extracted, pages: dict[str, str]) -> list[str]:
             issues.append(f"deadlines: ngày {item.date} không khớp kỳ {record.cycle}")
     if record.deadlineStatus == "announced" and not record.deadlines:
         issues.append("deadlineStatus: ghi đã công bố nhưng không có ngày")
-    if record.applicationUrl and not any(f"]({record.applicationUrl})" in text for text in pages.values()):
-        issues.append("applicationUrl: link không có trong trang nguồn")
+    for name in ("applicationUrl", "officialUrl"):
+        link = getattr(record, name)
+        if link and not any(f"]({link})" in text for text in pages.values()):
+            issues.append(f"{name}: link không có trong trang nguồn")
     return issues
