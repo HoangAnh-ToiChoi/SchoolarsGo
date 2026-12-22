@@ -259,5 +259,68 @@
   "commit": "e135871",
   "ketQua": "70 trang từ 35 link, 64 trang cần trích",
   "ghiChu": "Bỏ qua 5: robots.txt 2, HTTP 403 1, chuyển hướng 1, quá ít chữ 1"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 04:46",
+  "kiemThu": "Test tự động toàn chatbot/ với phần dựng v2",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "3c95a68",
+  "ketQua": "860 đạt, 1 bỏ qua",
+  "ghiChu": "Thêm test dựng dòng v2, lọc nhiều bậc học, tên châu Âu"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 04:46",
+  "kiemThu": "Test tự động toàn chatbot/ trên máy",
+  "moiTruong": "Laptop M2, Postgres 5433",
+  "commit": "2b21258",
+  "ketQua": "864 đạt, 1 bỏ qua",
+  "ghiChu": "Sau khi sửa trên máy"
+ },
+ {
+  "phase": "phan2KetNoi",
+  "ngayGio": "23/12/2026 04:55",
+  "kiemThu": "Express: lint và contract test",
+  "moiTruong": "Cloud",
+  "commit": "42ce720",
+  "ketQua": "482/482 đạt, lint 0 lỗi",
+  "ghiChu": "57 cảnh báo lint"
+ },
+ {
+  "phase": "phan2KetNoi",
+  "ngayGio": "23/12/2026 04:55",
+  "kiemThu": "Frontend: lint, test, build",
+  "moiTruong": "Cloud",
+  "commit": "42ce720",
+  "ketQua": "337/337 đạt, build được",
+  "ghiChu": "Chưa chạy được bước quét quy ước vì bản chép nông thiếu lịch sử nhánh dev"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 05:03",
+  "kiemThu": "Gộp bộ lọc chương trình học vào v2",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "c919adc",
+  "ketQua": "877 đạt, 1 bỏ qua",
+  "ghiChu": "Không xung đột"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 05:10",
+  "kiemThu": "Chạy thử nạp chương trình (dryRun)",
+  "moiTruong": "Laptop M2",
+  "commit": "c919adc",
+  "ketQua": "Giữ 90/112",
+  "ghiChu": "Bỏ đủ 8 mục loại trừ; bỏ oan 8 chương trình Southampton"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 05:16",
+  "kiemThu": "Sửa tên có dấu tiêu đề giữa dòng",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "b759cac",
+  "ketQua": "878 đạt, 1 bỏ qua",
+  "ghiChu": "Thêm 1 test"
  }
 ]
