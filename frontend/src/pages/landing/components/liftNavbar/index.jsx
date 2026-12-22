@@ -34,17 +34,20 @@ export default function LiftNavbar({ index, onSelect, isAuthenticated }) {
   return (
     <header className="fixed inset-x-0 top-0 z-30 max-lg:bg-surface/90">
       <div className="mx-auto flex h-header max-w-content items-center gap-6 px-5 md:px-8">
-        <button type="button" onClick={() => select(0)} className="shrink-0 rounded-control text-card-title font-extrabold text-heading outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-          Scholars<span className="text-brand-600">Go</span>
-        </button>
+        {/* Hai bên cùng flex-1 basis-0 nên chia đều phần thừa: menu nằm đúng giữa màn dù logo hẹp hơn cụm nút phải */}
+        <div className="flex flex-1 basis-0">
+          <button type="button" onClick={() => select(0)} className="shrink-0 rounded-control text-card-title font-extrabold text-heading outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+            Scholars<span className="text-brand-600">Go</span>
+          </button>
+        </div>
 
-        <nav aria-label="Các màn giới thiệu" className="ml-6 hidden items-center gap-6 lg:flex">
+        <nav aria-label="Các màn giới thiệu" className="hidden items-center gap-6 lg:flex">
           {NAV_ITEMS.map((item) => (
             <NavButton key={item.id} item={item} active={item.index === index} onSelect={select} className={`py-2 text-ui font-semibold ${item.index === index ? 'shadow-[inset_0_-2px_0_currentColor]' : ''}`} />
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-1 basis-0 items-center justify-end gap-2">
           {isAuthenticated ? (
             <Button asChild className="px-5">
               <Link to={ROUTES.scholarships}>Vào trang học bổng</Link>

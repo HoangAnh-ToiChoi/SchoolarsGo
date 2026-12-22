@@ -44,18 +44,24 @@ export default function UserHeader() {
           {APP_NAV_TABS.map((tab) => {
             const active = isNavTabActive(tab.id, location);
             const to = resolveNavPath(tab, isAuthenticated);
+            // first:ml-auto + last:mr-auto căn giữa dải tab thẳng hàng ô tìm kiếm; khi dải dài hơn màn hình,
+            // margin tự co về 0 nên vẫn cuộn ngang được từ tab đầu (justify-center sẽ cắt mất tab bên trái).
             return (
               <Link
                 key={tab.id}
                 to={to}
                 aria-current={active ? 'page' : undefined}
-                className={`relative inline-flex h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-ui transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
+                className={`relative inline-flex h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-ui transition-colors first:ml-auto last:mr-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
                   active
                     ? 'border-brand-600 font-semibold text-heading'
                     : 'border-transparent font-medium text-fg-muted hover:text-heading'
                 }`}
               >
-                {tab.label}
+                {/* Bản chữ đậm vô hình giữ sẵn bề rộng: đổi tab không làm cả dải xô lệch vì chữ đậm rộng hơn */}
+                <span className="inline-grid">
+                  <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-semibold">{tab.label}</span>
+                  <span className="col-start-1 row-start-1 text-center">{tab.label}</span>
+                </span>
               </Link>
             );
           })}
