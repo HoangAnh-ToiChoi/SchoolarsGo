@@ -532,6 +532,116 @@
    "footprintMb": 3847.9237060546875,
    "chatRunning": 0,
    "evalRunning": false
+  },
+  {
+   "at": "21:43:22",
+   "mode": "prewarmed",
+   "ms": 23785.8,
+   "swapUsedMb": 6391.44,
+   "swapins": 148574,
+   "footprintMb": 3834.7987060546875,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "21:47:30",
+   "mode": "cold",
+   "ms": 7183.6,
+   "swapUsedMb": 6212.56,
+   "swapins": 51269,
+   "footprintMb": 3844.486228942871,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "21:51:40",
+   "mode": "prewarmed",
+   "ms": 1794.0,
+   "swapUsedMb": 6298.31,
+   "swapins": 12173,
+   "footprintMb": 3846.6893768310547,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "21:55:43",
+   "mode": "cold",
+   "ms": 2699.3,
+   "swapUsedMb": 6273.19,
+   "swapins": 13398,
+   "footprintMb": 3847.6737518310547,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "21:59:54",
+   "mode": "prewarmed",
+   "ms": 1672.0,
+   "swapUsedMb": 6498.06,
+   "swapins": 4540,
+   "footprintMb": 3852.5018768310547,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "22:03:57",
+   "mode": "cold",
+   "ms": 2919.1,
+   "swapUsedMb": 6360.06,
+   "swapins": 15988,
+   "footprintMb": 3848.6112518310547,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "22:08:06",
+   "mode": "prewarmed",
+   "ms": 786.6,
+   "swapUsedMb": 6441.12,
+   "swapins": 1157,
+   "footprintMb": 3848.236228942871,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "22:12:08",
+   "mode": "cold",
+   "ms": 1294.6,
+   "swapUsedMb": 6407.88,
+   "swapins": 1548,
+   "footprintMb": 3847.126853942871,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "22:16:17",
+   "mode": "prewarmed",
+   "ms": 729.2,
+   "swapUsedMb": 6104.31,
+   "swapins": 1119,
+   "footprintMb": 3848.345603942871,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "22:20:18",
+   "mode": "cold",
+   "ms": 1688.9,
+   "swapUsedMb": 6198.06,
+   "swapins": 5071,
+   "footprintMb": 3845.048728942871,
+   "chatRunning": 0,
+   "evalRunning": false
+  },
+  {
+   "at": "22:24:27",
+   "mode": "prewarmed",
+   "ms": 638.7,
+   "swapUsedMb": 6110.06,
+   "swapins": 679,
+   "footprintMb": 3847.486228942871,
+   "chatRunning": 0,
+   "evalRunning": false
   }
  ]
 }

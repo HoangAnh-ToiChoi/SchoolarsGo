@@ -39,39 +39,51 @@
   {
    "canned": false,
    "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "faithfulness": 1.0,
+   "id": "g006",
+   "intentOk": true,
+   "kind": "list",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
    "correctness": null,
    "error": null,
    "expectRefusal": false,
    "faithfulness": null,
-   "id": "g006",
+   "id": "g008",
    "intentOk": true,
-   "kind": "list",
+   "kind": "single",
    "refused": null
   }
  ],
  "answers": {
   "all": {
    "claimsMissing": 0,
-   "correctness": 0.8333333333333334,
-   "correctnessN": 3,
+   "correctness": 0.875,
+   "correctnessN": 4,
    "errors": 0,
-   "faithfulness": 0.9833333333333334,
-   "faithfulnessN": 3,
-   "intentAccuracy": 0.75,
-   "n": 4,
+   "faithfulness": 0.9875,
+   "faithfulnessN": 4,
+   "intentAccuracy": 0.8,
+   "n": 5,
    "notJudged": 1
   },
   "byKind": {
    "list": {
     "claimsMissing": 0,
-    "correctness": 0.75,
-    "correctnessN": 2,
+    "correctness": 0.8333333333333334,
+    "correctnessN": 3,
     "errors": 0,
-    "faithfulness": 0.975,
-    "faithfulnessN": 2,
+    "faithfulness": 0.9833333333333334,
+    "faithfulnessN": 3,
     "intentAccuracy": 1.0,
     "n": 3,
-    "notJudged": 1
+    "notJudged": 0
    },
    "single": {
     "claimsMissing": 0,
@@ -80,9 +92,9 @@
     "errors": 0,
     "faithfulness": 1.0,
     "faithfulnessN": 1,
-    "intentAccuracy": 0.0,
-    "n": 1,
-    "notJudged": 0
+    "intentAccuracy": 0.5,
+    "n": 2,
+    "notJudged": 1
    }
   },
   "refusal": {},
@@ -91,7 +103,7 @@
    "refused": 0
   },
   "wrongRefusal": {
-   "n": 3,
+   "n": 4,
    "refused": 0
   }
  },
@@ -100,13 +112,13 @@
   "excludedRateLimited": 0,
   "parts": {
    "firstToken": {
-    "n": 4,
-    "p50": 2250.7,
+    "n": 5,
+    "p50": 3382.0,
     "p95": 13939.5
    },
    "firstToken:rag": {
-    "n": 1,
-    "p50": 13939.5,
+    "n": 2,
+    "p50": 7689.5,
     "p95": 13939.5
    },
    "firstToken:sql": {
@@ -115,13 +127,13 @@
     "p95": 3382.0
    },
    "total": {
-    "n": 4,
-    "p50": 2328.5,
+    "n": 5,
+    "p50": 3568.9,
     "p95": 13946.6
    },
    "total:rag": {
-    "n": 1,
-    "p50": 13946.6,
+    "n": 2,
+    "p50": 7727.4,
     "p95": 13946.6
    },
    "total:sql": {
@@ -133,11 +145,11 @@
  },
  "progress": {
   "generate": [
-   4,
+   5,
    47
   ],
   "judge": [
-   3,
+   4,
    47
   ],
   "rerank": [

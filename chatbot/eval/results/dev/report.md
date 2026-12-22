@@ -1,6 +1,6 @@
 # Kết quả eval: dev
 
-Tiến độ: understand 22/47 · retrieve 15/47 · rerank 15/47 · generate 4/47 · judge 3/47. Cấu hình ở `config.json`.
+Tiến độ: understand 22/47 · retrieve 15/47 · rerank 15/47 · generate 5/47 · judge 4/47. Cấu hình ở `config.json`.
 
 ## Truy xuất, mọi câu có học bổng đúng
 
@@ -46,24 +46,24 @@ Tiến độ: understand 22/47 · retrieve 15/47 · rerank 15/47 · generate 4/4
 
 | Loại câu | Số câu | Lỗi | Chưa chấm | Thiếu khẳng định | Faithfulness | Độ đúng | Đúng ý định |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| tất cả | 4 | 0 | 1 | 0 | 98.3% (n=3) | 83.3% (n=3) | 75.0% |
-| list | 3 | 0 | 1 | 0 | 97.5% (n=2) | 75.0% (n=2) | 100.0% |
-| single | 1 | 0 | 0 | 0 | 100.0% (n=1) | 100.0% (n=1) | 0.0% |
+| tất cả | 5 | 0 | 1 | 0 | 98.8% (n=4) | 87.5% (n=4) | 80.0% |
+| list | 3 | 0 | 0 | 0 | 98.3% (n=3) | 83.3% (n=3) | 100.0% |
+| single | 2 | 0 | 1 | 0 | 100.0% (n=1) | 100.0% (n=1) | 50.0% |
 
 | Từ chối | Số câu từ chối / đã chấm |
 | --- | --- |
 | **Từ chối đúng, tổng** | 0/0 |
-| Từ chối nhầm câu có đáp án | 0/3 |
+| Từ chối nhầm câu có đáp án | 0/4 |
 
 ## Độ trễ (ghép từ các bước)
 
 | Độ trễ | Số lượt | p50 | p95 |
 | --- | --- | --- | --- |
-| firstToken | 4 | 2.3 s | 13.9 s |
-| firstToken:rag | 1 | 13.9 s | 13.9 s |
+| firstToken | 5 | 3.4 s | 13.9 s |
+| firstToken:rag | 2 | 7.7 s | 13.9 s |
 | firstToken:sql | 3 | 2.3 s | 3.4 s |
-| total | 4 | 2.3 s | 13.9 s |
-| total:rag | 1 | 13.9 s | 13.9 s |
+| total | 5 | 3.6 s | 13.9 s |
+| total:rag | 2 | 7.7 s | 13.9 s |
 | total:sql | 3 | 2.3 s | 3.6 s |
 
 Không tính 0 lượt dính 429 và 0 lượt lỗi.
