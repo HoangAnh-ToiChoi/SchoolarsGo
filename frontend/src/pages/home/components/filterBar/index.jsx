@@ -1,3 +1,4 @@
+import FilterChip from '~/components/common/filterChip';
 import { ActiveFilters } from '~/components/scholarshipFilter';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 
@@ -45,24 +46,11 @@ export default function FilterBar({ scope, onScopeChange }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="group" aria-label="Bộ lọc nhanh">
-        {QUICK_CHIPS.map((chip) => {
-          const active = isChipActive(chip);
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => handleChipClick(chip)}
-              className={`inline-flex h-control shrink-0 items-center rounded-pill border px-4 text-chip font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-chip sm:px-3.5 ${
-                active
-                  ? 'border-heading bg-heading text-white'
-                  : 'border-line bg-surface text-heading hover:border-line-strong'
-              }`}
-            >
-              {chip.label}
-            </button>
-          );
-        })}
+        {QUICK_CHIPS.map((chip) => (
+          <FilterChip key={chip.id} active={isChipActive(chip)} onClick={() => handleChipClick(chip)}>
+            {chip.label}
+          </FilterChip>
+        ))}
       </div>
 
       <ActiveFilters />
