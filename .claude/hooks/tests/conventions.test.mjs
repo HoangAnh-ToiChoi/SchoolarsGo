@@ -166,12 +166,17 @@ test('changeCheck: service mới và helper mới phải có test; file cũ thì
     'backend/src/services/old.service.js': 'class C {}',
     'frontend/src/pages/x/helpers/toGpa4.js': 'export default 1;',
     'frontend/src/pages/x/helpers/ok.js': 'export default 1;',
-    'frontend/src/pages/x/helpers/ok.test.js': 'test',
+    'frontend/tests/pages/x/helpers/ok.test.js': 'test',
+    'frontend/src/pages/x/helpers/misplaced.test.js': 'test',
   };
   const readers = readersOf({ 'backend/src/services/old.service.js': 'class C {}' }, head);
   const rulesFound = missingTestProblems(Object.keys(head), { ...readers, testSources: "import('~/services/tested.service.js')" })
     .map((p) => p.match(/^- (\S+) \[([\w-]+)\]/).slice(1).join(' '));
-  assert.deepEqual(rulesFound, ['backend/src/services/new.service.js service-test', 'frontend/src/pages/x/helpers/toGpa4.js helper-test']);
+  assert.deepEqual(rulesFound, [
+    'backend/src/services/new.service.js service-test',
+    'frontend/src/pages/x/helpers/toGpa4.js helper-test',
+    'frontend/src/pages/x/helpers/misplaced.test.js test-location',
+  ]);
 });
 
 test('changeCheck: gộp đủ hai bước, mỗi file chỉ đọc bản gốc một lần', () => {

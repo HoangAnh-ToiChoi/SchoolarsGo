@@ -22,26 +22,28 @@ export default function ScreenAsk() {
   return (
     <div className="flex h-full flex-col">
       <div className="mx-auto grid min-h-0 w-full max-w-content flex-1 grid-cols-1 content-center items-center gap-5 px-5 pt-header md:grid-cols-2 md:gap-12 md:px-8">
-        <div className="order-2 flex flex-col gap-3 rounded-panel border border-line bg-white p-4 shadow-tile md:order-1 md:p-5" aria-label="Hỏi đáp AI (minh họa)">
-          <LiftItem order={3} className="flex items-center gap-2 text-label font-bold text-heading">
+        {/* Cả khung chat là một mảng bay. Trước đây chỉ nội dung bên trong bay còn khung viền đứng yên:
+            khung hiện ngay lúc đổi màn và che các mảng của màn trước đang bay đi */}
+        <LiftItem order={3} className="order-2 flex flex-col gap-3 rounded-panel border border-line bg-white p-4 shadow-tile md:order-1 md:p-5" aria-label="Hỏi đáp AI (minh họa)">
+          <div className="flex items-center gap-2 text-label font-bold text-heading">
             <span aria-hidden="true" className="size-2 rounded-pill bg-open-fg" />
             Hỏi AI về học bổng
-          </LiftItem>
-          <LiftItem order={3} className="max-w-[85%] self-end rounded-tile rounded-br-md bg-heading px-4 py-3 text-ui text-white">
+          </div>
+          <div className="max-w-[85%] self-end rounded-tile rounded-br-md bg-heading px-4 py-3 text-ui text-white">
             {DEMO_CHAT.question}
-          </LiftItem>
-          <LiftItem order={5} className="max-w-[92%] rounded-tile rounded-bl-md bg-canvas px-4 py-3 text-ui text-heading">
+          </div>
+          <div className="max-w-[92%] rounded-tile rounded-bl-md bg-canvas px-4 py-3 text-ui text-heading">
             {DEMO_CHAT.answerLead} <b>{DEMO_CHAT.answerFirst}</b> {DEMO_CHAT.answerMiddle} <b>{DEMO_CHAT.answerSecond}</b>
             {DEMO_CHAT.answerTail}
-          </LiftItem>
-          <LiftItem order={6} className="hidden gap-3 sm:flex">
+          </div>
+          <div className="hidden gap-3 sm:flex">
             {DEMO_CHAT.suggestions.map((item) => <Suggestion key={item.title} item={item} />)}
-          </LiftItem>
-          <LiftItem order={7} aria-hidden="true" className="hidden h-control sm:flex items-center rounded-input border border-line px-3 text-ui text-fg-muted">
+          </div>
+          <div aria-hidden="true" className="hidden h-control sm:flex items-center rounded-input border border-line px-3 text-ui text-fg-muted">
             Hỏi tiếp…
             <span className="ml-auto rounded-pill bg-brand-600 px-3 py-1 text-label font-semibold text-white">Gửi</span>
-          </LiftItem>
-        </div>
+          </div>
+        </LiftItem>
 
         <div className="order-1 md:order-2">
           <ScreenText id="hoi-ai" size="lg" />
