@@ -31,13 +31,23 @@ def answer_section(data: dict) -> str:
     rows = [
         [
             name, row["n"], row["errors"], row["notJudged"],
+            row["claimsMissing"],
             f"{percent(row['faithfulness'])} (n={row['faithfulnessN']})",
             f"{percent(row['correctness'])} (n={row['correctnessN']})",
             percent(row["intentAccuracy"]),
         ]
         for name, row in [("tất cả", data["all"]), *data["byKind"].items()]
     ]  # fmt: skip
-    head = ["Loại câu", "Số câu", "Lỗi", "Chưa chấm", "Faithfulness", "Độ đúng", "Đúng ý định"]
+    head = [
+        "Loại câu",
+        "Số câu",
+        "Lỗi",
+        "Chưa chấm",
+        "Thiếu khẳng định",
+        "Faithfulness",
+        "Độ đúng",
+        "Đúng ý định",
+    ]
     refusal = [[name, f"{row['refused']}/{row['n']}"] for name, row in data["refusal"].items()]
     total, wrong = data["refusalAll"], data["wrongRefusal"]
     refusal.append(["**Từ chối đúng, tổng**", f"{total['refused']}/{total['n']}"])

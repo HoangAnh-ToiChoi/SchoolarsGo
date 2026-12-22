@@ -243,6 +243,7 @@ def test_errors_and_wrong_routes_stay_in_the_denominator(tmp_path):
     assert retrieval["all"]["hit5"] == pytest.approx(2 / 3)
     answers = score.answer_table(score.answer_rows(items, store))
     assert answers["all"]["errors"] == 1
+    assert answers["all"]["claimsMissing"] == 1
     # ok = 1, broken = 0; câu mẫu và câu không có khẳng định không có điểm faithfulness
     assert (answers["all"]["faithfulness"], answers["all"]["faithfulnessN"]) == (0.5, 2)
     # ok = 1, oos = 1 (câu mẫu đúng chỗ); lost, broken, made = 0

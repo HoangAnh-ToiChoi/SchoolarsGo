@@ -79,6 +79,8 @@ def answer_rows(items: list[dict], store: RunStore) -> list[dict]:
                 "refused": refused,
                 "faithfulness": faithful,
                 "correctness": correct,
+                # Giám khảo quên tách khẳng định: đếm riêng để câu không lặng lẽ rời mẫu số faithfulness
+                "claimsMissing": bool(verdict) and not verdict["claims"] and not verdict["refused"],
             }
         )
     return rows
@@ -94,6 +96,7 @@ def answer_average(rows: list[dict]) -> dict:
         "notJudged": len(waiting),
         "faithfulness": mean(faithful),
         "faithfulnessN": len(faithful),
+        "claimsMissing": sum(row["claimsMissing"] for row in rows),
         "correctness": mean(correct),
         "correctnessN": len(correct),
         "intentAccuracy": mean([float(row["intentOk"]) for row in rows]),
