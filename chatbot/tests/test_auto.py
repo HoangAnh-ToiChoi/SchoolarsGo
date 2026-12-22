@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from chatbot.enrich.auto import decide, keep_human, sample
+from chatbot.enrich.auto import PAST_DEADLINE, decide, keep_human, names_award, sample
 from chatbot.enrich.record import Extracted
 
 TODAY = date(2026, 12, 23)
@@ -89,6 +89,7 @@ def test_official_only_run_can_approve_and_conflicts_go_to_a_person():
         ("2026-04-15", "Deadline: 15 April 2026."),
         ("2027-06-02", "Choose us as your firm or insurance choice before 2 June 2027."),
         ("2027-01-15", "Submit your application for studies by 15 January 2027."),
+        ("2027-01-17", "Open until 17 January 2027 (00:00 Paris time)."),
     ],
 )
 def test_past_or_unrelated_dates_wait_for_a_person(day, quote):
@@ -128,3 +129,23 @@ def test_human_decision_wins_and_sample_is_repeatable():
     ]
     assert len(sample(records)) == 4 and sample(records) == sample(records[::-1])
     assert sample([{"scholarshipId": "a", "fields": human}]) == set()
+
+
+def test_hyphenated_award_name_is_found_on_its_page():
+    assert names_award("VEGA-ALB North Connect 2027", "The VEGA-ALB North Connect award")
+    assert not names_award("VEGA-ALB North Connect 2027", "The Orion award")
+
+
+def test_news_page_is_never_the_official_page():
+    source = item()
+    source["pages"][1]["kind"] = "aggregator"
+    run = run_of()
+    assert (
+        decide({"raw": run, "second": run, "kept": run}, source, TODAY)["officialUrl"]["status"] == "pending"
+    )
+
+
+def test_past_date_about_a_deposit_is_not_taken_as_a_closed_deadline():
+    quote = "Pay the deposit by 29 May 2026."
+    field = decided(run_of(day="2026-05-29", quote=quote), text=f"{OFFICIAL}\n{quote}")["deadlines"]
+    assert field["status"] == "pending" and field["why"] != PAST_DEADLINE

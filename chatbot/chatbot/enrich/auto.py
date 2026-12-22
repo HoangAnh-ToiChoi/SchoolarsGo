@@ -21,6 +21,8 @@ from chatbot.enrich.facts import LEVEL_WORDS
 from chatbot.enrich.lines import LINK
 from chatbot.enrich.record import Extracted
 from chatbot.enrich.scan import SAME, core
+from chatbot.retrieval.name_match import plain
+from chatbot.retrieval.name_match import words as name_words
 
 LISTS = ("deadlines", "minIelts", "minGpa", "amounts", "degrees")
 SINGLES = ("eligibleForVietnam", "cycle", "applicationUrl")
@@ -29,10 +31,12 @@ LOGIN = re.compile(r"/(?:login|signin|sign-in|register)\b", re.I)
 FILLER = frozenset("application process step empowering emerging exchange usa uk faqs".split())
 # Mốc có ngày nhưng không phải hạn nộp học bổng: nộp hồ sơ vào trường, chọn nguyện vọng, nhận chỗ, nhập học
 OTHER_DATE = re.compile(
-    r"application for (?:studies|admission)|firm|insurance choice|\baccept|enrol|commenc|\boffer|"
+    r"application for (?:studies|admission)|firm|insurance choice|\baccept|enrol|commenc|deposit|\boffer|"
     r"\bnotif|\bresults?\b|interview",
     re.I,
 )
+# "đến 17/01, 00:00" nghĩa là ngày nộp cuối là 16/01
+MIDNIGHT = re.compile(r"(?<!\d)0?0[:.]00(?!\d)|\b12(?::00)? ?a\.?m\b", re.I)
 PAST_DEADLINE = "hạn đã qua, có thể trang chưa cập nhật kỳ mới"
 SAMPLE_SEED, SAMPLE_SHARE = 20261223, 0.10
 
@@ -108,7 +112,7 @@ def names_award(title: str, text: str, country: str = "") -> bool:
     """Trang nhắc gần đủ chữ trong tên học bổng: chặn trường hợp code chọn nhầm trang của học bổng khác."""
     # Phần sau dấu "|" và ":" là lời giới thiệu của bài tổng hợp
     name = core(re.split(r"[|:]", title)[0], country) - FILLER
-    return bool(name) and len(name & set(words(text).split())) >= SAME * len(name)
+    return bool(name) and len(name & set(name_words(plain(text)))) >= SAME * len(name)
 
 
 def official_url(item: dict) -> dict | None:
@@ -117,6 +121,8 @@ def official_url(item: dict) -> dict | None:
     if not url:
         return None
     page = next((page for page in item["pages"] if page["url"] == url), None)
+    if page and page["kind"] != "official":
+        return pending([url], "trang báo hoặc trang tổng hợp, không phải của đơn vị cấp học bổng")
     if page and names_award(item["title"], page["text"], item["country"]):
         return {"status": "autoApproved", "value": url, "sources": [item["sourceUrl"]]}
     why = "trang không nhắc đủ tên học bổng" if page else f"không lấy được trang: {item['officialFetch']}"
@@ -186,10 +192,13 @@ def doubtful_deadline(field: dict, quotes: list[str], today: date) -> str | None
     general = [item for item in field["value"] if item["general"]]
     if len(general) > 1:
         return "trang có nhiều hạn khác nhau, chưa rõ hạn nào của học bổng này"
-    if any(item["date"] < today.isoformat() for item in field["value"]):
-        return PAST_DEADLINE
+    if any(MIDNIGHT.search(quote) for quote in quotes):
+        return "đóng đơn lúc 0 giờ: ngày nộp cuối có thể là hôm trước"
     if any(OTHER_DATE.search(quote) for quote in quotes):
         return "câu trích có thể nói về mốc khác, không phải hạn nộp học bổng"
+    # Xét sau cùng: expansion.cross_check chấp nhận hạn đã qua khi ngoài lý do này không còn nghi vấn nào
+    if any(item["date"] < today.isoformat() for item in field["value"]):
+        return PAST_DEADLINE
     return None
 
 
