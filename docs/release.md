@@ -31,6 +31,32 @@ Check bắt buộc (tên job trong `.github/workflows/ci.yml`): `Backend (lint +
 
 Chạy tay smoke test bất kỳ lúc nào: Actions → Release → Run workflow (không tạo Release).
 
+## Artifact của CI
+
+Mỗi lần CI chạy (PR vào `dev`/`main`, push vào `dev`/`main`) lưu các artifact sau, giữ **14 ngày**. `<hậuTố>` là `pr<số PR>` khi chạy cho PR, sha đầy đủ khi push.
+
+| Tên | Nội dung | Job | Khi nào có |
+|---|---|---|---|
+| `frontend-dist-<hậuTố>` | `frontend/dist/` build với `VITE_API_BASE_URL=/api` | Frontend | Bước build xanh (thiếu file thì job đỏ) |
+| `frontend-test-reports-<hậuTố>` | `frontend.xml` (JUnit của `npm test`) | Frontend | Bước test đã chạy, xanh hay đỏ |
+| `backend-test-reports-<hậuTố>` | `backend-contract.xml`, `backend-ingestion.xml` | Backend | Bước `test:contract` đã chạy |
+| `integration-test-reports-<hậuTố>` | `integration.xml` | Integration | Bước `test:integration` đã chạy |
+| `e2e-playwright-report-<hậuTố>` | `frontend/playwright-report/` (HTML, ảnh chụp khi lỗi, trace khi chạy lại) | E2E | Bước Playwright đã chạy, xanh hay đỏ |
+| `ai-test-reports-<hậuTố>` | `ai.xml` (JUnit của pytest) | AI | Chỉ khi job không tự bỏ qua (có đổi `ai/`, `contracts/`, `ci.yml`) |
+| `chatbot-test-reports-<hậuTố>` | `chatbot.xml` | Chatbot | Chỉ khi có `chatbot/` và có đổi |
+
+Tải về: tab **Actions** → chọn lần chạy → mục **Artifacts** cuối trang, hoặc
+
+```bash
+gh run list -b <nhánh> -L 5                       # lấy run-id
+gh run download <run-id> -n frontend-dist-pr123   # một artifact
+gh run download <run-id>                          # tất cả
+```
+
+Xem bản build: giải nén `frontend-dist-…` rồi `npx vite preview --outDir <thư mục>` trong `frontend/` (gọi `/api` nên cần backend chạy local hoặc chỉ xem giao diện). Xem báo cáo Playwright: `npx playwright show-report <thư mục>`.
+
+**Repo public: ai có tài khoản GitHub cũng tải được artifact.** Chỉ đưa bản build và báo cáo test lên. Không đưa `.env*`, `chatbot/.data/`, dữ liệu thật, khóa, `node_modules`. Bản build chỉ được nhúng biến `VITE_*` công khai; thêm biến `VITE_*` mới thì không đặt khóa bí mật vào đó. Kiểm lần đầu (22/12/2026): `dist` không có `.env`, file ẩn, source map hay chuỗi dạng khóa (`sk-`, JWT `eyJ…`, `SERVICE_ROLE`, `gsk_`, `hf_`, `AKIA`, `ghp_`, private key).
+
 ## Giới hạn đã biết
 
 - `/api/health` chưa trả phiên bản / commit, nên smoke test xác nhận "backend đang chạy và nối được DB", chưa xác nhận đúng bản của tag. Muốn chặt hơn: thêm `version` (từ biến `RAILWAY_GIT_COMMIT_SHA`) vào health rồi so với `GITHUB_SHA`.
