@@ -24,8 +24,8 @@
           "type": "grafana-postgresql-datasource",
           "uid": "chatbotPostgres"
         },
-        "query": "SELECT DISTINCT variant FROM turn_metrics ORDER BY 1",
-        "definition": "SELECT DISTINCT variant FROM turn_metrics ORDER BY 1",
+        "query": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%' ORDER BY 1",
+        "definition": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%' ORDER BY 1",
         "refresh": 2,
         "multi": true,
         "includeAll": true,
