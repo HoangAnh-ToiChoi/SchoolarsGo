@@ -1,20 +1,29 @@
-import Modal from '~/components/legacy/Modal';
+import { Button } from '~/components/ui/button';
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '~/components/ui/dialog';
 import { getStatusConfirmText } from '~/pages/admin/users/helpers';
-import { cn } from '~/utils/cn';
 
-// Hộp xác nhận khóa / mở tài khoản
+// Hộp xác nhận khóa / mở tài khoản dùng thẻ <dialog> gốc (bỏ components/legacy/Modal)
 export default function StatusConfirmModal({ confirmModal, onClose, onConfirm, isPending }) {
-  const { title, description, confirmLabel, confirmClass } = getStatusConfirmText(confirmModal.user);
+  const { title, description, confirmLabel, confirmVariant } = getStatusConfirmText(confirmModal.user);
   return (
-    <Modal open={confirmModal.open} onClose={onClose} title={title} description={description}>
-      <div className="flex justify-end gap-3 mt-6 pb-2">
-        <button onClick={onClose} className="btnSecondary btnSm">
+    <Dialog
+      open={confirmModal.open}
+      onOpenChange={(open) => !open && onClose()}
+      dismissible={!isPending}
+      className="max-w-md"
+    >
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
+      </DialogHeader>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
           Hủy
-        </button>
-        <button onClick={onConfirm} disabled={isPending} className={cn('btnSm disabled:opacity-40', confirmClass)}>
+        </Button>
+        <Button type="button" variant={confirmVariant} onClick={onConfirm} disabled={isPending}>
           {confirmLabel}
-        </button>
-      </div>
-    </Modal>
+        </Button>
+      </DialogFooter>
+    </Dialog>
   );
 }

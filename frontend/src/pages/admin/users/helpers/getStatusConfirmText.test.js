@@ -8,7 +8,7 @@ describe('getStatusConfirmText', () => {
     const text = getStatusConfirmText({ is_active: true, full_name: 'An', email: 'an@x.vn' });
     assert.equal(text.title, 'Khóa tài khoản');
     assert.equal(text.description, 'Tài khoản "An" sẽ bị khóa và không thể đăng nhập.');
-    assert.equal(text.confirmClass, 'btnDanger');
+    assert.equal(text.confirmVariant, 'destructive');
   });
 
   it('tài khoản bị khóa thì hỏi mở, không có tên thì dùng email', () => {
@@ -16,5 +16,6 @@ describe('getStatusConfirmText', () => {
     assert.equal(text.title, 'Mở tài khoản');
     assert.equal(text.description, 'Tài khoản "an@x.vn" sẽ được mở lại.');
     assert.equal(text.confirmLabel, 'Mở tài khoản');
+    assert.equal(text.confirmVariant, 'default');
   });
 });

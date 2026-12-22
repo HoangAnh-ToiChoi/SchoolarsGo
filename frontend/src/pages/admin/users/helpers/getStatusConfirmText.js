@@ -8,13 +8,13 @@ export function getStatusConfirmText(user) {
       title: 'Khóa tài khoản',
       description: `Tài khoản "${name}" sẽ bị khóa và không thể đăng nhập.`,
       confirmLabel: 'Khóa',
-      confirmClass: 'btnDanger',
+      confirmVariant: 'destructive',
     };
   }
   return {
     title: 'Mở tài khoản',
     description: `Tài khoản "${name}" sẽ được mở lại.`,
     confirmLabel: 'Mở tài khoản',
-    confirmClass: 'btnPrimary',
+    confirmVariant: 'default',
   };
 }
