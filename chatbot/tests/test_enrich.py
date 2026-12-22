@@ -11,9 +11,9 @@ from chatbot.cli import enrich as cli
 from chatbot.crawl.official import choose_official, is_form, subpages
 from chatbot.crawl.text import page_text, plain, words
 from chatbot.enrich.check import check, dates_in, numbers_in, years_in
-from chatbot.enrich.extract import PROMPT_VERSION, extract_one
+from chatbot.enrich.extract import PROMPT_VERSION, ModelOutput, extract_one, review
 from chatbot.enrich.grade import grade, total, years
-from chatbot.enrich.record import Extracted, is_closed
+from chatbot.enrich.record import MAX_QUOTE, Extracted, is_closed
 
 URL = "https://uni.edu/award"
 PAGE = """## Global Award 2027/2028
@@ -166,6 +166,22 @@ def test_model_fixes_once_then_unproven_values_are_dropped(second, kept):
     # Bỏ riêng số không có trong câu trích, giữ số còn lại của cùng trường
     assert [item["value"] for item in row["raw"]["amounts"]] == [10000, 50]
     assert [item["value"] for item in row["kept"]["amounts"]] == [10000]
+
+
+def test_longest_values_the_schema_allows_can_be_reviewed():
+    """Khuôn ép cho model không được rộng hơn khuôn lưu: từng làm hỏng cả lượt chạy trên Colab."""
+    proof, limit = {"quote": "x" * MAX_QUOTE, "page": 1}, 300
+    text, one = proof | {"text": "y" * limit}, {"value": 1, "scale": None, "appliesTo": ""}
+    output = ModelOutput(
+        degrees=[proof | {"value": "Master"}], deadlineStatus=proof | {"value": "announced"},
+        deadlines=[proof | {"kind": "application", "date": "2027-06-30"}],
+        eligibleForVietnam=proof | {"value": False}, minIelts=[proof | one], minGpa=[proof | one],
+        amounts=[proof | {"value": 1, "unit": "GBP"}], cycle=text, fields=[text], eligibility=[text],
+        requirements=[text], benefits=[text], applicationUrl="https://a.example", officialUrl="https://b.example",
+    )  # fmt: skip
+    raw, kept, issues = review(output, [{"url": URL, "text": PAGE}])
+    assert raw.degrees == ["Master"] and raw.eligibleForVietnam is False
+    assert kept == Extracted() and issues
 
 
 def output_of(folder, run: str):

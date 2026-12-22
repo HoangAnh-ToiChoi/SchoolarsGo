@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 Degree = Literal["Bachelor", "Master", "PhD", "Postdoc", "NonDegree"]
 DeadlineStatus = Literal["announced", "notAnnounced", "varies"]
 ReviewStatus = Literal["pending", "approved", "rejected"]
+MAX_QUOTE = 300
 # Tên trường phải có bằng chứng khi có giá trị
 EVIDENCED = (
     "degrees", "deadlines", "deadlineStatus", "eligibility", "requirements", "benefits", "eligibleForVietnam",
@@ -41,7 +42,7 @@ class Amount(Strict):
 
 class Evidence(Strict):
     url: str
-    quote: str = Field(max_length=220)
+    quote: str = Field(max_length=MAX_QUOTE)
 
 
 class Extracted(Strict):

@@ -9,7 +9,16 @@ import httpx
 from pydantic import BaseModel, Field, ValidationError
 
 from chatbot.enrich.check import check
-from chatbot.enrich.record import Amount, Deadline, DeadlineStatus, Degree, Evidence, Extracted, Score
+from chatbot.enrich.record import (
+    MAX_QUOTE,
+    Amount,
+    Deadline,
+    DeadlineStatus,
+    Degree,
+    Evidence,
+    Extracted,
+    Score,
+)
 
 PROMPT_VERSION = 2
 MAX_PAGE_CHARS = 28_000
@@ -51,7 +60,7 @@ Fields
 class Proof(BaseModel):
     """Câu trích đứng trước giá trị để model tìm chứng cứ rồi mới điền."""
 
-    quote: str = Field(max_length=300)
+    quote: str = Field(max_length=MAX_QUOTE)
     page: int
 
 
