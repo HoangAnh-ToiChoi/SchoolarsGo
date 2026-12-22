@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     rerank_candidates: int = Field(default=0, ge=0)
     # Nhãn biến thể ghi vào turn_metrics để so A/B (ablation) trên Grafana
     chat_variant: str = "baseline"
+    # syncDb --source api: gốc https của Express (không kèm /api) + khóa INTERNAL_KEY chép từ dashboard Render
+    express_url: str = ""
+    internal_key: str = ""
     hf_dataset_repo: str = ""
     encode_device: str | None = None
     # Thiết kế mục 7: tối đa 3 người chờ, đầy thì Express chuyển chế độ cơ bản
