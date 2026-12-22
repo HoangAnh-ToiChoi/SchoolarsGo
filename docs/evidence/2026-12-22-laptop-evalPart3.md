@@ -73,6 +73,18 @@ Nguồn: `turn_metrics` (variant `baseline`, 22/12 09:56–11:59) và log `serve
 - Đây là **lượt thử** của nhóm phát triển (kịch bản e2e, chẩn đoán độ trễ, thử tunnel), không phải người dùng thật. Không trùng benchmark: benchmark bắt đầu 18:14.
 - Nhánh SQL cùng ngày: chữ đầu p50 2,0 s, p95 2,5 s (5 lượt).
 
+## Sau khi tắt reranker (22/12 18:54–19:36, `results/encodeLatency.json`)
+
+| Điều kiện | Số lượt | embed + truy xuất p50 | p95 | Lớn nhất |
+|---|---|---|---|---|
+| Liên tiếp | 47 | 0,09 s | 0,39 s | 1,21 s |
+| Nghỉ 40 giây | 30 | 1,10 s | 2,01 s | 5,82 s |
+| Nghỉ 4 phút | 5 | 3,55 s | 18,65 s | 18,65 s |
+
+- Chưa gồm Groq (hiểu câu hỏi + sinh chữ đầu khoảng 3 s khi còn hạn mức).
+- 2/5 lượt sau 4 phút nghỉ vượt 8 s ngay ở bước này. Lượt 18,65 s đi kèm khoảng 3,3 GB đọc lại từ swap, gần bằng cả tiến trình (3,8 GB): bge-m3 bị đẩy ra ổ đĩa khi rảnh.
+- Hai bản bge-m3 cùng mở trong lúc đo (chatbot và tiến trình đo), nên số có thể xấu hơn khi chỉ có chatbot.
+
 ## Sửa nhánh SQL tìm theo tên (code `ffa4ded`)
 
 So trên dev, ép câu đi nhánh SQL, không gọi Groq: câu có nêu tên học bổng (một học bổng, lai, so sánh; 28 câu) có ít nhất một học bổng đúng trong 5 kết quả: **3/28 → 27/28**. Câu danh sách (7 câu) giữ nguyên 4/7. Câu còn trượt: g034 ("Oxford 2027", chữ "Oxford" có ở nhiều tiêu đề). 22 trong 47 câu dev đã có câu viết lại của LLM và dùng câu đó, còn lại dùng câu gốc. Đây là số của riêng nhánh SQL, chưa phải số cả hệ thống. Luật được viết khi đã nhìn câu dev nên số này lạc quan; test chưa dùng để chỉnh. Bản `serve` đang mở vẫn chạy code cũ.

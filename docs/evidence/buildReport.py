@@ -310,6 +310,7 @@ def summary_rows(numbers: dict) -> list[tuple]:
         return f"hit@5 {percent(hit5)}, MRR@10 {decimal(mrr)} (42 câu dev)"
 
     faithful = percent(dev["answers"]["all"]["faithfulness"]) if finished else f"Mới trả lời {done}/{total} câu dev"
+    idle = next((row for row in numbers["latency"] or [] if row[0] == "Nghỉ 4 phút"), None)
     slow = next((row for row in numbers["latency"] or [] if row[0] == "Nghỉ 40 giây" and row[1] == 3), None)
     return [
         ("Nội dung", "Số chính", "Trạng thái"),
@@ -322,8 +323,9 @@ def summary_rows(numbers: dict) -> list[tuple]:
         ("Mốc so sánh: chat cũ theo luật", hit("Chat cũ"), "Tạm thời"),
         ("Nhánh SQL tìm theo tên", "3/28 → 27/28 câu dev nêu tên học bổng", "Tạm thời"),
         ("Độ trễ chat khi còn reranker", "Chữ đầu nhánh RAG p50 36,7 s (13 lượt), nhánh SQL p50 2,0 s (5 lượt)", "Đo khi máy swap"),
-        ("Độ trễ truy xuất, tắt reranker", f"p50 {seconds(slow[3])}, p95 {seconds(slow[4])} khi nghỉ 40 giây ({slow[2]} lượt)"
-         if slow else "Đang đo", "Đã đo" if slow else "Chưa chạy"),
+        ("Độ trễ truy xuất, tắt reranker", f"Nghỉ 40 giây: p50 {seconds(slow[3])}, p95 {seconds(slow[4])} ({slow[2]} lượt). "
+         f"Nghỉ 4 phút: p50 {seconds(idle[3])}, lớn nhất {seconds(idle[5])} ({idle[2]} lượt)"
+         if slow and idle else "Đang đo", "Đo khi máy swap" if slow else "Chưa chạy"),
         ("Faithfulness, từ chối, độ trễ cả hệ thống", faithful, "Đã đo" if finished else "Chưa chạy"),
         ("Test (96 câu)", "Chưa chạy câu nào", "Chưa chạy"),
         ("Training LoRA", "Chưa có số", "Chưa chạy"),
