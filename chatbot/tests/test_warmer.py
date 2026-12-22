@@ -80,8 +80,10 @@ async def test_loop_only_runs_in_the_window_after_a_chat(monkeypatch):
     monkeypatch.setattr("chatbot.retrieval.warmer.asyncio.sleep", tick)
     with pytest.raises(asyncio.CancelledError):
         await warmer.run()
-    assert calls == []
-    clock.now = 1000.0
+    # Chỉ có lượt làm ấm lúc khởi động, không có chat thì không lặp
+    assert len(calls) == 1
+    calls.clear()
+    clock.now, warmer._last_warm = 1000.0, 999.0
     warmer.note_chat()
     with pytest.raises(asyncio.CancelledError):
         await warmer.run()

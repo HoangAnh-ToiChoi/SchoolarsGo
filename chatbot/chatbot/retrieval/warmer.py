@@ -58,6 +58,8 @@ class Warmer:
         logger.info("warm %.0f ms", (time.perf_counter() - start) * 1000)
 
     async def run(self) -> None:
+        # Vừa bật thì trọng số chưa nằm trong RAM, lượt encode đầu từng mất 37 s: làm trước cho người dùng
+        self.request()
         while True:
             # Ngủ lệch nhịp một chút so với interval để lần sau không bị tính là quá sớm
             await asyncio.sleep(self.interval + 0.1)
