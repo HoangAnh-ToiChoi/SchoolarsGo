@@ -29,6 +29,7 @@ Truy bằng đúng câu người dùng gõ: không viết lại, không lọc, m
 | danh sách | 7 | 71,4% | 71,4% | 0,548 | 0,500 |
 | nối tiếp (không viết lại) | 7 | 57,1% | 57,1% | 0,333 | 0,298 |
 
+- **Không đủ để kết luận reranker tốt hơn** (37/42 so với 36/42). Cấu hình hiện tại vẫn giữ reranker 20 ứng viên.
 - bge hơn none đúng 1 câu ở hit@5 (g035); MRR tốt hơn 3 câu, kém hơn 4 câu (sign test p = 1,00): **chưa thấy khác biệt có ý nghĩa** trên 42 câu.
 - Thời gian rerank 20 ứng viên: p50 3,1 s, lớn nhất 5,7 s; encode + Qdrant p50 0,08 s. Đo lúc máy vẫn swap (8–10,5 GB) nên số rerank có thể cao hơn máy rảnh. Swap ảnh hưởng thời gian, không ảnh hưởng thứ hạng.
 
@@ -50,16 +51,40 @@ Chưa đủ để công bố hit@5, faithfulness, tỉ lệ từ chối và đ�
 | Câu | Hiện tượng | Nguyên nhân (đã kiểm trong code + dữ liệu) |
 |---|---|---|
 | g015 (Uppsala Global) | Đi nhánh SQL, trả 5 học bổng khác | `search_query` không lọc được theo tên, chỉ theo nước / bậc / hạn / điểm: lấy 5 học bổng Thụy Điển + International có hạn gần nhất |
-| g019 (GKS với KOICA, tiến sĩ) | Không có học bổng đúng trong ứng viên | LLM lọc `degree = PhD`, cột `degree` của cả hai là Master dù học bổng nhận cả tiến sĩ |
+| g019 (GKS với KOICA, tiến sĩ) | Không có học bổng đúng trong ứng viên | Lỗi dữ liệu: LLM lọc `degree = PhD`, cột `degree` của cả hai là Master trong khi tóm tắt cùng bản ghi có PhD. Ghi ở `docs/dataIssues.md`, không sửa code; đáp án goldset khớp tóm tắt, giữ nguyên |
 
 Ý định khớp goldset 13/22 câu dev: phần lớn câu hỏi con số về một học bổng nêu tên (goldset ghi `sql`) đi nhánh `rag`. Theo code, nhánh RAG lại là nhánh tìm được theo tên, nên độ chính xác ý định thấp chưa chắc là câu trả lời sai.
 
-## Độ trễ thật để đối chiếu
+## Vì sao nhánh RAG hiện chữ đầu sau 36,7 s
 
-`turn_metrics` cùng ngày (cả lượt qua server, hai model cùng trong RAM): nhánh RAG chữ đầu p50 36,7 s, p95 55,9 s (14 lượt); nhánh SQL p50 2,0 s, p95 2,5 s (5 lượt).
+Nguồn: `turn_metrics` (variant `baseline`, 22/12 09:56–11:59) và log `serve`. 14 lượt đi nhánh RAG, 1 lượt lỗi giữa chừng (10:10), số dưới là 13 lượt xong.
+
+| Bước | p50 | Nhỏ nhất – lớn nhất | Tỉ trọng tới chữ đầu |
+|---|---|---|---|
+| understand (Groq) | 1,4 s | 0,9 – 1,9 s | 3% |
+| encode + Qdrant | 14,5 s | 2,1 – 32,5 s | 42% |
+| rerank | 16,4 s | 8,9 – 32,2 s | 49% |
+| sinh chữ đầu (Groq) + phần còn lại | 1,7 s | tới 3,7 s | 6% |
+
+- **Qdrant không chậm**: hai lượt còn log (11:09, 11:59) có 3 truy vấn trong 0,03–0,1 s; phần encode là 26,4 s và 10,9 s.
+- **Không phải chờ hạn mức Groq**: understand và sinh chữ đầu đều dưới 4 s ở mọi lượt; log hai lượt trên không có 429. Các lượt trước 11:08 không còn log và bảng lúc đó chưa ghi số lần 429.
+- **Không phải nạp model trong lượt**: model nạp lúc bật server (11:08:14–11:08:40).
+- **Nguyên nhân: thiếu RAM.** Cùng phép tính, khi chỉ một model nằm trong tiến trình eval: encode + Qdrant p50 0,08 s, rerank p50 3,1 s. Ba lượt 10:22–10:23 có đo swap trực tiếp: mỗi câu ghi thêm 0,8–4,0 GB ra swap ([ghi chú](2026-12-22-laptop-ragLatencyRam.md)). Các lượt khác không đo swap riêng nên với chúng đây là suy luận từ cùng dấu hiệu.
+- Đây là **lượt thử** của nhóm phát triển (kịch bản e2e, chẩn đoán độ trễ, thử tunnel), không phải người dùng thật. Không trùng benchmark: benchmark bắt đầu 18:14.
+- Nhánh SQL cùng ngày: chữ đầu p50 2,0 s, p95 2,5 s (5 lượt).
+
+## Sửa nhánh SQL tìm theo tên (code `ffa4ded`)
+
+So trên dev, ép câu đi nhánh SQL, không gọi Groq: câu có nêu tên học bổng (một học bổng, lai, so sánh; 28 câu) có ít nhất một học bổng đúng trong 5 kết quả: **3/28 → 27/28**. Câu danh sách (7 câu) giữ nguyên 4/7. Câu còn trượt: g034 ("Oxford 2027", chữ "Oxford" có ở nhiều tiêu đề). 22 trong 47 câu dev đã có câu viết lại của LLM và dùng câu đó, còn lại dùng câu gốc. Đây là số của riêng nhánh SQL, chưa phải số cả hệ thống. Luật được viết khi đã nhìn câu dev nên số này lạc quan; test chưa dùng để chỉnh. Bản `serve` đang mở vẫn chạy code cũ.
+
+Lưu ý: khi viết bộ chấm tôi có in các câu hỏi và đáp án của cả hai split để kiểm định dạng. Kết quả chatbot trên test chưa hề có.
+
+## Lượt mốc dev
+
+Chạy nền bằng `evalLoop` từ worktree cố định ở `f39cfde` (pipeline chat giống `bd36c7f`), chừa 20 lượt Groq, mỗi đợt tối đa 8 câu, nghỉ 2 giờ khi hết lượt.
 
 ## Nhận xét
 
 - Trên 42 câu dev, reranker thêm ~3 s mỗi câu RAG mà chưa cho lợi ích rõ. Chưa đổi cấu hình: cần eval đầy đủ.
-- Việc tiếp theo: chạy nốt dev, quyết định có sửa hai lỗi trên không, chốt cấu hình + commit, rồi chạy test một lần.
+- Việc tiếp theo: xong lượt mốc dev, chạy lại dev với bản sửa, so trước / sau, chốt cấu hình + commit, rồi chạy test một lần.
 - Chưa dựng lại `scholarsgoChatbotEvidence.docx`: chờ số cuối.

@@ -42,6 +42,8 @@ Sắp theo nhóm: hạn nộp → bậc / tài trợ / nước → trùng bản 
 | `bb85181d` | Global Futures Scholarships (University of Manchester) | `coverage` | Full | Tóm tắt: hơn 350 suất bán phần theo thành tích | Trung bình | Đổi `coverage` thành bán phần | chưa |
 | `4910f6f1` | McCain Global Leaders Program 2026 | `country` | Vietnam | Chương trình quốc tế của McCain Institute | Trung bình | Đối chiếu nơi tổ chức; nhiều khả năng là International / United States | chưa |
 | `9080d4ca` | Global Korea Scholarship FAQs 2026 | `min_gpa` | 4 (trên thang 4.0) | Bài FAQ, nghi trích nhầm | Trung bình | Bỏ `min_gpa` hoặc lấy theo trang GKS; xem lại bản ghi có phải học bổng hay bài FAQ | chưa |
+| `4f92b34f` | KOICA Scholarship Program 2027 in South Korea | `degree` | Master | Tóm tắt của chính bản ghi: "a Master's or PhD degree" | Trung bình | Bậc gồm Master + PhD (cột chỉ chứa một bậc: cần cột nhiều bậc, hoặc `Any`). Lọc bậc PhD hiện làm mất học bổng này | chưa |
+| `9080d4ca` | Global Korea Scholarship FAQs 2026 | `degree` | Master | Tóm tắt của chính bản ghi: "supports master's, PhD, and research students" | Trung bình | Như trên | chưa |
 | `8ec9534b`, `d85b014a` | Oxford Weidenfeld-Hoffmann Scholarship and Leadership Programme (2 bản ghi) | trùng | Cùng hạn 31/12/2026; `d85b014a` có tóm tắt cũ (khóa bắt đầu 9/2026), `coverage` trống | — | Trung bình | Giữ `8ec9534b`, tắt `d85b014a` | chưa |
 | `16ac8375`, `d9ac5bb3` | Manaaki New Zealand Scholarships 2027 / Lincoln University Scholarships 2027 | nghi trùng | Hạn trống / 01/06/2027 | Script đánh dấu nghi trùng (cùng nước, tên gần) | Thấp | Kiểm có phải hai chương trình khác nhau không; khác thì bỏ qua | chưa |
 | `4705c10f` | Danish Government Scholarships for Non-EU Students | `summary` | Tóm tắt năm 2024–2025 | — | Thấp | Kéo lại tóm tắt cho năm 2027 | chưa |
@@ -57,6 +59,6 @@ Sắp theo nhóm: hạn nộp → bậc / tài trợ / nước → trùng bản 
 | Mức độ | Số dòng |
 |---|---|
 | Cao | 7 |
-| Trung bình | 8 |
+| Trung bình | 10 |
 | Thấp | 6 |
-| **Tổng** | 21 |
+| **Tổng** | 23 |
