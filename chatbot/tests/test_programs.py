@@ -176,3 +176,15 @@ def test_programs_of_through_the_sql_branch(database):
     only = run_tool(database, ask(question, "rag", scholarshipId=SCHOLARSHIP), TODAY)
     assert only == after[-1:]
     assert run_tool(database, ask("hạn nộp", scholarshipId=SCHOLARSHIP), TODAY)[-1].kind == "scholarship"
+
+
+def test_programs_follow_the_named_scholarship_unless_it_has_expired(database, sample_rows):
+    question = f"Học phí các ngành của {sample_rows[0].title}?"
+    load(database, page(program()))
+    named = run_tool(database, ask(question, "rag"), TODAY)
+    assert [doc.scholarshipId for doc in named] == [SCHOLARSHIP]
+    with database() as connection:
+        connection.execute(
+            "UPDATE scholarships SET deadline = '2026-01-01' WHERE id::text = %s", [SCHOLARSHIP]
+        )
+    assert run_tool(database, ask(question, "rag"), TODAY) == []

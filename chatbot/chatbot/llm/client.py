@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import math
 from collections.abc import AsyncIterator
 from typing import Protocol
 
@@ -16,6 +17,8 @@ TIMEOUT_SECONDS = 60.0
 RATE_LIMIT_RETRIES = 2
 # Tổng thời gian chờ hạn mức của một lần gọi. Dài hơn (hết lượt ngày: retry-after hàng phút) thì báo ngay
 RATE_LIMIT_MAX_WAIT_S = 10.0
+# https://console.groq.com/docs/spend-limits
+SPEND_BLOCKED_CODE = "blocked_api_access"
 
 
 class LlmLimited(Exception):
@@ -24,6 +27,27 @@ class LlmLimited(Exception):
     def __init__(self, retry_after: float) -> None:
         super().__init__(f"hết hạn mức LLM, thử lại sau {retry_after:.0f} s")
         self.retry_after = retry_after
+
+
+class LlmBlocked(LlmLimited):
+    """Chạm trần chi tiêu: Groq chặn cả tổ chức tới đầu tháng sau hoặc tới khi nâng trần."""
+
+    def __init__(self) -> None:
+        Exception.__init__(self, "Groq chặn vì chạm trần chi tiêu")
+        self.retry_after = math.inf
+
+
+async def raise_if_blocked(response: httpx.Response) -> None:
+    """Trần chi tiêu trả 400 kèm mã, giống lỗi cú pháp ở status: phải đọc nội dung mới phân biệt được."""
+    if response.status_code != 400:
+        return
+    await response.aread()
+    try:
+        code = response.json()["error"]["code"]
+    except (ValueError, KeyError, TypeError):
+        return
+    if code == SPEND_BLOCKED_CODE:
+        raise LlmBlocked()
 
 
 class ChatModel(Protocol):
@@ -94,6 +118,7 @@ class OpenAICompatibleChat:
                 if pause := await self._wait_if_rate_limited(response, attempt, waited):
                     waited += pause
                     continue
+                await raise_if_blocked(response)
                 response.raise_for_status()
                 async for line in response.aiter_lines():
                     if (token := parse_stream_line(line)) is not None:
@@ -124,6 +149,7 @@ class OpenAICompatibleChat:
             if not pause:
                 break
             waited += pause
+        await raise_if_blocked(response)
         response.raise_for_status()
         payload = response.json()
         record_usage(payload.get("usage"))

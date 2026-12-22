@@ -1,4 +1,4 @@
-"""Ghi một dòng turn_metrics mỗi lượt live (migration 002, cột lỗi / 429 ở 004).
+"""Ghi một dòng turn_metrics mỗi lượt live (migration 002, 004, 005) và câu hỏi trượt nếu được đồng ý.
 
 Lỗi ghi không được làm hỏng câu trả lời.
 """
@@ -11,14 +11,19 @@ from collections.abc import Callable
 import psycopg
 from psycopg.types.json import Jsonb
 
+from chatbot.llm.redact import redact_pii
 from chatbot.schemas.chat import ChatRequest
 from chatbot.telemetry.metrics import TurnMetrics
+from chatbot.telemetry.outcome import FAILED, classify
+from chatbot.telemetry.pricing import cost_usd
 
 logger = logging.getLogger("scholarsgo.chatbot")
 INSERT_SQL = (
     "INSERT INTO turn_metrics (conversation_hash, variant, intent, latency_ms, tokens_in, tokens_out, "
-    "tool_calls, model, error_code, rate_limited) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+    "tool_calls, model, error_code, rate_limited, outcome, cost_usd) "
+    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
 )
+SAMPLE_SQL = "INSERT INTO question_samples (text_masked, outcome, intent) VALUES (%s, %s, %s)"
 
 
 def conversation_hash(conversation_id: str | None) -> str | None:
@@ -38,18 +43,31 @@ def turn_params(request: ChatRequest, metrics: TurnMetrics, model: str, variant:
         model,
         metrics.error_code,
         metrics.rate_limited,
+        classify(metrics),
+        cost_usd(model, metrics.tokens_in, metrics.tokens_out),
     )
 
 
-def _insert(connect: Callable[[], psycopg.Connection], params: tuple) -> None:
+def failed_question(request: ChatRequest, metrics: TurnMetrics) -> tuple | None:
+    """Câu trượt để bổ sung dữ liệu / goldset; None khi người dùng chưa đồng ý hoặc lượt không trượt."""
+    outcome = classify(metrics)
+    if not request.shareQuestion or outcome not in FAILED:
+        return None
+    return (redact_pii(request.message), outcome, metrics.intent)
+
+
+def _insert(connect: Callable[[], psycopg.Connection], params: tuple, sample: tuple | None) -> None:
     with connect() as connection:
         connection.execute(INSERT_SQL, params)
+        if sample:
+            connection.execute(SAMPLE_SQL, sample)
 
 
 def make_record_turn(connect: Callable[[], psycopg.Connection], model: str, variant: str):
     async def record_turn(request: ChatRequest, metrics: TurnMetrics) -> None:
         try:
-            await asyncio.to_thread(_insert, connect, turn_params(request, metrics, model, variant))
+            params = turn_params(request, metrics, model, variant)
+            await asyncio.to_thread(_insert, connect, params, failed_question(request, metrics))
         except Exception as exc:
             # Postgres tắt / lỗi schema: chỉ mất số đo, người dùng vẫn có câu trả lời
             logger.warning("turn_metrics không ghi được: %s", type(exc).__name__)

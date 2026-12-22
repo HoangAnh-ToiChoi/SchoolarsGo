@@ -55,6 +55,8 @@ class ChatRequest(ContractModel):
     message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
     history: list[Turn] = Field(default_factory=list, max_length=MAX_HISTORY_MESSAGES)
     profile: Profile = Field(default_factory=Profile)
+    # true khi người dùng đã tích ô đồng ý thứ hai (thiết kế mục 6): câu trượt được lưu sau khi che PII
+    shareQuestion: bool = False
 
 
 class HealthResponse(ContractModel):

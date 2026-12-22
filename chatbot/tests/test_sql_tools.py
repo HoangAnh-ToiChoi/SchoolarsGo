@@ -29,7 +29,7 @@ def test_search_query_uses_placeholders_only():
     sql, params = search_query(filters, TODAY)
     assert INJECTION not in sql and "Master" not in sql
     assert sql.count("%s") == len(params)
-    assert params == [TODAY, INJECTION, "Master", after, 6.5, 3.2, 5]
+    assert params == [TODAY, INJECTION, "Master", after, 6.5, 3.2, INJECTION, 5]
     assert OPEN_SQL in sql and "SELECT *" not in sql and sql.endswith("LIMIT %s")
 
 
@@ -37,6 +37,15 @@ def test_search_query_without_filters_only_open_rule():
     sql, params = search_query(Filters(), TODAY)
     assert params == [TODAY, 5]
     assert "country" not in sql.split("WHERE")[1]
+
+
+def test_asked_country_comes_before_international():
+    sql, params = search_query(Filters(country="South Korea"), TODAY)
+    assert sql.index("lower(country) = lower(%s)) DESC") < sql.index("deadline ASC")
+    assert params == [TODAY, "South Korea", "South Korea", 5]
+    assert search_query(Filters(degree="PhD"), TODAY)[0].endswith(
+        "ORDER BY deadline ASC NULLS LAST, title LIMIT %s"
+    )
 
 
 def test_by_id_query_is_parameterized():

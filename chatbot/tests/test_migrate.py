@@ -64,3 +64,8 @@ def test_grafana_reader_only_selects_turn_metrics():
     sql = (MIGRATIONS_DIR / "003_grafanaReader.sql").read_text(encoding="utf-8")
     grants = re.findall(r"GRANT (\w+) ON (?:SCHEMA )?(\S+) TO", sql)
     assert grants == [("USAGE", "%I"), ("SELECT", "turn_metrics")]
+
+
+def test_grafana_reader_never_reads_question_text():
+    later = (MIGRATIONS_DIR / "005_turnOutcome.sql").read_text(encoding="utf-8")
+    assert re.findall(r"GRANT (\w+) ON (\S+) TO grafana_reader", later) == [("SELECT", "index_runs")]

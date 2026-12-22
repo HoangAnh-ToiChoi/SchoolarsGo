@@ -732,6 +732,10 @@
     "notJudged": 1
    }
   },
+  "handledAll": {
+   "handled": 4,
+   "n": 4
+  },
   "refusal": {
    "noData": {
     "n": 1,
@@ -754,6 +758,29 @@
    "n": 25,
    "refused": 25
   }
+ },
+ "cost": {
+  "perAnswerUsd": null,
+  "priceDate": "2026-12-22",
+  "stages": {
+   "generate": {
+    "model": "openai/gpt-oss-20b",
+    "n": 18,
+    "noTokens": 18,
+    "tokensIn": 0,
+    "tokensOut": 0,
+    "usd": null
+   },
+   "understand": {
+    "model": "openai/gpt-oss-20b",
+    "n": 47,
+    "noTokens": 47,
+    "tokensIn": 0,
+    "tokensOut": 0,
+    "usd": null
+   }
+  },
+  "totalUsd": null
  },
  "latency": {
   "errors": 0,
@@ -813,6 +840,7 @@
    47
   ]
  },
+ "quotaDamaged": [],
  "retrieval": {
   "bge": {
    "all": {

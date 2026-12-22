@@ -12,9 +12,11 @@ from pathlib import Path
 from chatbot import factory
 from chatbot.config.settings import Settings, get_settings
 from chatbot.evaluation import score
+from chatbot.evaluation.cost import cost_table
 from chatbot.evaluation.judge import JUDGE_SYSTEM_PROMPT, JUDGE_VERSION
+from chatbot.evaluation.loop import BLOCKED_EXIT, QUOTA_EXIT
 from chatbot.evaluation.pipeline import EvalPipeline, make_judge_chat
-from chatbot.evaluation.quota import PacedChat, QuotaExhausted
+from chatbot.evaluation.quota import PacedChat, QuotaExhausted, SpendBlocked
 from chatbot.evaluation.report import render
 from chatbot.evaluation.runner import available_variants
 from chatbot.evaluation.stages import VARIANTS
@@ -123,6 +125,7 @@ def summarize(items: list[dict], store: RunStore, variant: str) -> dict:
         "answers": score.answer_table(rows),
         "answerRows": rows,
         "latency": score.latency_table(store, variant),
+        "cost": cost_table(store),
     }
 
 
@@ -137,7 +140,10 @@ def run(args: argparse.Namespace) -> None:
         asyncio.run(run_stages(args, pipeline, settings))
     except QuotaExhausted as exc:
         print(f"Dừng: {exc}. Tiến độ đã lưu, chạy lại cùng lệnh để tiếp.", file=sys.stderr)
-        status = 2
+        status = QUOTA_EXIT
+    except SpendBlocked as exc:
+        print(f"Dừng: {exc}. Tiến độ đã lưu, nâng trần chi tiêu rồi chạy lại cùng lệnh.", file=sys.stderr)
+        status = BLOCKED_EXIT
     summary = summarize(items, store, args.variant)
     store.write_json("summary.json", summary)
     text = render(args.name, summary)

@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator
 
 import httpx
 
-from chatbot.llm.client import LlmLimited, Message, OpenAICompatibleChat
+from chatbot.llm.client import LlmBlocked, LlmLimited, Message, OpenAICompatibleChat
 
 # Một câu (prompt + trả lời) thường dưới mức này; còn ít hơn thì chờ hồi để không dính 429 giữa câu
 TOKENS_PER_CALL = 5000
@@ -20,6 +20,14 @@ class QuotaExhausted(Exception):
     def __init__(self, retry_after: float) -> None:
         super().__init__(f"hết hạn mức Groq, thử lại sau {retry_after:.0f} s")
         self.retry_after = retry_after
+
+
+class SpendBlocked(Exception):
+    """Chạm trần chi tiêu. Không phải QuotaExhausted: chờ rồi gọi lại chỉ nhận đúng lỗi này."""
+
+
+def quota_error(exc: LlmLimited) -> Exception:
+    return SpendBlocked(str(exc)) if isinstance(exc, LlmBlocked) else QuotaExhausted(exc.retry_after)
 
 
 def pace_seconds(headers: dict, need: int = TOKENS_PER_CALL) -> float:
@@ -57,11 +65,11 @@ class PacedChat:
         try:
             return await self._chat.complete_json(messages, schema)
         except LlmLimited as exc:
-            raise QuotaExhausted(exc.retry_after) from exc
+            raise quota_error(exc) from exc
 
     async def stream(self, messages: list[Message]) -> AsyncIterator[str]:
         try:
             async for token in self._chat.stream(messages):
                 yield token
         except LlmLimited as exc:
-            raise QuotaExhausted(exc.retry_after) from exc
+            raise quota_error(exc) from exc

@@ -77,6 +77,29 @@ uv run --env-file .env python -m chatbot.cli syncDb --source api --full
 
 Mốc (`sync_state['scholarshipsApiCursor']`) chỉ tiến sau khi một trang đã ghi xong, nên mất mạng / khóa sai thì chạy lại là tiếp từ trang cuối thành công. Chưa có mốc thì tiếp từ `scholarshipsSyncedAt` của lần `syncDb` bằng file; chưa có `.data/scholarships.jsonl` thì kéo từ đầu.
 
+### Cập nhật index định kỳ (`refresh`)
+
+Một lệnh cho lịch chạy hằng ngày: `syncDb --source api` + encode chunk đổi + nạp Qdrant, Chủ nhật kéo trọn (gỡ học bổng đã xóa hẳn), xóa câu hỏi mẫu quá 90 ngày, ghi một dòng `index_runs` (Grafana: "Nhật ký cập nhật index"). Khóa `.data/refresh.lock` chặn hai lượt chạy chồng; trong 10 phút qua có lượt chat thì hoãn encode tới lượt sau để không nạp bge-m3 thứ hai lúc đang phục vụ.
+
+```bash
+CHATBOT_MODE=live uv run --env-file .env python -m chatbot.cli refresh            # --full | --no-encode
+# Lịch 03:30 mỗi ngày (macOS): sửa __CHATBOT_DIR__, __UV__ trong mẫu rồi nạp
+sed -e "s#__CHATBOT_DIR__#$PWD#g" -e "s#__UV__#$(which uv)#g" scripts/refreshIndex.plist \
+  > ~/Library/LaunchAgents/vn.scholarsgo.chatbot.refresh.plist
+launchctl load ~/Library/LaunchAgents/vn.scholarsgo.chatbot.refresh.plist   # gỡ: launchctl unload …
+```
+
+Bản đóng băng cho eval (tag `chatbotEvalLock-20261223`) không bị lệnh này đụng: eval chạy trên ảnh chụp dữ liệu đã gắn tag, không đọc Qdrant đang phục vụ.
+
+### Theo dõi chi phí và câu hỏi trượt
+
+Migration 005 thêm vào `turn_metrics`: `outcome` (`answered`, `noAnswer` = câu trả lời mở đầu bằng "chưa có thông tin…" trong 120 ký tự đầu, `noDocs`, `outOfScope`, `limited`, `error`, `aborted`) và `cost_usd` tính từ bảng giá duy nhất `telemetry/pricing.py` (null khi model không có giá, vd. Ollama). Luật 120 ký tự đo trên các lượt eval dev: 0 sót, tối đa 1 báo nhầm mỗi lượt so với giám khảo. Câu hỏi trượt chỉ được lưu vào `question_samples` (đã che SĐT, email, số giấy tờ, không user_id) khi Express gửi `shareQuestion: true`, tức người dùng đã tích ô đồng ý thứ hai; mặc định false. Grafana có thêm chi phí tổng / mỗi lượt / theo ngày, tỷ lệ và loại lượt trượt; role `grafana_reader` không đọc được `question_samples`. Xem câu trượt (trên máy, không đưa lên GitHub):
+
+```bash
+docker compose exec -T postgres psql -U chatbot -d chatbot -c \
+  "SELECT created_at, outcome, intent, text_masked FROM question_samples ORDER BY created_at DESC LIMIT 50"
+```
+
 ## Hợp đồng với Express
 
 File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock).
@@ -126,7 +149,9 @@ uv run --env-file .env python -m chatbot.cli eval --name devRaw --split dev --ra
 ```
 
 - **Kết quả** ở `eval/results/<name>/`: `config.json` (commit, model + revision, hash goldset / chỉ mục / prompt), `corpus.json` (ảnh chụp chỉ mục), mỗi giai đoạn một `.jsonl` (số thô từng câu), `summary.json`, `report.md`. Chạy lại cùng lệnh thì làm tiếp câu còn thiếu; cấu hình khác lần trước thì dừng.
-- **Hạn mức Groq** (đo 22/12: 100 lượt gọi / ngày / model, 8000 token / phút): hết lượt ngày thì lưu tiến độ, thoát mã 2; `--wait` để chờ hồi (~1 lượt / 14,4 phút); `--reserve N` chừa N lượt cho người đang chat.
+- **Hạn mức Groq** (gói miễn phí, đo 22/12: 100 lượt gọi / ngày / model, 8000 token / phút): hết lượt ngày thì lưu tiến độ, thoát mã 2; `--wait` để chờ hồi (~1 lượt / 14,4 phút); `--reserve N` chừa N lượt cho người đang chat.
+- **Giá Groq gói trả tiền** (USD / 1 triệu token vào / ra, [console.groq.com/docs/models](https://console.groq.com/docs/models), xem 22/12/2026): `gpt-oss-20b` 0,17 / 0,36; `gpt-oss-120b` 0,33 / 0,71; `qwen/qwen3.8-27b` 0,80 / 4,00 (bản preview). Giới hạn 250K token / phút, 1K lượt / phút. Bảng giá trong code: `chatbot/evaluation/cost.py`; `report.md` có mục chi phí mỗi câu và cả lượt.
+- **Trần chi tiêu Groq**: chạm trần thì mọi khóa nhận HTTP 400 mã `blocked_api_access` ([tài liệu](https://console.groq.com/docs/spend-limits)). Chatbot trả `CHATBOT_LLM_LIMITED` để Express về chế độ cơ bản; `eval` lưu tiến độ, thoát mã 3; `evalLoop` dừng hẳn, nâng trần rồi chạy lại `start`.
 - **Chạy nền nhiều ngày** (`evalLoop`): mỗi đợt tối đa `--batch` câu, trả lời xong câu đã hiểu rồi mới hiểu câu mới; hết lượt thì nghỉ `--pause` giây. Tắt máy thì chạy lại đúng lệnh `start` là tiếp. Đĩa còn dưới 2,5 GB thì chưa nạp model.
 
 ```bash

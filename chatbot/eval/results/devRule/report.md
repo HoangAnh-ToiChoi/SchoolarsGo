@@ -53,6 +53,7 @@ Tiến độ: understand 47/47 · retrieve 47/47 · rerank 0/47 · generate 47/4
 | outOfScope | 3/3 |
 | stale | 0/0 |
 | **Từ chối đúng, tổng** | 4/4 |
+| **Xử lý đúng câu không có đáp án** (từ chối, hoặc nói đúng là đã hết hạn) | 4/4 |
 | Từ chối nhầm câu có đáp án | 25/25 |
 
 ## Độ trễ (ghép từ các bước)
@@ -67,3 +68,12 @@ Tiến độ: understand 47/47 · retrieve 47/47 · rerank 0/47 · generate 47/4
 | total:sql | 18 | 0.0 s | 0.0 s |
 
 Không tính 0 lượt dính 429 và 0 lượt lỗi.
+
+## Chi phí LLM theo giá niêm yết
+
+| Bước | Model | Số câu gọi LLM | Thiếu số token | Token vào | Token ra | USD |
+| --- | --- | --- | --- | --- | --- | --- |
+| understand | openai/gpt-oss-20b | 47 | 47 | 0 | 0 | — |
+| generate | openai/gpt-oss-20b | 18 | 18 | 0 | 0 | — |
+
+Trả lời một câu (hiểu câu hỏi + trả lời): trung bình —. Cả lượt, kể cả lần chạy lại và giám khảo: —. Giá Groq ngày 2026-12-22.

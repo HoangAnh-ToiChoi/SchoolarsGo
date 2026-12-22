@@ -1,9 +1,10 @@
 """Ablation truy xuất trên split dev. Không gọi Groq, chỉ đọc Qdrant.
 
-    uv run --env-file .env python eval/ablateRetrieval.py encode   # nạp bge-m3, lưu vector câu hỏi
+    CHATBOT_MODE=live uv run --extra encode --env-file .env python eval/ablateRetrieval.py encode
     uv run --env-file .env --with underthesea==9.5.0 python eval/ablateRetrieval.py score
 
-`encode` cần ~3,8 GB RAM: chỉ chạy khi không có bản bge-m3 nào khác đang mở. Ghi eval/results/ablation.json.
+`encode` nạp bge-m3 rồi lưu vector câu hỏi, cần ~3,8 GB RAM: chỉ chạy khi không có bản bge-m3 nào khác mở.
+Ghi eval/results/ablation.json.
 """
 
 import json
@@ -35,6 +36,9 @@ def dev_items() -> list[dict]:
 
 
 def encode() -> None:
+    # Chế độ mock dùng bộ mã hóa giả: số ra vô nghĩa mà không báo lỗi
+    if get_settings().mode != "live":
+        raise SystemExit("cần CHATBOT_MODE=live để dùng bge-m3 thật")
     items = dev_items()
     vectors = factory.make_encoder(get_settings()).encode([item["question"] for item in items])
     rows = {i["id"]: {"dense": v.dense, "sparse": v.sparse} for i, v in zip(items, vectors, strict=True)}
@@ -85,6 +89,8 @@ def score() -> None:
         same_top5 += set(rankings["dense+sparse"][:5]) == set(old[:5])
         for name, ranking in rankings.items():
             rows.setdefault(name, []).append(ablation.score_item(item, ranking, corpus))
+    if same_top5 < len(items) * 0.9:
+        raise SystemExit(f"chỉ {same_top5}/{len(items)} câu khớp top 5 của Qdrant, không ghi số")
     report = {
         "split": "dev",
         "query": "câu gốc, không viết lại, không lọc",

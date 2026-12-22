@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mẫu launchd: cập nhật index 03:30 mỗi ngày (giờ máy). Thay __CHATBOT_DIR__ bằng đường dẫn tuyệt đối tới chatbot/
+     và __UV__ bằng kết quả `which uv`, chép vào ~/Library/LaunchAgents/ rồi `launchctl load` (README mục refresh). -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>vn.scholarsgo.chatbot.refresh</string>
+  <key>WorkingDirectory</key>
+  <string>__CHATBOT_DIR__</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__UV__</string>
+    <string>run</string>
+    <string>--env-file</string>
+    <string>.env</string>
+    <string>python</string>
+    <string>-m</string>
+    <string>chatbot.cli</string>
+    <string>refresh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>CHATBOT_MODE</key>
+    <string>live</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>3</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__CHATBOT_DIR__/.data/refresh.log</string>
+  <key>StandardErrorPath</key>
+  <string>__CHATBOT_DIR__/.data/refresh.log</string>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>Nice</key>
+  <integer>10</integer>
+</dict>
+</plist>

@@ -9,6 +9,10 @@ def number(value: float | None) -> str:
     return "—" if value is None else f"{value:.3f}"
 
 
+def usd(value: float | None) -> str:
+    return "—" if value is None else f"{value:.5f} USD"
+
+
 def seconds(value: float | None) -> str:
     return "—" if value is None else f"{value / 1000:.1f} s"
 
@@ -53,6 +57,9 @@ def answer_section(data: dict) -> str:
     refusal = [[name, f"{row['refused']}/{row['n']}"] for name, row in data["refusal"].items()]
     total, wrong = data["refusalAll"], data["wrongRefusal"]
     refusal.append(["**Từ chối đúng, tổng**", f"{total['refused']}/{total['n']}"])
+    if handled := data.get("handledAll"):
+        label = "**Xử lý đúng câu không có đáp án** (từ chối, hoặc nói đúng là đã hết hạn)"
+        refusal.append([label, f"{handled['handled']}/{handled['n']}"])
     refusal.append(["Từ chối nhầm câu có đáp án", f"{wrong['refused']}/{wrong['n']}"])
     return table(head, rows) + "\n\n" + table(["Từ chối", "Số câu từ chối / đã chấm"], refusal)
 
@@ -61,6 +68,17 @@ def latency_section(data: dict) -> str:
     rows = [[name, r["n"], seconds(r["p50"]), seconds(r["p95"])] for name, r in data["parts"].items()]
     skipped = f"Không tính {data['excludedRateLimited']} lượt dính 429 và {data['errors']} lượt lỗi."
     return table(["Độ trễ", "Số lượt", "p50", "p95"], rows) + "\n\n" + skipped
+
+
+def cost_section(data: dict) -> str:
+    rows = [
+        [name, row["model"], row["n"], row["noTokens"], row["tokensIn"], row["tokensOut"], usd(row["usd"])]
+        for name, row in data["stages"].items()
+    ]
+    head = ["Bước", "Model", "Số câu gọi LLM", "Thiếu số token", "Token vào", "Token ra", "USD"]
+    each = f"Trả lời một câu (hiểu câu hỏi + trả lời): trung bình {usd(data['perAnswerUsd'])}."
+    total = f"Cả lượt, kể cả lần chạy lại và giám khảo: {usd(data['totalUsd'])}."
+    return table(head, rows) + f"\n\n{each} {total} Giá Groq ngày {data['priceDate']}."
 
 
 def render(name: str, summary: dict) -> str:
@@ -76,4 +94,6 @@ def render(name: str, summary: dict) -> str:
     if summary["answers"]["all"]["n"]:
         parts += ["## Câu trả lời", answer_section(summary["answers"])]
         parts += ["## Độ trễ (ghép từ các bước)", latency_section(summary["latency"])]
+    if summary.get("cost"):
+        parts += ["## Chi phí LLM theo giá niêm yết", cost_section(summary["cost"])]
     return "\n\n".join(parts) + "\n"

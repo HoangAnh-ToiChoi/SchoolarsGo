@@ -8,6 +8,7 @@ from chatbot.llm.client import Message
 from chatbot.llm.prompt import source_block
 from chatbot.nodes.generate import number_docs
 from chatbot.schemas.chat import Doc
+from chatbot.telemetry.metrics import start_turn
 
 JUDGE_VERSION = 2
 JUDGE_SCHEMA = {
@@ -59,13 +60,15 @@ def judge_messages(item: dict, answer: str, docs: list[Doc]) -> list[Message]:
 
 async def judge_item(item: dict, answer: str, docs: list[Doc], chat) -> dict:
     await chat.ready()
+    metrics = start_turn()
     verdict = await chat.complete_json(judge_messages(item, answer, docs), JUDGE_SCHEMA)
     if verdict.get("correctness") not in ("correct", "partial", "wrong") or not isinstance(
         verdict.get("refused"), bool
     ):
         raise ValueError("giám khảo trả thiếu trường")
     claims = [{"claim": str(c["claim"]), "supported": c["supported"] is True} for c in verdict["claims"]]
-    return {"id": item["id"], "judgeVersion": JUDGE_VERSION, **verdict, "claims": claims}
+    tokens = [metrics.tokens_in, metrics.tokens_out]
+    return {"id": item["id"], "judgeVersion": JUDGE_VERSION, **verdict, "claims": claims, "tokens": tokens}
 
 
 def faithfulness(verdict: dict) -> float | None:
