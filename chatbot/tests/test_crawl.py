@@ -82,6 +82,14 @@ async def test_redirects_and_other_content(tmp_path):
     assert reasons == ["chuyển hướng sang trang khác", "không phải trang HTML", "HTTP 404"]
 
 
+async def test_pdf_is_kept_only_when_asked(tmp_path):
+    url = "https://s.org/guide"
+    site = Site({"/guide": (200, {"content-type": "application/pdf"}, "%PDF-1.4 x")})
+    assert (await site.crawl([url], tmp_path))[url]["status"] == "skipped"
+    assert (await site.crawl([url], tmp_path, pdf=True))[url]["status"] == "ok"
+    assert (tmp_path / f"{cache_name(url)}.pdf").exists()
+
+
 def test_user_agent_is_generic():
     assert "@" not in USER_AGENT and "scholarsgo" not in USER_AGENT.lower()
 

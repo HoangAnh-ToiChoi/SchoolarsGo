@@ -7,6 +7,7 @@ trang, script, form.
 import re
 import unicodedata
 from html.parser import HTMLParser
+from pathlib import Path
 from urllib.parse import urljoin
 
 SKIP = {
@@ -115,6 +116,13 @@ def page_text(html: str, url: str) -> str:
     parser.close()
     region, whole = max((tidy(part) for part in parser.regions), key=len, default=""), tidy(parser.whole())
     return region if len(region) >= MIN_SHARE * len(whole) else whole
+
+
+def pdf_text(path: Path) -> str:
+    # Chỉ máy làm giàu dữ liệu cần: chatbot đang chạy không đọc PDF
+    from pypdf import PdfReader
+
+    return tidy("\n".join(page.extract_text() or "" for page in PdfReader(path).pages))
 
 
 def plain(text: str) -> str:

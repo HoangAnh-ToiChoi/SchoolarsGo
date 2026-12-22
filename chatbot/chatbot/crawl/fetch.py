@@ -24,6 +24,7 @@ MAX_REDIRECTS = 3
 BLOCKED = {401, 403, 429}
 
 Sleep = Callable[[float], Awaitable[None]]
+PDF = "application/pdf"
 
 
 def host_of(url: str) -> str:
@@ -45,8 +46,9 @@ class SkipPage(Exception):
 class HostFetcher:
     """Mọi yêu cầu tới một host đi lần lượt qua đây, cách nhau ít nhất `delay` giây."""
 
-    def __init__(self, client: httpx.AsyncClient, sleep: Sleep = asyncio.sleep, delay: float = MIN_DELAY_S):
-        self._client, self._sleep, self.delay = client, sleep, delay
+    def __init__(self, client: httpx.AsyncClient, sleep: Sleep = asyncio.sleep, pdf: bool = False):
+        self._client, self._sleep, self.delay = client, sleep, MIN_DELAY_S
+        self._types = ("html", PDF) if pdf else ("html",)
         self._first = True
         self._robots: RobotFileParser | None = None
 
@@ -97,9 +99,13 @@ class HostFetcher:
             raise SkipPage(f"bị chặn (HTTP {response.status_code})", stop_host=True)
         if response.status_code != 200:
             raise SkipPage(f"HTTP {response.status_code}")
-        if "html" not in response.headers.get("content-type", ""):
+        if not any(name in response.headers.get("content-type", "") for name in self._types):
             raise SkipPage("không phải trang HTML")
         return target, response.content
+
+
+def is_pdf(body: bytes) -> bool:
+    return body.lstrip()[:5] == b"%PDF-"
 
 
 def read_index(folder: Path) -> dict[str, dict]:
@@ -119,6 +125,7 @@ async def fetch_all(
     client: httpx.AsyncClient,
     sleep: Sleep = asyncio.sleep,
     refresh: bool = False,
+    pdf: bool = False,
 ) -> dict[str, dict]:
     """Chạy tiếp được: trang đã lấy thì bỏ qua (trừ khi `refresh`); trang lỗi lần trước được thử lại."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -128,7 +135,7 @@ async def fetch_all(
             hosts.setdefault(host_of(url), []).append(url)
 
     async def run_host(pages: list[str]) -> None:
-        fetcher, stopped = HostFetcher(client, sleep), None
+        fetcher, stopped = HostFetcher(client, sleep, pdf), None
         for url in pages:
             row = {"fetchedAt": datetime.now(UTC).isoformat(timespec="seconds")}
             try:
@@ -136,7 +143,7 @@ async def fetch_all(
                     raise SkipPage(f"ngừng host: {stopped}")
                 final, body = await fetcher.fetch(url)
                 digest, old = hashlib.sha256(body).hexdigest(), index.get(url, {}).get("sha256")
-                (folder / f"{cache_name(url)}.html").write_bytes(body)
+                (folder / f"{cache_name(url)}{'.pdf' if is_pdf(body) else '.html'}").write_bytes(body)
                 row |= {"status": "ok", "finalUrl": final, "sha256": digest, "bytes": len(body)}
                 row["changed"] = None if old is None else old != digest
             except SkipPage as skip:

@@ -11,10 +11,17 @@ from chatbot.cli.crawl_pages import OUT, PAGES
 from chatbot.cli.merge_data import read_records
 from chatbot.cli.paths import DATA_DIR
 from chatbot.crawl.fetch import cache_name, fetch_all, make_client
-from chatbot.crawl.text import page_text
+from chatbot.crawl.text import page_text, pdf_text
 from chatbot.data.open_filter import vn_today
 from chatbot.enrich.auto import SAMPLE_SEED, sample
-from chatbot.enrich.expansion import approve_record, by_urgency, pack, page_urls, quote_status, to_item
+from chatbot.enrich.expansion import (
+    all_urls,
+    approve_record,
+    by_urgency,
+    pack,
+    quote_status,
+    to_item,
+)
 
 INPUT = DATA_DIR / "expansionInput.json"
 # Phần chưa trích, để lượt sau không trả tiền lại cho học bổng đã xong
@@ -28,7 +35,14 @@ def write(path: Path, data) -> None:
 
 async def crawl(urls: list[str]) -> dict:
     async with make_client() as client:
-        return await fetch_all(urls, PAGES, client)
+        return await fetch_all(urls, PAGES, client, pdf=True)
+
+
+def saved_text(url: str) -> str:
+    path = PAGES / f"{cache_name(url)}.pdf"
+    if path.exists():
+        return pdf_text(path)
+    return page_text(path.with_suffix(".html").read_text(encoding="utf-8", errors="replace"), url)
 
 
 def pack_records(args: argparse.Namespace) -> None:
@@ -39,13 +53,12 @@ def pack_records(args: argparse.Namespace) -> None:
 
 def build_input(args: argparse.Namespace) -> None:
     records = by_urgency([record for path in args.input for record in read_records(path)], vn_today())
-    index = asyncio.run(crawl([url for record in records for url in page_urls(record)]))
+    index = asyncio.run(crawl([url for record in records for url in all_urls(record)]))
     statuses = {url: row.get("reason", row["status"]) for url, row in index.items()}
     texts = {}
-    for url in {url for record in records for url in page_urls(record)}:
+    for url in {url for record in records for url in all_urls(record)}:
         if index.get(url, {}).get("status") == "ok":
-            html = (PAGES / f"{cache_name(url)}.html").read_text(encoding="utf-8", errors="replace")
-            texts[url] = page_text(html, url)
+            texts[url] = saved_text(url)
     items = [to_item(record, texts, statuses) for record in records]
     missing = [item for item in items if not item["pages"]]
     ready = [item for item in items if item["pages"]]
@@ -65,6 +78,8 @@ def build_input(args: argparse.Namespace) -> None:
         "noPages": [{"title": item["title"], "why": item["officialFetch"]} for item in missing],
     }
     write(OUT / "expansionScan.json", report)
+    # Cho thread thu thập sửa câu trích sai: chỉ có mã học bổng, trường, kết quả
+    write(OUT / "expansionQuotes.json", {r["scholarshipId"]: quote_status(r, texts) for r in records})
     print(json.dumps({key: value for key, value in report.items() if key != "noPages"}, ensure_ascii=False))
 
 

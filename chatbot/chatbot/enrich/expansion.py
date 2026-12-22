@@ -38,6 +38,11 @@ def page_name(title: str) -> str:
     return " ".join(own) or title
 
 
+def all_urls(record: dict) -> list[str]:
+    cited = [item["url"] for items in (record.get("evidence") or {}).values() for item in items]
+    return list(dict.fromkeys(url for url in (record.get("officialUrl"), *cited) if url))
+
+
 def page_urls(record: dict) -> list[str]:
     cited = Counter(item["url"] for items in (record.get("evidence") or {}).values() for item in items)
     # EACEA là danh mục, không phải trang của chương trình: chỉ chứng minh được tên
@@ -45,20 +50,25 @@ def page_urls(record: dict) -> list[str]:
     return list(dict.fromkeys(url for url in (record.get("officialUrl"), *ranked) if url))[:MAX_PAGES]
 
 
-def digest(tokens: list[str]) -> str:
-    return hashlib.sha256(" ".join(tokens).encode()).hexdigest()[:20]
+def squash(text: str) -> str:
+    """Chỉ còn chữ, số và ký hiệu tiền: văn bản PDF hay mất hoặc thừa khoảng trắng."""
+    return words(text).replace(" ", "")
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:20]
 
 
 def fingerprint(quote: str) -> list[list]:
-    """[số từ, mã băm] từng phần câu trích: so được nguyên văn mà không đưa câu của trang lên GitHub."""
-    parts = [words(part).split() for part in re.split(r"\s*(?:…|\.\.\.)\s*", quote)]
+    """[số chữ, mã băm] từng phần câu trích: so được nguyên văn mà không đưa câu của trang lên GitHub."""
+    parts = [squash(part) for part in re.split(r"\s*(?:…|\.\.\.)\s*", quote)]
     return [[len(part), digest(part)] for part in parts if part]
 
 
 def seen(marks: list[list], text: str) -> bool:
-    tokens = words(text).split()
+    page = squash(text)
     return bool(marks) and all(
-        any(digest(tokens[start : start + size]) == mark for start in range(len(tokens) - size + 1))
+        any(digest(page[start : start + size]) == mark for start in range(len(page) - size + 1))
         for size, mark in marks
     )
 
@@ -79,7 +89,16 @@ def pack(record: dict) -> dict:
         name: [{"url": item["url"], "marks": fingerprint(item["quote"])} for item in items]
         for name, items in (record.get("evidence") or {}).items()
     }
-    return {name: record.get(name) for name in (*kept, *TEXT_FIELDS)} | {"evidence": evidence}
+    facts = {name: record.get(name) for name in (*kept, *TEXT_FIELDS)}
+    return {**facts, "country": country_of(record), "evidence": evidence}
+
+
+def country_of(record: dict) -> str | None:
+    """Mỗi thread thu thập ghi nước ở một chỗ; Erasmus Mundus học ở nhiều nước châu Âu."""
+    if record["title"].startswith("Erasmus Mundus "):
+        return "Europe"
+    listed = [source.get("country") for source in record.get("sources") or []]
+    return norm.country(record.get("country") or next(filter(None, listed), None))
 
 
 def next_deadline(record: dict, today: date) -> str:
@@ -101,7 +120,7 @@ def to_item(record: dict, texts: dict[str, str], statuses: dict[str, str]) -> di
         "scholarshipId": record["scholarshipId"],
         "title": record["title"],
         "pageName": page_name(record["title"]),
-        "country": norm.country(record.get("country")) or "",
+        "country": record.get("country") or "",
         "sourceUrl": official or (urls or [""])[0],
         "officialUrl": official,
         "officialFetch": statuses.get(official, "chưa tải"),
@@ -149,7 +168,7 @@ def approve_record(record: dict, result: dict, item: dict, today: date) -> dict:
         "scholarshipId": record["scholarshipId"],
         "title": record["title"],
         "provider": record.get("provider"),
-        "country": item["country"] or None,
+        "country": record.get("country"),
         "recurring": recurring,
         "fields": cross_check(record, decide(result, {**item, "title": item["pageName"]}, today)),
         # Câu tự viết lại: chỉ so được câu trích, chưa qua lượt trích thứ hai nên giữ nhãn chưa kiểm chứng
