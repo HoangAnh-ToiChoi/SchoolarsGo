@@ -4,12 +4,14 @@ Bản ghi thu thập được đọc qua công cụ web có model ở giữa, n�
 chỉ là một ý kiến: code tự tải trang, hai lượt trích độc lập đưa ra giá trị (enrichFacts), rồi so với bản đó.
 """
 
+import hashlib
 import re
 from collections import Counter
 from datetime import date
 
+from chatbot.crawl.text import words
 from chatbot.enrich import normalize as norm
-from chatbot.enrich.auto import decide, on_page, pending, single_values
+from chatbot.enrich.auto import PAST_DEADLINE, decide, pending, single_values
 
 # Trang chính thức + tối đa 2 trang được trích nhiều nhất: đủ hạn nộp và điều kiện mà không phình tiền model
 MAX_PAGES = 3
@@ -24,6 +26,43 @@ def page_urls(record: dict) -> list[str]:
     # EACEA là danh mục, không phải trang của chương trình: chỉ chứng minh được tên
     ranked = [url for url, _ in cited.most_common() if "eacea.ec.europa.eu" not in url]
     return list(dict.fromkeys(url for url in (record.get("officialUrl"), *ranked) if url))[:MAX_PAGES]
+
+
+def digest(tokens: list[str]) -> str:
+    return hashlib.sha256(" ".join(tokens).encode()).hexdigest()[:20]
+
+
+def fingerprint(quote: str) -> list[list]:
+    """[số từ, mã băm] từng phần câu trích: so được nguyên văn mà không đưa câu của trang lên GitHub."""
+    parts = [words(part).split() for part in re.split(r"\s*(?:…|\.\.\.)\s*", quote)]
+    return [[len(part), digest(part)] for part in parts if part]
+
+
+def seen(marks: list[list], text: str) -> bool:
+    tokens = words(text).split()
+    return bool(marks) and all(
+        any(digest(tokens[start : start + size]) == mark for start in range(len(tokens) - size + 1))
+        for size, mark in marks
+    )
+
+
+def pack(record: dict) -> dict:
+    """Phần commit được: URL, sự kiện, câu tự viết lại; câu trích chỉ còn mã băm."""
+    kept = (
+        "scholarshipId",
+        "title",
+        "provider",
+        "country",
+        "officialUrl",
+        "sourceKind",
+        "deadlines",
+        "recurring",
+    )
+    evidence = {
+        name: [{"url": item["url"], "marks": fingerprint(item["quote"])} for item in items]
+        for name, items in (record.get("evidence") or {}).items()
+    }
+    return {name: record.get(name) for name in (*kept, *TEXT_FIELDS)} | {"evidence": evidence}
 
 
 def next_deadline(record: dict, today: date) -> str:
@@ -62,7 +101,7 @@ def quote_status(record: dict, texts: dict[str, str]) -> dict[str, str]:
         if not known:
             result[name] = "noPage"
         else:
-            good = all(on_page(item["quote"], texts[item["url"]]) for item in known)
+            good = all(seen(item["marks"], texts[item["url"]]) for item in known)
             result[name] = "ok" if good and len(known) == len(items) else "notFound"
     return result
 
@@ -71,7 +110,13 @@ def cross_check(record: dict, fields: dict[str, dict]) -> dict[str, dict]:
     """Bản thu thập có hạn nộp khác với hai lượt trích thì hạn chờ người, dù hai lượt kia giống nhau."""
     field = fields.get("deadlines")
     collected = {item["date"] for item in record.get("deadlines") or [] if item["kind"] == "application"}
-    if not field or field["status"] != "autoApproved" or not collected:
+    if not field or not collected:
+        return fields
+    if field.get("why") == PAST_DEADLINE and {item["date"] for item in field["suggestions"]} == collected:
+        # Cả ba lần đọc cùng ra một hạn đã qua: giữ làm hạn kỳ trước, chatbot tự nói là kỳ này đã đóng
+        past = {"status": "autoApproved", "value": field["suggestions"], "sources": field["sources"]}
+        return {**fields, "deadlines": past}
+    if field["status"] != "autoApproved":
         return fields
     if collected <= {value["date"] for value in single_values(field)}:
         return fields
@@ -80,7 +125,7 @@ def cross_check(record: dict, fields: dict[str, dict]) -> dict[str, dict]:
     return {**fields, "deadlines": pending([*field["value"], *known], why, field["sources"])}
 
 
-def approve_record(record: dict, result: dict, item: dict) -> dict:
+def approve_record(record: dict, result: dict, item: dict, today: date) -> dict:
     texts = {page["url"]: page["text"] for page in item["pages"]}
     quotes = quote_status(record, texts)
     recurring = record.get("recurring") if quotes.get("recurring") == "ok" else None
@@ -90,7 +135,7 @@ def approve_record(record: dict, result: dict, item: dict) -> dict:
         "provider": record.get("provider"),
         "country": item["country"] or None,
         "recurring": recurring,
-        "fields": cross_check(record, decide(result, {**item, "title": item["pageName"]})),
+        "fields": cross_check(record, decide(result, {**item, "title": item["pageName"]}, today)),
         # Câu tự viết lại: chỉ so được câu trích, chưa qua lượt trích thứ hai nên giữ nhãn chưa kiểm chứng
         "texts": {
             name: {"value": record[name], "quoteVerified": quotes.get(name) == "ok"}

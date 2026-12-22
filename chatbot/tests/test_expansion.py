@@ -10,6 +10,7 @@ from chatbot.enrich.expansion import (
     approve_record,
     availability,
     by_urgency,
+    pack,
     page_urls,
     quote_status,
     to_item,
@@ -36,7 +37,7 @@ def collected(**changes) -> dict:
             "benefits": [{"url": APPLY, "quote": "Tuition is covered."}],
         },
     }
-    return {**base, **changes}
+    return pack({**base, **changes})
 
 
 def result(day="2027-01-12") -> dict:
@@ -58,7 +59,7 @@ def test_quotes_are_compared_with_the_real_page():
 
 def test_value_agreed_by_everyone_is_approved_and_unproven_text_is_labelled():
     item = to_item(collected(), {SITE: TEXT, APPLY: TEXT}, {SITE: "ok"})
-    record = approve_record(collected(recurring=True), result(), item)
+    record = approve_record(collected(recurring=True), result(), item, TODAY)
     assert record["fields"]["deadlines"]["status"] == "autoApproved"
     assert record["texts"]["benefits"] == {"value": ["Học phí"], "quoteVerified": False}
     # recurring không có câu trích trên trang thì coi như chưa rõ
@@ -68,13 +69,33 @@ def test_value_agreed_by_everyone_is_approved_and_unproven_text_is_labelled():
 def test_deadline_that_differs_from_the_collected_one_waits_for_a_person():
     item = to_item(collected(), {APPLY: TEXT}, {SITE: "HTTP 403"})
     other = collected(deadlines=[{"kind": "application", "date": "2027-01-15", "appliesTo": ""}])
-    field = approve_record(other, result(), item)["fields"]["deadlines"]
+    field = approve_record(other, result(), item, TODAY)["fields"]["deadlines"]
     assert field["status"] == "pending" and field["why"] == "hạn khác với bản thu thập"
+
+
+def test_public_file_holds_no_quote_but_still_proves_it():
+    record = collected()
+    assert QUOTE not in json.dumps(record) and record["benefits"] == ["Học phí"]
+    joined = pack({"evidence": {"cycle": [{"url": SITE, "quote": "VEGA Master … all countries may apply"}]}})
+    assert quote_status(joined, {SITE: TEXT}) == {"cycle": "ok"}
+
+
+def test_past_deadline_seen_by_everyone_is_kept_as_the_previous_round():
+    quote = "Applications closed on 12 January 2026."
+    text = f"VEGA Master\n{quote}"
+    past = result("2026-01-12")
+    for run in ("raw", "second", "kept"):
+        past[run]["evidence"] = {"deadlines": [{"url": APPLY, "quote": quote}]}
+    known = collected(deadlines=[{"kind": "application", "date": "2026-01-12", "appliesTo": ""}])
+    item = to_item(known, {APPLY: text}, {})
+    assert approve_record(known, past, item, TODAY)["fields"]["deadlines"]["status"] == "autoApproved"
+    unknown = collected(deadlines=[])
+    assert approve_record(unknown, past, item, TODAY)["fields"]["deadlines"]["status"] == "pending"
 
 
 def test_press_page_never_proves_a_value():
     item = to_item(collected(sourceKind="press"), {APPLY: TEXT}, {})
-    assert approve_record(collected(), result(), item)["fields"]["deadlines"]["status"] == "pending"
+    assert approve_record(collected(), result(), item, TODAY)["fields"]["deadlines"]["status"] == "pending"
 
 
 def test_nearest_deadline_goes_first():
@@ -104,11 +125,14 @@ def test_commands_end_to_end(tmp_path, monkeypatch):
 
     monkeypatch.setattr(expand, "crawl", no_network)
     source, facts = tmp_path / "erasmus.json", tmp_path / "facts.json"
-    source.write_text(json.dumps([collected()]), encoding="utf-8")
+    raw = {**collected(), "evidence": {"deadlines": [{"url": APPLY, "quote": QUOTE}]}}
+    source.write_text(json.dumps([raw]), encoding="utf-8")
+    packed = tmp_path / "expansion.json"
+    main(["expandPack", "--in", str(source), "--out", str(packed)])
     facts.write_text(json.dumps({"results": [result()]}), encoding="utf-8")
-    main(["expandInput", "--in", str(source)])
+    main(["expandInput", "--in", str(packed)])
     sheet = tmp_path / "sheet.html"
-    main(["expandApprove", "--in", str(source), "--results", str(facts), "--sheet", str(sheet)])
+    main(["expandApprove", "--in", str(packed), "--results", str(facts), "--sheet", str(sheet)])
     (record,) = json.loads((tmp_path / "crawl" / "approvedExpansion.json").read_text(encoding="utf-8"))
     assert record["fields"]["deadlines"]["value"][0]["date"] == "2027-01-12" and sheet.exists()
     # Văn bản trang bên thứ ba không được lọt vào thư mục commit

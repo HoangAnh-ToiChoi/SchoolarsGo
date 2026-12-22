@@ -1,4 +1,4 @@
-"""Kiểm nguồn mở rộng: `expandInput` tải trang gốc, rồi `enrichFacts`, rồi `expandApprove`."""
+"""Kiểm nguồn mở rộng: `expandPack`, `expandInput` (tải trang gốc), `enrichFacts`, `expandApprove`."""
 
 import argparse
 import asyncio
@@ -6,6 +6,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from chatbot.cli.auto_approve import read, stored_fields
 from chatbot.cli.crawl_pages import OUT, PAGES
 from chatbot.cli.merge_data import read_records
 from chatbot.cli.paths import DATA_DIR
@@ -13,13 +14,9 @@ from chatbot.crawl.fetch import cache_name, fetch_all, make_client
 from chatbot.crawl.text import page_text
 from chatbot.data.open_filter import vn_today
 from chatbot.enrich.auto import SAMPLE_SEED, sample
-from chatbot.enrich.expansion import approve_record, by_urgency, page_urls, quote_status, to_item
+from chatbot.enrich.expansion import approve_record, by_urgency, pack, page_urls, quote_status, to_item
 
 INPUT = DATA_DIR / "expansionInput.json"
-
-
-def read(path: Path):
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write(path: Path, data) -> None:
@@ -30,6 +27,12 @@ def write(path: Path, data) -> None:
 async def crawl(urls: list[str]) -> dict:
     async with make_client() as client:
         return await fetch_all(urls, PAGES, client)
+
+
+def pack_records(args: argparse.Namespace) -> None:
+    records = by_urgency([record for path in args.input for record in read_records(path)], vn_today())
+    write(args.out, [pack(record) for record in records])
+    print(f"{len(records)} bản ghi → {args.out}")
 
 
 def build_input(args: argparse.Namespace) -> None:
@@ -68,7 +71,7 @@ def approve(args: argparse.Namespace) -> None:
     records, proofs = [], {}
     for result in sorted(results, key=lambda row: row["scholarshipId"]):
         key = result["scholarshipId"]
-        records.append(approve_record(collected[key], result, items[key]))
+        records.append(approve_record(collected[key], result, items[key], vn_today()))
         evidence: dict[str, list] = {}
         for part in ("kept", "raw", "second"):
             for name, quotes in result[part]["evidence"].items():
@@ -79,7 +82,8 @@ def approve(args: argparse.Namespace) -> None:
         rows = batch_rows(records, proofs, picked, {"flags": {}, "duplicates": []}, vn_today())
         write_page(rows, args.sheet, BATCH_GUIDE)
         print(f"bảng duyệt {len(rows)} dòng")
-    write(OUT / "approvedExpansion.json", records)
+    slim = [{**record, "fields": stored_fields(record["fields"])} for record in records]
+    write(OUT / "approvedExpansion.json", slim)
     table: dict[str, Counter] = {}
     for record in records:
         for name, field in record["fields"].items():
@@ -91,11 +95,15 @@ def approve(args: argparse.Namespace) -> None:
 
 
 def register(commands: argparse._SubParsersAction) -> None:
+    packing = commands.add_parser("expandPack", help="gộp bản thu thập thành file commit được, bỏ câu trích")
+    packing.add_argument("--in", dest="input", type=Path, nargs="+", required=True, help="expansion/*.json")
+    packing.add_argument("--out", type=Path, default=OUT / "expansion.json")
+    packing.set_defaults(handler=pack_records)
     first = commands.add_parser("expandInput", help="tải trang gốc của nguồn mở rộng, so câu trích")
-    first.add_argument("--in", dest="input", type=Path, nargs="+", required=True, help="expansion/*.json")
+    first.add_argument("--in", dest="input", type=Path, nargs="+", default=[OUT / "expansion.json"])
     first.set_defaults(handler=build_input)
     second = commands.add_parser("expandApprove", help="máy tự duyệt nguồn mở rộng sau enrichFacts")
-    second.add_argument("--in", dest="input", type=Path, nargs="+", required=True, help="expansion/*.json")
+    second.add_argument("--in", dest="input", type=Path, nargs="+", default=[OUT / "expansion.json"])
     second.add_argument("--results", type=Path, nargs="+", required=True, help="kết quả enrichFacts")
     second.add_argument("--sheet", type=Path, help="bảng duyệt .html, đặt tên mới mỗi lần")
     second.set_defaults(handler=approve)

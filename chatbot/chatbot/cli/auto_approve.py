@@ -15,6 +15,10 @@ def read(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def stored_fields(fields: dict[str, dict]) -> dict[str, dict]:
+    return {name: {key: field[key] for key in STORED_KEYS if key in field} for name, field in fields.items()}
+
+
 def load_items(inputs: list[Path], version: Path) -> dict[str, dict]:
     """Trang (có văn bản) của từng học bổng, kèm nước và kết quả lấy trang chính thức."""
     rows = {row["id"]: row for row in read(version)["scholarships"]}
@@ -63,16 +67,7 @@ def run(args: argparse.Namespace) -> None:
     rows = batch_rows(records, proofs, picked, read(OUT / "openScan.json"), today)
     if args.sheet:
         write_page(rows, args.sheet, BATCH_GUIDE)
-    slim = [
-        {
-            **record,
-            "fields": {
-                name: {key: field[key] for key in STORED_KEYS if key in field}
-                for name, field in record["fields"].items()
-            },
-        }  # fmt: skip
-        for record in records
-    ]
+    slim = [{**record, "fields": stored_fields(record["fields"])} for record in records]
     path.write_text(json.dumps(slim, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     fields = [(name, field) for record in records for name, field in record["fields"].items()]
     values = Counter()

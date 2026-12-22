@@ -33,6 +33,7 @@ OTHER_DATE = re.compile(
     r"\bnotif|\bresults?\b|interview",
     re.I,
 )
+PAST_DEADLINE = "hạn đã qua, có thể trang chưa cập nhật kỳ mới"
 SAMPLE_SEED, SAMPLE_SHARE = 20261223, 0.10
 
 
@@ -186,7 +187,7 @@ def doubtful_deadline(field: dict, quotes: list[str], today: date) -> str | None
     if len(general) > 1:
         return "trang có nhiều hạn khác nhau, chưa rõ hạn nào của học bổng này"
     if any(item["date"] < today.isoformat() for item in field["value"]):
-        return "hạn đã qua, có thể trang chưa cập nhật kỳ mới"
+        return PAST_DEADLINE
     if any(OTHER_DATE.search(quote) for quote in quotes):
         return "câu trích có thể nói về mốc khác, không phải hạn nộp học bổng"
     return None
