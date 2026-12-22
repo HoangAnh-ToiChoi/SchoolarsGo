@@ -37,6 +37,13 @@ OTHER_DATE = re.compile(
 )
 # "đến 17/01, 00:00" nghĩa là ngày nộp cuối là 16/01
 MIDNIGHT = re.compile(r"(?<!\d)0?0[:.]00(?!\d)|\b12(?::00)? ?a\.?m\b", re.I)
+# "before 1 May": ngày nộp cuối là 30/04. Không tính "on or before 1 May" và "before 13:00 on 1 May"
+MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
+BEFORE_DATE = re.compile(
+    r"(?<!or )\bbefore (?:the )?(?:[a-z]+day,? (?:the )?)?"
+    rf"(?:\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH}|{MONTH}\.? \d|\d{{1,2}}[./-]\d{{1,2}}[./-]\d|\d{{4}}-\d)",
+    re.I,
+)
 PAST_DEADLINE = "hạn đã qua, có thể trang chưa cập nhật kỳ mới"
 SAMPLE_SEED, SAMPLE_SHARE = 20261223, 0.10
 
@@ -194,6 +201,8 @@ def doubtful_deadline(field: dict, quotes: list[str], today: date) -> str | None
         return "trang có nhiều hạn khác nhau, chưa rõ hạn nào của học bổng này"
     if any(MIDNIGHT.search(quote) for quote in quotes):
         return "đóng đơn lúc 0 giờ: ngày nộp cuối có thể là hôm trước"
+    if any(BEFORE_DATE.search(quote) for quote in quotes):
+        return "trang ghi phải nộp trước ngày này: ngày nộp cuối là hôm trước"
     if any(OTHER_DATE.search(quote) for quote in quotes):
         return "câu trích có thể nói về mốc khác, không phải hạn nộp học bổng"
     # Xét sau cùng: expansion.cross_check chấp nhận hạn đã qua khi ngoài lý do này không còn nghi vấn nào

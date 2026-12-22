@@ -33,8 +33,14 @@ def plain_row(row: dict) -> ScholarshipRow:
     return ScholarshipRow(**{name: row[name] for name in ScholarshipRow.model_fields if name in row})
 
 
-def build_rows(old: dict, approved: list, expansion: list, collected: dict, today) -> dict[str, list]:
-    """`old`: học bổng v1 đang phục vụ theo id. Trả `rows`, cùng id các học bổng mới phải chờ người."""
+def build_rows(
+    old: dict, approved: list, expansion: list, collected: dict, today, hold: dict[str, str] | None = None
+) -> dict[str, list]:
+    """`old`: học bổng v1 đang phục vụ theo id. `hold`: id bị giữ lại kèm lý do, dù là học bổng cũ.
+
+    Trả `rows`, cùng id các học bổng phải chờ người.
+    """
+    hold = hold or {}
     extras = {item["scholarshipId"]: item for item in expansion}
     flat = [flatten(record, old[record["scholarshipId"]]) for record in approved]
     flat += [flatten(record, record) for record in expansion]
@@ -50,12 +56,12 @@ def build_rows(old: dict, approved: list, expansion: list, collected: dict, toda
             "collected": collected.get(key, {}).get("deadlines"),
         }
         shown = restore_links(record, raw[key])
-        if key not in old and not usable(shown, about, today):
+        if key in hold or key not in old and not usable(shown, about, today):
             waiting.append(key)
             continue
         rows.append(to_row(shown, old.get(key), about, today))
     # Học bổng chưa lấy được trang nào: giữ nguyên dữ liệu v1
-    rows += [plain_row(row) for key, row in old.items() if key not in raw]
+    rows += [plain_row(row) for key, row in old.items() if key not in raw and key not in hold]
     return {"rows": rows, "waiting": waiting}
 
 
@@ -65,7 +71,9 @@ def build(args: argparse.Namespace) -> None:
     old = {row["id"]: row for row in version["scholarships"] if row["id"] in served}
     approved, expansion = read(args.approved), read(args.expansion)
     collected = {item["scholarshipId"]: item for item in read(args.collected)}
-    built = build_rows(old, approved, expansion, collected, today)
+    built = build_rows(
+        old, approved, expansion, collected, today, read(args.hold) if args.hold.exists() else {}
+    )
     # v1 chỉ đưa học bổng còn mở vào index. Học bổng đã hết hạn vẫn phải ở trong bảng để trả lời "đã hết hạn"
     ended = [plain_row(row) for row in version["scholarships"] if row["id"] not in served]
     rows = built["rows"] + [row for row in ended if not is_open(row, today)]
@@ -119,6 +127,7 @@ def register(commands: argparse._SubParsersAction) -> None:
     parser.add_argument("--approved", type=Path, default=OUT / "approvedV2.json")
     parser.add_argument("--expansion", type=Path, default=OUT / "approvedExpansion.json")
     parser.add_argument("--collected", type=Path, default=OUT / "expansion.json")
+    parser.add_argument("--hold", type=Path, default=OUT / "v2Hold.json", help="{id: lý do} giữ ngoài bản v2")
     parser.add_argument("--handbook", type=Path, default=Path("handbook"))
     parser.add_argument("--out", type=Path, default=V2)
     parser.set_defaults(handler=build)

@@ -23,4 +23,5 @@ NOT_SCHOLARSHIP = re.compile(
 
 
 def is_scholarship(row: ScholarshipRow) -> bool:
-    return not NOT_SCHOLARSHIP.search(row.title)
+    # Nguồn mở rộng được chọn từng mục, chưa có trang trong app (không slug): "Kubota Fund" là học bổng
+    return row.slug is None or not NOT_SCHOLARSHIP.search(row.title)

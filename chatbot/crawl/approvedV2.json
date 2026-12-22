@@ -1792,14 +1792,8 @@
   "title": "MIDE Master's Program 2027 in Germany (DAAD Fully Funded Scholarship)",
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
-    "value": [
-     {
-      "date": "2027-09-30",
-      "appliesTo": "",
-      "general": true
-     }
-    ],
+    "status": "pending",
+    "value": null,
     "sources": [
      "https://mide.htw-berlin.de/applying/#c17442"
     ]

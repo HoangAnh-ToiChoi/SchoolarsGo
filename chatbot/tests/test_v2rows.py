@@ -201,6 +201,13 @@ def test_build_command(tmp_path, monkeypatch):
     main(["buildV2", *options, "--handbook", str(tmp_path), "--out", str(tmp_path / "v2")])
     report = json.loads((tmp_path / "v2Build.json").read_text(encoding="utf-8"))
     assert (report["rows"], report["indexedNew"], report["waitingForPerson"]) == (4, 1, 1)
+    (tmp_path / "v2Hold.json").write_text(
+        json.dumps({OLD_ID: "kỳ này không có", kept["id"]: "ngừng"}), "utf-8"
+    )
+    main(["buildV2", *options, "--hold", str(tmp_path / "v2Hold.json"), "--handbook", str(tmp_path),
+          "--out", str(tmp_path / "held")])  # fmt: skip
+    held = json.loads((tmp_path / "v2Build.json").read_text(encoding="utf-8"))
+    assert (held["rows"], held["indexed"], held["waitingForPerson"]) == (2, 1, 2)
     # Học bổng v1 đã hết hạn: còn trong bảng, không vào index
     assert (report["closed"], report["indexed"]) == (1, 3)
     assert report["countries"] == {"Sweden": 2, "Japan": 1}

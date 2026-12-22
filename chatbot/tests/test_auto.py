@@ -90,11 +90,22 @@ def test_official_only_run_can_approve_and_conflicts_go_to_a_person():
         ("2027-06-02", "Choose us as your firm or insurance choice before 2 June 2027."),
         ("2027-01-15", "Submit your application for studies by 15 January 2027."),
         ("2027-01-17", "Open until 17 January 2027 (00:00 Paris time)."),
+        ("2027-05-01", "Apply before 1 May 2027."),
+        ("2027-05-01", "Apply before Saturday, the 1st of May 2027."),
+        ("2027-05-01", "Apply before May 1, 2027."),
     ],
 )
 def test_past_or_unrelated_dates_wait_for_a_person(day, quote):
     field = decided(run_of(day=day, quote=quote), text=f"{OFFICIAL}\n{quote}")["deadlines"]
     assert field["status"] == "pending" and field["suggestions"][0]["date"] == day
+
+
+@pytest.mark.parametrize(
+    "quote", ["Submit before 13:00 CET on 1 May 2027.", "Apply on or before 1 May 2027."]
+)
+def test_before_an_hour_or_including_the_day_is_still_that_day(quote):
+    field = decided(run_of(day="2027-05-01", quote=quote), text=f"{OFFICIAL}\n{quote}")["deadlines"]
+    assert field["status"] == "autoApproved"
 
 
 def test_several_general_deadlines_wait_for_a_person():
