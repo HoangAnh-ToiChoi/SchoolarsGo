@@ -1,5 +1,135 @@
 [
  {
+  "scholarshipId": "a6ba8560-3540-58dd-8b23-6183719b71b3",
+  "title": "Erasmus Mundus EMPHID: Erasmus Mundus Joint Master Degree on Public Health in Disaster",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://masterpublichealthdisasters.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-12-31",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://masterpublichealthdisasters.eu/",
+     "marks": [
+      [
+       58,
+       "b3a8e7bd7df61001e5d7"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://masterpublichealthdisasters.eu/",
+     "marks": [
+      [
+       58,
+       "b3a8e7bd7df61001e5d7"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=6",
+     "marks": [
+      [
+       54,
+       "a339ce62533a4a37b983"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "fb020b1d-08bb-5549-b379-036be42fa2fd",
+  "title": "Erasmus Mundus EMLE: European Master in Law and Economics",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "http://www.emle.org/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-12-31",
+    "appliesTo": "ứng viên ngoài châu Âu"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://emle.org/application-for-the-emle-2027-2028-open/",
+     "marks": [
+      [
+       99,
+       "b7294f79dcb93e935957"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://emle.org/application-for-the-emle-2027-2028-open/",
+     "marks": [
+      [
+       99,
+       "b7294f79dcb93e935957"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "http://www.emle.org/",
+     "marks": [
+      [
+       33,
+       "e169f96aafeb3b078d07"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=7",
+     "marks": [
+      [
+       31,
+       "5ff7151c14c56d363aa2"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "c7977cef-ebea-582e-9303-1dc27782876e",
   "title": "TU/e Scholarship for Excellence (vi mạch)",
   "provider": null,
@@ -217,6 +347,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -282,6 +423,93 @@
       [
        31,
        "7cff86bb8f89a332260d"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "80b55c24-26a6-5e65-818f-d08d4821cd19",
+  "title": "Erasmus Mundus IMIM: International Master in Innovative Medicine",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.innovativemedicine.eu/home",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-04",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.innovativemedicine.eu/home",
+     "marks": [
+      [
+       49,
+       "162025fa4f140751e6ce"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.innovativemedicine.eu/home",
+     "marks": [
+      [
+       49,
+       "162025fa4f140751e6ce"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.innovativemedicine.eu/home",
+     "marks": [
+      [
+       47,
+       "941e761b38b9514e9d12"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=5",
+     "marks": [
+      [
+       39,
+       "027df487cebf64cfe6da"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -371,6 +599,71 @@
       [
        61,
        "851fcd294f7d38c032fd"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "6f4a1e3a-9b2c-51ff-974c-dcc0abcaf927",
+  "title": "Erasmus Mundus CoDaS: Communications Engineering and Data Science",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.unite-codas-master.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-05",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.unite-codas-master.eu/",
+     "marks": [
+      [
+       20,
+       "da1766ade2ab89363061"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.unite-codas-master.eu/",
+     "marks": [
+      [
+       20,
+       "da1766ade2ab89363061"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -512,6 +805,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -563,6 +867,17 @@
       [
        76,
        "74cf4ca163a6d7df0c07"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -645,6 +960,17 @@
      ]
     }
    ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ],
    "amounts": [
     {
      "url": "https://humanresponse.eu/applications1/",
@@ -717,6 +1043,17 @@
       [
        39,
        "ecba2ac58eb39bab0d09"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -799,6 +1136,71 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "255f26a2-2655-52b8-90a2-d70d0fa53d81",
+  "title": "Erasmus Mundus RE_PLAY: RE_PLAY: EUROPEAN JOINT MASTERS IN GAMES",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.replaymasters.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-08",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.replaymasters.eu/",
+     "marks": [
+      [
+       51,
+       "4ab5cdcd4f69edd89261"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.replaymasters.eu/",
+     "marks": [
+      [
+       51,
+       "4ab5cdcd4f69edd89261"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -864,6 +1266,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -926,6 +1339,71 @@
       [
        69,
        "d18e14fc0f1b1a66f8cd"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "fdc0fa7a-989b-599b-bd2b-dd358e3d7109",
+  "title": "Erasmus Mundus DEAI: Data Engineering and Artificial Intelligence",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://deai.ulb.be/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-11",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://deai.ulb.be/applications-now-open-new-online-application-system-available/",
+     "marks": [
+      [
+       43,
+       "56ebfbbead541f109e36"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://deai.ulb.be/applications-now-open-new-online-application-system-available/",
+     "marks": [
+      [
+       43,
+       "56ebfbbead541f109e36"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -1018,6 +1496,17 @@
       [
        44,
        "fcc597b855ac979665ed"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -1114,6 +1603,60 @@
   }
  },
  {
+  "scholarshipId": "038605cc-5e1f-5734-9701-8f0387ec020c",
+  "title": "Erasmus Mundus GLOCAL: Global Markets, Local Creativities",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://globallocal-erasmusmundus.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-14",
+    "appliesTo": "ứng viên xin học bổng Erasmus Mundus"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://globallocal-erasmusmundus.eu/how-to-apply/",
+     "marks": [
+      [
+       55,
+       "53bdf7ad9c08f97c72d2"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://globallocal-erasmusmundus.eu/how-to-apply/",
+     "marks": [
+      [
+       55,
+       "53bdf7ad9c08f97c72d2"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "b38d8367-8b3c-5c24-a287-99da04cb43db",
   "title": "KAIST – hỗ trợ toàn phần cho sinh viên quốc tế bậc đại học",
   "provider": null,
@@ -1194,6 +1737,109 @@
   }
  },
  {
+  "scholarshipId": "036599c7-147f-58d4-aed6-4745eac5c7e6",
+  "title": "Erasmus Mundus TERRA: European Masters in Earthen Architecture and Construction",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://msc-terra.org/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-15",
+    "appliesTo": "đợt 1, đợt duy nhất có học bổng EU"
+   },
+   {
+    "kind": "other",
+    "date": "2027-04-15",
+    "appliesTo": "ứng viên tự túc học phí (không phải hạn học bổng)"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [
+   "Muốn xin học bổng EU phải nộp ngay đợt 1"
+  ],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://msc-terra.org/applications/",
+     "marks": [
+      [
+       32,
+       "fd54dfdc0998f36b9052"
+      ]
+     ]
+    },
+    {
+     "url": "https://msc-terra.org/applications/",
+     "marks": [
+      [
+       30,
+       "490ce41f5e14fe00d5ce"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://msc-terra.org/applications/",
+     "marks": [
+      [
+       32,
+       "fd54dfdc0998f36b9052"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://msc-terra.org/",
+     "marks": [
+      [
+       41,
+       "6e4cd88b8f09aebe4d44"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=2",
+     "marks": [
+      [
+       51,
+       "4e58ea324f145ceb8da7"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://msc-terra.org/applications/",
+     "marks": [
+      [
+       54,
+       "e508fb36c69d1a47398f"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "14a25b0c-bdd6-5012-9d0a-8309776eee06",
   "title": "Erasmus Mundus EMABG: European Master in Animal Biodiversity and Genomics",
   "provider": null,
@@ -1241,6 +1887,17 @@
       [
        45,
        "0eaef1fe7af2b782f333"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -1298,6 +1955,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -1338,6 +2006,17 @@
       [
        39,
        "8c4f6e2ccd478f09536c"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -1835,6 +2514,71 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "a0cd25eb-b589-5a7b-84b4-6e5c3194a290",
+  "title": "Erasmus Mundus GEM: Geo-Information Science and Earth Observation for Environmental Modelling and Management",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.gem-msc.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-15",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.gem-msc.eu/apply-to-gem/",
+     "marks": [
+      [
+       20,
+       "2162a09efdf586a15313"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.gem-msc.eu/apply-to-gem/",
+     "marks": [
+      [
+       20,
+       "2162a09efdf586a15313"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -2012,6 +2756,107 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "c669d23d-3a2c-5397-a0fa-d1a23bb9b599",
+  "title": "Erasmus Mundus AMASE: Joint European Master Programme in Advanced Materials Science and Engineering",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.eusmat.net/international-studies/master/amase/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-15",
+    "appliesTo": "ứng viên xin học bổng Erasmus Mundus, trường đầu vào LTU"
+   },
+   {
+    "kind": "application",
+    "date": "2027-02-15",
+    "appliesTo": "ứng viên xin học bổng Erasmus Mundus, trường đầu vào UPC, UdS, UL, MUL hoặc UNIPD"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/",
+     "marks": [
+      [
+       13,
+       "ca1ad8d7f6ecdaec7212"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/",
+     "marks": [
+      [
+       14,
+       "ca5d5e27bc1356aa83e7"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/",
+     "marks": [
+      [
+       13,
+       "ca1ad8d7f6ecdaec7212"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.eusmat.net/international-studies/master/amase/",
+     "marks": [
+      [
+       44,
+       "7bb454a622ee0149ddbe"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=0",
+     "marks": [
+      [
+       68,
+       "1d62b68e1fa5312221a9"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -2170,6 +3015,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -2221,6 +3077,17 @@
       [
        96,
        "f6ee7d965fe3bcc2905f"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -2377,6 +3244,82 @@
   }
  },
  {
+  "scholarshipId": "5be8eff4-aa3b-5101-b676-add2ee9edf8e",
+  "title": "Erasmus Mundus SpaceMed: Erasmus Mundus Joint Master in Physiology and Medicine of Humans in Space and Extreme Environment",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://space-med.eu",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-21",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://space-med.eu",
+     "marks": [
+      [
+       71,
+       "18519dabaaac45e9ead5"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://space-med.eu",
+     "marks": [
+      [
+       71,
+       "18519dabaaac45e9ead5"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://space-med.eu",
+     "marks": [
+      [
+       71,
+       "18519dabaaac45e9ead5"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=5",
+     "marks": [
+      [
+       83,
+       "ad01ffa4acbd28e59ad4"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "3f4e8bf9-258e-5257-94fd-98951226a5c8",
   "title": "Erasmus Mundus CDE: Copernicus Master in Digital Earth",
   "provider": null,
@@ -2424,6 +3367,17 @@
       [
        30,
        "0e7009d1ddd2de047dcc"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -2516,6 +3470,82 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "94634725-30a6-598c-b0a3-d56e00692aa8",
+  "title": "Erasmus Mundus i-MESC: Interdisciplinarity in Materials for Energy Storage and Conversion",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://i-mesc.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-26",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://i-mesc.eu/",
+     "marks": [
+      [
+       37,
+       "39d02fb907f7ea05ec3d"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://i-mesc.eu/",
+     "marks": [
+      [
+       37,
+       "39d02fb907f7ea05ec3d"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://i-mesc.eu/",
+     "marks": [
+      [
+       39,
+       "3133426b2e67eab3d5ec"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -2556,6 +3586,82 @@
       [
        26,
        "6f32e8aa29840be83993"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "3a9e50c1-c570-51ae-a153-7796947f62b2",
+  "title": "Erasmus Mundus EPOG-JM: Economic POlicies for the Global bifurcation - Joint Master",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.epog.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-27",
+    "appliesTo": "chương trình 2 năm"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.epog.eu/",
+     "marks": [
+      [
+       26,
+       "6f32e8aa29840be83993"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.epog.eu/",
+     "marks": [
+      [
+       26,
+       "6f32e8aa29840be83993"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=4",
+     "marks": [
+      [
+       50,
+       "d157ef20360ad4cda20b"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -2610,6 +3716,82 @@
       [
        32,
        "da752147feaa0c827f23"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "ed03b405-416d-5da5-8d21-f7b355a55574",
+  "title": "Erasmus Mundus DENSYS 2.0: Decentralised Smart Energy Systems 2.0",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://densys.univ-lorraine.fr/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-27",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://densys.univ-lorraine.fr/",
+     "marks": [
+      [
+       96,
+       "8e07a802fcc23b4d706e"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://densys.univ-lorraine.fr/",
+     "marks": [
+      [
+       96,
+       "8e07a802fcc23b4d706e"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://densys.univ-lorraine.fr/",
+     "marks": [
+      [
+       96,
+       "8e07a802fcc23b4d706e"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -2675,6 +3857,17 @@
       [
        37,
        "70858e46a3aa07823ac4"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -2819,6 +4012,150 @@
       [
        17,
        "484f82d518ff0b7f62a7"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "580717b5-22d0-5484-af0a-2667647d9872",
+  "title": "Học bổng Toa cho du học sinh châu Á (東亜留学生育友会)",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-29",
+    "appliesTo": "hồ sơ phải tới quỹ"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Đến từ một nước hoặc vùng châu Á",
+   "Không nhận học bổng khác từ 150.000 yên mỗi tháng trở lên"
+  ],
+  "requirements": [
+   "Tải đơn về và gửi thẳng tới quỹ qua bưu điện"
+  ],
+  "benefits": [
+   "30.000 yên mỗi tháng trong 1 năm, từ 4/2027",
+   "Khoảng 10 suất trên toàn Nhật Bản"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       9,
+       "35b7528ac0ba2bbd2f03"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       13,
+       "e829b847d09c2e075581"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       13,
+       "e829b847d09c2e075581"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       20,
+       "18b06a4b3d3a23900c37"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       20,
+       "18b06a4b3d3a23900c37"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       23,
+       "126dbaeac26d9a02c828"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       32,
+       "3d81c7398683dab75ff4"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       5,
+       "21c0b7a497ecea4e9ab3"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       18,
+       "54f0bc21fa2a5f773a15"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       15,
+       "d2e189fbc277100cb973"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+     "marks": [
+      [
+       18,
+       "54f0bc21fa2a5f773a15"
       ]
      ]
     }
@@ -3044,6 +4381,147 @@
       [
        16,
        "a532083464e182f011c3"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "f2120509-112b-55a5-937e-ba9b215b394d",
+  "title": "Erasmus Mundus NORISK: International Masters in Risk Assessment and Management of Civil Infrastructures",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://msc-norisk.org/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-30",
+    "appliesTo": "đợt 1, tự động xét học bổng"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://msc-norisk.org/",
+     "marks": [
+      [
+       66,
+       "2db82c52ec5ec0c4923f"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://msc-norisk.org/",
+     "marks": [
+      [
+       66,
+       "2db82c52ec5ec0c4923f"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://msc-norisk.org/",
+     "marks": [
+      [
+       20,
+       "a37726e3d729214a61a6"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=5",
+     "marks": [
+      [
+       71,
+       "10fb25ea7f9340e04ded"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://msc-norisk.org/",
+     "marks": [
+      [
+       51,
+       "c3bf3935892d3420d784"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "08d656ce-6fe6-569c-be64-996d2ded1361",
+  "title": "Erasmus Mundus MULTIPHASE: Multiphase Systems for Sustainable Engineering",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.multiphase-master.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-31",
+    "appliesTo": "ứng viên xin học bổng Erasmus Mundus"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.multiphase-master.eu/",
+     "marks": [
+      [
+       13,
+       "bfdd0311691a4892bc3c"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.multiphase-master.eu/",
+     "marks": [
+      [
+       13,
+       "bfdd0311691a4892bc3c"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -3299,6 +4777,71 @@
       [
        44,
        "86d258928a45288023bb"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "a2f455b8-fd26-5d11-8268-b4128a4319ef",
+  "title": "Erasmus Mundus EU-CORE: EUropean master on COntrol of Renewable Energy systems",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://master-eu-core.ec-nantes.fr",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-31",
+    "appliesTo": "ứng viên xin học bổng Erasmus Mundus"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://master-eu-core.ec-nantes.fr",
+     "marks": [
+      [
+       53,
+       "b8ca1e55c45df87dd89d"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://master-eu-core.ec-nantes.fr",
+     "marks": [
+      [
+       53,
+       "b8ca1e55c45df87dd89d"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=4",
+     "marks": [
+      [
+       47,
+       "475d329696b559a08b75"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -4343,6 +5886,82 @@
   }
  },
  {
+  "scholarshipId": "87779317-463a-5d69-9fe3-e02679cff2d1",
+  "title": "Erasmus Mundus SITeS-JM: Sustainable Information Technologies for Societies Joint Masters",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://aissprogram.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-02",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://aissprogram.eu/",
+     "marks": [
+      [
+       47,
+       "981b87e3ecebad9994b2"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://aissprogram.eu/",
+     "marks": [
+      [
+       47,
+       "981b87e3ecebad9994b2"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://aissprogram.eu/",
+     "marks": [
+      [
+       47,
+       "981b87e3ecebad9994b2"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=6",
+     "marks": [
+      [
+       58,
+       "6e5d4700c4f4885e3c31"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "899ac9d4-a41c-573b-a84b-91202f6e0b64",
   "title": "Erasmus Mundus EMAI: Erasmus Mundus Joint Master In Artificial Intelligence",
   "provider": null,
@@ -4401,6 +6020,160 @@
       [
        48,
        "122b6f5d0f22092d89c3"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "c787f1cf-4b0d-55b0-a25c-793fd7aeb0b9",
+  "title": "Erasmus Mundus IPCVai: Image Processing and Computer Vision ai",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "http://ipcv.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-02",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "http://ipcv.eu/",
+     "marks": [
+      [
+       26,
+       "e3aecae91d8944824637"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "http://ipcv.eu/",
+     "marks": [
+      [
+       26,
+       "e3aecae91d8944824637"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "http://ipcv.eu/",
+     "marks": [
+      [
+       30,
+       "ff964486daf8bf0d523d"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "ea137213-01dc-596e-ae0b-4c0a1c2ea275",
+  "title": "Erasmus Mundus STRAINS: European master in Advanced Solid Mechanics",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.master-strains.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-03",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [
+   "Tiếng Anh tối thiểu B2"
+  ],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.master-strains.eu/how-to-apply/application-procedure",
+     "marks": [
+      [
+       43,
+       "0c37826c415d795f3335"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.master-strains.eu/how-to-apply/application-procedure",
+     "marks": [
+      [
+       43,
+       "0c37826c415d795f3335"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=1",
+     "marks": [
+      [
+       38,
+       "6568b21e8f32471aeeaf"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.master-strains.eu/how-to-apply/application-procedure",
+     "marks": [
+      [
+       14,
+       "195405d57c01ecac3b7a"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -5007,6 +6780,223 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "0475b6ac-8fc0-5226-9604-a4e2605b0541",
+  "title": "Erasmus Mundus RADMEP: Radiation and its Effects on MicroElectronics and Photonics Technologies",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://master-radmep.org/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-09",
+    "appliesTo": "ứng viên xin học bổng Erasmus Mundus"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://master-radmep.org/deadlines/",
+     "marks": [
+      [
+       20,
+       "363cb3c914b141b290ad"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://master-radmep.org/deadlines/",
+     "marks": [
+      [
+       20,
+       "363cb3c914b141b290ad"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://master-radmep.org/deadlines/",
+     "marks": [
+      [
+       27,
+       "851dcc34a544ed706896"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "09a1f58d-8e22-5a12-90e0-2384a98f1728",
+  "title": "Erasmus Mundus SERP: Erasmus Mundus Joint Master's programme in Surface, Electro, Radiation, and Photo-chemistry",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://master-serp.com/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-12",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://master-serp.com/",
+     "marks": [
+      [
+       87,
+       "da9e9f7e8eeb2b61c2dc"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://master-serp.com/",
+     "marks": [
+      [
+       87,
+       "da9e9f7e8eeb2b61c2dc"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://master-serp.com/",
+     "marks": [
+      [
+       87,
+       "da9e9f7e8eeb2b61c2dc"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=4",
+     "marks": [
+      [
+       77,
+       "a0ae2fbf7689ab10762a"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "751ddae0-17bd-5230-b602-6ccd4f9dcac4",
+  "title": "Erasmus Mundus MULTICOM: Data Science of Human Multimodal Communication: European and International Joint Masters Degree",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://multicom-em.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-12",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://multicom-em.eu/how-to-apply",
+     "marks": [
+      [
+       44,
+       "7c29943732989b146ba8"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://multicom-em.eu/how-to-apply",
+     "marks": [
+      [
+       44,
+       "7c29943732989b146ba8"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=2",
+     "marks": [
+      [
+       83,
+       "85856d89b18fc68f4f96"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -5199,6 +7189,93 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "998fe7a4-f320-5906-b735-720276da097e",
+  "title": "Erasmus Mundus LAWGID: Law and Gender, Intersectionality and Diversity",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://lawgid.ius.bg.ac.rs/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-15",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/",
+     "marks": [
+      [
+       63,
+       "0da741f7a145d9498c5b"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/",
+     "marks": [
+      [
+       63,
+       "0da741f7a145d9498c5b"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://lawgid.ius.bg.ac.rs/",
+     "marks": [
+      [
+       103,
+       "1d84ca35ba75e4bd686c"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://lawgid.ius.bg.ac.rs/",
+     "marks": [
+      [
+       21,
+       "4ff42d0b1305bfa15db3"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -5267,6 +7344,71 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "bd5e1b45-8970-5ba6-a8da-a60802bf219b",
+  "title": "Erasmus Mundus HYGIEIA: Health and Wellbeing across the Lifespan",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.hygieiamaster.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-15",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.hygieiamaster.eu/admission/application-timings",
+     "marks": [
+      [
+       58,
+       "cd214bb039b18d50442b"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.hygieiamaster.eu/admission/application-timings",
+     "marks": [
+      [
+       58,
+       "cd214bb039b18d50442b"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -5307,6 +7449,17 @@
       [
        30,
        "c65ac4e35f3982b64f5e"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -5378,6 +7531,125 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "cfb5d266-a56b-5db4-b9e3-eb46237e41db",
+  "title": "Erasmus Mundus SuCat: Sustainable Catalysis",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.master-sucat.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-19",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.master-sucat.eu/how-to-apply/",
+     "marks": [
+      [
+       78,
+       "649ac5f7dc20306f9173"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.master-sucat.eu/how-to-apply/",
+     "marks": [
+      [
+       78,
+       "649ac5f7dc20306f9173"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "ab41d989-fdca-57db-b193-258f6b75cdf8",
+  "title": "Erasmus Mundus Neurasmus: Erasmus Mundus Joint Master Programme in Neuroscience",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.neurasmus.u-bordeaux.fr/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "other",
+    "date": "2027-02-20",
+    "appliesTo": "ứng viên tự túc học phí (không phải hạn học bổng)"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.neurasmus.u-bordeaux.fr/admission/key-dates-admission/",
+     "marks": [
+      [
+       25,
+       "cb91d4045ef07872c7aa"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=3",
+     "marks": [
+      [
+       47,
+       "1fa846655c03505788b7"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -5418,6 +7690,142 @@
       [
        30,
        "6f8605144c7efacb1e9e"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "1668adac-c751-506c-aea7-2fd133882066",
+  "title": "Erasmus Mundus EPS: European Politics and Society: Václav Havel Joint Master Degree",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://epsmaster.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-28",
+    "appliesTo": "ứng viên xin học bổng Erasmus Mundus"
+   },
+   {
+    "kind": "other",
+    "date": "2027-04-30",
+    "appliesTo": "ứng viên tự túc học phí (không phải hạn học bổng)"
+   }
+  ],
+  "recurring": true,
+  "eligibility": [
+   "Có bằng cử nhân ngành phù hợp"
+  ],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://epsmaster.eu/admissions/",
+     "marks": [
+      [
+       99,
+       "b7ab1364c3b2b7805048"
+      ]
+     ]
+    },
+    {
+     "url": "https://epsmaster.eu/admissions/",
+     "marks": [
+      [
+       49,
+       "ccff9bd302764d74c49d"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://epsmaster.eu/admissions/",
+     "marks": [
+      [
+       99,
+       "b7ab1364c3b2b7805048"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://epsmaster.eu/",
+     "marks": [
+      [
+       18,
+       "bbf89da9025378fa16c6"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=1",
+     "marks": [
+      [
+       54,
+       "70dbed8640c761471ab2"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://epsmaster.eu/admissions/",
+     "marks": [
+      [
+       74,
+       "e6eb3a929bc329737744"
+      ]
+     ]
+    }
+   ],
+   "minIelts": [
+    {
+     "url": "https://epsmaster.eu/admissions/",
+     "marks": [
+      [
+       20,
+       "f255429ff78e44fb8314"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://epsmaster.eu/",
+     "marks": [
+      [
+       43,
+       "6a9be2bfc2f208e1caed"
       ]
      ]
     }
@@ -5794,6 +8202,60 @@
   }
  },
  {
+  "scholarshipId": "98f8d6e3-4646-5efa-9bf9-cf33bde6a999",
+  "title": "Erasmus Mundus RESCO: Renewable Energy and Sustainable COnstruction, RESCO",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "http://resco-master.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-28",
+    "appliesTo": "mọi ứng viên"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://resco-master.eu/admission/deadlines/",
+     "marks": [
+      [
+       88,
+       "f124ede67fde902a7461"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://resco-master.eu/admission/deadlines/",
+     "marks": [
+      [
+       88,
+       "f124ede67fde902a7461"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "a7f26fbb-aa4b-5546-a19d-c6501e99a786",
   "title": "VLIR-UOS ICP Connect: Master of Science in Aquaculture (IMAQUA)",
   "provider": "VLIR-UOS và Đại học Ghent",
@@ -5981,6 +8443,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -6098,6 +8571,71 @@
   }
  },
  {
+  "scholarshipId": "638ec841-e76a-5a62-a416-f851a2c2b835",
+  "title": "Erasmus Mundus IMQP: International Master in Quaternary and Prehistory",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://quaternaryprehistory.eu/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-03-02",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://quaternaryprehistory.eu/admissions",
+     "marks": [
+      [
+       26,
+       "fae31f0349b89152b5ea"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://quaternaryprehistory.eu/admissions",
+     "marks": [
+      [
+       26,
+       "fae31f0349b89152b5ea"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=3",
+     "marks": [
+      [
+       44,
+       "5f0911bf4db4b1160a72"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "52040f09-51cb-5bce-98e6-9f97a815ea15",
   "title": "Erasmus Mundus MICROSCOM: Erasmus Mundus Joint Master Degree in Advanced Microscopy with Artificial Intelligence",
   "provider": null,
@@ -6170,6 +8708,17 @@
       [
        76,
        "f4fc79d9f082f3a2ad6d"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -6361,6 +8910,17 @@
       [
        64,
        "90f48f77b271902d0e22"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -6575,7 +9135,8 @@
   ],
   "recurring": null,
   "eligibility": [
-   "Phải đang học ở Nhật theo diện tự túc, bậc đại học hoặc cao học"
+   "Phải đang học ở Nhật theo diện tự túc, bậc đại học hoặc cao học",
+   "Kỳ 2026: đại học không quá 24 tuổi, thạc sĩ không quá 26 tuổi"
   ],
   "requirements": [],
   "benefits": [
@@ -6611,6 +9172,24 @@
       [
        25,
        "7ac81db426954b2f4573"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/doc-section/2026-03/nitori_guideline_2026.pdf",
+     "marks": [
+      [
+       22,
+       "07d9f210a0bee0d699af"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/doc-section/2026-03/nitori_guideline_2026.pdf",
+     "marks": [
+      [
+       7,
+       "e7af4557711045b1f1eb"
       ]
      ]
     }
@@ -7270,6 +9849,17 @@
       [
        50,
        "fd583a6fe76913420038"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -8001,6 +10591,161 @@
   }
  },
  {
+  "scholarshipId": "015e9417-1527-5701-b443-6b414e8c1736",
+  "title": "Học bổng Iwatani Naoji cho du học sinh cao học",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.iwatani-foundation.or.jp",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-12-20",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Học viên cao học tự túc, sống ở Nhật tại ngày 01/04/2027, gồm cả người sắp nhập học",
+   "Khoa học tự nhiên, kỹ thuật, nông nghiệp; không gồm y và dược",
+   "Dưới 30 tuổi với thạc sĩ, dưới 35 tuổi với tiến sĩ"
+  ],
+  "requirements": [
+   "Tự nộp trên trang web của quỹ"
+  ],
+  "benefits": [
+   "150.000 yên mỗi tháng, tối đa 2 năm từ 4/2027"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       24,
+       "66bb3d9833b5804e558c"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       18,
+       "7df300bbd6164e3259cc"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       18,
+       "7df300bbd6164e3259cc"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       25,
+       "a121280d5992ad46cc03"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       23,
+       "38bd75a1d516d33030f4"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       7,
+       "1049b3cbdb11ed61626b"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       24,
+       "66bb3d9833b5804e558c"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       17,
+       "c7f72d0f07f06c5e6bb6"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       6,
+       "4b6a336155915d7020a0"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       12,
+       "073e81332ef633e8b18b"
+      ]
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       12,
+       "caaf8da400d242e954b4"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php",
+     "marks": [
+      [
+       23,
+       "38bd75a1d516d33030f4"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "023aebcc-142e-5c47-bec1-0d088c3f0fb3",
   "title": "Vanderbilt Signature Scholarships (Ingram, Cornelius Vanderbilt)",
   "provider": null,
@@ -8257,18 +11002,41 @@
   }
  },
  {
-  "scholarshipId": "038605cc-5e1f-5734-9701-8f0387ec020c",
-  "title": "Erasmus Mundus GLOCAL: Global Markets, Local Creativities",
+  "scholarshipId": "0340e4b1-7024-5cf6-9ddd-93b906c23306",
+  "title": "Erasmus Mundus EUROPHOTONICS: EUROPHOTONICS",
   "provider": null,
   "country": "Europe",
-  "officialUrl": "https://globallocal-erasmusmundus.eu/",
+  "officialUrl": "http://www.europhotonics.org/wordpress/",
   "sourceKind": null,
   "deadlines": [],
   "recurring": null,
   "eligibility": [],
   "requirements": [],
   "benefits": [],
-  "evidence": {}
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.europhotonics.org/wordpress/",
+     "marks": [
+      [
+       66,
+       "bbbb83ea1856fd248e70"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
  },
  {
   "scholarshipId": "067e6a7c-9561-5a7a-a78b-579d89cd79fb",
@@ -9378,6 +12146,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -9637,54 +12416,6 @@
       [
        28,
        "e0c50480942a0cc2c397"
-      ]
-     ]
-    }
-   ]
-  }
- },
- {
-  "scholarshipId": "1668adac-c751-506c-aea7-2fd133882066",
-  "title": "Erasmus Mundus EPS: European Politics and Society: Václav Havel Joint Master Degree",
-  "provider": null,
-  "country": "Europe",
-  "officialUrl": "https://epsmaster.eu/",
-  "sourceKind": null,
-  "deadlines": [],
-  "recurring": true,
-  "eligibility": [],
-  "requirements": [],
-  "benefits": [],
-  "evidence": {
-   "cycle": [
-    {
-     "url": "https://epsmaster.eu/",
-     "marks": [
-      [
-       18,
-       "bbf89da9025378fa16c6"
-      ]
-     ]
-    }
-   ],
-   "degrees": [
-    {
-     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=1",
-     "marks": [
-      [
-       54,
-       "70dbed8640c761471ab2"
-      ]
-     ]
-    }
-   ],
-   "recurring": [
-    {
-     "url": "https://epsmaster.eu/",
-     "marks": [
-      [
-       43,
-       "6a9be2bfc2f208e1caed"
       ]
      ]
     }
@@ -11818,6 +14549,43 @@
   }
  },
  {
+  "scholarshipId": "283f101d-0a08-51f8-b17c-f54ce2240133",
+  "title": "Erasmus Mundus SMACCs: MSc in Smart Cities and Communities",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.smaccs.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.smaccs.eu/",
+     "marks": [
+      [
+       88,
+       "002a7ae0806e70524337"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "28521569-0529-553e-9f8d-cb26961bd667",
   "title": "DAAD EPOS – Chương trình sau đại học định hướng phát triển (thông tin chung)",
   "provider": null,
@@ -11850,6 +14618,88 @@
       [
        50,
        "357200ea0a09a609b283"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "28ca379b-167f-5295-a84f-c0f1802ab37a",
+  "title": "Học bổng KDDI Foundation cho du học sinh cao học",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, hệ thạc sĩ hoặc tiến sĩ chính quy, cả khi nộp và khi nhận",
+   "Không quá 35 tuổi tại ngày 01/04/2026"
+  ],
+  "requirements": [],
+  "benefits": [
+   "100.000 yên mỗi tháng, trong 6 tháng hoặc 1 năm từ 4/2026"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+     "marks": [
+      [
+       24,
+       "1d5bea980cefe8d0405a"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+     "marks": [
+      [
+       24,
+       "1d5bea980cefe8d0405a"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+     "marks": [
+      [
+       20,
+       "dd9cca3e5a30c198e336"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+     "marks": [
+      [
+       12,
+       "38423eddf2322ef563ae"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+     "marks": [
+      [
+       22,
+       "443f8632b4ab9ffd2ca5"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+     "marks": [
+      [
+       12,
+       "38423eddf2322ef563ae"
       ]
      ]
     }
@@ -12031,6 +14881,54 @@
       [
        24,
        "34bd728ff85138214d4a"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "2f1a9c8a-36db-5735-bc01-a67d0f8f68a2",
+  "title": "Học bổng Asian Foundation (アジア留学生奨学財団)",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://international.hit-u.ac.jp/hp-international/wp-content/uploads/2026/03/asia2026.pdf",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "50.000 yên mỗi tháng trong 2 năm, từ 4/2026; không nhận kèm học bổng khác"
+  ],
+  "evidence": {
+   "benefits": [
+    {
+     "url": "https://international.hit-u.ac.jp/hp-international/wp-content/uploads/2026/03/asia2026.pdf",
+     "marks": [
+      [
+       13,
+       "ed120170b6bd0f606b75"
+      ]
+     ]
+    },
+    {
+     "url": "https://international.hit-u.ac.jp/hp-international/wp-content/uploads/2026/03/asia2026.pdf",
+     "marks": [
+      [
+       12,
+       "ca63a6581c356b317f63"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://international.hit-u.ac.jp/hp-international/wp-content/uploads/2026/03/asia2026.pdf",
+     "marks": [
+      [
+       13,
+       "ed120170b6bd0f606b75"
       ]
      ]
     }
@@ -12877,6 +15775,218 @@
   }
  },
  {
+  "scholarshipId": "402b1f72-e2ac-5d91-8a56-132483e3f912",
+  "title": "Học bổng Kamenori Foundation (thạc sĩ)",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-02-05",
+    "appliesTo": "trường gửi hồ sơ cho quỹ"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Tốt nghiệp đại học tại trường được chỉ định ở Nhật tháng 3/2026 và học tiếp thạc sĩ cùng trường",
+   "Kỳ 2026 không nhận nước đang có người nhận học bổng, trong đó có Việt Nam"
+  ],
+  "requirements": [],
+  "benefits": [
+   "200.000 yên mỗi tháng, tối đa 2 năm"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       13,
+       "52135a6c3e3508cbe38f"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       12,
+       "d1fdc7cbb89ba7e4fcb1"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       12,
+       "d1fdc7cbb89ba7e4fcb1"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       4,
+       "10736e9eb57b1ddb1c05"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       41,
+       "80574e64c9e9ecd08413"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       21,
+       "3ea105bf2cecb7a683e9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       41,
+       "80574e64c9e9ecd08413"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       10,
+       "71b07a7925865cce60f0"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       4,
+       "fd4ac66b690fca8278f2"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.saitama-u.ac.jp/media/2026Yoko_kamenori.pdf",
+     "marks": [
+      [
+       10,
+       "71b07a7925865cce60f0"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "40c45528-aab0-5c79-ad61-f9f40d79da38",
+  "title": "Học bổng Kato Asao International",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, hệ thạc sĩ chính quy, diện tự túc",
+   "Quốc tịch một nước châu Á"
+  ],
+  "requirements": [],
+  "benefits": [
+   "130.000 yên mỗi tháng trong 2 năm, từ 4/2026"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf",
+     "marks": [
+      [
+       18,
+       "13cc16437f458f615bef"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf",
+     "marks": [
+      [
+       22,
+       "bac0f167cd1a6c01a7e2"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf",
+     "marks": [
+      [
+       18,
+       "13cc16437f458f615bef"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf",
+     "marks": [
+      [
+       22,
+       "bac0f167cd1a6c01a7e2"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf",
+     "marks": [
+      [
+       10,
+       "f293a62f079a4697184f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf",
+     "marks": [
+      [
+       12,
+       "11cc283c633522f6d4cf"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "42668500-12eb-5d0f-a3ca-4e59ee6d8f04",
   "title": "Học bổng JASSO cho sinh viên trao đổi (Student Exchange Support Program)",
   "provider": null,
@@ -13039,6 +16149,54 @@
       [
        41,
        "fbe04fdfaca5ef7229f8"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "451adcbc-457c-5c08-bd66-2879633e865b",
+  "title": "Erasmus Mundus MultiDiverse: Erasmus Mundus Joint Master in Multilingualism and Cultural Diversity",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.multidiverse.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.multidiverse.eu/",
+     "marks": [
+      [
+       65,
+       "eafc119e0b45c898bd3f"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=1",
+     "marks": [
+      [
+       61,
+       "cbe91339aa4b6d6c5b50"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -13291,6 +16449,99 @@
   }
  },
  {
+  "scholarshipId": "49001b7a-39ab-5b2c-88d2-14672954e59f",
+  "title": "Học bổng Hiroshima International Center cho du học sinh",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.hiroshima-cu.ac.jp/uploads/2024/03/9d11baaabe9074db6b682d89f978cfa5-20260324044617827.pdf",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường ở tỉnh Hiroshima, diện tự túc",
+   "Mọi quốc tịch; có suất ưu tiên cho ASEAN"
+  ],
+  "requirements": [
+   "Nộp qua phòng phụ trách của trường"
+  ],
+  "benefits": [
+   "30.000 yên mỗi tháng trong 1 năm, từ 4/2026 tới 3/2027"
+  ],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.hiroshima-cu.ac.jp/uploads/2024/03/9d11baaabe9074db6b682d89f978cfa5-20260324044617827.pdf",
+     "marks": [
+      [
+       8,
+       "70da34bc840d84fcdf1e"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.hiroshima-cu.ac.jp/uploads/2024/03/9d11baaabe9074db6b682d89f978cfa5-20260324044617827.pdf",
+     "marks": [
+      [
+       12,
+       "143f4f2be1442653c845"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hiroshima-cu.ac.jp/uploads/2024/03/9d11baaabe9074db6b682d89f978cfa5-20260324044617827.pdf",
+     "marks": [
+      [
+       8,
+       "70da34bc840d84fcdf1e"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hiroshima-cu.ac.jp/uploads/2024/03/9d11baaabe9074db6b682d89f978cfa5-20260324044617827.pdf",
+     "marks": [
+      [
+       11,
+       "98c3e515d542f755518b"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.hiroshima-cu.ac.jp/uploads/2024/03/9d11baaabe9074db6b682d89f978cfa5-20260324044617827.pdf",
+     "marks": [
+      [
+       25,
+       "1cfd98a53488428b1ec9"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.hiroshima-cu.ac.jp/uploads/2024/03/9d11baaabe9074db6b682d89f978cfa5-20260324044617827.pdf",
+     "marks": [
+      [
+       9,
+       "eb114c2740273a2fbe7c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hiroshima-cu.ac.jp/uploads/2024/03/9d11baaabe9074db6b682d89f978cfa5-20260324044617827.pdf",
+     "marks": [
+      [
+       22,
+       "e6ee5b85bda2a136e602"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "49180e3f-97a3-5901-9576-16906128f4cb",
   "title": "Erasmus Mundus MITRA: International Master in Transnational Migrations",
   "provider": null,
@@ -13324,6 +16575,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -13341,7 +16603,7 @@
   ],
   "requirements": [],
   "benefits": [
-   "20.000 yên mỗi tháng trong 1 năm; nhà tài trợ có thể tiếp tục tới khi tốt nghiệp"
+   "20.000 yên mỗi tháng"
   ],
   "evidence": {
    "eligibleForVietnam": [
@@ -13349,8 +16611,8 @@
      "url": "https://fief.or.jp/lifeguide/student/foster-parent/",
      "marks": [
       [
-       44,
-       "1c552095df77864c9aee"
+       11,
+       "c1cafdb6664fc2cab6ff"
       ]
      ]
     }
@@ -13360,8 +16622,17 @@
      "url": "https://fief.or.jp/lifeguide/student/foster-parent/",
      "marks": [
       [
-       44,
-       "1c552095df77864c9aee"
+       4,
+       "282da951a971517b8973"
+      ]
+     ]
+    },
+    {
+     "url": "https://fief.or.jp/lifeguide/student/foster-parent/",
+     "marks": [
+      [
+       11,
+       "c1cafdb6664fc2cab6ff"
       ]
      ]
     }
@@ -13371,8 +16642,8 @@
      "url": "https://fief.or.jp/lifeguide/student/foster-parent/",
      "marks": [
       [
-       13,
-       "d3dfa481b574736e65b2"
+       2,
+       "645113c1d10e23203a8a"
       ]
      ]
     },
@@ -13380,8 +16651,8 @@
      "url": "https://fief.or.jp/lifeguide/student/foster-parent/",
      "marks": [
       [
-       26,
-       "913861b0deabd2dc1537"
+       3,
+       "9594ff1e3a33aa4bc7c6"
       ]
      ]
     }
@@ -14089,6 +17360,54 @@
   }
  },
  {
+  "scholarshipId": "51db88ed-3f8b-5fb9-a9c3-a677243e3de4",
+  "title": "Erasmus Mundus iPSRS: Intelligent Photonics for Security Reliability Sustainability and Safety",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.master-photonics4security.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.master-photonics4security.eu/",
+     "marks": [
+      [
+       58,
+       "6576cac6173b062b2bea"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://www.master-photonics4security.eu/",
+     "marks": [
+      [
+       73,
+       "6e4f0654162dadcca763"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "5563083f-629a-51c4-8765-52a6fb1cc397",
   "title": "Monash International Tuition Scholarship (MITS)",
   "provider": null,
@@ -14232,6 +17551,17 @@
       [
        39,
        "380ad1162d7bdd1e07c0"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -14530,6 +17860,43 @@
   }
  },
  {
+  "scholarshipId": "596aff52-7f34-515f-8b42-6f35bb1e97b0",
+  "title": "Erasmus Mundus GroundwatCh: Groundwater and Global Change - Impacts and Adaptation",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.groundwatermaster.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.groundwatermaster.eu/",
+     "marks": [
+      [
+       63,
+       "7122badbd5a3804e04b0"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "5a825452-132d-55a7-a1ac-9e0c37e9f616",
   "title": "Học bổng JEES hỗ trợ học tiếng Nhật (theo điểm JLPT)",
   "provider": null,
@@ -14741,6 +18108,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -14787,6 +18165,202 @@
       [
        40,
        "2d24b82168c4f3e5cc34"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "6026e769-e6e2-5862-9bd3-4fdd55ce8442",
+  "title": "Học bổng Ajinomoto ASEAN+ONE (thạc sĩ tại Nhật, dành cho Việt Nam)",
+  "provider": null,
+  "country": "Vietnam",
+  "officialUrl": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-03-06",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Nộp được khi còn ở Việt Nam, dành cho sinh viên Việt Nam",
+   "Ngành sinh học, công nghệ thực phẩm, nông nghiệp hoặc dinh dưỡng",
+   "Dưới 35 tuổi"
+  ],
+  "requirements": [
+   "Nộp tại văn phòng khoa của trường trong danh sách"
+  ],
+  "benefits": [
+   "Năm nghiên cứu sinh dự bị: 150.000 yên mỗi tháng",
+   "Hai năm thạc sĩ: 180.000 yên mỗi tháng",
+   "Trả toàn bộ phí thi, phí nhập học và học phí",
+   "Vé máy bay một chiều từ Việt Nam sang Nhật"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       62,
+       "492b862278dd84d44ea9"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       21,
+       "872cb41eeda0efb205d9"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       21,
+       "872cb41eeda0efb205d9"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       45,
+       "beadc319ca48ed8640fd"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       45,
+       "beadc319ca48ed8640fd"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       55,
+       "90f46799150a773ede05"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       15,
+       "d5a324dc39161e3c3de5"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       65,
+       "6de03e8f6d11d597545b"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       21,
+       "4709581d71c8ada92b2b"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       21,
+       "e55eca37f0270ceeb1dd"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       47,
+       "2672545bd275873dc6da"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       45,
+       "c09cc6ee972515163791"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       21,
+       "4709581d71c8ada92b2b"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       21,
+       "e55eca37f0270ceeb1dd"
+      ]
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       55,
+       "90f46799150a773ede05"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+     "marks": [
+      [
+       21,
+       "872cb41eeda0efb205d9"
       ]
      ]
     }
@@ -15392,6 +18966,82 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "640b6da3-b537-52cb-bd15-e44c58c22295",
+  "title": "Erasmus Mundus TFMASA: Transfers-Fluids-Materials Aeronautical Sustainable Applications",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://tfmasa.com/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-12-01",
+    "appliesTo": "xin học bổng và tự túc"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://tfmasa.com/key-dates-admission/",
+     "marks": [
+      [
+       29,
+       "2dc6c5d4d2f2a413e296"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://tfmasa.com/key-dates-admission/",
+     "marks": [
+      [
+       29,
+       "2dc6c5d4d2f2a413e296"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://tfmasa.com/key-dates-admission/",
+     "marks": [
+      [
+       62,
+       "5a8d5421832ab1d47b10"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -15561,6 +19211,17 @@
       [
        49,
        "bd00d8894ced941c8e88"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -15893,6 +19554,54 @@
       [
        13,
        "7aae6634ee7b496fbcb5"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "6c28e306-69bb-5358-9155-7171db8e4d0d",
+  "title": "Erasmus Mundus IMFSE: International Master of Science in Fire Safety Engineering",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://imfse.be/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://imfse.be/",
+     "marks": [
+      [
+       52,
+       "226b54abb634609bad6c"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=8",
+     "marks": [
+      [
+       51,
+       "54a8189ac13af6a8b3b4"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -16953,6 +20662,259 @@
   }
  },
  {
+  "scholarshipId": "77aa52a5-57e0-5af9-b033-ab710e35693c",
+  "title": "Erasmus Mundus MIPDaL: MASTER IN INTELLECTUAL PROPERTY AND DATA LAW",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://mipdal.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://mipdal.eu/",
+     "marks": [
+      [
+       63,
+       "0aa82ce64cf930da05d0"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "78cae04f-1f92-5c16-9d21-f769d62bf7d0",
+  "title": "Erasmus Mundus REM Plus Plus: Renewable Energy in the Marine environment",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://master-remplus2.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "794ae0ca-a37e-5b57-8a2a-6dea1fa35f34",
+  "title": "Học bổng Heiwa Nakajima cho du học sinh",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-10-30",
+    "appliesTo": "trường gửi hồ sơ cho quỹ"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại một trường đại học, khi nộp",
+   "Vẫn học hệ chính quy tại trường đó vào tháng 4/2027"
+  ],
+  "requirements": [
+   "Nộp qua trường, quỹ không nhận hồ sơ cá nhân"
+  ],
+  "benefits": [
+   "Đại học 170.000 yên, cao học 200.000 yên mỗi tháng",
+   "Cấp 1 năm, từ 4/2027 tới 3/2028"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       4,
+       "4222eca7b07d5f2962d7"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       5,
+       "ce51f1c3930ad32fd207"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       19,
+       "c2f2c09b9ec97ab06940"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       19,
+       "c2f2c09b9ec97ab06940"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       24,
+       "a4f3cd031c352919d16a"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       24,
+       "a4f3cd031c352919d16a"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       28,
+       "ae67d58202fec2356bc2"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       6,
+       "77bae18c230ae146a6fe"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       6,
+       "906942ec568474ae2aea"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       6,
+       "35d54ac834cac215331f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       22,
+       "b2b95e1bb4d7b7db5fec"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+     "marks": [
+      [
+       22,
+       "b2b95e1bb4d7b7db5fec"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "79cb2ba9-1519-590a-ab23-e93526cca8f5",
+  "title": "Erasmus Mundus GREENANO: Joint Master's in Nanomaterials for Green and Digital Transitions",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.greenanomaster.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=6",
+     "marks": [
+      [
+       57,
+       "14534c087e626b70dc8e"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "7cc82c43-c7af-551f-bfab-7ed8ce101b64",
   "title": "IUJ Nakayama 90, 70, 50, 30",
   "provider": null,
@@ -17279,6 +21241,17 @@
       ]
      ]
     }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
    ]
   }
  },
@@ -17315,6 +21288,189 @@
       [
        55,
        "31c151051ed98335ca7e"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "83a3f116-892c-5e32-ab8c-b7185e1c315b",
+  "title": "Học bổng ASEAN của Tokio Marine Kagami Memorial Foundation",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-04-02",
+    "appliesTo": "trường gửi hồ sơ cho quỹ"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật hoặc sắp nhập học bậc cao học",
+   "Quốc tịch một nước ASEAN",
+   "Thạc sĩ không quá 30 tuổi, tiến sĩ không quá 35 tuổi"
+  ],
+  "requirements": [
+   "Nộp qua phòng phụ trách của trường"
+  ],
+  "benefits": [
+   "180.000 yên mỗi tháng với thạc sĩ, 200.000 yên với tiến sĩ",
+   "Cấp tới hết thời gian học chuẩn"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       44,
+       "935f6acf399e61fc43d5"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       18,
+       "5ed98c4573fe500263a0"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       18,
+       "5ed98c4573fe500263a0"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       43,
+       "25e9cf28fb2744a27cec"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       58,
+       "c53913289b26a3bb5e72"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       43,
+       "25e9cf28fb2744a27cec"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       19,
+       "1d989df17b95775c7522"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       19,
+       "de00c3067c65166514c5"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       46,
+       "7e8287f0ed73c30be375"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       18,
+       "8a6825ab96969caf4cec"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       18,
+       "423c6ac02828ae6a8d08"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       54,
+       "21cdc9e113bf940fbe3e"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       18,
+       "8a6825ab96969caf4cec"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       18,
+       "423c6ac02828ae6a8d08"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+     "marks": [
+      [
+       54,
+       "21cdc9e113bf940fbe3e"
       ]
      ]
     }
@@ -17415,6 +21571,76 @@
   }
  },
  {
+  "scholarshipId": "899b00fc-9e58-504f-8b8d-1b9855f7cdcf",
+  "title": "Học bổng quận Shinjuku (Tokyo) cho du học sinh",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.city.shinjuku.lg.jp/tabunka/file02_00001.html",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [],
+  "requirements": [
+   "Nộp qua phòng phụ trách của trường, khoảng giữa tháng 5 tới đầu tháng 6"
+  ],
+  "benefits": [
+   "240.000 yên mỗi năm, khoảng 15 suất"
+  ],
+  "evidence": {
+   "requirements": [
+    {
+     "url": "https://www.city.shinjuku.lg.jp/tabunka/file02_00001.html",
+     "marks": [
+      [
+       22,
+       "a3ac0b9ea58da8cdd58a"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.city.shinjuku.lg.jp/tabunka/file02_00001.html",
+     "marks": [
+      [
+       16,
+       "85642e5730596fa9a7a5"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.city.shinjuku.lg.jp/tabunka/file02_00001.html",
+     "marks": [
+      [
+       6,
+       "bed2c591847692456d9f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.city.shinjuku.lg.jp/tabunka/file02_00001.html",
+     "marks": [
+      [
+       7,
+       "6b4eb53efb93fc4a216f"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://www.city.shinjuku.lg.jp/tabunka/file02_00001.html",
+     "marks": [
+      [
+       7,
+       "6b4eb53efb93fc4a216f"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "8a0fe87a-917e-5096-8279-9e805b16aaa8",
   "title": "Erasmus Mundus WOCC: International Master in Contemporary Challenges in the World of Work",
   "provider": null,
@@ -17445,6 +21671,87 @@
       [
        59,
        "b5c10e683187b8666e3e"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "8a4753cd-f518-5587-b152-c87285782ad1",
+  "title": "Học bổng Hirose International cho du học sinh châu Á",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, hệ chính quy bậc đại học hoặc cao học",
+   "Quốc tịch một nước châu Á từ Ấn Độ về phía đông",
+   "Không quá 30 tuổi tại ngày 01/04/2026"
+  ],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf",
+     "marks": [
+      [
+       17,
+       "c283b2574c07b5ba9e97"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf",
+     "marks": [
+      [
+       19,
+       "b02471ae606abcfd2bb7"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf",
+     "marks": [
+      [
+       17,
+       "c283b2574c07b5ba9e97"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf",
+     "marks": [
+      [
+       19,
+       "b02471ae606abcfd2bb7"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf",
+     "marks": [
+      [
+       19,
+       "ff44e5a4766476277b71"
       ]
      ]
     }
@@ -17852,6 +22159,17 @@
       [
        56,
        "9db597db519d14621a9e"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -18694,43 +23012,6 @@
   }
  },
  {
-  "scholarshipId": "998fe7a4-f320-5906-b735-720276da097e",
-  "title": "Erasmus Mundus LAWGID: Law and Gender, Intersectionality and Diversity",
-  "provider": null,
-  "country": "Europe",
-  "officialUrl": "https://lawgid.ius.bg.ac.rs/",
-  "sourceKind": null,
-  "deadlines": [],
-  "recurring": null,
-  "eligibility": [],
-  "requirements": [],
-  "benefits": [],
-  "evidence": {
-   "cycle": [
-    {
-     "url": "https://lawgid.ius.bg.ac.rs/",
-     "marks": [
-      [
-       103,
-       "1d84ca35ba75e4bd686c"
-      ]
-     ]
-    }
-   ],
-   "amounts": [
-    {
-     "url": "https://lawgid.ius.bg.ac.rs/",
-     "marks": [
-      [
-       21,
-       "4ff42d0b1305bfa15db3"
-      ]
-     ]
-    }
-   ]
-  }
- },
- {
   "scholarshipId": "9f956fe5-e7be-5ea4-90b7-46a51e081994",
   "title": "Học bổng JEES cho du học sinh (diện học tập)",
   "provider": null,
@@ -18984,6 +23265,17 @@
       [
        62,
        "7a4a855be07e8d9d9ac9"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -20011,6 +24303,17 @@
      ]
     }
    ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ],
    "recurring": [
     {
      "url": "https://www.theatre-spaces.eu/",
@@ -20658,7 +24961,13 @@
   "country": "Japan",
   "officialUrl": "https://www.otsukafoundation.org/guide/index.html",
   "sourceKind": null,
-  "deadlines": [],
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-04-20",
+    "appliesTo": "nộp trên web"
+   }
+  ],
   "recurring": null,
   "eligibility": [
    "Phải đang học ở Nhật, hệ chính quy bậc đại học hoặc cao học, diện tự túc",
@@ -20760,6 +25069,28 @@
       [
        17,
        "e38658740b7939ccf6e5"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.otsukafoundation.org/news/scholarship/2026.html",
+     "marks": [
+      [
+       26,
+       "97164eb5334c4f3304bf"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.otsukafoundation.org/news/scholarship/2026.html",
+     "marks": [
+      [
+       26,
+       "97164eb5334c4f3304bf"
       ]
      ]
     }
@@ -21193,7 +25524,13 @@
   "country": "Japan",
   "officialUrl": "https://sakata-agriculture.or.jp/scholarship/",
   "sourceKind": null,
-  "deadlines": [],
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-05-15",
+    "appliesTo": "hồ sơ phải tới quỹ"
+   }
+  ],
   "recurring": null,
   "eligibility": [
    "Phải đang học ở Nhật, tại khoa nông nghiệp của đại học hoặc cao học"
@@ -21263,6 +25600,72 @@
       [
        6,
        "ac85295a30bd02a97146"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf",
+     "marks": [
+      [
+       17,
+       "56bf0f0eb349e7bce05a"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf",
+     "marks": [
+      [
+       17,
+       "56bf0f0eb349e7bce05a"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf",
+     "marks": [
+      [
+       29,
+       "79b47833833bde974fc2"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf",
+     "marks": [
+      [
+       20,
+       "9856a0290d429f610e8e"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf",
+     "marks": [
+      [
+       15,
+       "62d6612a783aae6e8c52"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf",
+     "marks": [
+      [
+       17,
+       "56bf0f0eb349e7bce05a"
       ]
      ]
     }
@@ -21616,43 +26019,6 @@
   }
  },
  {
-  "scholarshipId": "c669d23d-3a2c-5397-a0fa-d1a23bb9b599",
-  "title": "Erasmus Mundus AMASE: Joint European Master Programme in Advanced Materials Science and Engineering",
-  "provider": null,
-  "country": "Europe",
-  "officialUrl": "https://www.eusmat.net/international-studies/master/amase/",
-  "sourceKind": null,
-  "deadlines": [],
-  "recurring": null,
-  "eligibility": [],
-  "requirements": [],
-  "benefits": [],
-  "evidence": {
-   "cycle": [
-    {
-     "url": "https://www.eusmat.net/international-studies/master/amase/",
-     "marks": [
-      [
-       44,
-       "7bb454a622ee0149ddbe"
-      ]
-     ]
-    }
-   ],
-   "degrees": [
-    {
-     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=0",
-     "marks": [
-      [
-       68,
-       "1d62b68e1fa5312221a9"
-      ]
-     ]
-    }
-   ]
-  }
- },
- {
   "scholarshipId": "c669f6ce-4713-50ef-989e-30f2d0287439",
   "title": "Học bổng tỉnh Yamagata cho du học sinh tự túc",
   "provider": null,
@@ -21953,7 +26319,19 @@
   "eligibility": [],
   "requirements": [],
   "benefits": [],
-  "evidence": {}
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
  },
  {
   "scholarshipId": "cbefde8e-891d-534d-9a8a-3eaf1074ab15",
@@ -22118,6 +26496,43 @@
       [
        17,
        "0e207a84eb7c8693dc5e"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "ccc5b49a-ce5e-5a22-bd28-e20b2f74947e",
+  "title": "Erasmus Mundus IMARC: International Master's in Advanced Research in Criminology",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.internationalmastercriminology.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.internationalmastercriminology.eu/",
+     "marks": [
+      [
+       43,
+       "a184f7a53c25b6ee4e7c"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=5",
+     "marks": [
+      [
+       52,
+       "c21ce0959a1cec1a33b5"
       ]
      ]
     }
@@ -23529,6 +27944,54 @@
   }
  },
  {
+  "scholarshipId": "d83860c7-3d2a-50eb-8dbe-4da10644f1a7",
+  "title": "Erasmus Mundus ResponseAbleFutures: Response_Able Futures; A European Joint Masters in Design and Care",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.response-able-futures.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.response-able-futures.eu/",
+     "marks": [
+      [
+       28,
+       "eed4b519f98d56c78546"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=4",
+     "marks": [
+      [
+       55,
+       "ce7c35631a93db4452ca"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "d87a493d-eeb5-5412-a0ce-ee59c8295f6f",
   "title": "Türkiye Scholarships (Türkiye Bursları)",
   "provider": "Chính phủ Thổ Nhĩ Kỳ",
@@ -23663,6 +28126,54 @@
       [
        36,
        "f71106075ffd29975caf"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "d9582c92-925b-554b-8cb4-8c8e45d8eb28",
+  "title": "Erasmus Mundus FilmMemory: FilmMemory - Joint Master of Arts in European Film Heritage, History and Cultures",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "https://www.filmmemory.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.filmmemory.eu/",
+     "marks": [
+      [
+       29,
+       "5d7ca3a6b23125c757d1"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=5",
+     "marks": [
+      [
+       67,
+       "9bf6b92cb768adfb1718"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -24102,6 +28613,17 @@
       [
        39,
        "44965aeb7c55bccfd363"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
@@ -24776,6 +29298,96 @@
       [
        6,
        "b3aad7cd3fa050e7d3b6"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "e8a4415a-64be-55ad-88d9-3c98d21419d8",
+  "title": "Học bổng Fujii International cho du học sinh châu Á",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch một nước châu Á có trong bản hướng dẫn",
+   "Đại học không quá 25 tuổi, thạc sĩ không quá 30, tiến sĩ không quá 35"
+  ],
+  "requirements": [],
+  "benefits": [
+   "50.000 yên mỗi tháng từ 4/2027",
+   "Tối đa 3 năm đại học, 2 năm thạc sĩ hoặc 3 năm tiến sĩ"
+  ],
+  "evidence": {
+   "eligibility": [
+    {
+     "url": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+     "marks": [
+      [
+       20,
+       "03990dc7d9fb89b419c3"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+     "marks": [
+      [
+       11,
+       "681f1e59af1256ed091f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+     "marks": [
+      [
+       15,
+       "4540127f82cd70050283"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+     "marks": [
+      [
+       15,
+       "40cd0272822c593a25a6"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+     "marks": [
+      [
+       19,
+       "b40106cf44d7846d1ea3"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+     "marks": [
+      [
+       5,
+       "4cd7726499c9fb60a818"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+     "marks": [
+      [
+       19,
+       "b40106cf44d7846d1ea3"
       ]
      ]
     }
@@ -26635,6 +31247,43 @@
       [
        43,
        "99451cd0f8692299ca08"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "fe63b929-7499-52b8-9ff7-b15ae1885ae0",
+  "title": "Erasmus Mundus EMOTION: European Master of Science in Skin Health and Care",
+  "provider": null,
+  "country": "Europe",
+  "officialUrl": "http://www.emotion-master.eu/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en?page=6",
+     "marks": [
+      [
+       42,
+       "a49db93981cb0f43e96d"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+     "marks": [
+      [
+       37,
+       "4d1f176d27d1ca32fc84"
       ]
      ]
     }
