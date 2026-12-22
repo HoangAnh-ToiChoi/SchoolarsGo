@@ -11,21 +11,56 @@
    "intentOk": false,
    "kind": "single",
    "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "faithfulness": 1.0,
+   "id": "g004",
+   "intentOk": true,
+   "kind": "list",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "faithfulness": null,
+   "id": "g005",
+   "intentOk": true,
+   "kind": "list",
+   "refused": null
   }
  ],
  "answers": {
   "all": {
    "claimsMissing": 0,
    "correctness": 1.0,
-   "correctnessN": 1,
+   "correctnessN": 2,
    "errors": 0,
    "faithfulness": 1.0,
-   "faithfulnessN": 1,
-   "intentAccuracy": 0.0,
-   "n": 1,
-   "notJudged": 0
+   "faithfulnessN": 2,
+   "intentAccuracy": 0.6666666666666666,
+   "n": 3,
+   "notJudged": 1
   },
   "byKind": {
+   "list": {
+    "claimsMissing": 0,
+    "correctness": 1.0,
+    "correctnessN": 1,
+    "errors": 0,
+    "faithfulness": 1.0,
+    "faithfulnessN": 1,
+    "intentAccuracy": 1.0,
+    "n": 2,
+    "notJudged": 1
+   },
    "single": {
     "claimsMissing": 0,
     "correctness": 1.0,
@@ -44,7 +79,7 @@
    "refused": 0
   },
   "wrongRefusal": {
-   "n": 1,
+   "n": 2,
    "refused": 0
   }
  },
@@ -53,8 +88,8 @@
   "excludedRateLimited": 0,
   "parts": {
    "firstToken": {
-    "n": 1,
-    "p50": 13939.5,
+    "n": 3,
+    "p50": 3382.0,
     "p95": 13939.5
    },
    "firstToken:rag": {
@@ -62,25 +97,35 @@
     "p50": 13939.5,
     "p95": 13939.5
    },
+   "firstToken:sql": {
+    "n": 2,
+    "p50": 1943.8000000000002,
+    "p95": 3382.0
+   },
    "total": {
-    "n": 1,
-    "p50": 13946.6,
+    "n": 3,
+    "p50": 3568.9,
     "p95": 13946.6
    },
    "total:rag": {
     "n": 1,
     "p50": 13946.6,
     "p95": 13946.6
+   },
+   "total:sql": {
+    "n": 2,
+    "p50": 2245.3,
+    "p95": 3568.9
    }
   }
  },
  "progress": {
   "generate": [
-   1,
+   3,
    47
   ],
   "judge": [
-   1,
+   2,
    47
   ],
   "rerank": [
