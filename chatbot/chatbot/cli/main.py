@@ -2,6 +2,7 @@ import argparse
 
 from chatbot.cli import (
     auto_approve,
+    build_v2,
     crawl_pages,
     encode,
     enrich,
@@ -48,6 +49,7 @@ COMMANDS = (
     enrich,
     enrich_facts,
     auto_approve,
+    build_v2,
     review,
     programs,
 )

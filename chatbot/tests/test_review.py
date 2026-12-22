@@ -15,6 +15,7 @@ from chatbot.enrich.review import (
     open_status,
     read_review,
     review_rows,
+    show_item,
     write_sheet,
 )
 from chatbot.enrich.review_page import write_page
@@ -202,3 +203,7 @@ def test_batch_asks_pending_values_samples_and_suspects(tmp_path):
     path.write_text(json.dumps(lines), encoding="utf-8")
     decisions, problems = read_review(path)
     assert not problems and len(decisions) == len(rows)
+
+
+def test_score_without_scale_is_shown():
+    assert "không ghi thang" in show_item("minGpa", {"value": 8.0, "scale": None, "appliesTo": ""}, TODAY)

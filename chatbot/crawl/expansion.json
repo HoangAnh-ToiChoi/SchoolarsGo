@@ -1656,6 +1656,118 @@
   }
  },
  {
+  "scholarshipId": "a26a1464-e1c7-5f7f-9496-aae8dd8e8d33",
+  "title": "VLIR-UOS ICP Connect: Bachelor of Applied Computer Science",
+  "provider": "VLIR-UOS và Thomas More",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/bachelor-applied-computer-science",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-15",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam",
+   "Không quá 35 tuổi"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/bachelor-applied-computer-science",
+     "marks": [
+      [
+       16,
+       "c6cd893adf51c92f49c5"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/bachelor-applied-computer-science",
+     "marks": [
+      [
+       32,
+       "6fc7394f99d1d28d64ea"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.vliruos.be/get-funded/bachelor-applied-computer-science",
+     "marks": [
+      [
+       25,
+       "1aec19b4ca6ca96691ff"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vliruos.be/get-funded/bachelor-applied-computer-science",
+     "marks": [
+      [
+       25,
+       "1aec19b4ca6ca96691ff"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.vliruos.be/get-funded/calls/icp-connect-scholarships-2026-2027",
+     "marks": [
+      [
+       65,
+       "2ba8d9acbb848ec6d0c9"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "c16144b4-64cc-5e39-9bd4-447e4456c104",
   "title": "Erasmus Mundus NucPhys: Joint European Master Degree in Nuclear Physics",
   "provider": null,
@@ -2527,6 +2639,118 @@
   }
  },
  {
+  "scholarshipId": "3de00af7-0bd2-55b4-9a92-20b9085aa36e",
+  "title": "VLIR-UOS ICP Connect: Bachelor of Hotel Management",
+  "provider": "VLIR-UOS và VIVES",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/bachelor-hotel-management",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-31",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam",
+   "Không quá 35 tuổi"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/bachelor-hotel-management",
+     "marks": [
+      [
+       16,
+       "89cfc82d5544f0f895f6"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/bachelor-hotel-management",
+     "marks": [
+      [
+       25,
+       "d66d29668c129d0260d1"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.vliruos.be/get-funded/bachelor-hotel-management",
+     "marks": [
+      [
+       27,
+       "7a6c13a03d91ac63eb36"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vliruos.be/get-funded/bachelor-hotel-management",
+     "marks": [
+      [
+       27,
+       "7a6c13a03d91ac63eb36"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.vliruos.be/get-funded/calls/icp-connect-scholarships-2026-2027",
+     "marks": [
+      [
+       65,
+       "2ba8d9acbb848ec6d0c9"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "83e22164-1acc-5b58-9e0d-b55e9d1d677a",
   "title": "Erasmus Mundus BIM A+: European Master in Building Information Modelling",
   "provider": null,
@@ -2585,6 +2809,424 @@
       [
        44,
        "86d258928a45288023bb"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "2cbdc43a-8351-52b4-80cb-634379a9ac56",
+  "title": "VLIR-UOS ICP Connect: Master of Science in Development Evaluation and Management",
+  "provider": "VLIR-UOS và Đại học Antwerp",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-development-evaluation-and-management",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-01",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam",
+   "Không quá 45 tuổi"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-development-evaluation-and-management",
+     "marks": [
+      [
+       16,
+       "203d23b5f6f279153bd1"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-development-evaluation-and-management",
+     "marks": [
+      [
+       51,
+       "407bfac115e41801e0c0"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/",
+     "marks": [
+      [
+       55,
+       "9e069c5dc0067677ffdc"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/",
+     "marks": [
+      [
+       55,
+       "9e069c5dc0067677ffdc"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.vliruos.be/get-funded/calls/icp-connect-scholarships-2026-2027",
+     "marks": [
+      [
+       57,
+       "320d4f5ec2af0d639d46"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "44326afb-a105-5222-8379-c8b4ebbba7b5",
+  "title": "VLIR-UOS ICP Connect: Master of Science in Transportation Sciences - Road Safety",
+  "provider": "VLIR-UOS và UHasselt",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-transportation-sciences-road-safety",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-01",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-transportation-sciences-road-safety",
+     "marks": [
+      [
+       16,
+       "c6cd893adf51c92f49c5"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-transportation-sciences-road-safety",
+     "marks": [
+      [
+       49,
+       "336f45766740704da567"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-transportation-sciences-road-safety",
+     "marks": [
+      [
+       25,
+       "b8b79551dc76c22f98bf"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-transportation-sciences-road-safety",
+     "marks": [
+      [
+       25,
+       "b8b79551dc76c22f98bf"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "4c1174f5-44e3-5525-b325-35455ee69603",
+  "title": "VLIR-UOS ICP Connect: Master of Science in Sustainable Land Management",
+  "provider": "VLIR-UOS và Đại học Ghent và VUB",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-science-sustainable-land-management",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-01",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-sustainable-land-management",
+     "marks": [
+      [
+       16,
+       "c6cd893adf51c92f49c5"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-sustainable-land-management",
+     "marks": [
+      [
+       42,
+       "d28c178c3603383b9d1f"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-sustainable-land-management",
+     "marks": [
+      [
+       25,
+       "b8b79551dc76c22f98bf"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-sustainable-land-management",
+     "marks": [
+      [
+       25,
+       "b8b79551dc76c22f98bf"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "55682713-965f-55d3-a773-fea130f905ba",
+  "title": "VLIR-UOS ICP Connect: Master of Science in Marine and Lacustrine Science and Management",
+  "provider": "VLIR-UOS và VUB, Đại học Ghent, Đại học Antwerp",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-01",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management",
+     "marks": [
+      [
+       16,
+       "c6cd893adf51c92f49c5"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management",
+     "marks": [
+      [
+       56,
+       "79409adf90d5ea1bd7f4"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management",
+     "marks": [
+      [
+       25,
+       "b8b79551dc76c22f98bf"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management",
+     "marks": [
+      [
+       25,
+       "b8b79551dc76c22f98bf"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
       ]
      ]
     }
@@ -2676,6 +3318,118 @@
       [
        46,
        "e465345883ead24f51eb"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "a0407066-7c65-538d-b607-449d675e9c96",
+  "title": "VLIR-UOS ICP Connect: Master in Governance and Development",
+  "provider": "VLIR-UOS và Đại học Antwerp",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-governance-and-development",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-01",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam",
+   "Không quá 45 tuổi"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-governance-and-development",
+     "marks": [
+      [
+       16,
+       "203d23b5f6f279153bd1"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-governance-and-development",
+     "marks": [
+      [
+       32,
+       "0784bd0ad19c5a8a0ab0"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/",
+     "marks": [
+      [
+       55,
+       "9e069c5dc0067677ffdc"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/",
+     "marks": [
+      [
+       55,
+       "9e069c5dc0067677ffdc"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.vliruos.be/get-funded/calls/icp-connect-scholarships-2026-2027",
+     "marks": [
+      [
+       57,
+       "320d4f5ec2af0d639d46"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
       ]
      ]
     }
@@ -2878,6 +3632,220 @@
       [
        47,
        "1762c604cd79d9e047e5"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "c039199a-7169-5a46-b3a9-d7f9166feca4",
+  "title": "VLIR-UOS ICP Connect: Master in Globalisation and Development",
+  "provider": "VLIR-UOS và Đại học Antwerp",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-globalisation-and-development",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-01",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam",
+   "Không quá 45 tuổi"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-globalisation-and-development",
+     "marks": [
+      [
+       16,
+       "203d23b5f6f279153bd1"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-globalisation-and-development",
+     "marks": [
+      [
+       35,
+       "11a99f6f1f6914977d83"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/",
+     "marks": [
+      [
+       55,
+       "9e069c5dc0067677ffdc"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/",
+     "marks": [
+      [
+       55,
+       "9e069c5dc0067677ffdc"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.vliruos.be/get-funded/calls/icp-connect-scholarships-2026-2027",
+     "marks": [
+      [
+       57,
+       "320d4f5ec2af0d639d46"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "e6576304-c04a-59d9-a785-7eb92be8fd95",
+  "title": "VLIR-UOS ICP Connect: Master of Science in Food Technology",
+  "provider": "VLIR-UOS và KU Leuven và Đại học Ghent",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-science-food-technology",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-01",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-food-technology",
+     "marks": [
+      [
+       16,
+       "c6cd893adf51c92f49c5"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-food-technology",
+     "marks": [
+      [
+       31,
+       "a9723c19b92afd672f4d"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-food-technology",
+     "marks": [
+      [
+       25,
+       "b8b79551dc76c22f98bf"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-food-technology",
+     "marks": [
+      [
+       25,
+       "b8b79551dc76c22f98bf"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
       ]
      ]
     }
@@ -3743,6 +4711,108 @@
   }
  },
  {
+  "scholarshipId": "25d144c3-d10a-5412-9394-e765439aedce",
+  "title": "VLIR-UOS ICP Connect: Master of Science in Nutrition and Food Systems",
+  "provider": "VLIR-UOS và Đại học Ghent",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-science-nutrition-and-food-systems",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-28",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-nutrition-and-food-systems",
+     "marks": [
+      [
+       16,
+       "c6cd893adf51c92f49c5"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-nutrition-and-food-systems",
+     "marks": [
+      [
+       40,
+       "99db6441480df492b850"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-nutrition-and-food-systems",
+     "marks": [
+      [
+       25,
+       "8e6556676c4e2168ec11"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-nutrition-and-food-systems",
+     "marks": [
+      [
+       25,
+       "8e6556676c4e2168ec11"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "8a8f7119-2b06-5df9-8ee9-f693283b7935",
   "title": "Leeds Masters International Excellence Scholarships 2027",
   "provider": null,
@@ -4003,6 +5073,108 @@
       [
        17,
        "ed5638336d807b0312f0"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "a7f26fbb-aa4b-5546-a19d-c6501e99a786",
+  "title": "VLIR-UOS ICP Connect: Master of Science in Aquaculture (IMAQUA)",
+  "provider": "VLIR-UOS và Đại học Ghent",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-aquaculture-imaqua",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-28",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-aquaculture-imaqua",
+     "marks": [
+      [
+       16,
+       "203d23b5f6f279153bd1"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-aquaculture-imaqua",
+     "marks": [
+      [
+       34,
+       "e245b163bf99c267e4c9"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-aquaculture-imaqua",
+     "marks": [
+      [
+       25,
+       "8e6556676c4e2168ec11"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-aquaculture-imaqua",
+     "marks": [
+      [
+       25,
+       "8e6556676c4e2168ec11"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
       ]
      ]
     }
@@ -7829,6 +9001,91 @@
   }
  },
  {
+  "scholarshipId": "1f737150-b28c-5268-bbad-3f20008ed242",
+  "title": "ASEAN-China Young Leaders Scholarship (ACYLS)",
+  "provider": "Chính phủ Trung Quốc, ASEAN",
+  "country": "China",
+  "officialUrl": "https://ihe.xmu.edu.cn/en/info/1432/5662.htm",
+  "sourceKind": "officialRepost",
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [
+   "Công dân nước ASEAN"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học bổng toàn phần, miễn học phí"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "https://ihe.xmu.edu.cn/en/info/1432/5662.htm",
+     "marks": [
+      [
+       55,
+       "8792eda7de244035275e"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://ihe.xmu.edu.cn/en/info/1432/5662.htm",
+     "marks": [
+      [
+       92,
+       "5909581115a49fcd3880"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://ihe.xmu.edu.cn/en/info/1432/5662.htm",
+     "marks": [
+      [
+       75,
+       "8324396d0b7c3b7ba3cd"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://ihe.xmu.edu.cn/en/info/1432/5662.htm",
+     "marks": [
+      [
+       92,
+       "5909581115a49fcd3880"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://ihe.xmu.edu.cn/en/info/1432/5662.htm",
+     "marks": [
+      [
+       75,
+       "8324396d0b7c3b7ba3cd"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://ihe.xmu.edu.cn/en/info/1432/5662.htm",
+     "marks": [
+      [
+       55,
+       "8792eda7de244035275e"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "20c55f44-9a70-5387-8ffd-97029a1ee1e4",
   "title": "Học bổng nghiên cứu nha khoa của Hiệp hội Nha khoa Nhật Bản",
   "provider": null,
@@ -8046,6 +9303,108 @@
       [
        72,
        "e4a007cf59a57a52d37b"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "223d66fe-a61e-5a69-910c-2d73ce53469b",
+  "title": "VLIR-UOS ICP Connect: Master of Science in Tropical Biodiversity and Ecosystems",
+  "provider": "VLIR-UOS và VUB",
+  "country": "Belgium",
+  "officialUrl": "https://www.vliruos.be/get-funded/master-science-tropical-biodiversity-and-ecosystems-mundus-tropicalis-co-tropimundo",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-11-30",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Quốc tịch thuộc 25 nước được xét, trong đó có Việt Nam"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-tropical-biodiversity-and-ecosystems-mundus-tropicalis-co-tropimundo",
+     "marks": [
+      [
+       16,
+       "c6cd893adf51c92f49c5"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-tropical-biodiversity-and-ecosystems-mundus-tropicalis-co-tropimundo",
+     "marks": [
+      [
+       50,
+       "c7fba70aea1a1ec8bac4"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-tropical-biodiversity-and-ecosystems-mundus-tropicalis-co-tropimundo",
+     "marks": [
+      [
+       27,
+       "03710b2ec6736c76c8a3"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vliruos.be/get-funded/master-science-tropical-biodiversity-and-ecosystems-mundus-tropicalis-co-tropimundo",
+     "marks": [
+      [
+       27,
+       "03710b2ec6736c76c8a3"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vliruos.be/icp-connect-scholarship-country-list",
+     "marks": [
+      [
+       7,
+       "4558505e43ad952755f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       60,
+       "ea384abda732fd840001"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vliruos.be/get-funded/study-scholarships",
+     "marks": [
+      [
+       92,
+       "69b934cb7b8292dce32a"
       ]
      ]
     }
@@ -9843,6 +11202,169 @@
       [
        81,
        "60b4569a8db0321e083c"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "4f1ed019-0ac0-5083-9bf9-97c9badcdf21",
+  "title": "Brunei Darussalam Government Scholarship (BDGS)",
+  "provider": "Chính phủ Brunei",
+  "country": "Brunei",
+  "officialUrl": "https://www.mfa.gov.bn/pages/scholarship.aspx",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-02-15",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Không quá 25 tuổi với đại học và cao đẳng, 35 tuổi với thạc sĩ"
+  ],
+  "requirements": [
+   "Bản sao có chứng thực bằng cấp, giấy khai sinh và hộ chiếu"
+  ],
+  "benefits": [
+   "Miễn học phí, chỗ ở",
+   "500 BND/tháng phụ cấp, 150 BND/tháng tiền ăn, 600 BND/năm tiền sách"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       29,
+       "9a1332baad44053174c5"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       60,
+       "2e50a2898c2cb274df6d"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       60,
+       "2e50a2898c2cb274df6d"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       63,
+       "0ce490efc95a2eb83d1c"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       55,
+       "64cf36baf3f6f16dfdde"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       49,
+       "b5ecab31b2edd9e757b2"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       48,
+       "d7212785ad0862d4f426"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       62,
+       "974031ba1d6da0844d25"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       37,
+       "1ff2ce296ffd463aaa09"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       37,
+       "1ff2ce296ffd463aaa09"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       34,
+       "28eb0c260b791d49ad40"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.mfa.gov.bn/pages/online-bdgs.aspx/",
+     "marks": [
+      [
+       33,
+       "0af1db42f2fbe69ee004"
+      ]
+     ]
+    }
+   ],
+   "minIelts": [
+    {
+     "url": "https://www.mfa.gov.bn/BD_Scholarship_docs/Entry_Requirements_update.pdf",
+     "marks": [
+      [
+       17,
+       "63ad5798839522fe0932"
       ]
      ]
     }
@@ -15327,6 +16849,140 @@
   }
  },
  {
+  "scholarshipId": "b749c555-e72d-5bab-b8f5-4d997e9fcf8e",
+  "title": "Học bổng Bộ Ngoại giao Ru-ma-ni",
+  "provider": "Bộ Ngoại giao Ru-ma-ni",
+  "country": "Romania",
+  "officialUrl": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-03-31",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Công dân nước ngoài EU",
+   "Bậc đại học và thạc sĩ chỉ học bằng tiếng Ru-ma-ni"
+  ],
+  "requirements": [
+   "Ba trang đầu hộ chiếu còn hạn"
+  ],
+  "benefits": [
+   "Học phí, chỗ ở ký túc xá, học bổng hằng tháng"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       82,
+       "f4f6bd53ca368607fac0"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       46,
+       "1086f2b42edcf036d02a"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       46,
+       "1086f2b42edcf036d02a"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       48,
+       "cdf9ca7a1a4dfa0807b3"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       86,
+       "7f96d867d7ec1897cb6d"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       48,
+       "cdf9ca7a1a4dfa0807b3"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       56,
+       "562e5d89744afc7bfddd"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       37,
+       "e003531d8a14ebda21cc"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       61,
+       "ccf4b050eff749f59d6d"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+     "marks": [
+      [
+       52,
+       "98e9261e32191edd3025"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "b848fc21-3cf9-57c2-a175-f607a4b9f5f1",
   "title": "Học bổng JEES Ishibashi Foundation, ngành lịch sử mỹ thuật",
   "provider": null,
@@ -18746,6 +20402,89 @@
   }
  },
  {
+  "scholarshipId": "e7abf9d7-6546-5498-ac84-fe147dafbc53",
+  "title": "National Scholarship Programme (Xlô-va-ki-a)",
+  "provider": "Chính phủ Xlô-va-ki-a",
+  "country": "Xlô-va-ki-a",
+  "officialUrl": "https://www.scholarships.sk/en/main/programme-terms-and-conditions/foreign-applicants",
+  "sourceKind": "official",
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Công dân mọi nước, trừ Xlô-va-ki-a"
+  ],
+  "requirements": [],
+  "benefits": [
+   "620 euro/tháng với sinh viên bậc thạc sĩ"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "https://www.scholarships.sk/en/main/programme-terms-and-conditions/foreign-applicants",
+     "marks": [
+      [
+       17,
+       "6966ab31f37377e0d376"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.scholarships.sk/en/main/programme-terms-and-conditions/foreign-applicants",
+     "marks": [
+      [
+       19,
+       "21130b86700650bfd2aa"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.scholarships.sk/en/main/programme-terms-and-conditions/foreign-applicants",
+     "marks": [
+      [
+       65,
+       "e47cb5a4683da8889a66"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.scholarships.sk/en/main/programme-terms-and-conditions/foreign-applicants",
+     "marks": [
+      [
+       65,
+       "e47cb5a4683da8889a66"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.scholarships.sk/en/main/programme-terms-and-conditions/foreign-applicants",
+     "marks": [
+      [
+       6,
+       "b3aad7cd3fa050e7d3b6"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.scholarships.sk/en/main/programme-terms-and-conditions/foreign-applicants",
+     "marks": [
+      [
+       6,
+       "b3aad7cd3fa050e7d3b6"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "e8c3d530-6591-5043-9187-bb235bfd35e5",
   "title": "JASSO Honors Scholarship đặt trước qua kỳ thi EJU",
   "provider": null,
@@ -18884,6 +20623,151 @@
       [
        33,
        "3221203027f13b7cfec5"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "eb59334e-26bc-5114-953c-74fd89f56323",
+  "title": "Hong Kong PhD Fellowship Scheme",
+  "provider": "Research Grants Council, Hồng Kông",
+  "country": "Hồng Kông",
+  "officialUrl": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+  "sourceKind": "official",
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-12-01",
+    "appliesTo": "12 giờ trưa giờ Hồng Kông"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Không phân biệt quốc tịch, kinh nghiệm làm việc"
+  ],
+  "requirements": [
+   "Nộp thêm đơn xin học tiến sĩ trực tiếp cho trường"
+  ],
+  "benefits": [
+   "344.400 HKD/năm",
+   "Hỗ trợ đi hội nghị, nghiên cứu 14.400 HKD/năm"
+  ],
+  "evidence": {
+   "cycle": [
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       87,
+       "fa0339652e3a05731d5c"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       87,
+       "fa0339652e3a05731d5c"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       35,
+       "a30a03925b47df4de4f7"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       95,
+       "acb3a3c691d434190b89"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       85,
+       "8fb52d96f13452ca9367"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       95,
+       "acb3a3c691d434190b89"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       85,
+       "8fb52d96f13452ca9367"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       49,
+       "02e710970b29cff15275"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       83,
+       "14565bd7e359d48cbb96"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       49,
+       "02e710970b29cff15275"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html",
+     "marks": [
+      [
+       83,
+       "14565bd7e359d48cbb96"
       ]
      ]
     }
@@ -19813,7 +21697,7 @@
   "title": "Global Korea Scholarship - Bậc đại học (GKS-U)",
   "provider": "Chính phủ Hàn Quốc (NIIED)",
   "country": "South Korea",
-  "officialUrl": "https://www.studyinkorea.go.kr/",
+  "officialUrl": "https://studyinkorea.go.kr/en/plan/gksNoticeRead.do?amp=&amp=&bbsId=BBSMSTR_000000000461&nttId=4522",
   "sourceKind": "officialRepost",
   "deadlines": [
    {
@@ -19834,6 +21718,15 @@
   ],
   "evidence": {
    "cycle": [
+    {
+     "url": "https://studyinkorea.go.kr/en/plan/gksNoticeRead.do?amp=&amp=&bbsId=BBSMSTR_000000000461&nttId=4522",
+     "marks": [
+      [
+       49,
+       "2c1ad987a169f53de3ed"
+      ]
+     ]
+    },
     {
      "url": "https://gksscholarship.com/wp-content/uploads/2026/09/2027-GKS-U-Application-Guidelines-English.pdf",
      "marks": [

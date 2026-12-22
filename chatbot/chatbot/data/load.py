@@ -7,7 +7,7 @@ from qdrant_client import QdrantClient
 
 from chatbot.data.vectors import read_vectors, text_hash, to_encoded
 from chatbot.retrieval.encoder import Encoded
-from chatbot.retrieval.qdrant_store import delete_sources, ensure_collection, upsert_chunks
+from chatbot.retrieval.qdrant_store import COLLECTION, delete_sources, ensure_collection, upsert_chunks
 from chatbot.schemas.data import Chunk
 
 
@@ -33,12 +33,16 @@ def removed_ids(report_path: Path | None) -> list[str]:
 
 
 def load_index(
-    client: QdrantClient, chunks: list[Chunk], vectors_path: Path, report_path: Path | None
+    client: QdrantClient,
+    chunks: list[Chunk],
+    vectors_path: Path,
+    report_path: Path | None,
+    name: str = COLLECTION,
 ) -> int:
     vectors = match_vectors(chunks, read_vectors(vectors_path))
-    ensure_collection(client)
+    ensure_collection(client, name)
     loaded_ids = {c.scholarshipId for c in chunks if c.scholarshipId}
     has_handbook = any(c.kind == "handbook" for c in chunks)
-    delete_sources(client, [*loaded_ids, *removed_ids(report_path)], handbook=has_handbook)
-    upsert_chunks(client, chunks, vectors)
+    delete_sources(client, [*loaded_ids, *removed_ids(report_path)], handbook=has_handbook, name=name)
+    upsert_chunks(client, chunks, vectors, name)
     return len(chunks)
