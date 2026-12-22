@@ -1,9 +1,11 @@
 import { useCallback, useRef, useState } from 'react';
 
 import GoogleLinkForm from '~/components/common/googleSignInButton/components/googleLinkForm';
+import SlowLoading from '~/components/common/slowLoading';
 import { useGoogleButton } from '~/components/common/googleSignInButton/hooks';
 import { useGoogleLogin } from '~/hooks/useAuth';
-import { GOOGLE_CLIENT_ID } from '~/utils/constants';
+import { useSlowLoading } from '~/hooks/useSlowLoading';
+import { AUTH_SLOW_MS, GOOGLE_CLIENT_ID } from '~/utils/constants';
 
 const LINK_REQUIRED = 'GOOGLE_LINK_PASSWORD_REQUIRED';
 
@@ -13,6 +15,7 @@ export default function GoogleSignInButton({ text = 'continue_with' }) {
   const containerRef = useRef(null);
   const [link, setLink] = useState(null);
   const { mutate, isPending, error } = useGoogleLogin();
+  const isSlow = useSlowLoading(isPending, AUTH_SLOW_MS);
 
   const handleCredential = useCallback((credential) => {
     setLink(null);
@@ -36,6 +39,18 @@ export default function GoogleSignInButton({ text = 'continue_with' }) {
         <span className="h-px flex-1 bg-line" />
       </div>
       <div ref={containerRef} aria-busy={isPending} className="flex min-h-control justify-center" />
+      {isPending && (
+        <div role="status" aria-live="polite" className="flex items-center justify-center gap-2 text-ui text-fg-muted">
+          <span
+            aria-hidden="true"
+            className="size-4 shrink-0 animate-spin rounded-pill border-2 border-line-strong border-t-brand-600"
+          />
+          <span>Đang xác thực tài khoản Google…</span>
+        </div>
+      )}
+      {isSlow && (
+        <SlowLoading message="Máy chủ đang khởi động hoặc phản hồi chậm, vui lòng đợi thêm chút…" />
+      )}
       {link && (
         <GoogleLinkForm
           email={link.email}

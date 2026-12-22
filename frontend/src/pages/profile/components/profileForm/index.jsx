@@ -174,7 +174,7 @@ export default function ProfileForm({ profile = {} }) {
         ))}
       </div>
 
-        <Button type="submit" disabled={updateProfile.isPending}>
+        <Button type="submit" loading={updateProfile.isPending}>
           {updateProfile.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
         </Button>
       </form>

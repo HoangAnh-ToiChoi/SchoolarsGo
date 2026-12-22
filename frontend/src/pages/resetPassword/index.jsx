@@ -4,9 +4,11 @@ import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
 import AuthLayout from '~/layouts/authLayout';
 import AuthField from '~/layouts/authLayout/components/authField';
+import SlowLoading from '~/components/common/slowLoading';
 import { Button } from '~/components/ui/button';
 import { useResetPassword } from '~/hooks/useAuth';
-import { PASSWORD_MIN_LENGTH } from '~/utils/constants';
+import { useSlowLoading } from '~/hooks/useSlowLoading';
+import { AUTH_SLOW_MS, PASSWORD_MIN_LENGTH } from '~/utils/constants';
 import { ROUTES } from '~/utils/routes';
 
 export default function ResetPasswordPage() {
@@ -14,6 +16,7 @@ export default function ResetPasswordPage() {
   const token = searchParams.get('token');
   const [form, setForm] = useState({ password: '', confirm: '' });
   const { mutate, isPending } = useResetPassword();
+  const isSlow = useSlowLoading(isPending, AUTH_SLOW_MS);
 
   const mismatch = Boolean(form.confirm) && form.password !== form.confirm;
 
@@ -72,9 +75,13 @@ export default function ResetPasswordPage() {
           required
         />
 
-        <Button type="submit" disabled={isPending || mismatch} className="mt-2 w-full">
+        <Button type="submit" loading={isPending} disabled={mismatch} className="mt-2 w-full">
           {isPending ? 'Đang lưu…' : 'Lưu mật khẩu mới'}
         </Button>
+
+        {isSlow && (
+          <SlowLoading message="Máy chủ đang xử lý chậm hơn bình thường, vui lòng đợi thêm chút…" />
+        )}
       </form>
     </AuthLayout>
   );
