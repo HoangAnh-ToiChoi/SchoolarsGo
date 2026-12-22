@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 
-import { sendResetEmail, sendVerifyEmail, sendAccountExistsEmail } from '~/configs/nodemailer.js';
+import { sendResetEmail, sendVerifyEmail, sendAccountExistsEmail } from '~/configs/email.js';
 import { toSessionUser } from '~/utils/sessionUser.js';
 import { isEmailVerified } from '~/utils/emailVerification.js';
 import { AppError, authorization } from '~/constants/errors.js';
