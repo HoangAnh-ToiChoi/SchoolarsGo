@@ -32,6 +32,8 @@ dev = [
   "ruff>=0.6,<1",
   # bảng duyệt Excel (chatbot/enrich/review.py): chỉ máy dev và CI cần
   "openpyxl>=3.1,<4",
+  # đọc trang nguồn dạng PDF (chatbot/crawl/text.py)
+  "pypdf>=5,<7",
 ]
 
 [tool.uv]

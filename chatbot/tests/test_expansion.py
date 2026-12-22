@@ -77,8 +77,19 @@ def test_deadline_that_differs_from_the_collected_one_waits_for_a_person():
 def test_public_file_holds_no_quote_but_still_proves_it():
     record = collected()
     assert QUOTE not in json.dumps(record) and record["benefits"] == ["Học phí"]
-    joined = pack({"evidence": {"cycle": [{"url": SITE, "quote": "VEGA Master … all countries may apply"}]}})
+    joined = pack(
+        {
+            "title": "x",
+            "evidence": {"cycle": [{"url": SITE, "quote": "VEGA Master … all countries may apply"}]},
+        }
+    )
     assert quote_status(joined, {SITE: TEXT}) == {"cycle": "ok"}
+
+
+def test_country_comes_from_wherever_the_collector_wrote_it():
+    assert collected()["country"] == "Europe"
+    assert pack({"title": "Vega", "country": "Nhật Bản"})["country"] == "Japan"
+    assert pack({"title": "Vega", "sources": [{"url": SITE, "country": "Germany"}]})["country"] == "Germany"
 
 
 def test_past_deadline_seen_by_everyone_is_kept_as_the_previous_round():
@@ -115,7 +126,7 @@ def test_vietnamese_title_is_reduced_to_the_name_on_the_page():
 
 
 def test_quote_in_the_middle_of_a_japanese_sentence_is_found():
-    record = pack({"evidence": {"cycle": [{"url": SITE, "quote": "2027年度の奨学生"}]}})
+    record = pack({"title": "x", "evidence": {"cycle": [{"url": SITE, "quote": "2027年度の奨学生"}]}})
     assert quote_status(record, {SITE: "当財団は2027年度の奨学生を募集します"}) == {"cycle": "ok"}
 
 
