@@ -191,7 +191,7 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 9. Migration không có bảng ghi phiên bản: mọi file idempotent nên chạy lại hết mỗi lần. Khi cần đổi cột thì viết `ALTER ... IF NOT EXISTS` ở file mới.
 10. Postgres local mở cổng 5433 (không đụng Postgres có sẵn), compose không đặt `restart` để Docker không tự bật khi mở máy.
 11. Học bổng trùng nội dung: giữ bản `updated_at` mới nhất, bản kia không vào chỉ mục (báo cáo `duplicateIds`).
-12. Cẩm nang chưa có trang trên web: thẻ nguồn trỏ tới link đầu tiên ở mục "Nguồn tham khảo", chưa có thì `handbook/<tên file>`.
+12. Cẩm nang chưa có trang trên web: thẻ nguồn trỏ tới link đầu tiên trong chính mục được trích, không có thì của mục cha. Mục không ghi link: bài chỉ có một nguồn tham khảo thì dùng nguồn đó, còn lại là `handbook/<tên file>` (FE hiện tên bài, không có link) để không dẫn nhầm nguồn.
 13. `load` thay cả học bổng: xóa mọi chunk của học bổng có trong lần nạp rồi ghi lại (khối bị bỏ không còn sót), nạp cẩm nang thì thay toàn bộ cẩm nang.
 14. ~~API `serve` chỉ `mock`~~: Phần 2 (A1) `serve` chạy được `CHATBOT_MODE=live`; `factory.make_chat_deps` kiểm `LLM_MODEL`, `DATABASE_URL` trước khi nạp bge-m3 / reranker.
 15. Prompt sinh câu trả lời (`llm/prompt.py`) đã có từ bây giờ: bản mock cũng đi qua prompt thật (MockChat đếm thẻ `<source>`), để Phần 2 chỉ thay model.
