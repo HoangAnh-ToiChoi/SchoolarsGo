@@ -1,5 +1,6 @@
 """Bảng duyệt Excel: mỗi dòng một giá trị cho người xem lại. Máy chỉ gợi ý, cột Duyệt luôn để trống."""
 
+import json
 import re
 from datetime import date, datetime
 from pathlib import Path
@@ -151,16 +152,27 @@ def read_fix(name: str, value) -> str | None:
     return datetime.strptime(text, "%d/%m/%Y").date().isoformat()
 
 
-def read_sheet(path: Path) -> tuple[list[dict], list[str]]:
-    """Trả (quyết định đã điền, lỗi cần sửa). Dòng chưa duyệt thì không có trong quyết định."""
-    sheet = load_workbook(path)["Duyệt"]
-    lines = sheet.iter_rows(values_only=True)
+def sheet_rows(path: Path) -> list[dict]:
+    lines = load_workbook(path)["Duyệt"].iter_rows(values_only=True)
     names = list(next(lines))
     if set(HEADERS) - set(names):
         raise SystemExit(f"thiếu cột {sorted(set(HEADERS) - set(names))}")
+    return [dict(zip(names, line, strict=False)) for line in lines]
+
+
+def page_rows(path: Path) -> list[dict]:
+    """File JSON do nút Tải kết quả của trang HTML tạo ra."""
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    needed = {"Khóa", "Duyệt", "Sửa thành", "Ghi chú"}
+    if not isinstance(rows, list) or any(not isinstance(row, dict) or needed - set(row) for row in rows):
+        raise SystemExit("file JSON không phải kết quả tải từ trang duyệt")
+    return rows
+
+
+def read_review(path: Path) -> tuple[list[dict], list[str]]:
+    """Trả (quyết định đã điền, lỗi cần sửa). Dòng chưa duyệt thì không có trong quyết định."""
     decisions, problems = [], []
-    for number, line in enumerate(lines, start=2):
-        row = dict(zip(names, line, strict=False))
+    for number, row in enumerate(page_rows(path) if path.suffix == ".json" else sheet_rows(path), start=2):
         verdict = str(row["Duyệt"] or "").strip()
         parts = str(row["Khóa"] or "").split("|", 2)
         if not verdict:

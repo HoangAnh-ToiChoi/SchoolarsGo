@@ -1,12 +1,15 @@
 """Bảng duyệt Excel: máy chỉ gợi ý, người duyệt; đọc lại phải chặt."""
 
+import json
+import re
 from datetime import date
 
 import pytest
 from openpyxl import load_workbook
 
 from chatbot.enrich.record import Extracted
-from chatbot.enrich.review import HEADERS, NONE, open_status, read_sheet, review_rows, write_sheet
+from chatbot.enrich.review import HEADERS, NONE, open_status, read_review, review_rows, write_sheet
+from chatbot.enrich.review_page import write_page
 
 TODAY = date(2026, 12, 23)
 URL = "https://uni.edu/award"
@@ -91,7 +94,7 @@ def test_open_status_is_computed_from_dates():
 
 def test_verdicts_start_empty_and_web_text_is_never_a_formula(tmp_path):
     path = sheet_at(tmp_path)
-    assert read_sheet(path) == ([], [])
+    assert read_review(path) == ([], [])
     cells = [cell for row in load_workbook(path)["Duyệt"].iter_rows(min_row=2) for cell in row]
     assert not any(cell.data_type == "f" for cell in cells)
     with pytest.raises(SystemExit, match="đã có"):
@@ -103,7 +106,7 @@ def test_reads_back_decisions(tmp_path, fix):
     path = sheet_at(tmp_path)
     fill(path, "deadlines", Duyệt="Sai", Sửa_thành=fix, Ghi_chú="xem trang trường")
     fill(path, "cycle", Duyệt="Đúng")
-    decisions, problems = read_sheet(path)
+    decisions, problems = read_review(path)
     assert not problems and len(decisions) == 2
     fixed = next(item for item in decisions if item["field"] == "deadlines")
     assert (fixed["suggested"], fixed["fix"], fixed["note"]) == (
@@ -125,5 +128,33 @@ def test_reads_back_decisions(tmp_path, fix):
 def test_bad_rows_are_reported_not_guessed(tmp_path, values, problem):
     path = sheet_at(tmp_path)
     fill(path, "deadlines", **values)
-    decisions, problems = read_sheet(path)
+    decisions, problems = read_review(path)
     assert not decisions and problem in problems[0]
+
+
+def test_page_holds_the_same_rows_and_web_text_cannot_break_out(tmp_path):
+    rows = review_rows(results(), answers(), {"abcdefgh": URL}, TODAY)
+    rows[0]["Câu trích"] = "</script><script>alert(1)</script>"
+    path = tmp_path / "duyet.html"
+    write_page(rows, path)
+    text = path.read_text(encoding="utf-8")
+    data = re.search(r'type="application/json">(.*?)</script>', text, re.S)[1]
+    assert json.loads(data)["rows"] == rows
+    assert "alert(1)</script>" not in text
+
+
+def test_reads_json_from_the_page_with_the_same_rules(tmp_path):
+    blank = {"Sửa thành": "", "Ghi chú": ""}
+    path = tmp_path / "ketQua.json"
+    lines = [
+        {**blank, "Khóa": "abcdefgh|deadlines|2027-01-31", "Duyệt": "Sai", "Sửa thành": "15/02/2027"},
+        {**blank, "Khóa": "abcdefgh|cycle|2027", "Duyệt": ""},
+        {**blank, "Khóa": "abcdefgh|open|Còn hạn", "Duyệt": "Sai"},
+    ]
+    path.write_text(json.dumps(lines), encoding="utf-8")
+    decisions, problems = read_review(path)
+    assert [item["fix"] for item in decisions] == ["2027-02-15"]
+    assert len(problems) == 1 and "dòng 4" in problems[0]
+    path.write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="JSON"):
+        read_review(path)
