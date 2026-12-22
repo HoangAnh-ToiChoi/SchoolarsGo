@@ -54,7 +54,7 @@ def programs_evidence(doc):
     report.grid_table(doc, [
         ("Lệnh", "Việc làm", "Chạy ở"),
         ("crawlPrograms", "Đọc link chính thức đã duyệt, lấy trang gốc và tối đa 5 trang cùng host", "Mac"),
-        ("programsExtract", "Model mở trích chương trình học, mỗi giá trị kèm câu trích; code kiểm từng giá trị", "Colab (GPU)"),
+        ("programsExtract", "Model mở trích chương trình học, mỗi giá trị kèm câu trích; code kiểm từng giá trị", "Groq hoặc Colab"),
         ("programsLoad", "Nạp vào bảng programs, dòng mới ở trạng thái chưa duyệt", "Mac"),
         ("programsReview", "Người duyệt xem giá trị cạnh câu trích, nhận hoặc loại", "Mac"),
         ("programsOf", "Tra thêm từ bảng này khi hỏi về ngành, học phí, chương trình", "Chatbot"),
@@ -97,15 +97,27 @@ def handbook_evidence(doc):
 
 
 def expansion_evidence(doc):
-    doc.add_heading("Kết quả thu thập lượt 1 (chưa kiểm trên trang gốc)", 2)
+    doc.add_heading("Nguồn đã thu thập, chốt đêm 23/12", 2)
     report.grid_table(doc, [
-        ("Nguồn", "Bản ghi", "Có hạn ở tương lai", "Ghi chú"),
-        ("Chính phủ, hiệp định", "31", "2", "17 từ trang chính thức, 10 từ bản đăng lại, 4 từ báo. 267/294 câu trích khớp trang gốc"),
-        ("Erasmus Mundus", "41 / 200", "31", "Đủ 200 tên trong danh mục; 9 chương trình chưa chốt hạn"),
-        ("DAAD", "22", "3", "11 đã đóng kỳ này; trang DAAD ngừng từ 17/12"),
-        ("Trường đại học", "47", "14", "4 đã đóng kỳ này"),
-        ("Nhật Bản (ngoài MEXT)", "40", "4", "Quỹ, địa phương, JASSO; 26/440 câu trích đã đối chiếu"),
+        ("Nguồn", "Bản ghi", "Có hạn từ 23/12/2026", "Ghi chú"),
+        ("Chính phủ, hiệp định", "48", "13", "Một phần từ bản đăng lại và báo vì trang gốc chặn đọc máy"),
+        ("Erasmus Mundus", "95 / 200", "68", "Đủ 200 tên trong danh mục"),
+        ("DAAD", "26", "3", "Trang DAAD ngừng từ 17/12 nên lấy từ trang trường"),
+        ("Trường đại học", "101", "27", "66 trang không ghi ngày hạn cụ thể hoặc không ghi năm"),
+        ("Nhật Bản (ngoài MEXT)", "73", "7", "Quỹ, địa phương, JASSO; 4 học bổng dành cho sinh viên đang học ở Việt Nam"),
     ], (3.6, 2.6, 3.0, 7.8))
+    doc.add_paragraph("Số hạn trong bảng là giá trị thu thập, chưa phải giá trị đã duyệt. Bản v2 chỉ nhận 107 học bổng có hạn nộp.")
+    doc.add_heading("Từ nguồn thu thập tới bản v2", 2)
+    report.grid_table(doc, [
+        ("Bước", "Số học bổng"),
+        ("Bản ghi thu thập", "343"),
+        ("Tải được trang gốc và đã trích", "310"),
+        ("Không tải được: bị chặn, robots.txt không cho phép, trang quá lớn hoặc lỗi", "33"),
+        ("Chờ người duyệt nên chưa đưa vào", "88"),
+        ("Trong bảng v2, gồm cả học bổng cũ", "320"),
+        ("Còn mở, có trong chỉ mục v2", "270 (194 mới)"),
+        ("Có hạn nộp trong chỉ mục v2", "107"),
+    ], (12.0, 5.0))
     doc.add_heading("Các bước trước khi vào chatbot", 2)
     report.grid_table(doc, [
         ("Bước", "Điều kiện qua"),
@@ -144,17 +156,18 @@ PHASES = {
         "Phần 3: Đo chất lượng", "Chứng minh bằng số rằng phần AI tốt hơn cách làm theo luật.", "Xong",
         "Bộ test 96 câu đạt 6/6 ngưỡng: hit@5 97,6%, độ đúng 89,1%, có nguồn 98,3%. Đúng hoàn toàn 78/96, chat cũ 8/96.",
         ["Bộ test đã dùng một lần, không dùng để chỉnh nữa.",
-         "Khi có dữ liệu v2 cần bộ câu hỏi mới 60 câu (20 để chỉnh, 40 chạy một lần)."], benchmark_evidence),
+         "Phiên bản 2 cần bộ câu hỏi mới: 50 câu để chỉnh, 150 câu chạy một lần (SPEC, mục 7)."], benchmark_evidence),
     "phan4ChuongTrinhHoc": (
         "Phần 4: Chương trình học", "Trả lời câu hỏi về ngành, học phí, điều kiện của chương trình ở trường.",
-        "Đã lấy trang thật, chưa trích", "823 test đạt, 1 bỏ qua. 70 trang từ 35 link chính thức, 64 trang cần trích.",
-        ["Trích 64 trang bằng model, chụp ảnh minh chứng nếu chạy trên Colab.",
-         "Lập đáp án đọc tay để đo độ chính xác trước khi dùng rộng.",
+        "Đã nạp vào bản v2, chờ bật v2", "Trích 112 chương trình từ 64 trang, 0,091 USD. Sau bộ lọc còn 100 dòng, 99 dòng được dùng. Mẫu kiểm cuối đúng 19/20.",
+        ["Người dùng duyệt các dòng chương trình; dòng chưa duyệt hiện nhãn \"Chưa kiểm chứng\".",
+         "Đo câu trả lời về chương trình học trong bộ câu hỏi mới.",
          "Trang dựng bằng JavaScript, file PDF và link sang host khác hiện bị bỏ qua."], programs_evidence),
     "phan5Lora": (
         "Phần 5: Huấn luyện LoRA viết lại câu hỏi", "Hiểu câu hỏi nối tiếp tốt hơn bằng một model nhỏ tự huấn luyện.",
         "Chưa chạy", "Chưa có số.",
-        ["Chờ người dùng chọn model cho luồng việc này.", "Không dùng bộ dev hay test để huấn luyện."], lora_evidence),
+        ["SPEC phiên bản 2 đề xuất bỏ: chỉ 3/96 câu test sai vì bước viết lại câu hỏi. Chờ người dùng quyết định.",
+         "Không dùng bộ dev hay test để huấn luyện."], lora_evidence),
     "dot1LamSach": (
         "Đợt 1: Làm sâu 80 học bổng đang mở", "Bổ sung hạn nộp, điều kiện, số tiền, link nộp đơn có câu trích làm chứng.",
         "Máy làm xong, chờ người dùng xem bảng duyệt",
@@ -164,18 +177,21 @@ PHASES = {
          "Chưa có điểm đúng đo trên học bổng mới với bản trích lần 3."], report.extraction),
     "dot2CamNang": (
         "Đợt 2: Cẩm nang du học", "Trả lời câu hỏi chung về visa, IELTS, hồ sơ, tài chính, phỏng vấn.",
-        "Xong nội dung, chờ nạp vào chỉ mục v2", "10 bài, 105 đoạn, người dùng đã duyệt cả 10.",
-        ["Nạp vào chỉ mục v2 và đo.", "Bổ sung số liệu Fulbright khi mở được trang."], handbook_evidence),
+        "Đã nạp vào chỉ mục v2, chờ bật v2", "10 bài, 105 đoạn, người dùng đã duyệt cả 10.",
+        ["Đo câu hỏi cẩm nang trong bộ câu hỏi mới.", "Bổ sung số liệu Fulbright khi mở được trang."], handbook_evidence),
     "dot3MoRong": (
         "Đợt 3: Mở rộng nguồn học bổng", "Tăng từ 80 học bổng lên ít nhất 250 chương trình từ danh mục chính thức.",
-        "Đang làm", "181 bản ghi đã thu thập, chưa kiểm trên trang gốc, chưa vào chatbot.",
-        ["Kiểm 181 bản ghi trên trang gốc, trần 3 USD.", "Thu thập tiếp Erasmus Mundus (còn 159).",
-         "Dựng v2, so với v1 rồi mới chuyển."], expansion_evidence),
+        "Máy làm xong lượt đêm 23/12, chờ người dùng kiểm hạn nộp",
+        "343 bản ghi thu thập, 270 học bổng còn mở trong bản v2 (v1 có 80). Chưa bật v2: trên 47 câu dev, v2 đúng hoàn toàn 32 câu, v1 đúng 42 câu.",
+        ["Người dùng kiểm hạn nộp máy tự duyệt trong ba bảng bangKiemHanNop.",
+         "Lấy hạn tuyển sinh của trường và tách với hạn học bổng (lát 1 của SPEC phiên bản 2).",
+         "Soạn bộ câu hỏi theo dữ liệu v2, đo lại rồi mới bật.",
+         "Còn 105 chương trình Erasmus Mundus, phần DAAD chính và một số trường chưa thu thập."], expansion_evidence),
     "vanHanh": (
         "Vận hành: độ trễ, chi phí, câu trượt, cập nhật chỉ mục", "Biết chatbot chậm, tốn hay trượt ở đâu khi chạy thật.",
         "Đang chạy trên máy, chưa bật lịch",
-        "671 test đạt, 1 bỏ qua với Postgres 16. Chatbot trên máy đã ghi độ trễ, chi phí và kết quả từng lượt.",
-        ["Chụp bảng Grafana.", "Bật lịch cập nhật 03:30, chờ người dùng đồng ý."],
+        "Chatbot trên máy đã ghi độ trễ, chi phí và kết quả từng lượt.",
+        ["Câu hỏi trượt chưa được lưu vì Express chưa gửi lựa chọn đồng ý (lát 3 của SPEC phiên bản 2).", "Chụp bảng Grafana.", "Bật lịch cập nhật 03:30, chờ người dùng đồng ý."],
         operation_evidence),
 }
 
