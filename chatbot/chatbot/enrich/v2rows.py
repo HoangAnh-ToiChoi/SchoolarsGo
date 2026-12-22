@@ -13,6 +13,7 @@ from chatbot.schemas.data import Chunk, ScholarshipRow
 
 DEGREE_NAMES = {**DEGREES, "Postdoc": "Sau tiến sĩ", "NonDegree": "Chương trình không cấp bằng"}
 TEXTS = ("eligibility", "requirements", "benefits")
+LINKS = ("applicationUrl", "officialUrl")
 MAX_VALUES = 8
 DECIDED = ("approved", "autoApproved")
 
@@ -68,13 +69,16 @@ def key_lines(record: dict) -> dict[str, str]:
             lines[label] = "; ".join(show(item) for item in record[name][:MAX_VALUES])
     if record.get("eligibleForVietnam") is not None:
         lines["Người Việt nộp được"] = "Có" if record["eligibleForVietnam"] else "Không"
-    if record.get("cycle"):
-        lines["Kỳ tuyển"] = record["cycle"]
     if record.get("applicationUrl"):
         lines["Link nộp đơn"] = record["applicationUrl"]
     if record.get("officialUrl"):
         lines["Trang chính thức"] = record["officialUrl"]
     return lines
+
+
+def restore_links(record: dict, raw: dict) -> dict:
+    """mergeData bỏ "www." để so trùng; link cho người bấm giữ bản gốc, vì có trang chỉ mở được vậy."""
+    return {**record, **{name: raw[name] for name in LINKS if record.get(name) and raw.get(name)}}
 
 
 def last_deadline(record: dict) -> str | None:
@@ -106,6 +110,9 @@ def to_row(record: dict, old: dict | None, texts: dict, today: date) -> Scholars
     amount = _single(record.get("amounts"))
     if amount and amount["unit"] != "%":
         fresh |= {"amount": amount["value"], "currency": amount["unit"]}
+    if not record.get("country") and record["title"].startswith("Erasmus Mundus"):
+        # Học ở nhiều nước: "International" là giá trị bộ lọc nước luôn giữ lại
+        fresh["country"] = "International"
     for name in TEXTS:
         # Câu viết lại chỉ được dùng khi câu trích của nó có nguyên văn trên trang
         if texts.get(name, {}).get("quoteVerified"):

@@ -3,7 +3,7 @@
 from datetime import date
 
 from chatbot.data.prepare import prepare
-from chatbot.enrich.v2rows import finish_chunk, flatten, last_deadline, to_row
+from chatbot.enrich.v2rows import finish_chunk, flatten, last_deadline, restore_links, to_row
 
 TODAY = date(2026, 12, 23)
 OLD = {
@@ -69,3 +69,11 @@ def test_flatten_never_lets_a_waiting_value_through():
     assert flat["cycle"] == "2027" and flat["reviewStatus"] == "autoApproved"
     assert "deadlines" not in flat and "degrees" not in flat
     assert flatten({**record, "fields": {}}, OLD)["reviewStatus"] == "pending"
+
+
+def test_links_are_shown_as_published_and_erasmus_is_international():
+    merged = {**RECORD, "officialUrl": "https://uni.example/a", "applicationUrl": None}
+    shown = restore_links(merged, {"officialUrl": "https://www.uni.example/a/", "applicationUrl": None})
+    assert shown["officialUrl"] == "https://www.uni.example/a/" and shown["applicationUrl"] is None
+    award = {"scholarshipId": "b", "title": "Erasmus Mundus ALBA: Vela", "country": None}
+    assert to_row(award, None, {}, TODAY).country == "International"

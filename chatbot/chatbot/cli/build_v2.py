@@ -10,7 +10,7 @@ from chatbot.cli.paths import DATA_DIR
 from chatbot.data.open_filter import vn_today
 from chatbot.data.prepare import prepare, write_chunks, write_report
 from chatbot.enrich.merge import merge_records, normalize_record
-from chatbot.enrich.v2rows import finish_chunk, flatten, to_row
+from chatbot.enrich.v2rows import finish_chunk, flatten, restore_links, to_row
 from chatbot.schemas.data import ScholarshipRow
 
 
@@ -33,11 +33,12 @@ def run(args: argparse.Namespace) -> None:
     fresh = [flatten(record, record) for record in expansion]
     raw += [record for record in fresh if record["reviewStatus"] != "pending"]
     records = merge_records([normalize_record(item, item["sourceType"]) for item in raw])
-    by_id = {record["scholarshipId"]: record for record in records}
-    seen = {item["scholarshipId"] for item in raw}
+    sources = {item["scholarshipId"]: item for item in raw}
+    shown = [restore_links(record, sources[record["scholarshipId"]]) for record in records]
+    by_id = {record["scholarshipId"]: record for record in shown}
     rows = [to_row(record, old.get(key), texts.get(key, {}), today) for key, record in by_id.items()]
     # Học bổng chưa lấy được trang nào: giữ nguyên dữ liệu v1
-    rows += [plain_row(row) for key, row in old.items() if key not in seen]
+    rows += [plain_row(row) for key, row in old.items() if key not in sources]
     chunks, report = prepare(rows, args.handbook, today)
     chunks = [
         finish_chunk(chunk, by_id.get(chunk.scholarshipId), chunk.scholarshipId in old) for chunk in chunks
@@ -51,12 +52,12 @@ def run(args: argparse.Namespace) -> None:
     decided = {key for key, record in by_id.items() if record["deadlines"]}
     summary = {
         "date": today.isoformat(),
-        "input": {"cleaned": len(approved), "expansion": len(expansion), "unchangedV1": len(old.keys() - seen)},
+        "input": {"cleaned": len(approved), "expansion": len(expansion), "v1Only": len(old.keys() - sources.keys())},
         "afterMerge": len(rows),
         "indexed": len(indexed),
         "indexedNew": len(indexed - old.keys()),
         "indexedWithApprovedDeadline": len(indexed & decided),
-        "indexedWithAnyDeadline": len({c.scholarshipId for c in chunks if c.scholarshipId and c.deadline}),
+        "indexedWithAnyDeadline": len({chunk.scholarshipId for chunk in chunks if chunk.deadline}),
         "closed": len(report.closedIds),
         "droppedDuplicates": len(report.duplicateIds),
         "chunks": dict(Counter(chunk.kind for chunk in chunks)),
