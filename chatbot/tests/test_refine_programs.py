@@ -121,6 +121,11 @@ def test_name_must_be_written_that_way_in_the_page():
     assert not is_named("MSc Data", "Our MSc Database course")
 
 
+def test_heading_marks_inside_a_line_do_not_hide_the_name():
+    assert is_named("BSc Accounting and Finance", "BSc ### Accounting and Finance 3 years")
+    assert not is_named("BSc Accounting", "BSc Computing in C# and Accounting")
+
+
 def test_refine_drops_excluded_and_unnamed_programs_and_flags_partial_lists():
     texts = {"h": EXCLUDED_LIST + "Great medical innovations."}
     row = page(COURSE)["programs"][0]

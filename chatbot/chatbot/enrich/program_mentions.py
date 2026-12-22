@@ -21,12 +21,14 @@ SENTENCE = re.compile(r"(?<=[.!?])\s+")
 BULLET = re.compile(r"^\s*(?:[-*+•|]|\d+[.)])\s*")
 # Dòng dài hơn mức này là đoạn văn, không phải một mục trong danh sách mất dấu gạch đầu dòng
 MAX_ITEM_CHARS = 160
+# Thẻ chương trình có tiêu đề nằm giữa dòng khi tách chữ: "BSc ### Accounting and Finance"
+INLINE_HEADING = re.compile(r"(?<!\S)#{1,6}(?=\s)")
 
 
 def clean(text: str) -> str:
     """Giữ hoa thường: "medical innovations" trong câu quảng bá không phải tên một chương trình."""
     text = unicodedata.normalize("NFKC", text).replace("’", "'").replace("‘", "'")
-    return " ".join(re.sub(r"[*_`]+", "", text).split())
+    return " ".join(INLINE_HEADING.sub("", re.sub(r"[*_`]+", "", text)).split())
 
 
 def page_lines(text: str) -> list[str]:
