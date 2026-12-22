@@ -58,6 +58,25 @@ CHATBOT_MODE=live uv run python -m chatbot.cli search "điều kiện học bổ
 
 `encode` chạy tiếp được: bỏ qua chunk đã encode đúng nội dung và đúng encoder (`BAAI/bge-m3` ghim revision trong `retrieval/encoder.py`). `load` dừng nếu thiếu vector hoặc vector của bản chunk cũ.
 
+### Đồng bộ tăng dần qua route nội bộ Express (`syncDb --source api`)
+
+Thay cho export + đọc DB production: chatbot gọi `GET <EXPRESS_URL>/api/internal/scholarships/changes` với header `x-internal-key`. Đặt trong `chatbot/.env` (mẫu ở `.env.example`):
+
+- `EXPRESS_URL`: gốc https của backend, không kèm `/api` (http chỉ nhận cho `localhost`).
+- `INTERNAL_KEY`: tự chép giá trị biến `INTERNAL_KEY` của backend trên dashboard Render (≥ 32 ký tự, khác `CHATBOT_KEY`). Lệnh không in khóa ra log.
+
+```bash
+# Postgres local đang chạy + đã migrate. Mặc định: ghi Postgres, cập nhật .data/scholarships.jsonl,
+# dựng lại chunks.parquet + báo cáo, gỡ khỏi Qdrant học bổng đóng / xóa / loại, in số chunk cần encode
+uv run --env-file .env python -m chatbot.cli syncDb --source api
+# Chỉ chạy khi máy rảnh: encode chunk mới / đổi bằng bge-m3 rồi nạp lại Qdrant
+CHATBOT_MODE=live uv run --env-file .env python -m chatbot.cli syncDb --source api --encode
+# Thỉnh thoảng: kéo lại từ đầu để gỡ học bổng đã bị xóa hẳn ở Express (route không báo xóa)
+uv run --env-file .env python -m chatbot.cli syncDb --source api --full
+```
+
+Mốc (`sync_state['scholarshipsApiCursor']`) chỉ tiến sau khi một trang đã ghi xong, nên mất mạng / khóa sai thì chạy lại là tiếp từ trang cuối thành công. Chưa có mốc thì tiếp từ `scholarshipsSyncedAt` của lần `syncDb` bằng file; chưa có `.data/scholarships.jsonl` thì kéo từ đầu.
+
 ## Hợp đồng với Express
 
 File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock).
@@ -108,7 +127,7 @@ chatbot/
   nodes/                flow (queue, route, done) · understand · retrieve (sql, rag) · replies · generate
   llm/                  client (API chuẩn OpenAI qua LLM_BASE_URL) · mock · prompt (thẻ <source>, trích [n]) · answer
   retrieval/            encoder (bge-m3, mock) · qdrant_store (hybrid dense + sparse) · fusion (RRF) · rerank
-  data/                 export_reader · open_filter (luật còn mở của backend) · clean · chunk · prepare · vectors · load
+  data/                 export_reader · open_filter (luật còn mở của backend) · clean · chunk · prepare · vectors · load · sync_db · changes_client + sync_api (syncDb --source api)
   db/                   migrate + migrations/00N_ten.sql (Postgres local)
   cli/                  main (một entrypoint) + mỗi nhóm lệnh một module: serve, migrate, prepare, encode, index, hub, llm
 tests/conftest.py       fixture / factory dùng chung (dữ liệu mẫu, Qdrant :memory:, app ký sẵn)
@@ -164,3 +183,4 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 34. Tunnel (Đợt D): `scripts/tunnel.sh` mở `ngrok http --url=$NGROK_DOMAIN 127.0.0.1:8002`. Người dùng tự lấy authtoken + domain tĩnh ở dashboard.ngrok.com, chạy `ngrok config add-authtoken <token>` một lần, điền `NGROK_DOMAIN` vào `.env`. Express đặt `CHATBOT_URL=https://<NGROK_DOMAIN>`.
 35. Che dữ liệu cá nhân (22/12): `llm/redact.py` thay số điện thoại VN, email, số giấy tờ (CCCD 12 số, CMND 9 số viết liền, hộ chiếu 1 chữ + 7–8 số) bằng `[số điện thoại]`, `[email]`, `[số giấy tờ]` trong câu hỏi và mọi tin lịch sử ở cả prompt `understand` lẫn prompt viết câu trả lời. Chỉ che ở prompt, Express vẫn lưu nguyên văn; log chatbot không ghi nội dung câu hỏi nên không cần che. Mẫu cố ý hẹp (không che GPA, IELTS, năm, ngày, số tiền có dấu chấm hoặc kèm đơn vị tiền, uuid) nên có thể sót.
 36. Grafana (quyết định 21/12: Grafana thật đọc Postgres, không Airflow): `grafana/grafana:13.4.0` (bản OSS; repo `grafana/grafana-oss` ngừng ra tag sau 13.0.2) ở file riêng `docker-compose.grafana.yml` để thiếu biến `GRAFANA_*` không làm hỏng compose chính, cổng `127.0.0.1:3000`, tắt gửi thống kê / hỏi bản mới / plugin cài sẵn. Role `grafana_reader` (migration 003) chỉ có `USAGE` schema + `SELECT turn_metrics`, `default_transaction_read_only`, tối đa 3 kết nối; mật khẩu đặt bằng `ALTER ROLE` ở README. Migration 004 thêm `error_code` (tên lớp lỗi khi lượt hỏng giữa chừng) và `rate_limited` (số lần LLM trả 429 trong lượt); dòng cũ: lượt lỗi nhận ra qua `intent` null. `tool_calls` chỉ có tổng sql + rag: dashboard tách sql / rag theo việc lượt có độ trễ của node đó, không đếm số lần.
+37. Đồng bộ qua route nội bộ (22/12): `syncDb --source api` kéo `/api/internal/scholarships/changes` theo trang 200 (con trỏ `next` = `{ since, afterId }`), không đọc DB production. Mỗi trang ghi `.data/scholarships.jsonl` (bản chép, nguồn của `prepare`) rồi một giao dịch Postgres (upsert + mốc `scholarshipsApiCursor`). Học bổng tắt / quá hạn giữ trong Postgres với `is_active` / `deadline` mới (nhánh SQL tự lọc) và bị gỡ khỏi Qdrant theo `remove_ids`; route không báo xóa hẳn nên chỉ `--full` (kéo trọn) mới gỡ id vắng mặt, và bỏ qua bước này nếu có item hỏng. Chunk dựng lại từ toàn bộ bản chép; chỉ chunk khác hash trong `vectors.parquet` mới cần encode, và chỉ encode khi có `--encode`. Gọi mạng: https (trừ localhost), không theo chuyển hướng, timeout 30 s, thử lại tối đa 3 lần với lỗi mạng / 429 / 5xx (chờ ≤ 30 s), trả lời > 8 MB thì dừng; item sai kiểu / quá dài bị bỏ qua và ghi log id + trường lỗi.
