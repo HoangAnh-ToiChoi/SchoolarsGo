@@ -1,5 +1,6 @@
 """Gộp các file giai đoạn thành một dòng điểm mỗi câu, rồi thành bảng tổng hợp (summary.json)."""
 
+from chatbot.evaluation.facts import fact_score
 from chatbot.evaluation.judge import faithfulness
 from chatbot.evaluation.metrics import (
     grouped,
@@ -48,8 +49,10 @@ def retrieval_table(rows: list[dict]) -> dict:
     return {"all": average(rows), "byKind": {kind: average(group) for kind, group in kinds.items()}}
 
 
-def answer_rows(items: list[dict], store: RunStore) -> list[dict]:
+def answer_rows(items: list[dict], store: RunStore, variant: str) -> list[dict]:
     understood, generated, judged = store.rows("understand"), store.rows("generate"), store.rows("judge")
+    retrieved, reranked = store.rows("retrieve"), store.rows("rerank")
+    corpus = store.read_json("corpus.json")
     rows = []
     for item in items:
         turn = generated.get(item["id"])
@@ -58,6 +61,9 @@ def answer_rows(items: list[dict], store: RunStore) -> list[dict]:
         verdict = judged.get(item["id"])
         intent = understood[item["id"]]["understanding"]["intent"]
         refused = intent == "outOfScope" if turn["canned"] else (verdict or {}).get("refused")
+        scores = reranked.get(item["id"], {}).get("scores")
+        docs = context_docs(retrieved[item["id"]], scores or [], variant, corpus)
+        facts = fact_score(item, turn["answer"], {doc.scholarshipId for doc in docs})
         faithful = None
         correct = None
         if turn["error"]:
@@ -79,6 +85,7 @@ def answer_rows(items: list[dict], store: RunStore) -> list[dict]:
                 "refused": refused,
                 "faithfulness": faithful,
                 "correctness": correct,
+                "factsOk": facts,
                 # Giám khảo quên tách khẳng định: đếm riêng để câu không lặng lẽ rời mẫu số faithfulness
                 "claimsMissing": bool(verdict) and not verdict["claims"] and not verdict["refused"],
             }
@@ -99,6 +106,8 @@ def answer_average(rows: list[dict]) -> dict:
         "claimsMissing": sum(row["claimsMissing"] for row in rows),
         "correctness": mean(correct),
         "correctnessN": len(correct),
+        "factsOk": mean([float(row["factsOk"]) for row in rows if row["factsOk"] is not None]),
+        "factsN": sum(row["factsOk"] is not None for row in rows),
         "intentAccuracy": mean([float(row["intentOk"]) for row in rows]),
     }
 

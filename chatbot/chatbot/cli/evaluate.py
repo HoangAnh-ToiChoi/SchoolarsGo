@@ -60,6 +60,7 @@ def run_config(args: argparse.Namespace, settings: Settings, corpus: dict) -> di
     return {
         "commit": commit.stdout.strip(),
         "pipelineHash": pipeline_hash(),
+        "system": args.system,
         "split": args.split,
         "raw": args.raw,
         "variant": args.variant,
@@ -93,13 +94,27 @@ async def run_stages(args: argparse.Namespace, pipeline: EvalPipeline, settings:
         await pipeline.judge(make_judge_chat(settings, args.judge_model))
 
 
+def load_items(split: str) -> list[dict]:
+    items = [item for item in read_jsonl(GOLDSET) if item["split"] == split]
+    if not all(item["reviewed"] for item in items):
+        sys.exit("Goldset còn câu chưa duyệt (reviewed: false)")
+    return items
+
+
+def open_store(args: argparse.Namespace, settings: Settings) -> RunStore:
+    store, corpus = RunStore(args.results / args.name), load_corpus(settings)
+    store.open_run(run_config(args, settings, corpus))
+    store.write_json("corpus.json", corpus)
+    return store
+
+
 def summarize(items: list[dict], store: RunStore, variant: str) -> dict:
     tables, rag_tables = {}, {}
     for name in available_variants(store) if store.rows("retrieve") else ():
         rows = score.retrieval_rows(items, store, name)
         tables[name] = score.retrieval_table(rows)
         rag_tables[name] = score.retrieval_table([row for row in rows if row["usedRag"]])
-    rows = score.answer_rows(items, store)
+    rows = score.answer_rows(items, store, variant)
     return {
         "progress": {stage: [len(store.rows(stage)), len(items)] for stage in STAGES},
         "retrieval": tables,
@@ -114,13 +129,7 @@ def run(args: argparse.Namespace) -> None:
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
     logging.getLogger("scholarsgo.eval").setLevel(logging.INFO)
     settings = get_settings()
-    items = [item for item in read_jsonl(GOLDSET) if item["split"] == args.split]
-    if not all(item["reviewed"] for item in items):
-        sys.exit("Goldset còn câu chưa duyệt (reviewed: false)")
-    store = RunStore(args.results / args.name)
-    corpus = load_corpus(settings)
-    store.open_run(run_config(args, settings, corpus))
-    store.write_json("corpus.json", corpus)
+    items, store = load_items(args.split), open_store(args, settings)
     pipeline = EvalPipeline(items, store, settings, args.variant, args.wait, args.limit)
     status = 0
     try:
@@ -141,10 +150,13 @@ def add_run_options(parser: argparse.ArgumentParser, required: bool = True) -> N
     parser.add_argument("--name", required=required, help="tên lượt = thư mục trong eval/results/")
     parser.add_argument("--split", choices=("dev", "test"), required=required)
     parser.add_argument(
-        "--variant", choices=VARIANTS, default="bge", help="cấu hình rerank dùng để sinh câu trả lời"
+        "--variant", choices=VARIANTS, default="none", help="cấu hình rerank dùng để sinh câu trả lời"
     )
     parser.add_argument("--reserve", type=int, default=0, help="số lượt Groq chừa cho người dùng chatbot")
     parser.add_argument("--judge-model", default=JUDGE_MODEL)
+    parser.add_argument(
+        "--system", choices=("rag", "rule"), default="rag", help="rule = chat cũ không LLM, tạo bằng evalRule"
+    )
     parser.add_argument("--results", type=Path, default=RESULTS)
 
 

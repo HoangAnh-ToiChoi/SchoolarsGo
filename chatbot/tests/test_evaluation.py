@@ -241,7 +241,7 @@ def test_errors_and_wrong_routes_stay_in_the_denominator(tmp_path):
     retrieval = score.retrieval_table(score.retrieval_rows(items, store, "none"))
     assert retrieval["all"]["n"] == 3
     assert retrieval["all"]["hit5"] == pytest.approx(2 / 3)
-    answers = score.answer_table(score.answer_rows(items, store))
+    answers = score.answer_table(score.answer_rows(items, store, "none"))
     assert answers["all"]["errors"] == 1
     assert answers["all"]["claimsMissing"] == 1
     # ok = 1, broken = 0; câu mẫu và câu không có khẳng định không có điểm faithfulness

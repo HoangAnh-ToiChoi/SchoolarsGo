@@ -31,6 +31,7 @@ def eval_command(args: argparse.Namespace) -> list[str]:
         "--results",
         str(args.results),
     ]
+    options += ["--system", args.system]
     return [sys.executable, "-m", "chatbot.cli", "eval", *options]
 
 

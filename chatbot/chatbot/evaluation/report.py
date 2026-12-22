@@ -34,6 +34,7 @@ def answer_section(data: dict) -> str:
             row["claimsMissing"],
             f"{percent(row['faithfulness'])} (n={row['faithfulnessN']})",
             f"{percent(row['correctness'])} (n={row['correctnessN']})",
+            f"{percent(row['factsOk'])} (n={row['factsN']})",
             percent(row["intentAccuracy"]),
         ]
         for name, row in [("tất cả", data["all"]), *data["byKind"].items()]
@@ -46,6 +47,7 @@ def answer_section(data: dict) -> str:
         "Thiếu khẳng định",
         "Faithfulness",
         "Độ đúng",
+        "Đúng giá trị",
         "Đúng ý định",
     ]
     refusal = [[name, f"{row['refused']}/{row['n']}"] for name, row in data["refusal"].items()]

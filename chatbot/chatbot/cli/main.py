@@ -2,6 +2,7 @@ import argparse
 
 from chatbot.cli import (
     encode,
+    eval_compare,
     eval_loop,
     evaluate,
     hub,
@@ -30,6 +31,7 @@ COMMANDS = (
     spike,
     evaluate,
     eval_loop,
+    eval_compare,
 )
 
 
