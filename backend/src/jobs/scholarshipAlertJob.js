@@ -1,8 +1,5 @@
-import cron from 'node-cron';
-
 import alertMatchService from '~/services/alertMatch.service.js';
-
-const TIMEZONE = 'Asia/Ho_Chi_Minh';
+import { scheduleVn } from '~/utils/scheduleVn.js';
 
 /** Báo học bổng mới cho người theo dõi. Lỗi chỉ ghi log: học bổng chưa đánh dấu nên lượt sau xét lại. */
 async function runScholarshipAlerts() {
@@ -16,7 +13,7 @@ async function runScholarshipAlerts() {
 
 function startScholarshipAlertJob() {
   // Mỗi giờ, phút 40: bắt học bổng admin thêm tay và lượt kéo từ GitHub Actions chưa kịp báo
-  cron.schedule('40 * * * *', runScholarshipAlerts, { timezone: TIMEZONE });
+  scheduleVn('40 * * * *', runScholarshipAlerts);
 }
 
 export { startScholarshipAlertJob, runScholarshipAlerts };

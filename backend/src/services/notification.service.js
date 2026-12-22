@@ -3,7 +3,9 @@ import notificationModel from '~/models/notification.model.js';
 import {
   NEW_MATCH_LIMIT, NEW_MATCH_VISIBLE_DAYS, NOTIFICATION_INSERT_CHUNK, NOTIFICATION_TYPE,
 } from '~/constants/notification.js';
-import { DAY_MS, REMIND_DAYS, vnToday, addDays, toVnDate, daysBetween, milestoneFor } from '~/utils/deadline.js';
+import { DAY_MS } from '~/constants/time.js';
+import { chunk } from '~/utils/chunk.js';
+import { REMIND_DAYS, vnToday, addDays, toVnDate, daysBetween, milestoneFor } from '~/utils/deadline.js';
 
 /**
  * Nhắc hạn nộp: MỘT nơi quyết định "có nhắc người này về học bổng này không", luôn tính lại từ trạng thái hiện tại
@@ -19,7 +21,7 @@ class NotificationService {
     const today = vnToday(now);
     const reasons = await this.#loadReasons(today, userId);
     const rows = this.#plannedRows(reasons, today);
-    const parts = this.#chunk(rows, NOTIFICATION_INSERT_CHUNK);
+    const parts = chunk(rows, NOTIFICATION_INSERT_CHUNK);
     await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)));
     return rows.length;
   }
@@ -162,14 +164,6 @@ class NotificationService {
       created_at: row.created_at,
       scholarship: { id, slug, title, provider, deadline },
     };
-  }
-
-  #chunk(items, size) {
-    const parts = [];
-    for (let start = 0; start < items.length; start += size) {
-      parts.push(items.slice(start, start + size));
-    }
-    return parts;
   }
 
   async markRead(userId, notificationId) {

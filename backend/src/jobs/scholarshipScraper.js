@@ -1,13 +1,10 @@
-import cron from 'node-cron';
-
 import * as db from '~/configs/database.config.js';
 import sessionModel from '~/models/session.model.js';
 import { runScholarshipAlerts } from '~/jobs/scholarshipAlertJob.js';
 import { createIngestion } from '~/ingestion/index.js';
 import { getIngestionUseAi } from '~/configs/gemini.config.js';
 import { getJsonModel } from '~/services/gemini.service.js';
-
-const TIMEZONE = 'Asia/Ho_Chi_Minh';
+import { scheduleVn } from '~/utils/scheduleVn.js';
 
 // Không có khóa Gemini hoặc tắt AI thì module kéo học bổng chạy bằng luật thuần
 function createAiModel() {
@@ -62,14 +59,14 @@ async function deleteOldSessionsJob() {
 
 function startScrapeJob() {
   // Chủ nhật 2:00 sáng: kéo học bổng mới
-  cron.schedule('0 2 * * 0', () => {
+  scheduleVn('0 2 * * 0', () => {
     console.log('[Ingestion] Cron trigger: Chủ nhật 2am');
     runJob();
-  }, { timezone: TIMEZONE });
+  });
 
   // Mỗi đêm 3:00 sáng: tắt học bổng quá hạn
-  cron.schedule('0 3 * * *', deactivateExpiredJob, { timezone: TIMEZONE });
-  cron.schedule('0 3 * * *', deleteOldSessionsJob, { timezone: TIMEZONE });
+  scheduleVn('0 3 * * *', deactivateExpiredJob);
+  scheduleVn('0 3 * * *', deleteOldSessionsJob);
 }
 
 export { startScrapeJob, runJob, deactivateExpiredJob, deleteOldSessionsJob };

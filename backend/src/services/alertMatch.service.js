@@ -5,21 +5,16 @@ import alertMatchModel from '~/models/alertMatch.model.js';
 import notificationModel from '~/models/notification.model.js';
 import profileMatchService from '~/services/profileMatch.service.js';
 import { alertFilterKey, isFilterError } from '~/utils/alertFilter.js';
+import { chunk } from '~/utils/chunk.js';
 import { parseUtc, vnWeekStart } from '~/utils/deadline.js';
+import { createSingleFlight } from '~/utils/singleFlight.js';
 
 class AlertMatchService {
-  #running = null;
+  #flight = createSingleFlight();
 
   /** Báo học bổng mới cho người theo dõi. Trong một tiến trình, lần gọi chồng dùng chung lượt đang chạy. */
   async notifyNewScholarships({ now = new Date() } = {}) {
-    if (this.#running) return this.#running;
-
-    this.#running = this.#run(now);
-    try {
-      return await this.#running;
-    } finally {
-      this.#running = null;
-    }
+    return this.#flight.run('notify', () => this.#run(now));
   }
 
   // Ghi thông báo trước, đánh dấu đã xét sau: sập giữa chừng thì lượt sau xét lại, UNIQUE chặn báo trùng
@@ -28,7 +23,7 @@ class AlertMatchService {
     if (scholarships.length === 0) return { checked: 0, notified: 0 };
 
     const rows = await this.#buildNotifications(scholarships, now);
-    const parts = this.#chunk(rows, ALERT_INSERT_CHUNK);
+    const parts = chunk(rows, ALERT_INSERT_CHUNK);
 
     await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)));
     const profileMatched = await this.#notifyProfileMatches(scholarships, now);
@@ -51,7 +46,7 @@ class AlertMatchService {
 
   async #markChecked(scholarships, now) {
     const ids = scholarships.map(scholarship => scholarship.id);
-    const parts = this.#chunk(ids, ALERT_ID_CHUNK);
+    const parts = chunk(ids, ALERT_ID_CHUNK);
     const checkedAt = now.toISOString();
 
     await Promise.all(parts.map(part => alertMatchModel.markChecked(part, checkedAt)));
@@ -78,7 +73,7 @@ class AlertMatchService {
   async #matchFilters(alerts, scholarships) {
     const filtersByKey = new Map(alerts.map(alert => [alertFilterKey(alert.filters), alert.filters]));
     const ids = scholarships.map(scholarship => scholarship.id);
-    const idParts = this.#chunk(ids, ALERT_ID_CHUNK);
+    const idParts = chunk(ids, ALERT_ID_CHUNK);
     const matched = new Map();
 
     // Lần lượt từng bộ lọc để không dồn hàng trăm request vào Supabase cùng lúc
@@ -123,7 +118,7 @@ class AlertMatchService {
   // Hai câu hỏi khác nhau: cặp này từng báo chưa (mọi lúc) và theo dõi này dùng mấy lượt rồi (tuần này)
   async #loadSentState(scholarships, now) {
     const ids = scholarships.map(scholarship => scholarship.id);
-    const parts = this.#chunk(ids, ALERT_ID_CHUNK);
+    const parts = chunk(ids, ALERT_ID_CHUNK);
     const [used, ...pairParts] = await Promise.all([
       alertMatchModel.findUsedQuotaSince(vnWeekStart(now)),
       ...parts.map(part => alertMatchModel.findNotifiedPairs(part)),
@@ -178,15 +173,6 @@ class AlertMatchService {
       alert_filters: alert.filters,
       milestone: 0,
     };
-  }
-
-  #chunk(items, size) {
-    const parts = [];
-    for (let start = 0; start < items.length; start += size) {
-      parts.push(items.slice(start, start + size));
-    }
-
-    return parts;
   }
 }
 

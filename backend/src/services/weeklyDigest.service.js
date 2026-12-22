@@ -5,12 +5,13 @@ import {
   DIGEST_WINDOW_DAYS, DIGEST_MAX_EMAILS, DIGEST_SEND_CONCURRENCY, DIGEST_MAX_PER_GROUP, DIGEST_SUBJECT,
 } from '~/constants/digest.js';
 import { MATCH_LEVEL } from '~/constants/profileMatch.js';
+import { DAY_MS } from '~/constants/time.js';
+import { chunk } from '~/utils/chunk.js';
 import { vnToday } from '~/utils/deadline.js';
 import { buildDigestMail } from '~/utils/digestMail.js';
+import { createSingleFlight } from '~/utils/singleFlight.js';
 import { createUnsubscribeToken, readUnsubscribeToken } from '~/utils/unsubscribeToken.js';
 import digestModel from '~/models/digest.model.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Email tóm tắt hằng tuần (B11): mỗi người một email gồm 2 nhóm "Khớp theo dõi" (mức 1) và "Hợp hồ sơ" (mức 2).
@@ -18,18 +19,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * chạy nhiều server không gửi trùng; gửi lỗi thì trả lại quyền để lượt sau gửi lại.
  */
 class WeeklyDigestService {
-  #running = null;
+  #flight = createSingleFlight();
 
   /** Trong một tiến trình, lần gọi chồng dùng chung lượt đang chạy. */
   async sendWeeklyDigest({ now = new Date() } = {}) {
-    if (this.#running) return this.#running;
-
-    this.#running = this.#run(now);
-    try {
-      return await this.#running;
-    } finally {
-      this.#running = null;
-    }
+    return this.#flight.run('digest', () => this.#run(now));
   }
 
   async #run(now) {
@@ -46,7 +40,7 @@ class WeeklyDigestService {
     const today = vnToday(now);
     let sent = 0;
     // Gửi theo nhóm nhỏ (await trong vòng lặp có chủ ý: giới hạn số request gửi mail cùng lúc)
-    for (const group of this.#chunk(userIds, DIGEST_SEND_CONCURRENCY)) {
+    for (const group of chunk(userIds, DIGEST_SEND_CONCURRENCY)) {
       const results = await Promise.all(group.map(userId => this.#handleUser(byUser.get(userId), optedOut.has(userId), today, claimedAt)));
       sent += results.filter(Boolean).length;
     }
@@ -120,7 +114,7 @@ class WeeklyDigestService {
   }
 
   async #findOptedOut(userIds) {
-    const parts = this.#chunk(userIds, ALERT_ID_CHUNK);
+    const parts = chunk(userIds, ALERT_ID_CHUNK);
     const results = await Promise.all(parts.map(part => digestModel.findOptedOut(part)));
     return new Set(results.flat());
   }
@@ -132,13 +126,13 @@ class WeeklyDigestService {
   }
 
   async #claim(ids, claimedAt) {
-    const parts = this.#chunk(ids, ALERT_ID_CHUNK);
+    const parts = chunk(ids, ALERT_ID_CHUNK);
     const results = await Promise.all(parts.map(part => digestModel.claim(part, claimedAt)));
     return results.flat();
   }
 
   async #release(ids, claimedAt) {
-    const parts = this.#chunk(ids, ALERT_ID_CHUNK);
+    const parts = chunk(ids, ALERT_ID_CHUNK);
     await Promise.all(parts.map(part => digestModel.release(part, claimedAt)));
   }
 
@@ -148,15 +142,6 @@ class WeeklyDigestService {
     if (!userId) return false;
 
     return digestModel.disableDigest(userId);
-  }
-
-  #chunk(items, size) {
-    const parts = [];
-    for (let start = 0; start < items.length; start += size) {
-      parts.push(items.slice(start, start + size));
-    }
-
-    return parts;
   }
 }
 

@@ -1,10 +1,10 @@
+import { DAY_MS, VN_TIMEZONE } from '~/constants/time.js';
+
 // Nhắc trước hạn nộp 14, 7 và 1 ngày. Mỗi mốc là một thông báo riêng.
 const REMIND_DAYS = [1, 7, 14];
-const DAY_MS = 864e5;
-const TIMEZONE = 'Asia/Ho_Chi_Minh';
 
 /** Ngày hôm nay theo giờ Việt Nam, dạng 'YYYY-MM-DD' (cột deadline lưu theo ngày địa phương). */
-const vnToday = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE }).format(now);
+const vnToday = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: VN_TIMEZONE }).format(now);
 
 const addDays = (isoDate, days) => new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 
@@ -39,7 +39,7 @@ function daysBetween(todayIso, deadline) {
  */
 
 // "Hôm nay giờ VN" tính trong Postgres: now() có múi giờ nên kết quả không phụ thuộc timezone của phiên kết nối
-const VN_TODAY_SQL = `(now() AT TIME ZONE '${TIMEZONE}')::date`;
+const VN_TODAY_SQL = `(now() AT TIME ZONE '${VN_TIMEZONE}')::date`;
 
 /** Hạn nộp nhận từ admin / nguồn kéo (Date, ISO có hoặc không múi giờ, 'YYYY-MM-DD') → ngày ghi vào cột, rỗng → null. */
 function toStoredDeadline(input) {
@@ -95,6 +95,6 @@ function parseUtc(timestamp) {
 }
 
 export {
-  DAY_MS, REMIND_DAYS, VN_TODAY_SQL, vnToday, vnWeekStart, parseUtc, addDays, toVnDate, daysBetween, milestoneFor,
+  REMIND_DAYS, VN_TODAY_SQL, vnToday, vnWeekStart, parseUtc, addDays, toVnDate, daysBetween, milestoneFor,
   toStoredDeadline, daysLeft, isDeadlineOpen, openDeadlineFilter, openDeadlineSql, expiredDeadlineSql,
 };
