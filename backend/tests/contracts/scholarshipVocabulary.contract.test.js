@@ -10,6 +10,7 @@ import {
   toCoverageValue,
 } from '~/utils/scholarshipVocabulary.js';
 import { applyScholarshipFilters } from '~/utils/scholarshipFilter.js';
+import { parseSearch } from '~/utils/scholarshipSearch.js';
 import { COVERAGES } from '~/constants/scholarshipVocabulary.js';
 import { addDays, vnToday } from '~/utils/deadline.js';
 import recommendMatchService from '~/services/recommendMatch.service.js';
@@ -123,4 +124,36 @@ test('gợi ý: điểm thời hạn đếm theo ngày lịch VN (hạn dạng n
   assert.ok(fit.reasons.includes('Còn 10 ngày đến hạn nộp'));
   const lastDay = recommendMatchService.ruleFit({}, { deadline: vnToday() });
   assert.equal(lastDay.breakdown.timing, 0, 'hôm nay là ngày cuối: không cộng điểm thời hạn');
+});
+
+test('ô tìm kiếm: từ tiếng Việt (có dấu hoặc không) đổi sang nước / bậc học / mức tài trợ chuẩn, bỏ từ đệm', () => {
+  const empty = { countries: [], degrees: [], coverages: [], text: '' };
+  assert.deepEqual(parseSearch('Nhật'), { ...empty, countries: ['Japan'] });
+  assert.deepEqual(parseSearch('nhat'), { ...empty, countries: ['Japan'] });
+  assert.deepEqual(parseSearch('học bổng Nhật thạc sĩ'), { ...empty, countries: ['Japan'], degrees: ['Master'] });
+  assert.deepEqual(parseSearch('tiến sĩ ở úc toàn phần'), { ...empty, countries: ['Australia'], degrees: ['PhD'], coverages: ['Full'] });
+  assert.deepEqual(parseSearch('học bổng'), empty);
+});
+
+test('ô tìm kiếm: chữ không nhận ra giữ nguyên để so tên; một âm tiết dễ trùng ("cập nhật", "y khoa", "đại học tokyo") không thành bộ lọc', () => {
+  const empty = { countries: [], degrees: [], coverages: [], text: '' };
+  assert.deepEqual(parseSearch('Cambridge'), { ...empty, text: 'Cambridge' });
+  assert.deepEqual(parseSearch('cập nhật'), { ...empty, text: 'cập nhật' });
+  assert.deepEqual(parseSearch('y khoa'), { ...empty, text: 'y khoa' });
+  assert.deepEqual(parseSearch('đại học tokyo'), { ...empty, text: 'đại học tokyo' });
+  assert.deepEqual(parseSearch('Harvard Japan'), { ...empty, countries: ['Japan'], text: 'Harvard' });
+});
+
+test('lọc theo ô tìm kiếm: nước / mức tài trợ so cột chuẩn, bậc học gồm cả Any, phần chữ còn lại so tên + đơn vị cấp', () => {
+  const vi = recordingQuery();
+  applyScholarshipFilters(vi.builder, { search: 'học bổng Nhật thạc sĩ toàn phần' });
+  assert.deepEqual(vi.calls, [['in', 'country', ['Japan']], ['in', 'degree', ['Master', 'Any']], ['in', 'coverage', ['Full']]]);
+
+  const name = recordingQuery();
+  applyScholarshipFilters(name.builder, { search: 'Cambridge' });
+  assert.deepEqual(name.calls, [['or', 'title.ilike."%Cambridge%",provider.ilike."%Cambridge%"']]);
+
+  const onlyStopwords = recordingQuery();
+  applyScholarshipFilters(onlyStopwords.builder, { search: 'học bổng' });
+  assert.deepEqual(onlyStopwords.calls, []);
 });

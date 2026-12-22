@@ -4,11 +4,11 @@ import interactionService from '~/services/interaction.service.js';
 
 const TIMEZONE = 'Asia/Ho_Chi_Minh';
 
-/** Xóa lượt xem cũ hơn 30 ngày. Lỗi chỉ ghi log: lượt sau xóa bù, cá nhân hóa vẫn chỉ đọc 30 ngày. */
+/** Xóa lượt xem + lượt tìm cũ hơn 30 ngày. Lỗi chỉ ghi log: lượt sau xóa bù, cá nhân hóa vẫn chỉ đọc 30 ngày. */
 async function runScholarshipViewCleanup() {
   try {
     const removed = await interactionService.removeOldViews();
-    console.info(`[ViewCleanup] Đã xóa ${removed} lượt xem cũ`);
+    console.info(`[ViewCleanup] Đã xóa ${removed} lượt xem + lượt tìm cũ`);
   } catch (e) {
     console.error('[ViewCleanup] Lỗi khi xóa lượt xem cũ:', e.message);
   }

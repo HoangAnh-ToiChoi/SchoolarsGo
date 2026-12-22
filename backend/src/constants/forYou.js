@@ -10,13 +10,16 @@ const FOR_YOU_POOL = 400;
 // Chỉ tính hành động trong 30 ngày gần nhất, cũ hay mới nặng ngang nhau; job xóa lượt xem cũ hơn mốc này
 const FOR_YOU_WINDOW_DAYS = 30;
 
-// Điểm mỗi hành động: mở trang chi tiết (mỗi ngày một lượt), lưu, tạo đơn
-const FOR_YOU_ACTION_POINTS = Object.freeze({ view: 1, save: 3, apply: 5 });
+// Điểm mỗi hành động: mở trang chi tiết (mỗi ngày một lượt), tìm "Nhật" / "thạc sĩ" (mỗi tổ hợp mỗi ngày một lượt), lưu, tạo đơn
+const FOR_YOU_ACTION_POINTS = Object.freeze({ view: 1, search: 1, save: 3, apply: 5 });
+// Cột lượt tìm: giá trị chuẩn đã nhận ra từ từ khóa
+const FOR_YOU_SEARCH_COLUMNS = 'countries, degrees, coverages';
 
 // Trọng số mặc định 4 nhóm sở thích (cộng = 1). Mỗi người được chỉnh thêm theo độ tập trung click trong nhóm
 const FOR_YOU_GROUP_WEIGHTS = Object.freeze({ country: 0.35, coverage: 0.25, school: 0.2, condition: 0.2 });
 
-// Click chiếm tối đa 60% điểm, tăng dần tới đủ 10 điểm click; phần còn lại là nền (CV + hồ sơ khai tay)
+// Click chiếm tối đa 60% điểm, tăng dần tới đủ 10 điểm click; phần còn lại là nền (CV + hồ sơ khai tay).
+// Chưa có CV lẫn mục tiêu khai tay thì nền luôn 0: click chiếm hết
 const FOR_YOU_CLICK_MAX_SHARE = 0.6;
 const FOR_YOU_CLICK_FULL_POINTS = 10;
 
@@ -52,5 +55,5 @@ export {
   FOR_YOU_DEFAULT_LIMIT, FOR_YOU_MAX_LIMIT, FOR_YOU_POOL, FOR_YOU_WINDOW_DAYS, FOR_YOU_ACTION_POINTS,
   FOR_YOU_GROUP_WEIGHTS, FOR_YOU_CLICK_MAX_SHARE, FOR_YOU_CLICK_FULL_POINTS, FOR_YOU_CV_BASE_SHARE,
   FOR_YOU_CV_WEIGHTS, FOR_YOU_PROFILE_WEIGHTS, FOR_YOU_MIN_SCORE, FOR_YOU_REASON_MIN, FOR_YOU_COVERAGE_LABELS,
-  FOR_YOU_CANDIDATE_COLUMNS, FOR_YOU_SIGNAL_COLUMNS, FOR_YOU_PROFILE_COLUMNS,
+  FOR_YOU_CANDIDATE_COLUMNS, FOR_YOU_SIGNAL_COLUMNS, FOR_YOU_PROFILE_COLUMNS, FOR_YOU_SEARCH_COLUMNS,
 };

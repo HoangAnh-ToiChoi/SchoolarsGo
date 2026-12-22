@@ -83,6 +83,7 @@ function degreeSatisfies(scholarshipDegree, wantedDegree) {
 }
 
 export {
+  normalizeSpelling,
   canonicalCountry,
   toCountryValue,
   canonicalCoverage,

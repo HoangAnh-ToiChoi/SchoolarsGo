@@ -1,5 +1,6 @@
 import { AppError, scholarship as scholarshipErrors } from '~/constants/errors.js';
 import scholarshipModel from '~/models/scholarship.model.js';
+import interactionService from '~/services/interaction.service.js';
 
 const PAGE_SIZE = 20;
 const MAX_LIMIT = 50;
@@ -8,6 +9,12 @@ const COUNTRIES_TTL_MS = 10 * 60 * 1000; // 10 minutes
 class ScholarshipService {
   #countriesCache = null;
   #countriesCachedAt = 0;
+
+  // Người đã đăng nhập tìm "Nhật" → tín hiệu cho forYou. Ghi lỗi chỉ mất một tín hiệu, không làm hỏng danh sách
+  async #recordSearch(userId, search) {
+    if (!userId || !search) return;
+    await interactionService.recordSearch(userId, search).catch(() => null);
+  }
 
   #guardFound(entity) {
     if (!entity) throw new AppError(scholarshipErrors.NOT_FOUND);
@@ -27,7 +34,10 @@ class ScholarshipService {
     const limit = Math.min(MAX_LIMIT, Math.max(1, Number(filters.limit) || PAGE_SIZE));
     const offset = (page - 1) * limit;
 
-    const { data, total } = await scholarshipModel.findAll(filters, limit, offset, userId);
+    const [{ data, total }] = await Promise.all([
+      scholarshipModel.findAll(filters, limit, offset, userId),
+      this.#recordSearch(userId, filters.search),
+    ]);
     const totalPages = Math.ceil(total / limit);
 
     return {
