@@ -1,7 +1,7 @@
 // Chatbot /chatAi của bản demo: hội thoại và đồng ý giữ trong bộ nhớ trình duyệt (mất khi tải lại trang).
 // Câu trả lời là văn bản minh họa cố định, phát đúng chuỗi sự kiện SSE như Express (contracts/chat/sse.ai.txt).
 
-const DEMO_CONSENT_VERSION = '2026-12-21';
+const DEMO_CONSENT_VERSION = '2026-12-22';
 const TITLE_MAX = 80;
 const STEPS = ['understand', 'retrieve', 'rerank', 'generate'];
 const ANSWER =

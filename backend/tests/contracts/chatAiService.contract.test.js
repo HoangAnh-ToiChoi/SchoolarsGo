@@ -14,7 +14,7 @@ const USER = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const CONV = '33333333-3333-4333-8333-333333333333';
 const SCH = '44444444-4444-4444-8444-444444444444';
-const CONSENTED = { chat_consent_at: '2026-12-21T00:00:00Z', chat_consent_version: '2026-12-21', chat_share_questions: false };
+const CONSENTED = { chat_consent_at: '2026-12-21T00:00:00Z', chat_consent_version: CHAT_AI_CONSENT_VERSION, chat_share_questions: false };
 
 // Lượt thành công giữ chỗ "đang chạy" tới khi chatAiTurn gọi endTurn: test tự giải phóng
 afterEach(() => {
@@ -62,7 +62,7 @@ test('getStatus: gộp trạng thái laptop và đồng ý của người dùng'
   assert.deepEqual(status, {
     online: true,
     queueLength: 2,
-    consent: { chat: true, shareQuestions: false, version: '2026-12-21', consentedAt: '2026-12-21T00:00:00Z' },
+    consent: { chat: true, shareQuestions: false, version: CHAT_AI_CONSENT_VERSION, consentedAt: '2026-12-21T00:00:00Z' },
   });
 });
 
@@ -209,7 +209,7 @@ test('setConsent: chat false rút lại đồng ý, tắt luôn chia sẻ câu h
 });
 
 test('startTurn: đồng ý phiên bản cũ → chế độ cơ bản (consented false), không 403', async () => {
-  fakeModel({ consent: { ...CONSENTED, chat_consent_version: '2020-01-01' } });
+  fakeModel({ consent: { ...CONSENTED, chat_consent_version: '2026-12-21' } });
   const turn = await chatAiService.startTurn(USER, { message: 'hi' });
   assert.equal(turn.consented, false);
 });

@@ -9,6 +9,9 @@ export const BASIC_REASON_LABEL = Object.freeze({
   busy: 'Trợ lý AI đang bận — chế độ cơ bản',
 });
 
+// Trang chính thức, đã kiểm mở được (22/12/2026); dẫn trong hộp thoại đồng ý vì câu hỏi được gửi tới Groq
+export const GROQ_PRIVACY_URL = 'https://groq.com/privacy-policy';
+
 export const CHAT_MESSAGE_MAX = 2000; // khớp CHAT_AI_MESSAGE_MAX của backend
 export const CHAT_TITLE_MAX = 80; // backend đặt tên hội thoại = 80 ký tự đầu của câu hỏi đầu tiên
 

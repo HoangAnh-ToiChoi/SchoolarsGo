@@ -77,7 +77,7 @@ const CHAT_AI_TITLE_MAX = 80;
 const CHAT_AI_CONVERSATION_LIMIT = 50;
 const CHAT_AI_MESSAGE_LIMIT = 200;
 // Đổi nội dung ô đồng ý thì tăng phiên bản: người đồng ý bản cũ vẫn giữ mốc cũ để đối chiếu
-const CHAT_AI_CONSENT_VERSION = '2026-12-21';
+const CHAT_AI_CONSENT_VERSION = '2026-12-22';
 // ngrok free chỉ 20.000 request/tháng: chỉ hỏi /health khi có người dùng, cache 60 s, không poll
 const CHAT_AI_HEALTH_CACHE_MS = 60 * 1000;
 const CHAT_AI_HEALTH_TIMEOUT_MS = 5000;
