@@ -187,13 +187,14 @@ for (const vp of VIEWPORTS) {
         await waitForLayoutStable(page);
         await assertNoHorizontalOverflow(page, `${vp.name}:profile+alerts`);
 
-        // Mở mục Hồ sơ học tập và kiểm tra dialog Điền nhanh từ CV ở cả trạng thái chọn file và bảng xác nhận
+        // Mở mục Hồ sơ học tập và kiểm tra dialog Điền nhanh từ CV ở cả trạng thái chọn file và màn đã lưu
         await page.goto('/profile?section=academic');
         await page.getByRole('button', { name: 'Điền nhanh từ CV' }).click();
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
         await dialog.getByLabel('Chọn file CV để trích xuất thông tin').setInputFiles(FIXTURE_CV);
-        await expect(dialog.locator('#cv-field-gpa')).toBeVisible();
+        // AI ghi thẳng vào hồ sơ rồi báo đã lưu (không còn bảng nháp xác nhận từng ô)
+        await expect(dialog.getByText('Đã cập nhật hồ sơ từ CV')).toBeVisible();
 
         const dialogOverflow = await page.evaluate(() => {
           const d = document.querySelector('dialog[open]');
