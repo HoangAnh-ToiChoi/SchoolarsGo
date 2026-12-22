@@ -88,6 +88,12 @@ ENRICH = {
     "Snapshot dữ liệu": "pilotInput.json, 8 học bổng, sha256 6670fa3c…",
     "Tham số chính": "prompt 1 · nhiệt độ 0 · ngữ cảnh 32768 · tối đa 2 lượt mỗi học bổng",
 }
+HOLDOUT = {
+    **ENRICH,
+    "Notebook / commit": "chatbot/notebooks/enrich.ipynb · feat/dataEnrichment b909c70",
+    "Snapshot dữ liệu": "holdoutInput.json, 10 học bổng mới, sha256 58fae8dd…",
+    "Tham số chính": "prompt 2 · nhiệt độ 0 · ngữ cảnh 32768 · tối đa 2 lượt mỗi học bổng",
+}
 ENRICH_EVIDENCE = [
     ("Lượt 1: quá trình trích", "2026-12-23-colab-enrichPilot-01.png", {
         **ENRICH, "Ngày giờ": "23/12/2026 02:19–02:33 giờ VN", "Việc đang chạy": "trích 8 học bổng, 16 lượt gọi model",
@@ -103,6 +109,13 @@ ENRICH_EVIDENCE = [
         "Ngày giờ": "23/12/2026 02:37–02:55 giờ VN", "Việc đang chạy": "trích 8 học bổng rồi enrichScore",
         "Số liệu": "Model trả về: đúng 46, sai 12, sót 13. Sau bộ kiểm: đúng 42, sai 7, sót 17 (86%)",
         "Thời gian chạy": "hai đợt: 3 học bổng, rồi 5 học bổng", "Nhận xét": "Hạn nộp đúng 4/4. Chưa đạt ngưỡng 95%."}),
+    ("Nhóm kiểm chứng: quá trình trích", "2026-12-23-colab-enrichHoldout-01.png", {
+        **HOLDOUT, "Ngày giờ": "23/12/2026 03:05–03:27 giờ VN", "Việc đang chạy": "trích 10 học bổng mới, 19 lượt gọi model",
+        "Số liệu": "xong 10/10", "Thời gian chạy": "1164 s", "Nhận xét": "Đáp án và bộ kiểm khóa trước khi chạy, chỉ chạy một lần."}),
+    ("Nhóm kiểm chứng: bảng điểm", "2026-12-23-colab-enrichHoldout-02.png", {
+        **HOLDOUT, "Ngày giờ": "23/12/2026 03:27 giờ VN", "Việc đang chạy": "enrichScore",
+        "Số liệu": "Model trả về: đúng 53, sai 14, sót 10. Sau bộ kiểm: đúng 47, sai 7, sót 16 (87%)",
+        "Thời gian chạy": "2 s", "Nhận xét": "Hạn nộp đúng 6/6. Chưa đạt ngưỡng 95%."}),
 ]
 
 SMOKE = [

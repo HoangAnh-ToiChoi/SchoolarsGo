@@ -180,6 +180,21 @@
   "nhanXet": "Chưa đạt ngưỡng 95%. Cả 7 giá trị sai nằm ở 3 trường phải suy luận: kỳ tuyển (3), trạng thái hạn nộp (2), người Việt có được nộp (2). Sáu trường còn lại đúng 32, sai 0. Sửa dựa trên chính 8 học bổng này nên phải thử lại trên nhóm mới. Lượt chạy dừng ở học bổng thứ 4 vì hai giới hạn độ dài câu trích lệch nhau, sửa ở 3033deb rồi chạy tiếp 5 học bổng còn lại."
  },
  {
+  "ngayGio": "23/12/2026 03:27",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Trích nhóm kiểm chứng 10 học bổng mới, chạy đúng một lần",
+  "lyDo": "Lượt 2 đo trên chính 8 học bổng đã dùng để chỉnh prompt, nên cần nhóm chưa từng dùng",
+  "truoc": "Bản thử lượt 2 (8 học bổng đã dùng để chỉnh): đúng 42, sai 7, sót 17 (86%). Hạn nộp 4/4",
+  "sau": "Sau bộ kiểm: đúng 47, sai 7, sót 16 (87%, phủ 75%). Hạn nộp 6/6. Model trả về: đúng 53, sai 14, sót 10 (79%)",
+  "soMau": "10 học bổng, chọn ngẫu nhiên có seed",
+  "duLieu": "holdoutInput.json, sha256 58fae8dd…",
+  "thamSo": "qwen3.5:9b-q4_K_M, prompt 2, nhiệt độ 0, ngữ cảnh 32768, Colab T4, 1164 giây",
+  "commit": "8dfdd24 (đáp án khóa ở b909c70)",
+  "file": "chatbot/eval/results/enrich/holdoutOutput-20261223-0305-p2.score.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chưa đạt ngưỡng 95%. Sai: bậc học 3, trạng thái hạn nộp 1, người Việt có được nộp 1, GPA 1, link nộp đơn 1. Bậc học, GPA và link nộp đơn không sai ở lượt 2 nhưng sai ở nhóm mới, nên cũng cần người duyệt. Đáp án do Claude đọc trang và lập, người dùng chưa duyệt."
+ },
+ {
   "ngayGio": "22/12/2026 11:30",
   "giaiDoan": "Gán nhãn",
   "thayDoi": "Soạn goldset nháp",
@@ -463,6 +478,21 @@
   "file": "chatbot/eval/results/ablation.json",
   "trangThai": "Đã đo",
   "nhanXet": "Các cách kết hợp chỉ lệch nhau 1-2 câu, chưa cách nào hơn rõ (McNemar p ≥ 0,5). Lượt đầu lúc 00:17 không hợp lệ và đã bỏ vì dùng nhầm bộ mã hóa giả. Lượt này khớp top 5 của Qdrant 41/42 câu; thứ tự đủ 20 đoạn chỉ khớp 9/42."
+ },
+ {
+  "ngayGio": "23/12/2026 03:11",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Đổi Groq từ gói miễn phí sang gói Developer giữa lượt mốc dev",
+  "lyDo": "Gói miễn phí chỉ cho 100 lượt / ngày / model, lượt mốc phải chờ nhiều ngày",
+  "truoc": "100 lượt / ngày / model, 8000 token / phút (đo 22/12)",
+  "sau": "250.000 token / phút, 500.000 lượt / ngày (đọc từ header của gpt-oss-120b lúc 03:11)",
+  "soMau": "Mốc dev: 22 câu hiểu và 19 câu trả lời ở gói cũ, phần còn lại ở gói mới",
+  "duLieu": "goldset dev 47 câu",
+  "thamSo": "Giữ nguyên model, prompt và nhiệt độ. Giá (USD / 1 triệu token vào / ra, console.groq.com/docs/models, 22/12/2026): gpt-oss-20b 0,17 / 0,36; gpt-oss-120b 0,33 / 0,71; qwen3.8-27b 0,80 / 4,00 (preview)",
+  "commit": "d426fad",
+  "file": "chatbot/chatbot/evaluation/cost.py",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chất lượng trước và sau so được vì cùng model và tham số. Độ trễ của lượt mốc trộn hai gói. Chạm trần chi tiêu (HTTP 400 blocked_api_access) thì chatbot về chế độ cơ bản, eval lưu tiến độ rồi dừng."
  },
  {
   "ngayGio": "Chưa chạy",
