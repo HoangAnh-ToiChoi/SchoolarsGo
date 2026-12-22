@@ -17,7 +17,6 @@ async function runScholarshipViewCleanup() {
 function startScholarshipViewCleanupJob() {
   // 3:30 mỗi ngày, sau job tắt học bổng quá hạn 3:00
   cron.schedule('30 3 * * *', runScholarshipViewCleanup, { timezone: TIMEZONE });
-  console.info('[ViewCleanup] Cron đã đăng ký: xóa lượt xem cũ hơn 30 ngày lúc 3:30');
 }
 
 export { startScholarshipViewCleanupJob, runScholarshipViewCleanup };

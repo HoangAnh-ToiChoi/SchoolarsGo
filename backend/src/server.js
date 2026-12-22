@@ -24,26 +24,15 @@ const { SHUTDOWN_TIMEOUT_MS } = await import('./constants/health.js');
 const PORT = getPort();
 
 const server = app.listen(PORT, function onServerStarted() {
-  console.info(`🚀 ScholarsGo API running on http://localhost:${PORT}`);
-  console.info(`   Environment: ${getNodeEnv()}`);
-  console.info(`   Health check: http://localhost:${PORT}/api/health`);
-
   startJobs();
 });
 
-process.on('SIGTERM', function handleSigterm() {
-  shutdownServer('SIGTERM');
-});
-
-process.on('SIGINT', function handleSigint() {
-  shutdownServer('SIGINT');
-});
+process.on('SIGTERM', shutdownServer);
+process.on('SIGINT', shutdownServer);
 
 // Ngừng nhận request mới, chờ request đang chạy xong rồi đóng pool DB. Kết nối keep-alive đang rảnh
 // giữ server.close() chờ mãi nên đóng ngay; quá SHUTDOWN_TIMEOUT_MS thì thoát hẳn để Railway không phải kill
-function shutdownServer(signal) {
-  console.info(`${signal} received, shutting down gracefully`);
-
+function shutdownServer() {
   const forceExit = setTimeout(function onShutdownTimeout() {
     console.error('Shutdown quá hạn, thoát ngay');
     process.exit(1);
@@ -52,7 +41,6 @@ function shutdownServer(signal) {
 
   server.close(async function onServerClosed() {
     await pool.end();
-    console.info('Server closed');
     process.exit(0);
   });
   server.closeIdleConnections();

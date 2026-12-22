@@ -17,7 +17,6 @@ async function runScholarshipAlerts() {
 function startScholarshipAlertJob() {
   // Mỗi giờ, phút 40: bắt học bổng admin thêm tay và lượt kéo từ GitHub Actions chưa kịp báo
   cron.schedule('40 * * * *', runScholarshipAlerts, { timezone: TIMEZONE });
-  console.info('[Alert] Cron đã đăng ký: báo học bổng mới theo bộ lọc mỗi giờ, phút 40');
 }
 
 export { startScholarshipAlertJob, runScholarshipAlerts };

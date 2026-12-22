@@ -70,8 +70,6 @@ function startScrapeJob() {
   // Mỗi đêm 3:00 sáng: tắt học bổng quá hạn
   cron.schedule('0 3 * * *', deactivateExpiredJob, { timezone: TIMEZONE });
   cron.schedule('0 3 * * *', deleteOldSessionsJob, { timezone: TIMEZONE });
-
-  console.log('[Ingestion] Cron đã đăng ký: kéo học bổng Chủ nhật 2:00, tắt học bổng quá hạn mỗi đêm 3:00 (GMT+7)');
 }
 
 export { startScrapeJob, runJob, deactivateExpiredJob, deleteOldSessionsJob };
