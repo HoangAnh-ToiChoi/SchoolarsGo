@@ -60,6 +60,7 @@ def test_only_approved_open_official_links_are_starts():
             "a", officialUrl=approved(f"{url}#top"), applicationUrl=approved("https://forms.office.com/x")
         ),
         record("b", applicationUrl=approved(url), deadlines=scoped),
+        record("auto", officialUrl=approved("https://u0.edu/", "autoApproved")),
         record("unsure", officialUrl=approved("https://u1.edu/", "unsure")),
         record("closed", officialUrl=approved("https://u2.edu/"), deadlines=past),
         record("notForVn", officialUrl=approved("https://u3.edu/"), eligibleForVietnam=approved(False)),
@@ -67,7 +68,7 @@ def test_only_approved_open_official_links_are_starts():
         record("scheme", officialUrl=approved("file:///etc/passwd")),
         record("empty", officialUrl=approved(None)),
     ]
-    assert approved_starts(records, TODAY) == {url: ["a", "b"]}
+    assert approved_starts(records, TODAY) == {url: ["a", "b"], "https://u0.edu/": ["auto"]}
 
 
 def test_program_links_same_host_only_and_capped():

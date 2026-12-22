@@ -22,6 +22,8 @@ from chatbot.crawl.text import page_text
 MAX_CHILDREN = 5
 # Ít chữ hơn mức này thường là trang dựng bằng JavaScript hoặc trang chuyển tiếp
 MIN_TEXT_CHARS = 200
+# autoApproved: link máy duyệt qua các phép kiểm. Chương trình trích ra vẫn phải chờ người duyệt
+USABLE = ("approved", "autoApproved")
 START_FIELDS = ("officialUrl", "applicationUrl")
 PROGRAM_LABEL = re.compile(
     r"\b(programmes?|programs?|courses?|degrees?|masters?|bachelors?|ph\.?d|doctora(l|te)|msc|mba|bsc|"
@@ -44,7 +46,7 @@ def is_past(fields: dict, today: date) -> bool:
 
 
 def approved_starts(records: list[dict], today: date) -> dict[str, list[str]]:
-    """URL → các học bổng dùng nó. Chỉ link người duyệt đã nhận, bỏ form nộp đơn và trang tổng hợp."""
+    """URL → các học bổng dùng nó. Chỉ link người hoặc máy đã duyệt, bỏ form nộp đơn và trang tổng hợp."""
     starts: dict[str, list[str]] = {}
     for record in records:
         fields = record["fields"]
@@ -53,7 +55,7 @@ def approved_starts(records: list[dict], today: date) -> dict[str, list[str]]:
         for name in START_FIELDS:
             entry = fields.get(name) or {}
             url = urldefrag(entry.get("value") or "")[0]
-            if entry.get("status") != "approved" or urlsplit(url).scheme not in ("http", "https"):
+            if entry.get("status") not in USABLE or urlsplit(url).scheme not in ("http", "https"):
                 continue
             if is_form(url) or NOT_OFFICIAL.search(host_of(url)):
                 continue
