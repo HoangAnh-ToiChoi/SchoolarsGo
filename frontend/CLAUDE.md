@@ -12,7 +12,7 @@ frontend/src/
   pageLoaders.js       hàm tải từng trang + tải trước khi rảnh (thêm trang mới: thêm vào đây)
   pages/<trang>/       index.jsx (chỉ ghép component, không gọi API) + components/ hooks/ helpers/ constants/
   layouts/             userLayout, adminLayout: index.jsx để dùng, components/ là phần triển khai
-  components/          ui/ (shadcn) · common/ · admin/ (khung bảng trang quản trị) · application/ · scholarship/ · scholarshipFilter/ · legacy/ (code mới không dùng)
+  components/          ui/ (shadcn) · common/ · admin/ (khung bảng trang quản trị) · application/ · scholarship/ · scholarshipFilter/
   hooks/ services/     TanStack Query dùng chung · <nhóm>.service.js gọi API qua utils/apiClient
   store/slices/ utils/ Redux: auth, comparison, ui · cn, format, scholarship, application, security, palette, demo/
 frontend/tests/        test hàm thuần (npm test), cây thư mục y như src: src/pages/x/helpers/getY.js ↔ tests/pages/x/helpers/getY.test.js
