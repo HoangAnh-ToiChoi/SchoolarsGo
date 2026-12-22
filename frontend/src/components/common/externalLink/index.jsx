@@ -8,7 +8,7 @@ import { safeUrl } from '~/utils/security';
  * - Chỉ render khi href là http, https, mailto: link độc hại (javascript:, data:…) từ dữ liệu cào thì không có thẻ <a>
  * - Nhận ref trực tiếp như prop chuẩn React 19 (hỗ trợ Radix UI Slot / Button asChild)
  */
-export function ExternalLink({ href, children, className, ref, ...props }) {
+export default function ExternalLink({ href, children, className, ref, ...props }) {
   const safeHref = safeUrl(href);
   if (!safeHref) return null;
 
@@ -27,4 +27,4 @@ export function ExternalLink({ href, children, className, ref, ...props }) {
   );
 }
 
-export default ExternalLink;
+export { ExternalLink };
