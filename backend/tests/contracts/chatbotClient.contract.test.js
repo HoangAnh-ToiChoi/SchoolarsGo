@@ -82,6 +82,23 @@ test('getStatus: đọc /health, cache 60 s, hết hạn thì hỏi lại', asyn
   assert.equal(healthHits, 2);
 });
 
+test('getStatus: ký /health với body rỗng để laptop làm ấm model, không gửi id người dùng', async () => {
+  let signed;
+  let caller;
+  handler = (req, res) => {
+    signed = verifySignature(req, Buffer.alloc(0));
+    caller = req.headers['x-user-id'];
+    res.setHeader('content-type', 'application/json');
+    res.end(readContract('health.json'));
+  };
+
+  const status = await chatbotClient.getStatus({ now: Date.now() + 30 * 60 * 1000 });
+
+  assert.equal(status.online, true);
+  assert.equal(signed, true);
+  assert.equal(caller, 'express-health');
+});
+
 test('getStatus: thiếu CHATBOT_URL / CHATBOT_KEY thì offline, không gọi mạng', async () => {
   delete process.env.CHATBOT_KEY;
 

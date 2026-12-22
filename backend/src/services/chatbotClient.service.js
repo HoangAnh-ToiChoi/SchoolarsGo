@@ -8,6 +8,8 @@ import { readSse } from '~/utils/sse.js';
 const OFFLINE = Object.freeze({ online: false, queueLength: 0 });
 const HTTP_QUEUE_FULL = 503;
 const CLIENT_CLOSED = 'CLIENT_CLOSED';
+// Định danh khi ký /health: laptop chỉ cần biết là Express gọi, không cần biết người dùng nào
+const HEALTH_CALLER = 'express-health';
 
 /**
  * Chỗ duy nhất BE gọi chatbot trên laptop (contracts/chat/). Không ném lỗi mạng: laptop tắt, quá giờ, hàng đợi đầy
@@ -92,10 +94,11 @@ class ChatbotClient {
     };
   }
 
+  // Có ký thì laptop làm ấm model ngay (có người vừa mở /chat); gọi không ký vẫn trả lời nhưng không làm ấm
   async #fetchHealth(config) {
     try {
       const response = await fetch(`${config.url}/health`, {
-        headers: { 'ngrok-skip-browser-warning': 'true' },
+        headers: this.#signedHeaders(config.key, HEALTH_CALLER, ''),
         signal: AbortSignal.timeout(CHAT_AI_HEALTH_TIMEOUT_MS),
         redirect: 'error',
       });
