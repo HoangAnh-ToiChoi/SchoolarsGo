@@ -123,7 +123,9 @@ def plain(text: str) -> str:
     return " ".join(re.sub(r"(?m)^(#+|-) ", "", text).replace("|", " ").split())
 
 
-WORD = re.compile(r"[£$€¥%]|[^\W_]+(?:[.,'][^\W_]+)*")
+# Chữ Nhật và chữ Hán viết liền không cách: mỗi chữ là một từ, để so được câu trích nằm giữa dòng
+CJK = "\u3040-\u30ff\u3400-\u9fff"
+WORD = re.compile(rf"[£$€¥%{CJK}]|[^\W_{CJK}]+(?:[.,'][^\W_{CJK}]+)*")
 
 
 def words(text: str) -> str:

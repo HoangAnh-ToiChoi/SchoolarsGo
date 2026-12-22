@@ -1,18 +1,30 @@
 """Kiểm kết quả trích bằng code: câu trích phải có nguyên văn, con số và ngày phải nằm trong câu trích."""
 
 import re
+import unicodedata
 from datetime import date
 
 from chatbot.crawl.text import words
 from chatbot.enrich.record import EVIDENCED, Extracted
 
 MONTHS = ("january february march april may june july august september october november december").split()
-YEAR = re.compile(r"\b(20\d{2})(?:\s?[-–/]\s?(\d{2,4}))?\b")
+# Không dùng \b: chữ Nhật đứng sát số ("2027年") cũng là ký tự chữ
+YEAR = re.compile(r"(?<![A-Za-z0-9])(20\d{2})(?:\s?[-–/]\s?(\d{2,4}))?(?![A-Za-z0-9])")
+# "2027年1月29日", "令和8年5月20日", có thể kèm vế sau "～4月20日" không ghi lại năm
+JAPANESE_DATE = re.compile(
+    r"(令和)?\s?(\d{1,4})\s?年\s?(\d{1,2})\s?月\s?(\d{1,2})\s?日"
+    r"(?:\s?\([^)]*\))?(?:\s?(?:~|〜|から)\s?(\d{1,2})\s?月\s?(\d{1,2})\s?日)?"
+)
+REIWA = re.compile(r"令和\s?(\d{1,2})\s?年")
+REIWA_START = 2018
 NUMBER = re.compile(r"\d[\d.,]*\d|\d")
 
 
 def dates_in(text: str) -> set[date]:
-    """Ngày viết đủ ngày-tháng-năm: "30 June 2026", "June 30, 2026", "2026-06-30", "30.06.2026"."""
+    """Ngày viết đủ ngày-tháng-năm: "30 June 2026", "June 30, 2026", "2026-06-30", "30.06.2026", kiểu Nhật."""
+    text = unicodedata.normalize("NFKC", text)
+    # "September 1 (Tue.), 2026": thứ trong ngoặc chen giữa ngày và năm
+    text = re.sub(r"\s?\((?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\)", "", text, flags=re.I)
     month = "|".join(f"{name}|{name[:3]}" for name in MONTHS)
     text, found = text.lower(), []
     for d, m, y in re.findall(
@@ -30,7 +42,19 @@ def dates_in(text: str) -> set[date]:
     # "12/01/2027" không nhận vì có thể là kiểu Mỹ
     dotted = re.findall(r"\b(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d\d)\b", text)
     result |= {_date(int(y), int(m), int(d)) for d, m, y in dotted}
-    return result - {None}
+    return (result | japanese_dates(text)) - {None}
+
+
+def japanese_dates(text: str) -> set[date | None]:
+    result = set()
+    for reiwa, year, month, day, end_month, end_day in JAPANESE_DATE.findall(text):
+        start = _date(int(year) + (REIWA_START if reiwa else 0), int(month), int(day))
+        result.add(start)
+        end = _date(start.year, int(end_month), int(end_day)) if start and end_month else None
+        # Vế sau sớm hơn vế đầu nghĩa là đã sang năm khác mà trang không ghi: không đoán
+        if end and end >= start:
+            result.add(end)
+    return result
 
 
 def _date(year: int, month: int, day: int) -> date | None:
@@ -52,7 +76,7 @@ def numbers_in(text: str) -> set[float]:
 
 
 def years_in(text: str) -> set[int]:
-    years = set()
+    years = {int(year) + REIWA_START for year in REIWA.findall(text)}
     for first, second in YEAR.findall(text):
         years.add(int(first))
         if second:

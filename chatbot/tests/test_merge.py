@@ -96,6 +96,14 @@ def test_same_page_with_disjoint_degrees_stays_apart():
     assert len(pair) == 2
 
 
+def test_two_funds_listed_on_one_page_stay_apart():
+    names = (
+        "Học bổng Vega Corporation cho du học sinh (JEES)",
+        "Học bổng Alba Tsusho cho du học sinh (JEES)",
+    )
+    assert len(merged(*((raw(title=name), "official") for name in names))) == 2
+
+
 def test_press_source_is_not_ranked_as_official():
     assert normalize_record(raw(sourceKind="press"), "official")["meta"]["sourceType"] == "aggregator"
 

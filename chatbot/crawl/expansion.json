@@ -2043,6 +2043,295 @@
   }
  },
  {
+  "scholarshipId": "20ba96be-4c90-5001-b0dd-be31a7e5770b",
+  "title": "Học bổng Kyoritsu Maintenance",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://kif-org.com/scholarship/application.html",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-29",
+    "appliesTo": "hồ sơ do trường gửi phải tới quỹ"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật: đại học, cao đẳng, trường nghề hoặc trường tiếng Nhật trong danh sách của quỹ"
+  ],
+  "requirements": [
+   "Nộp qua trường, quỹ không nhận hồ sơ cá nhân"
+  ],
+  "benefits": [
+   "70.000 yên mỗi tháng trong 1 năm"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       15,
+       "71d28cae1b53c5243ed4"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       7,
+       "afe8096174d1ced5bd8d"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       7,
+       "afe8096174d1ced5bd8d"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://kif-org.com/scholarship/outline.html",
+     "marks": [
+      [
+       11,
+       "f97d85bde0b6aca2d722"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       15,
+       "71d28cae1b53c5243ed4"
+      ]
+     ]
+    },
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       26,
+       "a707aef2bedbe5430292"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       16,
+       "927ea107b28311ea47ba"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       4,
+       "dede9af23966fdd3f7b2"
+      ]
+     ]
+    },
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       11,
+       "07eaea2dc3c55e58c964"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       4,
+       "dede9af23966fdd3f7b2"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       11,
+       "07eaea2dc3c55e58c964"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "ac53fb6c-954a-5eee-bc26-0b4d0860ef9e",
+  "title": "Học bổng Kyoritsu International Foundation",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://kif-org.com/scholarship/application.html",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-29",
+    "appliesTo": "hồ sơ do trường gửi phải tới quỹ"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường nằm trong danh sách của quỹ",
+   "Quốc tịch thuộc danh sách châu Á của quỹ, có Việt Nam"
+  ],
+  "requirements": [
+   "Nộp qua trường, quỹ không nhận hồ sơ cá nhân"
+  ],
+  "benefits": [
+   "110.000 yên mỗi tháng trong 1 năm, từ 4/2027 tới 3/2028"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       13,
+       "43f4a3ad06b36fa44f2e"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       7,
+       "afe8096174d1ced5bd8d"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       7,
+       "afe8096174d1ced5bd8d"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       27,
+       "d2e1ad391f149612e30d"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       26,
+       "a707aef2bedbe5430292"
+      ]
+     ]
+    },
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       27,
+       "d2e1ad391f149612e30d"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       16,
+       "927ea107b28311ea47ba"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       4,
+       "9e903cefb46a1756201e"
+      ]
+     ]
+    },
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       11,
+       "07eaea2dc3c55e58c964"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       4,
+       "9e903cefb46a1756201e"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://kif-org.com/scholarship/application.html",
+     "marks": [
+      [
+       11,
+       "07eaea2dc3c55e58c964"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "83e22164-1acc-5b58-9e0d-b55e9d1d677a",
   "title": "Erasmus Mundus BIM A+: European Master in Building Information Modelling",
   "provider": null,
@@ -2707,6 +2996,150 @@
   }
  },
  {
+  "scholarshipId": "94dce670-4ed0-5678-9bd9-ad222936c1f6",
+  "title": "Học bổng ITF (Inner Trip Foundation)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://itf.or.jp/scholarship",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-28",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường ở vùng thủ đô, visa du học",
+   "Đại học từ năm ba, không quá 30 tuổi; cao học không quá 35 tuổi"
+  ],
+  "requirements": [
+   "Gửi hồ sơ qua phòng du học sinh của trường"
+  ],
+  "benefits": [
+   "50.000 yên mỗi tháng, tối đa 24 tháng từ 4/2027",
+   "Được nhận kèm học bổng khác tới 50.000 yên"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       37,
+       "001856790586cfa8468f"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       14,
+       "3fce319a4cade8574794"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       14,
+       "3fce319a4cade8574794"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       57,
+       "7851c629db7dd7eeb923"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       25,
+       "67470b7a2261b64e1547"
+      ]
+     ]
+    },
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       37,
+       "001856790586cfa8468f"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       30,
+       "7eb0d6dbe6217694608a"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       8,
+       "20a11c883064b9ddc93a"
+      ]
+     ]
+    },
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       13,
+       "cb7038b3d71002e6bedb"
+      ]
+     ]
+    },
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       21,
+       "20e28c2ca9f499f5eeda"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://itf.or.jp/scholarship",
+     "marks": [
+      [
+       13,
+       "cb7038b3d71002e6bedb"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "fd837a70-f050-5f69-8147-cadc0e37f5a5",
   "title": "Erasmus Mundus EGEI: Erasmus Mundus Joint Master in Economics of Globalisation and European Integration",
   "provider": null,
@@ -3251,6 +3684,86 @@
       [
        15,
        "5c67106ef726b7553206"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "2e572f8f-2fbe-57fe-a01c-c46371b7c56c",
+  "title": "Học bổng Nitori cho du học sinh tại Nhật",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://nitori-shougakuzaidan.com/application",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-04-20",
+    "appliesTo": "mở từ 17/02/2027"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật theo diện tự túc, bậc đại học hoặc cao học"
+  ],
+  "requirements": [],
+  "benefits": [
+   "60.000 đến 80.000 yên mỗi tháng"
+  ],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://nitori-shougakuzaidan.com/application",
+     "marks": [
+      [
+       14,
+       "e60f05a32d8833e9612d"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://nitori-shougakuzaidan.com/application",
+     "marks": [
+      [
+       14,
+       "e60f05a32d8833e9612d"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://nitori-shougakuzaidan.com/application",
+     "marks": [
+      [
+       25,
+       "1a4d05ecc76b55ba1481"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://nitori-shougakuzaidan.com/application",
+     "marks": [
+      [
+       5,
+       "c4f8b2783b860b4f1ee3"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://nitori-shougakuzaidan.com/application",
+     "marks": [
+      [
+       14,
+       "e60f05a32d8833e9612d"
       ]
      ]
     }
@@ -4601,6 +5114,132 @@
   }
  },
  {
+  "scholarshipId": "086ce1c4-267e-5abd-8be4-c30f8c79d478",
+  "title": "Học bổng Takase Scholarship Foundation",
+  "provider": null,
+  "country": null,
+  "officialUrl": "http://www.takasesf.or.jp/english/scholarship",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [
+   "Phải đang học ở Nhật theo diện tự túc",
+   "Cao học nghiên cứu về hợp tác quốc tế, hoặc học chương trình cấp bằng bằng tiếng Anh, hoặc trao đổi ngắn hạn"
+  ],
+  "requirements": [
+   "Nộp qua trường được chỉ định, từ tháng 7 tới tháng 9 hằng năm"
+  ],
+  "benefits": [
+   "100.000 yên mỗi tháng trong một năm"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       10,
+       "4aaf192edc1a486cc474"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       9,
+       "e29a514ae4b2b4ec2829"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       9,
+       "e55a789a5269d7671aff"
+      ]
+     ]
+    },
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       11,
+       "15df5d8e8387c15cbb17"
+      ]
+     ]
+    },
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       8,
+       "b53f232a7e595868343c"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       5,
+       "c188069bd15cc63581b9"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       10,
+       "03d080cff553bd093127"
+      ]
+     ]
+    },
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       8,
+       "1181e8a15942610fab1f"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       10,
+       "03d080cff553bd093127"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "http://www.takasesf.or.jp/english/scholarship",
+     "marks": [
+      [
+       10,
+       "4aaf192edc1a486cc474"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "09f33467-c6db-5980-8bb1-628d571123b5",
   "title": "University of Miami Isaac Bashevis Singer Scholarship",
   "provider": null,
@@ -5161,6 +5800,233 @@
   }
  },
  {
+  "scholarshipId": "1851e6c2-9be8-523f-bab0-2dcce3bd5da9",
+  "title": "Học bổng Honjo International Scholarship Foundation cho sinh viên nước ngoài",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.hisf.or.jp/en/scholarship/foreigner/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-10-31",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Đang học hoặc đã xin nhập học cao học ở Nhật, bắt đầu muộn nhất tháng 4/2027",
+   "Bắt đầu thạc sĩ khi không quá 30 tuổi, tiến sĩ không quá 35 tuổi",
+   "Giao tiếp tiếng Nhật cơ bản; phỏng vấn bằng tiếng Nhật",
+   "Thường không nhận chương trình cao học nghề nghiệp"
+  ],
+  "requirements": [],
+  "benefits": [
+   "230.000 yên mỗi tháng nếu nhận 1 hoặc 2 năm",
+   "210.000 yên mỗi tháng nếu nhận 3 năm",
+   "180.000 yên mỗi tháng nếu nhận 4 hoặc 5 năm",
+   "Không phải hoàn trả; không nhận kèm học bổng khác"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       19,
+       "00df5cfc56fc3de97d42"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       17,
+       "32fec86ea45642e61e6f"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       8,
+       "7ea159fe4c9cd413cf49"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       8,
+       "7ea159fe4c9cd413cf49"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       7,
+       "068bd58129896e11892b"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       16,
+       "9ee0f76b20fff2813e1f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       19,
+       "00df5cfc56fc3de97d42"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       17,
+       "32fec86ea45642e61e6f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       13,
+       "d5b5c2be33cf78b6a8cc"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       8,
+       "5b2810c8a55c4abb97e9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       15,
+       "f347c9bca729db96855d"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       10,
+       "df1d13c42d2f54a7aacb"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       7,
+       "603a1a02ae98eb6e633f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       10,
+       "5da743ecd2c1e66d1fe1"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       15,
+       "1b8d7ba25b0deccec49b"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       14,
+       "1ca2f550de10d36811ef"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       10,
+       "df1d13c42d2f54a7aacb"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       7,
+       "603a1a02ae98eb6e633f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       10,
+       "5da743ecd2c1e66d1fe1"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf",
+     "marks": [
+      [
+       16,
+       "9ee0f76b20fff2813e1f"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "19ff55b1-bb5c-5551-8387-b45e1afa38f1",
   "title": "DAAD EPOS – MSc Sustainable Renewable Energy Technologies (SuRE), Đại học Oldenburg",
   "provider": null,
@@ -5612,6 +6478,163 @@
       [
        13,
        "9613f99ecc8b6da2ccad"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "20c55f44-9a70-5387-8ffd-97029a1ee1e4",
+  "title": "Học bổng nghiên cứu nha khoa của Hiệp hội Nha khoa Nhật Bản",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jda.or.jp/en/fellowship.html",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [
+   "Nộp được khi còn ở Việt Nam: phải là công dân và đang sống ở nước thuộc khu vực",
+   "Là bác sĩ nha khoa, nhà nghiên cứu hoặc sinh viên nha khoa",
+   "Đã có cơ sở tiếp nhận ở Nhật"
+  ],
+  "requirements": [
+   "Gửi hồ sơ giấy qua bưu điện trước 30/09 hằng năm, không nhận qua email",
+   "Bản sao thư trao đổi với cơ sở tiếp nhận"
+  ],
+  "benefits": [
+   "150.000 yên mỗi tháng, thời gian từ 1 tới 12 tháng"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "https://www.jda.or.jp/en/fellowship.html",
+     "marks": [
+      [
+       7,
+       "eae820043ede8e26bd07"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf",
+     "marks": [
+      [
+       7,
+       "73f399f89ef379bf5c68"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf",
+     "marks": [
+      [
+       7,
+       "73f399f89ef379bf5c68"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf",
+     "marks": [
+      [
+       6,
+       "60cce966dfc2a039d7f7"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jda.or.jp/en/fellowship.html",
+     "marks": [
+      [
+       16,
+       "088bfb71ca5309d5aa27"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jda.or.jp/en/fellowship.html",
+     "marks": [
+      [
+       7,
+       "eae820043ede8e26bd07"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jda.or.jp/en/fellowship.html",
+     "marks": [
+      [
+       12,
+       "bb48b05ece7e126331e5"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jda.or.jp/en/fellowship.html",
+     "marks": [
+      [
+       16,
+       "088bfb71ca5309d5aa27"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf",
+     "marks": [
+      [
+       2,
+       "d49a2c9a49d741b432bb"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf",
+     "marks": [
+      [
+       3,
+       "108e5fafa55c9b596ec1"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf",
+     "marks": [
+      [
+       2,
+       "d49a2c9a49d741b432bb"
+      ]
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "url": "https://www.jda.or.jp/en/fellowship.html",
+     "marks": [
+      [
+       13,
+       "fc58ff32432743e8f133"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://www.jda.or.jp/en/fellowship.html",
+     "marks": [
+      [
+       7,
+       "eae820043ede8e26bd07"
       ]
      ]
     }
@@ -6538,6 +7561,294 @@
   }
  },
  {
+  "scholarshipId": "3d325366-493e-51d9-a118-9e17811f1f56",
+  "title": "Học bổng Semmoto Foundation",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://semmoto.or.jp/en-scholarship-system",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-12-07",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Học hoặc sắp nhập học năm nhất thạc sĩ tại trường Nhật được chỉ định, hoặc học trường tiếng Nhật ở Nhật"
+  ],
+  "requirements": [
+   "Nộp cả bản giấy qua bưu điện và bản trực tuyến",
+   "Đơn, thư giới thiệu tiếng Nhật và bài luận"
+  ],
+  "benefits": [
+   "Thạc sĩ 120.000 yên mỗi tháng trong 1,5 hoặc 2 năm",
+   "Trường tiếng 50.000 yên mỗi tháng trong 6 tháng"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       11,
+       "3a04e53ec2ce9003d5f7"
+      ]
+     ]
+    },
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       5,
+       "541a940a1034e87c4198"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       9,
+       "62cceeb88fdc08771fe4"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       9,
+       "62cceeb88fdc08771fe4"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       9,
+       "68bf09c7b9d25e3d01ca"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       8,
+       "b51e6a5165b6c049135c"
+      ]
+     ]
+    },
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       11,
+       "3a04e53ec2ce9003d5f7"
+      ]
+     ]
+    },
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       5,
+       "541a940a1034e87c4198"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       10,
+       "dca6ee8bf288dfd9e5c1"
+      ]
+     ]
+    },
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       13,
+       "355eee8f06819f5a6d54"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       4,
+       "8c74412746fb5d34f81b"
+      ]
+     ]
+    },
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       6,
+       "c8fdcd48f0051c74463d"
+      ]
+     ]
+    },
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       7,
+       "7f44880753b2a6af5f97"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       4,
+       "8c74412746fb5d34f81b"
+      ]
+     ]
+    },
+    {
+     "url": "https://semmoto.or.jp/en-scholarship-system",
+     "marks": [
+      [
+       7,
+       "7f44880753b2a6af5f97"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "42668500-12eb-5d0f-a3ca-4e59ee6d8f04",
+  "title": "Học bổng JASSO cho sinh viên trao đổi (Student Exchange Support Program)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Nộp được khi còn ở Việt Nam, nhưng phải thông qua chương trình trao đổi của trường đang học",
+   "Trường ở Việt Nam có thỏa thuận trao đổi với trường Nhật",
+   "Hoàn tất việc học tại trường gốc sau khi trao đổi xong"
+  ],
+  "requirements": [
+   "Trường Nhật nộp hồ sơ, cá nhân không tự nộp cho JASSO"
+  ],
+  "benefits": [
+   "80.000 yên mỗi tháng",
+   "Chương trình từ 8 ngày tới 1 năm"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+     "marks": [
+      [
+       5,
+       "16427b2e50c5dfc5e046"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+     "marks": [
+      [
+       7,
+       "1c20ec3c1c4a69075029"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+     "marks": [
+      [
+       5,
+       "f6b2f399e98b906677ba"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+     "marks": [
+      [
+       8,
+       "b21a597e8c0d935d40de"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+     "marks": [
+      [
+       5,
+       "16427b2e50c5dfc5e046"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+     "marks": [
+      [
+       4,
+       "2c5eaf69bd478afa2366"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+     "marks": [
+      [
+       11,
+       "c265884f7239db4e385d"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+     "marks": [
+      [
+       4,
+       "2c5eaf69bd478afa2366"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "454f36c3-25e0-5446-bfd1-baac49c33f34",
   "title": "University of Newcastle Vice-Chancellor's International Academic Merit Scholarship",
   "provider": null,
@@ -6718,6 +8029,67 @@
       [
        5,
        "6e281ada484fdb1a633d"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "4ad268bd-a1e3-5623-96c3-74692450302f",
+  "title": "Học bổng đỡ đầu du học sinh châu Á tỉnh Fukuoka",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://fief.or.jp/lifeguide/student/foster-parent/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại tỉnh Fukuoka, theo diện tự túc và đến từ châu Á"
+  ],
+  "requirements": [],
+  "benefits": [
+   "20.000 yên mỗi tháng trong 1 năm; nhà tài trợ có thể tiếp tục tới khi tốt nghiệp"
+  ],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://fief.or.jp/lifeguide/student/foster-parent/",
+     "marks": [
+      [
+       44,
+       "5960708af57328bd527b"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://fief.or.jp/lifeguide/student/foster-parent/",
+     "marks": [
+      [
+       44,
+       "5960708af57328bd527b"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://fief.or.jp/lifeguide/student/foster-parent/",
+     "marks": [
+      [
+       13,
+       "d392fc538b3db862ed13"
+      ]
+     ]
+    },
+    {
+     "url": "https://fief.or.jp/lifeguide/student/foster-parent/",
+     "marks": [
+      [
+       26,
+       "26399a495d78bddc4361"
       ]
      ]
     }
@@ -7279,6 +8651,419 @@
       [
        6,
        "af45dc5a2eceb9731fd8"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "5885e6f0-64f5-5cec-8fe7-aa8d88271c9c",
+  "title": "Học bổng Okazaki Kaheita (thạc sĩ tại Nhật, dành cho Việt Nam)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "http://www.okazakizaidan.or.jp/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-04-24",
+    "appliesTo": "hồ sơ phải tới quỹ"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Nộp được khi còn ở Việt Nam: là công dân và đang cư trú tại Việt Nam",
+   "Sinh sau ngày 02/04/2001 (mức khuyến nghị)",
+   "Tốt nghiệp một trường được quỹ chỉ định: ĐH KHXH&NV (Hà Nội và TP.HCM), ĐH KHTN TP.HCM, ĐH Bách khoa Hà Nội, ĐH Ngoại thương, trường HCMC University of Technology and Engineering, hoặc trường khác được quỹ chấp thuận",
+   "Ngành học thạc sĩ phải cùng ngành đại học; không gồm y, nha, thú y và MBA tư",
+   "Nghe giảng cao học được bằng tiếng Nhật hoặc tiếng Anh",
+   "Không nhận học bổng khác; năm đầu ở Nhật phải sống một mình"
+  ],
+  "requirements": [
+   "Mẫu đơn của quỹ",
+   "Bảng điểm và bằng tốt nghiệp (hoặc giấy xác nhận sinh viên)",
+   "Giấy khám sức khỏe bằng tiếng Anh theo mẫu",
+   "Thư giới thiệu của giảng viên hướng dẫn",
+   "Vòng 2 gồm bài luận ngắn, toán và phỏng vấn tại Việt Nam"
+  ],
+  "benefits": [
+   "Kéo dài 3 năm: 1 năm học tiếng hoặc nghiên cứu sinh dự bị, 2 năm thạc sĩ",
+   "130.000 yên mỗi tháng khi học thạc sĩ, 110.000 yên mỗi tháng ở năm học tiếng",
+   "Trả toàn bộ phí nhập học, học phí và phí thi",
+   "100.000 yên ban đầu, vé máy bay, hỗ trợ nhà ở và đi lại"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       8,
+       "8f1f69168488c8600e32"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       9,
+       "00b76c613684f70a028f"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       9,
+       "00b76c613684f70a028f"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       5,
+       "86e17c3e032f24879695"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       9,
+       "28eea30c1992f61ded54"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       6,
+       "a22482e5de1f3571a391"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       9,
+       "9f4cca6fc3337cf56998"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       16,
+       "b81bc3da273cc9b7021d"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       7,
+       "4e04e7616422a7b1ef5d"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       11,
+       "8a206060227a9bb5b3ff"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       5,
+       "5de86b9faaacba239a9a"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       5,
+       "eab8ae100a72b2b32035"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       2,
+       "07567bb3d3518408f0d3"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       2,
+       "03cacd1283fd6a8ae3f5"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       2,
+       "7986a2a17c7f28301cb3"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       4,
+       "04d931275ed068810a22"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       9,
+       "fa235bee96a2c9a032c6"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       6,
+       "692b4e7b7af06a504ad3"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       7,
+       "86ea8694ccb7df2ac1f2"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       3,
+       "8a7b02367280aa840cd2"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       9,
+       "5bbf661f351137af72e8"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       12,
+       "7ecbded5da1c9aab4606"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       3,
+       "974866ed6f0b7c8fabb1"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       7,
+       "86ea8694ccb7df2ac1f2"
+      ]
+     ]
+    },
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       3,
+       "8a7b02367280aa840cd2"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf",
+     "marks": [
+      [
+       7,
+       "8573072e1d2b20d75ded"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "5a825452-132d-55a7-a1ac-9e0c37e9f616",
+  "title": "Học bổng JEES hỗ trợ học tiếng Nhật (theo điểm JLPT)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-06-02",
+    "appliesTo": "trường gửi hồ sơ cho JEES"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật theo diện tự túc"
+  ],
+  "requirements": [
+   "Phải được trường đang học tiến cử"
+  ],
+  "benefits": [
+   "50.000 yên mỗi tháng, tối đa 2 năm"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+     "marks": [
+      [
+       13,
+       "90cbe5db9e7270768a52"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+     "marks": [
+      [
+       13,
+       "ce8ce8abe15302873f10"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+     "marks": [
+      [
+       13,
+       "ce8ce8abe15302873f10"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+     "marks": [
+      [
+       9,
+       "2e29f744b3f2cc30483a"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+     "marks": [
+      [
+       27,
+       "a31bcb2e36460b2c7cb1"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+     "marks": [
+      [
+       27,
+       "a31bcb2e36460b2c7cb1"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+     "marks": [
+      [
+       2,
+       "87802338ad58485d471e"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+     "marks": [
+      [
+       5,
+       "6462a815835ae39d17ab"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+     "marks": [
+      [
+       2,
+       "87802338ad58485d471e"
       ]
      ]
     }
@@ -8067,6 +9852,204 @@
   }
  },
  {
+  "scholarshipId": "6aadc7c1-536e-52c5-968e-2c0d3011bcd2",
+  "title": "Future Development Scholarship (Fukuoka)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường đại học ở vùng đô thị Fukuoka"
+  ],
+  "requirements": [
+   "Nộp qua trường, khoảng tháng 3 tới tháng 5"
+  ],
+  "benefits": [
+   "Cao học từ 500.000 yên, đại học từ 300.000 yên",
+   "Kéo dài 1 năm, có thể gia hạn"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       5,
+       "081d026b18d69faf3848"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       11,
+       "1885f97fa53cfeba0fda"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       10,
+       "4f30e390e5d6981afa23"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       4,
+       "a2214cc85073561b1e5c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       4,
+       "0ecbc4b92294c8335c34"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       8,
+       "300c39d85ad5bacd9e1c"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       4,
+       "a2214cc85073561b1e5c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       4,
+       "0ecbc4b92294c8335c34"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "6be9348c-d806-581e-9435-8cd16af39b97",
+  "title": "Học bổng Taisei Corporation cho du học sinh (JEES)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường được chỉ định"
+  ],
+  "requirements": [
+   "Phải được trường được chỉ định tiến cử"
+  ],
+  "benefits": [
+   "150.000 yên mỗi tháng, tới khi học xong chương trình đang theo"
+  ],
+  "evidence": {
+   "eligibility": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       13,
+       "939aa297b82d433adb9c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       9,
+       "120fcd20be03419f1888"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       9,
+       "120fcd20be03419f1888"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       4,
+       "aaedd1ae9de65930e452"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       8,
+       "30cc9ebb1e7714fc8e83"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       4,
+       "aaedd1ae9de65930e452"
+      ]
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       13,
+       "85f013dd5879ecf8777d"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "6cedefbc-519a-5d1a-ba81-f9432335e055",
   "title": "Học bổng Đài Loan của Bộ Giáo dục Đài Loan",
   "provider": "Bộ Giáo dục Đài Loan",
@@ -8229,6 +10212,315 @@
       [
        20,
        "5972df9daa2d95188b94"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "6ead584a-00b5-563b-883b-3e2d7ec7ce11",
+  "title": "Học bổng Toyota Tsusho cho du học sinh (JEES)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường được chỉ định"
+  ],
+  "requirements": [
+   "Phải được trường được chỉ định tiến cử"
+  ],
+  "benefits": [
+   "100.000 yên mỗi tháng, 2 năm"
+  ],
+  "evidence": {
+   "eligibility": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       12,
+       "96f2d122d01bf84b45f3"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       9,
+       "120fcd20be03419f1888"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       9,
+       "120fcd20be03419f1888"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       4,
+       "4c6365e53677dbcc0df6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       3,
+       "b12146ac00500e6de533"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       4,
+       "4c6365e53677dbcc0df6"
+      ]
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       18,
+       "6d0983c073e7c089801a"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "701b83b1-6fa8-5ae9-bfba-0d1e88cd06cb",
+  "title": "Học bổng YKK Leaders 21 (Yoshida Scholarship Foundation)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.ysf.or.jp/englishpage/studyInJapan.html",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Nộp được khi còn ở Việt Nam: chưa sang Nhật khi nộp và đã sống ít nhất 1 năm ở nước thuộc diện xét",
+   "Ngành khoa học tự nhiên",
+   "Thạc sĩ không quá 30 tuổi, tiến sĩ không quá 35 tuổi",
+   "Nhập học mùa thu 2026 hoặc mùa xuân 2027"
+  ],
+  "requirements": [
+   "Phải được một trường Nhật trong danh sách tiến cử, không nộp thẳng cho quỹ",
+   "Mỗi trường chỉ tiến cử một người"
+  ],
+  "benefits": [
+   "230.000 yên sinh hoạt phí mỗi tháng",
+   "Học phí cao học tối đa 2.500.000 yên tổng cộng",
+   "Vé khứ hồi sang Nhật",
+   "Tối đa 2 năm với thạc sĩ"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       13,
+       "876fbe377a1f5a91d5e6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       13,
+       "bdfa4b9b02b61b801e2f"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       9,
+       "2d840b9e15e150873a4f"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       14,
+       "6d1188dc9fb203fd3dc2"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       14,
+       "3972fcfeda19af36c972"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       7,
+       "26becbec42af41cc3783"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       8,
+       "109cd9ac93d290e2cb84"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       13,
+       "bdfa4b9b02b61b801e2f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       6,
+       "2ea7c8b7c6bd9a072aee"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       9,
+       "1f6eda51cd73c6209dad"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       8,
+       "37102535c5e95c160bcd"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       10,
+       "eb6cfc622297e8a3e52c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       10,
+       "73296c748a73dd64a23f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       6,
+       "48b851f2820286235350"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       13,
+       "c75644d93dd72e449e73"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       10,
+       "eb6cfc622297e8a3e52c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       10,
+       "73296c748a73dd64a23f"
+      ]
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       7,
+       "26becbec42af41cc3783"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf",
+     "marks": [
+      [
+       6,
+       "2ea7c8b7c6bd9a072aee"
       ]
      ]
     }
@@ -8503,6 +10795,167 @@
   }
  },
  {
+  "scholarshipId": "8240f1bf-8c7d-5767-802a-5486f39f253d",
+  "title": "Học bổng Nomura Foundation cho sinh viên cao học nước ngoài",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-09-30",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Đang sống hoặc sắp sống ở Nhật",
+   "Không quá 35 tuổi tính tới 01/04/2027",
+   "Học cao học ngành nhân văn hoặc khoa học xã hội tại Tokyo, Hitotsubashi, Kyoto, Osaka, Waseda hoặc Keio",
+   "Đã có giấy báo trúng tuyển nếu sắp nhập học"
+  ],
+  "requirements": [],
+  "benefits": [
+   "200.000 yên mỗi tháng trong 2 năm"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       46,
+       "843b74a13b3625170bac"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       18,
+       "5c22ab69e8dd564de11a"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       18,
+       "5c22ab69e8dd564de11a"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       12,
+       "868346afc21274e8c074"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       17,
+       "f06d409b0b61dd0d5864"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       20,
+       "9172952b375808f07bb6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       32,
+       "a3051564cdac6d5a6a04"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       16,
+       "e50d6cc3e0b9d663424c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       46,
+       "843b74a13b3625170bac"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       9,
+       "ae0f6fd5c7f11705e875"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       7,
+       "1a7c597e71fa79bbafc1"
+      ]
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       16,
+       "e50d6cc3e0b9d663424c"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+     "marks": [
+      [
+       20,
+       "9172952b375808f07bb6"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "8241c4fc-cd67-5842-b230-98acb662c7ac",
   "title": "Erasmus Mundus SSI2: Joint International Master in Semiconductor ChipS Integration and Innovation",
   "provider": null,
@@ -8622,6 +11075,211 @@
   }
  },
  {
+  "scholarshipId": "8ccbdf33-47ed-5ff1-a4e4-ab749a3d652f",
+  "title": "JAPAN STUDY SUPPORT Scholarships (JPSS)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jpss.jp/en/my/scholarship/application/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-05-31",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Nhập học đại học hoặc cao học ở Nhật đúng kỳ trang quy định",
+   "Không nhận khóa dự bị và chương trình ngắn hạn"
+  ],
+  "requirements": [
+   "Nộp trực tuyến qua tài khoản JPSS",
+   "Đơn, bài luận và video tự giới thiệu tối đa 30 giây"
+  ],
+  "benefits": [
+   "300.000 yên, trao cho 4 người sau khi nhập học"
+  ],
+  "evidence": {
+   "deadlines": [
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       17,
+       "510ecc8c2127c2bd2a59"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       17,
+       "510ecc8c2127c2bd2a59"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       5,
+       "4291b3cbcb2848011f4b"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       18,
+       "4b24fdda204c8bcee46d"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       11,
+       "e240b6aedbd416b680c5"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       7,
+       "d547cbd497786fa82a40"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       2,
+       "45182f4857f462e09ed9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       11,
+       "319708ba091367f175a9"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       9,
+       "d06d8521c51daa557412"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       9,
+       "d06d8521c51daa557412"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.jpss.jp/en/my/scholarship/application/",
+     "marks": [
+      [
+       17,
+       "510ecc8c2127c2bd2a59"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "8f7dab17-d4a4-5adc-a865-1bc214086142",
+  "title": "Học bổng Rotary Yoneyama cho sinh viên đang ở Nhật",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.rotary-yoneyama.or.jp/english/scholarships",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường được chỉ định"
+  ],
+  "requirements": [
+   "Trường được chỉ định tiến cử"
+  ],
+  "benefits": [],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/english/scholarships",
+     "marks": [
+      [
+       17,
+       "c7e17199d821fcfc556d"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/english/scholarships",
+     "marks": [
+      [
+       17,
+       "c7e17199d821fcfc556d"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/english/scholarships",
+     "marks": [
+      [
+       13,
+       "aa3fd2cdf6982773c8d2"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/english/scholarships",
+     "marks": [
+      [
+       13,
+       "aa3fd2cdf6982773c8d2"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "946937a2-7443-5f61-a218-1c073ff285d1",
   "title": "Australia Awards Scholarships (Việt Nam)",
   "provider": "Chính phủ Úc",
@@ -8727,6 +11385,172 @@
       [
        3,
        "099e1ce487ec89a25c57"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "968a085a-65f4-59b0-997d-e6f00c068830",
+  "title": "Học bổng Sato Yo International Scholarship Foundation (SISF)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [
+   "Phải đang học ở Nhật hoặc đã được trường Nhật nhận, theo diện tự túc",
+   "Hồ sơ và phỏng vấn bằng tiếng Nhật"
+  ],
+  "requirements": [
+   "Nộp qua phòng công tác sinh viên của trường"
+  ],
+  "benefits": [
+   "Đại học 180.000 yên mỗi tháng, thêm hỗ trợ học phí",
+   "Cao học 200.000 yên mỗi tháng, thêm hỗ trợ học phí và dự hội nghị",
+   "Kéo dài 2 năm"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       2,
+       "5eb08ab6622244c920db"
+      ]
+     ]
+    },
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       2,
+       "7acdc79cee791660d487"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       11,
+       "63b0c2fc3a810bc9f1e8"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       8,
+       "57c3200016802fb84916"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       20,
+       "1706e9591dc030f82235"
+      ]
+     ]
+    },
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       11,
+       "f74c0729b1a32176114f"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       13,
+       "2233c8b44c3e9115a31f"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       3,
+       "b032e97a9cbe98cb4512"
+      ]
+     ]
+    },
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       3,
+       "37e23d670bbf76736e30"
+      ]
+     ]
+    },
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       12,
+       "820d298cbd0a8f01bdb0"
+      ]
+     ]
+    },
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       2,
+       "7dab2372ff909b063d57"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       3,
+       "b032e97a9cbe98cb4512"
+      ]
+     ]
+    },
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       3,
+       "37e23d670bbf76736e30"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+     "marks": [
+      [
+       11,
+       "63b0c2fc3a810bc9f1e8"
       ]
      ]
     }
@@ -9072,6 +11896,386 @@
   }
  },
  {
+  "scholarshipId": "9f956fe5-e7be-5ea4-90b7-46a51e081994",
+  "title": "Học bổng JEES cho du học sinh (diện học tập)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-05-20",
+    "appliesTo": "trường gửi hồ sơ cho JEES"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật theo diện tự túc, đại học từ năm hai hoặc cao học",
+   "Kết quả học tập tốt"
+  ],
+  "requirements": [
+   "Phải được trường đang học tiến cử"
+  ],
+  "benefits": [
+   "50.000 yên mỗi tháng, tối đa 2 năm"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       24,
+       "f52d7c91851aa11db9ca"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       13,
+       "f8124de7dff3451115d2"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       13,
+       "f8124de7dff3451115d2"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       24,
+       "f52d7c91851aa11db9ca"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       8,
+       "c7c55b0b5bd01d2dbee9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       7,
+       "0f3013fb665ef2687d36"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       27,
+       "a31bcb2e36460b2c7cb1"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       2,
+       "87802338ad58485d471e"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       5,
+       "6462a815835ae39d17ab"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+     "marks": [
+      [
+       2,
+       "87802338ad58485d471e"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "a5833d99-0bca-500a-a97d-c7d0a4d7aaf8",
+  "title": "Học bổng Fast Retailing Foundation cho học sinh Việt Nam (bậc đại học tại Nhật)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-09-01",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": true,
+  "eligibility": [
+   "Nộp được khi còn ở Việt Nam, dành cho học sinh có quốc tịch Việt Nam",
+   "Từ 19 tuổi trở xuống khi nhập học",
+   "Đã hoặc sắp tốt nghiệp THPT",
+   "Chỉ áp dụng cho các trường đại học trong danh sách của quỹ"
+  ],
+  "requirements": [
+   "Một trong các điểm: SAT 1450, ACT 33 hoặc IB 40 (điểm dự đoán)",
+   "TOEFL iBT 90 hoặc IELTS 7.0",
+   "Bảng điểm từ đầu bậc THPT tới nay",
+   "Thư giới thiệu của giáo viên THPT",
+   "Đạt tiếng Nhật tối thiểu N2 trước khi tốt nghiệp đại học"
+  ],
+  "benefits": [
+   "Trả phí dự thi, nhập học, học phí và bảo hiểm",
+   "200.000 yên chuẩn bị sang Nhật",
+   "Sinh hoạt phí 144.000 đến 160.000 yên mỗi tháng, tùy vùng",
+   "Cấp cho tới khi tốt nghiệp đại học"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       16,
+       "6276808a5d267e18f972"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       12,
+       "d85f61b6c0867e5fb6ca"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       12,
+       "d85f61b6c0867e5fb6ca"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       16,
+       "2a205ccbdce91b5847d0"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       16,
+       "2a205ccbdce91b5847d0"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       11,
+       "79cdae0acb736f9b13a3"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       14,
+       "1b268f728631f2a57c0d"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       8,
+       "75fd6b633f3bcc6700ae"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       14,
+       "d446af794b19b53e7091"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       8,
+       "5a487d54218f4c805346"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       13,
+       "726001f0a27544db228c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       12,
+       "16a0fcbbceb03cff95fb"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       9,
+       "a17be91430edda1fa5d4"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       12,
+       "af61dd92ced5e1c2d161"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       5,
+       "396f56b3b0406fe0af9a"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       7,
+       "025601bd52a31af22440"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       10,
+       "bdac0b6e0ce2ad2d3f33"
+      ]
+     ]
+    }
+   ],
+   "minIelts": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       8,
+       "5a487d54218f4c805346"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       8,
+       "5248a875fad7b53cf897"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
+     "marks": [
+      [
+       12,
+       "d85f61b6c0867e5fb6ca"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf",
+     "marks": [
+      [
+       7,
+       "9bac3e07b27565228f68"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "a928e9da-8236-5170-ab02-ae04f7b1b393",
   "title": "Học bổng ICCR (Chính phủ Ấn Độ)",
   "provider": "ICCR, Chính phủ Ấn Độ",
@@ -9269,6 +12473,159 @@
       [
        12,
        "63de96e52f825a20562e"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "ac731ce5-2eff-5c44-8a58-1205c27f88c6",
+  "title": "Học bổng Hasegawa International Scholarship Foundation",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường đại học ở Tokyo và sống ở Tokyo",
+   "Đến từ châu Á, không nhận học bổng chính phủ Nhật",
+   "Được hiệu trưởng hoặc trưởng khoa giới thiệu"
+  ],
+  "requirements": [
+   "Nộp qua phòng học bổng của trường"
+  ],
+  "benefits": [
+   "Tiến sĩ 150.000, thạc sĩ 120.000, đại học 100.000 yên mỗi tháng",
+   "Tối đa 2 năm"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       27,
+       "c94d8d9b5ca2d3bd7a35"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       20,
+       "8750bf1251b1328c7203"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       13,
+       "ef8d813cfdd960c2692c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       20,
+       "8750bf1251b1328c7203"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       27,
+       "c94d8d9b5ca2d3bd7a35"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       39,
+       "75be5392a333d61d2f2c"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       4,
+       "aaedd1ae9de65930e452"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       4,
+       "f891973839fe364e95d8"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       4,
+       "4c6365e53677dbcc0df6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       11,
+       "a2859b617e739d37e9f6"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       4,
+       "aaedd1ae9de65930e452"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       4,
+       "f891973839fe364e95d8"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+     "marks": [
+      [
+       4,
+       "4c6365e53677dbcc0df6"
       ]
      ]
     }
@@ -9546,6 +12903,284 @@
   }
  },
  {
+  "scholarshipId": "b67b2781-cb8b-5fb1-b33a-b9258631f0db",
+  "title": "Học bổng Mitsubishi UFJ Trust Scholarship Foundation",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [
+   "Phải đang học ở Nhật tại khoa hoặc trường được quỹ chỉ định",
+   "Đại học không quá 31 tuổi, cao học không quá 38 tuổi khi nộp"
+  ],
+  "requirements": [
+   "Nộp qua phòng công tác sinh viên, quỹ gửi hồ sơ khoảng giữa tháng 3"
+  ],
+  "benefits": [
+   "Đại học 105.000 yên mỗi tháng, cao học 135.000 yên mỗi tháng",
+   "Về nguyên tắc không phải hoàn trả"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       3,
+       "745fea924a3a076993d7"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       3,
+       "6b4fa1e5176a3b738680"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       7,
+       "8a870ebf813e79ce9546"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       14,
+       "3f5b5747040793f63b5f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       11,
+       "08de8330a8f5f3dab5cd"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       11,
+       "644dbdba7c5021663b08"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       7,
+       "9961035b0f2d03ab77c9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       7,
+       "8a870ebf813e79ce9546"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       3,
+       "99c8d0997af198c8eabd"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       3,
+       "3d7b74375ead2d5b71ff"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       9,
+       "a3193e1a5f22d416f694"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       3,
+       "99c8d0997af198c8eabd"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       3,
+       "3d7b74375ead2d5b71ff"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://www.scholarship.or.jp/english/program/contents/en_application.html",
+     "marks": [
+      [
+       7,
+       "8a870ebf813e79ce9546"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "b848fc21-3cf9-57c2-a175-f607a4b9f5f1",
+  "title": "Học bổng JEES Ishibashi Foundation, ngành lịch sử mỹ thuật",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Học cao học ngành lịch sử mỹ thuật tại Nhật với visa du học",
+   "Không nhận cùng lúc học bổng khác"
+  ],
+  "requirements": [
+   "Phải được trường tiến cử"
+  ],
+  "benefits": [
+   "150.000 yên mỗi tháng, tối đa 2 năm"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/doc-announcement/2026-06/jees_ishibashi_2026_2nd_eng.pdf",
+     "marks": [
+      [
+       10,
+       "236aa778c4cf74b986bd"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/doc-announcement/2026-06/jees_ishibashi_2026_2nd_eng.pdf",
+     "marks": [
+      [
+       9,
+       "0e485e8190230b074553"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/doc-announcement/2026-06/jees_ishibashi_2026_2nd_eng.pdf",
+     "marks": [
+      [
+       17,
+       "f7ff5758a27219d85660"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kobe-u.ac.jp/sites/default/files/doc-announcement/2026-06/jees_ishibashi_2026_2nd_eng.pdf",
+     "marks": [
+      [
+       12,
+       "49977699285db56a43dd"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       7,
+       "bd6d9dc553cb3a9b6051"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       4,
+       "aaedd1ae9de65930e452"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       5,
+       "6462a815835ae39d17ab"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       4,
+       "aaedd1ae9de65930e452"
+      ]
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       3,
+       "74f3e6d77e7912186a0f"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "b9d77f4b-22ec-50eb-a07c-011ceb656320",
   "title": "RMIT Vietnam Postgraduate Pathway Scholarship",
   "provider": null,
@@ -9617,6 +13252,121 @@
       [
        3,
        "6f87e04540d84e31b293"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "bbb507c2-6473-556e-bd9b-7ac036e30e53",
+  "title": "Học bổng Otsuka Toshimi Scholarship Foundation",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.otsukafoundation.org/guide/index.html",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, hệ chính quy bậc đại học hoặc cao học, diện tự túc",
+   "Không quá 38 tuổi tính tới 01/04/2026",
+   "Ngành gắn với sức khỏe con người, hoặc quản trị kinh doanh"
+  ],
+  "requirements": [
+   "Nộp cả trên web và qua bưu điện"
+  ],
+  "benefits": [
+   "Mỗi năm 1.000.000, 1.500.000 hoặc 2.000.000 yên",
+   "500.000 yên mỗi năm nếu nhận kèm học bổng khác"
+  ],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.otsukafoundation.org/guide/index.html",
+     "marks": [
+      [
+       26,
+       "1391a8a5e6cb4d1dabbb"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.otsukafoundation.org/guide/index.html",
+     "marks": [
+      [
+       21,
+       "f2c2a59aaa706c90842e"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.otsukafoundation.org/guide/index.html",
+     "marks": [
+      [
+       23,
+       "6e872c85c535313bb985"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.otsukafoundation.org/guide/index.html",
+     "marks": [
+      [
+       31,
+       "94dbaf27461b6a97fb5c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.otsukafoundation.org/guide/index.html",
+     "marks": [
+      [
+       3,
+       "d97259a0cc74bbd6f19c"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.otsukafoundation.org/guide/index.html",
+     "marks": [
+      [
+       18,
+       "4b22e2989eefb81eb212"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.otsukafoundation.org/guide/index.html",
+     "marks": [
+      [
+       14,
+       "3ca31f0f39775f03799c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.otsukafoundation.org/guide/index.html",
+     "marks": [
+      [
+       16,
+       "dc0e23b21653626b4445"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.otsukafoundation.org/guide/index.html",
+     "marks": [
+      [
+       11,
+       "24bafada3b268e0ad935"
       ]
      ]
     }
@@ -9783,6 +13533,99 @@
   }
  },
  {
+  "scholarshipId": "beb8e103-1f19-5f11-9a05-d3f5c8a3e898",
+  "title": "Học bổng SISF cho sinh viên trao đổi ngắn hạn",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Sinh viên trao đổi tới một trường Nhật trong danh sách của quỹ và được trường đó tiến cử",
+   "Chương trình trên 8 tháng, tối đa 12 tháng"
+  ],
+  "requirements": [],
+  "benefits": [
+   "150.000 yên mỗi tháng",
+   "Trợ cấp ban đầu 150.000 yên",
+   "Hỗ trợ vé khứ hồi"
+  ],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/",
+     "marks": [
+      [
+       8,
+       "57c3200016802fb84916"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/",
+     "marks": [
+      [
+       5,
+       "723056e002954510946d"
+      ]
+     ]
+    },
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/",
+     "marks": [
+      [
+       15,
+       "07d2e9ed19800f1644ed"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/",
+     "marks": [
+      [
+       3,
+       "cdc8142bf27a8f5a0e81"
+      ]
+     ]
+    },
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/",
+     "marks": [
+      [
+       1,
+       "9f33a5aaba157c6a7be9"
+      ]
+     ]
+    },
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/",
+     "marks": [
+      [
+       10,
+       "a04a4f96735853171d6f"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/",
+     "marks": [
+      [
+       3,
+       "cdc8142bf27a8f5a0e81"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "bfbeaaff-dd7f-5097-a37c-35c978d2cff1",
   "title": "RMIT COBL Academic Merit Scholarships for Vietnam",
   "provider": null,
@@ -9833,6 +13676,331 @@
   }
  },
  {
+  "scholarshipId": "c4069c2a-1db4-549b-8bb9-ef3b07be1b2f",
+  "title": "Học bổng Sakata cho du học sinh ngành nông nghiệp",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://sakata-agriculture.or.jp/scholarship/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại khoa nông nghiệp của đại học hoặc cao học"
+  ],
+  "requirements": [
+   "Nộp qua phòng phụ trách của trường, không nhận hồ sơ cá nhân"
+  ],
+  "benefits": [
+   "1.200.000 yên mỗi năm, không hoàn trả"
+  ],
+  "evidence": {
+   "eligibility": [
+    {
+     "url": "https://sakata-agriculture.or.jp/scholarship/",
+     "marks": [
+      [
+       10,
+       "9a0283bb78dee7983a7a"
+      ]
+     ]
+    },
+    {
+     "url": "https://sakata-agriculture.or.jp/scholarship/",
+     "marks": [
+      [
+       6,
+       "0388df80033226e226f5"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://sakata-agriculture.or.jp/scholarship/",
+     "marks": [
+      [
+       18,
+       "cf52f222aae45e7d5be4"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://sakata-agriculture.or.jp/scholarship/",
+     "marks": [
+      [
+       5,
+       "a7047e9ef274f854da2d"
+      ]
+     ]
+    },
+    {
+     "url": "https://sakata-agriculture.or.jp/scholarship/",
+     "marks": [
+      [
+       4,
+       "2911e381adbbb9eb8783"
+      ]
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "url": "https://sakata-agriculture.or.jp/scholarship/",
+     "marks": [
+      [
+       6,
+       "0388df80033226e226f5"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "c61dc398-5faa-59fd-82da-9b0258e85deb",
+  "title": "Học bổng “Người mẹ của du học sinh” của Tokyo YWCA",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-05-13",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật theo diện tự túc, năm nhất hoặc năm hai đại học, cao đẳng hay trường nghề",
+   "Học bổng khác không vượt 360.000 yên mỗi năm"
+  ],
+  "requirements": [
+   "Hai bài luận tiếng Nhật và phỏng vấn tiếng Nhật"
+  ],
+  "benefits": [
+   "30.000 yên mỗi tháng, từ 4/2026 tới 3/2027"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+     "marks": [
+      [
+       20,
+       "fdf8ec1ed37b964abea7"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+     "marks": [
+      [
+       14,
+       "7a6b54ae58e8217eb05d"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+     "marks": [
+      [
+       14,
+       "7a6b54ae58e8217eb05d"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+     "marks": [
+      [
+       20,
+       "fdf8ec1ed37b964abea7"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+     "marks": [
+      [
+       16,
+       "72ac70808002bf32d745"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+     "marks": [
+      [
+       14,
+       "46e46bbea5a3fb802e29"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+     "marks": [
+      [
+       7,
+       "e1aaf53534f5306143f6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+     "marks": [
+      [
+       11,
+       "24bafada3b268e0ad935"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+     "marks": [
+      [
+       14,
+       "7a6b54ae58e8217eb05d"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "c6400046-25fe-5b00-8450-fbfadb26a793",
+  "title": "Học bổng Asahi Glass Foundation cho sinh viên quốc tế",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.af-info.or.jp/en/scholarship/about.html",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [
+   "Phải đang học ở Nhật bậc cao học, tại trường được quỹ chỉ định",
+   "Không gồm y, nha, thú y và dược 6 năm"
+  ],
+  "requirements": [
+   "Trường tiến cử vào tháng 5 hằng năm, không nộp trực tiếp"
+  ],
+  "benefits": [
+   "150.000 yên mỗi tháng"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.af-info.or.jp/en/scholarship/about.html",
+     "marks": [
+      [
+       13,
+       "88c34f17902babb68b62"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.af-info.or.jp/en/scholarship/about.html",
+     "marks": [
+      [
+       15,
+       "2195aaefc600bfdaa491"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.af-info.or.jp/en/scholarship/about.html",
+     "marks": [
+      [
+       8,
+       "38842e1c529fc15195d6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.af-info.or.jp/en/scholarship/about.html",
+     "marks": [
+      [
+       13,
+       "88c34f17902babb68b62"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.af-info.or.jp/en/scholarship/about.html",
+     "marks": [
+      [
+       8,
+       "392a481a9f60bfff8b74"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.af-info.or.jp/en/scholarship/about.html",
+     "marks": [
+      [
+       8,
+       "bd4b7abebb05bfecb779"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.af-info.or.jp/en/scholarship/about.html",
+     "marks": [
+      [
+       4,
+       "9f969aa621a51d7a0f7f"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.af-info.or.jp/en/scholarship/about.html",
+     "marks": [
+      [
+       4,
+       "9f969aa621a51d7a0f7f"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://www.af-info.or.jp/en/scholarship/about.html",
+     "marks": [
+      [
+       15,
+       "2195aaefc600bfdaa491"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "c669d23d-3a2c-5397-a0fa-d1a23bb9b599",
   "title": "Erasmus Mundus AMASE: Joint European Master Programme in Advanced Materials Science and Engineering",
   "provider": null,
@@ -9863,6 +14031,141 @@
       [
        10,
        "5f651be5d93d1de65683"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "c669f6ce-4713-50ef-989e-30f2d0287439",
+  "title": "Học bổng tỉnh Yamagata cho du học sinh tự túc",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://int-students-yamagata.jp/en/study/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật theo diện tự túc và muốn làm việc tại Yamagata"
+  ],
+  "requirements": [],
+  "benefits": [
+   "20.000 yên mỗi tháng, tức 240.000 yên mỗi năm"
+  ],
+  "evidence": {
+   "eligibility": [
+    {
+     "url": "https://int-students-yamagata.jp/en/study/",
+     "marks": [
+      [
+       11,
+       "0a1e1dcc626ab687d869"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://int-students-yamagata.jp/en/study/",
+     "marks": [
+      [
+       11,
+       "02d7b38c87b0cc1b5415"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://int-students-yamagata.jp/en/study/",
+     "marks": [
+      [
+       11,
+       "02d7b38c87b0cc1b5415"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "c8f13430-3224-5e5c-ab30-9b1310207a24",
+  "title": "Học bổng Seiho của Hiệp hội Bảo hiểm Nhân thọ Nhật Bản (JEES)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường được chỉ định"
+  ],
+  "requirements": [
+   "Phải được trường được chỉ định tiến cử"
+  ],
+  "benefits": [
+   "100.000 yên mỗi tháng, 2 năm"
+  ],
+  "evidence": {
+   "eligibility": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       22,
+       "7452b1e5cf306db9d63f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       9,
+       "120fcd20be03419f1888"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       9,
+       "120fcd20be03419f1888"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       4,
+       "4c6365e53677dbcc0df6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       3,
+       "b12146ac00500e6de533"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+     "marks": [
+      [
+       4,
+       "4c6365e53677dbcc0df6"
       ]
      ]
     }
@@ -9910,6 +14213,244 @@
   "requirements": [],
   "benefits": [],
   "evidence": {}
+ },
+ {
+  "scholarshipId": "cc32d598-a21c-5f39-a0ad-310c457eacc3",
+  "title": "JASSO Honors Scholarship cho du học sinh tự túc",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật",
+   "Đạt tiêu chí về điểm học tập",
+   "JLPT N2 trở lên, hoặc tiếng Anh trên mức B2 CEFR"
+  ],
+  "requirements": [],
+  "benefits": [
+   "48.000 yên mỗi tháng bậc đại học và cao học",
+   "30.000 yên mỗi tháng tại trường tiếng Nhật",
+   "Nhận 12 hoặc 6 tháng"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       13,
+       "d0c42ed08d06b6472b5e"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       13,
+       "d0c42ed08d06b6472b5e"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       7,
+       "27dd13608aaab628f7eb"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       10,
+       "84f5ce7b680f5f587f83"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       10,
+       "99f6990bc58c4c381a04"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       4,
+       "0bb999876fce54cfc33c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       4,
+       "c5f8065708dcbe9ee6d9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       7,
+       "770a953a151d952129b0"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       7,
+       "e1e80a0d8fad24f41044"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       4,
+       "0bb999876fce54cfc33c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/about.html",
+     "marks": [
+      [
+       4,
+       "c5f8065708dcbe9ee6d9"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "ccfcc4c0-8b05-5a52-b23e-25fa33da02d8",
+  "title": "Kobe International Scholarship (Kobe/Sugawara)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.kicc.jp/en/aboutus/shien",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [
+   "Phải đang học ở Nhật theo diện tự túc, hệ chính quy",
+   "Bậc đại học phải từ năm ba"
+  ],
+  "requirements": [
+   "Nộp qua trường, khoảng tháng 2 tới tháng 3"
+  ],
+  "benefits": [
+   "80.000 yên mỗi tháng"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.kicc.jp/en/aboutus/shien",
+     "marks": [
+      [
+       18,
+       "d4130d6b684f56924cd4"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.kicc.jp/en/aboutus/shien",
+     "marks": [
+      [
+       7,
+       "d282e2fcd7c5cafc99c1"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.kicc.jp/en/aboutus/shien",
+     "marks": [
+      [
+       18,
+       "d4130d6b684f56924cd4"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kicc.jp/en/aboutus/shien",
+     "marks": [
+      [
+       9,
+       "484c13af85948eee1a18"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.kicc.jp/en/aboutus/shien",
+     "marks": [
+      [
+       7,
+       "d282e2fcd7c5cafc99c1"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.kicc.jp/en/aboutus/shien",
+     "marks": [
+      [
+       2,
+       "508e53fb74d5cd06b523"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.kicc.jp/en/aboutus/shien",
+     "marks": [
+      [
+       2,
+       "508e53fb74d5cd06b523"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://www.kicc.jp/en/aboutus/shien",
+     "marks": [
+      [
+       3,
+       "ac2fa2bcf9ec2280c722"
+      ]
+     ]
+    }
+   ]
+  }
  },
  {
   "scholarshipId": "ce677cb0-6760-5071-a289-144cfaf51193",
@@ -10010,6 +14551,361 @@
       [
        16,
        "5aebf3c337e475a26d32"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "cf66c2da-3657-5446-885e-53afe9bf87b9",
+  "title": "Học bổng Fukuoka City International Foundation",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại một trường ở Fukuoka có trong danh sách",
+   "JLPT N3 trở lên"
+  ],
+  "requirements": [
+   "Nộp qua trường, khoảng tháng 3 tới tháng 5"
+  ],
+  "benefits": [
+   "50.000 yên mỗi tháng, trong số năm tối thiểu để tốt nghiệp"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       5,
+       "081d026b18d69faf3848"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       7,
+       "ff001cf85cbedba734f1"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       9,
+       "6bc12be00944ce659939"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       10,
+       "4f30e390e5d6981afa23"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       3,
+       "7ad27ac074761b801ac6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       7,
+       "0a72598217cb74bf6e28"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.fcif.or.jp/en/en-money/international-student-scholarship/",
+     "marks": [
+      [
+       3,
+       "7ad27ac074761b801ac6"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "d076f373-e92f-598e-b141-723777aa7543",
+  "title": "Học bổng Rotary Yoneyama cho ứng viên ở nước ngoài",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.rotary-yoneyama.or.jp/english/overseas",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-10-31",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Nộp được khi còn ở Việt Nam: phải sống ngoài Nhật cho tới khi sang nhập học",
+   "Dưới 45 tuổi, sinh từ 02/04/1982",
+   "JLPT N3 trở lên tại lúc nộp",
+   "Dự định học chương trình cấp bằng toàn thời gian ở đại học hoặc cao học Nhật",
+   "Không nhận nghiên cứu sinh dự bị, học viên trường tiếng hay trao đổi ngắn hạn"
+  ],
+  "requirements": [
+   "Đơn theo mẫu có ảnh, kế hoạch nghiên cứu, bài luận ngắn",
+   "Thư giới thiệu theo mẫu",
+   "Dự họp câu lạc bộ Rotary ít nhất mỗi tháng một lần và nộp báo cáo tiếng Nhật hai lần một năm"
+  ],
+  "benefits": [
+   "Đại học 100.000 yên mỗi tháng; thạc sĩ và tiến sĩ 140.000 yên mỗi tháng",
+   "Hỗ trợ đi lại sang Nhật tối đa 250.000 yên",
+   "Kéo dài hai năm"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       5,
+       "7c575e9bc8faa38e27b9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       6,
+       "d93592b7e5f0d704c7b2"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       6,
+       "bb070c80555261462b86"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       7,
+       "3b30b4d8ff18af443a66"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       7,
+       "3b30b4d8ff18af443a66"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       17,
+       "22bda947f5a17b0d16ab"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       16,
+       "8503fb1e60a7348e87ea"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       11,
+       "6f231cf0337aa10c4468"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       19,
+       "e5666522a8c9e80de509"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       16,
+       "e4ce04f3d44367c9635d"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       16,
+       "0cb41a979041eaba0ca8"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       6,
+       "d13a508f8acc71baed41"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       4,
+       "a98285dc06f9ace74c5c"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       5,
+       "8b9dde564b3543e6188a"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       17,
+       "0e70e01502f7b191fa0a"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       7,
+       "e033246fa0da9db2d795"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       5,
+       "7c575e9bc8faa38e27b9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       6,
+       "d93592b7e5f0d704c7b2"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       16,
+       "8c4bf27f9d9caddca339"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       6,
+       "d31ecfd7aed3646b24df"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       5,
+       "7c575e9bc8faa38e27b9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       6,
+       "d93592b7e5f0d704c7b2"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf",
+     "marks": [
+      [
+       6,
+       "d31ecfd7aed3646b24df"
       ]
      ]
     }
@@ -10147,6 +15043,128 @@
       [
        17,
        "c3f9152b6967ceed8496"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "d3eadb4e-0945-58c1-9790-6de2c9ea5087",
+  "title": "LSH Asia Scholarship cho học viên trường tiếng Nhật",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://lsh-foundation.or.jp/guidance-2/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-07-31",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường tiếng Nhật, từ khoảng 3 tháng trở lên",
+   "Quốc tịch một nước châu Á, visa du học",
+   "Được trường tiến cử"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Tổng 100.000 yên cho 5 tháng, từ tháng 8 tới tháng 12/2026"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://lsh-foundation.or.jp/guidance-2/",
+     "marks": [
+      [
+       27,
+       "38c478cd8f607f4c3d27"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://lsh-foundation.or.jp/guidance-2/",
+     "marks": [
+      [
+       10,
+       "b2260b3dfd0918bc90ed"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://lsh-foundation.or.jp/guidance-2/",
+     "marks": [
+      [
+       10,
+       "b2260b3dfd0918bc90ed"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://lsh-foundation.or.jp/guidance-2/",
+     "marks": [
+      [
+       15,
+       "d71f70424236ac01622e"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://lsh-foundation.or.jp/guidance-2/",
+     "marks": [
+      [
+       27,
+       "38c478cd8f607f4c3d27"
+      ]
+     ]
+    },
+    {
+     "url": "https://lsh-foundation.or.jp/guidance-2/",
+     "marks": [
+      [
+       15,
+       "d71f70424236ac01622e"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://lsh-foundation.or.jp/guidance-2/",
+     "marks": [
+      [
+       24,
+       "fdcca8cb12c79dd98204"
+      ]
+     ]
+    },
+    {
+     "url": "https://lsh-foundation.or.jp/guidance-2/",
+     "marks": [
+      [
+       16,
+       "6dac2f2cef9c38eb3acd"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://lsh-foundation.or.jp/guidance-2/",
+     "marks": [
+      [
+       10,
+       "b2260b3dfd0918bc90ed"
       ]
      ]
     }
@@ -10994,6 +16012,151 @@
   }
  },
  {
+  "scholarshipId": "e8c3d530-6591-5043-9187-bb235bfd35e5",
+  "title": "JASSO Honors Scholarship đặt trước qua kỳ thi EJU",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Nộp được khi còn ở Việt Nam khi đăng ký thi EJU",
+   "Điểm EJU thuộc nhóm cao nhất trong số người đăng ký",
+   "Nhập học tự túc bậc đại học, cao đẳng ở Nhật từ 11/2026 tới 10/2027",
+   "Sau khi nhập học vẫn phải đạt điều kiện về điểm trung bình và ngoại ngữ"
+  ],
+  "requirements": [
+   "Đánh dấu ô đăng ký học bổng trong đơn thi EJU",
+   "Nộp bản sao giấy báo đặt trước cho trường sau khi nhập học"
+  ],
+  "benefits": [
+   "48.000 yên mỗi tháng, trong 12 hoặc 6 tháng tùy thời điểm nhập học"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       14,
+       "3929b475e3c6732187ae"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       13,
+       "f030b4c21d387b42ab22"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       18,
+       "1fedf14581a0f12573e8"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       6,
+       "3ddb19e16b8c883d0e8f"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       16,
+       "f0ae1b7ffc0fff509102"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       13,
+       "f030b4c21d387b42ab22"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       10,
+       "326237f9f7b1c4a980b8"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       10,
+       "aa834a56eeeb9266ccb0"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       8,
+       "a182a5394a7639da8088"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       8,
+       "8d1d69457c95dc692822"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       10,
+       "aa834a56eeeb9266ccb0"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html",
+     "marks": [
+      [
+       6,
+       "3ddb19e16b8c883d0e8f"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "ebae0437-6602-511e-8ae3-3173e8288806",
   "title": "Học bổng MEXT - Bậc đại học (Đại sứ quán Nhật tiến cử)",
   "provider": "Chính phủ Nhật Bản (MEXT)",
@@ -11173,6 +16336,100 @@
   }
  },
  {
+  "scholarshipId": "ee391466-10e7-5a17-9244-b9e984d54a27",
+  "title": "Học bổng Kyoto City International Foundation",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.kcif.or.jp/web/en/support/scholarship/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Phải đang học ở Nhật, tại trường được quỹ chỉ định (phần lớn ở Kyoto)",
+   "Từ năm hai trở lên",
+   "Không nhận học bổng nào khác"
+  ],
+  "requirements": [],
+  "benefits": [
+   "50.000 yên mỗi tháng, tối đa 1 năm"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "https://www.kcif.or.jp/web/en/support/scholarship/",
+     "marks": [
+      [
+       2,
+       "2afe426409b84769f079"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.kcif.or.jp/web/en/support/scholarship/",
+     "marks": [
+      [
+       2,
+       "d3b142370ef35089f8a2"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.kcif.or.jp/web/en/support/scholarship/",
+     "marks": [
+      [
+       10,
+       "96c8b08e16122d52b425"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kcif.or.jp/web/en/support/scholarship/",
+     "marks": [
+      [
+       18,
+       "bfcfe326d5c9c02c3be2"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.kcif.or.jp/web/en/support/scholarship/",
+     "marks": [
+      [
+       8,
+       "92ae141151fc9afcedc6"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.kcif.or.jp/web/en/support/scholarship/",
+     "marks": [
+      [
+       10,
+       "80ebd35434951a35f432"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.kcif.or.jp/web/en/support/scholarship/",
+     "marks": [
+      [
+       10,
+       "80ebd35434951a35f432"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "f155603f-813e-50a6-93ae-bcad58528d24",
   "title": "DAAD Study Scholarships – Kiến trúc",
   "provider": null,
@@ -11231,6 +16488,250 @@
       [
        9,
        "b4d965ee9254be7f1ef9"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "fb3c1a57-0f3c-53a0-ac91-e71ee6c60474",
+  "title": "Aichi Scholarship Program (tỉnh Aichi, bậc thạc sĩ)",
+  "provider": null,
+  "country": null,
+  "officialUrl": "https://www.pref.aichi.jp/soshiki/kokusai/aichi-scholarship-program.html",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-05-15",
+    "appliesTo": "hồ sơ do trường tiến cử gửi tới tỉnh Aichi"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Nộp được khi còn ở Việt Nam: phải đang sống ngoài Nhật, tại một nước thành viên Liên Hợp Quốc",
+   "Dưới 35 tuổi tính tới 01/04/2026",
+   "Có bằng cử nhân hoặc tương đương",
+   "Ngành học gắn với công nghiệp của Aichi",
+   "Có ý định làm việc cho công ty ở Aichi",
+   "Đủ tiếng Nhật để học và tìm việc tại Aichi"
+  ],
+  "requirements": [
+   "Nộp qua trường cao học ở Aichi, không nộp thẳng cho tỉnh",
+   "Mẫu đơn số 1, giấy khám sức khỏe, thư tiến cử của hiệu trưởng",
+   "Tham gia thực tập trong năm đầu thạc sĩ"
+  ],
+  "benefits": [
+   "150.000 yên sinh hoạt phí mỗi tháng",
+   "Vé máy bay hạng phổ thông sang Nhật",
+   "Chi trả phí thi, phí nhập học và học phí",
+   "Kéo dài 2 năm 6 tháng"
+  ],
+  "evidence": {
+   "degrees": [
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       10,
+       "d8d56d1473061e63d8f0"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       18,
+       "ccd0e70b8eb1d527a4e2"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       18,
+       "ccd0e70b8eb1d527a4e2"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       18,
+       "8f72b8ba33ea9bc4f6b8"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       18,
+       "8f72b8ba33ea9bc4f6b8"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       21,
+       "7eaf4f27dbdd1955f6ed"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       10,
+       "d8d56d1473061e63d8f0"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       14,
+       "b84b762a9dc156a70739"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       17,
+       "948b497536efca5ecbba"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       16,
+       "10ff9fa5d582b405d70f"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       9,
+       "5eb69e2ff959d51507a6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       4,
+       "4e214a7d69fab2ebeaa8"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       11,
+       "7164fbd85334a3e795c6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       11,
+       "360c3d0a76de3849e23e"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       15,
+       "5aa3d333187f3ac5db1b"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       6,
+       "dc9a46ab72af3fd9fef6"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       13,
+       "a87242c19a0ab6d36b8a"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       10,
+       "62a9286881c56ed52f75"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       12,
+       "0843537dc629f6caa553"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       6,
+       "dc9a46ab72af3fd9fef6"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf",
+     "marks": [
+      [
+       12,
+       "0843537dc629f6caa553"
       ]
      ]
     }

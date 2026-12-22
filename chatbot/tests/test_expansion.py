@@ -11,6 +11,7 @@ from chatbot.enrich.expansion import (
     availability,
     by_urgency,
     pack,
+    page_name,
     page_urls,
     quote_status,
     to_item,
@@ -104,6 +105,20 @@ def test_nearest_deadline_goes_first():
     assert [r["scholarshipId"] for r in by_urgency([past, late, collected()], TODAY)] == ["s1", "s2", "s0"]
 
 
+def test_vietnamese_title_is_reduced_to_the_name_on_the_page():
+    assert (
+        page_name("Học bổng Vega Alba Foundation cho học sinh Việt Nam (bậc đại học)")
+        == "Vega Alba Foundation"
+    )
+    assert page_name("Erasmus Mundus VEGA: Joint Master") == "VEGA"
+    assert page_name("Alba Scholarship 2027") == "Alba Scholarship 2027"
+
+
+def test_quote_in_the_middle_of_a_japanese_sentence_is_found():
+    record = pack({"evidence": {"cycle": [{"url": SITE, "quote": "2027年度の奨学生"}]}})
+    assert quote_status(record, {SITE: "当財団は2027年度の奨学生を募集します"}) == {"cycle": "ok"}
+
+
 def test_availability():
     assert availability(["2026-05-01", "2027-01-12"], None, TODAY) == "open"
     assert availability(["2026-05-01"], True, TODAY) == "reopening"
@@ -115,6 +130,7 @@ def test_commands_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setattr(expand, "PAGES", tmp_path / "pages")
     monkeypatch.setattr(expand, "OUT", tmp_path / "crawl")
     monkeypatch.setattr(expand, "INPUT", tmp_path / "expansionInput.json")
+    monkeypatch.setattr(expand, "TODO", tmp_path / "todo.json")
     (tmp_path / "pages").mkdir()
     (tmp_path / "pages" / f"{cache_name(APPLY)}.html").write_text(
         "<body><h1>VEGA Master</h1>" + "".join(f"<p>{line}</p>" for line in TEXT.split("\n")) + "</body>"
@@ -131,6 +147,9 @@ def test_commands_end_to_end(tmp_path, monkeypatch):
     main(["expandPack", "--in", str(source), "--out", str(packed)])
     facts.write_text(json.dumps({"results": [result()]}), encoding="utf-8")
     main(["expandInput", "--in", str(packed)])
+    assert len(json.loads((tmp_path / "todo.json").read_text())["items"]) == 1
+    main(["expandInput", "--in", str(packed), "--done", str(facts)])
+    assert json.loads((tmp_path / "todo.json").read_text())["items"] == []
     sheet = tmp_path / "sheet.html"
     main(["expandApprove", "--in", str(packed), "--results", str(facts), "--sheet", str(sheet)])
     (record,) = json.loads((tmp_path / "crawl" / "approvedExpansion.json").read_text(encoding="utf-8"))

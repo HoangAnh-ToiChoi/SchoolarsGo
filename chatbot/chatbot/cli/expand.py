@@ -17,6 +17,8 @@ from chatbot.enrich.auto import SAMPLE_SEED, sample
 from chatbot.enrich.expansion import approve_record, by_urgency, pack, page_urls, quote_status, to_item
 
 INPUT = DATA_DIR / "expansionInput.json"
+# Phần chưa trích, để lượt sau không trả tiền lại cho học bổng đã xong
+TODO = DATA_DIR / "expansionTodoInput.json"
 
 
 def write(path: Path, data) -> None:
@@ -46,12 +48,17 @@ def build_input(args: argparse.Namespace) -> None:
             texts[url] = page_text(html, url)
     items = [to_item(record, texts, statuses) for record in records]
     missing = [item for item in items if not item["pages"]]
-    write(INPUT, {"items": [item for item in items if item["pages"]]})
+    ready = [item for item in items if item["pages"]]
+    done = {row["scholarshipId"] for path in args.done for row in read(path)["results"]}
+    todo = [item for item in ready if item["scholarshipId"] not in done]
+    write(INPUT, {"items": ready})
+    write(TODO, {"items": todo})
     quotes = Counter(status for record in records for status in quote_status(record, texts).values())
     report = {
         "date": vn_today().isoformat(),
         "records": len(records),
-        "withPages": len(records) - len(missing),
+        "withPages": len(ready),
+        "todo": len(todo),
         "pages": len(texts),
         "quotes": dict(quotes),
         "failures": dict(Counter(item["officialFetch"] for item in missing)),
@@ -101,6 +108,7 @@ def register(commands: argparse._SubParsersAction) -> None:
     packing.set_defaults(handler=pack_records)
     first = commands.add_parser("expandInput", help="tải trang gốc của nguồn mở rộng, so câu trích")
     first.add_argument("--in", dest="input", type=Path, nargs="+", default=[OUT / "expansion.json"])
+    first.add_argument("--done", type=Path, nargs="*", default=[], help="kết quả enrichFacts đã có")
     first.set_defaults(handler=build_input)
     second = commands.add_parser("expandApprove", help="máy tự duyệt nguồn mở rộng sau enrichFacts")
     second.add_argument("--in", dest="input", type=Path, nargs="+", default=[OUT / "expansion.json"])
