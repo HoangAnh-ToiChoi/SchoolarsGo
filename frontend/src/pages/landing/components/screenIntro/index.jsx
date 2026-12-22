@@ -12,7 +12,7 @@ export default function ScreenIntro() {
         <div className="order-2 pb-4 md:order-1 md:pb-0">
           <ScreenText id="mo-dau" size="lg" />
         </div>
-        <LiftItem order={4} className="order-1 h-full min-h-[260px] md:order-2">
+        <LiftItem order={4} className="order-1 h-full min-h-64 md:order-2">
           <OrbitStage />
         </LiftItem>
       </div>
