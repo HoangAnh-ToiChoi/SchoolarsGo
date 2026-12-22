@@ -1,11 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
 
-import student3dImg from '~/assets/student3d.png';
+import studentSideImg from '~/assets/studentSide.webp';
 import BrandWordmark from '~/components/common/brandWordmark';
 import BackLink from '~/components/common/backLink';
 import { ROUTES } from '~/utils/routes';
 
-const STUDENT_3D_ALT = 'Cậu sinh viên đeo tai nghe, áo khoác đỏ, nhìn vào laptop có logo HA';
+const STUDENT_ARTWORK_ALT = 'Cậu sinh viên đeo tai nghe, áo khoác đỏ đang nhìn vào laptop tìm học bổng';
 
 // Khuôn D (Auth UI 2.0): 2 cột trên desktop (cột trái nền tối #111114 + câu nhấn Playfair + nhân vật 3D,
 // cột phải form trắng max-w 420px). Điện thoại ẩn cột trái, chỉ giữ logo + câu nhấn + form.
@@ -22,8 +22,8 @@ export default function AuthLayout({
   const { pathname } = useLocation();
   const artwork = illustration === undefined ? (
     <img
-      src={student3dImg}
-      alt={STUDENT_3D_ALT}
+      src={studentSideImg}
+      alt={STUDENT_ARTWORK_ALT}
       loading="eager"
       decoding="async"
       className="mx-auto w-full max-w-sm object-contain"
