@@ -1,0 +1,245 @@
+[
+ {
+  "phase": "phan1DuLieu",
+  "ngayGio": "21/12/2026",
+  "kiemThu": "Test tự động toàn chatbot/",
+  "moiTruong": "Laptop M2",
+  "commit": "—",
+  "ketQua": "121 test đạt",
+  "ghiChu": "Gồm test hồi quy clean() trên 20 dòng giả"
+ },
+ {
+  "phase": "phan1DuLieu",
+  "ngayGio": "21/12/2026 20:40",
+  "kiemThu": "10 truy vấn thử hybrid",
+  "moiTruong": "Colab T4 (encode), laptop (Qdrant)",
+  "commit": "19068e4",
+  "ketQua": "8/9 câu đúng trong top-3, 6/9 ở top-1",
+  "ghiChu": "Chưa rerank"
+ },
+ {
+  "phase": "phan1DuLieu",
+  "ngayGio": "21/12/2026 22:08–22:57",
+  "kiemThu": "Đo RAM và độ trễ 3 model local",
+  "moiTruong": "Laptop M2 8 GB",
+  "commit": "d35008e",
+  "ketQua": "llama3.2 3b gần đạt; qwen3 4b, gemma3 4b không đạt",
+  "ghiChu": "Dẫn tới quyết định sinh câu trả lời trên Groq"
+ },
+ {
+  "phase": "phan2KetNoi",
+  "ngayGio": "22/12/2026 09:55",
+  "kiemThu": "Kiểm bảo vệ qua ngrok",
+  "moiTruong": "Laptop M2, Internet",
+  "commit": "aa72843",
+  "ketQua": "6/6 đúng mã lỗi mong đợi",
+  "ghiChu": "200, 401 ba lần, 413, 400"
+ },
+ {
+  "phase": "phan2KetNoi",
+  "ngayGio": "22/12/2026 09:58–10:20",
+  "kiemThu": "8 kịch bản toàn luồng",
+  "moiTruong": "Laptop M2, DB local, chatbot qua ngrok",
+  "commit": "026c0d5, d6d905e",
+  "ketQua": "8/8 đạt",
+  "ghiChu": "Chưa kiểm qua bản preview"
+ },
+ {
+  "phase": "phan3Benchmark",
+  "ngayGio": "23/12/2026 03:21–04:00",
+  "kiemThu": "Bộ dev 47 câu",
+  "moiTruong": "Laptop M2, Groq",
+  "commit": "3d88d8f",
+  "ketQua": "hit@5 92,9%, độ đúng 91,5%",
+  "ghiChu": "Cùng cấu hình chạy lại dao động 85–91%"
+ },
+ {
+  "phase": "phan3Benchmark",
+  "ngayGio": "23/12/2026 03:58–04:04",
+  "kiemThu": "Bộ test 96 câu, một lần",
+  "moiTruong": "Laptop M2, Groq",
+  "commit": "c77971e",
+  "ketQua": "Đạt 6/6 ngưỡng",
+  "ghiChu": "Không chạy lại, không dùng để chỉnh"
+ },
+ {
+  "phase": "dot1LamSach",
+  "ngayGio": "23/12/2026 02:33",
+  "kiemThu": "Chấm trích lượt 1 (8 học bổng)",
+  "moiTruong": "Colab T4",
+  "commit": "75b8103",
+  "ketQua": "72% đúng",
+  "ghiChu": ""
+ },
+ {
+  "phase": "dot1LamSach",
+  "ngayGio": "23/12/2026 02:55",
+  "kiemThu": "Chấm trích lượt 2 (8 học bổng)",
+  "moiTruong": "Colab T4",
+  "commit": "f27202d",
+  "ketQua": "86% đúng, hạn nộp 4/4",
+  "ghiChu": ""
+ },
+ {
+  "phase": "dot1LamSach",
+  "ngayGio": "23/12/2026 03:27",
+  "kiemThu": "Nhóm kiểm chứng (10 học bổng mới)",
+  "moiTruong": "Colab T4",
+  "commit": "b909c70",
+  "ketQua": "87% đúng, hạn nộp 6/6",
+  "ghiChu": "Chạy đúng một lần"
+ },
+ {
+  "phase": "dot1LamSach",
+  "ngayGio": "23/12/2026 04:22",
+  "kiemThu": "Chấm trích lần 3 (18 học bổng đã xem)",
+  "moiTruong": "Groq gpt-oss-120b",
+  "commit": "6a83aa0",
+  "ketQua": "99% đúng, phủ 80%",
+  "ghiChu": "Đo trên dữ liệu đã dùng để chỉnh, không phải bằng chứng độc lập"
+ },
+ {
+  "phase": "dot2CamNang",
+  "ngayGio": "23/12/2026 04:22",
+  "kiemThu": "Test cẩm nang: đủ 10 bài, mỗi mục có nguồn",
+  "moiTruong": "Cloud",
+  "commit": "4c06b80",
+  "ketQua": "Đạt trong lượt chạy toàn bộ",
+  "ghiChu": ""
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 04:16",
+  "kiemThu": "Test tự động toàn chatbot/",
+  "moiTruong": "Cloud, không có Postgres",
+  "commit": "3a447c3",
+  "ketQua": "687 đạt, 10 bỏ qua",
+  "ghiChu": "Bỏ qua: test cần Postgres; chưa tính test bảng duyệt"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 04:22",
+  "kiemThu": "Test tự động toàn chatbot/",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "751d264",
+  "ketQua": "727 đạt, 1 bỏ qua",
+  "ghiChu": "Chưa tính test bảng duyệt"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 04:26",
+  "kiemThu": "Bộ kiểm nguồn mở rộng, lần đầu sau khi ghép luật hạn nộp mới",
+  "moiTruong": "Cloud",
+  "commit": "70f5e55",
+  "ketQua": "4 test trượt",
+  "ghiChu": "Hàm decide đổi tham số ở f64482b; đã nối lại"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 04:27",
+  "kiemThu": "Test tự động toàn chatbot/",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "8bda946",
+  "ketQua": "758 đạt, 1 bỏ qua",
+  "ghiChu": "10 test mới cho nguồn mở rộng"
+ },
+ {
+  "phase": "vanHanh",
+  "ngayGio": "23/12/2026 04:14",
+  "kiemThu": "Test tự động toàn chatbot/",
+  "moiTruong": "Cloud, không có Postgres",
+  "commit": "bcbbd07",
+  "ketQua": "659 đạt, 13 bỏ qua",
+  "ghiChu": ""
+ },
+ {
+  "phase": "vanHanh",
+  "ngayGio": "23/12/2026 04:23",
+  "kiemThu": "Test tự động toàn chatbot/",
+  "moiTruong": "Cloud và laptop, Postgres 16",
+  "commit": "a194953",
+  "ketQua": "671 đạt, 1 bỏ qua",
+  "ghiChu": "Lần đầu trượt 1 test vì câu lệnh trong test thiếu cột model"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 04:15–04:24",
+  "kiemThu": "Trước khi sửa",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "2f1827d",
+  "ketQua": "681 đạt, 1 lỗi, 10 bỏ qua",
+  "ghiChu": "Lỗi do máy cloud thiếu gói psutil, đã cài"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 04:15–04:24",
+  "kiemThu": "Mã Phần 4, lần đầu",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "9f29b5e",
+  "ketQua": "720 đạt, 1 lỗi, 1 bỏ qua",
+  "ghiChu": "Trang mẫu trong test thiếu thẻ html, đã sửa"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 04:15–04:24",
+  "kiemThu": "Sau khi sửa",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "9f29b5e",
+  "ketQua": "721 đạt, 1 bỏ qua",
+  "ghiChu": "Sửa cả lỗi trang trùng bị trích lại"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 04:15–04:24",
+  "kiemThu": "Ghép feat/dataEnrichment",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "221fd11",
+  "ketQua": "740 đạt, 1 bỏ qua",
+  "ghiChu": ""
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 04:15–04:24",
+  "kiemThu": "Ghép feat/chatbotOps",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "9ee0d3d",
+  "ketQua": "774 đạt, 1 lỗi, 1 bỏ qua",
+  "ghiChu": "Test của phần vận hành thiếu cột model"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 04:15–04:24",
+  "kiemThu": "Bản cuối",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "9ee0d3d",
+  "ketQua": "775 đạt, 1 bỏ qua",
+  "ghiChu": ""
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 04:15–04:24",
+  "kiemThu": "Nhận link máy tự duyệt",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "a08c2a3",
+  "ketQua": "6/6 test lấy trang đạt",
+  "ghiChu": "Chỉ chạy lại nhóm test liên quan"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 04:28",
+  "kiemThu": "Ghép dữ liệu và vận hành mới nhất",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "e135871",
+  "ketQua": "823 đạt, 1 bỏ qua",
+  "ghiChu": "35 link gốc sẵn sàng để lấy trang"
+ },
+ {
+  "phase": "vanHanh",
+  "ngayGio": "23/12/2026 04:28–04:30",
+  "kiemThu": "Bật bản có theo dõi, hỏi thử 3 câu dev",
+  "moiTruong": "Laptop M2, cổng 8002",
+  "commit": "a194953",
+  "ketQua": "3/3 câu có dòng theo dõi mới",
+  "ghiChu": "/health trả 200; chỉ mục v1 và cấu hình khóa giữ nguyên"
+ }
+]

@@ -286,28 +286,39 @@ def key_value_table(doc, rows, widths=(4.25, 12.75)):
 LOG_FIELDS = (("ngayGio", "Ngày giờ"), ("lyDo", "Lý do"), ("truoc", "Số trước"), ("sau", "Số sau"), ("soMau", "Số mẫu"),
               ("duLieu", "Dữ liệu / tag"), ("thamSo", "Tham số"), ("commit", "Commit"), ("file", "File kết quả"),
               ("trangThai", "Trạng thái số liệu"), ("nhanXet", "Nhận xét"))
-LOG_STAGES = ("Tiền xử lý", "Gán nhãn", "Truy xuất và đánh giá", "Training")
+LOG_STAGES = ("Thu thập", "Tiền xử lý", "Gán nhãn", "Kết nối", "Truy xuất và đánh giá", "Training", "Vận hành")
 LOG_COLORS = {"Không hợp lệ": "F8D7DA", "Đo khi máy swap": "FFE8CC", "Tạm thời": "FFF4CC", "Chưa chạy": "E5E7EB"}
 
 
-def change_log(doc):
-    """Nhật ký thay đổi: bảng tóm tắt mỗi giai đoạn, rồi chi tiết từng thay đổi. Nguồn duy nhất là changeLog.json."""
+def read_log() -> list[dict]:
+    """Nguồn duy nhất của nhật ký thay đổi là changeLog.json; báo lỗi khi giai đoạn hoặc phase viết sai."""
     entries = json.loads((HERE / "changeLog.json").read_text(encoding="utf-8"))
     unknown = {entry["giaiDoan"] for entry in entries} - set(LOG_STAGES)
     if unknown:
         raise ValueError(f"giai đoạn lạ trong changeLog.json: {unknown}")
+    return entries
+
+
+def change_tables(doc, chosen: list[dict]):
+    """Bảng tóm tắt rồi chi tiết từng thay đổi."""
+    rows = [("Thay đổi", "Số trước", "Số sau", "Trạng thái")]
+    rows += [(entry["thayDoi"], entry["truoc"], entry["sau"], entry["trangThai"]) for entry in chosen]
+    grid_table(doc, rows, (5.2, 4.3, 5.2, 2.3), [LOG_COLORS.get(row[3]) for row in rows[1:]])
+    for entry in chosen:
+        doc.add_heading(entry["thayDoi"], 3)
+        key_value_table(doc, [(label, entry[key] or "—") for key, label in LOG_FIELDS])
+
+
+def change_log(doc):
+    entries = read_log()
     doc.add_heading("A. Nhật ký thay đổi", 1)
     doc.add_paragraph("Màu ở cột Trạng thái: vàng = số tạm thời, cam = đo khi máy swap, đỏ = không hợp lệ, xám = chưa chạy. "
                       "\"không có số liệu\" nghĩa là không còn bằng chứng để ghi số.")
     for stage in LOG_STAGES:
-        doc.add_heading(stage, 2)
         chosen = [entry for entry in entries if entry["giaiDoan"] == stage]
-        rows = [("Thay đổi", "Số trước", "Số sau", "Trạng thái")]
-        rows += [(entry["thayDoi"], entry["truoc"], entry["sau"], entry["trangThai"]) for entry in chosen]
-        grid_table(doc, rows, (5.2, 4.3, 5.2, 2.3), [LOG_COLORS.get(row[3]) for row in rows[1:]])
-        for entry in chosen:
-            doc.add_heading(entry["thayDoi"], 3)
-            key_value_table(doc, [(label, entry[key]) for key, label in LOG_FIELDS])
+        if chosen:
+            doc.add_heading(stage, 2)
+            change_tables(doc, chosen)
 
 
 PIPELINE = [
@@ -436,8 +447,8 @@ def retrieval_rows(table: dict, column: int, show) -> list[tuple]:
     return rows
 
 
-def details(doc, numbers: dict):
-    doc.add_heading("B. Số liệu chi tiết", 1)
+def details(doc, numbers: dict, title: str = "B. Số liệu chi tiết", level: int = 1):
+    doc.add_heading(title, level)
     doc.add_heading("Pipeline dữ liệu từng bước", 2)
     grid_table(doc, PIPELINE, (4.4, 2.6, 2.8, 2.2, 5.0))
 
@@ -514,7 +525,7 @@ def figure(doc, path: Path, caption: str, width_cm: float = 16.0):
     paragraph.runs[0].font.size = Pt(9)
 
 
-def build() -> Path:
+def new_document(title: str, intro: str):
     doc = Document()
     doc.styles["Normal"].font.name = "Arial"
     doc.styles["Normal"].font.size = Pt(11)
@@ -528,8 +539,68 @@ def build() -> Path:
     for section in doc.sections:
         section.page_width, section.page_height = Cm(21.0), Cm(29.7)
         section.left_margin = section.right_margin = Cm(2.0)
-    doc.add_heading("ScholarsGo · Chatbot RAG tư vấn học bổng — Minh chứng", 0)
-    doc.add_paragraph("Số liệu đo thật, chép từ docs/evidence/*.md. Mục chưa chạy ghi rõ là chưa chạy, không điền số ước lượng.")
+    doc.add_heading(title, 0)
+    doc.add_paragraph(intro)
+    return doc
+
+
+def save(doc, path: Path) -> Path:
+    # Mẫu mặc định của python-docx thiếu w:zoom/@w:percent: thêm để file đúng schema OOXML
+    for zoom in doc.settings.element.findall(qn("w:zoom")):
+        zoom.set(qn("w:percent"), "100")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(path)
+    return path
+
+
+def extraction(doc):
+    doc.add_paragraph("Số giá trị đúng / sai / sót so với đáp án đọc tay, tính lại bằng cùng một bộ chấm cho mọi lượt. "
+                      "Ngưỡng đặt ra ban đầu: chính xác từ 95%, hạn nộp 100%. "
+                      "23/12/2026 04:11 người dùng chấp nhận kết quả 87% của nhóm kiểm chứng.")
+    runs = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))["enrich"]
+    rows = [("Lượt", "Phần", "Đúng / sai / sót", "Chính xác", "Hạn nộp")]
+    for run in runs:
+        for part, label in (("raw", "Model trả về"), ("kept", "Sau bộ kiểm")):
+            right, wrong, missed = run[part]["all"]
+            rows.append((f"{run['run']} (prompt {run['promptVersion']})", label, f"{right} / {wrong} / {missed}",
+                         f"{right / (right + wrong):.0%}", " / ".join(map(str, run[part]["deadlines"]))))
+    grid_table(doc, rows, (6.0, 3.2, 3.4, 2.2, 2.2))
+    noted_figures(doc, ENRICH_EVIDENCE)
+
+
+def noted_figures(doc, items: list[tuple]):
+    for title, image, note in items:
+        doc.add_heading(title, 2)
+        figure(doc, HERE / "images" / image, title, 15.0)
+        key_value_table(doc, note_rows(note))
+
+
+def connection_checks(doc):
+    key_value_table(doc, LIVE_CHECKS)
+    doc.add_heading("Chạy thử 8 kịch bản trên laptop", 2)
+    grid_table(doc, E2E_TABLE)
+    for number, caption in E2E_IMAGES:
+        figure(doc, HERE / "images" / f"2026-12-22-laptop-e2eChatLocal-{number}.png", caption, 14.0)
+
+
+def slow_answers(doc):
+    doc.add_heading("Vì sao câu RAG chậm 15–50 s khi máy thiếu RAM", 2)
+    doc.add_paragraph("Swap cả máy 10,2 → 12,0 GB trong lúc đo; encode + rerank tỉ lệ với lượng swap mỗi câu. "
+                      "Groq chỉ 0,9–2,3 s, không có 429. Câu SQL luôn 1–3 s.")
+    grid_table(doc, LATENCY_TABLE)
+
+
+def spike(doc):
+    figure(doc, HERE / "diagrams" / "06-spikeTtft.png", "Độ trễ theo model, vẽ từ JSON thật của lần chạy (cột p50, gạch p95).")
+    figure(doc, HERE / "diagrams" / "07-spikeRam.png", "RAM Ollama, Python và swap cả máy, lấy mẫu mỗi giây (CSV thật).")
+    key_value_table(doc, note_rows(SPIKE_NOTE))
+    grid_table(doc, SPIKE_TABLE)
+
+
+def build() -> Path:
+    doc = new_document("ScholarsGo · Chatbot RAG tư vấn học bổng — Minh chứng",
+                       "Số liệu đo thật, chép từ docs/evidence/*.md. Mục chưa chạy ghi rõ là chưa chạy, "
+                       "không điền số ước lượng. Bản chi tiết từng phase: thư mục phases/.")
 
     numbers = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))
     summary(doc, numbers)
@@ -547,56 +618,25 @@ def build() -> Path:
     key_value_table(doc, QUALITY)
 
     doc.add_heading("E. Encode trên Colab và truy vấn thử", 1)
-    for title, image, note in EVIDENCE:
-        doc.add_heading(title, 2)
-        figure(doc, HERE / "images" / image, title, 15.0)
-        key_value_table(doc, note_rows(note))
+    noted_figures(doc, EVIDENCE)
     doc.add_heading("Kết quả 10 truy vấn thử (hybrid dense + sparse, RRF k = 60, chưa rerank)", 2)
     key_value_table(doc, SMOKE)
 
     doc.add_heading("F. Spike RAM / độ trễ trên laptop (T9)", 1)
-    figure(doc, HERE / "diagrams" / "06-spikeTtft.png", "Độ trễ theo model, vẽ từ JSON thật của lần chạy (cột p50, gạch p95).")
-    figure(doc, HERE / "diagrams" / "07-spikeRam.png", "RAM Ollama, Python và swap cả máy, lấy mẫu mỗi giây (CSV thật).")
-    key_value_table(doc, note_rows(SPIKE_NOTE))
-    grid_table(doc, SPIKE_TABLE)
+    spike(doc)
 
     doc.add_heading("G. Nối thật (Phần 2, Đợt D) và chạy thử toàn luồng", 1)
     doc.add_paragraph("22/12/2026 · laptop M2 8 GB · chatbot feat/chatbotPart1, Express + FE feat/chatAiExpress. "
                       "Không ghi domain, host, khóa. Chi tiết: docs/evidence/2026-12-22-*.md.")
-    key_value_table(doc, LIVE_CHECKS)
-    doc.add_heading("Chạy thử 8 kịch bản trên laptop", 2)
-    grid_table(doc, E2E_TABLE)
-    for number, caption in E2E_IMAGES:
-        figure(doc, HERE / "images" / f"2026-12-22-laptop-e2eChatLocal-{number}.png", caption, 14.0)
-    doc.add_heading("Vì sao câu RAG chậm 15–50 s khi máy thiếu RAM", 2)
-    doc.add_paragraph("Swap cả máy 10,2 → 12,0 GB trong lúc đo; encode + rerank tỉ lệ với lượng swap mỗi câu. "
-                      "Groq chỉ 0,9–2,3 s, không có 429. Câu SQL luôn 1–3 s.")
-    grid_table(doc, LATENCY_TABLE)
+    connection_checks(doc)
+    slow_answers(doc)
 
     doc.add_heading("H. Mục chưa chạy", 1)
     grid_table(doc, PENDING, (4.6, 5.6, 6.8))
 
     doc.add_heading("I. Trích dữ liệu làm giàu (bản thử)", 1)
-    doc.add_paragraph("Số giá trị đúng / sai / sót so với đáp án đọc tay, tính lại bằng cùng một bộ chấm cho mọi lượt. "
-                      "Ngưỡng đặt ra: chính xác từ 95%, hạn nộp 100%.")
-    runs = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))["enrich"]
-    rows = [("Lượt", "Phần", "Đúng / sai / sót", "Chính xác", "Hạn nộp")]
-    for run in runs:
-        for part, label in (("raw", "Model trả về"), ("kept", "Sau bộ kiểm")):
-            right, wrong, missed = run[part]["all"]
-            rows.append((f"{run['run']} (prompt {run['promptVersion']})", label, f"{right} / {wrong} / {missed}",
-                         f"{right / (right + wrong):.0%}", " / ".join(map(str, run[part]["deadlines"]))))
-    grid_table(doc, rows, (6.0, 3.2, 3.4, 2.2, 2.2))
-    for title, image, note in ENRICH_EVIDENCE:
-        doc.add_heading(title, 2)
-        figure(doc, HERE / "images" / image, title, 15.0)
-        key_value_table(doc, note_rows(note))
-
-    # Mẫu mặc định của python-docx thiếu w:zoom/@w:percent: thêm để file đúng schema OOXML
-    for zoom in doc.settings.element.findall(qn("w:zoom")):
-        zoom.set(qn("w:percent"), "100")
-    doc.save(OUT)
-    return OUT
+    extraction(doc)
+    return save(doc, OUT)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,221 @@
+"""Dựng một file .docx chi tiết cho mỗi phase vào phases/, từ changeLog.json, testRuns.json và ảnh minh chứng.
+
+Chạy (trong docs/evidence/): uv run --with python-docx python buildPhases.py
+
+Thêm thay đổi: một mục trong changeLog.json có "phase". Thêm lượt kiểm thử: một mục trong testRuns.json.
+Mục tiêu, trạng thái và việc còn lại của phase sửa ở PHASES. Chỉ ghi số đã đo.
+"""
+
+import json
+
+import buildReport as report
+
+HERE = report.HERE
+OUT = HERE / "phases"
+INTRO = ("ScholarsGo · Chatbot RAG tư vấn học bổng. Mọi con số là số đã đo, kèm commit hoặc file kết quả. "
+         "Mục chưa chạy ghi rõ là chưa chạy. Giờ Việt Nam.")
+TEST_FIELDS = (("ngayGio", "Ngày giờ"), ("kiemThu", "Kiểm thử"), ("moiTruong", "Môi trường"), ("commit", "Commit"),
+               ("ketQua", "Kết quả"), ("ghiChu", "Ghi chú"))
+
+
+def data_evidence(doc):
+    doc.add_heading("Dữ liệu qua từng bước", 2)
+    report.grid_table(doc, report.PIPELINE, (4.4, 2.6, 2.8, 2.2, 5.0))
+    doc.add_heading("Kiểm tra chất lượng dữ liệu", 2)
+    report.key_value_table(doc, report.QUALITY)
+    for title, image, caption in report.DIAGRAMS[1:4]:
+        doc.add_heading(title.split(". ", 1)[1], 2)
+        report.figure(doc, HERE / "diagrams" / image, caption)
+    report.noted_figures(doc, report.EVIDENCE)
+    doc.add_heading("Kết quả 10 truy vấn thử", 2)
+    report.key_value_table(doc, report.SMOKE)
+    doc.add_heading("Đo RAM và độ trễ của model chạy trên laptop", 2)
+    report.spike(doc)
+
+
+def connection_evidence(doc):
+    for title, image, caption in (report.DIAGRAMS[0], report.DIAGRAMS[4]):
+        doc.add_heading(title.split(". ", 1)[1], 2)
+        report.figure(doc, HERE / "diagrams" / image, caption)
+    doc.add_heading("Kiểm kết nối", 2)
+    report.connection_checks(doc)
+    report.slow_answers(doc)
+
+
+def benchmark_evidence(doc):
+    numbers = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))
+    if numbers["test"]:
+        report.test_section(doc, numbers["test"])
+    report.details(doc, {**numbers, "test": None}, title="Số liệu dev chi tiết", level=2)
+
+
+def programs_evidence(doc):
+    doc.add_heading("Luồng xử lý", 2)
+    report.grid_table(doc, [
+        ("Lệnh", "Việc làm", "Chạy ở"),
+        ("crawlPrograms", "Đọc link chính thức đã duyệt, lấy trang gốc và tối đa 5 trang cùng host", "Mac"),
+        ("programsExtract", "Model mở trích chương trình học, mỗi giá trị kèm câu trích; code kiểm từng giá trị", "Colab (GPU)"),
+        ("programsLoad", "Nạp vào bảng programs, dòng mới ở trạng thái chưa duyệt", "Mac"),
+        ("programsReview", "Người duyệt xem giá trị cạnh câu trích, nhận hoặc loại", "Mac"),
+        ("programsOf", "Tra thêm từ bảng này khi hỏi về ngành, học phí, chương trình", "Chatbot"),
+    ], (3.6, 10.4, 3.0))
+    doc.add_heading("Quy tắc và lý do", 2)
+    report.grid_table(doc, [
+        ("Quy tắc", "Lý do"),
+        ("Bỏ form nộp đơn, trang tổng hợp, học bổng đã qua hạn hoặc không nhận người Việt", "Không trích từ nguồn chưa xác nhận"),
+        ("Tôn trọng robots.txt; gặp 401, 403, 429 thì dừng cả host", "Không vượt chặn của trang trường"),
+        ("Câu trích phải có nguyên văn và chứa đúng con số hoặc ngày", "Trống tốt hơn sai"),
+        ("Bỏ học phí chỉ dành cho sinh viên bản xứ", "Người dùng là sinh viên quốc tế"),
+        ("Trang đổi và giá trị khác thì duyệt lại; không đổi thì giữ quyết định cũ", "Tránh số liệu cũ và tránh duyệt lại vô ích"),
+        ("Giá trị chưa duyệt: thẻ nguồn mở đầu bằng \"[Chưa kiểm chứng]\"", "Người dùng biết mức tin cậy"),
+    ], (10.0, 7.0))
+    doc.add_heading("Cột thêm ở migration 006", 2)
+    report.key_value_table(doc, [
+        ("tuition_period", "Học phí tính theo năm, học kỳ, toàn khóa, tín chỉ hay tháng"),
+        ("gpa_scale", "Thang điểm của GPA; min_gpa được nới để chứa thang 100"),
+        ("evidence", "Câu trích của từng giá trị, chỉ nằm ở máy"),
+        ("page_sha256", "Mã băm nội dung trang, để biết trang có đổi"),
+        ("rejected_at", "Dòng bị loại được giữ lại để lần nạp sau không đưa trở lại"),
+    ])
+
+
+def lora_evidence(doc):
+    doc.add_heading("Khi chạy sẽ ghi", 2)
+    report.key_value_table(doc, [(field, report.NOT_RUN) for field in report.NOTE_FIELDS])
+
+
+def handbook_evidence(doc):
+    doc.add_heading("Danh sách bài", 2)
+    report.grid_table(doc, [
+        ("Bài", "Nội dung", "Người dùng duyệt"),
+        ("visa", "Visa du học", "23/12 04:09"), ("ielts", "IELTS cho hồ sơ học bổng", "23/12 04:09"),
+        ("hoSo", "Chuẩn bị hồ sơ", "23/12 04:09"), ("baiLuan", "Viết bài luận", "23/12 04:09"),
+        ("thuGioiThieu", "Thư giới thiệu", "23/12 04:09"), ("gpa", "Quy đổi GPA", "23/12 04:20"),
+        ("taiChinh", "Chứng minh tài chính", "23/12 04:20"), ("lichChuanBi", "Lịch chuẩn bị 12 tháng", "23/12 04:20"),
+        ("luaDao", "Nhận biết lừa đảo", "23/12 04:20"), ("phongVan", "Phỏng vấn", "23/12 04:20"),
+    ], (3.6, 9.0, 4.4))
+
+
+def expansion_evidence(doc):
+    doc.add_heading("Kết quả thu thập lượt 1 (chưa kiểm trên trang gốc)", 2)
+    report.grid_table(doc, [
+        ("Nguồn", "Bản ghi", "Có hạn ở tương lai", "Ghi chú"),
+        ("Chính phủ, hiệp định", "31", "2", "17 từ trang chính thức, 10 từ bản đăng lại, 4 từ báo. 267/294 câu trích khớp trang gốc"),
+        ("Erasmus Mundus", "41 / 200", "31", "Đủ 200 tên trong danh mục; 9 chương trình chưa chốt hạn"),
+        ("DAAD", "22", "3", "11 đã đóng kỳ này; trang DAAD ngừng từ 17/12"),
+        ("Trường đại học", "47", "14", "4 đã đóng kỳ này"),
+        ("Nhật Bản", "Đang thu thập", "—", "Quỹ, địa phương, JASSO"),
+    ], (3.6, 2.6, 3.0, 7.8))
+    doc.add_heading("Các bước trước khi vào chatbot", 2)
+    report.grid_table(doc, [
+        ("Bước", "Điều kiện qua"),
+        ("Máy tự tải trang chính thức", "robots.txt cho phép, trang có nhắc tên học bổng"),
+        ("Trích hai lượt độc lập", "Hai lượt cùng giá trị, câu trích có nguyên văn trên trang"),
+        ("So với bản thu thập", "Hạn nộp phải khớp, khác thì chờ người duyệt"),
+        ("Chuẩn hóa, gộp trùng, gắn metadata", "0 bản lỗi định dạng, 0 bản trùng"),
+        ("Dựng chỉ mục v2 riêng, so với v1 trên bộ dev", "Không thấp hơn v1"),
+    ], (7.0, 10.0))
+
+
+def operation_evidence(doc):
+    doc.add_heading("Những gì được theo dõi", 2)
+    report.grid_table(doc, [
+        ("Mục", "Lưu ở", "Ghi chú"),
+        ("Độ trễ từng bước, tới chữ đầu", "turn_metrics", "Không có nội dung câu hỏi hay mã người dùng"),
+        ("Token và chi phí USD mỗi lượt", "turn_metrics.cost_usd", "Tính từ một bảng giá duy nhất"),
+        ("Kết quả mỗi lượt: trả lời, từ chối, lỗi", "turn_metrics.outcome", "Để biết tỷ lệ câu trượt"),
+        ("Câu hỏi trượt", "question_samples", "Chỉ khi người dùng đồng ý, đã che thông tin cá nhân, giữ 90 ngày"),
+        ("Mỗi lần cập nhật chỉ mục", "index_runs", "Lệnh refresh; lịch định kỳ chưa bật"),
+    ], (5.6, 4.4, 7.0))
+
+
+# (file, tiêu đề, mục tiêu, trạng thái, kết quả chính, việc còn lại, phần minh chứng)
+PHASES = {
+    "phan1DuLieu": (
+        "Phần 1: Dữ liệu và chỉ mục", "Đưa học bổng đang mở từ hệ thống vào chỉ mục tìm kiếm của chatbot.", "Xong",
+        "111 bản ghi thô → 80 học bổng đang mở, 136 đoạn trong chỉ mục (kho giữ thêm học bổng đã đóng, tổng 102).",
+        ["Dữ liệu gốc thiếu nhiều cột: điều kiện, hồ sơ, quyền lợi trống 111/111. Xử lý ở Đợt 1."], data_evidence),
+    "phan2KetNoi": (
+        "Phần 2: Kết nối chatbot với trang web", "Người dùng chat trên web, câu trả lời chạy từng chữ và có nguồn.",
+        "Xong trên laptop, chưa kiểm bản preview", "8/8 kịch bản toàn luồng đạt.",
+        ["Deploy bản preview và thử SSE sau khi đăng nhập, chờ người dùng.",
+         "Thêm ô đồng ý vào hồ sơ trên Supabase, chờ người dùng đồng ý."], connection_evidence),
+    "phan3Benchmark": (
+        "Phần 3: Đo chất lượng", "Chứng minh bằng số rằng phần AI tốt hơn cách làm theo luật.", "Xong",
+        "Bộ test 96 câu đạt 6/6 ngưỡng: hit@5 97,6%, độ đúng 89,1%, có nguồn 98,3%. Đúng hoàn toàn 78/96, chat cũ 8/96.",
+        ["Bộ test đã dùng một lần, không dùng để chỉnh nữa.",
+         "Khi có dữ liệu v2 cần bộ câu hỏi mới 60 câu (20 để chỉnh, 40 chạy một lần)."], benchmark_evidence),
+    "phan4ChuongTrinhHoc": (
+        "Phần 4: Chương trình học", "Trả lời câu hỏi về ngành, học phí, điều kiện của chương trình ở trường.",
+        "Xong mã nguồn, chưa có dữ liệu thật", "823 test đạt, 1 bỏ qua. 35 link chính thức sẵn sàng để lấy trang.",
+        ["Lấy trang trường trên Mac, trích trên Colab, chụp ảnh minh chứng.",
+         "Lập đáp án đọc tay để đo độ chính xác trước khi dùng rộng.",
+         "Trang dựng bằng JavaScript, file PDF và link sang host khác hiện bị bỏ qua."], programs_evidence),
+    "phan5Lora": (
+        "Phần 5: Huấn luyện LoRA viết lại câu hỏi", "Hiểu câu hỏi nối tiếp tốt hơn bằng một model nhỏ tự huấn luyện.",
+        "Chưa chạy", "Chưa có số.",
+        ["Chờ người dùng chọn model cho luồng việc này.", "Không dùng bộ dev hay test để huấn luyện."], lora_evidence),
+    "dot1LamSach": (
+        "Đợt 1: Làm sâu 80 học bổng đang mở", "Bổ sung hạn nộp, điều kiện, số tiền, link nộp đơn có câu trích làm chứng.",
+        "Máy làm xong, chờ người dùng xem bảng duyệt",
+        "75/80 học bổng đã trích; máy tự duyệt 143 giá trị, 383 gợi ý chờ. Nhóm kiểm chứng đúng 87%, hạn nộp 6/6.",
+        ["Người dùng xem bảng duyệt 201 dòng, ưu tiên hạn nộp và dòng nghi đã đóng.",
+         "5 học bổng bị trang nguồn chặn, 36 học bổng không lấy được trang chính thức.",
+         "Chưa có điểm đúng đo trên học bổng mới với bản trích lần 3."], report.extraction),
+    "dot2CamNang": (
+        "Đợt 2: Cẩm nang du học", "Trả lời câu hỏi chung về visa, IELTS, hồ sơ, tài chính, phỏng vấn.",
+        "Xong nội dung, chờ nạp vào chỉ mục v2", "10 bài, 105 đoạn, người dùng đã duyệt cả 10.",
+        ["Nạp vào chỉ mục v2 và đo.", "Bổ sung số liệu Fulbright khi mở được trang."], handbook_evidence),
+    "dot3MoRong": (
+        "Đợt 3: Mở rộng nguồn học bổng", "Tăng từ 80 học bổng lên ít nhất 250 chương trình từ danh mục chính thức.",
+        "Đang làm", "141 bản ghi đã thu thập, chưa kiểm trên trang gốc, chưa vào chatbot.",
+        ["Kiểm 141 bản ghi trên trang gốc, trần 3 USD.", "Thu thập tiếp Erasmus Mundus (còn 159) và Nhật Bản.",
+         "Dựng v2, so với v1 rồi mới chuyển."], expansion_evidence),
+    "vanHanh": (
+        "Vận hành: độ trễ, chi phí, câu trượt, cập nhật chỉ mục", "Biết chatbot chậm, tốn hay trượt ở đâu khi chạy thật.",
+        "Đang chạy trên máy, chưa bật lịch",
+        "671 test đạt, 1 bỏ qua với Postgres 16. Chatbot trên máy đã ghi độ trễ, chi phí và kết quả từng lượt.",
+        ["Chụp bảng Grafana.", "Bật lịch cập nhật 03:30, chờ người dùng đồng ý."],
+        operation_evidence),
+}
+
+
+def build(name: str, entries: list[dict], runs: list[dict]):
+    title, goal, state, result, remaining, evidence = PHASES[name]
+    doc = report.new_document(title, INTRO)
+    doc.add_heading("1. Tóm tắt", 1)
+    report.key_value_table(doc, [("Mục tiêu", goal), ("Trạng thái", state), ("Kết quả chính", result)])
+
+    doc.add_heading("2. Nhật ký thay đổi", 1)
+    report.change_tables(doc, [entry for entry in entries if entry["phase"] == name])
+
+    doc.add_heading("3. Kiểm thử", 1)
+    chosen = [run for run in runs if run["phase"] == name]
+    if chosen:
+        rows = [tuple(label for _, label in TEST_FIELDS)]
+        rows += [tuple(run[key] or "—" for key, _ in TEST_FIELDS) for run in chosen]
+        report.grid_table(doc, rows, (2.6, 3.6, 2.8, 2.0, 3.0, 3.0))
+    else:
+        doc.add_paragraph("Chưa có lượt kiểm thử.")
+
+    doc.add_heading("4. Số liệu và minh chứng", 1)
+    evidence(doc)
+
+    doc.add_heading("5. Giới hạn và việc còn lại", 1)
+    for item in remaining:
+        doc.add_paragraph(item, style="List Bullet")
+    return report.save(doc, OUT / f"{name}.docx")
+
+
+def main():
+    entries = report.read_log()
+    runs = json.loads((HERE / "testRuns.json").read_text(encoding="utf-8"))
+    unknown = {row.get("phase") for row in (*entries, *runs)} - PHASES.keys()
+    if unknown:
+        raise ValueError(f"phase thiếu hoặc lạ: {unknown}")
+    for name in PHASES:
+        print(build(name, entries, runs))
+
+
+if __name__ == "__main__":
+    main()

@@ -12,7 +12,8 @@
   "commit": "d8d481c",
   "file": "docs/evidence/2026-12-21-laptop-exportPrepare.md",
   "trangThai": "Đã đo",
-  "nhanXet": "29 học bổng còn mở không có chữ ở 4 cột nội dung nên chưa vào chỉ mục."
+  "nhanXet": "29 học bổng còn mở không có chữ ở 4 cột nội dung nên chưa vào chỉ mục.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "21/12/2026 19:54",
@@ -27,7 +28,8 @@
   "commit": "d8d481c",
   "file": "docs/evidence/2026-12-21-laptop-exportPrepare.md",
   "trangThai": "Đã đo",
-  "nhanXet": "Dữ liệu đã sạch từ bộ kéo; hàm giữ lại cho dữ liệu crawl sau này."
+  "nhanXet": "Dữ liệu đã sạch từ bộ kéo; hàm giữ lại cho dữ liệu crawl sau này.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "21/12/2026 20:15",
@@ -42,7 +44,8 @@
   "commit": "08ecb32",
   "file": "docs/evidence/2026-12-21-laptop-exportPrepare.md",
   "trangThai": "Đã đo",
-  "nhanXet": "Mọi học bổng còn mở đều vào chỉ mục."
+  "nhanXet": "Mọi học bổng còn mở đều vào chỉ mục.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "21/12/2026 20:15",
@@ -57,7 +60,8 @@
   "commit": "08ecb32",
   "file": "docs/evidence/2026-12-21-laptop-exportPrepare.md",
   "trangThai": "Đã đo",
-  "nhanXet": "Lỗi gốc ở DB vẫn còn, ghi trong docs/dataIssues.md."
+  "nhanXet": "Lỗi gốc ở DB vẫn còn, ghi trong docs/dataIssues.md.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "21/12/2026 20:01",
@@ -72,7 +76,8 @@
   "commit": "8d01591",
   "file": "docs/evidence/2026-12-21-colab-encodeLoad.md",
   "trangThai": "Đã đo",
-  "nhanXet": "Có 3 ảnh Colab ở phần Encode trên Colab."
+  "nhanXet": "Có 3 ảnh Colab ở phần Encode trên Colab.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "21/12/2026 23:41",
@@ -87,7 +92,8 @@
   "commit": "358f124",
   "file": "docs/evidence/2026-12-21-laptop-pipelineLive.md",
   "trangThai": "Đã đo",
-  "nhanXet": "DB production vẫn còn các bài này."
+  "nhanXet": "DB production vẫn còn các bài này.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "22/12/2026 11:57",
@@ -102,7 +108,8 @@
   "commit": "fadeed1",
   "file": "chatbot/chatbot/data/scope_filter.py",
   "trangThai": "Đã đo",
-  "nhanXet": "Đếm lại trên Postgres và Qdrant lúc 18:14 ngày 22/12."
+  "nhanXet": "Đếm lại trên Postgres và Qdrant lúc 18:14 ngày 22/12.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "22/12/2026 11:58",
@@ -117,7 +124,8 @@
   "commit": "3f8694f (docs)",
   "file": "docs/dataIssues.md",
   "trangThai": "Đã đo",
-  "nhanXet": "Chỉ Axel Adler đã đối chiếu trang chính thức."
+  "nhanXet": "Chỉ Axel Adler đã đối chiếu trang chính thức.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "22/12/2026 18:45",
@@ -132,7 +140,8 @@
   "commit": "097971b (docs)",
   "file": "docs/dataIssues.md",
   "trangThai": "Đã đo",
-  "nhanXet": "Cột ghi Master, tóm tắt cùng bản ghi có PhD. Chưa đối chiếu trang chính thức. Không sửa code."
+  "nhanXet": "Cột ghi Master, tóm tắt cùng bản ghi có PhD. Chưa đối chiếu trang chính thức. Không sửa code.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "22/12/2026 20:16",
@@ -147,7 +156,8 @@
   "commit": "071c3de",
   "file": "chatbot/crawl/versions.json",
   "trangThai": "Đã đo",
-  "nhanXet": "Bản đầy đủ giữ trên máy, không đưa lên GitHub."
+  "nhanXet": "Bản đầy đủ giữ trên máy, không đưa lên GitHub.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "23/12/2026 02:34",
@@ -162,7 +172,8 @@
   "commit": "2e2bfc9",
   "file": "chatbot/eval/results/enrich/pilotOutputRun1.score.json",
   "trangThai": "Đã đo",
-  "nhanXet": "Chưa đạt ngưỡng 95%. Bộ kiểm loại oan câu trích khác kiểu dấu nháy; mỗi trường chỉ có một câu trích. Sau đó bộ chấm bỏ qua khác biệt http/https nên file JSON ghi 42/13/17 và 22/7/37 (76%). Đáp án do Claude đọc trang và lập, chưa có người kiểm."
+  "nhanXet": "Chưa đạt ngưỡng 95%. Bộ kiểm loại oan câu trích khác kiểu dấu nháy; mỗi trường chỉ có một câu trích. Sau đó bộ chấm bỏ qua khác biệt http/https nên file JSON ghi 42/13/17 và 22/7/37 (76%). Đáp án do Claude đọc trang và lập, chưa có người kiểm.",
+  "phase": "dot1LamSach"
  },
  {
   "ngayGio": "23/12/2026 02:55",
@@ -177,7 +188,8 @@
   "commit": "17a5605",
   "file": "chatbot/eval/results/enrich/pilotOutput-20261223-0237-p2.score.json",
   "trangThai": "Tạm thời",
-  "nhanXet": "Chưa đạt ngưỡng 95%. Cả 7 giá trị sai nằm ở 3 trường phải suy luận: kỳ tuyển (3), trạng thái hạn nộp (2), người Việt có được nộp (2). Sáu trường còn lại đúng 32, sai 0. Sửa dựa trên chính 8 học bổng này nên phải thử lại trên nhóm mới. Lượt chạy dừng ở học bổng thứ 4 vì hai giới hạn độ dài câu trích lệch nhau, sửa ở 3033deb rồi chạy tiếp 5 học bổng còn lại."
+  "nhanXet": "Chưa đạt ngưỡng 95%. Cả 7 giá trị sai nằm ở 3 trường phải suy luận: kỳ tuyển (3), trạng thái hạn nộp (2), người Việt có được nộp (2). Sáu trường còn lại đúng 32, sai 0. Sửa dựa trên chính 8 học bổng này nên phải thử lại trên nhóm mới. Lượt chạy dừng ở học bổng thứ 4 vì hai giới hạn độ dài câu trích lệch nhau, sửa ở 3033deb rồi chạy tiếp 5 học bổng còn lại.",
+  "phase": "dot1LamSach"
  },
  {
   "ngayGio": "23/12/2026 03:27",
@@ -192,7 +204,8 @@
   "commit": "8dfdd24 (đáp án khóa ở b909c70)",
   "file": "chatbot/eval/results/enrich/holdoutOutput-20261223-0305-p2.score.json",
   "trangThai": "Đã đo",
-  "nhanXet": "Chưa đạt ngưỡng 95%. Sai: bậc học 3, trạng thái hạn nộp 1, người Việt có được nộp 1, GPA 1, link nộp đơn 1. Bậc học, GPA và link nộp đơn không sai ở lượt 2 nhưng sai ở nhóm mới, nên cũng cần người duyệt. Đáp án do Claude đọc trang và lập, người dùng chưa duyệt."
+  "nhanXet": "Chưa đạt ngưỡng 95%. Sai: bậc học 3, trạng thái hạn nộp 1, người Việt có được nộp 1, GPA 1, link nộp đơn 1. Bậc học, GPA và link nộp đơn không sai ở lượt 2 nhưng sai ở nhóm mới, nên cũng cần người duyệt. Đáp án do Claude đọc trang và lập, người dùng chưa duyệt.",
+  "phase": "dot1LamSach"
  },
  {
   "ngayGio": "23/12/2026 03:56",
@@ -207,7 +220,8 @@
   "commit": "feat/dataEnrichment, crawl/approvedV2.json",
   "file": "chatbot/eval/results/enrich/pilotOutput-20261223-0237-p2.userLabels.json",
   "trangThai": "Đã đo",
-  "nhanXet": "Điểm riêng, không thay điểm theo đáp án cũ (86%). Người duyệt thấy gợi ý của máy khi duyệt nên nhãn có thể nghiêng về máy: không dùng để kết luận đạt ngưỡng 95%. Tôn Đức Thắng: trang trường ghi cho người nước ngoài, người duyệt đã được báo và giữ là người Việt nộp được. Hai hạn của Australia RTP chỉ áp dụng cho khoa Y, University of Melbourne nên lưu kèm phạm vi. Dữ liệu v2 chưa phục vụ chatbot."
+  "nhanXet": "Điểm riêng, không thay điểm theo đáp án cũ (86%). Người duyệt thấy gợi ý của máy khi duyệt nên nhãn có thể nghiêng về máy: không dùng để kết luận đạt ngưỡng 95%. Tôn Đức Thắng: trang trường ghi cho người nước ngoài, người duyệt đã được báo và giữ là người Việt nộp được. Hai hạn của Australia RTP chỉ áp dụng cho khoa Y, University of Melbourne nên lưu kèm phạm vi. Dữ liệu v2 chưa phục vụ chatbot.",
+  "phase": "dot1LamSach"
  },
  {
   "ngayGio": "23/12/2026 04:15–04:23",
@@ -302,7 +316,8 @@
   "commit": "a6de848",
   "file": "chatbot/eval/goldset.jsonl",
   "trangThai": "Đã đo",
-  "nhanXet": "Không gọi chatbot khi soạn để tránh chọn câu theo kết quả."
+  "nhanXet": "Không gọi chatbot khi soạn để tránh chọn câu theo kết quả.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 11:33",
@@ -317,7 +332,8 @@
   "commit": "87ed75a, 344398c",
   "file": "chatbot/eval/goldset.review.md",
   "trangThai": "Đã đo",
-  "nhanXet": "—"
+  "nhanXet": "—",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 11:45",
@@ -332,7 +348,8 @@
   "commit": "ecdc348, 318cc40, ac09eea",
   "file": "chatbot/eval/checkGoldset.py",
   "trangThai": "Đã đo",
-  "nhanXet": "Một học bổng 53, danh sách 20, nối tiếp 20, lai 15, so sánh 15, ngoài phạm vi 9, không dữ liệu 4, hết hạn 4, thiếu trường 2, chào hỏi 1. Thiếu 7 câu so với mục tiêu 150."
+  "nhanXet": "Một học bổng 53, danh sách 20, nối tiếp 20, lai 15, so sánh 15, ngoài phạm vi 9, không dữ liệu 4, hết hạn 4, thiếu trường 2, chào hỏi 1. Thiếu 7 câu so với mục tiêu 150.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:16",
@@ -347,7 +364,8 @@
   "commit": "6ffd3e7",
   "file": "chatbot/eval/goldset.review.md",
   "trangThai": "Đã đo",
-  "nhanXet": "Người dùng nhắn duyệt, không kèm sửa đáp án. Script tự kiểm: 0 lỗi, 10 cảnh báo."
+  "nhanXet": "Người dùng nhắn duyệt, không kèm sửa đáp án. Script tự kiểm: 0 lỗi, 10 cảnh báo.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:16",
@@ -362,7 +380,8 @@
   "commit": "6ffd3e7",
   "file": "chatbot/eval/goldset.jsonl",
   "trangThai": "Đã đo",
-  "nhanXet": "Sửa sau khi duyệt, trước khi chạy test."
+  "nhanXet": "Sửa sau khi duyệt, trước khi chạy test.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:38",
@@ -377,7 +396,8 @@
   "commit": "2f7dae3",
   "file": "chatbot/eval/results/judgeCheck.json",
   "trangThai": "Đã đo",
-  "nhanXet": "Sửa theo chính 12 câu này nên 12/12 không phải ước lượng độc lập. File chỉ giữ kết quả bản 2."
+  "nhanXet": "Sửa theo chính 12 câu này nên 12/12 không phải ước lượng độc lập. File chỉ giữ kết quả bản 2.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "21/12/2026 20:40",
@@ -392,7 +412,8 @@
   "commit": "6824ae5",
   "file": "docs/evidence/2026-12-21-colab-encodeLoad.md",
   "trangThai": "Đã đo",
-  "nhanXet": "Mẫu nhỏ, chỉ là tín hiệu ban đầu."
+  "nhanXet": "Mẫu nhỏ, chỉ là tín hiệu ban đầu.",
+  "phase": "phan1DuLieu"
  },
  {
   "ngayGio": "22/12/2026 10:37",
@@ -407,7 +428,8 @@
   "commit": "e24cd86",
   "file": "docs/evidence/2026-12-22-laptop-rerankCompare.md",
   "trangThai": "Không hợp lệ",
-  "nhanXet": "Máy swap nặng vì Ollama giữ model. Đã gắn nhãn invalid:rerankA-swap trong turn_metrics."
+  "nhanXet": "Máy swap nặng vì Ollama giữ model. Đã gắn nhãn invalid:rerankA-swap trong turn_metrics.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:27",
@@ -422,7 +444,8 @@
   "commit": "670a063",
   "file": "chatbot/eval/results/devRaw",
   "trangThai": "Đã đo",
-  "nhanXet": "Không đủ để kết luận reranker tốt hơn. Rerank p50 3,1 s, đo khi máy có swap nên có thể cao hơn máy rảnh."
+  "nhanXet": "Không đủ để kết luận reranker tốt hơn. Rerank p50 3,1 s, đo khi máy có swap nên có thể cao hơn máy rảnh.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:45",
@@ -437,7 +460,8 @@
   "commit": "ffa4ded",
   "file": "docs/evidence/2026-12-22-laptop-evalPart3.md",
   "trangThai": "Tạm thời",
-  "nhanXet": "Chỉ là số của nhánh SQL, viết luật khi đã nhìn câu dev nên lạc quan. Câu danh sách giữ 4/7."
+  "nhanXet": "Chỉ là số của nhánh SQL, viết luật khi đã nhìn câu dev nên lạc quan. Câu danh sách giữ 4/7.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:51",
@@ -452,7 +476,8 @@
   "commit": "89a0205",
   "file": "chatbot/eval/results/devRule",
   "trangThai": "Tạm thời",
-  "nhanXet": "Chat cũ không tìm theo tên và không hiểu \"hb\". Bộ nối khớp 6/6 câu với SQL viết tay. Từ chối nhầm 25 câu có đáp án; từ chối đúng 4/4 câu đã chấm."
+  "nhanXet": "Chat cũ không tìm theo tên và không hiểu \"hb\". Bộ nối khớp 6/6 câu với SQL viết tay. Từ chối nhầm 25 câu có đáp án; từ chối đúng 4/4 câu đã chấm.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 09:56–11:59",
@@ -467,7 +492,8 @@
   "commit": "e24cd86 trở về trước",
   "file": "docs/evidence/2026-12-22-laptop-evalPart3.md",
   "trangThai": "Đo khi máy swap",
-  "nhanXet": "Lượt thử lúc phát triển, không phải người dùng thật."
+  "nhanXet": "Lượt thử lúc phát triển, không phải người dùng thật.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:52",
@@ -482,7 +508,8 @@
   "commit": "89a0205",
   "file": "chatbot/.data/serve/serve.log (không commit)",
   "trangThai": "Tạm thời",
-  "nhanXet": "Lựa chọn của Claude, người dùng duyệt việc khởi động lại. Số sau đo ngay khi vừa bật, chưa qua tải lâu."
+  "nhanXet": "Lựa chọn của Claude, người dùng duyệt việc khởi động lại. Số sau đo ngay khi vừa bật, chưa qua tải lâu.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:54–19:36",
@@ -497,7 +524,8 @@
   "commit": "483f245",
   "file": "chatbot/eval/results/encodeLatency.json",
   "trangThai": "Đo khi máy swap",
-  "nhanXet": "Lượt chậm nhất đi kèm 215.768 trang đọc lại từ swap (khoảng 3,3 GB): model bị đẩy ra ổ đĩa khi rảnh. Chatbot vẫn mở và giữ một bản bge-m3 khác, nên số có thể xấu hơn thực tế. Nhóm nghỉ 4 phút chỉ có 5 lượt."
+  "nhanXet": "Lượt chậm nhất đi kèm 215.768 trang đọc lại từ swap (khoảng 3,3 GB): model bị đẩy ra ổ đĩa khi rảnh. Chatbot vẫn mở và giữ một bản bge-m3 khác, nên số có thể xấu hơn thực tế. Nhóm nghỉ 4 phút chỉ có 5 lượt.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:57",
@@ -512,7 +540,8 @@
   "commit": "f5d9d20, 7794e07 (Express)",
   "file": "contracts/chat/sse.limited.txt",
   "trangThai": "Tạm thời",
-  "nhanXet": "Đã có test cho từng trường hợp. Phía Express chưa deploy. Kết quả dev đã lưu: 0 câu hỏng vì hạn mức."
+  "nhanXet": "Đã có test cho từng trường hợp. Phía Express chưa deploy. Kết quả dev đã lưu: 0 câu hỏng vì hạn mức.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 19:41–20:40",
@@ -527,7 +556,8 @@
   "commit": "09292fd, 5d10d16 (Express), ab6a369 (số đo)",
   "file": "chatbot/eval/results/serveLatency.json",
   "trangThai": "Đo khi máy swap",
-  "nhanXet": "Chỉ gồm embed và truy xuất, chưa gồm Groq. Trước và sau đo ở hai cách khác nhau: lần trước có hai bản bge-m3 cùng mở, lần này một bản, nên không quy hết phần giảm cho việc giữ ấm. Nhóm hết thời gian giữ ấm mới có 1 lượt thì máy ngủ (gập nắp 20:42): không có số liệu để so."
+  "nhanXet": "Chỉ gồm embed và truy xuất, chưa gồm Groq. Trước và sau đo ở hai cách khác nhau: lần trước có hai bản bge-m3 cùng mở, lần này một bản, nên không quy hết phần giảm cho việc giữ ấm. Nhóm hết thời gian giữ ấm mới có 1 lượt thì máy ngủ (gập nắp 20:42): không có số liệu để so.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 18:28",
@@ -542,7 +572,8 @@
   "commit": "656d29c",
   "file": "chatbot/eval/results/dev",
   "trangThai": "Tạm thời",
-  "nhanXet": "Groq giới hạn 100 lượt gọi mỗi ngày mỗi model. Test chưa chạy."
+  "nhanXet": "Groq giới hạn 100 lượt gọi mỗi ngày mỗi model. Test chưa chạy.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "22/12/2026 22:24",
@@ -557,7 +588,8 @@
   "commit": "c65f0a9",
   "file": "chatbot/eval/results/serveLatency.json",
   "trangThai": "Đo khi máy swap",
-  "nhanXet": "Quá nhiễu để kết luận. Lượt 23,8 s và 7,2 s nằm ngay sau khi máy ngủ dậy (21:42), và cả hai cách đều nhanh dần theo thời gian."
+  "nhanXet": "Quá nhiễu để kết luận. Lượt 23,8 s và 7,2 s nằm ngay sau khi máy ngủ dậy (21:42), và cả hai cách đều nhanh dần theo thời gian.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "23/12/2026 00:20",
@@ -572,7 +604,8 @@
   "commit": "ec54fc1",
   "file": "chatbot/eval/results/ablation.json",
   "trangThai": "Đã đo",
-  "nhanXet": "Các cách kết hợp chỉ lệch nhau 1-2 câu, chưa cách nào hơn rõ (McNemar p ≥ 0,5). Lượt đầu lúc 00:17 không hợp lệ và đã bỏ vì dùng nhầm bộ mã hóa giả. Lượt này khớp top 5 của Qdrant 41/42 câu; thứ tự đủ 20 đoạn chỉ khớp 9/42."
+  "nhanXet": "Các cách kết hợp chỉ lệch nhau 1-2 câu, chưa cách nào hơn rõ (McNemar p ≥ 0,5). Lượt đầu lúc 00:17 không hợp lệ và đã bỏ vì dùng nhầm bộ mã hóa giả. Lượt này khớp top 5 của Qdrant 41/42 câu; thứ tự đủ 20 đoạn chỉ khớp 9/42.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "23/12/2026 03:11",
@@ -587,7 +620,8 @@
   "commit": "d426fad",
   "file": "chatbot/chatbot/evaluation/cost.py",
   "trangThai": "Đã đo",
-  "nhanXet": "Chất lượng trước và sau so được vì cùng model và tham số. Độ trễ của lượt mốc trộn hai gói. Chạm trần chi tiêu (HTTP 400 blocked_api_access) thì chatbot về chế độ cơ bản, eval lưu tiến độ rồi dừng."
+  "nhanXet": "Chất lượng trước và sau so được vì cùng model và tham số. Độ trễ của lượt mốc trộn hai gói. Chạm trần chi tiêu (HTTP 400 blocked_api_access) thì chatbot về chế độ cơ bản, eval lưu tiến độ rồi dừng.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "23/12/2026 03:21",
@@ -602,7 +636,8 @@
   "thamSo": "gpt-oss-20b, giám khảo qwen3.8-27b; mọi lượt dùng chung kết quả hiểu câu hỏi của lượt mốc",
   "commit": "1d5a805",
   "file": "chatbot/eval/results/dev",
-  "nhanXet": "0 câu lỗi, 0 câu dính 429. Lượt này không ghi token của giám khảo nên không tính được chi phí cả lượt."
+  "nhanXet": "0 câu lỗi, 0 câu dính 429. Lượt này không ghi token của giám khảo nên không tính được chi phí cả lượt.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "23/12/2026 03:24",
@@ -617,7 +652,8 @@
   "thamSo": "gpt-oss-20b, giám khảo qwen3.8-27b; mọi lượt dùng chung kết quả hiểu câu hỏi của lượt mốc",
   "commit": "3b8a644",
   "file": "chatbot/eval/results/devBaseNone",
-  "nhanXet": "Độ đúng: hơn 1 câu, kém 1 câu (McNemar p = 1,0). Reranker không đổi hạng học bổng đúng ở câu nào khi câu hỏi đã được viết lại."
+  "nhanXet": "Độ đúng: hơn 1 câu, kém 1 câu (McNemar p = 1,0). Reranker không đổi hạng học bổng đúng ở câu nào khi câu hỏi đã được viết lại.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "23/12/2026 03:37",
@@ -632,7 +668,8 @@
   "thamSo": "gpt-oss-20b, giám khảo qwen3.8-27b; mọi lượt dùng chung kết quả hiểu câu hỏi của lượt mốc",
   "commit": "3b8a644",
   "file": "chatbot/eval/results/devNameNone, devNameBge",
-  "nhanXet": "Truy xuất hơn 3 câu, kém 0. Độ đúng không đổi rõ (p = 1,0). Mặt trái: g141 hỏi học bổng Warwick đã hết hạn, SQL trả học bổng Warwick khác và chatbot nói chưa công bố hạn."
+  "nhanXet": "Truy xuất hơn 3 câu, kém 0. Độ đúng không đổi rõ (p = 1,0). Mặt trái: g141 hỏi học bổng Warwick đã hết hạn, SQL trả học bổng Warwick khác và chatbot nói chưa công bố hạn.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "23/12/2026 03:42",
@@ -647,7 +684,8 @@
   "thamSo": "gpt-oss-20b, giám khảo qwen3.8-27b; mọi lượt dùng chung kết quả hiểu câu hỏi của lượt mốc",
   "commit": "d4daa6c, kết quả 050f8e3",
   "file": "chatbot/eval/results/devCountry",
-  "nhanXet": "So với mốc: hit@5 +11,9 điểm (khoảng tin cậy 95% +2,4 đến +21,4; hơn 5 câu, kém 0; McNemar p = 0,06). Số câu đúng hoàn toàn 36/47 so với 38/47 ở mốc, khác biệt không có ý nghĩa (p = 0,69). So với chat cũ: hit@5 92,9% so với 4,8%. Chi phí 0,119 USD cả lượt, 0,00085 USD mỗi câu trả lời."
+  "nhanXet": "So với mốc: hit@5 +11,9 điểm (khoảng tin cậy 95% +2,4 đến +21,4; hơn 5 câu, kém 0; McNemar p = 0,06). Số câu đúng hoàn toàn 36/47 so với 38/47 ở mốc, khác biệt không có ý nghĩa (p = 0,69). So với chat cũ: hit@5 92,9% so với 4,8%. Chi phí 0,119 USD cả lượt, 0,00085 USD mỗi câu trả lời.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "23/12/2026 04:00",
@@ -662,7 +700,8 @@
   "commit": "466e0c6, 3796973; kết quả ed29816",
   "file": "chatbot/eval/results/devFinal (lượt trung gian: devExpired)",
   "trangThai": "Đã đo",
-  "nhanXet": "Chỉ một câu đổi đầu vào mà độ đúng tăng 6,4 điểm, nên phần lớn mức tăng là dao động giữa các lượt sinh. Lượt trung gian được 89,4%. So với mốc: đúng hoàn toàn 41/47 so với 38/47 (p = 0,45, chưa có ý nghĩa). Thêm thước đo xử lý đúng câu không có đáp án trước khi chạy test; thước từ chối đúng giữ nguyên (4/5). Chi phí 0,120 USD cả lượt."
+  "nhanXet": "Chỉ một câu đổi đầu vào mà độ đúng tăng 6,4 điểm, nên phần lớn mức tăng là dao động giữa các lượt sinh. Lượt trung gian được 89,4%. So với mốc: đúng hoàn toàn 41/47 so với 38/47 (p = 0,45, chưa có ý nghĩa). Thêm thước đo xử lý đúng câu không có đáp án trước khi chạy test; thước từ chối đúng giữ nguyên (4/5). Chi phí 0,120 USD cả lượt.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "23/12/2026 03:58–04:04",
@@ -677,7 +716,8 @@
   "commit": "khóa 3d88d8f (tag chatbotEvalLock-20261223), kết quả c77971e",
   "file": "chatbot/eval/results/testFinal, testRule, check-testFinal.json, compare-testFinal-testRule.json",
   "trangThai": "Đã đo",
-  "nhanXet": "Đúng hoàn toàn 78/96, một phần 15, sai 3 (g011, g123, g127). Hơn chat cũ 70 câu, kém 0 (p < 0,001). Sự cố: g094 gọi Groq lỗi ở bước hiểu câu hỏi nên dùng phân loại từ khóa, giữ nguyên kết quả; g070 đứt mạng, gọi lại lần hai được. Độ trễ ghép từ từng bước, chưa gồm mạng và hàng đợi, đo khi chatbot tắt. Chi phí 0,230 USD. Bộ test đã dùng: từ nay không còn là dữ liệu chưa thấy."
+  "nhanXet": "Đúng hoàn toàn 78/96, một phần 15, sai 3 (g011, g123, g127). Hơn chat cũ 70 câu, kém 0 (p < 0,001). Sự cố: g094 gọi Groq lỗi ở bước hiểu câu hỏi nên dùng phân loại từ khóa, giữ nguyên kết quả; g070 đứt mạng, gọi lại lần hai được. Độ trễ ghép từ từng bước, chưa gồm mạng và hàng đợi, đo khi chatbot tắt. Chi phí 0,230 USD. Bộ test đã dùng: từ nay không còn là dữ liệu chưa thấy.",
+  "phase": "phan3Benchmark"
  },
  {
   "ngayGio": "Chưa chạy",
@@ -692,7 +732,8 @@
   "commit": "—",
   "file": "—",
   "trangThai": "Chưa chạy",
-  "nhanXet": "Khi chạy sẽ ghi: loss, tham số, thời gian, dữ liệu, ảnh Colab. Không dùng goldset dev hay test để huấn luyện."
+  "nhanXet": "Khi chạy sẽ ghi: loss, tham số, thời gian, dữ liệu, ảnh Colab. Không dùng goldset dev hay test để huấn luyện.",
+  "phase": "phan5Lora"
  },
  {
   "ngayGio": "23/12/2026 04:26",
@@ -709,6 +750,214 @@
   "trangThai": "Đã đo",
   "nhanXet": "Lần chạy đầu với Postgres thật có 1 test trượt vì câu lệnh trong test thiếu cột model, code chính không sai; đã sửa test. Chatbot đang chạy chưa dùng bản này. Lịch chạy định kỳ chưa bật, chờ người dùng.",
   "phase": "vanHanh"
+ },
+ {
+  "ngayGio": "22/12/2026 00:27",
+  "giaiDoan": "Kết nối",
+  "thayDoi": "Migration 027 và 028 trên Supabase production",
+  "lyDo": "Lưu hội thoại AI, đồng ý chat và chống lưu trùng câu hỏi",
+  "truoc": "Chưa có bảng cho /chatAi",
+  "sau": "Thêm 2 bảng, 3 cột đồng ý, mã clientMessageId và các index; bảng chat cũ giữ nguyên",
+  "soMau": "2 migration",
+  "duLieu": "Supabase production",
+  "thamSo": "Chạy thử --dry-run trước, mỗi file trong một transaction",
+  "commit": "026c0d5",
+  "file": "2026-12-22-supabase-migration027-028.md",
+  "trangThai": "Đã đo",
+  "nhanXet": "Người dùng yêu cầu rõ lúc 00:25. Kiểm lại chỉ đọc: RLS bật, đủ cột và index.",
+  "phase": "phan2KetNoi"
+ },
+ {
+  "ngayGio": "22/12/2026 09:55–10:00",
+  "giaiDoan": "Kết nối",
+  "thayDoi": "Mở chatbot qua ngrok domain tĩnh, có chữ ký HMAC",
+  "lyDo": "Express trên cloud phải gọi được chatbot trên laptop mà người ngoài không gọi được",
+  "truoc": "Chatbot chỉ nghe 127.0.0.1",
+  "sau": "Không ký, ký sai, lệch 10 phút: 401. Body 3 MB: 413. SSE chạy từng phần; chữ đầu ấm 2,0–2,4 s, lạnh 42,7 s",
+  "soMau": "6 yêu cầu kiểm bảo vệ, 3 lượt chat",
+  "duLieu": "Dữ liệu 22/12",
+  "thamSo": "gpt-oss-20b trên Groq, RERANK=bge",
+  "commit": "aa72843",
+  "file": "2026-12-22-laptop-ngrokTunnel.md",
+  "trangThai": "Đã đo",
+  "nhanXet": "Hai lượt ấm là câu không qua reranker.",
+  "phase": "phan2KetNoi"
+ },
+ {
+  "ngayGio": "22/12/2026 09:58–10:20",
+  "giaiDoan": "Kết nối",
+  "thayDoi": "Đổi thẻ <source> model chép lại thành [k] ngay khi stream",
+  "lyDo": "Một câu trả lời viết <source n=\"1\"> nên trang không hiện trích nguồn",
+  "truoc": "Lỗi gặp ở kịch bản 1",
+  "sau": "Thẻ bị cắt qua nhiều token vẫn đổi đúng; 6 test mới; 8/8 kịch bản đạt",
+  "soMau": "8 kịch bản",
+  "duLieu": "111 học bổng, DB local",
+  "thamSo": "gpt-oss-20b",
+  "commit": "d6d905e",
+  "file": "2026-12-22-laptop-e2eChatLocal.md",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chưa thử SSE qua bản preview sau khi đăng nhập.",
+  "phase": "phan2KetNoi"
+ },
+ {
+  "ngayGio": "22/12/2026 10:12",
+  "giaiDoan": "Kết nối",
+  "thayDoi": "Tài khoản thử tạo sẵn trạng thái đã xác minh email",
+  "lyDo": "Đăng nhập tài khoản thử bị 403 từ migration 024",
+  "truoc": "403 EMAIL_NOT_VERIFIED",
+  "sau": "Đăng nhập được; chạy lại script thì bù cho tài khoản cũ",
+  "soMau": "1 tài khoản thử",
+  "duLieu": "DB local",
+  "thamSo": "—",
+  "commit": "0a10a99",
+  "file": "backend/scripts/seedTestUser.js",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chỉ sửa script tạo dữ liệu thử.",
+  "phase": "phan2KetNoi"
+ },
+ {
+  "ngayGio": "23/12/2026 04:11",
+  "giaiDoan": "Gán nhãn",
+  "thayDoi": "Người dùng chấp nhận kết quả 87%, đổi cách duyệt sang máy tự duyệt có mẫu kiểm",
+  "lyDo": "Dữ liệu quá ít, cần sang bước mở rộng nhanh hơn",
+  "truoc": "Ngưỡng 95%; mọi hạn nộp phải do người duyệt",
+  "sau": "Chấp nhận 87% (hạn nộp 6/6). Máy tự duyệt khi qua đủ ba phép kiểm, người xem chỗ bị đánh dấu và mẫu 10%",
+  "soMau": "10 học bổng kiểm chứng",
+  "duLieu": "holdoutKey.json",
+  "thamSo": "—",
+  "commit": "—",
+  "file": "Quyết định của người dùng 04:11 và 04:14",
+  "trangThai": "Đã đo",
+  "nhanXet": "Đổi quy trình, không đổi số đã đo.",
+  "phase": "dot1LamSach"
+ },
+ {
+  "ngayGio": "23/12/2026 04:11",
+  "giaiDoan": "Thu thập",
+  "thayDoi": "Nạp 5 bài cẩm nang đầu vào mã nguồn",
+  "lyDo": "Chatbot cần trả lời câu hỏi chung không gắn với một học bổng",
+  "truoc": "5 file cẩm nang trống",
+  "sau": "5 bài: visa, IELTS, hồ sơ, bài luận, thư giới thiệu; 60 đoạn",
+  "soMau": "5 bài",
+  "duLieu": "Trang cơ quan chính thức, mỗi mục có link nguồn",
+  "thamSo": "Người dùng duyệt trước khi commit",
+  "commit": "f3c4d39",
+  "file": "chatbot/handbook/",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chưa nạp vào chatbot đang chạy; sẽ vào chỉ mục v2.",
+  "phase": "dot2CamNang"
+ },
+ {
+  "ngayGio": "23/12/2026 04:22",
+  "giaiDoan": "Thu thập",
+  "thayDoi": "Thêm 5 bài cẩm nang bổ sung",
+  "lyDo": "Phủ thêm quy đổi GPA, tài chính, lịch chuẩn bị, lừa đảo, phỏng vấn",
+  "truoc": "5 bài, 60 đoạn",
+  "sau": "10 bài, 105 đoạn",
+  "soMau": "10 bài",
+  "duLieu": "Như trên",
+  "thamSo": "Người dùng duyệt lúc 04:20",
+  "commit": "4c06b80",
+  "file": "chatbot/handbook/",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chưa có số liệu Fulbright vì trang Đại sứ quán Mỹ không cho đọc tự động.",
+  "phase": "dot2CamNang"
+ },
+ {
+  "ngayGio": "22/12/2026 20:26",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Thẻ nguồn cẩm nang lấy link của chính mục được trích",
+  "lyDo": "Thẻ nguồn trỏ về link đầu bài, không phải nguồn của đoạn đang trích",
+  "truoc": "Luôn là link đầu tiên của bài",
+  "sau": "Link trong mục, không có thì mục cha, rồi tên bài",
+  "soMau": "—",
+  "duLieu": "chatbot/handbook/",
+  "thamSo": "—",
+  "commit": "84081c6",
+  "file": "chatbot/chatbot",
+  "trangThai": "Đã đo",
+  "nhanXet": "Có test đi kèm.",
+  "phase": "dot2CamNang"
+ },
+ {
+  "ngayGio": "23/12/2026 04:16–04:22",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Lệnh mergeData: chuẩn hóa định dạng, gộp trùng, gắn metadata cho nhiều nguồn",
+  "lyDo": "Nhiều nguồn ghi ngày, nước, tiền theo cách khác nhau và có học bổng lặp",
+  "truoc": "72 bản ghi chính phủ và Erasmus: bản đầu gộp còn 70 vì gộp nhầm GKS và MEXT khác bậc học",
+  "sau": "72 bản ghi giữ đủ 72; 20 bản có ghi chú về định dạng",
+  "soMau": "72 bản ghi",
+  "duLieu": "expansion/govScholarships.json, erasmusMundus.json",
+  "thamSo": "Khác bậc học thì không gộp; đọc thêm ngày dạng 12.01.2027; hiểu tên nước tiếng Việt",
+  "commit": "1a4f1df, 3a447c3, 751d264",
+  "file": "chatbot/chatbot/enrich/merge.py",
+  "trangThai": "Đã đo",
+  "nhanXet": "Mọi bản ghi vẫn ở trạng thái chờ kiểm.",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 04:13–04:25",
+  "giaiDoan": "Thu thập",
+  "thayDoi": "Thu thập lượt 1 từ danh mục chính thức",
+  "lyDo": "Chỉ có 80 học bổng đang mở, quá ít để tư vấn",
+  "truoc": "80 học bổng đang mở trong v1",
+  "sau": "Thêm 141 bản ghi chờ kiểm: chính phủ 31, Erasmus Mundus 41 (trên 200 chương trình), DAAD 22, trường 47",
+  "soMau": "141 bản ghi",
+  "duLieu": "Trang chính thức; danh mục EACEA dùng theo CC BY 4.0",
+  "thamSo": "Đọc qua công cụ web, tôn trọng robots.txt, không vượt chặn",
+  "commit": "—",
+  "file": "govCollectionLog.md, erasmusMundusLog.md, collectionLog.md (thư mục expansion)",
+  "trangThai": "Tạm thời",
+  "nhanXet": "Hạn nộp còn ở tương lai: Erasmus 31, trường 14, DAAD 3, chính phủ 2. Câu trích của nguồn chính phủ khớp nguyên văn trang gốc 267/294; các nguồn khác chưa so. DAAD ngừng trang do bị tấn công mạng từ 17/12.",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 04:25–04:27",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Bộ kiểm nguồn mở rộng trên trang gốc và trạng thái \"sắp mở lại\"",
+  "lyDo": "Câu trích đi qua công cụ đọc web nên có thể sai chữ",
+  "truoc": "Bản thu thập được coi là một nguồn",
+  "sau": "Bản thu thập chỉ là một ý kiến: máy tự tải trang, trích hai lượt, hạn khác bản thu thập thì chờ người",
+  "soMau": "141 bản ghi đã gói",
+  "duLieu": "chatbot/crawl/expansion.json (câu trích chỉ giữ mã băm)",
+  "thamSo": "Tối đa 3 trang mỗi học bổng; hạn gần nhất kiểm trước; trần 3 USD",
+  "commit": "70f5e55, 8bda946",
+  "file": "chatbot/chatbot/enrich/expansion.py",
+  "trangThai": "Tạm thời",
+  "nhanXet": "Mới có code và test; lượt kiểm thật chưa có số.",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 04:19",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Luồng chương trình học: lấy trang trường, trích, kiểm, nạp, duyệt, trả lời",
+  "lyDo": "Câu hỏi về ngành, học phí cần dữ liệu chương trình, không chỉ học bổng",
+  "truoc": "Bảng programs có sẵn nhưng trống",
+  "sau": "Có đủ 4 lệnh và phần tra cứu trong chatbot; migration 006 thêm 5 cột",
+  "soMau": "0 trang thật",
+  "duLieu": "Dữ liệu giả để thử luồng",
+  "thamSo": "Tối đa 5 trang con mỗi trang gốc, cách nhau từ 5 giây mỗi host, tối đa 12 chương trình mỗi trang, prompt 1, model dự kiến qwen3.5:9b",
+  "commit": "9f29b5e, 2f1827d, 221fd11, 9ee0d3d",
+  "file": "nhánh feat/chatbotPrograms",
+  "trangThai": "Tạm thời",
+  "nhanXet": "Chưa chạy trên trang trường thật nên chưa có độ chính xác.",
+  "phase": "phan4ChuongTrinhHoc"
+ },
+ {
+  "ngayGio": "23/12/2026 04:23",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Nhận cả link chính thức do máy tự duyệt",
+  "lyDo": "Người dùng cho phép máy tự duyệt link qua kiểm",
+  "truoc": "Chỉ nhận link người duyệt",
+  "sau": "Nhận approved và autoApproved; chương trình trích ra vẫn mang nhãn [Chưa kiểm chứng]",
+  "soMau": "6 test",
+  "duLieu": "chatbot/crawl/approvedV2.json: 33 link chính thức máy tự duyệt",
+  "thamSo": "—",
+  "commit": "a08c2a3",
+  "file": "nhánh feat/chatbotPrograms",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chưa lấy trang nào.",
+  "phase": "phan4ChuongTrinhHoc"
  },
  {
   "ngayGio": "23/12/2026 04:28–04:30",

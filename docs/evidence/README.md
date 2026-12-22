@@ -14,6 +14,7 @@
 
 Người dùng yêu cầu 22/12/2026: mọi thay đổi trong **tiền xử lý dữ liệu, gán nhãn, training** (và truy xuất / đánh giá) phải lưu kết quả và con số vào file DOCX.
 
+- Mỗi mục trong `changeLog.json` và mỗi lượt kiểm thử trong `testRuns.json` phải có `phase` (khóa ở `PHASES` của `buildPhases.py`).
 - Mỗi thay đổi = một mục trong `changeLog.json`, rồi dựng lại DOCX **trong cùng đợt commit**. Không sửa tay file DOCX.
 - Đủ trường: ngày giờ, giai đoạn, thay đổi, lý do, số trước, số sau, số mẫu, dữ liệu / tag, tham số, commit, file kết quả, trạng thái, nhận xét.
 - Không còn bằng chứng (commit, log, file) thì ghi "không có số liệu", không suy ra.
@@ -27,6 +28,7 @@ Người dùng yêu cầu 22/12/2026: mọi thay đổi trong **tiền xử lý 
 cd docs/evidence
 uv run --with matplotlib python diagrams/diagrams.py diagrams   # chỉ khi sơ đồ đổi
 uv run --with python-docx python buildReport.py
+uv run --with python-docx python buildPhases.py   # mỗi phase một file trong phases/
 ```
 
 Mỗi lượt trích dữ liệu làm giàu (`chatbot/notebooks/enrich.ipynb`) theo đúng thứ tự, xong mới chạy lượt sau:
