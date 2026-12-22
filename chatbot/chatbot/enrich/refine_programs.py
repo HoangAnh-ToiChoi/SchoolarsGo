@@ -10,6 +10,9 @@ from collections.abc import Iterable
 from urllib.parse import urlsplit
 
 from chatbot.crawl.fetch import host_of
+from chatbot.enrich.extract import MAX_PAGE_CHARS
+from chatbot.enrich.program_mentions import is_excluded, is_named
+from chatbot.enrich.programs import MAX_PROGRAMS
 
 FUNDING_PAGE = re.compile(
     r"scholarship|bursar|fellowship|stipend|\bawards?\b|\bgrants?\b|funding|fund(?=s?\b)|financ|"
@@ -65,13 +68,21 @@ def official_pages(records: Iterable[dict]) -> set[str]:
     return {page_key(url) for url in urls if url}
 
 
-def refine(pages: list[dict], official: set[str]) -> tuple[list[dict], Counter]:
-    """Trả bản mới, không sửa file kết quả gốc. Chạy lại trên bản đã lọc thì không đổi gì thêm."""
+def refine(pages: list[dict], official: set[str], texts: dict[str, str]) -> tuple[list[dict], Counter]:
+    """`texts`: sha256 → văn bản trang đã đưa cho model. Trả bản mới, không sửa file kết quả gốc."""
     done, refined = Counter(), []
     for page in pages:
         funding, school = is_funding_page(page["url"], official), university_of(page["url"])
-        programs = None if page["programs"] is None else []
+        programs, text = None if page["programs"] is None else [], texts[page["sha256"]]
+        partial = len(page["programs"] or []) >= MAX_PROGRAMS or len(text) > MAX_PAGE_CHARS
+        done["trang chưa đủ danh sách"] += partial
         for program in page["programs"] or []:
+            if not is_named(program["name"], text):
+                done["bỏ chương trình: tên không có nguyên văn"] += 1
+                continue
+            if is_excluded(program["name"], text):
+                done["bỏ chương trình: nằm trong đoạn loại trừ"] += 1
+                continue
             row = program | {"evidence": dict(program["evidence"])}
             for name in SCHOLARSHIP_VALUES if funding else ():
                 if row[name]:
@@ -84,5 +95,5 @@ def refine(pages: list[dict], official: set[str]) -> tuple[list[dict], Counter]:
                 # Người duyệt thấy ngay đây không phải câu trích của trang
                 row["evidence"]["university"] = f"(suy ra từ tên miền {school[1]}, trang không ghi)"
             programs.append(row)
-        refined.append(page | {"programs": programs})
-    return refined, done
+        refined.append(page | {"programs": programs, "partial": partial})
+    return refined, +done

@@ -121,15 +121,28 @@ def extract(args: argparse.Namespace) -> None:
     print(json.dumps(score, ensure_ascii=False, indent=1))
 
 
+def page_texts(path: Path, output: dict) -> dict[str, str]:
+    """Văn bản trang lúc trích: cần để kiểm tên và đoạn loại trừ. Thiếu trang nào thì dừng, không nạp mù."""
+    texts = {item["sha256"]: item["text"] for item in load_input(path)}
+    missing = sum(page["sha256"] not in texts for page in output["results"])
+    if missing:
+        raise SystemExit(f"{path} thiếu văn bản của {missing} trang: dùng đúng file đầu vào của lượt trích")
+    return texts
+
+
 def load(args: argparse.Namespace) -> None:
     output = json.loads(args.input.read_text(encoding="utf-8"))
     model = f"{output['model']}#programs-p{output['promptVersion']}"
     records = json.loads(args.approved.read_text(encoding="utf-8"))
-    results, refined = refine(output["results"], official_pages(records))
+    results, refined = refine(output["results"], official_pages(records), page_texts(args.pages, output))
     rows = [program for page in results for program in page["programs"] or []]
     left = Counter(name for row in rows for name in row["evidence"])
     print(f"{len(rows)} chương trình. Sau khi lọc: {dict(refined)}. Giá trị còn lại: {dict(left)}")
     if args.dryRun:
+        for old, new in zip(output["results"], results, strict=True):
+            left_names = {program["name"] for program in new["programs"] or []}
+            for name in [p["name"] for p in old["programs"] or [] if p["name"] not in left_names]:
+                print(f"  bỏ {name!r}: {old['url']}")
         return
     # Một giao dịch: lỗi giữa chừng thì không để lại nửa lượt nạp
     with (
@@ -195,6 +208,7 @@ def register(commands: argparse._SubParsersAction) -> None:
     loading = commands.add_parser("programsLoad", help="nạp kết quả trích vào bảng programs (Postgres local)")
     loading.add_argument("--in", dest="input", type=Path, required=True)
     loading.add_argument("--approved", type=Path, default=OUT / "approvedV2.json")
+    loading.add_argument("--pages", type=Path, default=INPUT, help="file đầu vào của lượt trích")
     loading.add_argument("--dryRun", action="store_true", help="chỉ in kết quả lọc, không ghi DB")
     loading.set_defaults(handler=load)
     reviewing = commands.add_parser(

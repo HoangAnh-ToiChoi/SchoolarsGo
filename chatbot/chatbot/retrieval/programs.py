@@ -15,6 +15,11 @@ from chatbot.data.open_filter import OPEN_SQL
 from chatbot.schemas.chat import Doc, Understanding
 
 UNVERIFIED = "[Chưa kiểm chứng]"
+INCOMPLETE = (
+    "Danh sách dưới đây CHƯA ĐẦY ĐỦ: trường còn chương trình khác không ghi ở đây. "
+    "Khi liệt kê, phải nói đây chỉ là một phần và mời xem đủ ở trang nguồn; "
+    "không kết luận trường không có một chương trình vì không thấy ở đây."
+)
 MAX_PAGES = 3
 MAX_PROGRAMS = 8
 ASKS = re.compile(
@@ -34,7 +39,7 @@ PERIODS = {
 COLUMNS = (
     "scholarship_id", "university", "program_name", "degree", "tuition", "currency", "tuition_period",
     "intake", "min_ielts", "min_gpa", "gpa_scale", "deadline", "requirements", "source_url", "crawled_at",
-    "needs_review",
+    "needs_review", "page_partial",
 )  # fmt: skip
 
 
@@ -89,11 +94,13 @@ def by_relevance(understanding: Understanding) -> Callable[[dict], int]:
     return lambda row: -len(asked & {word.lower() for word in WORD.findall(row["program_name"])})
 
 
-def page_doc(rows: list[dict], today: date) -> Doc:
+def page_doc(rows: list[dict], today: date, hidden: int = 0) -> Doc:
     first, unverified = rows[0], any(row["needs_review"] for row in rows)
     title = next((row["university"] for row in rows if row["university"]), None)
     title = f"{title} › Chương trình học" if title else f"Chương trình học: {first['program_name']}"
     parts = [program_text(row, today) for row in rows]
+    if hidden or any(row["page_partial"] for row in rows):
+        parts.insert(0, INCOMPLETE)
     if unverified:
         parts.insert(
             0, f"Mục ghi {UNVERIFIED} do máy trích, chưa có người kiểm: cần đối chiếu trang của trường."
@@ -119,4 +126,7 @@ def programs_of(
     pages: dict[str, list[dict]] = {}
     for row in sorted(rows, key=by_relevance(understanding)):
         pages.setdefault(row["source_url"], []).append(row)
-    return [page_doc(page[:MAX_PROGRAMS], today) for page in list(pages.values())[:MAX_PAGES]]
+    return [
+        page_doc(page[:MAX_PROGRAMS], today, hidden=len(page[MAX_PROGRAMS:]))
+        for page in list(pages.values())[:MAX_PAGES]
+    ]
