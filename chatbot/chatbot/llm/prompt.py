@@ -3,6 +3,7 @@
 from html import escape
 
 from chatbot.llm.client import Message
+from chatbot.llm.redact import redact_pii
 from chatbot.schemas.chat import ChatRequest, NumberedDoc
 
 ANSWER_SYSTEM_PROMPT = (
@@ -19,7 +20,7 @@ def source_block(doc: NumberedDoc) -> str:
 
 def answer_messages(request: ChatRequest, docs: list[NumberedDoc]) -> list[Message]:
     sources = "\n\n".join(source_block(doc) for doc in docs) or "(không có tài liệu)"
-    history = [{"role": turn.role, "content": turn.content} for turn in request.history]
-    question = f"Tài liệu:\n{sources}\n\nCâu hỏi: {request.message}"
+    history = [{"role": turn.role, "content": redact_pii(turn.content)} for turn in request.history]
+    question = f"Tài liệu:\n{sources}\n\nCâu hỏi: {redact_pii(request.message)}"
     system = {"role": "system", "content": ANSWER_SYSTEM_PROMPT}
     return [system, *history, {"role": "user", "content": question}]

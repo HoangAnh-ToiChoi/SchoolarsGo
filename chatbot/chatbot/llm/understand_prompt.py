@@ -4,6 +4,7 @@ import json
 from datetime import date
 
 from chatbot.llm.client import Message
+from chatbot.llm.redact import redact_pii
 from chatbot.schemas.chat import ChatRequest, Profile
 
 # Thiết kế mục 3: understand đọc 6 lượt gần nhất = 12 tin
@@ -79,10 +80,10 @@ def understand_messages(request: ChatRequest, today: date) -> list[Message]:
     ]
     for turn in request.history[-HISTORY_MESSAGES:]:
         speaker = "Người dùng" if turn.role == "user" else "Trợ lý"
-        lines.append(f"{speaker}: {turn.content}")
+        lines.append(f"{speaker}: {redact_pii(turn.content)}")
         if turn.sources:
             cited = "; ".join(f"{s.title} (id {s.scholarshipId})" for s in turn.sources if s.scholarshipId)
             lines.append(f"  Nguồn trợ lý đã dùng: {cited}")
-    lines.append(f"Câu hỏi mới: {request.message}")
+    lines.append(f"Câu hỏi mới: {redact_pii(request.message)}")
     system = {"role": "system", "content": UNDERSTAND_SYSTEM_PROMPT}
     return [system, {"role": "user", "content": "\n".join(lines)}]
