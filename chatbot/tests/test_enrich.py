@@ -11,7 +11,7 @@ from chatbot.cli import enrich as cli
 from chatbot.crawl.official import choose_official, is_form, subpages
 from chatbot.crawl.text import page_text, plain, words
 from chatbot.enrich.check import check, dates_in, numbers_in, years_in
-from chatbot.enrich.extract import extract_one
+from chatbot.enrich.extract import PROMPT_VERSION, extract_one
 from chatbot.enrich.grade import grade, total, years
 from chatbot.enrich.record import Extracted, is_closed
 
@@ -168,7 +168,11 @@ def test_model_fixes_once_then_unproven_values_are_dropped(second, kept):
     assert [item["value"] for item in row["kept"]["amounts"]] == [10000]
 
 
-def run_cli(tmp_path, monkeypatch, vram: int, broken: set[str]) -> list[str]:
+def output_of(folder, run: str):
+    return folder / f"pilotOutput-{run}-p{PROMPT_VERSION}.json"
+
+
+def run_cli(tmp_path, monkeypatch, vram=100, broken=(), run="r1", model="m") -> list[str]:
     """Chạy lệnh enrich trên hai học bổng A, B với Ollama giả; trả tên các học bổng đã gửi cho model."""
     page = {"url": URL, "kind": "official", "text": PAGE}
     source, asked = tmp_path / "in.json", []
@@ -178,7 +182,7 @@ def run_cli(tmp_path, monkeypatch, vram: int, broken: set[str]) -> list[str]:
 
     def handler(request):
         if request.url.path == "/api/ps":
-            return httpx.Response(200, json={"models": [{"name": "m", "size": 100, "size_vram": vram}]})
+            return httpx.Response(200, json={"models": [{"name": model, "size": 100, "size_vram": vram}]})
         if request.url.path == "/api/generate":
             return httpx.Response(200, json={})
         title = json.loads(request.content)["messages"][1]["content"].split("\n")[0][-1]
@@ -190,7 +194,7 @@ def run_cli(tmp_path, monkeypatch, vram: int, broken: set[str]) -> list[str]:
     real = httpx.Client
     monkeypatch.setattr(cli.httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     try:
-        cli.run(Namespace(input=source, out=tmp_path / "out.json", model="m", ollama="http://ollama"))
+        cli.run(Namespace(input=source, outDir=tmp_path, run=run, model=model, ollama="http://ollama"))
     finally:
         monkeypatch.undo()
     return asked
@@ -200,14 +204,36 @@ def test_one_failure_keeps_the_rest_and_a_rerun_resumes(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="1 học bổng lỗi"):
         run_cli(tmp_path, monkeypatch, vram=100, broken={"A"})
     assert set(run_cli(tmp_path, monkeypatch, vram=100, broken=set())) == {"A"}
-    saved = json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))["results"]
+    saved = json.loads(output_of(tmp_path, "r1").read_text(encoding="utf-8"))["results"]
     assert {row["scholarshipId"] for row in saved} == {"A", "B"}
 
 
 def test_stops_before_extracting_when_the_model_is_on_cpu(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="GPU"):
         run_cli(tmp_path, monkeypatch, vram=0, broken=set())
-    assert not (tmp_path / "out.json").exists()
+    assert not output_of(tmp_path, "r1").exists()
+
+
+def test_a_new_run_never_overwrites_an_old_one(tmp_path, monkeypatch):
+    run_cli(tmp_path, monkeypatch, run="r1")
+    before = output_of(tmp_path, "r1").read_bytes()
+    run_cli(tmp_path, monkeypatch, run="r2", model="other")
+    assert output_of(tmp_path, "r2").exists()
+    with pytest.raises(SystemExit, match="đặt --run khác"):
+        run_cli(tmp_path, monkeypatch, run="r1", model="other")
+    assert output_of(tmp_path, "r1").read_bytes() == before
+
+
+def test_score_file_has_counts_but_no_page_text(tmp_path, monkeypatch):
+    run_cli(tmp_path, monkeypatch)
+    answer = record().model_dump(mode="json") | {"deadlines": ["2027-06-30"]}
+    (tmp_path / "answerKey.json").write_text(json.dumps({"answers": {"A": answer, "B": answer}}))
+    monkeypatch.setattr(cli, "OUT", tmp_path)
+    source = output_of(tmp_path, "r1")
+    cli.score(Namespace(input=source, scoreDir=None))
+    text = source.with_suffix(".score.json").read_text(encoding="utf-8")
+    assert json.loads(text)["kept"]["degrees"]["correct"] == 2
+    assert "Master students" not in text and URL not in text
 
 
 def test_grade_counts_values():

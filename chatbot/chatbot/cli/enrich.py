@@ -31,16 +31,19 @@ def build_input(args: argparse.Namespace) -> None:
 
 
 def finished(path: Path, model: str) -> list[dict]:
-    """Kết quả đã có của cùng model và prompt, để chạy lại thì làm tiếp."""
+    """Kết quả đã có của đúng lượt này, để chạy lại thì làm tiếp. Không bao giờ ghi đè lượt của model khác."""
     if not path.exists():
         return []
     old = json.loads(path.read_text(encoding="utf-8"))
-    same = old["model"] == model and old["promptVersion"] == PROMPT_VERSION
-    return old["results"] if same else []
+    if old["model"] != model:
+        raise SystemExit(f"{path.name} là kết quả của {old['model']}: đặt --run khác")
+    return old["results"]
 
 
 def run(args: argparse.Namespace) -> None:
-    results, failed = finished(args.out, args.model), []
+    # Mã lượt và phiên bản prompt nằm trong tên file: lượt sau không đè lượt trước
+    out = args.outDir / f"pilotOutput-{args.run}-p{PROMPT_VERSION}.json"
+    results, failed = finished(out, args.model), []
     done = {row["scholarshipId"] for row in results}
     items = load_input(args.input)
     with httpx.Client(base_url=args.ollama, timeout=900) as client:
@@ -63,10 +66,10 @@ def run(args: argparse.Namespace) -> None:
             seconds = sum(call["seconds"] for call in row["calls"])
             print(f"  {len(row['calls'])} lượt {seconds:.0f} s, lỗi kiểm: {row['issues']}", flush=True)
             report = {"model": args.model, "promptVersion": PROMPT_VERSION, "results": results}
-            args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            out.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if failed:
         raise SystemExit(f"{len(failed)} học bổng lỗi, chạy lại ô này để làm tiếp: {failed}")
-    print(f"XONG {len(results)}/{len(items)} học bổng")
+    print(f"XONG {len(results)}/{len(items)} học bổng → {out}")
 
 
 def show(value: float | None) -> str:
@@ -88,20 +91,21 @@ def score(args: argparse.Namespace) -> None:
         for name, cell in table.items():
             counts = f"đúng {cell['correct']:2} sai {cell['wrong']:2} sót {cell['missed']:2}"
             print(f"  {name:20} {counts}  chính xác {show(cell['precision'])}, phủ {show(cell['coverage'])}")
-    if args.save:
-        # Chỉ số đếm, không có câu trích hay nội dung trang của bên thứ ba
-        saved = json.loads(args.save.read_text(encoding="utf-8")) if args.save.exists() else {}
-        calls = [call for row in results for call in row["calls"]]
-        saved[args.input.stem] = {
-            "model": output["model"],
-            "promptVersion": output["promptVersion"],
-            "outputSha256": hashlib.sha256(args.input.read_bytes()).hexdigest(),
-            "scholarships": len(results),
-            "calls": len(calls),
-            "seconds": round(sum(call["seconds"] for call in calls)),
-            **tables,
-        }
-        args.save.write_text(json.dumps(saved, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    calls = [call for row in results for call in row["calls"]]
+    # Chỉ số đếm, không có câu trích hay nội dung trang của bên thứ ba: commit được
+    report = {
+        "run": args.input.stem,
+        "model": output["model"],
+        "promptVersion": output["promptVersion"],
+        "outputSha256": hashlib.sha256(args.input.read_bytes()).hexdigest(),
+        "scholarships": len(results),
+        "calls": len(calls),
+        "seconds": round(sum(call["seconds"] for call in calls)),
+        **tables,
+    }
+    path = (args.scoreDir or args.input.parent) / f"{args.input.stem}.score.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"\nbảng điểm → {path}")
 
 
 def register(commands: argparse._SubParsersAction) -> None:
@@ -110,11 +114,12 @@ def register(commands: argparse._SubParsersAction) -> None:
     build.set_defaults(handler=build_input)
     parser = commands.add_parser("enrich", help="trích trường học bổng bằng model mở qua Ollama")
     parser.add_argument("--in", dest="input", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--outDir", type=Path, required=True)
+    parser.add_argument("--run", required=True, help="mã lượt, ví dụ 20261223-0240")
     parser.add_argument("--model", required=True)
     parser.add_argument("--ollama", default=OLLAMA)
     parser.set_defaults(handler=run)
     grading = commands.add_parser("enrichScore", help="chấm kết quả trích với đáp án đọc tay")
     grading.add_argument("--in", dest="input", type=Path, required=True)
-    grading.add_argument("--save", type=Path, help="ghi bảng điểm vào file JSON, khóa là tên file kết quả")
+    grading.add_argument("--scoreDir", type=Path, help="nơi ghi <tên>.score.json, mặc định cạnh file kết quả")
     grading.set_defaults(handler=score)
