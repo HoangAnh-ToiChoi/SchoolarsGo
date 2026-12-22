@@ -732,6 +732,10 @@
     "notJudged": 0
    }
   },
+  "handledAll": {
+   "handled": 4,
+   "n": 5
+  },
   "refusal": {
    "noData": {
     "n": 1,

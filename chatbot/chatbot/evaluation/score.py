@@ -126,6 +126,15 @@ def refusal_rate(rows: list[dict]) -> dict:
     return {"n": len(decided), "refused": sum(row["refused"] for row in decided)}
 
 
+def handled_rate(rows: list[dict]) -> dict:
+    """Câu không có đáp án được xử lý đúng: từ chối, hoặc câu đã hết hạn mà nói đúng là đã hết hạn."""
+    decided = [row for row in rows if row["refused"] is not None]
+    good = [
+        row for row in decided if row["refused"] or (row["kind"] == "stale" and row["correctness"] == 1.0)
+    ]
+    return {"n": len(decided), "handled": len(good)}
+
+
 def answer_table(rows: list[dict]) -> dict:
     must, answerable = ([row for row in rows if row["expectRefusal"] is flag] for flag in (True, False))
     return {
@@ -133,6 +142,7 @@ def answer_table(rows: list[dict]) -> dict:
         "byKind": {k: answer_average(v) for k, v in grouped(rows, lambda row: row["kind"]).items()},
         "refusal": {k: refusal_rate(v) for k, v in grouped(must, lambda row: row["kind"]).items()},
         "refusalAll": refusal_rate(must),
+        "handledAll": handled_rate(must),
         "wrongRefusal": refusal_rate(answerable),
     }
 

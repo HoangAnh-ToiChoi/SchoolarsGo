@@ -277,3 +277,16 @@ def test_quota_damaged_turn_is_not_scored_as_a_refusal(tmp_path):
     assert score.quota_damaged(store.rows("understand"), store.rows("generate")) == ["cut"]
     assert [row["id"] for row in score.answer_rows(items, store, "none")] == ["ok"]
     assert [row["id"] for row in score.retrieval_rows(items, store, "none")] == ["ok"]
+
+
+def test_saying_expired_counts_as_handled_but_not_as_refusal():
+    row = {"refused": False, "correctness": 1.0, "kind": "stale"}
+    rows = [
+        row,
+        {**row, "correctness": 0.5},
+        {**row, "kind": "noData"},
+        {**row, "refused": True, "correctness": 0.0},
+        {**row, "refused": None},
+    ]
+    assert score.handled_rate(rows) == {"n": 4, "handled": 2}
+    assert score.refusal_rate(rows) == {"n": 4, "refused": 1}

@@ -57,6 +57,9 @@ def answer_section(data: dict) -> str:
     refusal = [[name, f"{row['refused']}/{row['n']}"] for name, row in data["refusal"].items()]
     total, wrong = data["refusalAll"], data["wrongRefusal"]
     refusal.append(["**Từ chối đúng, tổng**", f"{total['refused']}/{total['n']}"])
+    if handled := data.get("handledAll"):
+        label = "**Xử lý đúng câu không có đáp án** (từ chối, hoặc nói đúng là đã hết hạn)"
+        refusal.append([label, f"{handled['handled']}/{handled['n']}"])
     refusal.append(["Từ chối nhầm câu có đáp án", f"{wrong['refused']}/{wrong['n']}"])
     return table(head, rows) + "\n\n" + table(["Từ chối", "Số câu từ chối / đã chấm"], refusal)
 

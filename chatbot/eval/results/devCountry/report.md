@@ -65,6 +65,7 @@ Tiến độ: understand 47/47 · retrieve 47/47 · rerank 47/47 · generate 47/
 | outOfScope | 3/3 |
 | stale | 0/1 |
 | **Từ chối đúng, tổng** | 4/5 |
+| **Xử lý đúng câu không có đáp án** (từ chối, hoặc nói đúng là đã hết hạn) | 4/5 |
 | Từ chối nhầm câu có đáp án | 2/42 |
 
 ## Độ trễ (ghép từ các bước)
