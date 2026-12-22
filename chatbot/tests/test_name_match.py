@@ -86,6 +86,37 @@ def test_sql_search_finds_scholarship_by_name(named):
     assert search(connect, "Northfield", degree="PhD")[0] == target
 
 
+def test_named_expired_scholarship_is_returned_with_its_status(pg_connect, sample_rows):
+    base = sample_rows[0].model_copy(update={"is_active": True, "country": "Sweden", "degree": "Master"})
+    ids = [f"00000000-0000-4000-8000-0000000008{i:02d}" for i in range(3)]
+    values = [
+        ("Alba Chancellor Scholarship", "2020-01-31", False),
+        ("Alba Scholarships for Everyone", None, True),
+        ("Vela Chancellor Research Award", "2099-01-31", False),
+    ]
+    rows = [
+        base.model_copy(
+            update={"id": i, "slug": i, "title": title, "deadline": deadline, "is_active": active}
+        )
+        for i, (title, deadline, active) in zip(ids, values, strict=True)
+    ]
+    with pg_connect() as connection, connection.cursor() as cursor:
+        sync_rows(cursor, rows)
+
+    def docs(text):
+        understanding = Understanding(rewrittenVi=text, queryEn=text, intent="sql")
+        return run_tool(pg_connect, understanding, TODAY)
+
+    found = docs("Alba Chancellor Scholarship deadline")
+    assert [doc.scholarshipId for doc in found][:2] == ids[:2]
+    assert "ĐÃ HẾT HẠN" in found[0].text and "31/01/2020" in found[0].text
+    assert "HẾT HẠN" not in found[1].text
+    # Tên chung cho cả hai bản: chỉ đưa bản đang mở
+    assert [doc.scholarshipId for doc in docs("học bổng Alba")] == [ids[1]]
+    # Bị tắt nhưng chưa qua hạn: không được nói là hết hạn
+    assert ids[2] not in [doc.scholarshipId for doc in docs("Vela Chancellor Research")]
+
+
 def test_sql_search_without_a_name_is_unchanged(named):
     connect, target = named
     assert target not in search(connect, "học bổng ở Thụy Điển", country="Sweden")
