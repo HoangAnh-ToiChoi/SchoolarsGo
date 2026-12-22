@@ -1,4 +1,6 @@
 import {
+  CHAT_AI_BASIC_GUIDE,
+  CHAT_AI_BASIC_REASONS,
   CHAT_AI_EVENTS,
   CHAT_AI_HISTORY_SOURCES,
   CHAT_AI_MODES,
@@ -33,9 +35,10 @@ function toSafeSources(data) {
 
 /**
  * Trả lời một lượt đã chuẩn bị (chatAi.service.startTurn) qua SSE. `stream` = { send(event, data), signal }.
- * Người dùng chưa đồng ý dùng AI (`turn.consented` false) → luôn chế độ cơ bản.
- * Laptop trả lời được → chuyển nguyên sự kiện, Express phát `mode` khi có sự kiện đầu tiên.
- * Laptop tắt / lỗi kết nối / hàng đợi đầy / 30 s chưa có sự kiện → chế độ cơ bản (chat.service regex).
+ * Người dùng chưa đồng ý dùng AI (`turn.consented` false) → luôn chế độ cơ bản, lý do `noConsent`.
+ * Laptop trả lời được → chuyển nguyên sự kiện, Express phát `mode` "ai" khi có sự kiện đầu tiên.
+ * Laptop tắt / lỗi kết nối / 30 s chưa có sự kiện (`offline`) hoặc hàng đợi đầy (`busy`) → chế độ cơ bản (chat.service regex).
+ * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn.
  * Luôn kết thúc bằng `done { conversationId, intent, messageId }` sau khi đã lưu câu trả lời.
  */
 class ChatAiTurnService {
@@ -43,8 +46,10 @@ class ChatAiTurnService {
     // try/catch có chủ ý: SSE đã mở nên lỗi (vd. lưu DB) không thành response lỗi được, phải thành sự kiện `error`
     try {
       // Chưa đồng ý dùng AI: chỉ chế độ cơ bản, không gọi laptop
-      const reply = turn.consented ? await this.#askChatbot(turn, stream, options) : null;
-      const answer = reply ?? (await this.#answerBasic(turn, stream));
+      const reply = turn.consented
+        ? await this.#askChatbot(turn, stream, options)
+        : { basicReason: CHAT_AI_BASIC_REASONS.noConsent };
+      const answer = reply.basicReason ? await this.#answerBasic(turn, stream, reply.basicReason) : reply;
       await this.#finish(turn, answer, stream);
     } catch (err) {
       console.error('[ChatAi] lượt chat lỗi:', err.message);
@@ -56,7 +61,7 @@ class ChatAiTurnService {
     }
   }
 
-  // null = chưa có sự kiện nào từ laptop: nơi gọi dùng chế độ cơ bản
+  // { basicReason } = chưa có sự kiện nào từ laptop: nơi gọi dùng chế độ cơ bản
   async #askChatbot(turn, stream, { firstEventMs }) {
     const answer = { mode: CHAT_AI_MODES.ai, content: '', sources: [], intent: null, incomplete: false, done: false };
     const onEvent = (event, data) => this.#onEvent(event, data, answer, stream);
@@ -67,7 +72,7 @@ class ChatAiTurnService {
       onEvent,
       firstEventMs,
     });
-    if (!result.started) return null;
+    if (!result.started) return { basicReason: this.#basicReason(result.reason) };
 
     if (result.interrupted || !answer.done) this.#markBroken(answer, stream);
     return answer;
@@ -110,11 +115,16 @@ class ChatAiTurnService {
     stream.send('error', this.#errorData(chatAiErrors.CHATBOT_OFFLINE));
   }
 
-  async #answerBasic(turn, stream) {
-    const messages = [...turn.history, { role: 'user', content: turn.message }];
-    const content = await chatService.chat(messages, { userId: turn.userId });
+  // Hàng đợi đầy là laptop vẫn sống; mọi lý do khác (tắt, lỗi, quá giờ) coi như laptop không phản hồi
+  #basicReason(reason) {
+    return reason === chatAiErrors.CHATBOT_QUEUE_FULL.code ? CHAT_AI_BASIC_REASONS.busy : CHAT_AI_BASIC_REASONS.offline;
+  }
 
-    stream.send('mode', CHAT_AI_MODES.basic);
+  async #answerBasic(turn, stream, reason) {
+    const messages = [...turn.history, { role: 'user', content: turn.message }];
+    const content = await chatService.chat(messages, { userId: turn.userId, guide: CHAT_AI_BASIC_GUIDE[reason] });
+
+    stream.send('mode', { mode: CHAT_AI_MODES.basic, reason });
     stream.send('token', content);
     return { mode: CHAT_AI_MODES.basic, content, sources: [], intent: null, incomplete: false };
   }

@@ -8,6 +8,7 @@ const modelRef = mockService(srcUrl('models/chatAi.model.js'));
 const chatRef = mockService(srcUrl('services/chat.service.js'));
 const clientRef = mockService(srcUrl('services/chatbotClient.service.js'));
 const { default: chatAiTurnService } = await import('~/services/chatAiTurn.service.js');
+const { CHAT_AI_BASIC_GUIDE } = await import('~/constants/chat.js');
 
 const TURN = {
   userId: 'u1',
@@ -72,28 +73,43 @@ test('chế độ AI: một sự kiện mode, chuyển nguyên sự kiện, lưu
   });
 });
 
-test('laptop không trả lời (tắt / 503 / quá 30 s) → chế độ cơ bản bằng chat.service regex', async () => {
-  const saved = fakeModel();
-  fakeChatbot([], { started: false, reason: 'CHATBOT_QUEUE_FULL' });
-  let basicInput;
-  chatRef.current = {
-    chat: async (messages, options) => {
-      basicInput = { messages, options };
-      return 'Danh sách học bổng';
-    },
-  };
-  const stream = fakeStream();
+// Chế độ cơ bản theo từng lý do: sự kiện mode mang lý do, câu hướng dẫn (câu hỏi ngoài học bổng) đúng lý do
+for (const { name, result, reason } of [
+  { name: 'laptop tắt / quá 30 s', result: { started: false, reason: 'CHATBOT_OFFLINE' }, reason: 'offline' },
+  { name: 'hàng đợi đầy (503)', result: { started: false, reason: 'CHATBOT_QUEUE_FULL' }, reason: 'busy' },
+  { name: 'người dùng đóng tab trước khi laptop trả lời', result: { started: false, reason: 'CLIENT_CLOSED' }, reason: 'offline' },
+]) {
+  test(`${name} → chế độ cơ bản bằng chat.service regex, lý do ${reason}`, async () => {
+    const saved = fakeModel();
+    fakeChatbot([], result);
+    let basicInput;
+    chatRef.current = {
+      chat: async (messages, options) => {
+        basicInput = { messages, options };
+        return 'Danh sách học bổng';
+      },
+    };
+    const stream = fakeStream();
 
-  await chatAiTurnService.run(TURN, stream);
+    await chatAiTurnService.run(TURN, stream);
 
-  assert.deepEqual(basicInput.messages.at(-1), { role: 'user', content: TURN.message });
-  assert.deepEqual(basicInput.options, { userId: 'u1' });
-  assert.deepEqual(stream.sent, [
-    ['mode', 'basic'],
-    ['token', 'Danh sách học bổng'],
-    ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
-  ]);
-  assert.equal(saved[0].mode, 'basic');
+    assert.deepEqual(basicInput.messages.at(-1), { role: 'user', content: TURN.message });
+    assert.deepEqual(basicInput.options, { userId: 'u1', guide: CHAT_AI_BASIC_GUIDE[reason] });
+    assert.deepEqual(stream.sent, [
+      ['mode', { mode: 'basic', reason }],
+      ['token', 'Danh sách học bổng'],
+      ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
+    ]);
+    assert.equal(saved[0].mode, 'basic');
+  });
+}
+
+test('câu hướng dẫn theo lý do: chưa đồng ý mời bật AI, không lý do nào nói "nâng cấp"', () => {
+  assert.match(CHAT_AI_BASIC_GUIDE.noConsent, /bật trợ lý AI/);
+  assert.doesNotMatch(CHAT_AI_BASIC_GUIDE.noConsent, /tạm tắt|bận/);
+  assert.match(CHAT_AI_BASIC_GUIDE.offline, /tạm tắt/);
+  assert.match(CHAT_AI_BASIC_GUIDE.busy, /bận/);
+  Object.values(CHAT_AI_BASIC_GUIDE).forEach(guide => assert.doesNotMatch(guide, /nâng cấp/));
 });
 
 test('laptop báo lỗi giữa chừng → chuyển sự kiện error, lưu phần đã có với incomplete=true', async () => {
@@ -159,17 +175,24 @@ test('nguồn từ laptop được lọc: bỏ url javascript:, kind lạ; error
   assert.notEqual(error.message, '<script>');
 });
 
-test('chưa đồng ý dùng AI → không gọi laptop, chế độ cơ bản, vẫn lưu câu trả lời', async () => {
+test('chưa đồng ý dùng AI → không gọi laptop, chế độ cơ bản lý do noConsent, vẫn lưu câu trả lời', async () => {
   const saved = fakeModel();
   const calls = fakeChatbot([['token', 'không được gọi']]);
-  chatRef.current = { chat: async () => 'Trả lời cơ bản' };
+  let basicOptions;
+  chatRef.current = {
+    chat: async (messages, options) => {
+      basicOptions = options;
+      return 'Trả lời cơ bản';
+    },
+  };
   const stream = fakeStream();
 
   await chatAiTurnService.run({ ...TURN, consented: false, profile: null }, stream);
 
   assert.equal(calls.length, 0);
+  assert.equal(basicOptions.guide, CHAT_AI_BASIC_GUIDE.noConsent);
   assert.deepEqual(stream.sent, [
-    ['mode', 'basic'],
+    ['mode', { mode: 'basic', reason: 'noConsent' }],
     ['token', 'Trả lời cơ bản'],
     ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
   ]);

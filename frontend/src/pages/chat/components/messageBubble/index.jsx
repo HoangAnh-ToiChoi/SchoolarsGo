@@ -2,14 +2,14 @@ import { InformationCircleIcon } from '@heroicons/react/20/solid';
 
 import MessageText from '~/pages/chat/components/messageText';
 import SourceList from '~/pages/chat/components/sourceList';
-import { BASIC_LABEL } from '~/pages/chat/constants';
+import { getBasicModeLabel } from '~/pages/chat/helpers';
 import { cn } from '~/utils/cn';
 
-function BasicModeLabel() {
+function BasicModeLabel({ reason }) {
   return (
     <p className="mb-2 inline-flex items-center gap-1 rounded-pill bg-soon-bg px-2 py-0.5 text-label font-semibold text-soon-fg">
       <InformationCircleIcon className="size-3.5" aria-hidden="true" />
-      {BASIC_LABEL}
+      {getBasicModeLabel(reason)}
     </p>
   );
 }
@@ -27,7 +27,7 @@ export default function MessageBubble({ message, progress }) {
         )}
       >
         <span className="sr-only">{isUser ? 'Bạn hỏi:' : 'Trợ lý trả lời:'}</span>
-        {message.mode === 'basic' && <BasicModeLabel />}
+        {message.mode === 'basic' && <BasicModeLabel reason={message.basicReason} />}
         {message.content && <MessageText text={message.content} />}
         {progress}
         {message.incomplete && (

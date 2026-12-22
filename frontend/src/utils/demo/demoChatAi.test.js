@@ -26,7 +26,7 @@ describe('demoChatAi', () => {
     const { events } = buildDemoChatTurn({ message: 'hi' });
 
     assert.deepEqual(events.map((e) => e.event), ['mode', 'token', 'done']);
-    assert.equal(events[0].data, 'basic');
+    assert.deepEqual(events[0].data, { mode: 'basic', reason: 'noConsent' });
     assert.match(events[1].data, /minh họa/);
     assert.equal(events[2].data.intent, null);
     assert.equal(conversations().length, 1);

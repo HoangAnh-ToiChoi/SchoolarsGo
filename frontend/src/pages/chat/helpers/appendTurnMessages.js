@@ -23,6 +23,7 @@ export function appendTurnMessages(previous, { conversationId, scholarshipId, qu
     content: draft.content,
     sources: draft.sources,
     mode: draft.mode,
+    basicReason: draft.basicReason ?? null,
     incomplete: Boolean(draft.error),
     created_at: createdAt,
   };

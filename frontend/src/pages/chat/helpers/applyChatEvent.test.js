@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import { applyChatEvent, createDraft } from '~/pages/chat/helpers/applyChatEvent';
 
+const pickMode = ({ mode, basicReason }) => ({ mode, basicReason });
+
 function replay(events) {
   return events.reduce((draft, [event, data]) => applyChatEvent(draft, event, data), createDraft());
 }
@@ -26,6 +28,14 @@ test('lượt AI đầy đủ: chế độ, bước, chữ nối dần, nguồn,
   assert.equal(draft.content, 'Xin chào [1]');
   assert.deepEqual(draft.sources, sources);
   assert.deepEqual(draft.done, { conversationId: 'c1', intent: 'rag', messageId: 'm1' });
+});
+
+test('mode: chuỗi (ai, bản cũ basic) hoặc object kèm lý do chế độ cơ bản', () => {
+  assert.deepEqual(pickMode(replay([['mode', 'ai']])), { mode: 'ai', basicReason: null });
+  assert.deepEqual(pickMode(replay([['mode', 'basic']])), { mode: 'basic', basicReason: null });
+  assert.deepEqual(pickMode(replay([['mode', { mode: 'basic', reason: 'noConsent' }]])), { mode: 'basic', basicReason: 'noConsent' });
+  assert.deepEqual(pickMode(replay([['mode', { mode: 'basic', reason: 7 }]])), { mode: 'basic', basicReason: null });
+  assert.deepEqual(pickMode(replay([['mode', null]])), { mode: null, basicReason: null });
 });
 
 test('hàng đợi giữ vị trí tới khi có bước đầu tiên', () => {

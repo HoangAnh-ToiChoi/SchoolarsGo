@@ -89,7 +89,7 @@ const message = (role, content, extra = {}) => ({
 /**
  * Một lượt hỏi của bản demo: lưu câu hỏi (cùng clientMessageId thì không lưu lại) + câu trả lời minh họa,
  * trả danh sách sự kiện SSE theo đúng thứ tự Express phát. Lỗi trước khi mở stream → { error, status, code }.
- * Chưa đồng ý dùng AI → chế độ cơ bản như backend (mode basic, một token, không nguồn).
+ * Chưa đồng ý dùng AI → chế độ cơ bản như backend (mode basic lý do noConsent, một token, không nguồn).
  */
 export function buildDemoChatTurn(body) {
   const conversation = findOrCreateConversation(body);
@@ -106,7 +106,7 @@ export function buildDemoChatTurn(body) {
   if (!consent.chat) {
     return {
       events: [
-        { event: 'mode', data: 'basic' },
+        { event: 'mode', data: { mode: 'basic', reason: 'noConsent' } },
         { event: 'token', data: BASIC_ANSWER },
         { event: 'done', data: { conversationId: conversation.id, intent: null, messageId: reply.id } },
       ],

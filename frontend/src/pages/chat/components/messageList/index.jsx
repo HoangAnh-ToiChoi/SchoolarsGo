@@ -14,7 +14,7 @@ function TurnProgress({ draft }) {
 
 function TurnMessages({ turn }) {
   const { question, draft, streaming } = turn;
-  const reply = { role: 'assistant', content: draft.content, mode: draft.mode, sources: draft.sources };
+  const reply = { role: 'assistant', content: draft.content, mode: draft.mode, basicReason: draft.basicReason, sources: draft.sources };
   const hasReply = streaming || draft.content;
 
   return (

@@ -1,13 +1,19 @@
 // Bản nháp câu trả lời đang stream: dựng dần từ các sự kiện SSE của POST /chatAi/messages
 export function createDraft() {
-  return { mode: null, queuePosition: null, step: null, content: '', sources: [], error: null, done: null };
+  return { mode: null, basicReason: null, queuePosition: null, step: null, content: '', sources: [], error: null, done: null };
+}
+
+// `mode` là chuỗi ("ai", bản cũ "basic") hoặc { mode: 'basic', reason } khi Express kèm lý do chế độ cơ bản
+function readMode(data) {
+  if (typeof data === 'string') return { mode: data, basicReason: null };
+  return { mode: data?.mode ?? null, basicReason: typeof data?.reason === 'string' ? data.reason : null };
 }
 
 /** Áp một sự kiện SSE lên bản nháp, trả bản nháp mới (không sửa bản cũ). Sự kiện lạ → giữ nguyên. */
 export function applyChatEvent(draft, event, data) {
   switch (event) {
     case 'mode':
-      return { ...draft, mode: data };
+      return { ...draft, ...readMode(data) };
     case 'queue':
       return { ...draft, queuePosition: data?.position ?? null };
     case 'step':
