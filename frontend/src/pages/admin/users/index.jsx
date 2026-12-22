@@ -5,6 +5,7 @@ import StatusConfirmModal from '~/pages/admin/users/components/statusConfirmModa
 import UserFilters from '~/pages/admin/users/components/userFilters';
 import UserRow from '~/pages/admin/users/components/userRow';
 import { EMPTY_META } from '~/utils/constants';
+import { isQueryOffline } from '~/utils/queryStatus';
 import { USER_COLUMNS, USER_SKELETON_ROWS } from '~/pages/admin/users/constants';
 import { useUserActions, useUserFilters } from '~/pages/admin/users/hooks';
 
@@ -15,7 +16,7 @@ export default function AdminUsersPage() {
 
   const users = data?.items ?? [];
   const meta = data?.meta || EMPTY_META;
-  const isOffline = !isLoading && !error && fetchStatus === 'paused' && users.length === 0;
+  const isOffline = isQueryOffline({ isLoading, isError: Boolean(error), fetchStatus }, users.length > 0);
 
   return (
     <div className="mx-auto max-w-app p-4 sm:p-6 lg:p-10">
