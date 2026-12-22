@@ -27,11 +27,23 @@
   {
    "canned": false,
    "claimsMissing": false,
+   "correctness": 0.5,
+   "error": null,
+   "expectRefusal": false,
+   "faithfulness": 0.95,
+   "id": "g005",
+   "intentOk": true,
+   "kind": "list",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
    "correctness": null,
    "error": null,
    "expectRefusal": false,
    "faithfulness": null,
-   "id": "g005",
+   "id": "g006",
    "intentOk": true,
    "kind": "list",
    "refused": null
@@ -40,25 +52,25 @@
  "answers": {
   "all": {
    "claimsMissing": 0,
-   "correctness": 1.0,
-   "correctnessN": 2,
+   "correctness": 0.8333333333333334,
+   "correctnessN": 3,
    "errors": 0,
-   "faithfulness": 1.0,
-   "faithfulnessN": 2,
-   "intentAccuracy": 0.6666666666666666,
-   "n": 3,
+   "faithfulness": 0.9833333333333334,
+   "faithfulnessN": 3,
+   "intentAccuracy": 0.75,
+   "n": 4,
    "notJudged": 1
   },
   "byKind": {
    "list": {
     "claimsMissing": 0,
-    "correctness": 1.0,
-    "correctnessN": 1,
+    "correctness": 0.75,
+    "correctnessN": 2,
     "errors": 0,
-    "faithfulness": 1.0,
-    "faithfulnessN": 1,
+    "faithfulness": 0.975,
+    "faithfulnessN": 2,
     "intentAccuracy": 1.0,
-    "n": 2,
+    "n": 3,
     "notJudged": 1
    },
    "single": {
@@ -79,7 +91,7 @@
    "refused": 0
   },
   "wrongRefusal": {
-   "n": 2,
+   "n": 3,
    "refused": 0
   }
  },
@@ -88,8 +100,8 @@
   "excludedRateLimited": 0,
   "parts": {
    "firstToken": {
-    "n": 3,
-    "p50": 3382.0,
+    "n": 4,
+    "p50": 2250.7,
     "p95": 13939.5
    },
    "firstToken:rag": {
@@ -98,13 +110,13 @@
     "p95": 13939.5
    },
    "firstToken:sql": {
-    "n": 2,
-    "p50": 1943.8000000000002,
+    "n": 3,
+    "p50": 2250.7,
     "p95": 3382.0
    },
    "total": {
-    "n": 3,
-    "p50": 3568.9,
+    "n": 4,
+    "p50": 2328.5,
     "p95": 13946.6
    },
    "total:rag": {
@@ -113,19 +125,19 @@
     "p95": 13946.6
    },
    "total:sql": {
-    "n": 2,
-    "p50": 2245.3,
+    "n": 3,
+    "p50": 2328.5,
     "p95": 3568.9
    }
   }
  },
  "progress": {
   "generate": [
-   3,
+   4,
    47
   ],
   "judge": [
-   2,
+   3,
    47
   ],
   "rerank": [
