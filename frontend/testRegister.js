@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMainThread } from 'node:worker_threads';
 
-// Chạy: node --import ./testRegister.js --test 'src/**/*.test.js' (script `npm test` đã có sẵn). Chỉ dùng cho test.
+// Chạy: node --import ./testRegister.js --test 'tests/**/*.test.js' (script `npm test` đã có sẵn). Chỉ dùng cho test.
 // Cho `node --test` hiểu code FE viết theo kiểu Vite: alias `~/` = src/, import không đuôi, import theo thư mục (index.js),
 // và `import.meta.env` (Vite thay lúc build; chạy bằng Node thì là undefined).
 // Một file làm hai việc: luồng chính đăng ký chính file này làm hook; Node chạy hook ở luồng riêng nên ở đó chỉ dùng resolve / load.

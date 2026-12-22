@@ -7,10 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src/ vite.config.js testRegister.js --ext .js,.jsx",
-    "lint:fix": "eslint src/ vite.config.js testRegister.js --ext .js,.jsx --fix",
+    "lint": "eslint src/ tests/ vite.config.js testRegister.js --ext .js,.jsx",
+    "lint:fix": "eslint src/ tests/ vite.config.js testRegister.js --ext .js,.jsx --fix",
     "build:pages": "vite build --mode pages",
-    "test": "node --import ./testRegister.js --test \"src/**/*.test.js\"",
+    "test": "node --import ./testRegister.js --test \"tests/**/*.test.js\"",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed"
   },

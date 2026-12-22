@@ -15,7 +15,10 @@ frontend/src/
   components/          ui/ (shadcn) · common/ · admin/ (khung bảng trang quản trị) · application/ · scholarship/ · scholarshipFilter/ · legacy/ (code mới không dùng)
   hooks/ services/     TanStack Query dùng chung · <nhóm>.service.js gọi API qua utils/apiClient
   store/slices/ utils/ Redux: auth, comparison, ui · cn, format, scholarship, application, security, palette, demo/
+frontend/tests/        test hàm thuần (npm test), cây thư mục y như src: src/pages/x/helpers/getY.js ↔ tests/pages/x/helpers/getY.test.js
 ```
+
+- **Không để file `.test.js` trong `src/`** (hook `test-location` chặn). Test import hàm cần kiểm bằng `~/…`, không `../`.
 
 - Mỗi trang / component / layout là **một thư mục có `index.jsx`**.
 - Import bằng `~/`, không `../`. Thứ tự: thư viện ngoài → `~/layouts`, `~/components` → `~/hooks` → `~/utils`, `~/store`, `~/services`.

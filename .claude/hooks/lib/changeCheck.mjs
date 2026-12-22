@@ -6,7 +6,9 @@ import { checkFile, formatFindings, newFindings } from './conventions.mjs';
 
 const SOURCE_FILE = /^(backend|frontend)\/src\//;
 const SERVICE_FILE = /^backend\/src\/services\/(.+)\.js$/;
-const HELPER_FILE = /^(frontend\/src\/.+\/helpers\/)(?!index\.js$)([^/]+?)(?<!\.test)\.js$/;
+// Test FE nằm ở frontend/tests/, cùng đường dẫn như trong src (helpers/ chỉ chứa hàm, không để file test)
+const HELPER_FILE = /^frontend\/src\/(.+\/helpers\/)(?!index\.js$)([^/]+?)\.js$/;
+const MISPLACED_TEST = /^frontend\/src\/.+\.test\.js$/;
 const SHARED_FE_FILE = /^frontend\/src\/(utils|hooks)\/([^/]+?)(?<!\.test)\.js$/;
 // Hạ tầng toàn app dùng trực tiếp từ main.jsx (không thuộc trang hay layout nào)
 const SINGLE_USE_INFRA = new Set(['frontend/src/utils/sentry.js']);
@@ -28,7 +30,7 @@ export function conventionProblems(files, { readBase, readHead }) {
   return problems;
 }
 
-/** Service BE mới phải có test nhắc tới nó; hàm mới trong helpers/ FE phải có .test.js cạnh nó (R9). */
+/** Service BE mới phải có test nhắc tới nó; hàm mới trong helpers/ FE phải có test cùng đường dẫn trong frontend/tests/ (R9). */
 export function missingTestProblems(files, { readBase, readHead, testSources }) {
   const problems = [];
   for (const relPath of files) {
@@ -40,9 +42,16 @@ export function missingTestProblems(files, { readBase, readHead, testSources }) 
       problems.push(`- ${relPath} [service-test] Service mới chưa có test trong backend/tests/contracts/ (đúng, đầu vào sai, không tìm thấy).`);
     }
 
+    if (MISPLACED_TEST.test(relPath)) {
+      problems.push(`- ${relPath} [test-location] Test FE đặt ở frontend/tests/ cùng đường dẫn như trong src, không để trong src/.`);
+      continue;
+    }
+
     const helper = relPath.match(HELPER_FILE);
-    if (helper && readHead(`${helper[1]}${helper[2]}.test.js`) === null) {
-      problems.push(`- ${relPath} [helper-test] R9: hàm thuần mới chưa có ${helper[2]}.test.js cạnh nó.`);
+    if (!helper) continue;
+    const testPath = `frontend/tests/${helper[1]}${helper[2]}.test.js`;
+    if (readHead(testPath) === null) {
+      problems.push(`- ${relPath} [helper-test] R9: hàm thuần mới chưa có test ở ${testPath}.`);
     }
   }
   return problems;
