@@ -1,35 +1,26 @@
 {
  "date": "2026-12-23",
- "records": 258,
- "withPages": 228,
- "todo": 21,
- "pages": 267,
+ "records": 343,
+ "withPages": 310,
+ "todo": 62,
+ "pages": 356,
  "quotes": {
-  "ok": 1178,
-  "noPage": 174,
-  "notFound": 49
+  "ok": 1539,
+  "noPage": 214,
+  "notFound": 61
  },
  "failures": {
-  "bị chặn (HTTP 429)": 1,
-  "robots.txt trả 403, coi như không cho phép": 11,
   "trang quá lớn": 3,
   "bị chặn (HTTP 403)": 4,
+  "robots.txt trả 403, coi như không cho phép": 13,
   "chuyển hướng sang trang khác": 3,
+  "HTTP 404": 3,
   "robots.txt không cho phép": 1,
-  "lỗi mạng (ConnectError)": 1,
   "HTTP 406": 2,
   "ngừng host: robots.txt trả 403, coi như không cho phép": 3,
-  "HTTP 404": 1
+  "lỗi mạng (ConnectError)": 1
  },
  "noPages": [
-  {
-   "title": "Erasmus Mundus GLOBE: Erasmus Mundus Joint Master in Global Change Ecology and Biodiversity Management",
-   "why": "bị chặn (HTTP 429)"
-  },
-  {
-   "title": "Erasmus Mundus IMSISS: International Master in Security, Intelligence and Strategic Studies",
-   "why": "robots.txt trả 403, coi như không cho phép"
-  },
   {
    "title": "KAIST – hỗ trợ toàn phần cho sinh viên quốc tế bậc đại học",
    "why": "trang quá lớn"
@@ -39,7 +30,7 @@
    "why": "bị chặn (HTTP 403)"
   },
   {
-   "title": "Erasmus Mundus EMAI: Erasmus Mundus Joint Master In Artificial Intelligence",
+   "title": "Dundee Vice Chancellor's South East Asia Postgraduate Scholarship (tháng 1/2027)",
    "why": "bị chặn (HTTP 403)"
   },
   {
@@ -48,10 +39,6 @@
   },
   {
    "title": "DAAD EPOS – MSc Geography of Environmental Risks and Human Security, UNU-EHS và Đại học Bonn",
-   "why": "robots.txt trả 403, coi như không cho phép"
-  },
-  {
-   "title": "Erasmus Mundus GLOCAL: Global Markets, Local Creativities",
    "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
@@ -75,8 +62,16 @@
    "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
+   "title": "ECU ASEAN International Scholarship 2027",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
    "title": "DAAD EPOS – Chương trình sau đại học định hướng phát triển (thông tin chung)",
    "why": "chuyển hướng sang trang khác"
+  },
+  {
+   "title": "Học bổng Asian Foundation (アジア留学生奨学財団)",
+   "why": "HTTP 404"
   },
   {
    "title": "DAAD EPOS – MSc Agricultural Economics, Đại học Hohenheim",
@@ -91,12 +86,12 @@
    "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
-   "title": "Monash International Tuition Scholarship (MITS)",
-   "why": "robots.txt trả 403, coi như không cho phép"
+   "title": "Học bổng Hiroshima International Center cho du học sinh",
+   "why": "HTTP 404"
   },
   {
-   "title": "Erasmus Mundus EU4M: Erasmus Mundus Master Course in Mechatronics",
-   "why": "lỗi mạng (ConnectError)"
+   "title": "Monash International Tuition Scholarship (MITS)",
+   "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
    "title": "Học bổng Hoa ngữ của Bộ Giáo dục Đài Loan",
@@ -105,6 +100,14 @@
   {
    "title": "Học bổng Đài Loan của Bộ Giáo dục Đài Loan",
    "why": "HTTP 406"
+  },
+  {
+   "title": "Hanyang International Excellence Awards (đang học)",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Waseda SPSE – Reserved Scholarship for Successful International Examinees",
+   "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
    "title": "Australia Awards Scholarships (Việt Nam)",
@@ -123,12 +126,20 @@
    "why": "bị chặn (HTTP 403)"
   },
   {
+   "title": "Essex International Undergraduate Scholarship",
+   "why": "lỗi mạng (ConnectError)"
+  },
+  {
    "title": "Singapore International Graduate Award (SINGA)",
    "why": "HTTP 404"
   },
   {
    "title": "Deakin Vice-Chancellor's International Scholarship",
    "why": "ngừng host: robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Waseda SPSE – Global Leader International Student Scholarship",
+   "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
    "title": "National Scholarship Programme (Xlô-va-ki-a)",

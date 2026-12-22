@@ -1,5 +1,25 @@
 [
  {
+  "scholarshipId": "002cf336-078f-575e-92cf-e1f6364a8fee",
+  "title": "Erasmus Mundus IMSISS: International Master in Security, Intelligence and Strategic Studies",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "009ad392-6d47-5a69-acd3-fb5697cf8d92",
   "title": "Erasmus Mundus Europubhealth+: Europubhealth+│European Master in Public Health",
   "provider": null,
@@ -44,6 +64,52 @@
    }
   },
   "texts": {}
+ },
+ {
+  "scholarshipId": "015e9417-1527-5701-b443-6b414e8c1736",
+  "title": "Học bổng Iwatani Naoji cho du học sinh cao học",
+  "provider": null,
+  "country": "Japan",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Học viên cao học tự túc, sống ở Nhật tại ngày 01/04/2027, gồm cả người sắp nhập học",
+     "Khoa học tự nhiên, kỹ thuật, nông nghiệp; không gồm y và dược",
+     "Dưới 30 tuổi với thạc sĩ, dưới 35 tuổi với tiến sĩ"
+    ],
+    "quoteVerified": true
+   },
+   "requirements": {
+    "value": [
+     "Tự nộp trên trang web của quỹ"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "150.000 yên mỗi tháng, tối đa 2 năm từ 4/2027"
+    ],
+    "quoteVerified": true
+   }
+  }
  },
  {
   "scholarshipId": "01797917-9358-5325-9c14-1930a108433a",
@@ -373,6 +439,151 @@
   }
  },
  {
+  "scholarshipId": "0340e4b1-7024-5cf6-9ddd-93b906c23306",
+  "title": "Erasmus Mundus EUROPHOTONICS: EUROPHOTONICS",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "http://www.europhotonics.org/wordpress/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "http://www.europhotonics.org/wordpress/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "http://www.europhotonics.org/wordpress/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "http://www.europhotonics.org/wordpress/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "http://www.europhotonics.org/wordpress/",
+    "sources": [
+     "http://www.europhotonics.org/wordpress/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "036599c7-147f-58d4-aed6-4745eac5c7e6",
+  "title": "Erasmus Mundus TERRA: European Masters in Earthen Architecture and Construction",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 6.5,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://msc-terra.org/applications/"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 25800.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://msc-terra.org/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://msc-terra.org/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://msc-terra.org/applications/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://msc-terra.org/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://msc-terra.org/",
+    "sources": [
+     "https://msc-terra.org/"
+    ]
+   }
+  },
+  "texts": {
+   "requirements": {
+    "value": [
+     "Muốn xin học bổng EU phải nộp ngay đợt 1"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "038605cc-5e1f-5734-9701-8f0387ec020c",
+  "title": "Erasmus Mundus GLOCAL: Global Markets, Local Creativities",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "0458b2dc-ce28-5911-a8fb-2581094f72e6",
   "title": "Erasmus Mundus ME3-4S: Erasmus Mundus Joint Master in Management and Engineering of Environment and Energy for a Sustainable Future",
   "provider": null,
@@ -418,6 +629,57 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "0475b6ac-8fc0-5226-9604-a4e2605b0541",
+  "title": "Erasmus Mundus RADMEP: Radiation and its Effects on MicroElectronics and Photonics Technologies",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-09",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://master-radmep.org/deadlines/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://master-radmep.org/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://master-radmep.org/deadlines/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://master-radmep.org/",
+    "sources": [
+     "https://master-radmep.org/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "0530651c-d4ad-59f1-8970-4a33cc7ffa8c",
@@ -573,6 +835,103 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "08d656ce-6fe6-569c-be64-996d2ded1361",
+  "title": "Erasmus Mundus MULTIPHASE: Multiphase Systems for Sustainable Engineering",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.multiphase-master.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.multiphase-master.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2026/2028",
+    "sources": [
+     "https://www.multiphase-master.eu/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.multiphase-master.eu/",
+    "sources": [
+     "https://www.multiphase-master.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "09a1f58d-8e22-5a12-90e0-2384a98f1728",
+  "title": "Erasmus Mundus SERP: Erasmus Mundus Joint Master's programme in Surface, Electro, Radiation, and Photo-chemistry",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-12",
+      "appliesTo": "class of 2026-2028",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-serp.com/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://master-serp.com/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2026/2028",
+    "sources": [
+     "https://master-serp.com/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://master-serp.com/",
+    "sources": [
+     "https://master-serp.com/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "09f33467-c6db-5980-8bb1-628d571123b5",
@@ -1022,6 +1381,110 @@
   "texts": {}
  },
  {
+  "scholarshipId": "139e12c2-bf19-5a47-84ca-91bd68416d64",
+  "title": "VU Global Research Scholarship",
+  "provider": null,
+  "country": "Australia",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 20.0,
+      "unit": "%",
+      "appliesTo": "tuition fees"
+     }
+    ],
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2026/2027",
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://www.vu.edu.au/apply-to-study/how-to-apply/international-applicants",
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Sinh viên quốc tế bắt đầu thạc sĩ nghiên cứu hoặc tiến sĩ"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Giảm 20% học phí toàn khóa nghiên cứu"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "13b101ff-0aa0-540e-a629-98cbc4539e7c",
+  "title": "University of Oregon ICSP Tuition Scholarship",
+  "provider": null,
+  "country": "United States",
+  "recurring": null,
+  "fields": {
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/",
+    "sources": [
+     "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Xét theo nhu cầu tài chính, học lực và khả năng trình bày"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Giảm một phần học phí"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "14a25b0c-bdd6-5012-9d0a-8309776eee06",
   "title": "Erasmus Mundus EMABG: European Master in Animal Biodiversity and Genomics",
   "provider": null,
@@ -1104,12 +1567,101 @@
   }
  },
  {
+  "scholarshipId": "15d1405b-0e57-598f-85ec-e67ae51f6daa",
+  "title": "Anne van den Ban Fund – Đại học Wageningen",
+  "provider": null,
+  "country": "Netherlands",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "applicationUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Không đồng thời có quốc tịch EU"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Sinh hoạt phí và học phí trong 24 tháng"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "1668adac-c751-506c-aea7-2fd133882066",
   "title": "Erasmus Mundus EPS: European Politics and Society: Václav Havel Joint Master Degree",
   "provider": null,
   "country": "Europe",
   "recurring": true,
   "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://epsmaster.eu/admissions/"
+    ]
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://epsmaster.eu/admissions/"
+    ]
+   },
    "degrees": {
     "status": "autoApproved",
     "value": [
@@ -1120,11 +1672,9 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
-    "value": true,
-    "sources": [
-     "https://epsmaster.eu/"
-    ]
+    "status": "pending",
+    "value": null,
+    "sources": []
    },
    "cycle": {
     "status": "autoApproved",
@@ -1141,7 +1691,14 @@
     ]
    }
   },
-  "texts": {}
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Có bằng cử nhân ngành phù hợp"
+    ],
+    "quoteVerified": true
+   }
+  }
  },
  {
   "scholarshipId": "1851e6c2-9be8-523f-bab0-2dcce3bd5da9",
@@ -1738,6 +2295,95 @@
   }
  },
  {
+  "scholarshipId": "1e49a77d-5360-5630-9321-f8dcf0ae8002",
+  "title": "DAAD Helmut-Schmidt-Programme – MA Peace and Conflict Studies, Đại học Magdeburg",
+  "provider": null,
+  "country": "Germany",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
+   },
+   "minGpa": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 2.5,
+      "scale": 5.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 992.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html",
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Khoảng 992 euro mỗi tháng"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "1f737150-b28c-5268-bbad-3f20008ed242",
   "title": "ASEAN-China Young Leaders Scholarship (ACYLS)",
   "provider": "Chính phủ Trung Quốc, ASEAN",
@@ -2234,6 +2880,31 @@
   "texts": {}
  },
  {
+  "scholarshipId": "255f26a2-2655-52b8-90a2-d70d0fa53d81",
+  "title": "Erasmus Mundus RE_PLAY: RE_PLAY: EUROPEAN JOINT MASTERS IN GAMES",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "25d144c3-d10a-5412-9394-e765439aedce",
   "title": "VLIR-UOS ICP Connect: Master of Science in Nutrition and Food Systems",
   "provider": "VLIR-UOS và Đại học Ghent",
@@ -2285,6 +2956,101 @@
    "benefits": {
     "value": [
      "Học phí, đi lại, bảo hiểm và sinh hoạt phí"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "26afb256-6914-5267-b693-f96282a42a4d",
+  "title": "Maastricht University NL-High Potential Scholarship",
+  "provider": null,
+  "country": "Netherlands",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   },
+   "minGpa": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 7.5,
+      "scale": 10.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 20150.0,
+      "unit": "EUR",
+      "appliesTo": "13 months"
+     },
+     {
+      "value": 38750.0,
+      "unit": "EUR",
+      "appliesTo": "25 months"
+     },
+     {
+      "value": 700.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   },
+   "applicationUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "18 suất toàn phần, gồm miễn học phí và trợ cấp tháng"
     ],
     "quoteVerified": true
    }
@@ -2468,6 +3234,102 @@
     "value": [
      "Phí đào tạo, chăm sóc y tế, sinh hoạt phí hằng tháng",
      "Vé máy bay một lượt đi và về"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "283f101d-0a08-51f8-b17c-f54ce2240133",
+  "title": "Erasmus Mundus SMACCs: MSc in Smart Cities and Communities",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.smaccs.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.smaccs.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.smaccs.eu/",
+    "sources": [
+     "https://www.smaccs.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "28ca379b-167f-5295-a84f-c0f1802ab37a",
+  "title": "Học bổng KDDI Foundation cho du học sinh cao học",
+  "provider": null,
+  "country": "Japan",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Phải đang học ở Nhật, hệ thạc sĩ hoặc tiến sĩ chính quy, cả khi nộp và khi nhận",
+     "Không quá 35 tuổi tại ngày 01/04/2026"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "100.000 yên mỗi tháng, trong 6 tháng hoặc 1 năm từ 4/2026"
     ],
     "quoteVerified": true
    }
@@ -2658,24 +3520,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
-    "value": [
-     {
-      "date": "2027-04-20",
-      "appliesTo": "",
-      "general": true
-     }
-    ],
+    "status": "pending",
+    "value": null,
     "sources": [
-     "https://nitori-shougakuzaidan.com/application"
+     "https://nitori-shougakuzaidan.com/application",
+     "https://www.kobe-u.ac.jp/sites/default/files/doc-section/2026-03/nitori_guideline_2026.pdf"
     ]
    },
    "cycle": {
-    "status": "autoApproved",
-    "value": "2027",
-    "sources": [
-     "https://nitori-shougakuzaidan.com/application"
-    ]
+    "status": "pending",
+    "value": null,
+    "sources": []
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -2688,7 +3543,8 @@
   "texts": {
    "eligibility": {
     "value": [
-     "Phải đang học ở Nhật theo diện tự túc, bậc đại học hoặc cao học"
+     "Phải đang học ở Nhật theo diện tự túc, bậc đại học hoặc cao học",
+     "Kỳ 2026: đại học không quá 24 tuổi, thạc sĩ không quá 26 tuổi"
     ],
     "quoteVerified": true
    },
@@ -2828,6 +3684,62 @@
   }
  },
  {
+  "scholarshipId": "32decb9e-229a-52a5-b68f-8014cf483c4f",
+  "title": "Swansea International Excellence Scholarships",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 5000.0,
+      "unit": "GBP",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Giảm tối đa 5.000 bảng học phí"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "3946f193-09e6-506d-9718-ca9e86f18da3",
   "title": "Học bổng Ito Foundation cho du học sinh bậc thạc sĩ",
   "provider": null,
@@ -2861,6 +3773,45 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "3a9e50c1-c570-51ae-a153-7796947f62b2",
+  "title": "Erasmus Mundus EPOG-JM: Economic POlicies for the Global bifurcation - Joint Master",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-27",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.epog.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.epog.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.epog.eu/",
+    "sources": [
+     "https://www.epog.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "3d325366-493e-51d9-a118-9e17811f1f56",
@@ -3053,6 +4004,117 @@
   "texts": {}
  },
  {
+  "scholarshipId": "3f7672dd-fe25-57d3-87be-d524da8a033a",
+  "title": "Bath School of Management – Scholarship for Academic Excellence",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 10000.0,
+      "unit": "GBP",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Giảm 10.000 bảng học phí"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "402b1f72-e2ac-5d91-8a56-132483e3f912",
+  "title": "Học bổng Kamenori Foundation (thạc sĩ)",
+  "provider": null,
+  "country": "Japan",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "amounts": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Tốt nghiệp đại học tại trường được chỉ định ở Nhật tháng 3/2026 và học tiếp thạc sĩ cùng trường",
+     "Kỳ 2026 không nhận nước đang có người nhận học bổng, trong đó có Việt Nam"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "200.000 yên mỗi tháng, tối đa 2 năm"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "407f68e8-6a36-5a5e-b3d5-7ba532bb2c72",
   "title": "York International Undergraduate Scholarship",
   "provider": null,
@@ -3118,6 +4180,40 @@
    "benefits": {
     "value": [
      "Hỗ trợ 5.000 bảng mỗi năm học toàn thời gian"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "40c45528-aab0-5c79-ad61-f9f40d79da38",
+  "title": "Học bổng Kato Asao International",
+  "provider": null,
+  "country": "Japan",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Phải đang học ở Nhật, hệ thạc sĩ chính quy, diện tự túc",
+     "Quốc tịch một nước châu Á"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "130.000 yên mỗi tháng trong 2 năm, từ 4/2026"
     ],
     "quoteVerified": true
    }
@@ -3249,6 +4345,117 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "44b0ed92-d769-5194-b520-9ebc880fecf1",
+  "title": "Bath School of Management – Dream Big Fly High",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-04",
+      "appliesTo": "September 2027",
+      "general": false
+     },
+     {
+      "date": "2027-04-08",
+      "appliesTo": "September 2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 15000.0,
+      "unit": "GBP",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Giảm 15.000 bảng học phí"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "451adcbc-457c-5c08-bd66-2879633e865b",
+  "title": "Erasmus Mundus MultiDiverse: Erasmus Mundus Joint Master in Multilingualism and Cultural Diversity",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.multidiverse.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.multidiverse.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.multidiverse.eu/",
+    "sources": [
+     "https://www.multidiverse.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "45588a77-9695-5155-a955-f2425904b229",
@@ -3472,13 +4679,13 @@
     "value": [
      "Phải đang học ở Nhật, tại tỉnh Fukuoka, theo diện tự túc và đến từ châu Á"
     ],
-    "quoteVerified": false
+    "quoteVerified": true
    },
    "benefits": {
     "value": [
-     "20.000 yên mỗi tháng trong 1 năm; nhà tài trợ có thể tiếp tục tới khi tốt nghiệp"
+     "20.000 yên mỗi tháng"
     ],
-    "quoteVerified": false
+    "quoteVerified": true
    }
   }
  },
@@ -3916,6 +5123,59 @@
   "texts": {}
  },
  {
+  "scholarshipId": "51db88ed-3f8b-5fb9-a9c3-a677243e3de4",
+  "title": "Erasmus Mundus iPSRS: Intelligent Photonics for Security Reliability Sustainability and Safety",
+  "provider": null,
+  "country": "Europe",
+  "recurring": true,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.master-photonics4security.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.master-photonics4security.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2024/2030",
+    "sources": [
+     "https://www.master-photonics4security.eu/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://master-photonics4security.eu/apply-to-our-programme/",
+    "sources": [
+     "https://www.master-photonics4security.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.master-photonics4security.eu/",
+    "sources": [
+     "https://www.master-photonics4security.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "52040f09-51cb-5bce-98e6-9f97a815ea15",
   "title": "Erasmus Mundus MICROSCOM: Erasmus Mundus Joint Master Degree in Advanced Microscopy with Artificial Intelligence",
   "provider": null,
@@ -4170,6 +5430,26 @@
   }
  },
  {
+  "scholarshipId": "564fb295-f586-5753-9e9c-852b7018cf00",
+  "title": "Erasmus Mundus EU4M: Erasmus Mundus Master Course in Mechatronics",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "56963322-c100-51e7-9459-9bf1d411b3da",
   "title": "TaiwanICDF Higher Education Scholarship 2027",
   "provider": "TaiwanICDF",
@@ -4237,6 +5517,52 @@
   }
  },
  {
+  "scholarshipId": "580717b5-22d0-5484-af0a-2667647d9872",
+  "title": "Học bổng Toa cho du học sinh châu Á (東亜留学生育友会)",
+  "provider": null,
+  "country": "Japan",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Đến từ một nước hoặc vùng châu Á",
+     "Không nhận học bổng khác từ 150.000 yên mỗi tháng trở lên"
+    ],
+    "quoteVerified": true
+   },
+   "requirements": {
+    "value": [
+     "Tải đơn về và gửi thẳng tới quỹ qua bưu điện"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "30.000 yên mỗi tháng trong 1 năm, từ 4/2027",
+     "Khoảng 10 suất trên toàn Nhật Bản"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "5885e6f0-64f5-5cec-8fe7-aa8d88271c9c",
   "title": "Học bổng Okazaki Kaheita (thạc sĩ tại Nhật, dành cho Việt Nam)",
   "provider": null,
@@ -4281,6 +5607,62 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "596aff52-7f34-515f-8b42-6f35bb1e97b0",
+  "title": "Erasmus Mundus GroundwatCh: Groundwater and Global Change - Impacts and Adaptation",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-03",
+      "appliesTo": "non-European applicants",
+      "general": false
+     },
+     {
+      "date": "2027-02-07",
+      "appliesTo": "European applicants",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.groundwatermaster.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.groundwatermaster.eu/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.groundwatermaster.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.groundwatermaster.eu/",
+    "sources": [
+     "https://www.groundwatermaster.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "5a825452-132d-55a7-a1ac-9e0c37e9f616",
@@ -4469,6 +5851,52 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "5be8eff4-aa3b-5101-b676-add2ee9edf8e",
+  "title": "Erasmus Mundus SpaceMed: Erasmus Mundus Joint Master in Physiology and Medicine of Humans in Space and Extreme Environment",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-21",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://space-med.eu"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://space-med.eu"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://space-med.eu"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://space-med.eu",
+    "sources": [
+     "https://space-med.eu"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "5d8364cf-4a80-588e-970c-73e94f36ba86",
@@ -4670,6 +6098,101 @@
   }
  },
  {
+  "scholarshipId": "6026e769-e6e2-5862-9bd3-4fdd55ce8442",
+  "title": "Học bổng Ajinomoto ASEAN+ONE (thạc sĩ tại Nhật, dành cho Việt Nam)",
+  "provider": null,
+  "country": "Vietnam",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2026-03-06",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "Research Student"
+     },
+     {
+      "value": 180000.0,
+      "unit": "JPY",
+      "appliesTo": "Master’s Course Student"
+     }
+    ],
+    "sources": [
+     "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2026",
+    "sources": [
+     "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026",
+    "sources": [
+     "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Nộp được khi còn ở Việt Nam, dành cho sinh viên Việt Nam",
+     "Ngành sinh học, công nghệ thực phẩm, nông nghiệp hoặc dinh dưỡng",
+     "Dưới 35 tuổi"
+    ],
+    "quoteVerified": true
+   },
+   "requirements": {
+    "value": [
+     "Nộp tại văn phòng khoa của trường trong danh sách"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Năm nghiên cứu sinh dự bị: 150.000 yên mỗi tháng",
+     "Hai năm thạc sĩ: 180.000 yên mỗi tháng",
+     "Trả toàn bộ phí thi, phí nhập học và học phí",
+     "Vé máy bay một chiều từ Việt Nam sang Nhật"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "609e243b-daae-5f37-9c01-2c86cac6aaed",
   "title": "University of Tokyo Fellowship (GSFS)",
   "provider": null,
@@ -4763,6 +6286,65 @@
     "value": [
      "Miễn học phí, bảo hiểm y tế, chỗ ở",
      "Vé máy bay một lượt đi và về"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "6250f2c2-c8c3-54af-bf1f-abf96b84b07b",
+  "title": "DAAD Helmut-Schmidt-Programme – MA Development and Governance, Đại học Duisburg-Essen",
+  "provider": null,
+  "country": "Germany",
+  "recurring": null,
+  "fields": {
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 6.5,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.uni-due.de/ma-dev-gov/scholarships.php"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.uni-due.de/ma-dev-gov/scholarships.php"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.uni-due.de/ma-dev-gov/scholarships.php"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.uni-due.de/ma-dev-gov/scholarships.php",
+    "sources": [
+     "https://www.uni-due.de/ma-dev-gov/scholarships.php"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Ứng viên giỏi từ châu Phi, Mỹ Latinh, Nam Á và Đông Nam Á"
+    ],
+    "quoteVerified": true
+   },
+   "requirements": {
+    "value": [
+     "Người Việt phải nộp chứng chỉ APS"
     ],
     "quoteVerified": true
    }
@@ -4924,6 +6506,52 @@
   }
  },
  {
+  "scholarshipId": "638ec841-e76a-5a62-a416-f851a2c2b835",
+  "title": "Erasmus Mundus IMQP: International Master in Quaternary and Prehistory",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-03-02",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://quaternaryprehistory.eu/admissions"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://quaternaryprehistory.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://quaternaryprehistory.eu/admissions"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://quaternaryprehistory.eu/",
+    "sources": [
+     "https://quaternaryprehistory.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "63d7889f-1ded-5ebf-b1b6-222a2fb219ce",
   "title": "Học bổng trao đổi Hiệp định đi Séc 2026 (Bộ GD&ĐT)",
   "provider": "Chính phủ Séc và Bộ GD&ĐT",
@@ -4963,6 +6591,48 @@
     "value": "https://www.fipdes.eu/",
     "sources": [
      "https://www.fipdes.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "640b6da3-b537-52cb-bd15-e44c58c22295",
+  "title": "Erasmus Mundus TFMASA: Transfers-Fluids-Materials Aeronautical Sustainable Applications",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://tfmasa.com/key-dates-admission/"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://tfmasa.com/key-dates-admission/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://tfmasa.com/",
+    "sources": [
+     "https://tfmasa.com/"
     ]
    }
   },
@@ -5231,6 +6901,33 @@
   }
  },
  {
+  "scholarshipId": "6c28e306-69bb-5358-9155-7171db8e4d0d",
+  "title": "Erasmus Mundus IMFSE: International Master of Science in Fire Safety Engineering",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://imfse.be/",
+    "sources": [
+     "https://imfse.be/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "6ead584a-00b5-563b-883b-3e2d7ec7ce11",
   "title": "Học bổng Toyota Tsusho cho du học sinh (JEES)",
   "provider": null,
@@ -5268,6 +6965,45 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "6f4a1e3a-9b2c-51ff-974c-dcc0abcaf927",
+  "title": "Erasmus Mundus CoDaS: Communications Engineering and Data Science",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-05",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.unite-codas-master.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.unite-codas-master.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.unite-codas-master.eu/",
+    "sources": [
+     "https://www.unite-codas-master.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "701b83b1-6fa8-5ae9-bfba-0d1e88cd06cb",
@@ -5317,6 +7053,42 @@
      "Học phí cao học tối đa 2.500.000 yên tổng cộng",
      "Vé khứ hồi sang Nhật",
      "Tối đa 2 năm với thạc sĩ"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "7037d301-80e5-515b-9bc8-5f01d9208fdc",
+  "title": "University of Oregon Division of Global Engagement Endowed Scholarships",
+  "provider": null,
+  "country": "United States",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/",
+    "sources": [
+     "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Từ 1.000 đến 12.000 USD"
     ],
     "quoteVerified": true
    }
@@ -5373,6 +7145,132 @@
    "requirements": {
     "value": [
      "Người Việt phải nộp chứng chỉ APS"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "751ddae0-17bd-5230-b602-6ccd4f9dcac4",
+  "title": "Erasmus Mundus MULTICOM: Data Science of Human Multimodal Communication: European and International Joint Masters Degree",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-12",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://multicom-em.eu/how-to-apply"
+    ]
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 7.5,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://multicom-em.eu/how-to-apply"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://multicom-em.eu/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://apply.multicom-em.eu/",
+    "sources": [
+     "https://multicom-em.eu/how-to-apply"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://multicom-em.eu/",
+    "sources": [
+     "https://multicom-em.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "7576af7a-96f9-5139-8f03-fb6b94b1543e",
+  "title": "Bath School of Management – Scholarship for Outstanding Individual",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 10000.0,
+      "unit": "GBP",
+      "appliesTo": "School of Management MSc"
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Giảm 10.000 bảng học phí"
     ],
     "quoteVerified": true
    }
@@ -5525,6 +7423,147 @@
   }
  },
  {
+  "scholarshipId": "77aa52a5-57e0-5af9-b033-ab710e35693c",
+  "title": "Erasmus Mundus MIPDaL: MASTER IN INTELLECTUAL PROPERTY AND DATA LAW",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://mipdal.eu/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://mipdal.eu/",
+    "sources": [
+     "https://mipdal.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "78cae04f-1f92-5c16-9d21-f769d62bf7d0",
+  "title": "Erasmus Mundus REM Plus Plus: Renewable Energy in the Marine environment",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "794ae0ca-a37e-5b57-8a2a-6dea1fa35f34",
+  "title": "Học bổng Heiwa Nakajima cho du học sinh",
+  "provider": null,
+  "country": "Japan",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Phải đang học ở Nhật, tại một trường đại học, khi nộp",
+     "Vẫn học hệ chính quy tại trường đó vào tháng 4/2027"
+    ],
+    "quoteVerified": true
+   },
+   "requirements": {
+    "value": [
+     "Nộp qua trường, quỹ không nhận hồ sơ cá nhân"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Đại học 170.000 yên, cao học 200.000 yên mỗi tháng",
+     "Cấp 1 năm, từ 4/2027 tới 3/2028"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "79cb2ba9-1519-590a-ab23-e93526cca8f5",
+  "title": "Erasmus Mundus GREENANO: Joint Master's in Nanomaterials for Green and Digital Transitions",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.greenanomaster.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.greenanomaster.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.greenanomaster.eu/",
+    "sources": [
+     "https://www.greenanomaster.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "7cc82c43-c7af-551f-bfab-7ed8ce101b64",
   "title": "IUJ Nakayama 90, 70, 50, 30",
   "provider": null,
@@ -5674,6 +7713,52 @@
     "quoteVerified": false
    }
   }
+ },
+ {
+  "scholarshipId": "80b55c24-26a6-5e65-818f-d08d4821cd19",
+  "title": "Erasmus Mundus IMIM: International Master in Innovative Medicine",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-04",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.innovativemedicine.eu/home"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.innovativemedicine.eu/home"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.innovativemedicine.eu/home"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.innovativemedicine.eu/home",
+    "sources": [
+     "https://www.innovativemedicine.eu/home"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "80c19a33-6ea7-50bc-b107-60f382a1b1c8",
@@ -5946,6 +8031,83 @@
   }
  },
  {
+  "scholarshipId": "83a3f116-892c-5e32-ab8c-b7185e1c315b",
+  "title": "Học bổng ASEAN của Tokio Marine Kagami Memorial Foundation",
+  "provider": null,
+  "country": "Japan",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2026-04-02",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 180000.0,
+      "unit": "JPY",
+      "appliesTo": "master's program"
+     },
+     {
+      "value": 200000.0,
+      "unit": "JPY",
+      "appliesTo": "doctoral program"
+     }
+    ],
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2026",
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Phải đang học ở Nhật hoặc sắp nhập học bậc cao học",
+     "Quốc tịch một nước ASEAN",
+     "Thạc sĩ không quá 30 tuổi, tiến sĩ không quá 35 tuổi"
+    ],
+    "quoteVerified": true
+   },
+   "requirements": {
+    "value": [
+     "Nộp qua phòng phụ trách của trường"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "180.000 yên mỗi tháng với thạc sĩ, 200.000 yên với tiến sĩ",
+     "Cấp tới hết thời gian học chuẩn"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "83e22164-1acc-5b58-9e0d-b55e9d1d677a",
   "title": "Erasmus Mundus BIM A+: European Master in Building Information Modelling",
   "provider": null,
@@ -6016,6 +8178,147 @@
   "texts": {}
  },
  {
+  "scholarshipId": "8691dcd2-98e0-5009-92f2-d7a9b1d62059",
+  "title": "Kent International Scholarships, tháng 9/2027",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 5000.0,
+      "unit": "GBP",
+      "appliesTo": "all markets"
+     }
+    ],
+    "sources": [
+     "https://www.kent.ac.uk/international/international-scholarships"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master",
+     "Bachelor"
+    ],
+    "sources": [
+     "https://www.kent.ac.uk/international/international-scholarships"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.kent.ac.uk/international/international-scholarships"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.kent.ac.uk/international/international-scholarships",
+    "sources": [
+     "https://www.kent.ac.uk/international/international-scholarships"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Tối đa 5.000 bảng"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "87779317-463a-5d69-9fe3-e02679cff2d1",
+  "title": "Erasmus Mundus SITeS-JM: Sustainable Information Technologies for Societies Joint Masters",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "899ac9d4-a41c-573b-a84b-91202f6e0b64",
+  "title": "Erasmus Mundus EMAI: Erasmus Mundus Joint Master In Artificial Intelligence",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "899b00fc-9e58-504f-8b8d-1b9855f7cdcf",
+  "title": "Học bổng quận Shinjuku (Tokyo) cho du học sinh",
+  "provider": null,
+  "country": "Japan",
+  "recurring": true,
+  "fields": {
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2026",
+    "sources": [
+     "https://www.city.shinjuku.lg.jp/tabunka/file02_00001.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.city.shinjuku.lg.jp/tabunka/file02_00001.html",
+    "sources": [
+     "https://www.city.shinjuku.lg.jp/tabunka/file02_00001.html"
+    ]
+   }
+  },
+  "texts": {
+   "requirements": {
+    "value": [
+     "Nộp qua phòng phụ trách của trường, khoảng giữa tháng 5 tới đầu tháng 6"
+    ],
+    "quoteVerified": false
+   },
+   "benefits": {
+    "value": [
+     "240.000 yên mỗi năm, khoảng 15 suất"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "8a0fe87a-917e-5096-8279-9e805b16aaa8",
   "title": "Erasmus Mundus WOCC: International Master in Contemporary Challenges in the World of Work",
   "provider": null,
@@ -6040,6 +8343,35 @@
    }
   },
   "texts": {}
+ },
+ {
+  "scholarshipId": "8a4753cd-f518-5587-b152-c87285782ad1",
+  "title": "Học bổng Hirose International cho du học sinh châu Á",
+  "provider": null,
+  "country": "Japan",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Phải đang học ở Nhật, hệ chính quy bậc đại học hoặc cao học",
+     "Quốc tịch một nước châu Á từ Ấn Độ về phía đông",
+     "Không quá 30 tuổi tại ngày 01/04/2026"
+    ],
+    "quoteVerified": true
+   }
+  }
  },
  {
   "scholarshipId": "8a8f7119-2b06-5df9-8ee9-f693283b7935",
@@ -6469,6 +8801,68 @@
   }
  },
  {
+  "scholarshipId": "918d6afa-6a29-542f-811a-d6f6a2eff57a",
+  "title": "Vingroup Scholarships tại ANU",
+  "provider": null,
+  "country": "Australia",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://science.anu.edu.au/study/scholarships/vingroup-scholarships"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://science.anu.edu.au/study/scholarships/vingroup-scholarships",
+    "sources": [
+     "https://science.anu.edu.au/study/scholarships/vingroup-scholarships"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Học phí, sinh hoạt phí, bảo hiểm, vé máy bay và phí visa"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "9202e5b7-c526-581d-a5af-9443f2b49eb2",
+  "title": "Reading Master's Excellence Scholarship 2027/28",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Sinh viên đóng học phí quốc tế"
+    ],
+    "quoteVerified": false
+   },
+   "requirements": {
+    "value": [
+     "Xét tự động theo kết quả bằng trước"
+    ],
+    "quoteVerified": false
+   }
+  }
+ },
+ {
   "scholarshipId": "928b5cce-002b-5131-bbce-e313b7315fdd",
   "title": "Erasmus Mundus MAiSI: Erasmus Mundus Joint Master Degree in Sports Ethics and Integrity",
   "provider": null,
@@ -6496,6 +8890,37 @@
     "value": "https://www.maisi-project.eu/",
     "sources": [
      "https://www.maisi-project.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "94634725-30a6-598c-b0a3-d56e00692aa8",
+  "title": "Erasmus Mundus i-MESC: Interdisciplinarity in Materials for Energy Storage and Conversion",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://i-mesc.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://i-mesc.eu/",
+    "sources": [
+     "https://i-mesc.eu/"
     ]
    }
   },
@@ -6659,6 +9084,73 @@
   }
  },
  {
+  "scholarshipId": "97cac6b4-6737-568e-8fcf-1b654b5786f3",
+  "title": "University of Wollongong Country Scholarship",
+  "provider": null,
+  "country": "Australia",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 20.0,
+      "unit": "%",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.uow.edu.au/study/scholarships/international/country-scholarship/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Bachelor",
+     "Master"
+    ],
+    "sources": [
+     "https://www.uow.edu.au/study/scholarships/international/country-scholarship/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.uow.edu.au/study/scholarships/international/country-scholarship/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.uow.edu.au/study/scholarships/international/country-scholarship/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.uow.edu.au/study/scholarships/international/country-scholarship/",
+    "sources": [
+     "https://www.uow.edu.au/study/scholarships/international/country-scholarship/"
+    ]
+   }
+  },
+  "texts": {
+   "requirements": {
+    "value": [
+     "Tự động nhận khi được mời nhập học"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Giảm 20% học phí trong thời gian tối thiểu của khóa"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "9825d63d-334e-5dd7-9297-6f60a368f8c5",
   "title": "France Excellence (Đại sứ quán Pháp tại Việt Nam)",
   "provider": "Đại sứ quán Pháp tại Việt Nam",
@@ -6770,12 +9262,76 @@
   }
  },
  {
+  "scholarshipId": "98f8d6e3-4646-5efa-9bf9-cf33bde6a999",
+  "title": "Erasmus Mundus RESCO: Renewable Energy and Sustainable COnstruction, RESCO",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://resco-master.eu/admission/deadlines/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "http://resco-master.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://resco-master.eu/admission/deadlines/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "http://resco-master.eu/",
+    "sources": [
+     "http://resco-master.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "998fe7a4-f320-5906-b735-720276da097e",
   "title": "Erasmus Mundus LAWGID: Law and Gender, Intersectionality and Diversity",
   "provider": null,
   "country": "Europe",
   "recurring": null,
   "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/"
+    ]
+   },
    "amounts": {
     "status": "autoApproved",
     "value": [
@@ -6798,11 +9354,18 @@
      "https://lawgid.ius.bg.ac.rs/"
     ]
    },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/"
+    ]
+   },
    "cycle": {
     "status": "autoApproved",
     "value": "2027/2028",
     "sources": [
-     "https://lawgid.ius.bg.ac.rs/"
+     "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/"
     ]
    },
    "officialUrl": {
@@ -6977,6 +9540,149 @@
   }
  },
  {
+  "scholarshipId": "a07c6078-1eb4-5e2b-b974-4d3c1293528c",
+  "title": "Victoria University – Đề án 89 (tiến sĩ)",
+  "provider": null,
+  "country": "Australia",
+  "recurring": null,
+  "fields": {
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Công dân Việt Nam"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "a0cd25eb-b589-5a7b-84b4-6e5c3194a290",
+  "title": "Erasmus Mundus GEM: Geo-Information Science and Earth Observation for Environmental Modelling and Management",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.gem-msc.eu/apply-to-gem/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.gem-msc.eu/apply-to-gem/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.gem-msc.eu/",
+    "sources": [
+     "https://www.gem-msc.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "a18e4795-b7ac-5d77-ac13-30215ea4b64d",
+  "title": "NL Scholarship – Đại học Wageningen",
+  "provider": null,
+  "country": "Netherlands",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "minGpa": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 80.0,
+      "scale": 100.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 5000.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "5.000 euro, không phải toàn phần"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "a23911d5-0cba-5483-8cf9-3332cde5c5c6",
   "title": "KDI School – MIPD Scholarship",
   "provider": null,
@@ -7084,6 +9790,28 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "a2f455b8-fd26-5d11-8268-b4128a4319ef",
+  "title": "Erasmus Mundus EU-CORE: EUropean master on COntrol of Renewable Energy systems",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://master-eu-core.ec-nantes.fr",
+    "sources": [
+     "https://master-eu-core.ec-nantes.fr"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "a396a077-e700-5ebc-af02-d3a94f95bd6b",
@@ -7285,6 +10013,48 @@
   }
  },
  {
+  "scholarshipId": "a6ba8560-3540-58dd-8b23-6183719b71b3",
+  "title": "Erasmus Mundus EMPHID: Erasmus Mundus Joint Master Degree on Public Health in Disaster",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2026-12-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://masterpublichealthdisasters.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2025/2027",
+    "sources": [
+     "https://masterpublichealthdisasters.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://masterpublichealthdisasters.eu/",
+    "sources": [
+     "https://masterpublichealthdisasters.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "a6c4127c-2e28-533e-b81c-e6f3032505d5",
   "title": "Erasmus Mundus LIVE_Innov: Leading International Vaccinology Education for Innovation",
   "provider": null,
@@ -7392,6 +10162,55 @@
   }
  },
  {
+  "scholarshipId": "a86c3deb-faa7-544b-a075-9f21633ba888",
+  "title": "Victoria University Block Model International Scholarship",
+  "provider": null,
+  "country": "Australia",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 30.0,
+      "unit": "%",
+      "appliesTo": "first year tuition"
+     }
+    ],
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "applicationUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Giảm tối đa 30% học phí năm đầu"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "a928e9da-8236-5170-ab02-ae04f7b1b393",
   "title": "Học bổng ICCR (Chính phủ Ấn Độ)",
   "provider": "ICCR, Chính phủ Ấn Độ",
@@ -7445,6 +10264,35 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "ab41d989-fdca-57db-b193-258f6b75cdf8",
+  "title": "Erasmus Mundus Neurasmus: Erasmus Mundus Joint Master Programme in Neuroscience",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.neurasmus.u-bordeaux.fr/admission/key-dates-admission/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.neurasmus.u-bordeaux.fr/",
+    "sources": [
+     "https://www.neurasmus.u-bordeaux.fr/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "ac090cfb-f1cf-581e-81af-461589067f76",
@@ -8622,7 +11470,7 @@
     "value": [
      {
       "value": 6.0,
-      "scale": null,
+      "scale": 9.0,
       "appliesTo": ""
      }
     ],
@@ -8679,6 +11527,42 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "bd5e1b45-8970-5ba6-a8da-a60802bf219b",
+  "title": "Erasmus Mundus HYGIEIA: Health and Wellbeing across the Lifespan",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.hygieiamaster.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.hygieiamaster.eu/",
+    "sources": [
+     "https://www.hygieiamaster.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "bd87c466-2010-5759-a5db-96579aec99c5",
@@ -9208,11 +12092,37 @@
   "country": "Japan",
   "recurring": null,
   "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2026-05-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
+    ]
+   },
    "cycle": {
     "status": "autoApproved",
     "value": "2026",
     "sources": [
-     "https://sakata-agriculture.or.jp/scholarship/"
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
     ]
    },
    "officialUrl": {
@@ -9239,6 +12149,78 @@
    "benefits": {
     "value": [
      "1.200.000 yên mỗi năm, không hoàn trả"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "c45d0c4e-0e25-5431-85a9-a1f0589070ed",
+  "title": "Victoria University STEM Accommodation Scholarship",
+  "provider": null,
+  "country": "Australia",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 15548.0,
+      "unit": "AUD",
+      "appliesTo": "undergraduate"
+     },
+     {
+      "value": 8502.0,
+      "unit": "AUD",
+      "appliesTo": "postgraduate"
+     }
+    ],
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Bachelor",
+     "Master"
+    ],
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://www.vu.edu.au/apply-to-study/how-to-apply/international-applicants",
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Xét theo kết quả học tập trước đó"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Miễn phí chỗ ở một năm (bậc đại học)"
     ],
     "quoteVerified": true
    }
@@ -9433,6 +12415,24 @@
   "country": "Europe",
   "recurring": null,
   "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "LTU",
+      "general": false
+     },
+     {
+      "date": "2027-02-15",
+      "appliesTo": "UPC, UdS, UL, MUL, UNIPD",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.eusmat.net/international-studies/master/amase/application/deadlines/"
+    ]
+   },
    "degrees": {
     "status": "autoApproved",
     "value": [
@@ -9606,6 +12606,59 @@
   }
  },
  {
+  "scholarshipId": "c787f1cf-4b0d-55b0-a25c-793fd7aeb0b9",
+  "title": "Erasmus Mundus IPCVai: Image Processing and Computer Vision ai",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-02",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "http://ipcv.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "http://ipcv.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "http://ipcv.eu/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://ipcv.eu/application-and-selection/apply-now/",
+    "sources": [
+     "http://ipcv.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "http://ipcv.eu/",
+    "sources": [
+     "http://ipcv.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "c7977cef-ebea-582e-9303-1dc27782876e",
   "title": "TU/e Scholarship for Excellence (vi mạch)",
   "provider": null,
@@ -9737,6 +12790,83 @@
   }
  },
  {
+  "scholarshipId": "c977c92b-247b-5b1a-a3d1-400dd9732ebf",
+  "title": "Birmingham Business School Masters Scholarship",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-03-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 25000.0,
+      "unit": "GBP",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Có thư mời nhập học và cư trú ngoài Trung Quốc, Ấn Độ"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Tối đa 25.000 bảng"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "ca0ad08a-91e1-5023-87a3-d3e82315da4c",
   "title": "POSCO Global Scholarship tại POSTECH",
   "provider": null,
@@ -9802,6 +12932,48 @@
    }
   },
   "texts": {}
+ },
+ {
+  "scholarshipId": "cbefde8e-891d-534d-9a8a-3eaf1074ab15",
+  "title": "DAAD EPOS – MSc Integrated Urbanism and Sustainable Design (IUSD), Stuttgart và Ain Shams",
+  "provider": null,
+  "country": "Germany",
+  "recurring": null,
+  "fields": {
+   "minIelts": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "applicationUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "requirements": {
+    "value": [
+     "Nộp trước 29/07 của năm trước khi nhập học"
+    ],
+    "quoteVerified": true
+   }
+  }
  },
  {
   "scholarshipId": "cc32d598-a21c-5f39-a0ad-310c457eacc3",
@@ -9916,6 +13088,46 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "ccc5b49a-ce5e-5a22-bd28-e20b2f74947e",
+  "title": "Erasmus Mundus IMARC: International Master's in Advanced Research in Criminology",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.internationalmastercriminology.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.internationalmastercriminology.eu/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://www.eur.nl/en/esl/apply-imarc",
+    "sources": [
+     "https://www.internationalmastercriminology.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.internationalmastercriminology.eu/",
+    "sources": [
+     "https://www.internationalmastercriminology.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "ccfcc4c0-8b05-5a52-b23e-25fa33da02d8",
@@ -10176,6 +13388,26 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "cfb5d266-a56b-5db4-b9e3-eb46237e41db",
+  "title": "Erasmus Mundus SuCat: Sustainable Catalysis",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "cfeefdbc-eab1-5601-a6e5-9fe0cd3d0539",
@@ -10569,6 +13801,59 @@
   }
  },
  {
+  "scholarshipId": "d410407b-cacf-58e8-a07a-4af53991724b",
+  "title": "Swansea Thrive Bursary",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 4000.0,
+      "unit": "GBP",
+      "appliesTo": "new self-funding international postgraduate taught students"
+     }
+    ],
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Giảm 4.000 bảng học phí"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "d46bee0c-e9e3-54e6-b5a1-16ab04dfe353",
   "title": "ARES International Training Scholarships (Bỉ)",
   "provider": "ARES (Bỉ)",
@@ -10788,6 +14073,87 @@
   }
  },
  {
+  "scholarshipId": "d7cc21a7-c2a2-5e4a-9384-c4e044778b4e",
+  "title": "Bath GREAT Scholarship Vietnam 2027",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 10000.0,
+      "unit": "GBP",
+      "appliesTo": "Vietnam"
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Một suất 10.000 bảng cho sinh viên Việt Nam"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "d83860c7-3d2a-50eb-8dbe-4da10644f1a7",
+  "title": "Erasmus Mundus ResponseAbleFutures: Response_Able Futures; A European Joint Masters in Design and Care",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "d87a493d-eeb5-5412-a0ce-ee59c8295f6f",
   "title": "Türkiye Scholarships (Türkiye Bursları)",
   "provider": "Chính phủ Thổ Nhĩ Kỳ",
@@ -10836,6 +14202,112 @@
    "benefits": {
     "value": [
      "Học phí, chỗ ở, bảo hiểm y tế và hỗ trợ tài chính"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "d9582c92-925b-554b-8cb4-8c8e45d8eb28",
+  "title": "Erasmus Mundus FilmMemory: FilmMemory - Joint Master of Arts in European Film Heritage, History and Cultures",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.filmmemory.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.filmmemory.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.filmmemory.eu/",
+    "sources": [
+     "https://www.filmmemory.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "d9b1299a-8f1f-5264-9834-f1006c322ff1",
+  "title": "DAAD Helmut-Schmidt-Programme – MPP, Willy Brandt School, Đại học Erfurt",
+  "provider": null,
+  "country": "Germany",
+  "recurring": null,
+  "fields": {
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 6.5,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://jobs.uni-erfurt.de/en/jobposting/077d130c22d3d5f5bb1e14d3fcb343ed1f0485912/apply",
+    "sources": [
+     "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme",
+    "sources": [
+     "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Dành cho ứng viên từ châu Phi, Mỹ Latinh, phần lớn châu Á và một số nước châu Âu"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Sinh hoạt phí và miễn học phí"
     ],
     "quoteVerified": true
    }
@@ -11011,6 +14483,33 @@
    }
   },
   "texts": {}
+ },
+ {
+  "scholarshipId": "dbcc8475-25c9-54f5-8cd7-0beecdf88b3f",
+  "title": "Erasmus Mundus GLOBE: Erasmus Mundus Joint Master in Global Change Ecology and Biodiversity Management",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Có bằng cử nhân khoa học hoặc tương đương, tối thiểu 180 ECTS"
+    ],
+    "quoteVerified": false
+   }
+  }
  },
  {
   "scholarshipId": "ddb445b2-494d-5fbd-bf08-bb7744764077",
@@ -11509,6 +15008,46 @@
   }
  },
  {
+  "scholarshipId": "e8a4415a-64be-55ad-88d9-3c98d21419d8",
+  "title": "Học bổng Fujii International cho du học sinh châu Á",
+  "provider": null,
+  "country": "Japan",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Quốc tịch một nước châu Á có trong bản hướng dẫn",
+     "Đại học không quá 25 tuổi, thạc sĩ không quá 30, tiến sĩ không quá 35"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "50.000 yên mỗi tháng từ 4/2027",
+     "Tối đa 3 năm đại học, 2 năm thạc sĩ hoặc 3 năm tiến sĩ"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
   "scholarshipId": "e8c3d530-6591-5043-9187-bb235bfd35e5",
   "title": "JASSO Honors Scholarship đặt trước qua kỳ thi EJU",
   "provider": null,
@@ -11653,6 +15192,59 @@
    "benefits": {
     "value": [
      "Giảm 8.000 bảng"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "ea137213-01dc-596e-ae0b-4c0a1c2ea275",
+  "title": "Erasmus Mundus STRAINS: European master in Advanced Solid Mechanics",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-03",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.master-strains.eu/how-to-apply/application-procedure"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.master-strains.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2026/2027",
+    "sources": [
+     "https://www.master-strains.eu/how-to-apply/application-procedure"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.master-strains.eu/",
+    "sources": [
+     "https://www.master-strains.eu/"
+    ]
+   }
+  },
+  "texts": {
+   "requirements": {
+    "value": [
+     "Tiếng Anh tối thiểu B2"
     ],
     "quoteVerified": true
    }
@@ -11810,6 +15402,138 @@
   }
  },
  {
+  "scholarshipId": "eca7e6d3-f9c7-50b8-a137-f79aefeeb875",
+  "title": "Surrey Vietnam Merit Scholarship – kỳ tháng 9/2027",
+  "provider": null,
+  "country": "United Kingdom",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
+   },
+   "minGpa": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": 10.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 10000.0,
+      "unit": "GBP",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://forms.cloud.microsoft/pages/responsepage.aspx?id=kyaQa3QQqkCeIdiURqLrtfOWE42xqjZBh8MyD7JVYwtUQ0pUR0pIS0ZEOFoyMFE0NUUyN0YwOUc1QiQlQCN0PWcu&route=shorturl",
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Mang hộ chiếu Việt Nam và đang sống ở Việt Nam"
+    ],
+    "quoteVerified": true
+   },
+   "requirements": {
+    "value": [
+     "Phải có thư mời nhập học của Surrey trước khi nộp"
+    ],
+    "quoteVerified": true
+   },
+   "benefits": {
+    "value": [
+     "Giảm 10.000 bảng học phí"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "ed03b405-416d-5da5-8d21-f7b355a55574",
+  "title": "Erasmus Mundus DENSYS 2.0: Decentralised Smart Energy Systems 2.0",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-27",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://densys.univ-lorraine.fr/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://densys.univ-lorraine.fr/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://densys.univ-lorraine.fr/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://densys.univ-lorraine.fr/",
+    "sources": [
+     "https://densys.univ-lorraine.fr/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "ee391466-10e7-5a17-9244-b9e984d54a27",
   "title": "Học bổng Kyoto City International Foundation",
   "provider": null,
@@ -11861,6 +15585,65 @@
    "benefits": {
     "value": [
      "50.000 yên mỗi tháng, tối đa 1 năm"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "ef75aa76-d08a-56dc-9169-7854ded17d71",
+  "title": "Yonsei International Companion Scholarship",
+  "provider": null,
+  "country": "South Korea",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 2000000.0,
+      "unit": "KRW",
+      "appliesTo": "Master's Program"
+     },
+     {
+      "value": 3000000.0,
+      "unit": "KRW",
+      "appliesTo": "Doctoral Program"
+     }
+    ],
+    "sources": [
+     "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do",
+    "sources": [
+     "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Học viên quốc tế toàn thời gian vào theo diện tuyển sinh quốc tế"
     ],
     "quoteVerified": true
    }
@@ -11961,6 +15744,77 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "f2120509-112b-55a5-937e-ba9b215b394d",
+  "title": "Erasmus Mundus NORISK: International Masters in Risk Assessment and Management of Civil Infrastructures",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://msc-norisk.org/"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 9000.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     },
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://msc-norisk.org/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://msc-norisk.org/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://msc-norisk.org/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://msc-norisk.org/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://msc-norisk.org/",
+    "sources": [
+     "https://msc-norisk.org/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "f3b9064d-b528-53da-a545-da5cd1797d67",
@@ -12175,6 +16029,60 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "fb020b1d-08bb-5549-b379-036be42fa2fd",
+  "title": "Erasmus Mundus EMLE: European Master in Law and Economics",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2026-12-31",
+      "appliesTo": "Non-European applicants",
+      "general": false
+     },
+     {
+      "date": "2027-01-15",
+      "appliesTo": "European applicants",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://emle.org/application-for-the-emle-2027-2028-open/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "http://www.emle.org/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://apply.emle.org/",
+    "sources": [
+     "https://emle.org/application-for-the-emle-2027-2028-open/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "http://www.emle.org/",
+    "sources": [
+     "http://www.emle.org/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "fb2f9487-67c4-5f90-ac3f-69e5b19e6c60",
@@ -12401,6 +16309,45 @@
   }
  },
  {
+  "scholarshipId": "fdc0fa7a-989b-599b-bd2b-dd358e3d7109",
+  "title": "Erasmus Mundus DEAI: Data Engineering and Artificial Intelligence",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-11",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://deai.ulb.be/applications-now-open-new-online-application-system-available/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://deai.ulb.be/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://deai.ulb.be/",
+    "sources": [
+     "https://deai.ulb.be/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "fe62b320-0cc2-5f43-8581-9163210e9972",
   "title": "Global Korea Scholarship - Bậc đại học (GKS-U)",
   "provider": "Chính phủ Hàn Quốc (NIIED)",
@@ -12434,6 +16381,32 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "fe63b929-7499-52b8-9ff7-b15ae1885ae0",
+  "title": "Erasmus Mundus EMOTION: European Master of Science in Skin Health and Care",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "http://www.emotion-master.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "http://www.emotion-master.eu/",
+    "sources": [
+     "http://www.emotion-master.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "fe9c6348-2298-5e57-a7ca-a6a88a62e25b",
