@@ -1,0 +1,169 @@
+"""Trích dữ liệu làm giàu: tách văn bản, chọn link chính thức, bộ kiểm bằng code, vòng sửa, chấm điểm."""
+
+import json
+from datetime import date
+
+import httpx
+import pytest
+
+from chatbot.crawl.official import choose_official, is_form, subpages
+from chatbot.crawl.text import page_text, plain
+from chatbot.enrich.check import check, dates_in, numbers_in, years_in
+from chatbot.enrich.extract import extract_one
+from chatbot.enrich.grade import grade, total, years
+from chatbot.enrich.record import Extracted, is_closed
+
+URL = "https://uni.edu/award"
+PAGE = """## Global Award 2027/2028
+Applications close on 30 June 2027. The award pays £10,000 towards tuition for Master students.
+Applicants need IELTS 6.5. [Apply now](https://apply.uni.edu/x)"""
+
+
+def record(**changes) -> Extracted:
+    quotes = {
+        "degrees": "for Master students",
+        "deadlines": "Applications close on 30 June 2027",
+        "deadlineStatus": "Applications close on 30 June 2027",
+        "minIelts": "Applicants need IELTS 6.5",
+        "amounts": "The award pays £10,000",
+        "cycle": "Global Award 2027/2028",
+    }
+    values = {
+        "degrees": ["Master"],
+        "deadlines": [{"kind": "application", "date": "2027-06-30"}],
+        "deadlineStatus": "announced",
+        "minIelts": [{"value": 6.5}],
+        "amounts": [{"value": 10000, "unit": "GBP"}],
+        "cycle": "2027/2028",
+        "applicationUrl": "https://apply.uni.edu/x",
+        "evidence": {name: [{"url": URL, "quote": quote}] for name, quote in quotes.items()},
+    }
+    return Extracted(**(values | changes))
+
+
+def test_page_text_keeps_headings_and_links_and_drops_menus():
+    html = """<nav>Menu</nav><main><h2>Who&nbsp;can apply</h2><ul><li>Vi\u00adetnam</li></ul>
+    <p>See <a href="/how">how to <b>apply</b></a></p><script>x()</script></main><footer>chân</footer>"""
+    text = page_text(html, "https://uni.edu/a/")
+    assert text == "## Who can apply\n- Vietnam\nSee [how to apply](https://uni.edu/how)"
+    assert plain(text) == "Who can apply Vietnam See how to apply"
+
+
+def test_small_article_box_is_not_the_content():
+    html = f"<div>{'nội dung chính ' * 60}</div><article>Bài liên quan</article>"
+    assert page_text(html, URL).startswith("nội dung chính")
+
+
+def test_official_link_prefers_the_website_section_over_adverts_and_forms():
+    links = [
+        {
+            "url": "https://apply.uni.edu/x",
+            "text": "Apply",
+            "reasons": ["chữ apply", "tên miền trường / cơ quan"],
+        },
+        {"url": "https://uni.edu/how", "text": "admission", "reasons": ["chữ apply"]},
+        {"url": "https://trust.org/award", "text": "https://trust.org/award", "reasons": []},
+    ]
+    text = (
+        "[admission](https://uni.edu/how)\nWebsite:\nLink: [https://trust.org/award](https://trust.org/award)"
+    )
+    assert choose_official(links, "Global Award", text)["url"] == "https://trust.org/award"
+    assert choose_official(links, "Global Award")["url"] == "https://uni.edu/how"
+    assert is_form("https://forms.cloud.microsoft/x")
+
+
+def test_subpages_stay_on_the_site():
+    text = (
+        "[Eligibility](https://uni.edu/e#top) [Deadline](https://other.org/d) [Contact](https://uni.edu/c)\n"
+        "[How to apply](https://uni.edu/a.pdf) [Key dates](https://www.uni.edu/dates)"
+    )
+    assert subpages(text, URL) == ["https://uni.edu/e", "https://www.uni.edu/dates"]
+
+
+def test_dates_numbers_years():
+    assert dates_in("by June 3rd, 2026 or 30 Sept 2026, not 31 February 2026; 2027-01-15") >= {
+        date(2026, 6, 3),
+        date(2027, 1, 15),
+    }
+    assert numbers_in("£10,000 and 6.5.") == {10000, 6.5}
+    assert years_in("2026-27") == years_in("2026/2027") == {2026, 2027}
+
+
+def test_check_accepts_a_proven_record():
+    assert check(record(), {URL: PAGE}) == []
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        ({"evidence": {}}, "degrees: có giá trị nhưng không có câu trích"),
+        (
+            {"deadlines": [{"kind": "application", "date": "2027-07-30"}]},
+            "2027-07-30 không có trong câu trích",
+        ),
+        ({"minIelts": [{"value": 7}]}, "số 7 không có trong câu trích"),
+        ({"cycle": "2025/2026"}, "cycle: năm không có"),
+        ({"applicationUrl": "https://evil.example"}, "applicationUrl: link không có"),
+    ],
+)
+def test_check_reports_unproven_values(changes, expected):
+    assert any(expected in issue for issue in check(record(**changes), {URL: PAGE}))
+
+
+def test_check_rejects_invented_quotes_and_pages():
+    bad = record().model_dump(mode="json")
+    bad["evidence"]["degrees"][0]["quote"] = "for PhD students"
+    bad["evidence"]["cycle"][0]["url"] = ""
+    issues = check(Extracted(**bad), {URL: PAGE})
+    assert "degrees: câu trích không có nguyên văn trong trang" in issues
+    assert "cycle: bằng chứng dẫn trang không có trong nguồn" in issues
+
+
+def test_closed_needs_an_announced_past_date():
+    assert is_closed(record(), date(2027, 7, 1))
+    assert not is_closed(record(), date(2027, 6, 30))
+    assert not is_closed(record(deadlineStatus="varies"), date(2028, 1, 1))
+
+
+def reply(quote: str) -> dict:
+    empty = {
+        name: [] for name in ("deadlines", "eligibility", "requirements", "benefits", "minIelts", "minGpa")
+    }
+    output = {
+        **empty, "degrees": ["Master"], "deadlineStatus": None, "eligibleForVietnam": None,
+        "amounts": [],
+        "fields": [], "cycle": None, "applicationUrl": None,
+        "evidence": [{"field": "degrees", "page": 1, "quote": quote}],
+    }  # fmt: skip
+    return {"message": {"content": json.dumps(output)}, "eval_count": 5}
+
+
+@pytest.mark.parametrize(("second", "kept"), [("for Master students", ["Master"]), ("bịa lần nữa", [])])
+def test_model_fixes_once_then_unproven_fields_are_dropped(second, kept):
+    bodies, answers = [], [reply("câu bịa"), reply(second)]
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=answers[len(bodies) - 1])
+
+    item = {"scholarshipId": "s", "title": "T", "pages": [{"url": URL, "kind": "official", "text": PAGE}]}
+    with httpx.Client(transport=httpx.MockTransport(handler), base_url="http://ollama") as client:
+        row = extract_one(client, "m", item)
+    assert len(bodies) == 2 and "câu trích không có nguyên văn" in bodies[1]["messages"][-1]["content"]
+    assert row["kept"]["degrees"] == kept
+
+
+def test_grade_counts_values():
+    answer = {
+        "degrees": ["Master", "PhD"], "deadlines": ["2027-06-30"], "deadlineStatus": "varies",
+        "eligibleForVietnam": True, "minIelts": [], "minGpa": [],
+        "amounts": [{"value": 10000, "unit": "GBP"}],
+        "cycle": "2027-28", "applicationUrl": None, "skip": ["applicationUrl"],
+    }  # fmt: skip
+    cells = grade(record(), answer)
+    assert cells["degrees"] == {"correct": 1, "wrong": 0, "missed": 1}
+    assert cells["deadlineStatus"] == {"correct": 0, "wrong": 1, "missed": 1}
+    assert cells["cycle"]["correct"] == 1 and "applicationUrl" not in cells
+    table = total([cells])
+    assert table["deadlines"]["precision"] == 1 and table["minGpa"]["precision"] is None
+    assert years("2026-27") == years("2026/2027")

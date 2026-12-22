@@ -18,6 +18,10 @@ NOT_OFFICIAL = re.compile(
     r"google|googletagmanager|gravatar|wordpress|bit|tinyurl|addtoany|flipboard|threads|discord)\.(com|me|be|ly|org|net)$"
     r"|scholarship(s)?(roar|corner|region|4dev|positions|portal|s?ads)|scholars4dev|opportunit|(^|\.)amazon\."
 )
+# Link giới thiệu có hoa hồng và trang cá nhân tác giả
+ADVERT = re.compile(
+    r"/ref/\d+|[?&](aff|affiliate|ref|a)=|^https?://(affiliates?[-.]|orcid\.)|/profile/", re.IGNORECASE
+)
 OFFICIAL_TEXT = re.compile(r"\bofficial\b", re.IGNORECASE)
 APPLY_TEXT = re.compile(r"\bappl(y|ication)\b|\bregister\b", re.IGNORECASE)
 INSTITUTION = re.compile(r"\.(edu|gov|int|mil)(\.[a-z]{2})?$|\.(ac|gob|gouv|gc|go)\.[a-z]{2}$|\.europa\.eu$")
@@ -72,6 +76,7 @@ def official_candidates(html: str, page_url: str) -> list[dict]:
             or not host
             or host == host_of(page_url)
             or NOT_OFFICIAL.search(host)
+            or ADVERT.search(url)
         ):
             continue
         reasons = []

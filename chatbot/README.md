@@ -222,3 +222,19 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 40. Nhánh SQL tìm theo tên (22/12): bộ lọc của `understand` không có trường tên, nên câu "hạn nộp học bổng X" đi nhánh SQL chỉ lọc được theo nước / bậc / hạn và thường trả học bổng khác. `retrieval/name_match.py` so chữ của `rewrittenVi` + `queryEn` với tiêu đề học bổng còn mở (chữ hiếm, tiền tố ≥ 5 chữ cái, viết tắt viết hoa ≥ 3 chữ), đặt tối đa 3 học bổng được gọi tên lên đầu rồi điền tiếp kết quả lọc cho đủ 5. Học bổng được gọi tên bỏ qua bộ lọc nước / bậc. Không đổi prompt, không thêm lượt gọi LLM. Giới hạn: tên chỉ gồm chữ phổ biến (ví dụ "Oxford", có ở nhiều tiêu đề) thì không nhận ra.
 41. Hết hạn mức LLM (22/12, thay phần "chờ ≤ 20 s" của mục 32): một lần gọi chỉ chờ tổng cộng ≤ 10 s cho hạn mức theo phút. Lâu hơn (hết lượt trong ngày) thì ném `LlmLimited`, chatbot phát ngay lỗi `CHATBOT_LLM_LIMITED` để Express về chế độ cơ bản. Lỗi khác ở bước `understand` vẫn về phân loại từ khóa nhưng không bao giờ ra `outOfScope`: không đủ căn cứ để từ chối thì đi nhánh RAG. Trước đó một câu về học bổng bị chờ 41 s rồi trả lời "ngoài phạm vi".
 42. Giữ ấm bge-m3 (22/12): máy 8 GB đẩy model ra swap khi rảnh, câu đầu sau 4 phút nghỉ mất tới 18,6 s chỉ để encode. `retrieval/warmer.py` encode một câu ngắn mỗi 30 s trong 30 phút sau lượt chat gần nhất, một lần khi khởi động, và một lần khi `/health` có chữ ký hợp lệ (Express chỉ gọi khi có người mở trang chat; ký như `/v1/chat` với body rỗng). `/health` không ký vẫn trả như cũ và không làm ấm, nên bên giám sát không giữ model trong RAM cả ngày. Bỏ lượt làm ấm khi có chat, khi đang làm ấm, hoặc cách lần trước dưới một chu kỳ. Lượt làm ấm đã bắt đầu thì không hủy được: chat tới lúc đó chờ nó xong (việc nạp lại trọng số lượt chat cũng cần). Không chạy ở mock và eval.
+
+## Làm giàu dữ liệu (v2, bản thử)
+
+Bổ sung điều kiện, hồ sơ, quyền lợi, hạn nộp và link chính thức cho học bổng đang mở. Dữ liệu v1 mà chatbot và benchmark đang dùng được đóng băng trong `crawl/versions.json`; v2 không ghi đè v1.
+
+```bash
+uv run --env-file .env python eval/freezeVersion.py v1          # kiểm v1 chưa đổi
+uv run python -m chatbot.cli crawlPages --limit 10              # lấy trang (robots.txt, 5 giây mỗi yêu cầu)
+uv run python -m chatbot.cli enrichInput                        # .data/pilotInput.json cho Colab
+uv run python -m chatbot.cli enrichScore --in pilotOutput.json  # chấm với crawl/answerKey.json
+```
+
+- Trích bằng model mở trên Colab: `notebooks/enrich.ipynb`. Không dùng Groq.
+- Mỗi giá trị phải có câu trích nguyên văn; ngày và con số phải nằm trong câu trích (`enrich/check.py`). Không đạt thì để trống.
+- HTML và văn bản trang chỉ nằm trong `.data/` (gitignore). Trang trả 401 / 403 / 429, hoặc robots.txt không cho phép, thì bỏ qua và để người kiểm tay.
+- `crawl/answerKey.json` lập bằng cách đọc trang trước khi chạy model. Ngưỡng để chạy đủ 80 học bổng: ≥ 95% giá trị đúng, hạn nộp 100%.

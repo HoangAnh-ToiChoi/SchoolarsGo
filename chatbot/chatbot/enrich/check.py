@@ -1,0 +1,96 @@
+"""Kiểm kết quả trích bằng code: câu trích phải có nguyên văn, con số và ngày phải nằm trong câu trích."""
+
+import re
+from datetime import date
+
+from chatbot.crawl.text import plain
+from chatbot.enrich.record import EVIDENCED, Extracted
+
+MONTHS = ("january february march april may june july august september october november december").split()
+YEAR = re.compile(r"\b(20\d{2})(?:\s?[-–/]\s?(\d{2,4}))?\b")
+NUMBER = re.compile(r"\d[\d.,]*\d|\d")
+
+
+def dates_in(text: str) -> set[date]:
+    """Ngày viết đủ ngày-tháng-năm: "30 June 2026", "June 30, 2026", "2026-06-30"."""
+    month = "|".join(f"{name}|{name[:3]}" for name in MONTHS)
+    text, found = text.lower(), []
+    for d, m, y in re.findall(
+        rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({month})\.?,?\s+(20\d\d)\b", text
+    ):
+        found.append((y, m, d))
+    for m, d, y in re.findall(rf"\b({month})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(20\d\d)\b", text):
+        found.append((y, m, d))
+    result = set()
+    for y, m, d in found:
+        number = next(i for i, name in enumerate(MONTHS, start=1) if name.startswith(m[:3]))
+        result.add(_date(int(y), number, int(d)))
+    result |= {_date(*map(int, parts)) for parts in re.findall(r"\b(20\d\d)-(\d\d)-(\d\d)\b", text)}
+    return result - {None}
+
+
+def _date(year: int, month: int, day: int) -> date | None:
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def numbers_in(text: str) -> set[float]:
+    found = set()
+    for raw in NUMBER.findall(text):
+        # Dấu phẩy ngăn hàng nghìn ("10,000"); trang nguồn đều bằng tiếng Anh
+        try:
+            found.add(float(raw.replace(",", "")))
+        except ValueError:
+            continue
+    return found
+
+
+def years_in(text: str) -> set[int]:
+    years = set()
+    for first, second in YEAR.findall(text):
+        years.add(int(first))
+        if second:
+            years.add(int(first[:2] + second[-2:]))
+    return years
+
+
+def check(record: Extracted, pages: dict[str, str]) -> list[str]:
+    """Danh sách lỗi, rỗng là đạt. `pages`: URL → văn bản trang (page_text)."""
+    issues = []
+    texts = {url: plain(text).casefold() for url, text in pages.items()}
+    quotes: dict[str, str] = {}
+    for name, items in record.evidence.items():
+        for item in items:
+            if item.url not in texts:
+                issues.append(f"{name}: bằng chứng dẫn trang không có trong nguồn")
+            elif not item.quote.strip() or plain(item.quote).casefold() not in texts[item.url]:
+                issues.append(f"{name}: câu trích không có nguyên văn trong trang")
+            else:
+                quotes[name] = quotes.get(name, "") + "\n" + item.quote
+    for name in EVIDENCED:
+        value = getattr(record, name)
+        if value not in (None, []) and name not in quotes:
+            issues.append(f"{name}: có giá trị nhưng không có câu trích hợp lệ")
+    seen = dates_in(quotes.get("deadlines", ""))
+    issues += [
+        f"deadlines: ngày {d.date} không có trong câu trích" for d in record.deadlines if d.date not in seen
+    ]
+    for name in ("minIelts", "minGpa", "amounts"):
+        numbers = numbers_in(quotes.get(name, ""))
+        for item in getattr(record, name):
+            if item.value not in numbers:
+                issues.append(f"{name}: số {item.value:g} không có trong câu trích")
+    cycle = years_in(record.cycle or "")
+    if cycle and not cycle <= years_in(quotes.get("cycle", "")):
+        issues.append("cycle: năm không có trong câu trích")
+    # Hạn nộp của kỳ 2027/2028 rơi vào 2026–2028; lệch xa hơn là lấy nhầm hạn của kỳ khác
+    for item in record.deadlines:
+        if cycle and not min(cycle) - 1 <= item.date.year <= max(cycle):
+            issues.append(f"deadlines: ngày {item.date} không khớp kỳ {record.cycle}")
+    if record.deadlineStatus == "announced" and not record.deadlines:
+        issues.append("deadlineStatus: ghi đã công bố nhưng không có ngày")
+    if record.applicationUrl and not any(f"]({record.applicationUrl})" in text for text in pages.values()):
+        issues.append("applicationUrl: link không có trong trang nguồn")
+    return issues

@@ -15,6 +15,8 @@ from chatbot.data.scope_filter import is_scholarship
 from chatbot.schemas.data import ScholarshipRow
 
 PAGES = DATA_DIR / "pages"
+# robots.txt trả 403 ngày 22/12/2026: không gọi lại trang này, đi thẳng tới trang chính thức của học bổng
+REFUSED_HOSTS = {"scholarshipregion.com"}
 OUT = Path("crawl")
 FIELDS = ("scholarshipId", "title", "sourceUrl", "candidateUrl", "linkText", "reasons", "decision")
 
@@ -85,7 +87,8 @@ def run(args: argparse.Namespace) -> None:
         row for row in read_rows(args.input) if row.source_url and is_open(row, today) and is_scholarship(row)
     ]
     rows = spread(rows)[: args.limit]
-    index = asyncio.run(crawl([row.source_url for row in rows], args.refresh))
+    allowed = [row.source_url for row in rows if host_of(row.source_url) not in REFUSED_HOSTS]
+    index = asyncio.run(crawl(allowed, args.refresh))
     path = OUT / "officialLinks.csv"
     links = link_rows(rows, index, read_decisions(path))
     summary = summarize(rows, index, links)

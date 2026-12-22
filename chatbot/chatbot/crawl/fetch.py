@@ -37,9 +37,9 @@ def cache_name(url: str) -> str:
 class SkipPage(Exception):
     """Bỏ qua có lý do; `stop_host` là ngừng mọi trang còn lại của host."""
 
-    def __init__(self, reason: str, stop_host: bool = False) -> None:
+    def __init__(self, reason: str, stop_host: bool = False, moved_to: str = "") -> None:
         super().__init__(reason)
-        self.reason, self.stop_host = reason, stop_host
+        self.reason, self.stop_host, self.moved_to = reason, stop_host, moved_to
 
 
 class HostFetcher:
@@ -92,7 +92,7 @@ class HostFetcher:
                 break
             target = urljoin(target, response.headers["location"])
             if host_of(target) != host_of(url):
-                raise SkipPage("chuyển hướng sang trang khác")
+                raise SkipPage("chuyển hướng sang trang khác", moved_to=target)
         if response.status_code in BLOCKED:
             raise SkipPage(f"bị chặn (HTTP {response.status_code})", stop_host=True)
         if response.status_code != 200:
@@ -142,6 +142,8 @@ async def fetch_all(
             except SkipPage as skip:
                 stopped = stopped or (skip.reason if skip.stop_host else None)
                 row |= {"status": "skipped", "reason": skip.reason}
+                if skip.moved_to:
+                    row["movedTo"] = skip.moved_to
             except httpx.HTTPError as error:
                 row |= {"status": "skipped", "reason": f"lỗi mạng ({type(error).__name__})"}
             index[url] = row
