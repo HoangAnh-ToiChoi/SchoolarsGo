@@ -18,7 +18,7 @@ export default function ExternalLink({ href, children, className, ref, ...props 
       href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(className)}
+      className={cn('relative', className)}
       {...props}
     >
       {children}

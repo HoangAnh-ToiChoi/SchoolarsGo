@@ -12,8 +12,8 @@ import { safeUrl } from '~/utils/security';
 // Bảng so sánh 2–3 học bổng theo UI 2.0: tô nền hồng nhạt (bg-brand-50 font-bold) cho ô tốt nhất mỗi hàng.
 export default function CompareTable({ scholarships, bestByRow, onRemove }) {
   return (
-    <div className="overflow-hidden rounded-tile border border-line bg-surface shadow-tile">
-      <div className="overflow-x-auto">
+    <div className="relative w-full max-w-full min-w-0 overflow-hidden rounded-tile border border-line bg-surface shadow-tile">
+      <div className="w-full overflow-x-auto">
         <table className="w-full min-w-compare border-collapse">
           <thead>
             <tr className="border-b border-line bg-canvas">

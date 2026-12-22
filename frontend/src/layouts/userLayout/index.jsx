@@ -25,7 +25,7 @@ export default function UserLayout() {
           <Suspense fallback={<PageLoader />}>
             {/* key theo đường dẫn: mỗi lần đổi trang khối này dựng lại nên hiệu ứng trồi lên chạy lại.
                 Đặt trong Suspense để hiệu ứng bắt đầu lúc trang mới thật sự hiện, không chạy lãng phí sau vòng xoay. */}
-            <div key={pathname} className="motion-safe:animate-page-in">
+            <div key={pathname} className="min-w-0 motion-safe:animate-page-in">
               <Outlet />
             </div>
           </Suspense>
