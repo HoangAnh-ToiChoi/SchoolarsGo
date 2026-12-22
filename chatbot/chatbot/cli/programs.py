@@ -13,11 +13,12 @@ from chatbot import factory
 from chatbot.cli.crawl_pages import OUT
 from chatbot.cli.enrich import OLLAMA, finished
 from chatbot.cli.paths import DATA_DIR
-from chatbot.config.settings import get_settings
+from chatbot.config.settings import get_settings, require
 from chatbot.data.open_filter import vn_today
 from chatbot.data.programs import PENDING_SQL, load_programs, review_programs
+from chatbot.enrich.ask import PRICES, BudgetReached, Ledger
 from chatbot.enrich.extract import load_input, on_gpu
-from chatbot.enrich.programs import PROMPT_VERSION, extract_page
+from chatbot.enrich.programs import PROMPT_VERSION, extract_page, extract_page_api
 
 # Thư mục riêng: lệnh crawlPages có thể đang chạy và ghi index.json của nó
 PAGES = DATA_DIR / "programPages"
@@ -57,18 +58,37 @@ def crawl(args: argparse.Namespace) -> None:
     )
 
 
+def open_client(args: argparse.Namespace) -> httpx.Client:
+    if not args.groq:
+        return httpx.Client(base_url=args.ollama, timeout=900)
+    settings = get_settings()
+    headers = {"Authorization": f"Bearer {require(settings.llm_api_key, 'LLM_API_KEY')}"}
+    return httpx.Client(base_url=settings.llm_base_url.rstrip("/") + "/", headers=headers, timeout=600)
+
+
 def extract(args: argparse.Namespace) -> None:
-    out = args.outDir / f"programsOutput-{args.run}-p{PROMPT_VERSION}.json"
-    items, results, failed = load_input(args.input), finished(out, args.model), 0
+    label = args.model.split("/")[-1].replace(":", "-")
+    out = args.outDir / f"programsOutput-{args.run}-p{PROMPT_VERSION}-{label}.json"
+    items, results, failed = load_input(args.input)[: args.limit], finished(out, args.model), 0
     done = {(row["url"], row["sha256"]) for row in results}
-    with httpx.Client(base_url=args.ollama, timeout=900) as client:
-        if not on_gpu(client, args.model):
+    ledger = Ledger(DATA_DIR / "groqSpend.jsonl", args.budget)
+    if args.groq and args.model not in PRICES:
+        raise SystemExit(f"chưa có giá của {args.model} trong enrich/ask.py: không tính được trần chi phí")
+    with open_client(args) as client:
+        if not args.groq and not on_gpu(client, args.model):
             raise SystemExit("Model không nằm trong GPU, dừng để khỏi chạy hàng giờ.")
         for number, item in enumerate(items, start=1):
             if (item["url"], item["sha256"]) in done:
                 continue
             try:
-                row = extract_page(client, args.model, item)
+                if args.groq:
+                    row = extract_page_api(client, ledger, args.model, item)
+                else:
+                    row = extract_page(client, args.model, item)
+            except BudgetReached as error:
+                raise SystemExit(
+                    f"Dừng ở trang {number}/{len(items)}: {error}. Phần đã trích vẫn lưu"
+                ) from error
             except httpx.HTTPError as error:
                 print(f"[{number}/{len(items)}] LỖI {type(error).__name__}: {error}", flush=True)
                 failed += 1
@@ -93,6 +113,7 @@ def extract(args: argparse.Namespace) -> None:
         "rejectedByCheck": Counter(
             issue.split(": ", 1)[0].rsplit(" / ", 1)[-1] for row in results for issue in row["issues"]
         ),
+        "usd": round(sum(call.get("usd", 0) for row in results for call in row["calls"]), 5),
         "seconds": round(sum(call["seconds"] for row in results for call in row["calls"])),
     }
     write_json(out.with_suffix(".counts.json"), score)
@@ -152,13 +173,16 @@ def register(commands: argparse._SubParsersAction) -> None:
     )
     crawling.set_defaults(handler=crawl)
     extracting = commands.add_parser(
-        "programsExtract", help="trích chương trình học bằng model mở qua Ollama"
+        "programsExtract", help="trích chương trình học bằng Ollama, hoặc Groq với --groq"
     )
     extracting.add_argument("--in", dest="input", type=Path, default=INPUT)
     extracting.add_argument("--outDir", type=Path, default=DATA_DIR)
     extracting.add_argument("--run", required=True, help="mã lượt, ví dụ 20261223-0240")
     extracting.add_argument("--model", required=True)
     extracting.add_argument("--ollama", default=OLLAMA)
+    extracting.add_argument("--groq", action="store_true", help="dùng LLM_BASE_URL + LLM_API_KEY trong .env")
+    extracting.add_argument("--budget", type=float, default=0.5, help="trần USD cộng dồn khi dùng --groq")
+    extracting.add_argument("--limit", type=int, default=None, help="chỉ trích vài trang đầu để thử")
     extracting.set_defaults(handler=extract)
     loading = commands.add_parser("programsLoad", help="nạp kết quả trích vào bảng programs (Postgres local)")
     loading.add_argument("--in", dest="input", type=Path, required=True)

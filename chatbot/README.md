@@ -273,10 +273,11 @@ uv sync --extra crawl                                          # trafilatura, ch
 uv run --env-file .env python -m chatbot.cli migrate
 uv run python -m chatbot.cli crawlPrograms                      # link đã duyệt → .data/programsInput.json
 uv run python -m chatbot.cli programsExtract --run <mã lượt> --model qwen3.5:9b-q4_K_M   # Colab, Ollama
-uv run --env-file .env python -m chatbot.cli programsLoad --in .data/programsOutput-<mã lượt>-p1.json
+uv run --env-file .env python -m chatbot.cli programsLoad --in .data/programsOutput-<mã lượt>-p2-<model>.json
 uv run --env-file .env python -m chatbot.cli programsReview     # xem; thêm --approve <mã> hoặc --reject <mã>
 ```
 
+- **Groq thay Colab:** thêm `--groq --model openai/gpt-oss-120b --budget 0.5` (cần `.env`). Chi phí ghi vào `.data/groqSpend.jsonl`, chạm trần thì dừng và giữ phần đã trích.
 - **Colab:** `notebooks/programs.ipynb` chạy bước `programsExtract`, tải `programsInput.json` lên khi được hỏi.
 - **Trang gốc:** `officialUrl` / `applicationUrl` có `status` là `approved` (người duyệt) hoặc `autoApproved` (máy duyệt) trong `crawl/approvedV2.json`. Bỏ form nộp đơn, trang tổng hợp, học bổng đã qua hạn chung hoặc không nhận người Việt.
 - **Một bước:** trang gốc và tối đa 5 trang cùng host mà nó link trực tiếp, không đi tiếp từ trang con. Tôn trọng robots.txt, cách nhau ít nhất 5 giây mỗi host; 401 / 403 / 429 thì dừng cả host. trafilatura lấy nội dung chính, bỏ menu và văn bản ẩn.

@@ -5,7 +5,8 @@ import json
 import httpx
 import pytest
 
-from chatbot.enrich.programs import ProgramsOutput, checked, extract_page
+from chatbot.enrich.ask import BudgetReached, Ledger
+from chatbot.enrich.programs import MAX_PROGRAMS, ProgramsOutput, checked, extract_page, extract_page_api
 
 URL = "https://uni.edu/courses/data"
 TEXT = """# MSc Data Science
@@ -71,6 +72,8 @@ def tuition(quote, value, currency="GBP"):
         ("minIelts", {"quote": "IELTS 6.5 overall", "value": 7}, "số 7"),
         ("minIelts", {"quote": "Minimum GPA 75 out of 100", "value": 75}, "thang IELTS"),
         ("minGpa", {"quote": "Minimum GPA 75 out of 100", "value": 75, "scale": 4}, "vượt thang"),
+        ("intake", {"quote": "September 2027", "value": "Tháng 9/2028"}, "năm"),
+        ("deadline", {"quote": "30 June 2027", "value": "sớm"}, "ngày"),
         ("deadline", {"quote": "30 June 2027", "value": "2027-06-15"}, "ngày"),
     ],
 )
@@ -104,3 +107,36 @@ def test_broken_json_is_retried_once_then_reported():
     client, _ = ollama("{", "{")
     row = extract_page(client, "m", ITEM)
     assert row["programs"] is None and "sai khuôn" in row["issues"][0] and "text" not in row
+
+
+def groq(*replies):
+    left, bodies = iter(replies), []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        usage = {"prompt_tokens": 3000, "completion_tokens": 1000}
+        return httpx.Response(200, json={"choices": [{"message": {"content": next(left)}}], "usage": usage})
+
+    return httpx.Client(base_url="http://api/v1/", transport=httpx.MockTransport(handler)), bodies
+
+
+def test_groq_path_logs_cost_and_stops_at_the_budget(tmp_path):
+    client, bodies = groq(json.dumps({"programs": [program()] * (MAX_PROGRAMS + 1)}))
+    ledger = Ledger(tmp_path / "spend.jsonl", 0.001)
+    row = extract_page_api(client, ledger, "openai/gpt-oss-120b", ITEM)
+    assert len(row["programs"]) == 1 and row["calls"][0]["usd"] == pytest.approx(0.0017)
+    with pytest.raises(BudgetReached):
+        extract_page_api(client, ledger, "openai/gpt-oss-120b", ITEM)
+    # Chế độ strict: mọi object đóng, mọi trường bắt buộc, không có ràng buộc độ dài / định dạng
+    schema = json.dumps(bodies[0]["response_format"]["json_schema"]["schema"])
+    assert not any(key in schema for key in ("maxLength", "maxItems", '"format"', '"default"'))
+    for name, shape in bodies[0]["response_format"]["json_schema"]["schema"]["$defs"].items():
+        assert shape["additionalProperties"] is False and set(shape["required"]) == set(
+            shape["properties"]
+        ), name
+
+
+def test_groq_unusable_answers_mark_the_page_failed(tmp_path):
+    client, _ = groq("{", "{", "{", "{")
+    row = extract_page_api(client, Ledger(tmp_path / "s", 1), "openai/gpt-oss-120b", ITEM)
+    assert row["programs"] is None and row["calls"][0]["usd"] > 0
