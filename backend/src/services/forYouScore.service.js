@@ -64,8 +64,10 @@ class ForYouScoreService {
     return Object.fromEntries(GROUPS.map((group, index) => [group, raw[index] / total]));
   }
 
-  /** Phần click được chiếm: 0 khi chưa click, tăng dần tới 60% khi đủ điểm. */
-  clickShare(interests) {
+  /** Phần click được chiếm: 0 khi chưa click, tăng dần tới 60% khi đủ điểm. Không có nền (CV / mục tiêu) thì click chiếm hết. */
+  clickShare(interests, hasBase = true) {
+    if (!hasBase) return interests.totalPoints > 0 ? 1 : 0;
+
     const progress = Math.min(1, interests.totalPoints / FOR_YOU_CLICK_FULL_POINTS);
     return FOR_YOU_CLICK_MAX_SHARE * progress;
   }
@@ -117,7 +119,7 @@ class ForYouScoreService {
   }
 
   #clickReason(part, scholarship) {
-    if (part.group === 'country') return `Vì bạn hay xem học bổng ở ${scholarship.country}`;
+    if (part.group === 'country') return `Vì bạn quan tâm học bổng ở ${scholarship.country}`;
     if (part.group === 'coverage') return `Vì bạn quan tâm học bổng ${FOR_YOU_COVERAGE_LABELS[scholarship.coverage] ?? scholarship.coverage}`;
     if (part.group === 'school') return `Vì bạn hay xem học bổng của ${scholarship.university || scholarship.provider}`;
     return `Giống các học bổng bậc ${scholarship.degree} bạn hay xem`;

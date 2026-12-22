@@ -1,5 +1,7 @@
 import getSupabase from '~/configs/supabase.js';
-import { FOR_YOU_CANDIDATE_COLUMNS, FOR_YOU_SIGNAL_COLUMNS, FOR_YOU_PROFILE_COLUMNS } from '~/constants/forYou.js';
+import {
+  FOR_YOU_CANDIDATE_COLUMNS, FOR_YOU_SIGNAL_COLUMNS, FOR_YOU_PROFILE_COLUMNS, FOR_YOU_SEARCH_COLUMNS,
+} from '~/constants/forYou.js';
 import { applyScholarshipFilters, onlyOpen } from '~/utils/scholarshipFilter.js';
 
 // Hành động kèm cột học bổng (select lồng, không N+1)
@@ -26,6 +28,18 @@ class ForYouModel {
       .select(VIEW_SIGNAL_SELECT)
       .eq('user_id', userId)
       .gte('viewed_on', sinceDay);
+    if (error) throw error;
+
+    return data || [];
+  }
+
+  /** Lượt tìm (nước / bậc / mức tài trợ đã nhận ra) từ ngày `sinceDay` ('YYYY-MM-DD', giờ VN). */
+  async findSearchesSince(userId, sinceDay) {
+    const { data, error } = await getSupabase()
+      .from('scholarship_searches')
+      .select(FOR_YOU_SEARCH_COLUMNS)
+      .eq('user_id', userId)
+      .gte('searched_on', sinceDay);
     if (error) throw error;
 
     return data || [];

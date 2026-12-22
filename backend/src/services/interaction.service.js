@@ -1,6 +1,7 @@
 import { AppError, scholarship as scholarshipErrors } from '~/constants/errors.js';
 import { FOR_YOU_WINDOW_DAYS } from '~/constants/forYou.js';
 import { addDays, vnToday } from '~/utils/deadline.js';
+import { parseSearch } from '~/utils/scholarshipSearch.js';
 import interactionModel from '~/models/interaction.model.js';
 import scholarshipModel from '~/models/scholarship.model.js';
 
@@ -13,10 +14,28 @@ class InteractionService {
     await interactionModel.insertView(userId, scholarshipId, vnToday());
   }
 
-  /** Xóa lượt xem ngoài cửa sổ 30 ngày (cá nhân hóa không dùng tới nữa). Trả số dòng đã xóa. */
+  /**
+   * Ghi một lượt tìm làm tín hiệu sở thích: chỉ lưu phần nhận ra ("Nhật thạc sĩ" → Japan + Master), không lưu chữ gốc.
+   * Từ khóa không có từ vựng nào (tên trường, "Cambridge") thì không ghi.
+   */
+  async recordSearch(userId, search) {
+    const { countries, degrees, coverages } = parseSearch(search);
+    if (!countries.length && !degrees.length && !coverages.length) return;
+
+    const groups = [countries, degrees, coverages].map(values => [...values].sort().join(','));
+    const termKey = groups.join('|');
+    await interactionModel.insertSearch(userId, { term_key: termKey, countries, degrees, coverages }, vnToday());
+  }
+
+  /** Xóa lượt xem + lượt tìm ngoài cửa sổ 30 ngày (cá nhân hóa không dùng tới nữa). Trả tổng số dòng đã xóa. */
   async removeOldViews() {
     const firstKeptDay = addDays(vnToday(), 1 - FOR_YOU_WINDOW_DAYS);
-    return interactionModel.deleteViewsBefore(firstKeptDay);
+    const [views, searches] = await Promise.all([
+      interactionModel.deleteViewsBefore(firstKeptDay),
+      interactionModel.deleteSearchesBefore(firstKeptDay),
+    ]);
+
+    return views + searches;
   }
 }
 

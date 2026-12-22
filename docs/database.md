@@ -264,6 +264,23 @@ Migration `029_personalization.sql`. Lượt mở trang chi tiết dùng cho cá
 
 ---
 
+### 10. scholarship_searches
+
+Migration `030_scholarshipSearches.sql`. Lượt tìm ở trang Khám phá (`GET /scholarships?search=`, người đã đăng nhập) làm tín hiệu cho `GET /forYou`. Chỉ lưu giá trị chuẩn nhận ra từ từ khóa (`utils/scholarshipSearch.js`: "học bổng Nhật thạc sĩ" → Japan + Master), không lưu chữ gốc; từ khóa không có từ vựng nào thì không ghi. Chỉ đọc 30 ngày; job 3:30 xóa dòng cũ hơn cùng lượt xem.
+
+| Column | Type | Constraints | Mô tả |
+|--------|------|-------------|-------|
+| user_id | uuid | FK → users.id, ON DELETE CASCADE | Người tìm |
+| term_key | text | NOT NULL | Khóa gộp trùng của tổ hợp, vd. `Japan|Master|` |
+| countries | text[] | NOT NULL, DEFAULT '{}' | Nước chuẩn nhận ra |
+| degrees | text[] | NOT NULL, DEFAULT '{}' | Bậc học chuẩn nhận ra |
+| coverages | text[] | NOT NULL, DEFAULT '{}' | Mức tài trợ chuẩn nhận ra |
+| searched_on | date | NOT NULL, DEFAULT ngày VN | Ngày tìm |
+
+**Khóa chính:** `(user_id, term_key, searched_on)` (cùng tổ hợp trong ngày là một lượt). **Indexes:** `(user_id, searched_on)`, `(searched_on)`. RLS bật, không policy.
+
+---
+
 ## Phiên bản và múi giờ
 
 PostgreSQL 17 ở cả ba nơi: Supabase local (`supabase/config.jsonc`), CI và Supabase cloud (vùng `ap-south-1`). Múi giờ DB để mặc định **UTC**: cột `TIMESTAMP DEFAULT now()` (vd. `scholarships.created_at`) lưu giờ UTC và code đọc theo giả định đó (`parseUtc`). "Hôm nay", "còn mở", "còn N ngày" luôn tính theo giờ VN trong code / SQL (`AT TIME ZONE 'Asia/Ho_Chi_Minh'`, `utils/deadline.js`), không dựa vào múi giờ của DB. Không đổi múi giờ DB sang giờ VN: dữ liệu cũ và mới sẽ lệch 7 tiếng.

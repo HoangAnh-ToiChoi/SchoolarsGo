@@ -38,11 +38,12 @@ const failsWith = (status, code) => error => {
 const toCard = scholarship => ({ id: scholarship.id, slug: `slug-${scholarship.id}`, title: scholarship.title, country: scholarship.country });
 
 // Model giả: ghi lại tham số gọi, trả dữ liệu cố định cho từng test
-const fakeForYouModel = ({ profile = CV_PROFILE, views = [], saved = [], applications = [], taken = [], candidates = [] } = {}) => {
+const fakeForYouModel = ({ profile = CV_PROFILE, views = [], searches = [], saved = [], applications = [], taken = [], candidates = [] } = {}) => {
   const calls = {};
   forYouModelRef.current = {
     findProfile: async userId => { calls.profileUser = userId; return profile; },
     findViewsSince: async (userId, sinceDay) => { calls.sinceDay = sinceDay; return views; },
+    findSearchesSince: async (userId, sinceDay) => { calls.searchSinceDay = sinceDay; return searches; },
     findSavedSince: async (userId, sinceIso) => { calls.sinceIso = sinceIso; return saved; },
     findApplicationsSince: async () => applications,
     findTakenScholarshipIds: async () => taken,
@@ -86,7 +87,7 @@ test('forYouScore: có CV thì học bổng đúng lĩnh vực đứng trên, b�
   const manyClicks = { profile: CV_PROFILE, hasCv: true, ...interestsOf(Array(12).fill({ points: 1, scholarship: GERMANY_MBA })) };
   const germany = forYouScoreService.score(manyClicks, GERMANY_MBA);
   assert.ok(germany.score > forYouScoreService.score(manyClicks, JAPAN_CS).score);
-  assert.equal(germany.reason, 'Vì bạn hay xem học bổng ở Germany');
+  assert.equal(germany.reason, 'Vì bạn quan tâm học bổng ở Germany');
 });
 
 test('forYouScore: hành động trỏ tới học bổng đã xóa (scholarship null) bị bỏ qua; hồ sơ trống, chưa click thì điểm 0', () => {
@@ -141,7 +142,65 @@ test('forYou: chỉ có click (không CV) vẫn gợi ý theo nhóm hay xem; th�
   const { items, meta } = await forYouService.getForYou('user-1', { limit: 10 });
   assert.deepEqual(items.map(item => item.id), ['de2']);
   assert.equal(meta.has_cv, false);
-  assert.equal(items[0].reason, 'Vì bạn hay xem học bổng ở Germany');
+  assert.equal(items[0].reason, 'Vì bạn quan tâm học bổng ở Germany');
+});
+
+test('forYouScore: chưa có CV lẫn mục tiêu khai tay thì có click là click chiếm hết điểm', () => {
+  const { interests } = interestsOf([{ points: 1, scholarship: JAPAN_CS }]);
+  assert.equal(forYouScoreService.clickShare(interests, false), 1);
+  assert.equal(forYouScoreService.clickShare(forYouScoreService.buildInterests([]), false), 0);
+  assert.equal(forYouScoreService.clickShare(interests, true), 0.06);
+});
+
+test('forYou: hồ sơ trống, tìm "Nhật" 2 lần + xem 1 học bổng Đức thì học bổng Nhật đứng trên học bổng Đức khác', async () => {
+  const japanPartial = { ...JAPAN_CS, id: 'jp2', coverage: 'Partial' };
+  const otherGermany = { ...GERMANY_MBA, id: 'de2', provider: 'Other' };
+  const searches = [
+    { countries: ['Japan'], degrees: [], coverages: [] },
+    { countries: ['Japan'], degrees: ['Master'], coverages: [] },
+  ];
+  const views = [{ viewed_on: vnToday(), scholarships: GERMANY_MBA }];
+  const calls = fakeForYouModel({ profile: null, searches, views, candidates: [otherGermany, japanPartial] });
+  fakeCards([otherGermany, japanPartial]);
+
+  const { items } = await forYouService.getForYou('user-1', { limit: 10 });
+  assert.deepEqual(items.map(item => item.id), ['jp2', 'de2']);
+  assert.equal(items[0].reason, 'Vì bạn quan tâm học bổng ở Japan');
+  assert.equal(calls.searchSinceDay, addDays(vnToday(), -29));
+});
+
+test('forYou: tìm nhiều nước một lúc thì chia đều điểm, không thổi phồng tổng điểm click', async () => {
+  const korea = { ...JAPAN_CS, id: 'kr', country: 'South Korea' };
+  fakeForYouModel({
+    profile: CV_PROFILE,
+    searches: [{ countries: ['Japan', 'South Korea'], degrees: [], coverages: [] }],
+    candidates: [JAPAN_CS, korea],
+  });
+  fakeCards([JAPAN_CS, korea]);
+
+  const { items } = await forYouService.getForYou('user-1', { limit: 10 });
+  assert.deepEqual(new Set(items.map(item => item.id)), new Set(['jp', 'kr']));
+});
+
+test('interaction.recordSearch: chỉ lưu giá trị chuẩn đã nhận ra theo ngày VN, khóa gộp trùng ổn định', async () => {
+  const inserted = [];
+  interactionModelRef.current = { insertSearch: async (...args) => { inserted.push(args); } };
+
+  await interactionService.recordSearch('user-1', 'học bổng Nhật thạc sĩ');
+  assert.deepEqual(inserted, [[
+    'user-1',
+    { term_key: 'Japan|Master|', countries: ['Japan'], degrees: ['Master'], coverages: [] },
+    vnToday(),
+  ]]);
+});
+
+test('interaction.recordSearch: từ khóa không có từ vựng nào ("Cambridge", "học bổng") thì không ghi', async () => {
+  let wrote = false;
+  interactionModelRef.current = { insertSearch: async () => { wrote = true; } };
+
+  await interactionService.recordSearch('user-1', 'Cambridge');
+  await interactionService.recordSearch('user-1', 'học bổng');
+  assert.equal(wrote, false);
 });
 
 test('interaction.recordView: học bổng còn mở thì ghi lượt xem theo ngày VN', async () => {
@@ -164,8 +223,11 @@ test('interaction.recordView: học bổng không còn mở / không tồn tại
 
 test('interaction.removeOldViews: xóa lượt xem trước ngày đầu cửa sổ 30 ngày, trả số dòng đã xóa', async () => {
   let cutoff = null;
-  interactionModelRef.current = { deleteViewsBefore: async day => { cutoff = day; return 7; } };
+  interactionModelRef.current = {
+    deleteViewsBefore: async day => { cutoff = day; return 7; },
+    deleteSearchesBefore: async day => { assert.equal(day, cutoff); return 2; },
+  };
 
-  assert.equal(await interactionService.removeOldViews(), 7);
+  assert.equal(await interactionService.removeOldViews(), 9);
   assert.equal(cutoff, addDays(vnToday(), -29));
 });
