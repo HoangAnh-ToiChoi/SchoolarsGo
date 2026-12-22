@@ -15,7 +15,7 @@ export default function EligibilityPanel({ scholarshipId, embedded = false }) {
 
   const content = (
     <>
-      <h2 id="eligibilityTitle" className="text-block-title text-heading">
+      <h2 id="eligibilityTitle" className={embedded ? 'sr-only' : 'text-block-title text-heading'}>
         Bạn có đủ điều kiện?
       </h2>
 
