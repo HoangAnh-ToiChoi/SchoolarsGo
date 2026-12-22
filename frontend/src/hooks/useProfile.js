@@ -4,9 +4,13 @@ import toast from 'react-hot-toast';
 import { profileService } from '~/services/profile.service';
 import { documentService } from '~/services/document.service';
 import { FOR_YOU_KEY } from '~/hooks/useForYou';
+import { useNotifyMutation } from '~/hooks/useNotifyMutation';
 import { RECOMMEND_KEY } from '~/hooks/useRecommend';
 import { toPayload } from '~/utils/apiPayload';
 import { ELIGIBILITY_KEY } from '~/utils/constants';
+
+// Tài liệu (CV, bảng điểm…) cũng là đầu vào của gợi ý
+const DOCUMENT_KEYS = [['documents'], RECOMMEND_KEY];
 
 export const useProfile = (options = {}) => {
   return useQuery({
@@ -44,40 +48,21 @@ export const useDocuments = () => {
   });
 };
 
-export const useUploadDocument = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ file, type }) => {
+export const useUploadDocument = () =>
+  useNotifyMutation(
+    ({ file, type }) => {
       const formData = new FormData();
       formData.append('type', type);
       formData.append('file', file);
 
       return documentService.upload(formData);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['documents'] });
-      queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
-      toast.success('Đã tải tệp lên');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Tải tệp thất bại');
-    },
-  });
-};
+    { invalidate: DOCUMENT_KEYS, success: 'Đã tải tệp lên', failure: 'Tải tệp thất bại' },
+  );
 
-export const useDeleteDocument = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id) => documentService.remove(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['documents'] });
-      queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
-      toast.success('Xóa document thành công');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Xóa thất bại');
-    },
+export const useDeleteDocument = () =>
+  useNotifyMutation((id) => documentService.remove(id), {
+    invalidate: DOCUMENT_KEYS,
+    success: 'Xóa document thành công',
+    failure: 'Xóa thất bại',
   });
-};

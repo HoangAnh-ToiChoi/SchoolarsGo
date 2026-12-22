@@ -31,22 +31,29 @@ export const useSessionBootstrap = () => {
   }, [dispatch]);
 };
 
+// Việc chung sau khi đăng nhập xong (mật khẩu hoặc Google).
 // Cache TanStack Query giữ dữ liệu của người đăng nhập trước (đơn, đã lưu, thông báo): xóa mỗi khi đổi người dùng
-export const useLogin = () => {
+function useSignedIn() {
   const queryClient = useQueryClient();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
+  return response => {
+    const { user } = response.data.data;
+    queryClient.clear();
+    dispatch(loggedIn(user));
+    toast.success(`Chào mừng ${user.full_name}!`);
+    navigate(getRedirect(location.search), { replace: true });
+  };
+}
+
+export const useLogin = () => {
+  const onSignedIn = useSignedIn();
+
   return useMutation({
     mutationFn: data => authService.login(data),
-    onSuccess: response => {
-      const { user } = response.data.data;
-      queryClient.clear();
-      dispatch(loggedIn(user));
-      toast.success(`Chào mừng ${user.full_name}!`);
-      navigate(getRedirect(location.search), { replace: true });
-    },
+    onSuccess: onSignedIn,
     // Lỗi đăng nhập hiện ngay trên form (trang login đọc `error` của mutation), không toast
   });
 };
@@ -56,20 +63,11 @@ const GOOGLE_LINK_ERRORS = ['GOOGLE_LINK_PASSWORD_REQUIRED', 'INVALID_CREDENTIAL
 
 // Đăng nhập bằng Google: token Google đổi lấy phiên của app, sau đó y hệt đăng nhập mật khẩu
 export const useGoogleLogin = () => {
-  const queryClient = useQueryClient();
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const onSignedIn = useSignedIn();
 
   return useMutation({
     mutationFn: ({ credential, password }) => authService.googleLogin(credential, password),
-    onSuccess: response => {
-      const { user } = response.data.data;
-      queryClient.clear();
-      dispatch(loggedIn(user));
-      toast.success(`Chào mừng ${user.full_name}!`);
-      navigate(getRedirect(location.search), { replace: true });
-    },
+    onSuccess: onSignedIn,
     // Cần mật khẩu để nối, hoặc nhập sai mật khẩu: GoogleSignInButton hiện ngay trên ô nhập, không toast
     onError: error => {
       if (GOOGLE_LINK_ERRORS.includes(error.code)) return;

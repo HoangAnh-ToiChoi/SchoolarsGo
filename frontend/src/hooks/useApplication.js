@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 
+import { useNotifyMutation } from '~/hooks/useNotifyMutation';
 import { applicationService } from '~/services/application.service';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { toPage, toPayload } from '~/utils/apiPayload';
@@ -36,21 +37,15 @@ export const useApplication = (id) => {
   });
 };
 
-export const useCreateApplication = () => {
-  const queryClient = useQueryClient();
+// Thêm / xóa đơn làm đổi danh sách đơn và nhắc hạn trên chuông
+const LIST_KEYS = [['applications'], ['notifications']];
 
-  return useMutation({
-    mutationFn: (data) => applicationService.create(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['applications'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      toast.success('Tạo application thành công');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Tạo application thất bại');
-    },
+export const useCreateApplication = () =>
+  useNotifyMutation((data) => applicationService.create(data), {
+    invalidate: LIST_KEYS,
+    success: 'Tạo application thành công',
+    failure: 'Tạo application thất bại',
   });
-};
 
 // Cập nhật ngay trên giao diện rồi mới gọi API (tick giấy tờ phải phản hồi tức thì); lỗi thì trả lại như cũ.
 // Không báo thành công ở đây vì tick checklist rất thường xuyên — nơi gọi tự báo khi cần.
@@ -80,18 +75,9 @@ export const useUpdateApplication = () => {
   });
 };
 
-export const useDeleteApplication = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id) => applicationService.remove(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['applications'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      toast.success('Đã xóa đơn ứng tuyển');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Xóa đơn thất bại');
-    },
+export const useDeleteApplication = () =>
+  useNotifyMutation((id) => applicationService.remove(id), {
+    invalidate: LIST_KEYS,
+    success: 'Đã xóa đơn ứng tuyển',
+    failure: 'Xóa đơn thất bại',
   });
-};
