@@ -37,7 +37,7 @@ Chưa có ảnh: lần này chạy từ phiên Claude Code không có màn hình
 | Văn bản bị `clean()` sửa | 0/82 (dữ liệu đã qua bộ kéo học bổng, không còn HTML, entity, NFD, emoji, dòng rác) | |
 | Nguồn | opportunitiesforyouth.org 34 · scholarshiproar.com 29 · scholars4dev.com 26 · scholarshipscorner.website 15 · scholarshipregion.com 7 | |
 | Quốc gia nhiều chunk nhất | United Kingdom 12 · International 11 · Sweden 9 · Australia 6 · Japan 4 | |
-| Dataset HF | `Kundzai/scholarsgoRag` riêng tư · commit `ce62c56b` · `chunks.parquet`, `prepare.report.json` | |
+| Dataset HF | `<tài-khoản-hf>/scholarsgoRag` riêng tư · commit `ce62c56b` · `chunks.parquet`, `prepare.report.json` | |
 
 Ví dụ trước / sau làm sạch: cả 82 bản tóm tắt không đổi sau `clean()`, nên trước = sau. Ví dụ (rút gọn):
 
@@ -64,7 +64,7 @@ Cùng file xuất ở lần 1 (không đọc lại DB). Code: `feat/chatbotPart1
 | Độ dài `#keyInfo` (ký tự) | TB 458 · min 330 · max 675 | — |
 | Độ dài mọi chunk (ký tự) | TB 466 · min 304 · max 675 | TB 477 · min 304 · max 614 |
 | `removeScholarshipIds` | 22 (chỉ học bổng đã đóng) | 51 |
-| Dataset HF | `Kundzai/scholarsgoRag` riêng tư · commit `ac4ed360` | `ce62c56b` |
+| Dataset HF | `<tài-khoản-hf>/scholarsgoRag` riêng tư · commit `ac4ed360` | `ce62c56b` |
 
 Cột có cấu trúc trong 89 học bổng đang mở: `provider`, `country`, `degree`, `language` 89 · `coverage` 66 · `deadline` 39 · `min_ielts` 12 · `min_gpa` 5 · `amount`, `university`, `field_of_study`, `intake` 0. `provider` dài hơn 80 ký tự (câu mô tả cào lẫn vào) ở 23 học bổng: bỏ khỏi chunk.
 

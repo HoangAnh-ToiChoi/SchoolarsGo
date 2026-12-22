@@ -6,7 +6,7 @@
 | Notebook / script | `chatbot/notebooks/encode.ipynb` (`hub pull` → `encode` → `hub push`), laptop `hub pull` + `load` · nhánh `feat/chatbotPart1` commit `d8d481c`–`08ecb32` |
 | Runtime | Colab Pro, GPU T4 (15 GB), RAM 12,7 GB · laptop M2 8 GB, Docker Qdrant v1.20.4 |
 | Model | `BAAI/bge-m3` · revision `5617a9f61b028005a4858fdac845db406aefb181` · FlagEmbedding, max 1024 token |
-| Dữ liệu | dataset `Kundzai/scholarsgoRag` (riêng tư) commit `5e29b819` · 149 chunk (89 keyInfo + 60 summary) |
+| Dữ liệu | dataset `<tài-khoản-hf>/scholarsgoRag` (riêng tư) commit `5e29b819` · 149 chunk (89 keyInfo + 60 summary) |
 | Tham số chính | batch 64 · vector dense chuẩn hóa L2 · sparse = lexical weights của bge-m3 |
 
 ## Ảnh

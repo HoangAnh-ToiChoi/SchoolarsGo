@@ -59,7 +59,7 @@ COLAB = {
     "Việc đang chạy": "encode chunk + 10 câu truy vấn thử, đẩy lên dataset HF riêng tư",
     "GPU / runtime": "Colab Pro, GPU T4 15 GB, RAM 12,7 GB",
     "Model / revision": "BAAI/bge-m3 @ 5617a9f61b028005a4858fdac845db406aefb181",
-    "Snapshot dữ liệu": "dataset Kundzai/scholarsgoRag commit 5e29b819 (vector), e7e6aabf (câu hỏi); chưa gắn tag snapshot",
+    "Snapshot dữ liệu": "dataset <tài-khoản-hf>/scholarsgoRag commit 5e29b819 (vector), e7e6aabf (câu hỏi); chưa gắn tag snapshot",
     "Tham số chính": "batch 64 · max 1024 token · dense chuẩn hóa L2 · sparse lexical weights",
 }
 
