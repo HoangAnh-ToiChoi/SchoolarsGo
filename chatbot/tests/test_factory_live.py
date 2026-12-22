@@ -94,3 +94,15 @@ async def test_bge_reranker_scores_only_first_candidates(monkeypatch):
     ranked = await reranker.rerank("q", [doc(name) for name in "abcde"])
     assert seen == ["nội dung a", "nội dung b", "nội dung c"]
     assert [d.id for d in ranked] == ["c", "b"]
+
+
+def test_rerank_none_never_loads_the_reranker_model(monkeypatch):
+    def load(*args, **kwargs):
+        raise AssertionError("RERANK=none không được nạp bge-reranker")
+
+    monkeypatch.setattr(factory, "make_encoder", lambda settings: MockEncoder())
+    monkeypatch.setattr(factory, "BgeReranker", load)
+    factory.make_chat_deps(Settings(**LIVE, rerank="none"))
+    # Cùng đường dựng Deps nhưng bật reranker thì có nạp: test trên không đạt nhờ bỏ sót nhánh
+    with pytest.raises(AssertionError, match="bge-reranker"):
+        factory.make_chat_deps(Settings(**LIVE, rerank="bge"))
