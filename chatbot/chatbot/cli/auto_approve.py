@@ -43,18 +43,21 @@ def run(args: argparse.Namespace) -> None:
         }
         for record in read(path)
     }
+    strict = {row["scholarshipId"]: row for row in read(args.official)["results"]} if args.official else {}
     records, proofs = [], {}
     for result in sorted(results, key=lambda row: row["scholarshipId"]):
         key = result["scholarshipId"]
         old = human.get(key, {"fields": {}})
-        fields = keep_human(decide(result, items[key]), old["fields"])
+        fields = keep_human(decide(result, items[key], today, strict.get(key)), old["fields"])
         records.append({"scholarshipId": key, "title": result["title"], "fields": fields})
         if old.get("reviewedAt"):
             records[-1]["reviewedAt"] = old["reviewedAt"]
         evidence = {}
-        for part in ("kept", "raw", "second"):
-            for name, quotes in result[part]["evidence"].items():
-                evidence.setdefault(name, []).extend(quotes)
+        # Câu trích từ trang chính thức đứng trước
+        for run_result in filter(None, (strict.get(key), result)):
+            for part in ("kept", "raw", "second"):
+                for name, quotes in run_result[part]["evidence"].items():
+                    evidence.setdefault(name, []).extend(quotes)
         proofs[key] = {"evidence": evidence, "sourceUrl": items[key]["sourceUrl"]}
     picked = sample(records)
     rows = batch_rows(records, proofs, picked, read(OUT / "openScan.json"), today)
@@ -101,6 +104,7 @@ def register(commands: argparse._SubParsersAction) -> None:
     )
     parser.add_argument("--in", dest="input", type=Path, nargs="+", required=True, help="kết quả enrichFacts")
     parser.add_argument("--pages", type=Path, nargs="+", required=True, help="file đầu vào có văn bản trang")
+    parser.add_argument("--official", type=Path, help="kết quả lượt chỉ đọc trang chính thức")
     parser.add_argument("--version", type=Path, required=True, help="bản chụp dữ liệu, ví dụ v1.json")
     parser.add_argument("--sheet", type=Path, help="bảng duyệt .html, đặt tên mới mỗi lần")
     parser.set_defaults(handler=run)

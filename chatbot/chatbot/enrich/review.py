@@ -151,9 +151,8 @@ def batch_rows(
     """
     twins: dict[str, list[tuple[str, str, str]]] = {}
     for pair in scan["duplicates"]:
-        for me, other in ((0, 1), (1, 0)):
-            entry = (pair["ids"][other], pair["titles"][other], pair["why"])
-            twins.setdefault(pair["ids"][me], []).append(entry)
+        # Mỗi cặp chỉ hỏi một lần
+        twins.setdefault(pair["ids"][0], []).append((pair["ids"][1], pair["titles"][1], pair["why"]))
     groups = []
     for record in records:
         full, rows = record["scholarshipId"], []
@@ -165,7 +164,15 @@ def batch_rows(
                 "Mức": level,
             })  # fmt: skip
 
-        flags = scan["flags"].get(full, {})
+        flags = dict(scan["flags"].get(full, {}))
+        settled = {
+            n: f["value"] for n, f in record["fields"].items() if f["status"] in ("approved", "autoApproved")
+        }
+        # Đã chốt hạn còn mở / người Việt nộp được thì nghi vấn của bộ rà không còn đúng
+        if any(item["date"] >= today.isoformat() for item in settled.get("deadlines") or []):
+            flags["closed"] = []
+        if settled.get("eligibleForVietnam"):
+            flags["notVietnam"] = []
         home = proofs[full]["sourceUrl"]
         if flags.get("closed"):
             add("closed", "", "Có thể đã đóng nhận đơn", "; ".join(flags["closed"][:2]), home, 1)

@@ -1,10 +1,13 @@
 """Máy tự duyệt: đủ ba phép kiểm mới qua. Học bổng trong test là bịa."""
 
+from datetime import date
+
 import pytest
 
 from chatbot.enrich.auto import decide, keep_human, sample
 from chatbot.enrich.record import Extracted
 
+TODAY = date(2026, 12, 23)
 BLOG, SCHOOL = "https://blog.example/a", "https://uni.example/a"
 QUOTE = "The deadline is 7 January 2027."
 OFFICIAL = f"# Alba Northfield Scholarship\n{QUOTE}\n[Apply](https://apply.uni.example/form)"
@@ -32,7 +35,7 @@ def item(text=OFFICIAL, country="Sweden") -> dict:
 
 
 def decided(first: dict, second: dict | None = None, kept: dict | None = None, **where) -> dict:
-    return decide({"raw": first, "second": second or first, "kept": kept or first}, item(**where))
+    return decide({"raw": first, "second": second or first, "kept": kept or first}, item(**where), TODAY)
 
 
 def test_value_passing_all_checks_is_approved_with_the_official_source():
@@ -59,6 +62,54 @@ def test_value_passing_all_checks_is_approved_with_the_official_source():
 def test_one_failed_check_leaves_the_field_waiting(changes):
     field = decided(**changes)["deadlines"]
     assert field["status"] == "pending" and field["value"] is None and field["suggestions"] and field["why"]
+
+
+def test_official_only_run_can_approve_and_conflicts_go_to_a_person():
+    blog, school = run_of(url=BLOG), run_of()
+
+    def both(wide: dict, strict: dict) -> dict:
+        parts = [{"raw": run, "second": run, "kept": run} for run in (wide, strict)]
+        return decide(parts[0], item(), TODAY, parts[1])["deadlines"]
+
+    assert both(blog, school)["status"] == "autoApproved"
+    assert both(blog, run_of(day=None))["status"] == "pending"
+    later = "Closes 9 March 2027."
+    clash = decide(
+        dict.fromkeys(("raw", "second", "kept"), school),
+        item(text=f"{OFFICIAL}\n{later}"),
+        TODAY,
+        dict.fromkeys(("raw", "second", "kept"), run_of(day="2027-03-09", quote=later)),
+    )["deadlines"]
+    assert clash["status"] == "pending" and len(clash["suggestions"]) == 2
+
+
+@pytest.mark.parametrize(
+    ("day", "quote"),
+    [
+        ("2026-04-15", "Deadline: 15 April 2026."),
+        ("2027-06-02", "Choose us as your firm or insurance choice before 2 June 2027."),
+        ("2027-01-15", "Submit your application for studies by 15 January 2027."),
+    ],
+)
+def test_past_or_unrelated_dates_wait_for_a_person(day, quote):
+    field = decided(run_of(day=day, quote=quote), text=f"{OFFICIAL}\n{quote}")["deadlines"]
+    assert field["status"] == "pending" and field["suggestions"][0]["date"] == day
+
+
+def test_several_general_deadlines_wait_for_a_person():
+    many = run_of()
+    many["deadlines"].append({"kind": "application", "date": "2027-03-01", "appliesTo": ""})
+    many["evidence"]["deadlines"].append({"quote": "Vela Award: 1 March 2027", "url": SCHOOL})
+    field = decided(many, text=f"{OFFICIAL}\nVela Award: 1 March 2027")["deadlines"]
+    assert field["status"] == "pending" and "nhiều hạn" in field["why"]
+
+
+def test_login_page_is_not_approved_and_linked_quotes_still_match():
+    login = "https://uni.example/study/login"
+    fields = decided(run_of(applicationUrl=login), text=f"{OFFICIAL}\n[Log in]({login})")
+    assert fields["applicationUrl"]["status"] == "pending"
+    linked = OFFICIAL.replace(QUOTE, "The [deadline](https://uni.example/d) is 7 January 2027.")
+    assert decided(run_of(), text=linked)["deadlines"]["status"] == "autoApproved"
 
 
 def test_award_in_vietnam_always_asks_a_person():

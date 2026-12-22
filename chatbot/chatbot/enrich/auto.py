@@ -9,6 +9,7 @@ Trượt một phép kiểm thì cả trường là "pending" và chờ người
 
 import random
 import re
+from datetime import date
 
 from pydantic import BaseModel
 
@@ -17,18 +18,30 @@ from chatbot.enrich.approve import EVERYONE
 from chatbot.enrich.check import dates_in, numbers_in, years_in
 from chatbot.enrich.consensus import identity
 from chatbot.enrich.facts import LEVEL_WORDS
+from chatbot.enrich.lines import LINK
 from chatbot.enrich.record import Extracted
 from chatbot.enrich.scan import SAME, core
 
 LISTS = ("deadlines", "minIelts", "minGpa", "amounts", "degrees")
 SINGLES = ("eligibleForVietnam", "cycle", "applicationUrl")
+LOGIN = re.compile(r"/(?:login|signin|sign-in|register)\b", re.I)
+# Chữ đệm trong tiêu đề bài tổng hợp, không thuộc tên học bổng
+FILLER = frozenset("application process step empowering emerging exchange usa uk faqs".split())
+# Mốc có ngày nhưng không phải hạn nộp học bổng: nộp hồ sơ vào trường, chọn nguyện vọng, nhận chỗ, nhập học
+OTHER_DATE = re.compile(
+    r"application for (?:studies|admission)|firm|insurance choice|\baccept|enrol|commenc|\boffer|"
+    r"\bnotif|\bresults?\b|interview",
+    re.I,
+)
 SAMPLE_SEED, SAMPLE_SHARE = 20261223, 0.10
 
 
 def on_page(quote: str, text: str) -> bool:
     """Câu trích có thể ghép vài dòng bằng " … ": từng phần đều phải có trên trang."""
     parts = [words(part).strip() for part in quote.split(" … ")]
-    return any(parts) and all(part in words(text) for part in parts)
+    # Câu trích đã bỏ link và giữ nhãn (lines.py): trang cũng phải bỏ như vậy mới so được
+    page = words(LINK.sub(r"\1", text))
+    return any(parts) and all(part in page for part in parts)
 
 
 def reads_back(name: str, value, quote: str) -> bool:
@@ -46,6 +59,9 @@ def official_source(name: str, value, record: Extracted, pages: list[dict]) -> s
     texts = {page["url"]: page["text"] for page in pages if page["kind"] == "official"}
     if name == "applicationUrl":
         # Link không có câu trích: phải nằm đúng trên trang chính thức
+        # Trang đăng nhập chung của trường thì chưa chắc là nơi nộp học bổng này
+        if LOGIN.search(value):
+            return None
         return next((url for url, text in texts.items() if f"]({value})" in text), None)
     for item in record.evidence.get(name, []):
         if item.url in texts and on_page(item.quote, texts[item.url]) and reads_back(name, value, item.quote):
@@ -87,9 +103,10 @@ def decide_field(
     return {"status": "autoApproved", "value": values if name in LISTS else values[0], "sources": proof}
 
 
-def names_award(title: str, text: str) -> bool:
+def names_award(title: str, text: str, country: str = "") -> bool:
     """Trang nhắc gần đủ chữ trong tên học bổng: chặn trường hợp code chọn nhầm trang của học bổng khác."""
-    name = core(title, "")
+    # Phần sau dấu "|" và ":" là lời giới thiệu của bài tổng hợp
+    name = core(re.split(r"[|:]", title)[0], country) - FILLER
     return bool(name) and len(name & set(words(text).split())) >= SAME * len(name)
 
 
@@ -99,7 +116,7 @@ def official_url(item: dict) -> dict | None:
     if not url:
         return None
     page = next((page for page in item["pages"] if page["url"] == url), None)
-    if page and names_award(item["title"], page["text"]):
+    if page and names_award(item["title"], page["text"], item["country"]):
         return {"status": "autoApproved", "value": url, "sources": [item["sourceUrl"]]}
     why = "trang không nhắc đủ tên học bổng" if page else f"không lấy được trang: {item['officialFetch']}"
     return pending([url], why)
@@ -118,12 +135,36 @@ def stored(name: str, value):
     return value.model_dump(mode="json") if isinstance(value, BaseModel) else value
 
 
-def decide(result: dict, item: dict) -> dict[str, dict]:
-    """`item`: title, country, sourceUrl, officialUrl, officialFetch, pages (kèm text)."""
+def combine_field(wide: dict | None, strict: dict | None) -> dict | None:
+    """`strict`: chỉ đọc trang chính thức; `wide`: đọc cả bài tổng hợp. Chốt khác nhau thì hỏi người."""
+    if not (wide and strict):
+        return strict or wide
+    approved = [field for field in (strict, wide) if field["status"] == "autoApproved"]
+    if len(approved) == 2 and approved[0]["value"] != approved[1]["value"]:
+        return pending(
+            [*single_values(strict), *single_values(wide)], "trang chính thức và lượt đọc chung khác nhau"
+        )
+    if approved:
+        return approved[0]
+    offered = [*strict["suggestions"], *(v for v in wide["suggestions"] if v not in strict["suggestions"])]
+    return pending(offered, wide["why"])
+
+
+def decide(result: dict, item: dict, today: date, strict: dict | None = None) -> dict[str, dict]:
+    """`item`: title, country, sourceUrl, officialUrl, officialFetch, pages. `strict`: xem combine_field."""
+    fields = decide_run(result, item)
+    if strict:
+        narrow = decide_run(strict, item)
+        names = [name for name in (*LISTS, *SINGLES) if name in fields or name in narrow]
+        fields |= {name: combine_field(fields.get(name), narrow.get(name)) for name in names}
+    return guard_deadlines(fields, [run for run in (strict, result) if run], today)
+
+
+def decide_run(result: dict, item: dict) -> dict[str, dict]:
     first, second, kept = (Extracted(**result[part]) for part in ("raw", "second", "kept"))
     # Trang chính thức không nhắc tên học bổng thì không được làm chứng cho giá trị nào
     official = [page for page in item["pages"] if page["kind"] == "official"]
-    pages = [page for page in official if names_award(item["title"], page["text"])]
+    pages = [page for page in official if names_award(item["title"], page["text"], item["country"])]
     fields = {name: decide_field(name, first, second, kept, pages) for name in (*LISTS, *SINGLES)}
     fields["officialUrl"] = official_url(item)
     vietnam = fields["eligibleForVietnam"]
@@ -137,6 +178,28 @@ def decide(result: dict, item: dict) -> dict[str, dict]:
 def keep_human(decided: dict[str, dict], reviewed: dict[str, dict]) -> dict[str, dict]:
     """Trường người đã duyệt luôn thắng, kể cả khi người duyệt chốt để trống hoặc chưa chắc."""
     return {**decided, **reviewed}
+
+
+def doubtful_deadline(field: dict, quotes: list[str], today: date) -> str | None:
+    """Luật chặn thêm cho hạn nộp: sai mục này hại người dùng nhất nên chỉ cần nghi là hỏi người."""
+    general = [item for item in field["value"] if item["general"]]
+    if len(general) > 1:
+        return "trang có nhiều hạn khác nhau, chưa rõ hạn nào của học bổng này"
+    if any(item["date"] < today.isoformat() for item in field["value"]):
+        return "hạn đã qua, có thể trang chưa cập nhật kỳ mới"
+    if any(OTHER_DATE.search(quote) for quote in quotes):
+        return "câu trích có thể nói về mốc khác, không phải hạn nộp học bổng"
+    return None
+
+
+def guard_deadlines(fields: dict[str, dict], runs: list[dict], today: date) -> dict[str, dict]:
+    field = fields.get("deadlines")
+    if not field or field["status"] != "autoApproved":
+        return fields
+    cited = [item for run in runs for item in run["kept"]["evidence"].get("deadlines", [])]
+    quotes = [item["quote"] for item in cited if item["url"] in field["sources"]]
+    why = doubtful_deadline(field, quotes, today)
+    return fields if not why else {**fields, "deadlines": pending(field["value"], why, field["sources"])}
 
 
 def single_values(field: dict) -> list:
