@@ -1,24 +1,24 @@
 {
  "date": "2026-12-23",
- "records": 141,
- "withPages": 106,
- "pages": 121,
+ "records": 221,
+ "withPages": 192,
+ "todo": 45,
+ "pages": 216,
  "quotes": {
-  "ok": 431,
-  "noPage": 242,
-  "notFound": 20
+  "ok": 944,
+  "noPage": 169,
+  "notFound": 29
  },
  "failures": {
   "bị chặn (HTTP 429)": 1,
-  "robots.txt trả 403, coi như không cho phép": 13,
+  "robots.txt trả 403, coi như không cho phép": 10,
   "trang quá lớn": 3,
   "bị chặn (HTTP 403)": 4,
-  "không phải trang HTML": 6,
-  "chuyển hướng sang trang khác": 2,
+  "chuyển hướng sang trang khác": 3,
   "robots.txt không cho phép": 1,
   "lỗi mạng (ConnectError)": 1,
   "HTTP 406": 2,
-  "lỗi mạng (ReadError)": 1,
+  "ngừng host: robots.txt trả 403, coi như không cho phép": 3,
   "HTTP 404": 1
  },
  "noPages": [
@@ -43,19 +43,11 @@
    "why": "bị chặn (HTTP 403)"
   },
   {
-   "title": "TaiwanICDF Higher Education Scholarship 2027",
-   "why": "không phải trang HTML"
-  },
-  {
    "title": "UCL Global Master's Scholarship",
    "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
    "title": "DAAD EPOS – MSc Geography of Environmental Risks and Human Security, UNU-EHS và Đại học Bonn",
-   "why": "robots.txt trả 403, coi như không cho phép"
-  },
-  {
-   "title": "Học bổng MEXT - Nghiên cứu sinh (Đại sứ quán Nhật tiến cử)",
    "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
@@ -75,16 +67,12 @@
    "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
+   "title": "APU Tuition Reduction Scholarship",
+   "why": "chuyển hướng sang trang khác"
+  },
+  {
    "title": "Melbourne International Undergraduate Scholarship",
    "why": "robots.txt trả 403, coi như không cho phép"
-  },
-  {
-   "title": "DAAD EPOS – MSc WASTE, Đại học Stuttgart",
-   "why": "không phải trang HTML"
-  },
-  {
-   "title": "Học bổng Hiệp định đi Ma-rốc 2026 (Bộ GD&ĐT)",
-   "why": "không phải trang HTML"
   },
   {
    "title": "DAAD EPOS – Chương trình sau đại học định hướng phát triển (thông tin chung)",
@@ -107,10 +95,6 @@
    "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
-   "title": "POSTECH Ruth Satter Scholarship",
-   "why": "không phải trang HTML"
-  },
-  {
    "title": "Erasmus Mundus EU4M: Erasmus Mundus Master Course in Mechatronics",
    "why": "lỗi mạng (ConnectError)"
   },
@@ -123,10 +107,6 @@
    "why": "HTTP 406"
   },
   {
-   "title": "Ewha Global Partnership Program (EGPP)",
-   "why": "không phải trang HTML"
-  },
-  {
    "title": "Australia Awards Scholarships (Việt Nam)",
    "why": "bị chặn (HTTP 403)"
   },
@@ -135,16 +115,12 @@
    "why": "trang quá lớn"
   },
   {
+   "title": "Monash International Merit Scholarship",
+   "why": "ngừng host: robots.txt trả 403, coi như không cho phép"
+  },
+  {
    "title": "Học bổng Hiệp định đi Campuchia 2026 (Bộ GD&ĐT)",
    "why": "bị chặn (HTTP 403)"
-  },
-  {
-   "title": "Leiden University Excellence Scholarship (LExS)",
-   "why": "lỗi mạng (ReadError)"
-  },
-  {
-   "title": "POSCO Global Scholarship tại POSTECH",
-   "why": "không phải trang HTML"
   },
   {
    "title": "Singapore International Graduate Award (SINGA)",
@@ -152,11 +128,11 @@
   },
   {
    "title": "Deakin Vice-Chancellor's International Scholarship",
-   "why": "robots.txt trả 403, coi như không cho phép"
+   "why": "ngừng host: robots.txt trả 403, coi như không cho phép"
   },
   {
-   "title": "Học bổng MEXT - Bậc đại học (Đại sứ quán Nhật tiến cử)",
-   "why": "robots.txt trả 403, coi như không cho phép"
+   "title": "Deakin Southeast Asia Priority Bursary",
+   "why": "ngừng host: robots.txt trả 403, coi như không cho phép"
   },
   {
    "title": "DAAD Study Scholarships – Kiến trúc",
