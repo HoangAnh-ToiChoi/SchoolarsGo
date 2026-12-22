@@ -6,6 +6,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from chatbot.llm.client import LlmLimited
 from chatbot.schemas.events import EVENT_NAMES
 from tests.conftest import CONTRACTS, NOW, make_app, signed_headers
 
@@ -55,6 +56,28 @@ async def test_error_mid_stream_matches_error_contract(request_body):
 
 
 @pytest.mark.anyio
+async def test_llm_limit_matches_limited_contract(request_body):
+    async def limited_understand(request):
+        raise LlmLimited(864)
+
+    app = make_app(understand=limited_understand)
+    response = await post_chat(app, request_body)
+    assert response.text == contract_text("sse.limited.txt")
+    assert len(app.state.queue) == 0
+
+
+@pytest.mark.anyio
+async def test_llm_limit_while_answering_uses_the_same_code(request_body):
+    async def limited_complete(request, docs):
+        raise LlmLimited(864)
+        yield ""
+
+    response = await post_chat(make_app(complete=limited_complete), request_body)
+    assert "event: token" not in response.text
+    assert response.text.endswith(contract_text("sse.limited.txt").split("\n\n")[-2] + "\n\n")
+
+
+@pytest.mark.anyio
 async def test_waiting_request_matches_queue_contract(monkeypatch):
     app = make_app()
     queue = app.state.queue
@@ -77,7 +100,9 @@ async def test_waiting_request_matches_queue_contract(monkeypatch):
     assert response.text == contract_text("sse.queue.txt")
 
 
-@pytest.mark.parametrize("name", ["sse.ai.txt", "sse.basic.txt", "sse.queue.txt", "sse.error.txt"])
+@pytest.mark.parametrize(
+    "name", ["sse.ai.txt", "sse.basic.txt", "sse.queue.txt", "sse.error.txt", "sse.limited.txt"]
+)
 def test_contract_files_use_known_events_only(name):
     text = contract_text(name)
     blocks = SSE_BLOCK.findall(text)

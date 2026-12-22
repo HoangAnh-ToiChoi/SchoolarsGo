@@ -1,4 +1,7 @@
-"""Bước understand live: 1 lần gọi LLM ra JSON; hỏng thì thử lại 1 lần rồi về phân loại từ khóa (bản mock)."""
+"""Bước understand live: 1 lần gọi LLM ra JSON; hỏng thì thử lại 1 lần rồi về phân loại từ khóa (bản mock).
+
+Hết hạn mức (LlmLimited) không về từ khóa mà ném ra ngoài, để Express chuyển chế độ cơ bản.
+"""
 
 import logging
 from collections.abc import Awaitable, Callable
@@ -56,6 +59,10 @@ def make_understand(chat: JsonChat, fallback: Understand, today: Callable[[], da
                 # Lỗi mạng / server: thử lại chỉ thêm chờ, về luôn bản từ khóa
                 logger.warning("understand: lỗi gọi LLM (%s)", type(exc).__name__)
                 break
-        return await fallback(request)
+        understanding = await fallback(request)
+        if understanding.intent == "outOfScope":
+            # LLM lỗi thì không đủ căn cứ để từ chối câu hỏi: cứ đi tìm, không thấy thì câu trả lời sẽ nói rõ
+            return understanding.model_copy(update={"intent": "rag"})
+        return understanding
 
     return understand

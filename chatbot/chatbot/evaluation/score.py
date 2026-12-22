@@ -13,6 +13,14 @@ from chatbot.evaluation.metrics import (
 from chatbot.evaluation.stages import context_docs
 from chatbot.evaluation.store import RunStore
 
+
+def quota_damaged(understood: dict[str, dict], generated: dict[str, dict]) -> list[str]:
+    """Câu bị hạn mức LLM làm hỏng: về phân loại từ khóa hoặc lỗi trong một lượt có 429. Phải chạy lại."""
+    fallback = {key for key, row in understood.items() if row["fallback"] and row["rateLimited"]}
+    failed = {key for key, row in generated.items() if row["error"] and row["rateLimited"]}
+    return sorted(fallback | failed)
+
+
 CORRECTNESS = {"correct": 1.0, "partial": 0.5, "wrong": 0.0}
 
 
@@ -20,9 +28,10 @@ def retrieval_rows(items: list[dict], store: RunStore, variant: str) -> list[dic
     """Câu có học bổng đúng (kể cả câu bị đi nhầm nhánh không truy xuất: tính trượt). Câu chưa chạy thì bỏ."""
     understood, retrieved = store.rows("understand"), store.rows("retrieve")
     reranked, corpus = store.rows("rerank"), store.read_json("corpus.json")
+    damaged = quota_damaged(understood, store.rows("generate"))
     rows = []
     for item in items:
-        if not item["scholarshipIds"] or item["id"] not in retrieved:
+        if not item["scholarshipIds"] or item["id"] not in retrieved or item["id"] in damaged:
             continue
         found = retrieved[item["id"]]
         scores = reranked.get(item["id"], {}).get("scores")
@@ -52,11 +61,11 @@ def retrieval_table(rows: list[dict]) -> dict:
 def answer_rows(items: list[dict], store: RunStore, variant: str) -> list[dict]:
     understood, generated, judged = store.rows("understand"), store.rows("generate"), store.rows("judge")
     retrieved, reranked = store.rows("retrieve"), store.rows("rerank")
-    corpus = store.read_json("corpus.json")
+    corpus, damaged = store.read_json("corpus.json"), quota_damaged(understood, generated)
     rows = []
     for item in items:
         turn = generated.get(item["id"])
-        if not turn:
+        if not turn or item["id"] in damaged:
             continue
         verdict = judged.get(item["id"])
         intent = understood[item["id"]]["understanding"]["intent"]

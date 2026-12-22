@@ -210,7 +210,8 @@ async def test_judge_item_counts_claims_and_rejects_bad_verdict():
 
 def fill(store: RunStore, item_id: str, intent: str, candidates: list[str], turn: dict, verdict=None) -> None:
     understanding = {"rewrittenVi": "x", "queryEn": "x", "intent": intent, "filters": {}}
-    store.append("understand", {"id": item_id, "understanding": understanding, "ms": 100, "rateLimited": 0})
+    row = {"id": item_id, "understanding": understanding, "ms": 100, "rateLimited": 0, "fallback": False}
+    store.append("understand", row)
     found = {"id": item_id, "sqlDocs": [], "candidates": candidates, "sqlMs": 0, "ragMs": 50}
     store.append("retrieve", found)
     base = {"answer": "", "canned": False, "error": None, "ttftMs": 10, "ms": 20, "rateLimited": 0}
@@ -263,3 +264,16 @@ def test_errors_and_wrong_routes_stay_in_the_denominator(tmp_path):
 def test_context_docs_put_sql_before_rag():
     found = {"sqlDocs": [make_doc("h").model_dump()], "candidates": ["c-a", "c-b"]}
     assert [d.scholarshipId for d in context_docs(found, [0.1, 0.9], "bge", CORPUS)] == ["h", "b", "a"]
+
+
+def test_quota_damaged_turn_is_not_scored_as_a_refusal(tmp_path):
+    store = RunStore(tmp_path)
+    store.write_json("corpus.json", CORPUS)
+    items = [make_item("ok"), make_item("cut")]
+    fill(store, "ok", "rag", ["c-a"], {"answer": "đúng"})
+    fill(store, "cut", "outOfScope", [], {"answer": "mẫu", "canned": True})
+    # Hết hạn mức ở bước hiểu câu hỏi → phân loại từ khóa → câu mẫu "ngoài phạm vi"
+    store.append("understand", {**store.rows("understand")["cut"], "fallback": True, "rateLimited": 3})
+    assert score.quota_damaged(store.rows("understand"), store.rows("generate")) == ["cut"]
+    assert [row["id"] for row in score.answer_rows(items, store, "none")] == ["ok"]
+    assert [row["id"] for row in score.retrieval_rows(items, store, "none")] == ["ok"]

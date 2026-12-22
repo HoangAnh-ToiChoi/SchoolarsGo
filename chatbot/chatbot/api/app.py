@@ -14,6 +14,7 @@ from chatbot.factory import make_chat_deps
 from chatbot.graph.build import build_graph, stream_events
 from chatbot.graph.chat_queue import ChatQueue, QueueFull, Ticket
 from chatbot.graph.deps import Deps
+from chatbot.llm.client import LlmLimited
 from chatbot.schemas.chat import ChatRequest, HealthResponse
 from chatbot.schemas.events import ErrorCode, event, stream_error
 from chatbot.telemetry.metrics import start_turn
@@ -65,7 +66,8 @@ def create_app(
             # Lỗi giữa chừng thành sự kiện error, không cắt ngang stream. Chỉ ghi loại lỗi, không ghi câu hỏi
             logger.error("chat failed: %s", type(exc).__name__)
             metrics.error_code = type(exc).__name__
-            yield format_sse(stream_error())
+            code = ErrorCode.LLM_LIMITED if isinstance(exc, LlmLimited) else ErrorCode.STREAM
+            yield format_sse(stream_error(code))
         finally:
             await queue.leave(ticket)
             metrics.finish()

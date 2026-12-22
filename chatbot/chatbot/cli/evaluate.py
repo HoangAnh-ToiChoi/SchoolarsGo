@@ -117,6 +117,7 @@ def summarize(items: list[dict], store: RunStore, variant: str) -> dict:
     rows = score.answer_rows(items, store, variant)
     return {
         "progress": {stage: [len(store.rows(stage)), len(items)] for stage in STAGES},
+        "quotaDamaged": score.quota_damaged(store.rows("understand"), store.rows("generate")),
         "retrieval": tables,
         "retrievalRag": rag_tables,
         "answers": score.answer_table(rows),

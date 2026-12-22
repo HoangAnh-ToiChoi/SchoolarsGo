@@ -1,7 +1,7 @@
 """Gọi Groq gói free trong eval: giãn nhịp theo token / phút, dừng rõ ràng khi hết lượt gọi trong ngày.
 
-Pipeline thật gặp 429 thì về phân loại từ khóa (understand) hoặc báo lỗi (generate). Trong eval, 429 là
-giới hạn của gói chứ không phải chất lượng chatbot, nên ném QuotaExhausted để câu đó được chạy lại sau.
+Hết hạn mức là giới hạn của gói chứ không phải chất lượng chatbot, nên ném QuotaExhausted để câu đó được chạy
+lại sau thay vì ghi thành một câu trả lời hỏng.
 """
 
 import asyncio
@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator
 
 import httpx
 
-from chatbot.llm.client import Message, OpenAICompatibleChat
+from chatbot.llm.client import LlmLimited, Message, OpenAICompatibleChat
 
 # Một câu (prompt + trả lời) thường dưới mức này; còn ít hơn thì chờ hồi để không dính 429 giữa câu
 TOKENS_PER_CALL = 5000
@@ -49,11 +49,6 @@ class PacedChat:
             raise QuotaExhausted(DEFAULT_RETRY_S)
         await asyncio.sleep(pace_seconds(self._headers))
 
-    def _quota_error(self, exc: httpx.HTTPStatusError) -> Exception:
-        if exc.response.status_code != 429:
-            return exc
-        return QuotaExhausted(float(exc.response.headers.get("retry-after") or DEFAULT_RETRY_S))
-
     async def ready(self) -> None:
         """Giãn nhịp trước khi bấm giờ, để thời gian chờ hạn mức không lẫn vào độ trễ."""
         await self._before_call()
@@ -61,12 +56,12 @@ class PacedChat:
     async def complete_json(self, messages: list[Message], schema: dict) -> dict:
         try:
             return await self._chat.complete_json(messages, schema)
-        except httpx.HTTPStatusError as exc:
-            raise self._quota_error(exc) from exc
+        except LlmLimited as exc:
+            raise QuotaExhausted(exc.retry_after) from exc
 
     async def stream(self, messages: list[Message]) -> AsyncIterator[str]:
         try:
             async for token in self._chat.stream(messages):
                 yield token
-        except httpx.HTTPStatusError as exc:
-            raise self._quota_error(exc) from exc
+        except LlmLimited as exc:
+            raise QuotaExhausted(exc.retry_after) from exc

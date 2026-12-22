@@ -66,6 +66,10 @@ def latency_section(data: dict) -> str:
 def render(name: str, summary: dict) -> str:
     progress = " · ".join(f"{stage} {done}/{total}" for stage, (done, total) in summary["progress"].items())
     parts = [f"# Kết quả eval: {name}", f"Tiến độ: {progress}. Cấu hình ở `config.json`."]
+    if damaged := summary.get("quotaDamaged"):
+        parts.append(
+            f"**{len(damaged)} câu hỏng vì hết hạn mức LLM, không tính điểm, phải chạy lại:** {damaged}"
+        )
     if summary["retrieval"]:
         parts += ["## Truy xuất, mọi câu có học bổng đúng", retrieval_section(summary["retrieval"])]
         parts += ["## Truy xuất, chỉ câu đi qua nhánh RAG", retrieval_section(summary["retrievalRag"])]

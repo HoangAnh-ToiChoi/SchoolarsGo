@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from chatbot.graph.mock import understand as keyword_understand
-from chatbot.llm.client import OpenAICompatibleChat
+from chatbot.llm.client import LlmLimited, OpenAICompatibleChat
 from chatbot.llm.understand import make_understand
 from chatbot.llm.understand_prompt import UNDERSTAND_SCHEMA, understand_messages
 from chatbot.schemas.chat import ChatRequest
@@ -140,3 +140,19 @@ async def test_follow_up_may_use_scholarship_cited_in_history():
     assert result.filters.scholarshipId == "s-1"
     prompt = understand_messages(request, date(2026, 12, 21))[1]["content"]
     assert "Nguồn trợ lý đã dùng: Chevening (id s-1)" in prompt
+
+
+async def test_llm_limit_is_raised_not_guessed():
+    chat = ScriptedChat(LlmLimited(864), GOOD)
+    with pytest.raises(LlmLimited):
+        await understand_with(chat)(ChatRequest(message="học bổng Kyoto kéo dài mấy tuần"))
+    assert chat.calls == 1
+
+
+@pytest.mark.parametrize("error", [httpx.ConnectError("tắt"), ValueError("JSON hỏng")])
+async def test_llm_failure_never_becomes_out_of_scope(error):
+    # Câu này bản từ khóa xếp là ngoài phạm vi vì không có chữ nào trong danh sách
+    message = "Kyoto Amgen Scholars kéo dài mấy tuần"
+    assert (await keyword_understand(ChatRequest(message=message))).intent == "outOfScope"
+    result = await understand_with(ScriptedChat(error, error))(ChatRequest(message=message))
+    assert (result.intent, result.rewrittenVi) == ("rag", message)

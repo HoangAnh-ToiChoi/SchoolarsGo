@@ -17,6 +17,8 @@ class ErrorCode:
     INTERNAL = "INTERNAL_ERROR"
     # Lỗi giữa lúc stream: thành sự kiện error, không thành JSON
     STREAM = "CHATBOT_INTERNAL"
+    # LLM hết hạn mức trước chữ đầu tiên: Express chuyển chế độ cơ bản
+    LLM_LIMITED = "CHATBOT_LLM_LIMITED"
 
 
 MESSAGES = {
@@ -26,8 +28,9 @@ MESSAGES = {
     ErrorCode.QUEUE_FULL: "Hàng đợi đã đầy",
     ErrorCode.INTERNAL: "Lỗi phía chatbot",
     ErrorCode.STREAM: "Lỗi khi tạo câu trả lời",
+    ErrorCode.LLM_LIMITED: "Trợ lý AI tạm hết hạn mức",
 }
 
 
-def stream_error() -> dict[str, Any]:
-    return event("error", {"code": ErrorCode.STREAM, "message": MESSAGES[ErrorCode.STREAM]})
+def stream_error(code: str = ErrorCode.STREAM) -> dict[str, Any]:
+    return event("error", {"code": code, "message": MESSAGES[code]})

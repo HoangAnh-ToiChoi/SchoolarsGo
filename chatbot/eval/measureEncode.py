@@ -28,7 +28,7 @@ from chatbot.spike.probes import footprint_mb  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SPACED, IDLE_S = 30, 40
-LONG, LONG_IDLE_S = 3, 300
+LONG, LONG_IDLE_S = 5, 240
 
 
 def swap_state() -> dict:

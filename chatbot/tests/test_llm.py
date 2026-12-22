@@ -5,7 +5,7 @@ import pytest
 
 from chatbot.config.settings import Settings
 from chatbot.factory import make_chat_deps, make_chat_model, make_encoder
-from chatbot.llm.client import OpenAICompatibleChat, parse_stream_line
+from chatbot.llm.client import LlmLimited, OpenAICompatibleChat, parse_stream_line
 from chatbot.llm.mock import MockChat
 from chatbot.llm.prompt import answer_messages
 from chatbot.retrieval.encoder import MockEncoder
@@ -113,8 +113,38 @@ async def test_openai_compatible_chat_retries_rate_limit(monkeypatch):
         return httpx.Response(429)
 
     limited = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(always_limited))
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(LlmLimited):
         [token async for token in limited.stream([{"role": "user", "content": "hi"}])]
+
+
+@pytest.mark.parametrize(
+    ("retry_after", "slept", "calls"),
+    [
+        # Hết lượt trong ngày: báo ngay, không chờ
+        ("864", [], 1),
+        ("11", [], 1),
+        # Hạn mức theo phút: chờ rồi gọi lại, nhưng tổng thời gian chờ không quá 10 s
+        ("6", [6.0], 2),
+        ("4", [4.0, 4.0], 3),
+        ("0", [0.5, 0.5], 3),
+    ],
+)
+async def test_rate_limit_waits_only_when_short(monkeypatch, retry_after, slept, calls):
+    naps, hits = [], []
+
+    async def nap(seconds):
+        naps.append(seconds)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        hits.append(request)
+        return httpx.Response(429, headers={"retry-after": retry_after})
+
+    monkeypatch.setattr("chatbot.llm.client.asyncio.sleep", nap)
+    chat = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(handler))
+    with pytest.raises(LlmLimited) as caught:
+        await chat.complete_json([{"role": "user", "content": "hi"}], {"type": "object"})
+    assert (naps, len(hits)) == (slept, calls)
+    assert caught.value.retry_after == max(float(retry_after), 0.5)
 
 
 async def test_llm_options_sent_only_when_set():

@@ -14,7 +14,16 @@ Message = dict[str, str]
 TEMPERATURE = 0.3
 TIMEOUT_SECONDS = 60.0
 RATE_LIMIT_RETRIES = 2
-RATE_LIMIT_MAX_WAIT_S = 20.0
+# Tổng thời gian chờ hạn mức của một lần gọi. Dài hơn (hết lượt ngày: retry-after hàng phút) thì báo ngay
+RATE_LIMIT_MAX_WAIT_S = 10.0
+
+
+class LlmLimited(Exception):
+    """LLM từ chối vì hạn mức và chờ thêm không đáng. Không phải lỗi mạng: không được về phân loại từ khóa."""
+
+    def __init__(self, retry_after: float) -> None:
+        super().__init__(f"hết hạn mức LLM, thử lại sau {retry_after:.0f} s")
+        self.retry_after = retry_after
 
 
 class ChatModel(Protocol):
@@ -58,15 +67,17 @@ class OpenAICompatibleChat:
             base_url=base_url.rstrip("/"), headers=headers, timeout=timeout, transport=transport
         )
 
-    async def _wait_if_rate_limited(self, response: httpx.Response, attempt: int) -> bool:
-        """Groq gói free giới hạn token / phút: 429 trước chữ đầu thì chờ theo retry-after rồi gọi lại."""
+    async def _wait_if_rate_limited(self, response: httpx.Response, attempt: int, waited: float) -> float:
+        """Số giây đã chờ (0 = không bị giới hạn). Hạn mức theo phút thì chờ ngắn rồi gọi lại."""
         if response.status_code != 429:
-            return False
+            return 0.0
         record_rate_limited()
-        if attempt >= RATE_LIMIT_RETRIES:
-            return False
-        await asyncio.sleep(min(float(response.headers.get("retry-after") or 2), RATE_LIMIT_MAX_WAIT_S))
-        return True
+        # Tối thiểu 0,5 s: "retry-after: 0" vẫn là bị giới hạn
+        retry_after = max(float(response.headers.get("retry-after") or 2), 0.5)
+        if attempt >= RATE_LIMIT_RETRIES or waited + retry_after > RATE_LIMIT_MAX_WAIT_S:
+            raise LlmLimited(retry_after)
+        await asyncio.sleep(retry_after)
+        return retry_after
 
     async def stream(self, messages: list[Message]) -> AsyncIterator[str]:
         body = {
@@ -77,9 +88,11 @@ class OpenAICompatibleChat:
             "stream_options": {"include_usage": True},
             **self._options,
         }
+        waited = 0.0
         for attempt in range(RATE_LIMIT_RETRIES + 1):
             async with self._client.stream("POST", "/chat/completions", json=body) as response:
-                if await self._wait_if_rate_limited(response, attempt):
+                if pause := await self._wait_if_rate_limited(response, attempt, waited):
+                    waited += pause
                     continue
                 response.raise_for_status()
                 async for line in response.aiter_lines():
@@ -104,10 +117,13 @@ class OpenAICompatibleChat:
             "response_format": self.response_format(schema),
             **self._options,
         }
+        waited = 0.0
         for attempt in range(RATE_LIMIT_RETRIES + 1):
             response = await self._client.post("/chat/completions", json=body)
-            if not await self._wait_if_rate_limited(response, attempt):
+            pause = await self._wait_if_rate_limited(response, attempt, waited)
+            if not pause:
                 break
+            waited += pause
         response.raise_for_status()
         payload = response.json()
         record_usage(payload.get("usage"))

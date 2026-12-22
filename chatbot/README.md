@@ -95,7 +95,7 @@ Chữ ký: header `x-timestamp` (giây Unix), `x-user-id`, `x-signature` = hex H
 | 413 `PAYLOAD_TOO_LARGE` | body > 64 KB |
 | 503 `CHATBOT_QUEUE_FULL` | 1 đang chạy + 3 đang chờ: Express chuyển chế độ cơ bản |
 
-Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", message }` (`sse.error.txt`). `sse.basic.txt` là mẫu Express tự phát ở chế độ cơ bản, chatbot không phát.
+Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", message }` (`sse.error.txt`). LLM hết hạn mức trước chữ đầu tiên: `{ code: "CHATBOT_LLM_LIMITED" }` (`sse.limited.txt`), Express bỏ lượt AI đó và trả lời bằng chế độ cơ bản. `sse.basic.txt` là mẫu Express tự phát ở chế độ cơ bản, chatbot không phát.
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
@@ -218,3 +218,4 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 38. Số đo không hợp lệ (22/12): 20 lượt `rerankA` đo ngày 22/12 lúc Ollama còn giữ llama3.2 và máy swap nặng được đổi nhãn variant thành `invalid:rerankA-swap` (không xóa). Dashboard bỏ mọi variant có tiền tố `invalid:` khỏi mọi panel, kể cả A/B. So sánh A/B chỉ dùng số đo lại khi máy rảnh; đánh dấu lượt hỏng sau này theo cùng tiền tố.
 39. Bài tổng hợp không phải học bổng (22/12): `scope_filter` loại thêm tiêu đề mở đầu bằng "(Fully Funded) Scholarships for …" (danh sách bài viết theo quốc tịch, không gắn trường / chương trình); học bổng có tên riêng đứng trước hay chỉ có chữ "Fully Funded" vẫn giữ. Trên bản xuất 21/12 loại thêm đúng 5 bài (African, Nigerian, Indian, Kenyan, Ugandan); cùng luật áp cho `prepare`, `syncDb` từ file và `--source api` (gỡ khỏi Qdrant theo `remove_ids`, `sync_rows` bỏ qua + xóa khỏi Postgres). DB production vẫn còn các bài này.
 40. Nhánh SQL tìm theo tên (22/12): bộ lọc của `understand` không có trường tên, nên câu "hạn nộp học bổng X" đi nhánh SQL chỉ lọc được theo nước / bậc / hạn và thường trả học bổng khác. `retrieval/name_match.py` so chữ của `rewrittenVi` + `queryEn` với tiêu đề học bổng còn mở (chữ hiếm, tiền tố ≥ 5 chữ cái, viết tắt viết hoa ≥ 3 chữ), đặt tối đa 3 học bổng được gọi tên lên đầu rồi điền tiếp kết quả lọc cho đủ 5. Học bổng được gọi tên bỏ qua bộ lọc nước / bậc. Không đổi prompt, không thêm lượt gọi LLM. Giới hạn: tên chỉ gồm chữ phổ biến (ví dụ "Oxford", có ở nhiều tiêu đề) thì không nhận ra.
+41. Hết hạn mức LLM (22/12, thay phần "chờ ≤ 20 s" của mục 32): một lần gọi chỉ chờ tổng cộng ≤ 10 s cho hạn mức theo phút. Lâu hơn (hết lượt trong ngày) thì ném `LlmLimited`, chatbot phát ngay lỗi `CHATBOT_LLM_LIMITED` để Express về chế độ cơ bản. Lỗi khác ở bước `understand` vẫn về phân loại từ khóa nhưng không bao giờ ra `outOfScope`: không đủ căn cứ để từ chối thì đi nhánh RAG. Trước đó một câu về học bổng bị chờ 41 s rồi trả lời "ngoài phạm vi".
