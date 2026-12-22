@@ -62,3 +62,5 @@ def test_item_references(item):
         assert item["scholarshipIds"] and item["chunkIds"]
     if item["kind"] == "followUp":
         assert item["history"]
+    # Câu danh sách chấm recall là chính (goldset.review.md, mục Chấm câu danh sách)
+    assert item.get("scoring") == ("recall" if item["kind"] == "list" else None)
