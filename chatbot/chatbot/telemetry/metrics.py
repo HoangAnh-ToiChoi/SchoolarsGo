@@ -10,6 +10,8 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any
 
+HEAD_CHARS = 120
+
 
 @dataclass
 class TurnMetrics:
@@ -23,14 +25,21 @@ class TurnMetrics:
     error_code: str | None = None
     # Số lần LLM trả 429 trong lượt (Groq gói free giới hạn token / phút)
     rate_limited: int = 0
+    sources: int = 0
+    # Đoạn đầu câu trả lời, chỉ giữ trong RAM để phân loại kết quả (outcome.py), không ghi xuống DB
+    answer_head: str = ""
 
     def elapsed_ms(self, since: float | None = None) -> float:
         return round((time.perf_counter() - (since or self.started)) * 1000, 1)
 
     def observe(self, item: dict[str, Any]) -> None:
-        """Đọc sự kiện SSE: chữ đầu tiên → firstToken, done → intent."""
-        if item["event"] == "token" and "firstToken" not in self.latency_ms:
-            self.latency_ms["firstToken"] = self.elapsed_ms()
+        """Đọc sự kiện SSE: chữ đầu tiên → firstToken, sources → số nguồn, done → intent."""
+        if item["event"] == "token":
+            self.latency_ms.setdefault("firstToken", self.elapsed_ms())
+            if len(self.answer_head) < HEAD_CHARS:
+                self.answer_head = (self.answer_head + item["data"])[:HEAD_CHARS]
+        elif item["event"] == "sources":
+            self.sources = len(item["data"])
         elif item["event"] == "done":
             self.intent = item["data"].get("intent")
 

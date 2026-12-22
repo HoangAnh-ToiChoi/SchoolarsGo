@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from chatbot.cli.evaluate import summarize
-from chatbot.evaluation.cost import PRICES, cost_table, cost_usd
+from chatbot.evaluation.cost import cost_table
 from chatbot.evaluation.loop import BLOCKED_EXIT
 from chatbot.evaluation.quota import PacedChat, SpendBlocked
 from chatbot.evaluation.report import render
@@ -12,6 +12,7 @@ from chatbot.evaluation.runner import run_stage
 from chatbot.evaluation.stages import understand_item
 from chatbot.evaluation.store import RunStore
 from chatbot.llm.client import LlmBlocked, LlmLimited, OpenAICompatibleChat
+from chatbot.telemetry.pricing import PRICES, cost_usd
 from tests.test_api import CONTRACTS, contract_text, make_app, post_chat
 from tests.test_eval_loop import make_loop
 

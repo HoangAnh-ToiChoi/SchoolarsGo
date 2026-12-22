@@ -77,6 +77,29 @@ uv run --env-file .env python -m chatbot.cli syncDb --source api --full
 
 Mốc (`sync_state['scholarshipsApiCursor']`) chỉ tiến sau khi một trang đã ghi xong, nên mất mạng / khóa sai thì chạy lại là tiếp từ trang cuối thành công. Chưa có mốc thì tiếp từ `scholarshipsSyncedAt` của lần `syncDb` bằng file; chưa có `.data/scholarships.jsonl` thì kéo từ đầu.
 
+### Cập nhật index định kỳ (`refresh`)
+
+Một lệnh cho lịch chạy hằng ngày: `syncDb --source api` + encode chunk đổi + nạp Qdrant, Chủ nhật kéo trọn (gỡ học bổng đã xóa hẳn), xóa câu hỏi mẫu quá 90 ngày, ghi một dòng `index_runs` (Grafana: "Nhật ký cập nhật index"). Khóa `.data/refresh.lock` chặn hai lượt chạy chồng; trong 10 phút qua có lượt chat thì hoãn encode tới lượt sau để không nạp bge-m3 thứ hai lúc đang phục vụ.
+
+```bash
+CHATBOT_MODE=live uv run --env-file .env python -m chatbot.cli refresh            # --full | --no-encode
+# Lịch 03:30 mỗi ngày (macOS): sửa __CHATBOT_DIR__, __UV__ trong mẫu rồi nạp
+sed -e "s#__CHATBOT_DIR__#$PWD#g" -e "s#__UV__#$(which uv)#g" scripts/refreshIndex.plist \
+  > ~/Library/LaunchAgents/vn.scholarsgo.chatbot.refresh.plist
+launchctl load ~/Library/LaunchAgents/vn.scholarsgo.chatbot.refresh.plist   # gỡ: launchctl unload …
+```
+
+Bản đóng băng cho eval (tag `chatbotEvalLock-20261223`) không bị lệnh này đụng: eval chạy trên ảnh chụp dữ liệu đã gắn tag, không đọc Qdrant đang phục vụ.
+
+### Theo dõi chi phí và câu hỏi trượt
+
+Migration 005 thêm vào `turn_metrics`: `outcome` (`answered`, `noAnswer` = câu trả lời mở đầu bằng "chưa có thông tin…" trong 120 ký tự đầu, `noDocs`, `outOfScope`, `limited`, `error`, `aborted`) và `cost_usd` tính từ bảng giá duy nhất `telemetry/pricing.py` (null khi model không có giá, vd. Ollama). Luật 120 ký tự đo trên các lượt eval dev: 0 sót, tối đa 1 báo nhầm mỗi lượt so với giám khảo. Câu hỏi trượt chỉ được lưu vào `question_samples` (đã che SĐT, email, số giấy tờ, không user_id) khi Express gửi `shareQuestion: true`, tức người dùng đã tích ô đồng ý thứ hai; mặc định false. Grafana có thêm chi phí tổng / mỗi lượt / theo ngày, tỷ lệ và loại lượt trượt; role `grafana_reader` không đọc được `question_samples`. Xem câu trượt (trên máy, không đưa lên GitHub):
+
+```bash
+docker compose exec -T postgres psql -U chatbot -d chatbot -c \
+  "SELECT created_at, outcome, intent, text_masked FROM question_samples ORDER BY created_at DESC LIMIT 50"
+```
+
 ## Hợp đồng với Express
 
 File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock).
