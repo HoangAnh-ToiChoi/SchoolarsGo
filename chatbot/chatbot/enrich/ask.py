@@ -11,6 +11,8 @@ from pydantic import BaseModel, ValidationError
 # USD / 1 triệu token vào, ra: console.groq.com/docs/models, xem 22/12/2026. Model trên Colab: 0 đồng
 PRICES = {"openai/gpt-oss-120b": (0.33, 0.71), "openai/gpt-oss-20b": (0.17, 0.36)}
 ATTEMPTS = 4
+# 429 là hết hạn mức trong phút này, chờ là qua: không tính vào ATTEMPTS
+MAX_RATE_WAITS = 15
 Output = TypeVar("Output", bound=BaseModel)
 
 
@@ -71,6 +73,11 @@ def ask(
     for attempt in range(ATTEMPTS):
         ledger.allow()
         response = client.post("chat/completions", json=body)
+        for _ in range(MAX_RATE_WAITS):
+            if response.status_code != 429:
+                break
+            time.sleep(wait_seconds(response))
+            response = client.post("chat/completions", json=body)
         if response.status_code == 429 or response.status_code >= 500:
             problem = f"HTTP {response.status_code}"
             time.sleep(wait_seconds(response))

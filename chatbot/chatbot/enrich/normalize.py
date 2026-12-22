@@ -41,6 +41,12 @@ COUNTRIES = {
     "thổ nhĩ kỳ": "Turkey", "türkiye": "Turkey", "hungary": "Hungary", "trung quốc": "China",
     "new zealand": "New Zealand", "canada": "Canada", "ý": "Italy", "bỉ": "Belgium", "thụy điển": "Sweden",
     "thụy sĩ": "Switzerland", "đài loan": "Taiwan", "singapore": "Singapore", "ireland": "Ireland",
+    "ấn độ": "India", "nga": "Russia", "liên bang nga": "Russia", "ba lan": "Poland", "séc": "Czech Republic",
+    "czechia": "Czech Republic", "ru-ma-ni": "Romania", "rumani": "Romania", "bun-ga-ri": "Bulgaria",
+    "bulgari": "Bulgaria", "mông cổ": "Mongolia", "campuchia": "Cambodia", "cu-ba": "Cuba",
+    "ma-rốc": "Morocco", "mô-dăm-bích": "Mozambique", "áo": "Austria", "tây ban nha": "Spain",
+    "bồ đào nha": "Portugal", "phần lan": "Finland", "na uy": "Norway", "đan mạch": "Denmark",
+    "thái lan": "Thailand", "lào": "Laos",
 }  # fmt: skip
 TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|ref|mc_\w+)$", re.IGNORECASE)
 VI_DATE = re.compile(r"\b(\d{1,2})\s*(?:/|-|\.|tháng)\s*(\d{1,2})\s*(?:/|-|\.|năm)\s*(20\d\d)\b")

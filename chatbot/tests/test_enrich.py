@@ -83,6 +83,8 @@ def test_subpages_stay_on_the_site():
 
 
 def test_dates_numbers_years():
+    assert dates_in("12.01.2027") == dates_in("January 12th. 2027") == {date(2027, 1, 12)}
+    assert dates_in("12/01/2027") == set()
     assert dates_in("by June 3rd, 2026 or 30 Sept 2026, not 31 February 2026; 2027-01-15") >= {
         date(2026, 6, 3),
         date(2027, 1, 15),

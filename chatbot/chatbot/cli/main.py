@@ -1,6 +1,7 @@
 import argparse
 
 from chatbot.cli import (
+    auto_approve,
     crawl_pages,
     encode,
     enrich,
@@ -8,6 +9,7 @@ from chatbot.cli import (
     eval_compare,
     eval_loop,
     evaluate,
+    expand,
     hub,
     index,
     llm,
@@ -25,6 +27,7 @@ from chatbot.cli import (
 )
 
 COMMANDS = (
+    expand,
     merge_data,
     serve,
     migrate,
@@ -44,6 +47,7 @@ COMMANDS = (
     crawl_pages,
     enrich,
     enrich_facts,
+    auto_approve,
     review,
     programs,
 )

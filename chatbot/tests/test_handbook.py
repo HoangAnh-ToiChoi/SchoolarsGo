@@ -8,8 +8,11 @@ HANDBOOK = Path(__file__).resolve().parents[1] / "handbook"
 ARTICLES = sorted(HANDBOOK.glob("*.md"))
 
 
-def test_has_five_articles():
-    assert [path.stem for path in ARTICLES] == ["baiLuan", "hoSo", "ielts", "thuGioiThieu", "visa"]
+def test_has_all_approved_articles():
+    assert [path.stem for path in ARTICLES] == [
+        "baiLuan", "gpa", "hoSo", "ielts", "lichChuanBi", "luaDao", "phongVan", "taiChinh",
+        "thuGioiThieu", "visa",
+    ]  # fmt: skip
 
 
 @pytest.mark.parametrize("path", ARTICLES, ids=lambda path: path.stem)

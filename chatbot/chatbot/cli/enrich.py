@@ -115,7 +115,7 @@ def score(args: argparse.Namespace) -> None:
 
 def register(commands: argparse._SubParsersAction) -> None:
     build = commands.add_parser("enrichInput", help="gom văn bản trang của bản thử thành một file cho Colab")
-    build.add_argument("--group", choices=ANSWER_KEYS, default="pilot")
+    build.add_argument("--group", choices=("pilot", "holdout", "rest"), default="pilot")
     build.set_defaults(handler=build_input)
     parser = commands.add_parser("enrich", help="trích trường học bổng bằng model mở qua Ollama")
     parser.add_argument("--in", dest="input", type=Path, required=True)

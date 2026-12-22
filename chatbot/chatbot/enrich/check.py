@@ -12,20 +12,24 @@ NUMBER = re.compile(r"\d[\d.,]*\d|\d")
 
 
 def dates_in(text: str) -> set[date]:
-    """Ngày viết đủ ngày-tháng-năm: "30 June 2026", "June 30, 2026", "2026-06-30"."""
+    """Ngày viết đủ ngày-tháng-năm: "30 June 2026", "June 30, 2026", "2026-06-30", "30.06.2026"."""
     month = "|".join(f"{name}|{name[:3]}" for name in MONTHS)
     text, found = text.lower(), []
     for d, m, y in re.findall(
         rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({month})\.?,?\s+(20\d\d)\b", text
     ):
         found.append((y, m, d))
-    for m, d, y in re.findall(rf"\b({month})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(20\d\d)\b", text):
+    for m, d, y in re.findall(rf"\b({month})[.,]?\s+(\d{{1,2}})(?:st|nd|rd|th)?[.,]?\s+(20\d\d)\b", text):
         found.append((y, m, d))
     result = set()
     for y, m, d in found:
         number = next(i for i, name in enumerate(MONTHS, start=1) if name.startswith(m[:3]))
         result.add(_date(int(y), number, int(d)))
     result |= {_date(*map(int, parts)) for parts in re.findall(r"\b(20\d\d)-(\d\d)-(\d\d)\b", text)}
+    # "12.01.2027": trang châu Âu dùng dấu chấm luôn viết ngày trước.
+    # "12/01/2027" không nhận vì có thể là kiểu Mỹ
+    dotted = re.findall(r"\b(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d\d)\b", text)
+    result |= {_date(int(y), int(m), int(d)) for d, m, y in dotted}
     return result - {None}
 
 

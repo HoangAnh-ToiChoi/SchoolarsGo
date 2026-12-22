@@ -81,6 +81,25 @@ def test_different_scholarships_on_one_page_or_degree_stay_apart():
     assert len(merged((raw(), "official"), (raw(country="Japan"), "official"))) == 2
 
 
+def test_same_page_with_disjoint_degrees_stays_apart():
+    page = "https://www.studyinkorea.go.kr"
+    pair = merged(
+        (
+            raw(title="Global Korea Scholarship - Bậc đại học", degrees=["Bachelor"], officialUrl=page),
+            "official",
+        ),
+        (
+            raw(title="Global Korea Scholarship - Sau đại học", degrees=["Master"], officialUrl=page),
+            "official",
+        ),
+    )
+    assert len(pair) == 2
+
+
+def test_press_source_is_not_ranked_as_official():
+    assert normalize_record(raw(sourceKind="press"), "official")["meta"]["sourceType"] == "aggregator"
+
+
 def test_merge_command_writes_file(tmp_path, capsys):
     source = tmp_path / "gov.json"
     source.write_text(json.dumps({"records": [raw(), raw()]}), encoding="utf-8")

@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-23",
+ "scholarships": 75,
+ "sampleSeed": 20261223,
+ "sampleShare": 0.1,
+ "sample": [
+  [
+   "15a3a75d-d7e4-4a3b-95fc-3458b837ef42",
+   "minGpa",
+   0
+  ],
+  [
+   "15a3a75d-d7e4-4a3b-95fc-3458b837ef42",
+   "officialUrl",
+   0
+  ],
+  [
+   "16ac8375-9430-4586-adb5-f6b943a6f31c",
+   "minIelts",
+   0
+  ],
+  [
+   "1b069f9f-e26d-434c-a1be-8a78cbe6c6a9",
+   "officialUrl",
+   0
+  ],
+  [
+   "2066bf6c-2013-48a0-b02a-8859aa01e359",
+   "cycle",
+   0
+  ],
+  [
+   "27c48e32-be94-4ff7-993c-3fef86789f48",
+   "degrees",
+   0
+  ],
+  [
+   "4705c10f-3372-48a7-9f26-bd03aeec02d7",
+   "eligibleForVietnam",
+   0
+  ],
+  [
+   "71141364-62c3-4303-9dd6-e1ef891d4a65",
+   "officialUrl",
+   0
+  ],
+  [
+   "8263186e-0c14-49ff-acc2-707a60ff06aa",
+   "cycle",
+   0
+  ],
+  [
+   "c03745a0-fef4-4336-bfff-5d64a3212a50",
+   "eligibleForVietnam",
+   0
+  ],
+  [
+   "c8047654-a2f0-4ebd-a3f3-0a44f5c02610",
+   "cycle",
+   0
+  ],
+  [
+   "f4da8e59-97e9-496c-9c4f-4f105c813f04",
+   "cycle",
+   0
+  ],
+  [
+   "f4da8e59-97e9-496c-9c4f-4f105c813f04",
+   "degrees",
+   0
+  ],
+  [
+   "f4da8e59-97e9-496c-9c4f-4f105c813f04",
+   "officialUrl",
+   0
+  ]
+ ],
+ "fields": {
+  "amounts": {
+   "pending": 39,
+   "autoApproved": 10
+  },
+  "applicationUrl": {
+   "pending": 14,
+   "approved": 8,
+   "autoApproved": 6
+  },
+  "cycle": {
+   "pending": 40,
+   "unsure": 1,
+   "approved": 7,
+   "autoApproved": 18
+  },
+  "deadlines": {
+   "pending": 25,
+   "approved": 8,
+   "autoApproved": 10
+  },
+  "degrees": {
+   "pending": 52,
+   "autoApproved": 22
+  },
+  "eligibleForVietnam": {
+   "approved": 8,
+   "pending": 36,
+   "autoApproved": 15
+  },
+  "minGpa": {
+   "pending": 10,
+   "autoApproved": 2
+  },
+  "minIelts": {
+   "pending": 9,
+   "autoApproved": 1
+  },
+  "officialUrl": {
+   "pending": 37,
+   "autoApproved": 33
+  }
+ },
+ "values": {
+  "pending": 383,
+  "approved": 27,
+  "unsure": 1,
+  "autoApproved": 143
+ },
+ "reviewRows": 201
+}

@@ -156,3 +156,20 @@ def test_ledger_stops_before_the_next_paid_call(tmp_path):
 def test_dates_are_real_dates():
     found, _ = record({"deadlines": [deadline("2027-03-01", "For Medicine", "Medicine")]})
     assert found.deadlines[0].date == date(2027, 3, 1) and found.deadlines[0].appliesTo == "Medicine"
+
+
+def test_rate_limit_is_waited_out(monkeypatch, tmp_path):
+    waits, left = [], [429] * 6
+    monkeypatch.setattr("chatbot.enrich.ask.time.sleep", waits.append)
+
+    def handler(request):
+        if left:
+            return httpx.Response(left.pop(), headers={"retry-after": "7"})
+        content = '{"degrees": [], "audience": null, "applicationLink": null}'
+        usage = {"prompt_tokens": 1, "completion_tokens": 1}
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}], "usage": usage})
+
+    ledger = Ledger(tmp_path / "spend.jsonl", 1.0)
+    with httpx.Client(base_url="http://llm/v1/", transport=httpx.MockTransport(handler)) as client:
+        found, _ = ask(client, ledger, "openai/gpt-oss-120b", "s", "u", People, 1)
+    assert found == People(**EMPTY_PEOPLE) and waits == [7.0] * 6
