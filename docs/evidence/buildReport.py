@@ -81,6 +81,24 @@ EVIDENCE = [
         "Nhận xét": "Laptop không tải bge-m3: câu hỏi encode trên Colab, laptop chỉ truy vấn Qdrant."}),
 ]
 
+ENRICH = {
+    "Notebook / commit": "chatbot/notebooks/enrich.ipynb · feat/dataEnrichment 75b8103",
+    "GPU / runtime": "Google Colab Tesla T4 (15360 MiB, dùng 7415 MiB), Ollama 0.40.25",
+    "Model / revision": "qwen3.5:9b-q4_K_M · 56671c2ab938",
+    "Snapshot dữ liệu": "pilotInput.json, 8 học bổng, sha256 6670fa3c…",
+    "Tham số chính": "prompt 1 · nhiệt độ 0 · ngữ cảnh 32768 · tối đa 2 lượt mỗi học bổng",
+}
+ENRICH_EVIDENCE = [
+    ("Lượt 1: quá trình trích", "2026-12-23-colab-enrichPilot-01.png", {
+        **ENRICH, "Ngày giờ": "23/12/2026 02:19–02:33 giờ VN", "Việc đang chạy": "trích 8 học bổng, 16 lượt gọi model",
+        "Số liệu": "xong 8/8", "Thời gian chạy": "839 s",
+        "Nhận xét": "Phần lớn lỗi kiểm là câu trích không khớp nguyên văn, do trang dùng dấu nháy cong."}),
+    ("Lượt 1: bảng điểm so với đáp án đọc tay", "2026-12-23-colab-enrichPilot-02.png", {
+        **ENRICH, "Ngày giờ": "23/12/2026 02:33 giờ VN", "Việc đang chạy": "enrichScore",
+        "Số liệu": "Model trả về: đúng 41, sai 15, sót 18. Sau bộ kiểm: đúng 21, sai 8, sót 38 (72%)",
+        "Thời gian chạy": "2 s", "Nhận xét": "Chưa đạt ngưỡng 95%. Đáp án chưa có người trong nhóm kiểm lại."}),
+]
+
 SMOKE = [
     ("Câu trong phạm vi có kết quả đúng ở top-3", "8/9"),
     ("Câu đúng ở top-1", "6/9"),
@@ -484,6 +502,12 @@ def build() -> Path:
 
     doc.add_heading("H. Mục chưa chạy", 1)
     grid_table(doc, PENDING, (4.6, 5.6, 6.8))
+
+    doc.add_heading("I. Trích dữ liệu làm giàu (bản thử)", 1)
+    for title, image, note in ENRICH_EVIDENCE:
+        doc.add_heading(title, 2)
+        figure(doc, HERE / "images" / image, title, 15.0)
+        key_value_table(doc, note_rows(note))
 
     # Mẫu mặc định của python-docx thiếu w:zoom/@w:percent: thêm để file đúng schema OOXML
     for zoom in doc.settings.element.findall(qn("w:zoom")):

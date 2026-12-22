@@ -135,6 +135,36 @@
   "nhanXet": "Cột ghi Master, tóm tắt cùng bản ghi có PhD. Chưa đối chiếu trang chính thức. Không sửa code."
  },
  {
+  "ngayGio": "22/12/2026 20:16",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Đóng băng dữ liệu v1 trước khi làm giàu",
+  "lyDo": "Benchmark và chatbot giữ nguyên một bản dữ liệu",
+  "truoc": "—",
+  "sau": "102 học bổng, 136 chunk, 80 học bổng trong chỉ mục",
+  "soMau": "102 học bổng",
+  "duLieu": "136 chunk",
+  "thamSo": "sha256 học bổng da4a8272…, chunk 4d525c72…",
+  "commit": "071c3de",
+  "file": "chatbot/crawl/versions.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Bản đầy đủ giữ trên máy, không đưa lên GitHub."
+ },
+ {
+  "ngayGio": "23/12/2026 02:34",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Trích dữ liệu làm giàu, lượt 1 (bản thử)",
+  "lyDo": "Bổ sung điều kiện, hạn nộp, mức tiền, link nộp đơn từ trang nguồn",
+  "truoc": "—",
+  "sau": "Model trả về: đúng 41, sai 15, sót 18 (73%). Sau bộ kiểm: đúng 21, sai 8, sót 38 (72%). Hạn nộp: đúng 2, sai 0, sót 2",
+  "soMau": "8 học bổng (2 học bổng khác không lấy được trang)",
+  "duLieu": "pilotInput.json, sha256 6670fa3c…",
+  "thamSo": "qwen3.5:9b-q4_K_M, prompt 1, nhiệt độ 0, ngữ cảnh 32768, Colab T4, 839 giây",
+  "commit": "3c4dd8d",
+  "file": "chatbot/eval/results/enrichPilot.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chưa đạt ngưỡng 95%. Bộ kiểm loại oan câu trích khác kiểu dấu nháy; mỗi trường chỉ có một câu trích. Sau đó bộ chấm bỏ qua khác biệt http/https nên file JSON ghi 42/13/17 và 22/7/37 (76%). Đáp án do Claude đọc trang và lập, chưa có người kiểm."
+ },
+ {
   "ngayGio": "22/12/2026 11:30",
   "giaiDoan": "Gán nhãn",
   "thayDoi": "Soạn goldset nháp",
