@@ -18,6 +18,7 @@ export const LIFT_TIMING = {
   enter: 0.7,
   enterDelay: 0.38,
   stagger: 0.05,
+  exitDelayMax: 0.15, // mảng cuối vẫn phải rời đi trước khi màn mới trồi vào (enterDelay), không nằm lại đè chữ mới
   lockMs: 900,
   idleMs: 180,
   reduced: 0.2,
