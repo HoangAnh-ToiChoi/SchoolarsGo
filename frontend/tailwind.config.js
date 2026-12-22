@@ -111,6 +111,7 @@ export default {
       fontSize: {
         // UI 2.0
         'landing-hero': ['44px', { lineHeight: '52px', letterSpacing: '-0.025em', fontWeight: '800' }],
+        'landing-lift': ['56px', { lineHeight: '62px', letterSpacing: '-0.03em', fontWeight: '800' }], // tiêu đề các màn landing nhấc bổng
         'landing-section': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
         'hero-title': ['32px', { lineHeight: '40px', letterSpacing: '-0.025em', fontWeight: '800' }],
         'auth-title': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '800' }],
