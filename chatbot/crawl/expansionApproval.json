@@ -1,44 +1,44 @@
 {
  "date": "2026-12-23",
- "records": 208,
+ "records": 228,
  "sampleSeed": 20261223,
- "sample": 71,
+ "sample": 74,
  "fields": {
   "amounts": {
-   "autoApproved": 60,
-   "pending": 18
+   "autoApproved": 67,
+   "pending": 21
   },
   "applicationUrl": {
-   "autoApproved": 18,
-   "pending": 7
+   "autoApproved": 21,
+   "pending": 8
   },
   "cycle": {
-   "autoApproved": 97,
-   "pending": 39
+   "autoApproved": 104,
+   "pending": 48
   },
   "deadlines": {
-   "autoApproved": 67,
-   "pending": 38
+   "autoApproved": 71,
+   "pending": 48
   },
   "degrees": {
    "autoApproved": 128,
-   "pending": 33
+   "pending": 38
   },
   "eligibleForVietnam": {
-   "autoApproved": 68,
-   "pending": 29
+   "autoApproved": 71,
+   "pending": 30
   },
   "minGpa": {
    "autoApproved": 10,
-   "pending": 7
+   "pending": 9
   },
   "minIelts": {
    "autoApproved": 11,
    "pending": 3
   },
   "officialUrl": {
-   "autoApproved": 170,
-   "pending": 38
+   "autoApproved": 182,
+   "pending": 46
   }
  }
 }

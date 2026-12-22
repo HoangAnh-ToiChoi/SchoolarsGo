@@ -1,13 +1,13 @@
 {
  "date": "2026-12-23",
- "records": 238,
- "withPages": 208,
- "todo": 16,
- "pages": 239,
+ "records": 258,
+ "withPages": 228,
+ "todo": 21,
+ "pages": 267,
  "quotes": {
-  "ok": 1041,
+  "ok": 1178,
   "noPage": 174,
-  "notFound": 48
+  "notFound": 49
  },
  "failures": {
   "bị chặn (HTTP 429)": 1,
