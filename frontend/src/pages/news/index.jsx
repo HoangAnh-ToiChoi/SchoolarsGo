@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { SignalSlashIcon } from '@heroicons/react/20/solid';
 
 import PageHeader from '~/components/common/pageHeader';
+import Reveal from '~/components/common/reveal';
 import SlowLoading from '~/components/common/slowLoading';
 import { Button } from '~/components/ui/button';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
@@ -91,11 +92,15 @@ export default function NewsPage() {
 
       {!isLoading && !isError && !isOffline && featured && (
         <>
-          <FeaturedNewsCard item={featured} />
+          <Reveal key={`featured-${activeCategory}-${featured.id}`} index={0}>
+            <FeaturedNewsCard item={featured} />
+          </Reveal>
           {rest.length > 0 && (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-5">
-              {rest.map((item) => (
-                <NewsCard key={item.id} item={item} />
+              {rest.map((item, i) => (
+                <Reveal key={`${activeCategory}-${item.id}`} index={i + 1} className="flex">
+                  <NewsCard item={item} />
+                </Reveal>
               ))}
             </div>
           )}

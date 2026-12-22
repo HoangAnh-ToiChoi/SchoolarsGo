@@ -66,7 +66,7 @@ export default function ScholarshipDetailPage() {
   }
 
   return (
-    <div key={scholarship.id} className="pb-20 md:pb-0">
+    <div key={scholarship.id} className="pb-20 motion-safe:animate-page-in md:pb-0">
       <DetailHeader scholarship={scholarship} />
 
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
