@@ -27,4 +27,3 @@ export const { compareToggled, compareRemoved, compareCleared } = comparisonSlic
 export default comparisonSlice.reducer;
 
 export const selectCompareItems = (state) => state.comparison.items;
-export const selectIsCompared = (id) => (state) => state.comparison.items.some((s) => s.id === id);
