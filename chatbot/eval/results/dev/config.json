@@ -8,6 +8,7 @@
  "judgePromptHash": "bf13e9077f6f",
  "judgeVersion": 2,
  "llm": "openai/gpt-oss-20b",
+ "pipelineHash": "0bd7983234a4",
  "promptHash": "7506fedced0d",
  "raw": false,
  "reasoningEffort": "mặc định",

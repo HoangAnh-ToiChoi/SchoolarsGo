@@ -28,10 +28,12 @@ from chatbot.schemas.chat import Doc, Understanding
 
 class EvalPipeline:
     def __init__(
-        self, items: list[dict], store: RunStore, settings: Settings, variant: str, wait: bool
+        self, items: list[dict], store: RunStore, settings: Settings, variant: str, wait: bool, limit: int = 0
     ) -> None:
         self.items, self.store, self.settings = items, store, settings
         self.variant, self.wait = variant, wait
+        # Trần số câu mỗi giai đoạn trong một lệnh (0 = hết), để không giai đoạn nào ăn hết lượt gọi
+        self.limit = limit
         self.corpus = store.read_json("corpus.json")
 
     def _after(self, stage: str) -> list[dict]:
@@ -50,7 +52,7 @@ class EvalPipeline:
         async def job(item: dict) -> dict:
             return raw_understanding(item) if chat is None else await understand_item(item, chat)
 
-        await run_stage(self.items, self.store, "understand", job, self.wait)
+        await run_stage(self.items, self.store, "understand", job, self.wait, limit=self.limit)
 
     async def retrieve(self) -> None:
         ready = self._after("understand")
@@ -90,7 +92,7 @@ class EvalPipeline:
             zero = {"ttftMs": 0.0, "ms": 0.0, "rateLimited": 0, "tokens": [0, 0]}
             return {"id": item["id"], "answer": "", "canned": False, "error": error, **zero}
 
-        await run_stage(ready, self.store, "generate", job, self.wait, on_error=failed)
+        await run_stage(ready, self.store, "generate", job, self.wait, failed, self.limit)
 
     async def judge(self, chat: PacedChat) -> None:
         answers = self.store.rows("generate")

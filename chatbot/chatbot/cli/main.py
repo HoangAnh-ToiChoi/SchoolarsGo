@@ -2,6 +2,7 @@ import argparse
 
 from chatbot.cli import (
     encode,
+    eval_loop,
     evaluate,
     hub,
     index,
@@ -15,7 +16,21 @@ from chatbot.cli import (
     sync_db,
 )
 
-COMMANDS = (serve, migrate, sync_db, prepare, encode, index, smoke, smoke_chat, hub, llm, spike, evaluate)
+COMMANDS = (
+    serve,
+    migrate,
+    sync_db,
+    prepare,
+    encode,
+    index,
+    smoke,
+    smoke_chat,
+    hub,
+    llm,
+    spike,
+    evaluate,
+    eval_loop,
+)
 
 
 def main(argv: list[str] | None = None) -> None:

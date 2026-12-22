@@ -39,9 +39,12 @@ async def run_stage(
     job: Callable[[dict], Awaitable[dict]],
     wait: bool = False,
     on_error: Callable[[dict, str], dict] | None = None,
+    limit: int = 0,
 ) -> int:
     """Trả số câu đã chạy. `on_error` dựng dòng lỗi sau ERROR_ATTEMPTS lần; không có thì ném lỗi ra ngoài."""
     todo = pending(items, store, stage)
+    if limit:
+        todo = todo[:limit]
     for number, item in enumerate(todo, start=1):
         for attempt in range(1, ERROR_ATTEMPTS + 1):
             try:

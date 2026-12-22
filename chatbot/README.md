@@ -125,6 +125,14 @@ uv run --env-file .env python -m chatbot.cli eval --name devRaw --split dev --ra
 
 - **Kết quả** ở `eval/results/<name>/`: `config.json` (commit, model + revision, hash goldset / chỉ mục / prompt), `corpus.json` (ảnh chụp chỉ mục), mỗi giai đoạn một `.jsonl` (số thô từng câu), `summary.json`, `report.md`. Chạy lại cùng lệnh thì làm tiếp câu còn thiếu; cấu hình khác lần trước thì dừng.
 - **Hạn mức Groq** (đo 22/12: 100 lượt gọi / ngày / model, 8000 token / phút): hết lượt ngày thì lưu tiến độ, thoát mã 2; `--wait` để chờ hồi (~1 lượt / 14,4 phút); `--reserve N` chừa N lượt cho người đang chat.
+- **Chạy nền nhiều ngày** (`evalLoop`): mỗi đợt tối đa `--batch` câu, trả lời xong câu đã hiểu rồi mới hiểu câu mới; hết lượt thì nghỉ `--pause` giây. Tắt máy thì chạy lại đúng lệnh `start` là tiếp. Đĩa còn dưới 2,5 GB thì chưa nạp model.
+
+```bash
+uv run --env-file .env python -m chatbot.cli evalLoop start --name dev --split dev --reserve 20
+uv run python -m chatbot.cli evalLoop status    # log: .data/evalLoop/loop.log
+uv run python -m chatbot.cli evalLoop stop      # chờ tới khi tiến trình thật sự thoát, kể cả giai đoạn đang chạy
+```
+
 - **hit@5, MRR@10, recall@5** tính theo học bổng, trên đúng thứ tự nguồn đưa vào prompt (SQL trước, RAG sau, tối đa 5 + 5 đoạn). Mẫu số: mọi câu có học bổng đúng, kể cả câu bị đi nhầm nhánh (tính trượt). `ignoreIds` bị rút khỏi danh sách trước khi tính hạng.
 - **Faithfulness**: `qwen/qwen3.8-27b` (temperature 0) tách câu trả lời thành khẳng định và xét từng khẳng định có được nguồn trong prompt ủng hộ không; điểm câu = số được ủng hộ / tổng, rồi lấy trung bình các câu. Câu không có khẳng định nào (từ chối, câu mẫu) không vào mẫu số, `n` ghi kèm; lượt lỗi tính 0.
 - **Từ chối đúng**: câu `expectRefusal` mà chatbot nói không có dữ liệu / ngoài phạm vi. Câu mẫu `outOfScope` tính là từ chối; câu do LLM viết thì giám khảo xét.

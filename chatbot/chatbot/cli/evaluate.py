@@ -31,6 +31,8 @@ from chatbot.schemas.data import Chunk
 STAGES = ("understand", "retrieve", "rerank", "generate", "judge")
 GOLDSET = Path("eval/goldset.jsonl")
 RESULTS = Path("eval/results")
+CODE = Path(__file__).resolve().parents[1]
+PIPELINE_PARTS = ("graph", "llm", "nodes", "retrieval", "schemas", "data")
 # Khác họ với model trả lời (gpt-oss): thiết kế mục 10.5
 JUDGE_MODEL = "qwen/qwen3.8-27b"
 
@@ -45,12 +47,19 @@ def load_corpus(settings: Settings) -> dict:
     return {doc.id: doc.model_dump() for doc in sorted(docs, key=lambda doc: doc.id)}
 
 
+def pipeline_hash() -> str:
+    """Hash code pipeline chat: sửa giữa lượt thì eval dừng, không trộn số trước và sau khi sửa."""
+    files = sorted(file for part in PIPELINE_PARTS for file in (CODE / part).rglob("*.py"))
+    return digest("".join(file.read_text(encoding="utf-8") for file in files))
+
+
 def run_config(args: argparse.Namespace, settings: Settings, corpus: dict) -> dict:
     commit = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True
     )
     return {
         "commit": commit.stdout.strip(),
+        "pipelineHash": pipeline_hash(),
         "split": args.split,
         "raw": args.raw,
         "variant": args.variant,
@@ -108,11 +117,11 @@ def run(args: argparse.Namespace) -> None:
     items = [item for item in read_jsonl(GOLDSET) if item["split"] == args.split]
     if not all(item["reviewed"] for item in items):
         sys.exit("Goldset còn câu chưa duyệt (reviewed: false)")
-    store = RunStore(RESULTS / args.name)
+    store = RunStore(args.results / args.name)
     corpus = load_corpus(settings)
     store.open_run(run_config(args, settings, corpus))
     store.write_json("corpus.json", corpus)
-    pipeline = EvalPipeline(items, store, settings, args.variant, args.wait)
+    pipeline = EvalPipeline(items, store, settings, args.variant, args.wait, args.limit)
     status = 0
     try:
         asyncio.run(run_stages(args, pipeline, settings))
@@ -128,20 +137,24 @@ def run(args: argparse.Namespace) -> None:
         sys.exit(status)
 
 
+def add_run_options(parser: argparse.ArgumentParser, required: bool = True) -> None:
+    parser.add_argument("--name", required=required, help="tên lượt = thư mục trong eval/results/")
+    parser.add_argument("--split", choices=("dev", "test"), required=required)
+    parser.add_argument(
+        "--variant", choices=VARIANTS, default="bge", help="cấu hình rerank dùng để sinh câu trả lời"
+    )
+    parser.add_argument("--reserve", type=int, default=0, help="số lượt Groq chừa cho người dùng chatbot")
+    parser.add_argument("--judge-model", default=JUDGE_MODEL)
+    parser.add_argument("--results", type=Path, default=RESULTS)
+
+
 def register(commands: argparse._SubParsersAction) -> None:
     parser = commands.add_parser(
         "eval", help="benchmark theo eval/goldset.jsonl, chạy tiếp được khi hết hạn mức"
     )
-    parser.add_argument("--name", required=True, help="tên lượt = thư mục trong eval/results/")
-    parser.add_argument("--split", choices=("dev", "test"), required=True)
-    parser.add_argument(
-        "--variant", choices=VARIANTS, default="bge", help="cấu hình rerank dùng để sinh câu trả lời"
-    )
+    add_run_options(parser)
     parser.add_argument("--stages", nargs="+", choices=STAGES, default=STAGES)
     parser.add_argument("--raw", action="store_true", help="không gọi LLM: chỉ đo truy xuất bằng câu gốc")
     parser.add_argument("--wait", action="store_true", help="hết lượt trong ngày thì chờ hồi thay vì dừng")
-    parser.add_argument(
-        "--reserve", type=int, default=0, help="số lượt Groq / ngày chừa cho người dùng chatbot"
-    )
-    parser.add_argument("--judge-model", default=JUDGE_MODEL)
+    parser.add_argument("--limit", type=int, default=0, help="số câu tối đa mỗi giai đoạn gọi LLM (0 = hết)")
     parser.set_defaults(handler=run)
