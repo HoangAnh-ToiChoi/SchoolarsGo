@@ -63,7 +63,8 @@ class HostFetcher:
                 if len(body) > MAX_BYTES:
                     raise SkipPage("trang quá lớn")
             # Body đã giải nén: bỏ header mã hóa để httpx không giải nén lần nữa
-            headers = {k: v for k, v in response.headers.items() if k.lower() != "content-encoding"}
+            # Chép dạng byte: có máy chủ trả header chứa ký tự ngoài ASCII
+            headers = [(k, v) for k, v in response.headers.raw if k.lower() != b"content-encoding"]
             return httpx.Response(response.status_code, headers=headers, content=bytes(body))
 
     async def _load_robots(self, url: str) -> RobotFileParser:

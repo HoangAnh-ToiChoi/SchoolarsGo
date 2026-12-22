@@ -46,6 +46,12 @@ async def test_unreadable_robots_means_no(tmp_path, status):
     assert {row["status"] for row in index.values()} == {"skipped"} and site.calls == ["/robots.txt"]
 
 
+async def test_header_with_non_ascii_text_does_not_stop_the_run(tmp_path):
+    odd = [(b"content-type", b"text/html"), (b"x-note", "“chào”".encode())]
+    index = await Site({"/a": (200, odd, "x")}).crawl(["https://s.org/a"], tmp_path)
+    assert index["https://s.org/a"]["status"] == "ok"
+
+
 async def test_block_stops_the_host(tmp_path):
     site = Site({"/a": (403, HTML, ""), "/b": (200, HTML, "x")})
     index = await site.crawl(["https://s.org/a", "https://s.org/b"], tmp_path)
