@@ -1,24 +1,22 @@
 import getSupabase from '~/configs/supabase.js';
 import * as database from '~/configs/database.config.js';
 import { ELIGIBILITY_SCHOLARSHIP_COLUMNS } from '~/constants/eligibility.js';
-import { applyScholarshipFilters, onlyOpen } from '~/utils/scholarshipFilter.js';
+import { applyScholarshipFilters, onlyOpen, orderByRelevance } from '~/utils/scholarshipFilter.js';
 
 // Cột thẻ học bổng ở danh sách (trang chủ, học bổng tương tự)
 const CARD_COLUMNS = 'id, slug, title, provider, country, degree, amount, currency, coverage, deadline, language, min_gpa, image_url, is_featured';
 // Học bổng tương tự: text gửi AI (title, summary, field_of_study) + cột so theo luật khi AI lỗi
 const SIMILAR_COLUMNS = 'id, title, summary, field_of_study, country, degree';
+const FEATURED_LIMIT = 6;
 
 class ScholarshipModel {
   async findAll(filters = {}, limit, offset, userId = null) {
     let q = getSupabase().from('scholarships').select(CARD_COLUMNS, { count: 'exact' });
     q = onlyOpen(q);
     q = applyScholarshipFilters(q, filters);
-    q = q
-      .order('relevance_score', { ascending: false })
-      .order('deadline', { ascending: true, nullsFirst: false })
-      .range(offset, offset + limit - 1);
+    q = orderByRelevance(q);
 
-    const { data, count, error } = await q;
+    const { data, count, error } = await q.range(offset, offset + limit - 1);
     if (error) throw error;
 
     const rows = await this.#attachSavedStatus(data || [], userId);
@@ -30,10 +28,8 @@ class ScholarshipModel {
       .from('scholarships')
       .select('id, slug, title, provider, country, degree, amount, currency, deadline, image_url, is_featured')
       .eq('is_featured', true);
-    const { data, error } = await onlyOpen(query)
-      .order('relevance_score', { ascending: false })
-      .order('deadline', { ascending: true, nullsFirst: false })
-      .limit(6);
+    const open = onlyOpen(query);
+    const { data, error } = await orderByRelevance(open).limit(FEATURED_LIMIT);
     if (error) throw error;
     return data || [];
   }
@@ -94,10 +90,8 @@ class ScholarshipModel {
       .from('scholarships')
       .select(SIMILAR_COLUMNS)
       .neq('id', excludeId);
-    const { data, error } = await onlyOpen(query)
-      .order('relevance_score', { ascending: false })
-      .order('deadline', { ascending: true, nullsFirst: false })
-      .limit(limit);
+    const open = onlyOpen(query);
+    const { data, error } = await orderByRelevance(open).limit(limit);
     if (error) throw error;
 
     return data || [];

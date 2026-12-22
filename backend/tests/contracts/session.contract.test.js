@@ -145,7 +145,7 @@ test('T10/T11: role, lock and password reset revoke only the affected user sessi
 
   authModelRef.current = {
     findByResetToken: async () => ({ id: 'u3', reset_token_expires: new Date(Date.now() + 60000) }),
-    clearResetToken: async () => {},
+    updatePasswordHash: async () => {},
   };
   hashRef.current = { hash: async () => 'new-hash' };
   await auth.resetPassword('raw', 'new-password');
@@ -223,7 +223,7 @@ test('resetPassword: locked user cannot reset the password', async () => {
   let cleared = false;
   authModelRef.current = {
     findByResetToken: async () => ({ id: 'u1', is_active: false, reset_token_expires: new Date(Date.now() + 60000) }),
-    clearResetToken: async () => { cleared = true; },
+    updatePasswordHash: async () => { cleared = true; },
   };
   await assert.rejects(auth.resetPassword('raw', 'new-password'), error => error.code === 'ACCOUNT_LOCKED');
   assert.equal(cleared, false);

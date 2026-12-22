@@ -146,7 +146,7 @@ class AuthService {
     if (user.is_active === false) throw new AppError(authorization.ACCOUNT_LOCKED);
 
     const passwordHash = await hashService.hash(newPassword);
-    await authModel.clearResetToken(user.id, passwordHash);
+    await authModel.updatePasswordHash(user.id, passwordHash);
     await sessionService.endAllForUser(user.id, SESSION_REVOKE_REASON.PASSWORD_RESET);
     await loginLockService.reset(user.id);
   }

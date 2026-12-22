@@ -39,7 +39,7 @@ class AdminService {
   async fetchDashboardChart() {
     const [userRegistrationsByWeek, applicationsByStatus] = await Promise.all([
       adminModel.getUserRegistrationsByWeek(),
-      adminModel.getApplicationsByStatusChart(),
+      adminModel.countApplicationsByStatus(),
     ]);
 
     return { userRegistrationsByWeek, applicationsByStatus };
