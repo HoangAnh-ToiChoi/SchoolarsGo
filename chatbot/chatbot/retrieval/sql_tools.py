@@ -38,7 +38,7 @@ EXTRA_LABELS = {
     "summary": "Tóm tắt",
 }
 MAX_EXTRA_CHARS = 600
-EXPIRED_NOTE = "Trạng thái: ĐÃ HẾT HẠN, không còn nhận hồ sơ và không nằm trong danh sách đang mở"
+EXPIRED_LABEL = "Hạn nộp: ĐÃ HẾT HẠN, không còn nhận hồ sơ. Hạn cũ là "
 # Học bổng "International" / "Any" nhận mọi nước / mọi bậc nên luôn khớp
 FILTER_SQL = {
     "country": "(lower(country) = lower(%s) OR country = 'International')",
@@ -125,7 +125,8 @@ def to_doc(record: dict, tool: str) -> Doc:
     row = _row(record)
     parts = [key_info_text(row, row.title)]
     if record.get("expired"):
-        parts.append(EXPIRED_NOTE)
+        # Ghi ngay trên dòng hạn nộp: để ở dòng riêng thì model chỉ đọc ngày rồi bỏ sót trạng thái
+        parts = [parts[0].replace("Hạn nộp: ", EXPIRED_LABEL)]
     for column in EXTRA_COLUMNS[tool]:
         if record.get(column):
             parts.append(f"{EXTRA_LABELS[column]}: {record[column][:MAX_EXTRA_CHARS]}")
