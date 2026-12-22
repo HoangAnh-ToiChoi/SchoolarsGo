@@ -83,7 +83,7 @@ export default function ProfilePage() {
 
   const { percent } = getProfileCompletion(profile);
   const sectionContent = (
-    <div className="min-w-0 space-y-5">
+    <div key={section} className="min-w-0 space-y-5 motion-safe:animate-page-in">
       {section === 'academic' && <ProfileForm profile={profile} />}
       {section === 'documents' && <DocumentSection />}
       {section === 'alerts' && <AlertSection profile={profile} />}

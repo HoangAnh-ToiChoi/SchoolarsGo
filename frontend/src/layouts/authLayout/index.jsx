@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 import student3dImg from '~/assets/student3d.png';
 import BrandWordmark from '~/components/common/brandWordmark';
@@ -19,6 +19,7 @@ export default function AuthLayout({
   illustration,
   children,
 }) {
+  const { pathname } = useLocation();
   const artwork = illustration === undefined ? (
     <img
       src={student3dImg}
@@ -60,7 +61,7 @@ export default function AuthLayout({
       </aside>
 
       <main className="flex min-w-0 flex-col justify-center px-5 py-10 sm:px-8 lg:px-12">
-        <div className="mx-auto w-full max-w-auth">
+        <div key={pathname} className="mx-auto w-full max-w-auth motion-safe:animate-page-in">
           <div className="mb-8 lg:hidden">
             <Link
               to={ROUTES.home}
