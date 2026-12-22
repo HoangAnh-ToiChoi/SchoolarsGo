@@ -52,7 +52,9 @@ def run(args: argparse.Namespace) -> None:
     decided = {key for key, record in by_id.items() if record["deadlines"]}
     summary = {
         "date": today.isoformat(),
-        "input": {"cleaned": len(approved), "expansion": len(expansion), "v1Only": len(old.keys() - sources.keys())},
+        "cleaned": len(approved),
+        "expansion": len(expansion),
+        "v1Only": len(old.keys() - sources.keys()),
         "afterMerge": len(rows),
         "indexed": len(indexed),
         "indexedNew": len(indexed - old.keys()),
