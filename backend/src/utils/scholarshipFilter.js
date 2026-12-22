@@ -1,5 +1,6 @@
 import { DOMESTIC_COUNTRY_SPELLINGS, ANY_DEGREE } from '~/constants/scholarshipVocabulary.js';
 import { openDeadlineFilter, toStoredDeadline } from '~/utils/deadline.js';
+import { parseSearch } from '~/utils/scholarshipSearch.js';
 import { canonicalCountry, canonicalCoverage, isAnyDegreeWish } from '~/utils/scholarshipVocabulary.js';
 
 // ilike không có ký tự đại diện = so bằng không phân biệt hoa thường ("vietnam", "VIỆT NAM" vẫn là trong nước)
@@ -67,7 +68,7 @@ function applyScholarshipFilters(q, filters) {
   if (filters.amount_min)   q = q.gte('amount', Number(filters.amount_min));
   if (filters.coverage)     q = q.eq('coverage', canonicalCoverage(filters.coverage) ?? filters.coverage);
   if (filters.featured === 'true' || filters.featured === true) q = q.eq('is_featured', true);
-  if (filters.search)       q = q.or(searchFilter(filters.search));
+  if (filters.search)       q = filterSearch(q, filters.search);
 
   return q;
 }
@@ -79,6 +80,19 @@ function applyScholarshipFilters(q, filters) {
 function searchFilter(search) {
   const pattern = quoteOrValue(`%${search}%`);
   return `title.ilike.${pattern},provider.ilike.${pattern}`;
+}
+
+/** Ô tìm kiếm: từ vựng nhận ra ("Nhật", "thạc sĩ", "toàn phần") lọc theo cột chuẩn, chữ còn lại so tên / đơn vị cấp. */
+function filterSearch(q, search) {
+  const { countries, degrees, coverages, text } = parseSearch(search);
+  let query = q;
+  if (countries.length) query = query.in('country', countries);
+  // Như bộ lọc bậc học: học bổng nhận mọi bậc ('Any') vẫn hợp
+  if (degrees.length)   query = query.in('degree', [...degrees, ANY_DEGREE]);
+  if (coverages.length) query = query.in('coverage', coverages);
+  if (text)             query = query.or(searchFilter(text));
+
+  return query;
 }
 
 export { applyScholarshipFilters, onlyOpen, degreeWishFilter };

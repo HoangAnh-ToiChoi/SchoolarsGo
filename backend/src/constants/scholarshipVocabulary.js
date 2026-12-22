@@ -98,7 +98,23 @@ const COVERAGES = Object.freeze(Object.keys(COVERAGE_ALIASES));
 // Học bổng nhận mọi bậc. Lọc / theo dõi bậc X thì vẫn hiện học bổng 'Any'; mong muốn 'Any' = không giới hạn bậc
 const ANY_DEGREE = 'Any';
 
+// Bậc học chuẩn (cột degree) và cách viết người dùng hay gõ vào ô tìm kiếm
+const DEGREE_ALIASES = Object.freeze({
+  Bachelor: ['bachelor', 'bachelors', 'undergraduate', 'cử nhân'],
+  Master: ['master', 'masters', 'thạc sĩ', 'thạc sỹ', 'cao học'],
+  PhD: ['phd', 'ph.d', 'doctorate', 'doctoral', 'tiến sĩ', 'tiến sỹ'],
+});
+
+// Cách viết bậc học chỉ tính khi cả ô tìm kiếm toàn là từ vựng: "đại học" một mình = cử nhân, "đại học tokyo" = tên trường
+const DEGREE_WEAK_ALIASES = Object.freeze({
+  Bachelor: ['đại học'],
+});
+
+// Từ đệm trong ô tìm kiếm, tên học bổng (tiếng Anh) không chứa: bỏ đi trước khi so tên
+const SEARCH_STOPWORDS = Object.freeze(['học bổng', 'du học', 'scholarship', 'scholarships', 'tại', 'ở', 'sang', 'bậc', 'bằng']);
+
 export {
   COUNTRY_ALIASES, COUNTRY_EXACT_ALIASES, DOMESTIC_COUNTRY_SPELLINGS,
   COVERAGE_ALIASES, COVERAGES, ANY_DEGREE,
+  DEGREE_ALIASES, DEGREE_WEAK_ALIASES, SEARCH_STOPWORDS,
 };

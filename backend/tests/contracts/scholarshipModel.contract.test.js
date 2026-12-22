@@ -41,9 +41,9 @@ test('findCountries: DISTINCT ở DB qua pg, không bị PostgREST cắt 1000 d�
 
 test('tìm kiếm có dấu phẩy, ngoặc, nháy kép được bọc nháy để không vỡ cú pháp .or()', async () => {
   const calls = recordingSupabase();
-  await scholarshipModel.findAll({ search: 'Harvard, MIT (USA) "x"\\' }, 10, 0);
+  await scholarshipModel.findAll({ search: 'Harvard, MIT (Boston) "x"\\' }, 10, 0);
   const search = orFilters(calls).find((f) => f.startsWith('title.ilike'));
-  assert.equal(search, 'title.ilike."%Harvard, MIT (USA) \\"x\\"\\\\%",provider.ilike."%Harvard, MIT (USA) \\"x\\"\\\\%"');
+  assert.equal(search, 'title.ilike."%Harvard, MIT (Boston) \\"x\\"\\\\%",provider.ilike."%Harvard, MIT (Boston) \\"x\\"\\\\%"');
 });
 
 test('lọc GPA / IELTS giữ học bổng không ghi yêu cầu (NULL)', async () => {
