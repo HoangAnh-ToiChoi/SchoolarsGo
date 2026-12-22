@@ -123,6 +123,7 @@ def test_vietnamese_title_is_reduced_to_the_name_on_the_page():
         == "Vega Alba Foundation"
     )
     assert page_name("Erasmus Mundus VEGA: Joint Master") == "VEGA"
+    assert page_name("VLIR-UOS ICP Connect: Master of Vela Science") == "Master of Vela Science"
     assert page_name("Alba Scholarship 2027") == "Alba Scholarship 2027"
 
 

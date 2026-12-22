@@ -22,12 +22,14 @@ NO_DEADLINE = "9999-12-31"
 SLASH_DAY = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})/((?:20)?\d\d)(?![\d/])")
 DAY_NOTE = re.compile(r" \(= 20\d\d-\d\d-\d\d\)")
 # "Erasmus Mundus EDISS: tên dài…": trang riêng của chương trình thường chỉ ghi mã, không ghi đủ tên dài
+# Mỗi chương trình ICP Connect một trang riêng: tên cần tìm là tên chương trình, không phải tên quỹ
+ICP_PROGRAMME = re.compile(r"^VLIR-UOS ICP Connect: (.+)$")
 PROGRAMME_CODE = re.compile(r"^Erasmus Mundus ([^:]{2,25}):")
 
 
 def page_name(title: str) -> str:
     """Tên để tìm trên trang chính thức. Tên có chữ Việt là do mình đặt: chỉ giữ tên riêng chữ La-tinh."""
-    code = PROGRAMME_CODE.match(title)
+    code = PROGRAMME_CODE.match(title) or ICP_PROGRAMME.match(title)
     if code:
         return code.group(1)
     # Học bổng hiệp định đăng bằng tiếng Việt: trang ghi đúng tên tiếng Việt

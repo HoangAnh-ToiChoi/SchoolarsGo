@@ -140,6 +140,15 @@
   "cycle": "ok",
   "degrees": "ok"
  },
+ "a26a1464-e1c7-5f7f-9496-aae8dd8e8d33": {
+  "cycle": "ok",
+  "degrees": "ok",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
+ },
  "c16144b4-64cc-5e39-9bd4-447e4456c104": {
   "deadlines": "notFound",
   "deadlineStatus": "notFound",
@@ -215,11 +224,56 @@
   "amounts": "ok",
   "cycle": "ok"
  },
+ "3de00af7-0bd2-55b4-9a92-20b9085aa36e": {
+  "cycle": "ok",
+  "degrees": "ok",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
+ },
  "83e22164-1acc-5b58-9e0d-b55e9d1d677a": {
   "deadlines": "ok",
   "deadlineStatus": "ok",
   "cycle": "ok",
   "degrees": "ok"
+ },
+ "2cbdc43a-8351-52b4-80cb-634379a9ac56": {
+  "cycle": "ok",
+  "degrees": "notFound",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
+ },
+ "44326afb-a105-5222-8379-c8b4ebbba7b5": {
+  "cycle": "ok",
+  "degrees": "notFound",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
+ },
+ "4c1174f5-44e3-5525-b325-35455ee69603": {
+  "cycle": "ok",
+  "degrees": "ok",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
+ },
+ "55682713-965f-55d3-a773-fea130f905ba": {
+  "cycle": "ok",
+  "degrees": "ok",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
  },
  "5babb53b-3c79-508b-9e3e-487c15401fe0": {
   "degrees": "ok",
@@ -228,6 +282,15 @@
   "benefits": "ok",
   "eligibleForVietnam": "ok",
   "eligibility": "ok"
+ },
+ "a0407066-7c65-538d-b607-449d675e9c96": {
+  "cycle": "ok",
+  "degrees": "notFound",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
  },
  "b114b091-a942-55a0-a942-12fd573d852f": {
   "degrees": "ok",
@@ -246,6 +309,24 @@
   "eligibleForVietnam": "ok",
   "degrees": "ok",
   "eligibility": "ok"
+ },
+ "c039199a-7169-5a46-b3a9-d7f9166feca4": {
+  "cycle": "ok",
+  "degrees": "notFound",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
+ },
+ "e6576304-c04a-59d9-a785-7eb92be8fd95": {
+  "cycle": "ok",
+  "degrees": "ok",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
  },
  "899ac9d4-a41c-573b-a84b-91202f6e0b64": {
   "deadlines": "noPage",
@@ -317,6 +398,15 @@
   "deadlines": "ok",
   "deadlineStatus": "ok"
  },
+ "25d144c3-d10a-5412-9394-e765439aedce": {
+  "cycle": "ok",
+  "degrees": "ok",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
+ },
  "8a8f7119-2b06-5df9-8ee9-f693283b7935": {
   "degrees": "ok",
   "deadlineStatus": "ok",
@@ -335,6 +425,15 @@
   "requirements": "ok",
   "benefits": "ok",
   "cycle": "ok"
+ },
+ "a7f26fbb-aa4b-5546-a19d-c6501e99a786": {
+  "cycle": "ok",
+  "degrees": "notFound",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
  },
  "fd837a70-f050-5f69-8147-cadc0e37f5a5": {
   "deadlines": "ok",
@@ -646,6 +745,14 @@
   "cycle": "ok",
   "recurring": "ok"
  },
+ "1f737150-b28c-5268-bbad-3f20008ed242": {
+  "deadlineStatus": "notFound",
+  "eligibleForVietnam": "notFound",
+  "degrees": "notFound",
+  "eligibility": "notFound",
+  "benefits": "notFound",
+  "recurring": "notFound"
+ },
  "20c55f44-9a70-5387-8ffd-97029a1ee1e4": {
   "deadlineStatus": "ok",
   "eligibleForVietnam": "ok",
@@ -661,6 +768,15 @@
   "deadlines": "ok",
   "eligibleForVietnam": "ok",
   "requirements": "ok"
+ },
+ "223d66fe-a61e-5a69-910c-2d73ce53469b": {
+  "cycle": "ok",
+  "degrees": "ok",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "eligibility": "ok",
+  "benefits": "ok"
  },
  "226d19ba-1838-5778-afab-66d7b2d741dc": {
   "deadlineStatus": "ok",
@@ -807,6 +923,17 @@
   "minIelts": "ok",
   "benefits": "ok",
   "amounts": "ok"
+ },
+ "4f1ed019-0ac0-5083-9bf9-97c9badcdf21": {
+  "cycle": "notFound",
+  "deadlines": "notFound",
+  "deadlineStatus": "notFound",
+  "degrees": "notFound",
+  "eligibility": "notFound",
+  "requirements": "notFound",
+  "benefits": "notFound",
+  "amounts": "notFound",
+  "minIelts": "ok"
  },
  "51877a52-7ea2-555b-a7f0-654daa993439": {
   "cycle": "ok",
@@ -1226,6 +1353,16 @@
   "requirements": "ok",
   "cycle": "ok"
  },
+ "b749c555-e72d-5bab-b8f5-4d997e9fcf8e": {
+  "cycle": "ok",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "degrees": "ok",
+  "eligibility": "ok",
+  "requirements": "ok",
+  "benefits": "ok"
+ },
  "b848fc21-3cf9-57c2-a175-f607a4b9f5f1": {
   "degrees": "ok",
   "eligibility": "ok",
@@ -1488,6 +1625,13 @@
   "benefits": "ok",
   "recurring": "ok"
  },
+ "e7abf9d7-6546-5498-ac84-fe147dafbc53": {
+  "deadlineStatus": "noPage",
+  "eligibleForVietnam": "noPage",
+  "eligibility": "noPage",
+  "benefits": "noPage",
+  "amounts": "noPage"
+ },
  "e8c3d530-6591-5043-9187-bb235bfd35e5": {
   "degrees": "ok",
   "eligibility": "ok",
@@ -1495,6 +1639,17 @@
   "benefits": "ok",
   "amounts": "ok",
   "cycle": "ok"
+ },
+ "eb59334e-26bc-5114-953c-74fd89f56323": {
+  "cycle": "ok",
+  "deadlines": "ok",
+  "deadlineStatus": "ok",
+  "eligibleForVietnam": "ok",
+  "degrees": "ok",
+  "eligibility": "ok",
+  "requirements": "ok",
+  "benefits": "ok",
+  "amounts": "ok"
  },
  "ebae0437-6602-511e-8ae3-3173e8288806": {
   "cycle": "noPage",

@@ -1,17 +1,17 @@
 {
  "date": "2026-12-23",
- "records": 221,
- "withPages": 192,
- "todo": 45,
- "pages": 216,
+ "records": 238,
+ "withPages": 208,
+ "todo": 16,
+ "pages": 239,
  "quotes": {
-  "ok": 944,
-  "noPage": 169,
-  "notFound": 29
+  "ok": 1041,
+  "noPage": 174,
+  "notFound": 48
  },
  "failures": {
   "bị chặn (HTTP 429)": 1,
-  "robots.txt trả 403, coi như không cho phép": 10,
+  "robots.txt trả 403, coi như không cho phép": 11,
   "trang quá lớn": 3,
   "bị chặn (HTTP 403)": 4,
   "chuyển hướng sang trang khác": 3,
@@ -129,6 +129,10 @@
   {
    "title": "Deakin Vice-Chancellor's International Scholarship",
    "why": "ngừng host: robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "National Scholarship Programme (Xlô-va-ki-a)",
+   "why": "robots.txt trả 403, coi như không cho phép"
   },
   {
    "title": "Deakin Southeast Asia Priority Bursary",
