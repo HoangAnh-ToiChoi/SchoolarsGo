@@ -27,6 +27,9 @@ EMPTY = (None, "", [])
 
 def normalize_record(raw: dict, source_type: str, fetched_at: str | None = None) -> dict:
     """`source_type`: official (trang của đơn vị cấp) hoặc aggregator. Không đọc được thì ghi issues."""
+    # Trang đăng lại hoặc báo chí nằm trong file chính thức: thua trang gốc khi hai bản mâu thuẫn
+    if raw.get("sourceKind") not in (None, "official"):
+        source_type = "aggregator"
     record = {name: raw.get(name) for name in VALUE_FIELDS}
     issues = list(raw.get("issues") or [])
     record["scholarshipId"] = raw.get("scholarshipId")
@@ -91,11 +94,11 @@ def same_scholarship(first: dict, second: dict) -> bool:
     left, right = title_words(first["title"]), title_words(second["title"])
     if not left or not right:
         return False
+    # Khác hẳn bậc học là hai học bổng, dù cùng tên hoặc cùng trang (GKS đại học và GKS sau đại học)
+    if first["degrees"] and second["degrees"] and not set(first["degrees"]) & set(second["degrees"]):
+        return False
     if left == right:
-        # Cùng tên nhưng khác bậc học (vd suất thạc sĩ và suất tiến sĩ) là hai học bổng
-        return not (first["degrees"] and second["degrees"]) or bool(
-            set(first["degrees"]) & set(second["degrees"])
-        )
+        return True
     url = first["officialUrl"]
     return (
         bool(url)
