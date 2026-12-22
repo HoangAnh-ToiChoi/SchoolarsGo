@@ -1249,7 +1249,7 @@
  },
  {
   "ngayGio": "23/12/2026 05:29–05:32",
-  "giaiDoan": "Truy xuất",
+  "giaiDoan": "Truy xuất và đánh giá",
   "thayDoi": "Dựng và nạp lại bản v2",
   "lyDo": "Gộp nguồn mới và các sửa lỗi",
   "truoc": "237 học bổng, 566 chunk",
@@ -1261,6 +1261,22 @@
   "file": "chatbot/crawl/v2Build.json",
   "trangThai": "Tạm thời",
   "nhanXet": "Chatbot vẫn phục vụ v1. Chưa chạy eval trên bản này.",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 05:34–05:37",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Mở lại trang chính thức của các hạn nộp gần nhất để đối chiếu",
+  "lyDo": "Sai hạn nộp gây hại nhất cho người dùng, nhất là hạn trong ba tuần tới",
+  "truoc": "Máy tự duyệt, chưa có người đối chiếu",
+  "sau": "18/18 học bổng khớp ngày với trang chính thức. 9/18 trang không ghi rõ hạn là của học bổng hay của chương trình",
+  "soMau": "18 trong 33 học bổng mở rộng có hạn từ nay tới 31/01/2027, lấy hạn gần nhất trước",
+  "duLieu": "chatbot/crawl/approvedExpansion.json",
+  "thamSo": "Đọc trang bằng công cụ khác với bước trích; người kiểm là Claude",
+  "commit": "8771ae4",
+  "file": "docs/plans/ragChatbotV2Spec.md, mục 1.1",
+  "trangThai": "Đã đo",
+  "nhanXet": "0 sai trên 18 vẫn cho phép tỷ lệ sai thật tới 17,6% (Wilson 95%). Không thay cho việc chủ dự án kiểm bảng hạn nộp. Đã giữ MIDE, EMLE và Kamenori ngoài v2.",
   "phase": "dot3MoRong"
  }
 ]

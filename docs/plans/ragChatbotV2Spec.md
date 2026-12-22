@@ -21,8 +21,9 @@ Ký hiệu: **[đo]** là số tự chạy ra, **[đọc]** là đọc từ code
 | Từ chữ đầu tới hết câu | p50 60 ms, tối đa 531 ms, 88 câu [đo] | `testFinal/generate.jsonl` |
 | Chi phí trả lời | 0,00081 USD mỗi câu, 96 câu [đo] | `testFinal/summary.json` |
 | Test tự động | chatbot 877 đạt, 1 bỏ qua · Express 482/482 · frontend 337/337 [đo] | nhánh `feat/chatbotV2`, `feat/chatAiExpress` |
-| v2 so với v1 trên 47 câu dev, đáp án soạn theo v1 | **Đúng hoàn toàn: v1 42/47, v2 32/47**; hit@5 đều 92,9% [đo] | `eval/results/compare-devV1Data-devV2Data.json` |
-| Dữ liệu v2 (chưa bật) | 215 học bổng còn mở (v1: 80), **chỉ 84 có hạn nộp**, 10 bài cẩm nang [đo] | `crawl/v2Build.json` |
+| v2 so với v1 trên 47 câu dev, đáp án soạn theo v1 | **Đúng hoàn toàn: v1 42/47, v2 32/47**; hit@5 đều 92,9% [đo trên bản v2 có 215 học bổng, chưa chấm lại bản mới] | `eval/results/compare-devV1Data-devV2Data.json` |
+| Dữ liệu v2 (chưa bật), dựng 05:31 ngày 23/12 | 270 học bổng còn mở (v1: 80), **chỉ 107 có hạn nộp**, 50 đã đóng, 10 bài cẩm nang, 662 đoạn [đo] | `crawl/v2Build.json` |
+| Hạn nộp gần nhất do máy tự duyệt | 18/18 ngày khớp trang chính thức khi mở lại [đo]; 9 trang trong đó không ghi rõ hạn là của học bổng hay của chương trình | mục 9 |
 
 **Vì sao v2 kém hơn ở 11 câu dev:**
 
@@ -30,7 +31,7 @@ Ký hiệu: **[đo]** là số tự chạy ra, **[đọc]** là đọc từ code
 |---|---|---|
 | Đáp án mẫu theo dữ liệu cũ | 1 | Soạn `devV2` |
 | Câu danh sách: v2 có nhiều học bổng hơn, đáp án mẫu chỉ có học bổng cũ; bộ tìm chỉ trả 5 học bổng nên vẫn thiếu | 3 | Soạn `devV2` và sửa ở lát 2 |
-| Lỗi dựng dữ liệu: mất học bổng đã hết hạn, mất hạn tuyển sinh Uppsala | 2 | Lỗi đầu đang sửa trong `buildV2`; lỗi sau ở lát 1 |
+| Lỗi dựng dữ liệu: mất học bổng đã hết hạn, mất hạn tuyển sinh Uppsala | 2 | Lỗi đầu đã sửa trong `buildV2` (6a6200c); lỗi sau ở lát 1 |
 | Model trả lời khác dù dữ liệu gần như giống [suy từ một lượt chạy] | 5 | Đo lặp trên `devV2` |
 
 ### 1.2 Vì sao 25/96 câu test chưa đạt tối đa
@@ -165,7 +166,7 @@ Mỗi lát chạy được, đo được, quay lui được.
 | Lát | Nội dung | Xong khi | Quay lui | Cỡ |
 |---|---|---|---|---|
 | **0. Bộ đo** | Câu hỏi `devV2`, `testV2`, ngưỡng, hướng dẫn chấm, các script đo | Chủ dự án duyệt, khóa phần câu hỏi và ngưỡng **trước** khi sửa code trả lời | Không cần | Vừa |
-| **1. Dữ liệu hạn nộp** | Lớp 1 của mục 4.1. Người kiểm **cả 77** trường hạn do máy tự duyệt và xem mẫu các trường khác. Người dùng chưa thấy gì đổi | 77/77 đã kiểm, chỗ sai đã sửa; mẫu trường khác đúng ≥ 95% | Không cần, v2 chưa bật | Vừa |
+| **1. Dữ liệu hạn nộp** | Lớp 1 của mục 4.1. Người kiểm **mọi** hạn nộp do máy tự duyệt (107 học bổng) và xem mẫu các trường khác. Hạn nào trang chỉ ghi là hạn chương trình thì ghi `kind: admission`, không ghi là hạn học bổng. Người dùng chưa thấy gì đổi | 107/107 đã kiểm, chỗ sai đã sửa; mẫu trường khác đúng ≥ 95% | Không cần, v2 chưa bật | Vừa |
 | **2. Bật v2 cùng lớp chặn hạn** | Lớp 2, 3, 5; mỗi học bổng một số `[n]`; phần trình bày; bật `DATA_VERSION=v2`. Xong thì khóa nốt dữ liệu và đáp án | T1, T2 đạt; trên câu của `devV2` mà học bổng có ở cả hai bản, v2 kém hơn v1 không quá 2 câu | Bỏ biến `DATA_VERSION` | Vừa |
 | **3. An toàn, dự phòng, câu trượt** | Mục 4.3, 4.4 | T6, T7, T8 đạt | Revert từng commit | Vừa |
 | **4. Bước tiếp theo** | Mục 4.2 và lớp 4 | T9 đạt | Revert phần frontend | Vừa |
@@ -185,7 +186,7 @@ Chạy trong `chatbot/` nếu không ghi khác. **(mới)** là script viết �
 | Mã | Tiêu chí | Ngưỡng | Lệnh |
 |---|---|---|---|
 | T1 | Hỏi hạn của **mọi** học bổng v2 bằng câu máy sinh từ tên | 0 ngày sai · nêu đủ mốc ≥ 95% | `python eval/factSweep.py --field deadline` (mới) |
-| T2 | Kết luận còn kịp, đã đóng, chưa có hạn | 0 lần nói học bổng đã đóng là còn mở · tối đa 1 lỗi khác ở nhóm đã đóng (22), 4 ở nhóm có hạn (84), 6 ở nhóm chưa có hạn (131) | `python eval/factSweep.py --field status` (mới) |
+| T2 | Kết luận còn kịp, đã đóng, chưa có hạn | 0 lần nói học bổng đã đóng là còn mở · tối đa 2 lỗi khác ở nhóm đã đóng (50), 5 ở nhóm có hạn (107), 8 ở nhóm chưa có hạn (163) | `python eval/factSweep.py --field status` (mới) |
 | T3 | Trả lời đúng, **người** chấm | ≥ 130/150 câu, và hơn chat theo luật trên cùng 50 câu | `python eval/humanScore.py testV2Final testV2Rule` (mới) |
 | T4 | hit@5 · có nguồn · xử lý đúng câu không có đáp án · từ chối nhầm | ≥ 85% · ≥ 95% · ≥ 90% · ≤ 10% | `python -m chatbot.cli eval --name testV2Final --split test --goldset eval/testV2.jsonl`, rồi `python eval/checkLock.py testV2Final testV2Rule --lock eval/lockTestV2.json` (thêm tham số `--lock`) |
 | T5 | Chữ đầu tiên, đo thật qua mạng | p95 ≤ 5 giây trên 50 câu · tối đa 10 giây sau khi nghỉ hơn 5 phút (10 lượt) | `python eval/measureE2e.py --url <chatbot>` (mới); thêm 20 lượt `--via-express` trên Supabase local để biết phần Express cộng thêm |
@@ -197,7 +198,7 @@ Chạy trong `chatbot/` nếu không ghi khác. **(mới)** là script viết �
 **Đọc số cho đúng:**
 
 - **T1 không tự chấm mình:** `factSweep` dùng bộ đọc ngày viết riêng, không dùng chung với lưới. Bộ đọc phải qua test với các kiểu đã gặp: "31 / 01 / 2027", "6 tháng 1 năm 2027", "tháng 11-12/2026". Người đọc lại 30 câu bất kỳ.
-- 0 lỗi trên 84 học bổng có hạn vẫn cho phép tỷ lệ sai thật tới 4,4%. Không được viết "không bao giờ sai".
+- 0 lỗi trên 107 học bổng có hạn vẫn cho phép tỷ lệ sai thật tới 3,5%. Không được viết "không bao giờ sai".
 - **T3 là số chính của báo cáo.** 130/150 là 86,7%, khoảng tin cậy 95% (Wilson) là 80,3–91,2%. "Đúng" là đủ mọi ý bắt buộc và không có dữ kiện sai; đúng một phần tính là chưa đúng.
 - So với **chat theo luật** trả lời trực tiếp cho mục tiêu học thuật của đồ án. 50 câu của chat theo luật được trộn lẫn, người chấm không biết câu nào của bản nào. Báo số câu mỗi bên thắng.
 - T4 có phần do giám khảo AI chấm, phải ghi kèm như vậy.
@@ -248,7 +249,7 @@ Chạy trong `chatbot/` nếu không ghi khác. **(mới)** là script viết �
 | Trả lời (Groq gpt-oss-20b) | 0,00081 USD/câu [đo]: 100 câu/ngày ≈ 2,4 USD/tháng, 1.000 câu/ngày ≈ 24 USD/tháng |
 | Mã hóa câu hỏi | Dưới 0,1 USD/tháng ở 1.000 câu/ngày [ước] |
 | Máy chủ và Postgres | 5–7 USD/tháng [ước, xem lại giá lúc chọn] |
-| Một lượt `factSweep` (237 học bổng, 2 câu mỗi học bổng) | Khoảng 0,4 USD |
+| Một lượt `factSweep` (320 học bổng, 2 câu mỗi học bổng) | Khoảng 0,5 USD |
 | Một lượt `devV2` có giám khảo | Khoảng 0,12 USD |
 | Toàn bộ việc đo và trích lại của phiên bản 2 | Trần đề xuất 5 USD |
 
@@ -261,8 +262,9 @@ Trần vận hành đề xuất 10 USD/tháng, tương đương khoảng 100–1
 | Rủi ro | Xử lý |
 |---|---|
 | **CHẶN: khóa Supabase anon và service role từng lộ trong lịch sử git.** `docs/pendingWork.md` mục 1b vẫn ghi chưa thu hồi; trạng thái thật trên Supabase chưa kiểm được. Khóa service role đọc, ghi, xóa được mọi bảng | Không mời ai ngoài nhóm cho tới khi gọi thử bằng khóa cũ bị từ chối |
-| Máy duyệt sai hạn nộp. Mẫu 85 dòng chỉ có 8 hạn, 0 lỗi vẫn cho phép sai thật tới 32% | Người kiểm cả 77 trường hạn, không lấy mẫu |
-| 131/215 học bổng không có hạn đã kiểm | Nói thẳng "chưa có hạn đã kiểm" kèm link; theo dõi tỷ lệ này mỗi lần cập nhật |
+| Máy duyệt sai hạn nộp. Mẫu 85 dòng chỉ có 8 hạn, 0 lỗi vẫn cho phép sai thật tới 32% | Người kiểm mọi hạn nộp, không lấy mẫu |
+| Hạn của chương trình học bị hiểu là hạn học bổng. Đã gặp ở MIDE (HTW Berlin) và EMLE, đang giữ hai mục này ngoài v2 | Lát 1 tách `kind`; thẻ nguồn ghi rõ hạn nào |
+| 163/270 học bổng không có hạn đã kiểm | Nói thẳng "chưa có hạn đã kiểm" kèm link; theo dõi tỷ lệ này mỗi lần cập nhật |
 | Không tìm được hạn tuyển sinh cho nhiều trường | Thẻ ghi "hạn nộp đơn vào trường có thể sớm hơn, xem trang trường" |
 | Dữ liệu v2 cũ dần vì chưa có lịch cập nhật tự động | Lát 2 lọc theo ngày lúc hỏi nên học bổng quá hạn tự biến mất; học bổng mới cần chạy lại `buildV2`, `loadV2` |
 | Vector của DeepInfra không khớp với laptop | Cổng kiểm ở mục 4.5 |
@@ -276,7 +278,7 @@ Trần vận hành đề xuất 10 USD/tháng, tương đương khoảng 100–1
 | Việc | Chặn |
 |---|---|
 | Thu hồi khóa Supabase, hoặc nhờ người giữ dự án làm | Mời người ngoài nhóm |
-| Kiểm 77 trường hạn nộp và các dòng mẫu trong bảng duyệt (khoảng 1–2 giờ [ước]) | Lát 1 |
+| Kiểm hạn nộp của 107 học bổng (ba bảng `bangKiemHanNop-20261223*.html`) và các dòng mẫu trong bảng duyệt (khoảng 2 giờ [ước]) | Lát 1 |
 | Duyệt câu hỏi và ngưỡng của `testV2` | Lát 1 trở đi |
 | Nếu đồng ý mục 4.5: tạo tài khoản DeepInfra, Neon và máy chủ, tự dán khóa | Lát 5 |
 | Duyệt migration production (cột phản hồi, phiên bản đồng ý) trước khi chạy | Lát 3 |
@@ -290,7 +292,7 @@ SPEC đang viết theo cột "Đề xuất". Câu trả lời khác thì sửa c
 |---|---|---|---|
 | 1 | Có danh sách tiêu chí riêng không? | Dùng T1–T9 | 6, 7 |
 | 2 | Rời laptop, qua DeepInfra, trần 10 USD/tháng? | Có | 4.4, 4.5, 8 |
-| 3 | Đưa 138 học bổng mới vào database của app, và cập nhật hạn của 8 học bổng cũ (2 lệch, 6 trống)? | Có, sau khi kiểm hạn | 4.2, 5 |
+| 3 | Đưa 194 học bổng mới vào database của app, và cập nhật hạn của 8 học bổng cũ (2 lệch, 6 trống)? | Có, sau khi kiểm hạn | 4.2, 5 |
 | 4 | Bỏ LoRA? Đồ án có bắt buộc fine-tune không? | Bỏ | 3 |
 | 5 | Ai chấm `testV2`? | Chủ dự án, một người khác chấm lại 40 câu | 7.2 |
 
