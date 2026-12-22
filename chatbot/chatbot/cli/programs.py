@@ -19,6 +19,7 @@ from chatbot.data.programs import PENDING_SQL, load_programs, review_programs
 from chatbot.enrich.ask import PRICES, BudgetReached, Ledger
 from chatbot.enrich.extract import load_input, on_gpu
 from chatbot.enrich.programs import PROMPT_VERSION, extract_page, extract_page_api
+from chatbot.enrich.refine_programs import official_pages, refine
 
 # Thư mục riêng: lệnh crawlPages có thể đang chạy và ghi index.json của nó
 PAGES = DATA_DIR / "programPages"
@@ -123,12 +124,19 @@ def extract(args: argparse.Namespace) -> None:
 def load(args: argparse.Namespace) -> None:
     output = json.loads(args.input.read_text(encoding="utf-8"))
     model = f"{output['model']}#programs-p{output['promptVersion']}"
+    records = json.loads(args.approved.read_text(encoding="utf-8"))
+    results, refined = refine(output["results"], official_pages(records))
+    rows = [program for page in results for program in page["programs"] or []]
+    left = Counter(name for row in rows for name in row["evidence"])
+    print(f"{len(rows)} chương trình. Sau khi lọc: {dict(refined)}. Giá trị còn lại: {dict(left)}")
+    if args.dryRun:
+        return
     # Một giao dịch: lỗi giữa chừng thì không để lại nửa lượt nạp
     with (
         factory.connect_postgres(get_settings()) as connection,
         connection.cursor(row_factory=dict_row) as cursor,
     ):
-        done = load_programs(cursor, output["results"], model)
+        done = load_programs(cursor, results, model)
     loaded = read_loaded()
     for page in output["results"]:
         if page["programs"] is not None:
@@ -186,6 +194,8 @@ def register(commands: argparse._SubParsersAction) -> None:
     extracting.set_defaults(handler=extract)
     loading = commands.add_parser("programsLoad", help="nạp kết quả trích vào bảng programs (Postgres local)")
     loading.add_argument("--in", dest="input", type=Path, required=True)
+    loading.add_argument("--approved", type=Path, default=OUT / "approvedV2.json")
+    loading.add_argument("--dryRun", action="store_true", help="chỉ in kết quả lọc, không ghi DB")
     loading.set_defaults(handler=load)
     reviewing = commands.add_parser(
         "programsReview", help="xem chương trình chờ duyệt, duyệt hoặc loại theo mã"
