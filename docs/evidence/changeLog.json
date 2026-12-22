@@ -159,8 +159,8 @@
   "soMau": "8 học bổng (2 học bổng khác không lấy được trang)",
   "duLieu": "pilotInput.json, sha256 6670fa3c…",
   "thamSo": "qwen3.5:9b-q4_K_M, prompt 1, nhiệt độ 0, ngữ cảnh 32768, Colab T4, 839 giây",
-  "commit": "3c4dd8d",
-  "file": "chatbot/eval/results/enrichPilot.json",
+  "commit": "2e2bfc9",
+  "file": "chatbot/eval/results/enrich/pilotOutputRun1.score.json",
   "trangThai": "Đã đo",
   "nhanXet": "Chưa đạt ngưỡng 95%. Bộ kiểm loại oan câu trích khác kiểu dấu nháy; mỗi trường chỉ có một câu trích. Sau đó bộ chấm bỏ qua khác biệt http/https nên file JSON ghi 42/13/17 và 22/7/37 (76%). Đáp án do Claude đọc trang và lập, chưa có người kiểm."
  },

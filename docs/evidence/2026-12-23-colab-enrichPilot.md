@@ -9,7 +9,7 @@
 | Dữ liệu | `pilotInput.json` sha256 `6670fa3c…` · 8 học bổng |
 | Tham số chính | prompt 1, nhiệt độ 0, num_ctx 32768, tối đa 2 lượt mỗi học bổng |
 
-File kết quả giữ trên máy (có câu trích của bên thứ ba), sha256 `576359bd…`. Bảng điểm từng trường: `chatbot/eval/results/enrichPilot.json` trên nhánh `feat/dataEnrichment`.
+File kết quả giữ trên máy (có câu trích của bên thứ ba), sha256 `576359bd…`. Bảng điểm từng trường: `chatbot/eval/results/enrich/pilotOutputRun1.score.json` trên nhánh `feat/dataEnrichment`.
 
 ## Ảnh
 

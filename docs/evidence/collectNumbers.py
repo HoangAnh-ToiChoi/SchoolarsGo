@@ -1,6 +1,6 @@
 """Gom số chi tiết từ kết quả eval của chatbot vào numbers.json cho buildReport.py (không gõ tay số).
 
-    python3 collectNumbers.py ~/sgChatbot/chatbot/eval
+    python3 collectNumbers.py ~/sgChatbot/chatbot/eval ~/sgDataEnrichment/chatbot/eval
 
 Phần nào chưa có file kết quả thì để null, báo cáo ghi "Chưa chạy".
 """
@@ -148,12 +148,25 @@ def full_eval(folder: Path, name: str) -> dict | None:
     return {key: data[key] for key in ("progress", "retrieval", "answers", "latency")}
 
 
+def enrich(folder: Path) -> list[dict]:
+    """Bảng điểm từng lượt trích dữ liệu làm giàu, do lệnh enrichScore ghi."""
+    rows = []
+    for path in sorted((folder / "results/enrich").glob("*.score.json")):
+        data = read_json(path)
+        counts = {
+            part: {name: [cell["correct"], cell["wrong"], cell["missed"]] for name, cell in data[part].items()}
+            for part in ("raw", "kept")
+        }
+        rows.append({key: data[key] for key in ("run", "promptVersion", "scholarships", "seconds")} | counts)
+    return rows
+
+
 def main() -> None:
-    folder = Path(sys.argv[1]).expanduser()
+    folder, enrich_folder = (Path(arg).expanduser() for arg in sys.argv[1:3])
     numbers = {
         "goldset": goldset(folder), "retrieval": retrieval(folder), "misses": misses(folder),
         "ruleMisses": rule_misses(folder), "judge": judge(folder), "latency": latency(folder), "usage": usage(folder),
-        "dev": full_eval(folder, "dev"),
+        "dev": full_eval(folder, "dev"), "enrich": enrich(enrich_folder),
     }  # fmt: skip
     (HERE / "numbers.json").write_text(json.dumps(numbers, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({key: numbers[key] for key in ("misses", "ruleMisses", "latency", "usage", "dev")}, ensure_ascii=False)[:2500])

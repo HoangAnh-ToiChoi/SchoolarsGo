@@ -504,6 +504,16 @@ def build() -> Path:
     grid_table(doc, PENDING, (4.6, 5.6, 6.8))
 
     doc.add_heading("I. Trích dữ liệu làm giàu (bản thử)", 1)
+    doc.add_paragraph("Số giá trị đúng / sai / sót so với đáp án đọc tay, tính lại bằng cùng một bộ chấm cho mọi lượt. "
+                      "Ngưỡng đặt ra: chính xác từ 95%, hạn nộp 100%.")
+    runs = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))["enrich"]
+    rows = [("Lượt", "Phần", "Đúng / sai / sót", "Chính xác", "Hạn nộp")]
+    for run in runs:
+        for part, label in (("raw", "Model trả về"), ("kept", "Sau bộ kiểm")):
+            right, wrong, missed = run[part]["all"]
+            rows.append((f"{run['run']} (prompt {run['promptVersion']})", label, f"{right} / {wrong} / {missed}",
+                         f"{right / (right + wrong):.0%}", " / ".join(map(str, run[part]["deadlines"]))))
+    grid_table(doc, rows, (6.0, 3.2, 3.4, 2.2, 2.2))
     for title, image, note in ENRICH_EVIDENCE:
         doc.add_heading(title, 2)
         figure(doc, HERE / "images" / image, title, 15.0)

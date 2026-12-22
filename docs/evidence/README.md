@@ -29,6 +29,13 @@ uv run --with matplotlib python diagrams/diagrams.py diagrams   # chỉ khi sơ 
 uv run --with python-docx python buildReport.py
 ```
 
+Mỗi lượt trích dữ liệu làm giàu (`chatbot/notebooks/enrich.ipynb`) theo đúng thứ tự, xong mới chạy lượt sau:
+
+1. Notebook tải về `pilotOutput-<mã lượt>-p<prompt>.json` (giữ trên máy, có câu trích của bên thứ ba) và `….score.json` (chỉ số đếm).
+2. Chép file `….score.json` vào `chatbot/eval/results/enrich/` trên nhánh `feat/dataEnrichment`, commit.
+3. Thêm một mục vào `changeLog.json`.
+4. `python3 collectNumbers.py ~/sgChatbot/chatbot/eval ~/sgDataEnrichment/chatbot/eval`, dựng lại DOCX, commit, push.
+
 Thêm ảnh minh chứng: chép ảnh vào `images/`, thêm một mục vào `EVIDENCE` trong `buildReport.py` (ghi chú dưới ảnh: ngày giờ, notebook / commit, việc, GPU, model / revision, snapshot, tham số, số liệu, thời gian, nhận xét), hoặc điền mục khung ở `PLACEHOLDERS`. Chỉ ghi số đã đo.
 
 ## Platform cần có ảnh

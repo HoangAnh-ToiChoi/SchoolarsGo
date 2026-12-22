@@ -404,19 +404,19 @@
   ],
   [
    "Trả lời",
-   5,
-   10644,
-   2768
+   8,
+   17380,
+   4206
   ]
  ],
  "dev": {
   "progress": {
    "generate": [
-    5,
+    8,
     47
    ],
    "judge": [
-    4,
+    5,
     47
    ],
    "rerank": [
@@ -432,5 +432,117 @@
     47
    ]
   }
- }
+ },
+ "enrich": [
+  {
+   "run": "pilotOutputRun1",
+   "promptVersion": 1,
+   "scholarships": 8,
+   "seconds": 719,
+   "raw": {
+    "degrees": [
+     9,
+     2,
+     3
+    ],
+    "deadlines": [
+     2,
+     0,
+     2
+    ],
+    "deadlineStatus": [
+     6,
+     2,
+     2
+    ],
+    "eligibleForVietnam": [
+     3,
+     1,
+     4
+    ],
+    "minIelts": [
+     2,
+     0,
+     0
+    ],
+    "minGpa": [
+     3,
+     0,
+     2
+    ],
+    "amounts": [
+     10,
+     2,
+     1
+    ],
+    "cycle": [
+     2,
+     3,
+     3
+    ],
+    "applicationUrl": [
+     5,
+     3,
+     0
+    ],
+    "all": [
+     42,
+     13,
+     17
+    ]
+   },
+   "kept": {
+    "degrees": [
+     3,
+     0,
+     9
+    ],
+    "deadlines": [
+     2,
+     0,
+     2
+    ],
+    "deadlineStatus": [
+     2,
+     1,
+     6
+    ],
+    "eligibleForVietnam": [
+     3,
+     1,
+     4
+    ],
+    "minIelts": [
+     0,
+     0,
+     2
+    ],
+    "minGpa": [
+     1,
+     0,
+     4
+    ],
+    "amounts": [
+     4,
+     0,
+     7
+    ],
+    "cycle": [
+     2,
+     2,
+     3
+    ],
+    "applicationUrl": [
+     5,
+     3,
+     0
+    ],
+    "all": [
+     22,
+     7,
+     37
+    ]
+   }
+  }
+ ]
 }
