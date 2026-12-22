@@ -11,6 +11,7 @@ from chatbot.cli import (
     hub,
     index,
     llm,
+    merge_data,
     migrate,
     prepare,
     review,
@@ -22,6 +23,7 @@ from chatbot.cli import (
 )
 
 COMMANDS = (
+    merge_data,
     serve,
     migrate,
     sync_db,
