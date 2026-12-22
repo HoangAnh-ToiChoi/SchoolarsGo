@@ -174,9 +174,10 @@ def test_build_command(tmp_path, monkeypatch):
         return {"status": "autoApproved", "value": value, "sources": ["https://uni.example/a"]}
 
     kept = {**OLD, "id": str(uuid.UUID(int=3)), "title": "Chưa có trang"}
+    ended = {**OLD, "id": str(uuid.UUID(int=5)), "title": "Đã hết hạn", "deadline": "2020-01-01"}
     files = {
         "version": {
-            "scholarships": [OLD, kept],
+            "scholarships": [OLD, kept, ended],
             "points": [{"payload": {"scholarshipId": row["id"]}} for row in (OLD, kept)],
         },
         "approved": [{"scholarshipId": OLD_ID, "title": "Alba", "fields": {"cycle": field("2027")}}],
@@ -199,7 +200,9 @@ def test_build_command(tmp_path, monkeypatch):
     options = [part for name in files for part in (f"--{name}", str(tmp_path / f"{name}.json"))]
     main(["buildV2", *options, "--handbook", str(tmp_path), "--out", str(tmp_path / "v2")])
     report = json.loads((tmp_path / "v2Build.json").read_text(encoding="utf-8"))
-    assert (report["rows"], report["indexedNew"], report["waitingForPerson"]) == (3, 1, 1)
+    assert (report["rows"], report["indexedNew"], report["waitingForPerson"]) == (4, 1, 1)
+    # Học bổng v1 đã hết hạn: còn trong bảng, không vào index
+    assert (report["closed"], report["indexed"]) == (1, 3)
     assert report["countries"] == {"Sweden": 2, "Japan": 1}
 
 

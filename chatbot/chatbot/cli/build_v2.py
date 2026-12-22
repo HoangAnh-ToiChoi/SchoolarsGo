@@ -13,7 +13,7 @@ from chatbot.cli.crawl_pages import OUT
 from chatbot.cli.paths import DATA_DIR
 from chatbot.config.settings import get_settings
 from chatbot.data.load import load_index
-from chatbot.data.open_filter import vn_today
+from chatbot.data.open_filter import is_open, vn_today
 from chatbot.data.prepare import prepare, read_chunks, write_chunks, write_report
 from chatbot.data.sync_api import read_mirror, write_mirror
 from chatbot.db.versions import create_schema, replace_rows
@@ -66,7 +66,9 @@ def build(args: argparse.Namespace) -> None:
     approved, expansion = read(args.approved), read(args.expansion)
     collected = {item["scholarshipId"]: item for item in read(args.collected)}
     built = build_rows(old, approved, expansion, collected, today)
-    rows = built["rows"]
+    # v1 chỉ đưa học bổng còn mở vào index. Học bổng đã hết hạn vẫn phải ở trong bảng để trả lời "đã hết hạn"
+    ended = [plain_row(row) for row in version["scholarships"] if row["id"] not in served]
+    rows = built["rows"] + [row for row in ended if not is_open(row, today)]
     chunks, report = prepare(rows, args.handbook, today)
     write_chunks(args.out / "chunks.parquet", chunks)
     write_report(args.out / "prepare.report.json", report)
