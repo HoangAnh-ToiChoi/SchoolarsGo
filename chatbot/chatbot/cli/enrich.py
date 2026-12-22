@@ -32,7 +32,9 @@ def build_input(args: argparse.Namespace) -> None:
 def run(args: argparse.Namespace) -> None:
     results = []
     with httpx.Client(base_url=args.ollama, timeout=900) as client:
-        for item in load_input(args.input):
+        items = load_input(args.input)
+        for number, item in enumerate(items, start=1):
+            print(f"[{number}/{len(items)}] đang trích {item['title'][:45]}", flush=True)
             row = extract_one(client, args.model, item)
             results.append(row)
             seconds = sum(call["seconds"] for call in row["calls"])
