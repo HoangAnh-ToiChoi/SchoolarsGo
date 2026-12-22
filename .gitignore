@@ -60,3 +60,6 @@ __pycache__/
 cloudflared/*.json
 cloudflared/cert.pem
 cloudflared/config.yml
+
+# File khóa tạm của Word/Excel (chứa tên người mở file)
+~$*
