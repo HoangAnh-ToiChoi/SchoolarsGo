@@ -148,6 +148,19 @@ def full_eval(folder: Path, name: str) -> dict | None:
     return {key: data[key] for key in ("progress", "retrieval", "answers", "latency")}
 
 
+def test_run(folder: Path) -> dict | None:
+    """Lượt test duy nhất: đối chiếu ngưỡng đã khóa, so theo cặp với chat cũ."""
+    check, paired = (read_json(folder / f"results/{name}.json") for name in ("check-testFinal", "compare-testFinal-testRule"))
+    if not check or not paired:
+        return None
+    summary = read_json(folder / "results/testFinal/summary.json")
+    return {
+        "check": check, "lock": read_json(folder / "lockTest.json")["codeCommit"], "cost": summary["cost"],
+        "answers": summary["answers"], "retrieval": summary["retrieval"]["none"], "latency": summary["latency"],
+        "paired": {name: paired[name]["all"] for name in ("hit5", "correct", "notRefused", "refused")},
+    }  # fmt: skip
+
+
 def enrich(folder: Path) -> list[dict]:
     """Bảng điểm từng lượt trích dữ liệu làm giàu, do lệnh enrichScore ghi."""
     rows = []
@@ -166,7 +179,7 @@ def main() -> None:
     numbers = {
         "goldset": goldset(folder), "retrieval": retrieval(folder), "misses": misses(folder),
         "ruleMisses": rule_misses(folder), "judge": judge(folder), "latency": latency(folder), "usage": usage(folder),
-        "dev": full_eval(folder, "dev"), "enrich": enrich(enrich_folder),
+        "dev": full_eval(folder, "dev"), "test": test_run(folder), "enrich": enrich(enrich_folder),
     }  # fmt: skip
     (HERE / "numbers.json").write_text(json.dumps(numbers, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({key: numbers[key] for key in ("misses", "ruleMisses", "latency", "usage", "dev")}, ensure_ascii=False)[:2500])

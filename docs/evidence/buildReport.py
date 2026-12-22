@@ -337,6 +337,58 @@ def seconds(ms: float) -> str:
     return f"{ms / 1000:.2f} s".replace(".", ",")
 
 
+TEST_LABELS = {
+    "hit5": "Học bổng đúng trong 5 kết quả đầu (hit@5)", "correctness": "Điểm độ đúng", "faithfulness": "Khẳng định có nguồn",
+    "handled": "Xử lý đúng câu không có đáp án", "wrongRefusal": "Từ chối nhầm câu có đáp án", "errors": "Câu lỗi hoặc chưa chấm",
+}
+
+
+def test_line(test: dict | None) -> str:
+    if not test:
+        return "Chưa chạy câu nào"
+    rows = test["check"]["thresholds"]
+    return (f"Đạt {sum(row['passed'] for row in rows.values())}/{len(rows)} ngưỡng. hit@5 {percent(rows['hit5']['value'])}, "
+            f"độ đúng {percent(rows['correctness']['value'])}, có nguồn {percent(rows['faithfulness']['value'])}")
+
+
+def test_section(doc, test: dict):
+    doc.add_heading("Kết quả bộ test 96 câu (chạy một lần)", 2)
+    doc.add_paragraph("Cấu hình, dữ liệu, ngưỡng và cách phân tích khóa trước khi chạy (tag chatbotEvalLock-20261223, "
+                      "file chatbot/eval/lockTest.json). Chat cũ theo luật chạy trên cùng câu hỏi, cùng giám khảo.")
+    old, rows = test["check"]["baseline"], [("Thước đo", "Ngưỡng", "Chatbot", "Kết quả", "Chat cũ")]
+    for name, row in test["check"]["thresholds"].items():
+        show = str if name == "errors" else percent
+        limit = f"≥ {percent(row['rule']['min'])}" if "min" in row["rule"] else f"≤ {show(row['rule']['max'])}"
+        rows.append((TEST_LABELS[name], limit, f"{show(row['value'])} ({row['sample']})", "Đạt" if row["passed"] else "Trượt",
+                     show(old[name][0])))
+    refused = test["check"]["refused"]
+    rows.append(("Từ chối đúng (thước cũ, báo kèm)", "—", f"{percent(refused[0])} ({refused[1]})", "—", percent(old["refused"][0])))
+    grid_table(doc, rows, (5.6, 2.2, 4.0, 2.2, 3.0))
+    doc.add_paragraph("Chat cũ gần như không nêu khẳng định nào (2 câu), nên tỷ lệ có nguồn của nó không so được. "
+                      "Nó từ chối đúng nhiều vì từ chối phần lớn mọi câu.")
+    rows = [("So theo cặp", "Chatbot", "Chat cũ", "Hiệu, khoảng tin cậy 95%", "Hơn / kém", "McNemar p")]
+    for name, label in (("hit5", "hit@5"), ("correct", "Câu đúng hoàn toàn")):
+        row = test["paired"][name]
+        low, high = row["ci95"]
+        p = "< 0,001" if row["mcnemarP"] < 0.001 else decimal(row["mcnemarP"])
+        rows.append((f"{label} (n={row['n']})", percent(row["first"]), percent(row["second"]),
+                     f"{row['difference'] * 100:+.1f} điểm ({low * 100:+.1f} đến {high * 100:+.1f})".replace(".", ","),
+                     f"{row['better']} / {row['worse']}", p))
+    grid_table(doc, rows)
+    rows = [("Loại câu", "Số câu", "hit@5", "Độ đúng", "Khẳng định có nguồn")]
+    for kind, row in {"Tất cả": test["answers"]["all"], **test["answers"]["byKind"]}.items():
+        found = test["retrieval"]["all"] if kind == "Tất cả" else test["retrieval"]["byKind"].get(kind)
+        cells = [percent(found["hit5"]) if found else "—", percent(row["correctness"])]
+        rows.append((kind, row["n"], *cells, percent(row["faithfulness"]) if row["faithfulness"] is not None else "—"))
+    grid_table(doc, rows)
+    rows = [("Độ trễ (ghép từ các bước)", "Số lượt", "p50", "p95")]
+    rows += [(name, r["n"], seconds(r["p50"]), seconds(r["p95"])) for name, r in test["latency"]["parts"].items()]
+    grid_table(doc, rows)
+    cost = test["cost"]
+    spent, each = (f"{value:.5f}".replace(".", ",") for value in (cost["totalUsd"], cost["perAnswerUsd"]))
+    doc.add_paragraph(f"Chi phí cả lượt {spent} USD, mỗi câu trả lời {each} USD.")
+
+
 def summary_rows(numbers: dict) -> list[tuple]:
     scores, dev = numbers["retrieval"], numbers["dev"]
     done, total = dev["progress"]["generate"]
@@ -365,7 +417,7 @@ def summary_rows(numbers: dict) -> list[tuple]:
          if slow and idle else "Đang đo", "Đo khi máy swap" if slow else "Chưa chạy"),
         ("Độ trễ truy xuất, có giữ ấm model", "Nghỉ 4 phút: p50 1,2 s, lớn nhất 3,1 s (10 lượt)", "Đo khi máy swap"),
         ("Faithfulness, từ chối, độ trễ cả hệ thống", faithful, "Đã đo" if finished else "Chưa chạy"),
-        ("Test (96 câu)", "Chưa chạy câu nào", "Chưa chạy"),
+        ("Test (96 câu, chạy một lần)", test_line(numbers["test"]), "Đã đo" if numbers["test"] else "Chưa chạy"),
         ("Training LoRA", "Chưa có số", "Chưa chạy"),
     ]
 
@@ -428,6 +480,8 @@ def details(doc, numbers: dict):
     doc.add_paragraph("Chỉ tính các câu đã lưu của lượt mốc dev. Lượt gọi của giám khảo không ghi token: không có số liệu. "
                       "Hạn mức đo được: 100 lượt gọi mỗi ngày mỗi model.")
     dev_section(doc, numbers["dev"])
+    if numbers["test"]:
+        test_section(doc, numbers["test"])
 
 
 def dev_section(doc, dev: dict):

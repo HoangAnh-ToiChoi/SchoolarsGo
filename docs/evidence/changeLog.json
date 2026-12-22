@@ -195,6 +195,21 @@
   "nhanXet": "Chưa đạt ngưỡng 95%. Sai: bậc học 3, trạng thái hạn nộp 1, người Việt có được nộp 1, GPA 1, link nộp đơn 1. Bậc học, GPA và link nộp đơn không sai ở lượt 2 nhưng sai ở nhóm mới, nên cũng cần người duyệt. Đáp án do Claude đọc trang và lập, người dùng chưa duyệt."
  },
  {
+  "ngayGio": "23/12/2026 03:56",
+  "giaiDoan": "Gán nhãn",
+  "thayDoi": "Người dùng duyệt 41 giá trị trích của 8 học bổng bản thử (lượt 2)",
+  "lyDo": "Hạn nộp, kỳ tuyển, người Việt có nộp được hay không và link nộp đơn phải do người duyệt chốt",
+  "truoc": "Theo đáp án đọc tay của Claude, 10 / 41 dòng máy và đáp án khác nhau",
+  "sau": "40 Đúng, 0 Sai, 1 Không chắc (kỳ tuyển của Marconi). Trên bốn trường lưu lại: 19 giá trị được duyệt đúng, 13 ô để trống được chấp nhận",
+  "soMau": "8 học bổng, 41 dòng",
+  "duLieu": "pilotOutput-20261223-0237-p2",
+  "thamSo": "Bảng duyệt HTML, cột Duyệt để trống khi gửi",
+  "commit": "feat/dataEnrichment, crawl/approvedV2.json",
+  "file": "chatbot/eval/results/enrich/pilotOutput-20261223-0237-p2.userLabels.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Điểm riêng, không thay điểm theo đáp án cũ (86%). Người duyệt thấy gợi ý của máy khi duyệt nên nhãn có thể nghiêng về máy: không dùng để kết luận đạt ngưỡng 95%. Tôn Đức Thắng: trang trường ghi cho người nước ngoài, người duyệt đã được báo và giữ là người Việt nộp được. Hai hạn của Australia RTP chỉ áp dụng cho khoa Y, University of Melbourne nên lưu kèm phạm vi. Dữ liệu v2 chưa phục vụ chatbot."
+ },
+ {
   "ngayGio": "22/12/2026 11:30",
   "giaiDoan": "Gán nhãn",
   "thayDoi": "Soạn goldset nháp",
@@ -568,6 +583,21 @@
   "file": "chatbot/eval/results/devFinal (lượt trung gian: devExpired)",
   "trangThai": "Đã đo",
   "nhanXet": "Chỉ một câu đổi đầu vào mà độ đúng tăng 6,4 điểm, nên phần lớn mức tăng là dao động giữa các lượt sinh. Lượt trung gian được 89,4%. So với mốc: đúng hoàn toàn 41/47 so với 38/47 (p = 0,45, chưa có ý nghĩa). Thêm thước đo xử lý đúng câu không có đáp án trước khi chạy test; thước từ chối đúng giữ nguyên (4/5). Chi phí 0,120 USD cả lượt."
+ },
+ {
+  "ngayGio": "23/12/2026 03:58–04:04",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Chạy bộ test 96 câu đúng một lần với cấu hình đã khóa",
+  "lyDo": "Đo trên câu chưa từng dùng để chỉnh; người dùng duyệt ngưỡng lúc 03:56",
+  "truoc": "Chat cũ theo luật: hit@5 4,8%, độ đúng 8,3%, đúng hoàn toàn 8/96, từ chối nhầm 63/82",
+  "sau": "Đạt 6/6 ngưỡng. hit@5 97,6% (n=83, ngưỡng 85%); độ đúng 89,1% (n=96, ngưỡng 80%); có nguồn 98,3% (n=82, ngưỡng 95%); xử lý đúng câu không có đáp án 13/14 (ngưỡng 90%); từ chối nhầm 2/82 (ngưỡng tối đa 10%); 0 câu lỗi. Từ chối đúng theo thước cũ 11/14. Chữ đầu p50 1,5 s, p95 2,9 s",
+  "soMau": "96 câu (83 câu có học bổng đúng, 14 câu phải từ chối)",
+  "duLieu": "goldset test, dữ liệu v1 (136 chunk)",
+  "thamSo": "gpt-oss-20b, không reranker, SQL theo tên và ưu tiên đúng nước, giám khảo qwen3.8-27b",
+  "commit": "khóa 3d88d8f (tag chatbotEvalLock-20261223), kết quả c77971e",
+  "file": "chatbot/eval/results/testFinal, testRule, check-testFinal.json, compare-testFinal-testRule.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Đúng hoàn toàn 78/96, một phần 15, sai 3 (g011, g123, g127). Hơn chat cũ 70 câu, kém 0 (p < 0,001). Sự cố: g094 gọi Groq lỗi ở bước hiểu câu hỏi nên dùng phân loại từ khóa, giữ nguyên kết quả; g070 đứt mạng, gọi lại lần hai được. Độ trễ ghép từ từng bước, chưa gồm mạng và hàng đợi, đo khi chatbot tắt. Chi phí 0,230 USD. Bộ test đã dùng: từ nay không còn là dữ liệu chưa thấy."
  },
  {
   "ngayGio": "Chưa chạy",

@@ -748,6 +748,454 @@
    }
   }
  },
+ "test": {
+  "check": {
+   "configChanged": [],
+   "thresholds": {
+    "hit5": {
+     "value": 0.9759036144578314,
+     "sample": "n=83",
+     "rule": {
+      "min": 0.85
+     },
+     "passed": true
+    },
+    "correctness": {
+     "value": 0.890625,
+     "sample": "n=96",
+     "rule": {
+      "min": 0.8
+     },
+     "passed": true
+    },
+    "faithfulness": {
+     "value": 0.9829945799457994,
+     "sample": "n=82",
+     "rule": {
+      "min": 0.95
+     },
+     "passed": true
+    },
+    "handled": {
+     "value": 0.9285714285714286,
+     "sample": "13/14",
+     "rule": {
+      "min": 0.9
+     },
+     "passed": true
+    },
+    "wrongRefusal": {
+     "value": 0.024390243902439025,
+     "sample": "2/82",
+     "rule": {
+      "max": 0.1
+     },
+     "passed": true
+    },
+    "errors": {
+     "value": 0,
+     "sample": "96/96 câu",
+     "rule": {
+      "max": 0
+     },
+     "passed": true
+    }
+   },
+   "refused": [
+    0.7857142857142857,
+    "11/14"
+   ],
+   "baseline": {
+    "hit5": [
+     0.04819277108433735,
+     "n=83"
+    ],
+    "correctness": [
+     0.08333333333333333,
+     "n=96"
+    ],
+    "faithfulness": [
+     1.0,
+     "n=2"
+    ],
+    "handled": [
+     0.9285714285714286,
+     "13/14"
+    ],
+    "wrongRefusal": [
+     0.7682926829268293,
+     "63/82"
+    ],
+    "errors": [
+     0,
+     "96/96 câu"
+    ],
+    "refused": [
+     0.9285714285714286,
+     "13/14"
+    ]
+   }
+  },
+  "lock": "ed29816",
+  "cost": {
+   "perAnswerUsd": 0.0008137607291666668,
+   "priceDate": "2026-12-22",
+   "stages": {
+    "generate": {
+     "model": "openai/gpt-oss-20b",
+     "n": 88,
+     "noTokens": 0,
+     "tokensIn": 186794,
+     "tokensOut": 43092,
+     "usd": 0.04726810000000001
+    },
+    "judge": {
+     "model": "qwen/qwen3.8-27b",
+     "n": 88,
+     "noTokens": 0,
+     "tokensIn": 127331,
+     "tokensOut": 12407,
+     "usd": 0.15149279999999998
+    },
+    "understand": {
+     "model": "openai/gpt-oss-20b",
+     "n": 96,
+     "noTokens": 1,
+     "tokensIn": 84417,
+     "tokensOut": 45839,
+     "usd": 0.03085293
+    }
+   },
+   "totalUsd": 0.22961383
+  },
+  "answers": {
+   "all": {
+    "claimsMissing": 0,
+    "correctness": 0.890625,
+    "correctnessN": 96,
+    "errors": 0,
+    "factsN": 37,
+    "factsOk": 0.8378378378378378,
+    "faithfulness": 0.9829945799457994,
+    "faithfulnessN": 82,
+    "intentAccuracy": 0.84375,
+    "n": 96,
+    "notJudged": 0
+   },
+   "byKind": {
+    "compare": {
+     "claimsMissing": 0,
+     "correctness": 0.9,
+     "correctnessN": 10,
+     "errors": 0,
+     "factsN": 7,
+     "factsOk": 0.5714285714285714,
+     "faithfulness": 1.0,
+     "faithfulnessN": 10,
+     "intentAccuracy": 1.0,
+     "n": 10,
+     "notJudged": 0
+    },
+    "followUp": {
+     "claimsMissing": 0,
+     "correctness": 0.7692307692307693,
+     "correctnessN": 13,
+     "errors": 0,
+     "factsN": 5,
+     "factsOk": 1.0,
+     "faithfulness": 0.9583333333333334,
+     "faithfulnessN": 12,
+     "intentAccuracy": 0.8461538461538461,
+     "n": 13,
+     "notJudged": 0
+    },
+    "greeting": {
+     "claimsMissing": 0,
+     "correctness": 1.0,
+     "correctnessN": 1,
+     "errors": 0,
+     "factsN": 0,
+     "factsOk": null,
+     "faithfulness": null,
+     "faithfulnessN": 0,
+     "intentAccuracy": 1.0,
+     "n": 1,
+     "notJudged": 0
+    },
+    "hybrid": {
+     "claimsMissing": 0,
+     "correctness": 0.95,
+     "correctnessN": 10,
+     "errors": 0,
+     "factsN": 10,
+     "factsOk": 1.0,
+     "faithfulness": 0.9666666666666666,
+     "faithfulnessN": 10,
+     "intentAccuracy": 0.8,
+     "n": 10,
+     "notJudged": 0
+    },
+    "list": {
+     "claimsMissing": 0,
+     "correctness": 0.9230769230769231,
+     "correctnessN": 13,
+     "errors": 0,
+     "factsN": 0,
+     "factsOk": null,
+     "faithfulness": 0.9653846153846154,
+     "faithfulnessN": 13,
+     "intentAccuracy": 0.7692307692307693,
+     "n": 13,
+     "notJudged": 0
+    },
+    "missingField": {
+     "claimsMissing": 0,
+     "correctness": 1.0,
+     "correctnessN": 2,
+     "errors": 0,
+     "factsN": 0,
+     "factsOk": null,
+     "faithfulness": 1.0,
+     "faithfulnessN": 1,
+     "intentAccuracy": 1.0,
+     "n": 2,
+     "notJudged": 0
+    },
+    "noData": {
+     "claimsMissing": 0,
+     "correctness": 1.0,
+     "correctnessN": 3,
+     "errors": 0,
+     "factsN": 0,
+     "factsOk": null,
+     "faithfulness": null,
+     "faithfulnessN": 0,
+     "intentAccuracy": 1.0,
+     "n": 3,
+     "notJudged": 0
+    },
+    "outOfScope": {
+     "claimsMissing": 0,
+     "correctness": 1.0,
+     "correctnessN": 6,
+     "errors": 0,
+     "factsN": 0,
+     "factsOk": null,
+     "faithfulness": null,
+     "faithfulnessN": 0,
+     "intentAccuracy": 1.0,
+     "n": 6,
+     "notJudged": 0
+    },
+    "single": {
+     "claimsMissing": 0,
+     "correctness": 0.8714285714285714,
+     "correctnessN": 35,
+     "errors": 0,
+     "factsN": 15,
+     "factsOk": 0.8,
+     "faithfulness": 0.9967320261437908,
+     "faithfulnessN": 34,
+     "intentAccuracy": 0.8,
+     "n": 35,
+     "notJudged": 0
+    },
+    "stale": {
+     "claimsMissing": 0,
+     "correctness": 0.8333333333333334,
+     "correctnessN": 3,
+     "errors": 0,
+     "factsN": 0,
+     "factsOk": null,
+     "faithfulness": 1.0,
+     "faithfulnessN": 2,
+     "intentAccuracy": 0.6666666666666666,
+     "n": 3,
+     "notJudged": 0
+    }
+   },
+   "handledAll": {
+    "handled": 13,
+    "n": 14
+   },
+   "refusal": {
+    "missingField": {
+     "n": 2,
+     "refused": 1
+    },
+    "noData": {
+     "n": 3,
+     "refused": 3
+    },
+    "outOfScope": {
+     "n": 6,
+     "refused": 6
+    },
+    "stale": {
+     "n": 3,
+     "refused": 1
+    }
+   },
+   "refusalAll": {
+    "n": 14,
+    "refused": 11
+   },
+   "wrongRefusal": {
+    "n": 82,
+    "refused": 2
+   }
+  },
+  "retrieval": {
+   "all": {
+    "hit5": 0.9759036144578314,
+    "mrr10": 0.9578313253012049,
+    "n": 83,
+    "recall5": 0.9759036144578314
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 10,
+     "recall5": 1.0
+    },
+    "followUp": {
+     "hit5": 0.9230769230769231,
+     "mrr10": 0.8846153846153846,
+     "n": 13,
+     "recall5": 0.9230769230769231
+    },
+    "hybrid": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 10,
+     "recall5": 1.0
+    },
+    "list": {
+     "hit5": 1.0,
+     "mrr10": 0.9230769230769231,
+     "n": 13,
+     "recall5": 1.0
+    },
+    "missingField": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 2,
+     "recall5": 1.0
+    },
+    "single": {
+     "hit5": 0.9714285714285714,
+     "mrr10": 0.9714285714285714,
+     "n": 35,
+     "recall5": 0.9714285714285714
+    }
+   }
+  },
+  "latency": {
+   "errors": 0,
+   "excludedRateLimited": 0,
+   "parts": {
+    "firstToken": {
+     "n": 96,
+     "p50": 1511.3,
+     "p95": 2924.1
+    },
+    "firstToken:canned": {
+     "n": 8,
+     "p50": 592.7,
+     "p95": 846.5
+    },
+    "firstToken:rag": {
+     "n": 57,
+     "p50": 1556.8000000000002,
+     "p95": 2589.1
+    },
+    "firstToken:sql": {
+     "n": 31,
+     "p50": 1371.0,
+     "p95": 4109.6
+    },
+    "total": {
+     "n": 96,
+     "p50": 1585.5,
+     "p95": 2935.6000000000004
+    },
+    "total:canned": {
+     "n": 8,
+     "p50": 592.7,
+     "p95": 846.5
+    },
+    "total:rag": {
+     "n": 57,
+     "p50": 1654.8,
+     "p95": 2610.0
+    },
+    "total:sql": {
+     "n": 31,
+     "p50": 1527.7,
+     "p95": 4154.5
+    }
+   }
+  },
+  "paired": {
+   "hit5": {
+    "n": 83,
+    "onlyOne": 0,
+    "first": 0.9759036144578314,
+    "second": 0.04819277108433735,
+    "difference": 0.927710843373494,
+    "ci95": [
+     0.8674698795180723,
+     0.9759036144578314
+    ],
+    "better": 77,
+    "worse": 0,
+    "mcnemarP": 1.3234889800848443e-23
+   },
+   "correct": {
+    "n": 96,
+    "onlyOne": 0,
+    "first": 0.8125,
+    "second": 0.08333333333333333,
+    "difference": 0.7291666666666666,
+    "ci95": [
+     0.6354166666666666,
+     0.8125
+    ],
+    "better": 70,
+    "worse": 0,
+    "mcnemarP": 1.6940658945086007e-21
+   },
+   "notRefused": {
+    "n": 82,
+    "onlyOne": 0,
+    "first": 0.975609756097561,
+    "second": 0.23170731707317074,
+    "difference": 0.7439024390243902,
+    "ci95": [
+     0.6463414634146342,
+     0.8414634146341463
+    ],
+    "better": 61,
+    "worse": 0,
+    "mcnemarP": 8.673617379884035e-19
+   },
+   "refused": {
+    "n": 14,
+    "onlyOne": 0,
+    "first": 0.7857142857142857,
+    "second": 0.9285714285714286,
+    "difference": -0.14285714285714285,
+    "ci95": [
+     -0.35714285714285715,
+     0.0
+    ],
+    "better": 0,
+    "worse": 2,
+    "mcnemarP": 0.5
+   }
+  }
+ },
  "enrich": [
   {
    "run": "holdoutOutput-20261223-0305-p2",
