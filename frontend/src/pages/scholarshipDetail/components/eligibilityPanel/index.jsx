@@ -8,21 +8,21 @@ import EligibilityList from '~/pages/scholarshipDetail/components/eligibilityLis
 import { ELIGIBILITY_MESSAGE, ELIGIBILITY_SKELETON_ROWS, ELIGIBILITY_VIEW } from '~/pages/scholarshipDetail/constants';
 import { useEligibility } from '~/pages/scholarshipDetail/hooks';
 
-// Khối "Bạn có đủ điều kiện?" ở trang chi tiết. Trạng thái: khách (mời đăng nhập), đang tải (quá 5 giây thì báo chậm),
-// chờ mạng, lỗi (thử lại), có kết quả. "Rỗng" ở đây là hồ sơ chưa điền: mọi dòng "Chưa rõ" kèm link bổ sung hồ sơ.
-export default function EligibilityPanel({ scholarshipId }) {
+// Khối "Bạn có đủ điều kiện?" ở trang chi tiết (nhúng trong DetailTabs hoặc đứng độc lập dạng Card).
+// Trạng thái: khách (mời đăng nhập), đang tải (quá 5 giây thì báo chậm), chờ mạng, lỗi (thử lại), có kết quả.
+export default function EligibilityPanel({ scholarshipId, embedded = false }) {
   const { view, isSlow, loginPath, result, refetch } = useEligibility(scholarshipId);
 
-  return (
-    <Card role="region" aria-labelledby="eligibilityTitle" className="p-5">
+  const content = (
+    <>
       <h2 id="eligibilityTitle" className="text-block-title text-heading">
         Bạn có đủ điều kiện?
       </h2>
 
       {view === ELIGIBILITY_VIEW.guest && (
         <>
-          <p className="mt-1 text-label text-fg-muted">So hồ sơ của bạn với yêu cầu bậc học, GPA, IELTS, quốc tịch và tuổi.</p>
-          <Button asChild variant="outline" className="mt-4 h-10 w-full text-sm">
+          <p className="mt-1.5 text-ui text-fg-muted">So hồ sơ của bạn với yêu cầu bậc học, GPA, IELTS, quốc tịch và tuổi.</p>
+          <Button asChild variant="outline" className="mt-4">
             <Link to={loginPath}>Đăng nhập để kiểm tra</Link>
           </Button>
         </>
@@ -45,19 +45,33 @@ export default function EligibilityPanel({ scholarshipId }) {
       )}
 
       {view === ELIGIBILITY_VIEW.offline && (
-        <p role="status" className="mt-1 text-label text-fg-muted">{ELIGIBILITY_MESSAGE.offline}</p>
+        <p role="status" className="mt-1.5 text-ui text-fg-muted">{ELIGIBILITY_MESSAGE.offline}</p>
       )}
 
       {view === ELIGIBILITY_VIEW.error && (
         <div role="alert">
-          <p className="mt-1 text-label text-fg-muted">{ELIGIBILITY_MESSAGE.error}</p>
-          <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4 h-10 w-full text-sm">
+          <p className="mt-1.5 text-ui text-fg-muted">{ELIGIBILITY_MESSAGE.error}</p>
+          <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4">
             Thử lại
           </Button>
         </div>
       )}
 
       {view === ELIGIBILITY_VIEW.result && <EligibilityList result={result} />}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div role="region" aria-labelledby="eligibilityTitle">
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Card role="region" aria-labelledby="eligibilityTitle" className="p-5">
+      {content}
     </Card>
   );
 }
