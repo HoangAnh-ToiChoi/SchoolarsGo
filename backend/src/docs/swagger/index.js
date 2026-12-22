@@ -38,7 +38,7 @@ const definition = {
       'ScholarsGo — Nền tảng tìm kiếm học bổng & quản lý hồ sơ du học cho sinh viên Việt Nam',
     contact: { name: 'ScholarsGo Team', email: 'team@scholarsgo.com' },
   },
-  servers: [{ url: 'http://localhost:5000', description: 'Development Server' }],
+  servers: [{ url: 'http://localhost:3000', description: 'Development Server' }],
   components: {
     securitySchemes: {
       BearerAuth: {
