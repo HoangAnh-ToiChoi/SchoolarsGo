@@ -222,7 +222,13 @@ def test_versions_live_side_by_side_on_real_postgres(pg_connect, sample_rows):
             assert replace_rows(cursor, rows) == 2
         with pg_connect() as connection:
             # Chạy lại vẫn được, và lần dựng sau bỏ hẳn học bổng không còn trong danh sách
+            connection.execute(f"ALTER TABLE {version}.programs DROP COLUMN page_partial")
             create_schema(connection, version, base)
+            assert connection.execute(
+                "SELECT is_nullable, column_default FROM information_schema.columns "
+                "WHERE table_schema = %s AND table_name = 'programs' AND column_name = 'page_partial'",
+                (version,),
+            ).fetchone() == ("NO", "false")
         with connect() as connection, connection.cursor() as cursor:
             assert replace_rows(cursor, rows[1:]) == 1
             assert cursor.execute(f"SELECT count(*) FROM {base}.scholarships").fetchone()[0] == 20
