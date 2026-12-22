@@ -109,19 +109,30 @@ def _sections(markdown: str) -> tuple[str, list[tuple[list[str], str]]]:
     return title, sections
 
 
+def _section_url(heading: list[str], links: dict[tuple[str, ...], str], default: str) -> str:
+    """Link đầu tiên của chính mục đó, không có thì của mục cha gần nhất."""
+    for depth in range(len(heading), 0, -1):
+        url = links.get(tuple(heading[:depth]))
+        if url:
+            return url
+    return default
+
+
 def handbook_chunks(path: Path, markdown: str) -> list[Chunk]:
     title, sections = _sections(unicodedata.normalize("NFC", markdown))
     title = title or path.stem
     references = [body for heading, body in sections if heading and heading[0].lower() == REFERENCES_HEADING]
-    links = LINK.findall("\n".join(references))
-    # Chưa có trang cẩm nang trên web: thẻ nguồn trỏ tới nguồn tham khảo đầu tiên, chưa có thì tên file
-    url = links[0] if links else f"handbook/{path.stem}"
+    reference_links = LINK.findall("\n".join(references))
+    # Bài nhiều nguồn mà mục không ghi link: chỉ ghi tên bài, không đoán (câu visa Anh từng hiện link Mỹ)
+    default = reference_links[0] if len(reference_links) == 1 else f"handbook/{path.stem}"
+    section_links = {tuple(heading): found[0] for heading, body in sections if (found := LINK.findall(body))}
     chunks = []
     for heading, body in sections:
         if heading and heading[0].lower() == REFERENCES_HEADING:
             continue
         crumb = BREADCRUMB.join([title, *heading])
         anchor = slugify("-".join(heading)) or "mo-dau"
+        url = _section_url(heading, section_links, default)
         for index, part in enumerate(split_long(body), start=1):
             suffix = "" if index == 1 else f"-{index}"
             chunks.append(
