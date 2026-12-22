@@ -1,6 +1,7 @@
 import argparse
 
 from chatbot.cli import (
+    crawl_pages,
     encode,
     eval_compare,
     eval_loop,
@@ -32,6 +33,7 @@ COMMANDS = (
     evaluate,
     eval_loop,
     eval_compare,
+    crawl_pages,
 )
 
 
