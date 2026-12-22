@@ -32,11 +32,12 @@ export default function ScreenCompare() {
     <div className="mx-auto grid h-full max-w-content grid-cols-1 content-center items-center gap-5 px-5 pb-4 pt-header md:grid-cols-2 md:pb-10 md:gap-12 md:px-8">
       <div className="order-2 flex min-w-0 flex-col gap-5 md:order-1">
         <div className="flex gap-2 md:gap-3">
-          <div aria-hidden="true" className="hidden w-24 shrink-0 flex-col pt-14 lg:flex">
+          {/* Cột nhãn cũng phải là một mảng bay: để đứng yên thì nó nằm lại đè lên màn sau tới khi màn này gỡ hẳn */}
+          <LiftItem order={3} aria-hidden="true" className="hidden w-24 shrink-0 flex-col pt-14 lg:flex">
             {COMPARE_CRITERIA.map((criterion) => (
               <span key={criterion} className="flex h-12 items-center text-label font-semibold text-fg-muted">{criterion}</span>
             ))}
-          </div>
+          </LiftItem>
           {COMPARE_COLUMNS.map((column, index) => (
             <LiftItem key={column.title} order={3 + index} className="flex min-w-0 flex-1">
               <CompareColumn column={column} offset={COLUMN_OFFSET[index]} />

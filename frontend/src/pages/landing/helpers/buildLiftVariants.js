@@ -29,7 +29,7 @@ export function buildLiftVariants({ order, direction, viewportHeight, reduceMoti
       y: -direction * travel,
       opacity: 0,
       rotate: tilt * direction,
-      transition: { duration: LIFT_TIMING.exit, ease: LIFT_EASE.exit, delay: order * LIFT_TIMING.stagger },
+      transition: { duration: LIFT_TIMING.exit, ease: LIFT_EASE.exit, delay: Math.min(order * LIFT_TIMING.stagger, LIFT_TIMING.exitDelayMax) },
     },
   };
 }

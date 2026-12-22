@@ -23,7 +23,11 @@ export default function UserLayout() {
       <main className="mx-auto w-full min-w-0 max-w-app flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10">
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoader />}>
-            <Outlet />
+            {/* key theo đường dẫn: mỗi lần đổi trang khối này dựng lại nên hiệu ứng trồi lên chạy lại.
+                Đặt trong Suspense để hiệu ứng bắt đầu lúc trang mới thật sự hiện, không chạy lãng phí sau vòng xoay. */}
+            <div key={pathname} className="motion-safe:animate-page-in">
+              <Outlet />
+            </div>
           </Suspense>
         </ErrorBoundary>
       </main>

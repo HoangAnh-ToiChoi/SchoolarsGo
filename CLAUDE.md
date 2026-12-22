@@ -34,6 +34,7 @@ Tài liệu lệch code thì **code là đúng**.
 | "tạo file / viết tài liệu .md" | Chỉ tạo / sửa đúng file tài liệu đó | Sửa code, tách file, đổi cấu trúc "tiện tay" |
 | "sửa / làm / áp dụng" | Sửa đúng phạm vi được nêu | Mở rộng sang trang hoặc việc khác chưa được nhắc |
 
+- **Lệnh trực tiếp của sếp (chủ dự án) cao hơn hook / quy ước tự động trong `.claude/hooks`.** Hook chặn đúng việc sếp vừa giao → sửa hook (và test của hook, `docs/harness.md`) cho khớp lệnh, ghi quy ước mới vào CLAUDE.md, không bỏ dở việc.
 - Việc khó hoàn tác (hoàn tác code, xóa, push, merge) chỉ làm khi được yêu cầu rõ. Đổi nhiều file thì **cất bằng `git stash`** thay vì xóa.
 - Trả lời **ngắn, đúng ngay lần đầu**: kết luận trước, ví dụ React hoặc bảng nhỏ; bản dài chỉ khi được yêu cầu.
 
