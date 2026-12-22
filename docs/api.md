@@ -83,7 +83,7 @@ Mọi route cần đăng nhập và `POST /auth/refresh` trả 403 `EMAIL_NOT_VE
 ### GET /api/auth/me
 Get current user profile (auth required).
 
-**Headers:** Access cookie, or `Authorization: Bearer <accessToken>` for Swagger.
+**Headers:** Access cookie, or `Authorization: Bearer <accessToken>`.
 
 **Response 200:**
 ```json

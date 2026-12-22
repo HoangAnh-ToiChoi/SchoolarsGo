@@ -17,7 +17,6 @@ async function runDeadlineReminders() {
 function startNotificationJob() {
   // 7:00 sáng mỗi ngày: sinh viên mở web buổi sáng là thấy nhắc hạn mới
   cron.schedule('0 7 * * *', runDeadlineReminders, { timezone: TIMEZONE });
-  console.log('[Notification] Cron đã đăng ký: nhắc hạn nộp mỗi ngày 7:00 (GMT+7)');
 }
 
 export { startNotificationJob, runDeadlineReminders };

@@ -26,7 +26,6 @@ backend/src/
   ingestion/           module kéo học bổng, tự chứa (đọc index.js trước)
   channels/            vé Realtime riêng tư, tự chứa (index.js · services/ models/ constants/ riêng); BE chính chỉ gọi qua index.js, khối này không gọi ngược service BE chính
   configs/ validations/ utils/   CORS, DB, JWT, mail, Supabase · schema zod theo nghiệp vụ · hash, hàm thuần dùng chung
-  docs/swagger/        đặc tả OpenAPI cho /api-docs: index.js gộp, mỗi nhóm route một *.paths.js, mảnh chung ở shared.js
 backend/scripts/migrations/  000_baseline.sql + 00N_tenMigration.sql, đánh số tăng dần, chạy lại không lỗi; dựng DB = npm run migrate
 backend/tests/       contracts/ (test service) · ingestion/ (test module kéo học bổng)
 ```

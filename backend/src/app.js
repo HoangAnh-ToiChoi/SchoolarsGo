@@ -7,9 +7,7 @@ import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import swaggerUi from 'swagger-ui-express';
 
-import { swaggerSpec } from './docs/swagger/index.js';
 import { corsOrigin } from './configs/cors.config.js';
 import { getTrustProxy } from './configs/jwt.config.js';
 import { apiLimiter } from './middlewares/rateLimiter.js';
@@ -44,15 +42,6 @@ app.use(morgan(isProduction() ? 'combined' : 'dev'));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.get('/api/health', healthController.check);
 app.use('/api', apiLimiter, routes);
-app.use(
-  '/api-docs',
-  swaggerUi.serve,
-  swaggerUi.setup(swaggerSpec, {
-    customCss: '.swagger-ui .topbar { display: none }',
-    customSiteTitle: 'ScholarsGo API Docs',
-    swaggerOptions: { persistAuthorization: true },
-  })
-);
 
 app.use(errorHandleController.notFound);
 app.use(errorHandleController.handle);

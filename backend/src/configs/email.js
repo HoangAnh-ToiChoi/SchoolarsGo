@@ -1,42 +1,40 @@
-import nodemailer from 'nodemailer';
-
 import { isProduction } from '~/configs/app.config.js';
+import { BREVO_SEND_URL, MAIL_SENDER_NAME, MAIL_TIMEOUT_MS } from '~/constants/mail.js';
 
 /**
- * Gửi mail bằng Gmail + App Password, giống bài BE_BTVN_DAY69: chỉ cần MAIL_AUTH_USER và GOOGLE_API_PASSWORD
- * (service: 'gmail' để Nodemailer tự biết máy chủ Gmail, không khai host / port).
- * Thiếu MAIL_AUTH_USER thì không gửi được: trả null, nơi gọi tự quyết định ghi log.
+ * Cần BREVO_API_KEY và BREVO_SENDER_EMAIL (email người gửi đã xác minh trong Brevo → Senders, Gmail cũng được,
+ * không cần tên miền riêng). Thiếu một trong hai thì không gửi được: trả null, nơi gọi tự quyết định ghi log.
  */
 function getMailSettings() {
-  const gmailUser = process.env.MAIL_AUTH_USER;
-  if (!gmailUser) return null;
+  const apiKey = process.env.BREVO_API_KEY;
+  const from = process.env.BREVO_SENDER_EMAIL?.trim();
+  if (!apiKey || !from) return null;
 
-  // App Password Google hiện dạng "xxxx xxxx xxxx xxxx": bỏ khoảng trắng. Gmail chỉ cho gửi dưới tên chính tài khoản
-  const pass = (process.env.GOOGLE_API_PASSWORD || '').replace(/\s/g, '');
-  return {
-    transport: { service: 'gmail', auth: { user: gmailUser, pass } },
-    from: `"ScholarsGo" <${gmailUser}>`,
-  };
-}
-
-let cachedTransport = null;
-
-function getTransport(settings) {
-  cachedTransport ??= nodemailer.createTransport(settings.transport);
-  return cachedTransport;
+  return { apiKey, sender: { name: MAIL_SENDER_NAME, email: from } };
 }
 
 function isMailConfigured() {
   return getMailSettings() !== null;
 }
 
-/** Gửi một email. Trả false khi chưa cấu hình mail (không ném lỗi); Gmail từ chối thì ném cho nơi gọi xử lý. */
+/** Gửi một email. Trả false khi chưa cấu hình mail (không ném lỗi); Brevo từ chối thì ném cho nơi gọi xử lý. */
 async function sendMail({ to, subject, html, text, headers }) {
   const settings = getMailSettings();
   if (!settings) return false;
 
-  await getTransport(settings).sendMail({ from: settings.from, to, subject, html, text, headers });
-  return true;
+  // Brevo chỉ nhận một loại nội dung mỗi lần gửi: có HTML thì gửi HTML
+  const content = html ? { htmlContent: html } : { textContent: text };
+  const payload = { sender: settings.sender, to: [{ email: to }], subject, ...content, headers };
+  const response = await fetch(BREVO_SEND_URL, {
+    method: 'POST',
+    headers: { 'api-key': settings.apiKey, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(MAIL_TIMEOUT_MS),
+  });
+  if (response.ok) return true;
+
+  const reason = await response.text();
+  throw new Error(`Brevo từ chối gửi mail (${response.status}): ${reason}`);
 }
 
 async function sendResetEmail(email, resetLink) {

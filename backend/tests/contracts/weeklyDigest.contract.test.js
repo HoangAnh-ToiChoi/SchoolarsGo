@@ -5,7 +5,7 @@ import { mockService, mockServiceFunctions, srcUrl } from './helpers/mockService
 
 // Email tóm tắt tuần (B11): giành quyền trước khi gửi, gửi lỗi thì trả quyền, tắt email / hết học bổng mở thì không gửi.
 const digestModelRef = mockService(srcUrl('models/digest.model.js'));
-const mailRef = mockServiceFunctions(srcUrl('configs/nodemailer.js'), ['isMailConfigured', 'sendMail']);
+const mailRef = mockServiceFunctions(srcUrl('configs/email.js'), ['isMailConfigured', 'sendMail']);
 
 const { default: weeklyDigest } = await import('~/services/weeklyDigest.service.js');
 const { createUnsubscribeToken } = await import('~/utils/unsubscribeToken.js');
