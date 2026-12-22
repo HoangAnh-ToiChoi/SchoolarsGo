@@ -1,1 +1,0 @@
-import{j as n}from"./react-B-ESWiWO.js";import{c as m}from"./index-My5uz1rN.js";function l({index:e=0,step:o=60,className:a,children:t,as:i="div"}){return n.jsx(i,{className:m("animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out fill-mode-both motion-reduce:animate-none",a),style:{animationDelay:`${e*o}ms`},children:t})}export{l as R};

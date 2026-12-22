@@ -1,1 +1,0 @@
-import{j as a}from"./react-B-ESWiWO.js";import{B as s}from"./badge-Dza_D59s.js";import{h as t}from"./index-My5uz1rN.js";import{aY as i}from"./ui-hmt-jYr3.js";function p({deadline:e}){const{tone:r,badge:o}=t(e);return a.jsxs(s,{variant:r,children:[a.jsx(i,{className:"size-3.5","aria-hidden":"true"}),o]})}export{p as D};
