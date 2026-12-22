@@ -10,6 +10,15 @@
 - Số liệu ghi trong file ghi chú phải khớp với số trong ảnh; số dùng trong báo cáo đồ án lấy từ đây.
 - Eval luôn ghi tag snapshot dữ liệu (`snapshot-YYYY-MM-DD`) và revision model, để chạy lại được.
 
+## Nhật ký thay đổi (bắt buộc)
+
+Người dùng yêu cầu 22/12/2026: mọi thay đổi trong **tiền xử lý dữ liệu, gán nhãn, training** (và truy xuất / đánh giá) phải lưu kết quả và con số vào file DOCX.
+
+- Mỗi thay đổi = một mục trong `changeLog.json`, rồi dựng lại DOCX **trong cùng đợt commit**. Không sửa tay file DOCX.
+- Đủ trường: ngày giờ, giai đoạn, thay đổi, lý do, số trước, số sau, số mẫu, dữ liệu / tag, tham số, commit, file kết quả, trạng thái, nhận xét.
+- Không còn bằng chứng (commit, log, file) thì ghi "không có số liệu", không suy ra.
+- Trạng thái: `Đã đo` · `Tạm thời` · `Đo khi máy swap` · `Không hợp lệ` · `Chưa chạy`.
+
 ## Báo cáo .docx
 
 `scholarsgoChatbotEvidence.docx` gom sơ đồ (`diagrams/`), ảnh (`images/`) và số liệu thành một file nộp đồ án. Dựng lại sau mỗi lần chạy có số liệu:
@@ -20,7 +29,7 @@ uv run --with matplotlib python diagrams/diagrams.py diagrams   # chỉ khi sơ 
 uv run --with python-docx python buildReport.py
 ```
 
-Thêm minh chứng: chép ảnh vào `images/`, thêm một mục vào `EVIDENCE` trong `buildReport.py` (ghi chú dưới ảnh: ngày giờ, notebook / commit, việc, GPU, model / revision, snapshot, tham số, số liệu, thời gian, nhận xét), hoặc điền mục khung ở `PLACEHOLDERS`. Chỉ ghi số đã đo.
+Thêm ảnh minh chứng: chép ảnh vào `images/`, thêm một mục vào `EVIDENCE` trong `buildReport.py` (ghi chú dưới ảnh: ngày giờ, notebook / commit, việc, GPU, model / revision, snapshot, tham số, số liệu, thời gian, nhận xét), hoặc điền mục khung ở `PLACEHOLDERS`. Chỉ ghi số đã đo.
 
 ## Platform cần có ảnh
 
@@ -52,3 +61,4 @@ Thêm minh chứng: chép ảnh vào `images/`, thêm một mục vào `EVIDENCE
 | 2026-12-22 | Laptop | Chẩn đoán độ trễ câu RAG | Encode + rerank 2–29 s tỉ lệ với swap (8 GB, swap 12 GB); Groq 0,9–2,3 s, không 429; câu SQL 1–3 s | [ghi chú](2026-12-22-laptop-ragLatencyRam.md) |
 | 2026-12-22 | Laptop | So rerank A (bge 20) / B (none) / C (bge 8) — dừng giữa chừng | Chỉ đo được A trong lúc máy swap nặng (Ollama của claude-mem giữ 2,7 GB): rerank 13–182 s, encode 6–124 s; 7/9 câu thử qua API đi SQL (TTFT p50 2,7 s); Groq 429 khi không nghỉ giữa lượt; B, C chưa đo | [ghi chú](2026-12-22-laptop-rerankCompare.md) · code `e24cd86` |
 | 2026-12-22 | Laptop M2 · Groq | Benchmark Phần 3: so reranker trên dev; eval đầy đủ dừng giữa chừng | Dev 42 câu, không LLM: hit@5 none 85,7% · bge 88,1% · bge 8 ứng viên 85,7% (hơn 1 câu, chưa có ý nghĩa), rerank p50 3,1 s; Groq hết 100 lượt / ngày nên mới trả lời 1/47 câu dev, test chưa chạy | [ghi chú](2026-12-22-laptop-evalPart3.md) · code `1d36c14` |
+| 2026-12-22 | Laptop M2 | Chat cũ theo luật trên dev; tắt reranker; báo lỗi khi hết hạn mức LLM; nhật ký thay đổi trong DOCX | Chat cũ hit@5 4,8% (2/42), bộ nối khớp 6/6 câu; chatbot 5,1 → 0,7 GB sau khi tắt reranker | [nhật ký](changeLog.json) · code `f5d9d20` |

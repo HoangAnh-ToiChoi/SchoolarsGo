@@ -5,9 +5,11 @@ Chạy (trong docs/evidence/):
     uv run --with python-docx python buildReport.py
 
 Thêm một lần chạy có số liệu: thêm ảnh vào images/, thêm một mục vào EVIDENCE (hoặc điền mục khung), chạy lại.
+Thay đổi ở tiền xử lý, gán nhãn, truy xuất / đánh giá, training: thêm một mục vào changeLog.json (mục A của báo cáo).
 Chỉ ghi số đã đo; mục chưa chạy để khung "Chưa chạy", không điền số ước lượng.
 """
 
+import json
 from pathlib import Path
 
 from docx import Document
@@ -38,7 +40,7 @@ DIAGRAMS = [
 
 QUALITY = [
     ("Học bổng xuất từ production", "111"),
-    ("Đang mở (is_active và hạn ≥ hôm nay giờ VN)", "89"),
+    ("Đang mở lúc xuất 21/12 (trước khi lọc bản ghi không phải học bổng)", "89"),
     ("Đã đóng", "22 (15 bị tắt, 7 quá hạn)"),
     ("needs_review (không có chữ ở 4 cột nội dung)", "29"),
     ("Trùng nội dung", "0"),
@@ -49,7 +51,7 @@ QUALITY = [
     ("Học bổng mở có số tiền, trường, ngành, kỳ nhập học", "0 / 89"),
     ("Cột provider chứa câu mô tả cào lẫn (> 80 ký tự)", "23/89"),
     ("Bản ghi không phải học bổng", "có (ví dụ \"Australia Student Visa Guide 2026\")"),
-    ("Chunk", "149 = 89 keyInfo + 60 summary · TB 466, min 304, max 675 ký tự"),
+    ("Chunk lần encode 21/12 (hiện còn 136, xem mục A)", "149 = 89 keyInfo + 60 summary · TB 466, min 304, max 675 ký tự"),
     ("Test hồi quy clean() trên fixture giả 20 dòng", "đạt (pytest, 121 test toàn chatbot/)"),
 ]
 
@@ -82,7 +84,7 @@ SMOKE = [
     ("Điểm RRF câu ngoài phạm vi", "≤ 0,017 (các câu khác 0,029–0,033)"),
     ("Độ trễ truy vấn Qdrant (không tính encode)", "TB 3,7 ms · p95 5,7 ms (100 lượt)"),
     ("Qdrant sau nạp", "149 điểm · 148 MiB / 768 MiB"),
-    ("hit@5 · MRR@10 · recall@20 · faithfulness", f"{NOT_RUN}: chờ bộ câu hỏi chuẩn (goldset) và giám khảo Groq, Phần 3"),
+    ("hit@5 · MRR@10 · recall@20 · faithfulness", "Xem mục A, Truy xuất và đánh giá"),
 ]
 
 SPIKE_NOTE = {
@@ -201,6 +203,44 @@ def key_value_table(doc, rows, widths=(6.0, 10.5)):
     doc.add_paragraph()
 
 
+LOG_FIELDS = (("ngayGio", "Ngày giờ"), ("lyDo", "Lý do"), ("truoc", "Số trước"), ("sau", "Số sau"), ("soMau", "Số mẫu"),
+              ("duLieu", "Dữ liệu / tag"), ("thamSo", "Tham số"), ("commit", "Commit"), ("file", "File kết quả"),
+              ("trangThai", "Trạng thái số liệu"), ("nhanXet", "Nhận xét"))
+LOG_STAGES = ("Tiền xử lý", "Gán nhãn", "Truy xuất và đánh giá", "Training")
+LOG_COLORS = {"Không hợp lệ": "F8D7DA", "Đo khi máy swap": "FFE8CC", "Tạm thời": "FFF4CC", "Chưa chạy": "E5E7EB"}
+
+
+def change_log(doc):
+    """Nhật ký thay đổi: bảng tóm tắt mỗi giai đoạn, rồi chi tiết từng thay đổi. Nguồn duy nhất là changeLog.json."""
+    entries = json.loads((HERE / "changeLog.json").read_text(encoding="utf-8"))
+    unknown = {entry["giaiDoan"] for entry in entries} - set(LOG_STAGES)
+    if unknown:
+        raise ValueError(f"giai đoạn lạ trong changeLog.json: {unknown}")
+    doc.add_heading("A. Nhật ký thay đổi", 1)
+    doc.add_paragraph("Màu ở cột Trạng thái: vàng = số tạm thời, cam = đo khi máy swap, đỏ = không hợp lệ, xám = chưa chạy. "
+                      "\"không có số liệu\" nghĩa là không còn bằng chứng để ghi số.")
+    for stage in LOG_STAGES:
+        doc.add_heading(stage, 2)
+        chosen = [entry for entry in entries if entry["giaiDoan"] == stage]
+        table = doc.add_table(rows=0, cols=4)
+        table.style, table.autofit = "Table Grid", False
+        rows = [("Thay đổi", "Số trước", "Số sau", "Trạng thái")]
+        rows += [(entry["thayDoi"], entry["truoc"], entry["sau"], entry["trangThai"]) for entry in chosen]
+        for index, row in enumerate(rows):
+            cells = table.add_row().cells
+            for cell, value, width in zip(cells, row, (5.2, 4.3, 5.2, 2.3), strict=True):
+                cell.text, cell.width = value, Cm(width)
+                cell.paragraphs[0].runs[0].font.size = Pt(9)
+            fill = "EEF0FF" if index == 0 else LOG_COLORS.get(row[3])
+            for cell in cells if index == 0 else cells[3:]:
+                if fill:
+                    shade(cell, fill)
+        doc.add_paragraph()
+        for entry in chosen:
+            doc.add_heading(entry["thayDoi"], 3)
+            key_value_table(doc, [(label, entry[key]) for key, label in LOG_FIELDS], (4.0, 13.0))
+
+
 def note_rows(note: dict) -> list[tuple[str, str]]:
     return [(field, note.get(field, NOT_RUN)) for field in NOTE_FIELDS]
 
@@ -221,17 +261,19 @@ def build() -> Path:
     doc.add_heading("ScholarsGo · Chatbot RAG tư vấn học bổng — Minh chứng", 0)
     doc.add_paragraph("Số liệu đo thật, chép từ docs/evidence/*.md. Mục chưa chạy để khung, ghi rõ phần dự kiến.")
 
-    doc.add_heading("A. Sơ đồ", 1)
+    change_log(doc)
+
+    doc.add_heading("B. Sơ đồ", 1)
     for title, image, caption in DIAGRAMS:
         doc.add_heading(title, 2)
         figure(doc, HERE / "diagrams" / image, caption)
 
-    doc.add_heading("B. Kiểm tra chất lượng dữ liệu", 1)
+    doc.add_heading("C. Kiểm tra chất lượng dữ liệu", 1)
     doc.add_paragraph("Lần chạy 21/12/2026 19:54–20:15 giờ VN · laptop M2 · prepare.report.json + đếm trên file xuất. "
                       "Chỉ số tổng hợp, không có dữ liệu người dùng.")
     key_value_table(doc, QUALITY)
 
-    doc.add_heading("C. Encode trên Colab và truy vấn thử", 1)
+    doc.add_heading("D. Encode trên Colab và truy vấn thử", 1)
     for title, image, note in EVIDENCE:
         doc.add_heading(title, 2)
         figure(doc, HERE / "images" / image, title, 15.0)
@@ -239,13 +281,13 @@ def build() -> Path:
     doc.add_heading("Kết quả 10 truy vấn thử (hybrid dense + sparse, RRF k = 60, chưa rerank)", 2)
     key_value_table(doc, SMOKE)
 
-    doc.add_heading("D. Spike RAM / độ trễ trên laptop (T9)", 1)
+    doc.add_heading("E. Spike RAM / độ trễ trên laptop (T9)", 1)
     figure(doc, HERE / "diagrams" / "06-spikeTtft.png", "Độ trễ theo model, vẽ từ JSON thật của lần chạy (cột p50, gạch p95).")
     figure(doc, HERE / "diagrams" / "07-spikeRam.png", "RAM Ollama, Python và swap cả máy, lấy mẫu mỗi giây (CSV thật).")
     key_value_table(doc, note_rows(SPIKE_NOTE), (4.5, 12.0))
     grid_table(doc, SPIKE_TABLE)
 
-    doc.add_heading("E. Nối thật (Phần 2, Đợt D) và chạy thử toàn luồng", 1)
+    doc.add_heading("F. Nối thật (Phần 2, Đợt D) và chạy thử toàn luồng", 1)
     doc.add_paragraph("22/12/2026 · laptop M2 8 GB · chatbot feat/chatbotPart1, Express + FE feat/chatAiExpress. "
                       "Không ghi domain, host, khóa. Chi tiết: docs/evidence/2026-12-22-*.md.")
     key_value_table(doc, LIVE_CHECKS)
@@ -258,7 +300,7 @@ def build() -> Path:
                       "Groq chỉ 0,9–2,3 s, không có 429. Câu SQL luôn 1–3 s.")
     grid_table(doc, LATENCY_TABLE)
 
-    doc.add_heading("F. Mục chưa chạy (khung)", 1)
+    doc.add_heading("G. Mục chưa chạy (khung)", 1)
     for title, part, guide in PLACEHOLDERS:
         doc.add_heading(title, 2)
         doc.add_paragraph(f"{NOT_RUN} — dự kiến {part}. {guide}")
