@@ -14,7 +14,7 @@ from chatbot.enrich.grade import grade, total
 from chatbot.enrich.record import Extracted
 
 # Nhóm học bổng → file đáp án; tên file kết quả bắt đầu bằng tên nhóm
-ANSWER_KEYS = {"pilot": "answerKey.json", "holdout": "holdoutKey.json"}
+ANSWER_KEYS = {"pilot": "answerKey.json", "holdout": "holdoutKey.json", "tuning": "tuningKey.json"}
 OLLAMA = "http://127.0.0.1:11434"
 
 
@@ -95,7 +95,7 @@ def score(args: argparse.Namespace) -> None:
         for name, cell in table.items():
             counts = f"đúng {cell['correct']:2} sai {cell['wrong']:2} sót {cell['missed']:2}"
             print(f"  {name:20} {counts}  chính xác {show(cell['precision'])}, phủ {show(cell['coverage'])}")
-    calls = [call for row in results for call in row["calls"]]
+    calls = [call for row in results for call in row.get("calls", [])]
     # Chỉ số đếm, không có câu trích hay nội dung trang của bên thứ ba: commit được
     report = {
         "run": args.input.stem,
@@ -105,6 +105,7 @@ def score(args: argparse.Namespace) -> None:
         "scholarships": len(results),
         "calls": len(calls),
         "seconds": round(sum(call["seconds"] for call in calls)),
+        "usd": output.get("usd"),
         **tables,
     }
     path = (args.scoreDir or args.input.parent) / f"{args.input.stem}.score.json"

@@ -1,0 +1,154 @@
+{
+ "run": "tuningOutput-20261223-0422-p3-gpt-oss-120b",
+ "model": "openai/gpt-oss-120b",
+ "promptVersion": 3,
+ "outputSha256": "2f41e16acc0943c8dd36cf5be4d5212011618add3fe9d87df1157eb7627689b0",
+ "scholarships": 18,
+ "calls": 0,
+ "seconds": 0,
+ "usd": 0.14565,
+ "raw": {
+  "degrees": {
+   "correct": 24,
+   "wrong": 1,
+   "missed": 1,
+   "precision": 0.96,
+   "coverage": 0.96
+  },
+  "deadlines": {
+   "correct": 9,
+   "wrong": 1,
+   "missed": 1,
+   "precision": 0.9,
+   "coverage": 0.9
+  },
+  "deadlineStatus": {
+   "correct": 8,
+   "wrong": 1,
+   "missed": 9,
+   "precision": 0.8888888888888888,
+   "coverage": 0.47058823529411764
+  },
+  "eligibleForVietnam": {
+   "correct": 14,
+   "wrong": 0,
+   "missed": 1,
+   "precision": 1.0,
+   "coverage": 0.9333333333333333
+  },
+  "minIelts": {
+   "correct": 3,
+   "wrong": 0,
+   "missed": 1,
+   "precision": 1.0,
+   "coverage": 0.75
+  },
+  "minGpa": {
+   "correct": 6,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "amounts": {
+   "correct": 22,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "cycle": {
+   "correct": 10,
+   "wrong": 1,
+   "missed": 2,
+   "precision": 0.9090909090909091,
+   "coverage": 0.8333333333333334
+  },
+  "applicationUrl": {
+   "correct": 3,
+   "wrong": 2,
+   "missed": 5,
+   "precision": 0.6,
+   "coverage": 0.375
+  },
+  "all": {
+   "correct": 99,
+   "wrong": 6,
+   "missed": 20,
+   "precision": 0.9428571428571428,
+   "coverage": 0.8319327731092437
+  }
+ },
+ "kept": {
+  "degrees": {
+   "correct": 24,
+   "wrong": 1,
+   "missed": 1,
+   "precision": 0.96,
+   "coverage": 0.96
+  },
+  "deadlines": {
+   "correct": 9,
+   "wrong": 0,
+   "missed": 1,
+   "precision": 1.0,
+   "coverage": 0.9
+  },
+  "deadlineStatus": {
+   "correct": 8,
+   "wrong": 0,
+   "missed": 9,
+   "precision": 1.0,
+   "coverage": 0.47058823529411764
+  },
+  "eligibleForVietnam": {
+   "correct": 11,
+   "wrong": 0,
+   "missed": 4,
+   "precision": 1.0,
+   "coverage": 0.7333333333333333
+  },
+  "minIelts": {
+   "correct": 3,
+   "wrong": 0,
+   "missed": 1,
+   "precision": 1.0,
+   "coverage": 0.75
+  },
+  "minGpa": {
+   "correct": 6,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "amounts": {
+   "correct": 22,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "cycle": {
+   "correct": 9,
+   "wrong": 0,
+   "missed": 3,
+   "precision": 1.0,
+   "coverage": 0.75
+  },
+  "applicationUrl": {
+   "correct": 3,
+   "wrong": 0,
+   "missed": 5,
+   "precision": 1.0,
+   "coverage": 0.375
+  },
+  "all": {
+   "correct": 95,
+   "wrong": 1,
+   "missed": 24,
+   "precision": 0.9895833333333334,
+   "coverage": 0.7983193277310925
+  }
+ }
+}

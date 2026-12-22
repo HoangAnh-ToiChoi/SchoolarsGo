@@ -4,6 +4,7 @@ from chatbot.cli import (
     crawl_pages,
     encode,
     enrich,
+    enrich_facts,
     eval_compare,
     eval_loop,
     evaluate,
@@ -37,6 +38,7 @@ COMMANDS = (
     eval_compare,
     crawl_pages,
     enrich,
+    enrich_facts,
     review,
 )
 
