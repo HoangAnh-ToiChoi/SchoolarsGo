@@ -1,0 +1,307 @@
+{
+ "answerRows": [
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "faithfulness": 1.0,
+   "id": "g002",
+   "intentOk": false,
+   "kind": "single",
+   "refused": false
+  }
+ ],
+ "answers": {
+  "all": {
+   "claimsMissing": 0,
+   "correctness": 1.0,
+   "correctnessN": 1,
+   "errors": 0,
+   "faithfulness": 1.0,
+   "faithfulnessN": 1,
+   "intentAccuracy": 0.0,
+   "n": 1,
+   "notJudged": 0
+  },
+  "byKind": {
+   "single": {
+    "claimsMissing": 0,
+    "correctness": 1.0,
+    "correctnessN": 1,
+    "errors": 0,
+    "faithfulness": 1.0,
+    "faithfulnessN": 1,
+    "intentAccuracy": 0.0,
+    "n": 1,
+    "notJudged": 0
+   }
+  },
+  "refusal": {},
+  "refusalAll": {
+   "n": 0,
+   "refused": 0
+  },
+  "wrongRefusal": {
+   "n": 1,
+   "refused": 0
+  }
+ },
+ "latency": {
+  "errors": 0,
+  "excludedRateLimited": 0,
+  "parts": {
+   "firstToken": {
+    "n": 1,
+    "p50": 13939.5,
+    "p95": 13939.5
+   },
+   "firstToken:rag": {
+    "n": 1,
+    "p50": 13939.5,
+    "p95": 13939.5
+   },
+   "total": {
+    "n": 1,
+    "p50": 13946.6,
+    "p95": 13946.6
+   },
+   "total:rag": {
+    "n": 1,
+    "p50": 13946.6,
+    "p95": 13946.6
+   }
+  }
+ },
+ "progress": {
+  "generate": [
+   1,
+   47
+  ],
+  "judge": [
+   1,
+   47
+  ],
+  "rerank": [
+   15,
+   47
+  ],
+  "retrieve": [
+   15,
+   47
+  ],
+  "understand": [
+   22,
+   47
+  ]
+ },
+ "retrieval": {
+  "bge": {
+   "all": {
+    "hit5": 0.8333333333333334,
+    "mrr10": 0.8333333333333334,
+    "n": 12,
+    "recall5": 0.8333333333333334
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 0.0,
+     "mrr10": 0.0,
+     "n": 1,
+     "recall5": 0.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 2,
+     "recall5": 1.0
+    },
+    "hybrid": {
+     "hit5": 0.0,
+     "mrr10": 0.0,
+     "n": 1,
+     "recall5": 0.0
+    },
+    "list": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 3,
+     "recall5": 1.0
+    },
+    "single": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 5,
+     "recall5": 1.0
+    }
+   }
+  },
+  "bge8": {
+   "all": {
+    "hit5": 0.8333333333333334,
+    "mrr10": 0.8333333333333334,
+    "n": 12,
+    "recall5": 0.8333333333333334
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 0.0,
+     "mrr10": 0.0,
+     "n": 1,
+     "recall5": 0.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 2,
+     "recall5": 1.0
+    },
+    "hybrid": {
+     "hit5": 0.0,
+     "mrr10": 0.0,
+     "n": 1,
+     "recall5": 0.0
+    },
+    "list": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 3,
+     "recall5": 1.0
+    },
+    "single": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 5,
+     "recall5": 1.0
+    }
+   }
+  },
+  "none": {
+   "all": {
+    "hit5": 0.8333333333333334,
+    "mrr10": 0.8333333333333334,
+    "n": 12,
+    "recall5": 0.8333333333333334
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 0.0,
+     "mrr10": 0.0,
+     "n": 1,
+     "recall5": 0.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 2,
+     "recall5": 1.0
+    },
+    "hybrid": {
+     "hit5": 0.0,
+     "mrr10": 0.0,
+     "n": 1,
+     "recall5": 0.0
+    },
+    "list": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 3,
+     "recall5": 1.0
+    },
+    "single": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 5,
+     "recall5": 1.0
+    }
+   }
+  }
+ },
+ "retrievalRag": {
+  "bge": {
+   "all": {
+    "hit5": 0.8571428571428571,
+    "mrr10": 0.8571428571428571,
+    "n": 7,
+    "recall5": 0.8571428571428571
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 0.0,
+     "mrr10": 0.0,
+     "n": 1,
+     "recall5": 0.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    },
+    "single": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 5,
+     "recall5": 1.0
+    }
+   }
+  },
+  "bge8": {
+   "all": {
+    "hit5": 0.8571428571428571,
+    "mrr10": 0.8571428571428571,
+    "n": 7,
+    "recall5": 0.8571428571428571
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 0.0,
+     "mrr10": 0.0,
+     "n": 1,
+     "recall5": 0.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    },
+    "single": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 5,
+     "recall5": 1.0
+    }
+   }
+  },
+  "none": {
+   "all": {
+    "hit5": 0.8571428571428571,
+    "mrr10": 0.8571428571428571,
+    "n": 7,
+    "recall5": 0.8571428571428571
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 0.0,
+     "mrr10": 0.0,
+     "n": 1,
+     "recall5": 0.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    },
+    "single": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 5,
+     "recall5": 1.0
+    }
+   }
+  }
+ }
+}
