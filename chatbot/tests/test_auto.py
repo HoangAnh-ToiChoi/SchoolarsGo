@@ -89,6 +89,7 @@ def test_official_only_run_can_approve_and_conflicts_go_to_a_person():
         ("2026-04-15", "Deadline: 15 April 2026."),
         ("2027-06-02", "Choose us as your firm or insurance choice before 2 June 2027."),
         ("2027-01-15", "Submit your application for studies by 15 January 2027."),
+        ("2027-01-17", "Open until 17 January 2027 (00:00 Paris time)."),
     ],
 )
 def test_past_or_unrelated_dates_wait_for_a_person(day, quote):
