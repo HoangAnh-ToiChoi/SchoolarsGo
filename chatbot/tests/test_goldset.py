@@ -62,5 +62,10 @@ def test_item_references(item):
         assert item["scholarshipIds"] and item["chunkIds"]
     if item["kind"] == "followUp":
         assert item["history"]
+    # ignoreIds: lỗi dữ liệu, không tính đúng cũng không tính sai; không được trùng đáp án
+    ignore_ids = item.get("ignoreIds", [])
+    assert isinstance(ignore_ids, list)
+    assert all(isinstance(sid, str) and re.fullmatch(UUID, sid) for sid in ignore_ids)
+    assert not set(ignore_ids) & set(item["scholarshipIds"])
     # Câu danh sách chấm recall là chính (goldset.review.md, mục Chấm câu danh sách)
     assert item.get("scoring") == ("recall" if item["kind"] == "list" else None)
