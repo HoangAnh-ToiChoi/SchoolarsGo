@@ -43,7 +43,7 @@ def grade(record: Extracted, answer: dict) -> dict[str, dict[str, int]]:
             continue
         given, gold = values_of(name, data[name]), values_of(name, answer[name])
         optional = answer.get("optional", {}).get(name, [])
-        if name in ("cycle", "applicationUrl"):
+        if name in ("cycle", "applicationUrl", "eligibleForVietnam", "deadlineStatus"):
             ignored = {item for value in optional for item in values_of(name, value)}
         else:
             ignored = values_of(name, optional)
