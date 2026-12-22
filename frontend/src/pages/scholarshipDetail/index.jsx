@@ -17,7 +17,7 @@ import EligibilityPanel from '~/pages/scholarshipDetail/components/eligibilityPa
 import SimilarScholarships from '~/pages/scholarshipDetail/components/similarScholarships';
 import { ASIDE_LABEL } from '~/pages/scholarshipDetail/constants';
 import { buildSections } from '~/pages/scholarshipDetail/helpers';
-import { useCreateApplicationAction, useIsDesktop } from '~/pages/scholarshipDetail/hooks';
+import { useCreateApplicationAction, useIsDesktop, useRecordView } from '~/pages/scholarshipDetail/hooks';
 
 // Trang chi tiết học bổng UI 2.0 (Khuôn B): đầu trang sạch, nội dung 2 cột (trái: tab chi tiết, phải sticky: hạn nộp + nút ứng tuyển + AI + điều kiện),
 // học bổng tương tự cuối trang và thanh hành động dính đáy trên điện thoại (< md).
@@ -28,6 +28,7 @@ export default function ScholarshipDetailPage() {
   const isDesktop = useIsDesktop();
   const sections = useMemo(() => (scholarship ? buildSections(scholarship) : []), [scholarship]);
   const { handleCreateApplication, isPending: isCreating } = useCreateApplicationAction(scholarship?.id);
+  useRecordView(scholarship?.id);
 
   useEffect(() => {
     window.scrollTo(0, 0);

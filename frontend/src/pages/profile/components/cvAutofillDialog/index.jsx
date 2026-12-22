@@ -1,17 +1,17 @@
 import { useRef, useState } from 'react';
-import { ExclamationTriangleIcon, DocumentArrowUpIcon } from '@heroicons/react/24/solid';
+import { CheckCircleIcon, ExclamationTriangleIcon, DocumentArrowUpIcon } from '@heroicons/react/24/solid';
 
 import { Button } from '~/components/ui/button';
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '~/components/ui/dialog';
-import CvReviewTable from '~/pages/profile/components/cvReviewTable';
+import CvSavedSummary from '~/pages/profile/components/cvSavedSummary';
 import { cn } from '~/utils/cn';
 
 export default function CvAutofillDialog({ controller }) {
   const inputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const {
-    isOpen, phase, fileName, fileError, apiError, rows, validationErrors, isSaving,
-    handleOpenChange, submitFile, cancelUpload, retry, pickAnother, toggleRow, updateRowValue, saveSelected, close,
+    isOpen, phase, fileName, fileError, apiError, summary,
+    handleOpenChange, submitFile, cancelUpload, retry, pickAnother, close,
   } = controller;
 
   const handleFileChange = (e) => {
@@ -27,14 +27,12 @@ export default function CvAutofillDialog({ controller }) {
     if (file) submitFile(file);
   };
 
-  const checkedCount = rows.filter((r) => r.checked).length;
-
   return (
-    <Dialog open={isOpen} onOpenChange={handleOpenChange} dismissible={!isSaving}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange} dismissible={phase !== 'uploading'}>
       <DialogHeader>
         <DialogTitle>Điền nhanh hồ sơ từ CV</DialogTitle>
         <DialogDescription>
-          Tải lên CV (.pdf hoặc .docx, tối đa 5MB). Hệ thống chỉ điền bản nháp để bạn kiểm tra, không tự lưu trước khi xác nhận.
+          Tải lên CV (.pdf hoặc .docx, tối đa 5MB). AI đọc CV rồi cập nhật thẳng vào hồ sơ, đồng thời ghi lại lĩnh vực và kỹ năng để ưu tiên học bổng hợp với bạn.
         </DialogDescription>
       </DialogHeader>
 
@@ -102,25 +100,16 @@ export default function CvAutofillDialog({ controller }) {
         </div>
       )}
 
-      {phase === 'review' && (
-        <div className="mt-5 space-y-3">
-          <CvReviewTable
-            rows={rows}
-            errors={validationErrors}
-            onToggle={toggleRow}
-            onChange={updateRowValue}
-          />
-          {validationErrors._form && (
-            <p role="alert" className="rounded-control border border-urgent-line bg-urgent-bg px-3 py-2 text-label font-medium text-urgent-fg">
-              {validationErrors._form}
-            </p>
-          )}
+      {phase === 'saved' && (
+        <div className="mt-5 space-y-4">
+          <p role="status" className="flex items-center gap-2 text-ui-lg font-semibold text-heading">
+            <CheckCircleIcon className="size-5 text-open-fg" aria-hidden="true" />
+            Đã cập nhật hồ sơ từ CV
+          </p>
+          <CvSavedSummary summary={summary} />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={close} disabled={isSaving}>
-              Đóng
-            </Button>
-            <Button type="button" onClick={saveSelected} disabled={isSaving || checkedCount === 0}>
-              {isSaving ? 'Đang lưu…' : `Lưu ${checkedCount} mục đã chọn`}
+            <Button type="button" onClick={close}>
+              Xong
             </Button>
           </DialogFooter>
         </div>

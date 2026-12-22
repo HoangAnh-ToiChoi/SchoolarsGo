@@ -8,8 +8,8 @@ class ProfileController {
   }
 
   async parseCv(req, res) {
-    const draft = await cvExtractService.extract(req.file);
-    return res.success(draft, 'Đã đọc CV, vui lòng xác nhận trước khi lưu');
+    const data = await cvExtractService.extract(req.user.id, req.file);
+    return res.success(data, 'Đã đọc CV và cập nhật hồ sơ');
   }
 
   async updateProfile(req, res) {

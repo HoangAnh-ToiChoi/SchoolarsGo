@@ -87,7 +87,7 @@ function vendorChunk(id) {
 
 // Mặc định khi .env.local chưa khai DEV_SERVER_PORT / API_PROXY_TARGET
 const DEFAULT_DEV_PORT = 5173;
-const DEFAULT_API_PROXY_TARGET = "http://localhost:3001";
+const DEFAULT_API_PROXY_TARGET = "http://localhost:3000";
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), "");

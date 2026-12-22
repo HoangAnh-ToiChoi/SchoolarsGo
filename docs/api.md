@@ -644,6 +644,48 @@ Xóa theo dõi; thông báo đã tạo còn trong chuông (chỉ mất `alert`).
 
 ---
 
+## Cá nhân hóa danh sách học bổng (12/2026)
+
+Trang Khám phá (đã đăng nhập) đặt tối đa 10 học bổng hợp người dùng nhất lên đầu trang 1, thẻ y như thẻ thường (kiểu YouTube, không có tiêu đề "Dành cho bạn"). Cần migration `029_personalization.sql`.
+
+### POST /api/profile/cv
+Tải CV (.pdf / .docx, ≤ 5MB, field `file`), auth. AI (Gemini) đọc rồi **ghi thẳng vào hồ sơ**, không còn bước xác nhận bản nháp. Trường AI không đọc được giữ giá trị cũ; `cv_fields`, `cv_skills` luôn ghi đè theo CV mới nhất, `cv_updated_at` = lúc đọc. Môi trường khác production in log `[CV] Gemini trả về (gốc)` và `[CV] Sau kiểm tra, ghi vào hồ sơ` ở terminal backend để kiểm AI trích đúng chưa.
+
+```json
+{
+  "success": true,
+  "message": "Đã đọc CV và cập nhật hồ sơ",
+  "data": {
+    "profile": { "gpa": 3.4, "major": "Computer Science", "cv_fields": ["Computer Science"], "cv_skills": ["Python"], "cv_updated_at": "...", "...": "..." },
+    "extracted": { "gpa": 3.4, "certificates": [{ "type": "IELTS", "score": 7 }], "major": "Computer Science", "fields": ["Computer Science"], "skills": ["Python"] }
+  }
+}
+```
+
+### POST /api/interactions/views
+Ghi một lượt mở trang chi tiết, auth. Body `{ "scholarship_id": "uuid" }`. Mỗi người mỗi học bổng mỗi ngày (giờ VN) tính một lượt. Học bổng không còn mở → 404 `SCHOLARSHIP_NOT_FOUND`. Trả `{ success: true, data: null }`.
+
+### GET /api/forYou
+Học bổng hợp người dùng nhất, auth. Query: `limit` (mặc định 10, tối đa 20) + **cùng bộ lọc với `GET /api/scholarships`** (`search`, `country`, `scope`, `degree`, `coverage`…, không có `page`): đang lọc gì thì xếp trong kết quả lọc đó.
+
+- **Loại:** học bổng trượt điều kiện cứng (cùng luật `eligibilityService` với `/recommend`), học bổng đã lưu hoặc đã tạo đơn.
+- **Điểm nền:** có CV → 70% CV (`cv_fields` so với ngành, `cv_skills` so với tên + ngành + tóm tắt) + 30% hồ sơ khai tay (nước, ngành, bậc muốn học); không có CV → hồ sơ khai tay.
+- **Điểm click** (30 ngày, cũ mới ngang nhau): xem 1 · lưu 3 · tạo đơn 5, gom theo 4 nhóm nước (`country`), tiền (`coverage`), trường (`university`, trống thì `provider`), điều kiện (`degree` + `field_of_study`). Trọng số mặc định 0.35 / 0.25 / 0.2 / 0.2, nhóm click dồn vào một giá trị thì nặng lên.
+- **Trộn:** click chiếm tối đa 60%, tăng dần tới đủ 10 điểm click. Hằng số ở `constants/forYou.js`.
+- Không có tín hiệu nào (hồ sơ trống, chưa click) → `data: []`.
+
+```json
+{
+  "success": true,
+  "data": [{ "id": "uuid", "slug": "...", "title": "...", "country": "Japan", "is_saved": false, "score": 0.76, "reason": "Hợp lĩnh vực Computer Science trong CV của bạn" }],
+  "meta": { "has_cv": true, "total": 10 }
+}
+```
+
+Job `scholarshipViewCleanupJob` xóa lượt xem cũ hơn 30 ngày lúc 3:30 mỗi ngày.
+
+---
+
 ## AI Recommender (P1)
 
 ### POST /api/recommend
@@ -742,3 +784,5 @@ Get scholarship recommendations based on user profile (auth required).
 | POST | /api/saved/:scholarshipId | Chưa implement | — |
 | DELETE | /api/saved/:scholarshipId | Chưa implement | — |
 | POST | /api/recommend | Chưa implement | — |
+| GET | /api/forYou | ✅ Implemented (22/12/2026) | 10 học bổng hợp nhất theo CV + click, cùng bộ lọc danh sách |
+| POST | /api/interactions/views | ✅ Implemented (22/12/2026) | Ghi lượt mở trang chi tiết |

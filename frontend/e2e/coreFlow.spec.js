@@ -26,7 +26,7 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → 
   await expect(page.getByRole('heading', { name: 'Học bổng đang mở' })).toBeVisible();
   expect(apiState.log.loginBodies).toEqual([{ email: E2E_USER.email, password: 'MatKhauTest#2026' }]);
 
-  // 2. Upload CV & xác nhận bản nháp tại trang Hồ sơ
+  // 2. Upload CV tại trang Hồ sơ: AI đọc rồi ghi thẳng vào hồ sơ
   await page.goto('/dashboard?tab=profile');
   await page.getByRole('button', { name: 'Điền nhanh từ CV' }).click();
 
@@ -35,22 +35,20 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → 
   await dialog.getByLabel('Chọn file CV để trích xuất thông tin').setInputFiles(FIXTURE_CV);
 
   // Kiểm tra request gửi FormData đúng multipart/form-data (không tự đặt application/json)
-  await expect(dialog.getByText('Hiện tại', { exact: true }).first()).toBeVisible();
+  await expect(dialog.getByText('Đã cập nhật hồ sơ từ CV')).toBeVisible();
   expect(apiState.log.cvUploads.length).toBe(1);
   expect(apiState.log.cvUploads[0].contentType).toMatch(/^multipart\/form-data;\s*boundary=/i);
   expect(apiState.log.cvUploads[0].rawText).toContain('name="file"');
   expect(apiState.log.cvUploads[0].rawText).toContain('filename="sampleCv.pdf"');
   expect(apiState.log.cvUploads[0].rawText).toContain('Content-Type: application/pdf');
 
-  // Sửa 1 dòng (GPA) và bỏ tick 1 dòng (Kinh nghiệm) rồi bấm Lưu
-  await dialog.locator('#cv-field-gpa').fill('3.85');
-  await dialog.locator('#cv-use-experience').uncheck();
-  await dialog.getByRole('button', { name: /Lưu 5 mục đã chọn/ }).click();
+  // Hộp thoại báo lại phần đã ghi, kèm lĩnh vực + kỹ năng; không còn bước xác nhận (không gọi PUT /profile)
+  await expect(dialog.getByText('Data Science')).toBeVisible();
+  await expect(dialog.getByText('Machine Learning')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Xong' }).click();
 
   await expect(dialog).toBeHidden();
-  expect(apiState.log.profileUpdates.length).toBe(1);
-  expect(apiState.log.profileUpdates[0].gpa).toBe(3.85);
-  expect('experience' in apiState.log.profileUpdates[0]).toBe(false);
+  expect(apiState.log.profileUpdates.length).toBe(0);
 
   // 3. Nhận gợi ý ở trang /recommend
   await page.goto('/recommend');
@@ -79,8 +77,8 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → 
   const matchAlertsSwitch = page.getByRole('switch', { name: 'Gợi ý học bổng mới theo hồ sơ' });
   await matchAlertsSwitch.click();
   await expect(matchAlertsSwitch).toHaveAttribute('aria-checked', 'true');
-  await expect.poll(() => apiState.log.profileUpdates.length).toBe(2);
-  expect(apiState.log.profileUpdates[1]).toEqual({ match_alerts: true });
+  await expect.poll(() => apiState.log.profileUpdates.length).toBe(1);
+  expect(apiState.log.profileUpdates[0]).toEqual({ match_alerts: true });
   await expect(page.getByText(/Cần bật.*Cho phép AI phân tích hồ sơ/)).toBeVisible();
 
   // 5. Mở chuông nhận thông báo (mức 1 vừa sinh + mức 2 có lý do), bấm mở chi tiết và đánh dấu đã đọc

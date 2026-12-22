@@ -11,10 +11,25 @@ function onlyOpen(q) {
   return q.eq('is_active', true).or(stillOpen);
 }
 
-/** Điều kiện .or() cho mong muốn bậc học: bậc X gồm cả học bổng 'Any'; mong muốn 'Any' (hoặc trống) không lọc → null. */
+// Giá trị chỉ có chữ / số thì ghép thẳng; còn lại (phẩy, ngoặc, chấm, nháy…) bọc nháy kép theo cú pháp PostgREST
+const PLAIN_OR_VALUE = /^[A-Za-z0-9]+$/;
+
+/** Bọc một giá trị đưa vào .or(): escape gạch chéo ngược và nháy kép để giá trị không tách thành điều kiện mới. */
+function quoteOrValue(value) {
+  const escaped = String(value).replace(/[\\"]/g, '\\$&');
+  return `"${escaped}"`;
+}
+
+/**
+ * Điều kiện .or() cho mong muốn bậc học: bậc X gồm cả học bổng 'Any'; mong muốn 'Any' (hoặc trống) không lọc → null.
+ * Không dựa riêng vào zod ở route: nơi gọi quên kiểm (chat.model) gửi "Master,id.eq.1" cũng không thêm được điều kiện
+ */
 function degreeWishFilter(wantedDegree) {
   if (isAnyDegreeWish(wantedDegree)) return null;
-  return `degree.eq.${wantedDegree},degree.eq.${ANY_DEGREE}`;
+
+  const text = String(wantedDegree);
+  const value = PLAIN_OR_VALUE.test(text) ? text : quoteOrValue(text);
+  return `degree.eq.${value},degree.eq.${ANY_DEGREE}`;
 }
 
 function filterScope(q, scope) {
@@ -62,8 +77,7 @@ function applyScholarshipFilters(q, filters) {
  * Bọc giá trị trong nháy kép, escape dấu gạch chéo ngược và nháy kép theo cú pháp PostgREST.
  */
 function searchFilter(search) {
-  const escaped = search.replace(/[\\"]/g, '\\$&');
-  const pattern = `"%${escaped}%"`;
+  const pattern = quoteOrValue(`%${search}%`);
   return `title.ilike.${pattern},provider.ilike.${pattern}`;
 }
 

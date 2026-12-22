@@ -4,14 +4,20 @@ import removeContactInfo from '~/utils/removeContactInfo.js';
 import keepBirthYearOnly from '~/utils/keepBirthYearOnly.js';
 import withTimeout from '~/utils/withTimeout.js';
 import { toGpa4 } from '~/utils/eligibility.js';
+import { isProduction } from '~/configs/app.config.js';
 import { CV_PROMPT } from '~/constants/cvPrompt.js';
 import { CV_AI_TIMEOUT_MS, CV_GENERATION_CONFIG, CV_TAG_OPEN, CV_TAG_CLOSE } from '~/constants/cv.js';
+import { PROFILE_STORED_GPA_SCALE } from '~/constants/profile.js';
 import { AppError, cv as cvErrors } from '~/constants/errors.js';
 import { cvDraftSchema } from '~/validations/cvDraft.validation.js';
+import profileModel from '~/models/profile.model.js';
 
 class CvExtractService {
-  /** Đọc CV thành bản nháp hồ sơ. Không ghi DB: người dùng xác nhận rồi mới lưu qua PUT /profile. */
-  async extract(file) {
+  /**
+   * Đọc CV bằng AI rồi ghi thẳng vào hồ sơ (không còn bước xác nhận bản nháp).
+   * Trường AI không đọc được giữ giá trị cũ; lĩnh vực + kỹ năng luôn ghi đè theo CV mới nhất.
+   */
+  async extract(userId, file) {
     if (!file) throw new AppError(cvErrors.MISSING_FILE);
 
     const text = await cvTextService.extract(file.buffer);
@@ -19,8 +25,11 @@ class CvExtractService {
     const safeText = removeContactInfo(yearOnly);
 
     const raw = await this.#askGemini(this.#buildPrompt(safeText));
+    const extracted = this.#toExtracted(this.#parseDraft(raw));
+    this.#logForDev(raw, extracted);
 
-    return this.#toDraft(this.#parseDraft(raw));
+    const profile = await profileModel.saveCvExtract(userId, this.#toProfileUpdates(extracted));
+    return { profile, extracted };
   }
 
   // Bỏ thẻ <cv> trong chữ CV để người viết CV không đóng thẻ sớm rồi chèn hướng dẫn
@@ -45,18 +54,37 @@ class CvExtractService {
     return parsed.data;
   }
 
-  #toDraft(parsed) {
+  #toExtracted(parsed) {
     const gpa4 = toGpa4(parsed.gpa, parsed.gpa_scale);
 
     return {
-      // Không đọc được thì bỏ hẳn trường (undefined), không gửi null: FE gửi lại null thì z.coerce biến thành GPA 0
       gpa: gpa4 ?? undefined,
       certificates: parsed.certificates,
       birth_year: parsed.birth_year,
       current_degree: parsed.current_degree,
       major: parsed.major,
       experience: parsed.experience,
+      fields: parsed.fields ?? [],
+      skills: parsed.skills ?? [],
     };
+  }
+
+  // Chỉ trường có giá trị mới ghi (undefined bị bỏ để không xóa dữ liệu cũ). GPA đã quy về thang 4
+  #toProfileUpdates(extracted) {
+    const { fields, skills, ...profileFields } = extracted;
+    const present = Object.entries(profileFields).filter(([, value]) => value !== undefined);
+    const updates = Object.fromEntries(present);
+    if (updates.gpa !== undefined) updates.gpa_scale = PROFILE_STORED_GPA_SCALE;
+
+    return { ...updates, cv_fields: fields, cv_skills: skills };
+  }
+
+  // Môi trường dev: in câu trả lời gốc của Gemini và phần đã ghi để kiểm AI trích đúng chưa. Chữ CV đã bị che liên hệ trước khi gửi
+  #logForDev(raw, extracted) {
+    if (isProduction()) return;
+
+    console.info('[CV] Gemini trả về (gốc):', raw);
+    console.info('[CV] Sau kiểm tra, ghi vào hồ sơ:', JSON.stringify(extracted, null, 2));
   }
 }
 
