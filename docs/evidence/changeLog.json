@@ -974,5 +974,21 @@
   "trangThai": "Đã đo",
   "nhanXet": "Chỉ là phép thử hoạt động, không phải đo độ trễ. Quay về bản cũ được bằng serve.sh. Lịch cập nhật index tự động chưa bật.",
   "phase": "vanHanh"
+ },
+ {
+  "ngayGio": "23/12/2026 04:23–04:45",
+  "giaiDoan": "Thu thập",
+  "thayDoi": "Thu thập học bổng Nhật Bản ngoài MEXT và đọc ngày kiểu Nhật",
+  "lyDo": "Hoàn tất bốn danh mục chính thức của kế hoạch mở rộng",
+  "truoc": "141 bản ghi chờ kiểm; máy không đọc được \"2027年1月29日\" nên báo lỗi nhầm 18 chỗ",
+  "sau": "181 bản ghi chờ kiểm, 180 sau gộp trùng. Đọc được ngày kiểu Nhật và niên hiệu Lệnh Hòa",
+  "soMau": "40 bản ghi Nhật Bản",
+  "duLieu": "expansion/japan.json",
+  "thamSo": "Tên quỹ khác nhau trên cùng một trang danh sách thì không gộp (lần thử đầu gộp nhầm Taisei với Toyota Tsusho)",
+  "commit": "25c667c",
+  "file": "japanLog.md (thư mục expansion), chatbot/chatbot/enrich/check.py",
+  "trangThai": "Tạm thời",
+  "nhanXet": "16 bản có ngày hạn nộp, 4 còn hạn và cả bốn yêu cầu đang học ở Nhật. Mới đối chiếu 26/440 câu trích (Okazaki). 17 bản không nêu quốc tịch được nhận.",
+  "phase": "dot3MoRong"
  }
 ]

@@ -104,7 +104,7 @@ def expansion_evidence(doc):
         ("Erasmus Mundus", "41 / 200", "31", "Đủ 200 tên trong danh mục; 9 chương trình chưa chốt hạn"),
         ("DAAD", "22", "3", "11 đã đóng kỳ này; trang DAAD ngừng từ 17/12"),
         ("Trường đại học", "47", "14", "4 đã đóng kỳ này"),
-        ("Nhật Bản", "Đang thu thập", "—", "Quỹ, địa phương, JASSO"),
+        ("Nhật Bản (ngoài MEXT)", "40", "4", "Quỹ, địa phương, JASSO; 26/440 câu trích đã đối chiếu"),
     ], (3.6, 2.6, 3.0, 7.8))
     doc.add_heading("Các bước trước khi vào chatbot", 2)
     report.grid_table(doc, [
@@ -147,8 +147,8 @@ PHASES = {
          "Khi có dữ liệu v2 cần bộ câu hỏi mới 60 câu (20 để chỉnh, 40 chạy một lần)."], benchmark_evidence),
     "phan4ChuongTrinhHoc": (
         "Phần 4: Chương trình học", "Trả lời câu hỏi về ngành, học phí, điều kiện của chương trình ở trường.",
-        "Xong mã nguồn, chưa có dữ liệu thật", "823 test đạt, 1 bỏ qua. 35 link chính thức sẵn sàng để lấy trang.",
-        ["Lấy trang trường trên Mac, trích trên Colab, chụp ảnh minh chứng.",
+        "Đã lấy trang thật, chưa trích", "823 test đạt, 1 bỏ qua. 70 trang từ 35 link chính thức, 64 trang cần trích.",
+        ["Trích 64 trang bằng model, chụp ảnh minh chứng nếu chạy trên Colab.",
          "Lập đáp án đọc tay để đo độ chính xác trước khi dùng rộng.",
          "Trang dựng bằng JavaScript, file PDF và link sang host khác hiện bị bỏ qua."], programs_evidence),
     "phan5Lora": (
@@ -168,8 +168,8 @@ PHASES = {
         ["Nạp vào chỉ mục v2 và đo.", "Bổ sung số liệu Fulbright khi mở được trang."], handbook_evidence),
     "dot3MoRong": (
         "Đợt 3: Mở rộng nguồn học bổng", "Tăng từ 80 học bổng lên ít nhất 250 chương trình từ danh mục chính thức.",
-        "Đang làm", "141 bản ghi đã thu thập, chưa kiểm trên trang gốc, chưa vào chatbot.",
-        ["Kiểm 141 bản ghi trên trang gốc, trần 3 USD.", "Thu thập tiếp Erasmus Mundus (còn 159) và Nhật Bản.",
+        "Đang làm", "181 bản ghi đã thu thập, chưa kiểm trên trang gốc, chưa vào chatbot.",
+        ["Kiểm 181 bản ghi trên trang gốc, trần 3 USD.", "Thu thập tiếp Erasmus Mundus (còn 159).",
          "Dựng v2, so với v1 rồi mới chuyển."], expansion_evidence),
     "vanHanh": (
         "Vận hành: độ trễ, chi phí, câu trượt, cập nhật chỉ mục", "Biết chatbot chậm, tốn hay trượt ở đâu khi chạy thật.",

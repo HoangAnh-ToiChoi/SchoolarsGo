@@ -241,5 +241,23 @@
   "commit": "a194953",
   "ketQua": "3/3 câu có dòng theo dõi mới",
   "ghiChu": "/health trả 200; chỉ mục v1 và cấu hình khóa giữ nguyên"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 04:45",
+  "kiemThu": "Test tự động toàn chatbot/",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "25c667c",
+  "ketQua": "761 đạt, 1 bỏ qua",
+  "ghiChu": "Thêm test ngày kiểu Nhật và tên quỹ chung trang"
+ },
+ {
+  "phase": "phan4ChuongTrinhHoc",
+  "ngayGio": "23/12/2026 04:32",
+  "kiemThu": "Lấy trang thật lần đầu (crawlPrograms)",
+  "moiTruong": "Laptop M2",
+  "commit": "e135871",
+  "ketQua": "70 trang từ 35 link, 64 trang cần trích",
+  "ghiChu": "Bỏ qua 5: robots.txt 2, HTTP 403 1, chuyển hướng 1, quá ít chữ 1"
  }
 ]
