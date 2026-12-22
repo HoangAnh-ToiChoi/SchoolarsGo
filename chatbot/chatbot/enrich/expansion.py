@@ -18,6 +18,9 @@ MAX_PAGES = 3
 LATIN_NAME = re.compile(r"(?<!\w)[A-Z][A-Za-z0-9&.'-]*(?!\w)")
 TEXT_FIELDS = ("eligibility", "requirements", "benefits")
 NO_DEADLINE = "9999-12-31"
+# "01/02/27" có thể là kiểu Mỹ: chỉ đọc là ngày trước khi chính trang đó chứng minh (có "28/02/27")
+SLASH_DAY = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})/((?:20)?\d\d)(?![\d/])")
+DAY_NOTE = re.compile(r" \(= 20\d\d-\d\d-\d\d\)")
 # "Erasmus Mundus EDISS: tên dài…": trang riêng của chương trình thường chỉ ghi mã, không ghi đủ tên dài
 PROGRAMME_CODE = re.compile(r"^Erasmus Mundus ([^:]{2,25}):")
 
@@ -48,6 +51,23 @@ def page_urls(record: dict) -> list[str]:
     # EACEA là danh mục, không phải trang của chương trình: chỉ chứng minh được tên
     ranked = [url for url, _ in cited.most_common() if "eacea.ec.europa.eu" not in url]
     return list(dict.fromkeys(url for url in (record.get("officialUrl"), *ranked) if url))[:MAX_PAGES]
+
+
+def note_days(text: str) -> str:
+    """Ghi ngày ISO cạnh ngày viết bằng gạch chéo, để model và phép đọc lại hiểu cùng một ngày."""
+    pairs = [(int(first), int(second)) for first, second, _ in SLASH_DAY.findall(text)]
+    day_first = any(first > 12 for first, _ in pairs) and all(second <= 12 for _, second in pairs)
+    if not day_first:
+        return text
+
+    def note(match: re.Match) -> str:
+        day, month, year = (int(part) for part in match.groups())
+        try:
+            return f"{match[0]} (= {date(year % 100 + 2000, month, day).isoformat()})"
+        except ValueError:
+            return match[0]
+
+    return SLASH_DAY.sub(note, text)
 
 
 def squash(text: str) -> str:
@@ -124,7 +144,7 @@ def to_item(record: dict, texts: dict[str, str], statuses: dict[str, str]) -> di
         "sourceUrl": official or (urls or [""])[0],
         "officialUrl": official,
         "officialFetch": statuses.get(official, "chưa tải"),
-        "pages": [{"kind": kind, "url": url, "text": texts[url]} for url in urls if url in texts],
+        "pages": [{"kind": kind, "url": url, "text": note_days(texts[url])} for url in urls if url in texts],
     }
 
 
@@ -136,7 +156,7 @@ def quote_status(record: dict, texts: dict[str, str]) -> dict[str, str]:
         if not known:
             result[name] = "noPage"
         else:
-            good = all(seen(item["marks"], texts[item["url"]]) for item in known)
+            good = all(seen(item["marks"], DAY_NOTE.sub("", texts[item["url"]])) for item in known)
             result[name] = "ok" if good and len(known) == len(items) else "notFound"
     return result
 

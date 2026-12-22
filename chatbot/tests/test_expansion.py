@@ -10,6 +10,7 @@ from chatbot.enrich.expansion import (
     approve_record,
     availability,
     by_urgency,
+    note_days,
     pack,
     page_name,
     page_urls,
@@ -128,6 +129,18 @@ def test_vietnamese_title_is_reduced_to_the_name_on_the_page():
 def test_quote_in_the_middle_of_a_japanese_sentence_is_found():
     record = pack({"title": "x", "evidence": {"cycle": [{"url": SITE, "quote": "2027年度の奨学生"}]}})
     assert quote_status(record, {SITE: "当財団は2027年度の奨学生を募集します"}) == {"cycle": "ok"}
+
+
+def test_slash_dates_are_read_day_first_only_when_the_page_proves_it():
+    proven = "Application deadline: | 01/02/27 |\nOther programme | 28/02/2027 |"
+    noted = note_days(proven)
+    assert "01/02/27 (= 2027-02-01)" in noted and "28/02/2027 (= 2027-02-28)" in noted
+    assert note_days("Deadline 01/02/27") == "Deadline 01/02/27"
+    assert note_days("01/02/27 and 02/28/27") == "01/02/27 and 02/28/27"
+    quote = {"deadlines": [{"url": APPLY, "quote": proven.splitlines()[0]}]}
+    record = collected(evidence=quote)
+    page = to_item(record, {APPLY: proven}, {})["pages"][0]["text"]
+    assert page == noted and quote_status(record, {APPLY: page}) == {"deadlines": "ok"}
 
 
 def test_availability():
