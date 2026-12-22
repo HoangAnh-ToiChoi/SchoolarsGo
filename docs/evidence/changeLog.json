@@ -390,6 +390,36 @@
   "nhanXet": "Groq giới hạn 100 lượt gọi mỗi ngày mỗi model. Test chưa chạy."
  },
  {
+  "ngayGio": "22/12/2026 22:24",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Đo câu đầu sau khi hết giữ ấm, có và không làm ấm trước",
+  "lyDo": "Biết người dùng đầu tiên phải chờ bao lâu",
+  "truoc": "không làm ấm trước: trung vị 2,2 s, lớn nhất 7,2 s",
+  "sau": "có làm ấm trước: trung vị 1,2 s, lớn nhất 23,8 s",
+  "soMau": "6 lượt mỗi cách",
+  "duLieu": "136 chunk",
+  "thamSo": "mỗi lượt cách 4 phút, chỉ embed + truy xuất",
+  "commit": "c65f0a9",
+  "file": "chatbot/eval/results/serveLatency.json",
+  "trangThai": "Đo khi máy swap",
+  "nhanXet": "Quá nhiễu để kết luận. Lượt 23,8 s và 7,2 s nằm ngay sau khi máy ngủ dậy (21:42), và cả hai cách đều nhanh dần theo thời gian."
+ },
+ {
+  "ngayGio": "23/12/2026 00:20",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Ablation truy xuất: dense, +sparse, +BM25 (Underthesea), +reranker",
+  "lyDo": "Biết từng phần đóng góp bao nhiêu",
+  "truoc": "dense+sparse (đang dùng): hit@5 85,7%, MRR@10 0,778, recall@20 95,2%",
+  "sau": "dense: 88,1% / 0,804 / 97,6%; dense+BM25: 83,3% / 0,738 / 97,6%; dense+sparse+reranker 20: 88,1% / 0,800 / 95,2%; chỉ sparse: 81,0% / 0,688 / 82,1%; chỉ BM25: 59,5% / 0,526 / 67,9%",
+  "soMau": "42 câu dev",
+  "duLieu": "136 chunk",
+  "thamSo": "câu gốc, không viết lại; BM25 k1 1,2 b 0,75; RRF như Qdrant",
+  "commit": "ec54fc1",
+  "file": "chatbot/eval/results/ablation.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Các cách kết hợp chỉ lệch nhau 1-2 câu, chưa cách nào hơn rõ (McNemar p ≥ 0,5). Lượt đầu lúc 00:17 không hợp lệ và đã bỏ vì dùng nhầm bộ mã hóa giả. Lượt này khớp top 5 của Qdrant 41/42 câu; thứ tự đủ 20 đoạn chỉ khớp 9/42."
+ },
+ {
   "ngayGio": "Chưa chạy",
   "giaiDoan": "Training",
   "thayDoi": "LoRA viết lại câu hỏi",
