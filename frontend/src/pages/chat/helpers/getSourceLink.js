@@ -24,8 +24,11 @@ export function getSourceLink(source) {
   const url = typeof source?.url === 'string' ? source.url.trim() : '';
   const internal = url.startsWith(SCHOLARSHIP_PATH) ? toScholarshipRoute(url) : null;
   if (internal) return { to: internal };
-  if (source?.kind === 'scholarship' && source.scholarshipId) return { to: ROUTES.scholarshipDetail(source.scholarshipId) };
 
+  // Học bổng chưa có trang trong ScholarsGo: chatbot gửi thẳng link trang chính thức
   const href = safeUrl(url);
-  return href ? { href } : null;
+  if (href) return { href };
+
+  const hasDetail = source?.kind === 'scholarship' && source.scholarshipId;
+  return hasDetail ? { to: ROUTES.scholarshipDetail(source.scholarshipId) } : null;
 }
