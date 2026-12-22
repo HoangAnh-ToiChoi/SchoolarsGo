@@ -9,7 +9,7 @@ function getNodeEnv() {
 }
 
 function getPort() {
-  return Number(process.env.PORT) || 5000;
+  return Number(process.env.PORT) || 3000;
 }
 
 // Không có DSN thì không gửi lỗi lên Sentry (dev, test)

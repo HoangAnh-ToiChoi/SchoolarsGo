@@ -61,7 +61,7 @@ Test gắn `todo: 'R## …'` là **lỗi đã biết** (danh sách ở `docs/pen
 
 ```bash
 cd backend && npm run dev              # cùng shell đã export DOTENV_CONFIG_PATH ở bước 3
-cd frontend && npm run dev             # Vite chuyển /api tới http://localhost:3001 — đổi PORT=3001 trong file env nếu muốn dùng proxy mặc định
+cd frontend && npm run dev             # Vite chuyển /api tới http://localhost:3000 — đổi PORT=3000 trong file env nếu muốn dùng proxy mặc định
 ```
 
 Tài khoản admin trên LAB: đăng ký một tài khoản qua giao diện rồi nâng quyền bằng SQL (chỉ trên DB local):

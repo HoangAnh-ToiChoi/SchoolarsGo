@@ -11,8 +11,8 @@
 
 | Environment | URL |
 |-------------|-----|
-| Local backend (with `backend/.env.example`) | `http://localhost:3001/api` |
-| Local frontend | `/api` (Vite proxies to `http://localhost:3001`) |
+| Local backend (with `backend/.env.example`) | `http://localhost:3000/api` |
+| Local frontend | `/api` (Vite proxies to `http://localhost:3000`) |
 | Deployed frontend | `/api` (Vercel proxies to the configured `BACKEND_URL`) |
 
 ---

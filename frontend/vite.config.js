@@ -85,15 +85,33 @@ function vendorChunk(id) {
     return entry?.[0];
 }
 
-// Mặc định khi .env.local chưa khai DEV_SERVER_PORT / API_PROXY_TARGET
+// Cổng mặc định của dự án khi frontend/.env.local chưa khai: Vite 5173, preview 4173, backend 3000 (PORT của backend/.env.local)
 const DEFAULT_DEV_PORT = 5173;
+const DEFAULT_PREVIEW_PORT = 4173;
 const DEFAULT_API_PROXY_TARGET = "http://localhost:3000";
+
+// Cửa sổ chọn tài khoản Google (popup) gửi kết quả về trang bằng postMessage: COOP mặc định chặn,
+// nên lần bấm đầu không nhận được token. same-origin-allow-popups cho popup Google trả kết quả về
+const GOOGLE_POPUP_HEADERS = {
+    "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+};
+
+/** Cấu hình chung cho npm run dev và vite preview: cổng + chuyển /api sang backend. */
+function localServer(port, apiProxyTarget) {
+    return {
+        port,
+        headers: GOOGLE_POPUP_HEADERS,
+        proxy: {
+            "/api": { target: apiProxyTarget, changeOrigin: true },
+        },
+    };
+}
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), "");
-    // Cổng dev và địa chỉ backend lấy từ .env.local (không có tiền tố VITE_ nên không lọt vào code gửi xuống trình duyệt).
-    // Thiếu thì dùng giá trị mặc định của dự án
+    // Cổng và địa chỉ backend lấy từ .env.local (không có tiền tố VITE_ nên không lọt vào code gửi xuống trình duyệt)
     const devPort = Number(env.DEV_SERVER_PORT) || DEFAULT_DEV_PORT;
+    const previewPort = Number(env.PREVIEW_PORT) || DEFAULT_PREVIEW_PORT;
     const apiProxyTarget = env.API_PROXY_TARGET || DEFAULT_API_PROXY_TARGET;
     const outDir = path.resolve(ROOT_DIR, "dist");
     return {
@@ -118,31 +136,7 @@ export default defineConfig(({ mode }) => {
                 },
             },
         },
-        server: {
-            port: devPort,
-            // Cửa sổ chọn tài khoản Google (popup) gửi kết quả về trang bằng postMessage: COOP mặc định chặn,
-            // nên lần bấm đầu không nhận được token. same-origin-allow-popups cho popup Google trả kết quả về
-            headers: {
-                "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-            },
-            proxy: {
-                "/api": {
-                    target: apiProxyTarget,
-                    changeOrigin: true,
-                },
-            },
-        },
-        preview: {
-            port: 4173,
-            headers: {
-                "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-            },
-            proxy: {
-                "/api": {
-                    target: apiProxyTarget,
-                    changeOrigin: true,
-                },
-            },
-        },
+        server: localServer(devPort, apiProxyTarget),
+        preview: localServer(previewPort, apiProxyTarget),
     };
 });
