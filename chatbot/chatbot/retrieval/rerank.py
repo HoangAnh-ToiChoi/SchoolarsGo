@@ -25,7 +25,7 @@ class KeepOrderReranker:
 class BgeReranker:
     """bge-reranker-v2-m3 qua FlagEmbedding (`uv sync --extra encode`). Tải model lần đầu ~2,3 GB."""
 
-    def __init__(self, device: str | None = None, keep: int = KEEP) -> None:
+    def __init__(self, device: str | None = None, keep: int = KEEP, candidates: int = 0) -> None:
         from FlagEmbedding import FlagReranker
         from huggingface_hub import snapshot_download
 
@@ -34,6 +34,7 @@ class BgeReranker:
         )
         self._model = FlagReranker(path, use_fp16=device not in (None, "cpu"), devices=device)
         self._keep = keep
+        self._candidates = candidates
         self.name = f"{BGE_RERANKER_REPO}@{BGE_RERANKER_REVISION[:12]}"
 
     def scores(self, query: str, docs: list[Doc]) -> list[float]:
@@ -42,6 +43,8 @@ class BgeReranker:
         return [float(score) for score in (raw if isinstance(raw, list) else [raw])]
 
     async def rerank(self, query: str, docs: list[Doc]) -> list[Doc]:
+        if self._candidates:
+            docs = docs[: self._candidates]
         if not docs:
             return []
         scores = await asyncio.to_thread(self.scores, query, docs)

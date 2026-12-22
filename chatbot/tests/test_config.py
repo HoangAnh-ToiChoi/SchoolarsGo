@@ -59,6 +59,16 @@ def test_live_defaults(monkeypatch):
     assert (settings.rerank, settings.llm_json_mode) == ("none", "json_schema")
 
 
+def test_rerank_candidates(monkeypatch):
+    monkeypatch.delenv("RERANK_CANDIDATES", raising=False)
+    assert Settings().rerank_candidates == 0
+    monkeypatch.setenv("RERANK_CANDIDATES", "8")
+    assert Settings().rerank_candidates == 8
+    monkeypatch.setenv("RERANK_CANDIDATES", "-1")
+    with pytest.raises(ValidationError):
+        Settings()
+
+
 def test_unknown_rerank_rejected(monkeypatch):
     monkeypatch.setenv("RERANK", "cohere")
     with pytest.raises(ValidationError):

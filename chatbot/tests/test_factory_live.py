@@ -41,8 +41,11 @@ def test_chat_model_uses_timeout():
 def test_make_reranker_by_setting(monkeypatch):
     assert isinstance(factory.make_reranker(Settings(mode="live", rerank="none")), KeepOrderReranker)
     assert isinstance(factory.make_reranker(Settings(mode="mock", rerank="bge")), KeepOrderReranker)
-    monkeypatch.setattr(factory, "BgeReranker", lambda device: ("bge", device))
-    assert factory.make_reranker(Settings(mode="live", rerank="bge", encode_device="mps")) == ("bge", "mps")
+    monkeypatch.setattr(factory, "BgeReranker", lambda device, candidates: ("bge", device, candidates))
+    settings = Settings(mode="live", rerank="bge", encode_device="mps")
+    assert factory.make_reranker(settings) == ("bge", "mps", 0)
+    settings = Settings(mode="live", rerank="bge", rerank_candidates=8)
+    assert factory.make_reranker(settings) == ("bge", None, 8)
 
 
 @pytest.mark.anyio
@@ -71,3 +74,23 @@ async def test_bge_reranker_sorts_by_score(monkeypatch):
     assert calls["revision"] == BGE_RERANKER_REVISION
     assert calls["use_fp16"] is False
     assert await reranker.rerank("x", []) == []
+
+
+@pytest.mark.anyio
+async def test_bge_reranker_scores_only_first_candidates(monkeypatch):
+    seen = []
+
+    class FakeReranker:
+        def __init__(self, path, use_fp16, devices):
+            pass
+
+        def compute_score(self, pairs, normalize):
+            seen.extend(text for _, text in pairs)
+            return [float(i) for i in range(len(pairs))]
+
+    monkeypatch.setitem(sys.modules, "FlagEmbedding", types.SimpleNamespace(FlagReranker=FakeReranker))
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", lambda *args, **kwargs: "/models/reranker")
+    reranker = BgeReranker(device="cpu", keep=2, candidates=3)
+    ranked = await reranker.rerank("q", [doc(name) for name in "abcde"])
+    assert seen == ["nội dung a", "nội dung b", "nội dung c"]
+    assert [d.id for d in ranked] == ["c", "b"]

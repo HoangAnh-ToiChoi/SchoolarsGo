@@ -39,7 +39,7 @@ def make_encoder(settings: Settings) -> Encoder:
 def make_reranker(settings: Settings) -> Reranker:
     if settings.mode == "mock" or settings.rerank == "none":
         return KeepOrderReranker()
-    return BgeReranker(device=settings.encode_device)
+    return BgeReranker(device=settings.encode_device, candidates=settings.rerank_candidates)
 
 
 def make_chat_model(settings: Settings) -> ChatModel:

@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     llm_max_tokens: int = 0
     # bge chỉ bật khi sinh ở Groq: cộng reranker với Ollama trên M2 8 GB sẽ swap (spike T9)
     rerank: RerankMode = "none"
+    # Số ứng viên đầu (thứ tự RRF) đưa vào bge-reranker, 0 = tất cả (~20): ít hơn thì đỡ chậm trên 8 GB
+    rerank_candidates: int = Field(default=0, ge=0)
     # Nhãn biến thể ghi vào turn_metrics để so A/B (ablation) trên Grafana
     chat_variant: str = "baseline"
     hf_dataset_repo: str = ""
