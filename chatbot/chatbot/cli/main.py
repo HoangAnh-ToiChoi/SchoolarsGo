@@ -12,6 +12,7 @@ from chatbot.cli import (
     llm,
     migrate,
     prepare,
+    programs,
     review,
     serve,
     smoke,
@@ -38,6 +39,7 @@ COMMANDS = (
     crawl_pages,
     enrich,
     review,
+    programs,
 )
 
 

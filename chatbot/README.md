@@ -206,7 +206,7 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 24. `syncDb` (A2) chép toàn bộ `scholarships.jsonl` bằng upsert theo `id`, kể cả học bổng đã đóng (nhánh SQL tự lọc "còn mở" lúc tra); không xóa dòng vắng mặt trong file. Bỏ cột `admin_locked_at` (nội bộ). `sync_state['scholarshipsSyncedAt']` = `updated_at` mới nhất đã chép (mốc cho lần kéo tăng dần qua route nội bộ), cột `updated_at` của `sync_state` = lúc chép. `deadline` đổi sang ngày lịch VN trước khi ghi vào cột `timestamp`.
 25. Test Postgres thật (`uv run --env-file .env pytest`) chạy trong schema tạm `pytest_<ngẫu nhiên>` rồi xóa, không đụng bảng thật; không có `DATABASE_URL` thì bỏ qua.
 26. `understand` live (A3): lịch sử 6 lượt, hồ sơ rút gọn, "học bổng đang xem", "hôm nay" (giờ VN) ghép thành **một** tin `user` dạng văn bản (không gửi thành các lượt hội thoại, để model nhỏ không trả lời tiếp hội thoại thay vì ra JSON). `filters.scholarshipId` khác id của request thì bỏ (LLM không biết id nào khác). JSON hỏng / thiếu trường → gọi lại 1 lần; lỗi mạng / HTTP → về ngay bản từ khóa, không gọi lại. `filters` thành model có kiểu `Filters` (vẫn nhận dict, bản mock không đổi).
-27. Nhánh SQL (A4): có `scholarshipId` → chọn `deadline_of` / `amount_of` theo từ khóa của câu đã viết lại, còn lại `requirements_of`; không có → `search_scholarships(filters)` (tối đa 5, hạn gần trước). Học bổng `country = 'International'` / `degree = 'Any'` luôn khớp bộ lọc nước / bậc; `maxIelts`, `maxGpa` là điểm của người dùng (học bổng không ghi yêu cầu cũng khớp). Tra theo id so `id::text` nên id lạ trả rỗng thay vì lỗi. Mỗi lần tra mở một kết nối psycopg (hàng đợi chỉ cho 1 lượt chạy cùng lúc, Postgres local), chưa cần pool. `programsOf` chờ bảng `programs` có dữ liệu (Phần 4).
+27. Nhánh SQL (A4): có `scholarshipId` → chọn `deadline_of` / `amount_of` theo từ khóa của câu đã viết lại, còn lại `requirements_of`; không có → `search_scholarships(filters)` (tối đa 5, hạn gần trước). Học bổng `country = 'International'` / `degree = 'Any'` luôn khớp bộ lọc nước / bậc; `maxIelts`, `maxGpa` là điểm của người dùng (học bổng không ghi yêu cầu cũng khớp). Tra theo id so `id::text` nên id lạ trả rỗng thay vì lỗi. Mỗi lần tra mở một kết nối psycopg (hàng đợi chỉ cho 1 lượt chạy cùng lúc, Postgres local), chưa cần pool. `programsOf`: xem mục "Chương trình học".
 28. Nhánh RAG live (A5): `Deps.search_rag` nhận thêm `ChatRequest` (cần câu gốc để truy cùng `rewrittenVi`, `queryEn`); 3 câu bỏ trùng, encode một lô, mỗi câu một lượt hybrid Qdrant rồi gộp RRF ở code (`search_many`) lấy 20 ứng viên. Lọc payload: `scholarshipId`; nước kèm `International`, bậc kèm `Any` (`MatchAny`). Lọc nước / bậc ra rỗng (LLM ghi tên nước khác dữ liệu) thì truy lại chỉ với `scholarshipId`; không nới `scholarshipId` để không trả lời nhầm học bổng. Lọc theo nước / bậc cũng loại chunk cẩm nang (không có hai trường này).
 29. Số đo lượt (A6): `turn_metrics` ghi một dòng mỗi lượt **chỉ ở live** (`Deps.record_turn`, mock để `None`), ghi sau khi stream xong, lỗi DB chỉ ghi log. Độ trễ đo bằng wrapper `timed` quanh từng bước của `Deps` (`understand`, `sql`, `rag`, `rerank`, `generate`, ms, cộng dồn nếu gọi nhiều lần) + `firstToken`, `total` tính từ lúc bắt đầu lượt (gồm cả thời gian chờ hàng đợi). Token lấy từ `usage` của API (stream bật `stream_options.include_usage`; server không trả thì 0). `tool_calls` = số lần gọi nhánh sql + rag. `variant` lấy từ `CHAT_VARIANT` (mặc định `baseline`). `model` = tên LLM, chưa kèm revision encoder / reranker. Lượt lỗi giữa chừng vẫn ghi, `intent` = null.
 30. `done` **chưa kèm `model`** như bảng A6 của kế hoạch: hợp đồng `contracts/chat/sse.*.txt` giữ nguyên byte-for-byte; thêm trường thì sửa file mẫu + test hai phía cùng commit (Đợt B). Model đã có ở `GET /health` và `turn_metrics`.
@@ -238,3 +238,24 @@ uv run python -m chatbot.cli enrichScore --in pilotOutput.json  # chấm với c
 - Mỗi giá trị phải có câu trích nguyên văn; ngày và con số phải nằm trong câu trích (`enrich/check.py`). Không đạt thì để trống.
 - HTML và văn bản trang chỉ nằm trong `.data/` (gitignore). Trang trả 401 / 403 / 429, hoặc robots.txt không cho phép, thì bỏ qua và để người kiểm tay.
 - `crawl/answerKey.json` lập bằng cách đọc trang trước khi chạy model. Ngưỡng để chạy đủ 80 học bổng: ≥ 95% giá trị đúng, hạn nộp 100%.
+
+## Chương trình học (Phần 4)
+
+Trích chương trình học (học phí, kỳ nhập học, IELTS, GPA, hạn nộp, yêu cầu) từ trang của trường vào bảng `programs` ở Postgres local. Chạy `migrate` trước khi chạy chatbot bản này: hàm tra cần các cột của migration 006.
+
+```bash
+uv sync --extra crawl                                          # trafilatura, chỉ máy crawl cần
+uv run --env-file .env python -m chatbot.cli migrate
+uv run python -m chatbot.cli crawlPrograms                      # link đã duyệt → .data/programsInput.json
+uv run python -m chatbot.cli programsExtract --run <mã lượt> --model qwen3.5:9b-q4_K_M   # Colab, Ollama
+uv run --env-file .env python -m chatbot.cli programsLoad --in .data/programsOutput-<mã lượt>-p1.json
+uv run --env-file .env python -m chatbot.cli programsReview     # xem; thêm --approve <mã> hoặc --reject <mã>
+```
+
+- **Trang gốc:** `officialUrl` / `applicationUrl` có `status = approved` trong `crawl/approvedV2.json`. Bỏ form nộp đơn, trang tổng hợp, học bổng đã qua hạn chung hoặc không nhận người Việt.
+- **Một bước:** trang gốc và tối đa 5 trang cùng host mà nó link trực tiếp, không đi tiếp từ trang con. Tôn trọng robots.txt, cách nhau ít nhất 5 giây mỗi host; 401 / 403 / 429 thì dừng cả host. trafilatura lấy nội dung chính, bỏ menu và văn bản ẩn.
+- **Kiểm bằng code:** mỗi giá trị cần câu trích nguyên văn chứa đúng con số / ngày; bỏ học phí chỉ dành cho sinh viên bản xứ. Code không biết câu trích có đúng chương trình không, nên dòng nào cũng vào với `needs_review = true`.
+- **Nạp lại:** trang không đổi thì quyết định của người duyệt giữ nguyên; trang đổi mà giá trị khác thì phải duyệt lại; trích hỏng không xóa dòng cũ. Trang đã nạp và không đổi thì lần crawl sau không trích lại (`--all` để trích lại khi đổi prompt / model).
+- **Trong câu trả lời:** `programsOf` thêm tối đa 3 trang nguồn (`kind = programPage`) sau kết quả học bổng, khi câu hỏi nhắc ngành / học phí / chương trình học và đã xác định được học bổng. Câu `rag` như vậy cũng tra bảng này. Trang còn giá trị chưa duyệt thì tiêu đề thẻ nguồn mở đầu bằng "[Chưa kiểm chứng]". Bảng trống thì kết quả như cũ.
+- Nội dung trang, câu trích chỉ nằm trong `.data/` và Postgres local. `programsOutput-….counts.json` chỉ có số đếm, commit được.
+- Chưa làm: nạp trang chương trình vào Qdrant, và đáp án đọc tay để đo độ đúng của phần trích.

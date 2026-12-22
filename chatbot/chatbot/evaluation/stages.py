@@ -8,7 +8,7 @@ import time
 from datetime import date
 
 from chatbot.graph import mock
-from chatbot.graph.routing import RETRIEVAL_INTENTS
+from chatbot.graph.routing import RETRIEVAL_INTENTS, needs_sql
 from chatbot.llm.answer import make_complete
 from chatbot.llm.understand import make_understand
 from chatbot.nodes.generate import number_docs
@@ -63,7 +63,7 @@ def raw_understanding(item: dict) -> dict:
 
 async def retrieve_item(item: dict, understanding: Understanding, encoder, qdrant, connect) -> dict:
     row = {"id": item["id"], "sqlDocs": [], "candidates": [], "sqlMs": 0.0, "ragMs": 0.0}
-    if understanding.intent in ("sql", "hybrid"):
+    if needs_sql(understanding):
         today, start = date.fromisoformat(item["asOf"]), time.perf_counter()
         docs = await make_search_sql(connect, lambda: today)(understanding)
         row["sqlDocs"], row["sqlMs"] = [doc.model_dump() for doc in docs], elapsed_ms(start)

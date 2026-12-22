@@ -142,6 +142,8 @@ async def fetch_all(
             except SkipPage as skip:
                 stopped = stopped or (skip.reason if skip.stop_host else None)
                 row |= {"status": "skipped", "reason": skip.reason}
+                if skip.stop_host:
+                    row["stopHost"] = True
                 if skip.moved_to:
                     row["movedTo"] = skip.moved_to
             except httpx.HTTPError as error:

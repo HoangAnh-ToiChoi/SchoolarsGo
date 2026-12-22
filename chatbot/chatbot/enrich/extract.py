@@ -179,13 +179,15 @@ def review(output: ModelOutput, pages: list[dict]) -> tuple[Extracted, Extracted
     return merge(singles), drop_unproven(kept, crossed), issues + crossed
 
 
-def ask(client: httpx.Client, model: str, messages: list[dict]) -> tuple[str, dict]:
+def ask(
+    client: httpx.Client, model: str, messages: list[dict], schema: type[BaseModel] = ModelOutput
+) -> tuple[str, dict]:
     body = {
         "model": model,
         "messages": messages,
         "stream": False,
         "think": False,
-        "format": ModelOutput.model_json_schema(),
+        "format": schema.model_json_schema(),
         "options": {"temperature": 0, "seed": 20261222, "num_ctx": NUM_CTX, "num_predict": 6000},
     }
     data = client.post("/api/chat", json=body).raise_for_status().json()
