@@ -135,7 +135,6 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.production 
 - Bản ghi tài liệu cũ có `file_url` không khớp dạng URL công khai: xóa bản ghi nhưng file còn trên Storage.
 - Ingestion `classifyError` khớp `401|403|404` trên toàn bộ message lỗi Gemini: message có số này ở chỗ khác sẽ tắt AI cả lượt. Nên đọc `status` của `ApiError`.
 - `utils/deadline.js toVnDate` nhận `Date` thì coi là đã đúng mốc VN: nếu sau này truyền Date do pg parse từ cột `timestamp` (giờ server UTC) sẽ lệch ngày.
-- Swagger (`docs/swagger/index.js`): schema dữ liệu nằm ở `schemas` gốc thay vì `components.schemas` nên mọi `$ref` tới chúng bị hỏng trên `/api-docs` (có từ trước khi tách, giữ nguyên để refactor không đổi JSON).
 - Lặp còn lại ở BE: hạn refresh token 7 ngày viết 3 nơi (`authCookie.controller`, `session.service` ×2; phải khớp nhau); `TIMEZONE` khai báo 3 nơi; tính phân trang ở 4 service/model.
 - FE `dashboard`: nhãn trạng thái khác `STATUS_META` ("Được chấp nhận" / "Bị từ chối" thay vì "Được nhận" / "Từ chối"); badge truyền màu `amber`, `rose` mà `legacy/Badge` không có nên hiện không màu.
 - FE `admin/users`: nếu bản ghi thiếu `is_active` thì nút ghi "Khóa" nhưng gửi `isActive: true` (backend hiện luôn trả cột này nên chưa xảy ra).
