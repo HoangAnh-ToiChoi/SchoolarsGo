@@ -1,11 +1,16 @@
 import * as database from '~/configs/database.config.js';
 import { openDeadlineSql } from '~/utils/deadline.js';
 
+// Người dùng ở trang quản trị: thêm trạng thái khóa đăng nhập, không có password_hash
+const USER_COLUMNS = `
+  id, email, full_name, role, is_active, avatar_url, phone, date_of_birth, last_login_at, created_at, updated_at,
+  login_lock_level, login_locked_until, login_blocked_at
+`;
+
 class AdminModel {
   async countTotalUsers() {
     const sql = 'SELECT COUNT(*) AS total FROM users';
-    const result = await this.#queryOne(sql);
-    return parseInt(result.total, 10);
+    return this.#count(sql);
   }
 
   async countNewUsersThisWeek() {
@@ -13,14 +18,12 @@ class AdminModel {
       SELECT COUNT(*) AS total FROM users
       WHERE created_at >= DATE_TRUNC('week', NOW())
     `;
-    const result = await this.#queryOne(sql);
-    return parseInt(result.total, 10);
+    return this.#count(sql);
   }
 
   async countTotalScholarships() {
     const sql = 'SELECT COUNT(*) AS total FROM scholarships WHERE is_active = true';
-    const result = await this.#queryOne(sql);
-    return parseInt(result.total, 10);
+    return this.#count(sql);
   }
 
   // "Học bổng còn hạn" trên dashboard: đúng số học bổng người dùng đang thấy (cùng luật hạn nộp theo ngày VN)
@@ -29,14 +32,12 @@ class AdminModel {
       SELECT COUNT(*) AS total FROM scholarships
       WHERE is_active = true AND ${openDeadlineSql()}
     `;
-    const result = await this.#queryOne(sql);
-    return parseInt(result.total, 10);
+    return this.#count(sql);
   }
 
   async countTotalApplications() {
     const sql = 'SELECT COUNT(*) AS total FROM applications';
-    const result = await this.#queryOne(sql);
-    return parseInt(result.total, 10);
+    return this.#count(sql);
   }
 
   async countApplicationsByStatus() {
@@ -56,15 +57,6 @@ class AdminModel {
       WHERE created_at >= NOW() - INTERVAL '12 weeks'
       GROUP BY DATE_TRUNC('week', created_at)
       ORDER BY DATE_TRUNC('week', created_at)
-    `;
-    return (await this.#query(sql)).rows;
-  }
-
-  async getApplicationsByStatusChart() {
-    const sql = `
-      SELECT status, COUNT(*) AS count
-      FROM applications
-      GROUP BY status
     `;
     return (await this.#query(sql)).rows;
   }
@@ -93,17 +85,11 @@ class AdminModel {
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const countResult = await this.#queryOne(
-      `SELECT COUNT(*) AS total FROM users ${whereClause}`,
-      params
-    );
-    const total = parseInt(countResult.total, 10);
+    const total = await this.#count(`SELECT COUNT(*) AS total FROM users ${whereClause}`, params);
 
     params.push(limit, (page - 1) * limit);
     const users = await this.#query(
-      `SELECT id, email, full_name, role, is_active, avatar_url, phone,
-              date_of_birth, last_login_at, created_at, updated_at,
-              login_lock_level, login_locked_until, login_blocked_at
+      `SELECT ${USER_COLUMNS}
        FROM users
        ${whereClause}
        ORDER BY created_at DESC
@@ -116,9 +102,7 @@ class AdminModel {
 
   async findUserById(id) {
     const sql = `
-      SELECT id, email, full_name, role, is_active, avatar_url, phone,
-             date_of_birth, last_login_at, created_at, updated_at,
-             login_lock_level, login_locked_until, login_blocked_at
+      SELECT ${USER_COLUMNS}
       FROM users
       WHERE id = $1
     `;
@@ -201,6 +185,12 @@ class AdminModel {
       RETURNING id, title
     `;
     return this.#queryOne(sql, [id]);
+  }
+
+  // pg trả COUNT (bigint) thành chuỗi
+  async #count(sql, params = []) {
+    const { total } = await this.#queryOne(sql, params);
+    return parseInt(total, 10);
   }
 
   async #query(sql, params = []) {

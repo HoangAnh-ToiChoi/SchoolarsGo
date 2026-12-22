@@ -117,7 +117,7 @@ test('đặt lại mật khẩu mở block', async () => {
   user.login_lock_level = 3;
   authModelRef.current = {
     findByResetToken: async () => ({ id: 'u1', is_active: true, reset_token_expires: new Date(Date.now() + MINUTE) }),
-    clearResetToken: async () => {},
+    updatePasswordHash: async () => {},
   };
   hashRef.current = { hash: async () => 'new-hash' };
   sessionModelRef.current = { revokeAllForUser: async () => {} };

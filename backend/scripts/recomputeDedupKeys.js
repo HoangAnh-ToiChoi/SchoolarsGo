@@ -9,40 +9,9 @@
  *
  * Khóa mới trùng khóa của dòng khác (cột dedup_key UNIQUE) thì giữ khóa cũ và báo ra để xem tay.
  */
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
-import pg from 'pg';
 import { dedupKey } from '~/ingestion/toRow.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
-
-function argValue(name) {
-  const prefix = `--${name}=`;
-  const arg = process.argv.find((a) => a.startsWith(prefix));
-  return arg ? arg.slice(prefix.length) : undefined;
-}
-
-function hasFlag(name) {
-  return process.argv.includes(`--${name}`);
-}
-
-function createPool() {
-  dotenv.config({ path: path.resolve(__dirname, '..', argValue('env') || '.env.local') });
-  const host = process.env.PG_HOST || 'localhost';
-  if (!LOCAL_HOSTS.includes(host) && !hasFlag('allow-remote')) {
-    throw new Error(`PG_HOST là "${host}", không phải localhost. Thêm --allow-remote nếu thật sự muốn.`);
-  }
-  return new pg.Pool({
-    host,
-    port: parseInt(process.env.PG_PORT || '5432', 10),
-    database: process.env.PG_DATABASE || 'postgres',
-    user: process.env.PG_USER || 'postgres',
-    password: process.env.PG_PASSWORD,
-    ssl: process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : false,
-  });
-}
+import { hasFlag, loadEnv, runMain } from './lib/cli.js';
+import { createPool } from './lib/db.js';
 
 /** Dòng cần đổi khóa, bỏ những dòng mà khóa mới đụng khóa đang có hoặc đụng nhau. */
 function planChanges(rows) {
@@ -75,6 +44,7 @@ async function apply(pool, changes) {
 }
 
 async function main() {
+  loadEnv();
   const pool = createPool();
   try {
     const { rows } = await pool.query('SELECT id, title, dedup_key FROM scholarships WHERE dedup_key IS NOT NULL ORDER BY created_at');
@@ -89,7 +59,4 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error('❌ Lỗi:', error.message);
-  process.exit(1);
-});
+runMain(main);

@@ -30,6 +30,16 @@ backend/scripts/migrations/  000_baseline.sql + 00N_tenMigration.sql, đánh s�
 backend/tests/       contracts/ (test service) · ingestion/ (test module kéo học bổng)
 ```
 
+Có sẵn, gọi lại thay vì chép:
+
+| Cần | Dùng |
+|---|---|
+| Chia lô khi ghi / hỏi DB, gọi AI, gửi mail | `utils/chunk.js` |
+| Gộp lần gọi chồng nhau trong một tiến trình | `utils/singleFlight.js` |
+| Múi giờ VN, số ms một ngày · đặt lịch cron giờ VN | `constants/time.js` · `utils/scheduleVn.js` |
+| Học bổng còn mở, bộ lọc, thứ tự liên quan | `utils/scholarshipFilter.js` (`onlyOpen`, `applyScholarshipFilters`, `orderByRelevance`) |
+| Tham số, nạp env, rào `--allow-remote`, pool cho script chạy tay | `scripts/lib/cli.js`, `scripts/lib/db.js` |
+
 ### 4.3 Class: một bản dùng chung
 
 **Mỗi file class xuất sẵn một bản dùng chung, không container, không `this` cho phụ thuộc.**

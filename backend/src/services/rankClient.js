@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { getRankConfig } from '~/configs/rank.config.js';
 import { RANK_MAX_ITEMS } from '~/constants/rank.js';
+import { chunk } from '~/utils/chunk.js';
 import { rankResponseSchema, similarResponseSchema } from '~/validations/rank.validation.js';
 
 /**
@@ -15,7 +16,7 @@ class RankClient {
 
   /** items đã dựng bằng toRankItem(..., { withRequirements: true }). Trả { model, results, skipped } hoặc null. */
   async rank(profile, items, { limit, explain = true }) {
-    const parts = this.#chunk(items);
+    const parts = chunk(items, RANK_MAX_ITEMS);
     const bodies = parts.map(part => ({ profile, items: part, options: { limit: Math.min(limit, part.length), explain } }));
 
     return this.#runParts('/v1/rank', bodies, rankResponseSchema, limit);
@@ -23,7 +24,7 @@ class RankClient {
 
   /** item, candidates đã dựng bằng toRankItem(...). Trả { model, results } hoặc null. */
   async similar(item, candidates, { limit }) {
-    const parts = this.#chunk(candidates);
+    const parts = chunk(candidates, RANK_MAX_ITEMS);
     const bodies = parts.map(part => ({ item, candidates: part, options: { limit: Math.min(limit, part.length) } }));
 
     return this.#runParts('/v1/similar', bodies, similarResponseSchema, limit);
@@ -90,15 +91,6 @@ class RankClient {
     const healthUrl = `${config.url}/health`;
     // Đánh thức thất bại cũng không sao: lần gọi sau vẫn có dự phòng
     fetch(healthUrl, { signal: AbortSignal.timeout(config.timeoutMs) }).catch(() => null);
-  }
-
-  #chunk(items) {
-    const parts = [];
-    for (let start = 0; start < items.length; start += RANK_MAX_ITEMS) {
-      parts.push(items.slice(start, start + RANK_MAX_ITEMS));
-    }
-
-    return parts;
   }
 }
 

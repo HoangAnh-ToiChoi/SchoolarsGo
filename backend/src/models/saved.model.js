@@ -16,14 +16,6 @@ class SavedModel {
     }));
   }
 
-  async findByUserAndScholarship(userId, scholarshipId) {
-    const { data, error } = await getSupabase()
-      .from('saved_scholarships').select('*')
-      .eq('user_id', userId).eq('scholarship_id', scholarshipId).maybeSingle();
-    if (error) throw error;
-    return data;
-  }
-
   async create({ userId, scholarshipId, note }) {
     const { data, error } = await getSupabase()
       .from('saved_scholarships')

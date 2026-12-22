@@ -2,7 +2,7 @@ import getSupabase from '~/configs/supabase.js';
 import {
   FOR_YOU_CANDIDATE_COLUMNS, FOR_YOU_SIGNAL_COLUMNS, FOR_YOU_PROFILE_COLUMNS, FOR_YOU_SEARCH_COLUMNS,
 } from '~/constants/forYou.js';
-import { applyScholarshipFilters, onlyOpen } from '~/utils/scholarshipFilter.js';
+import { applyScholarshipFilters, onlyOpen, orderByRelevance } from '~/utils/scholarshipFilter.js';
 
 // Hành động kèm cột học bổng (select lồng, không N+1)
 const VIEW_SIGNAL_SELECT = `viewed_on, scholarships(${FOR_YOU_SIGNAL_COLUMNS})`;
@@ -70,11 +70,9 @@ class ForYouModel {
     let query = getSupabase().from('scholarships').select(FOR_YOU_CANDIDATE_COLUMNS);
     query = onlyOpen(query);
     query = applyScholarshipFilters(query, filters);
+    query = orderByRelevance(query);
 
-    const { data, error } = await query
-      .order('relevance_score', { ascending: false })
-      .order('deadline', { ascending: true, nullsFirst: false })
-      .limit(limit);
+    const { data, error } = await query.limit(limit);
     if (error) throw error;
 
     return data || [];

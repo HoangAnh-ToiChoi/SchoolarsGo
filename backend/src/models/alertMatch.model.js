@@ -3,7 +3,7 @@ import { SUPABASE_MAX_ROWS } from '~/constants/supabase.js';
 import { NOTIFICATION_TYPE } from '~/constants/notification.js';
 import { MATCH_LEVEL } from '~/constants/profileMatch.js';
 import { fetchAllPages } from '~/utils/fetchAllPages.js';
-import { applyScholarshipFilters, onlyOpen } from '~/utils/scholarshipFilter.js';
+import { applyScholarshipFilters, onlyOpen, orderByRelevance } from '~/utils/scholarshipFilter.js';
 
 /** Truy vấn của job so khớp học bổng mới với theo dõi (không thuộc riêng người dùng nào). */
 class AlertMatchModel {
@@ -12,14 +12,12 @@ class AlertMatchModel {
    * Thứ tự là một phần của hợp đồng: service phát lượt trong tuần theo đúng thứ tự này.
    */
   async findUncheckedByRank() {
-    const { data, error } = await getSupabase()
+    const query = getSupabase()
       .from('scholarships')
       .select('id, created_at')
       .eq('is_active', true)
-      .is('alerts_checked_at', null)
-      .order('relevance_score', { ascending: false })
-      .order('deadline', { ascending: true, nullsFirst: false })
-      .limit(SUPABASE_MAX_ROWS);
+      .is('alerts_checked_at', null);
+    const { data, error } = await orderByRelevance(query).limit(SUPABASE_MAX_ROWS);
     if (error) throw error;
     return data;
   }
