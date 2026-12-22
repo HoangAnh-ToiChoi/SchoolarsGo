@@ -1,24 +1,29 @@
-import { Card, CardContent } from '~/components/legacy';
-import { cn } from '~/utils/cn';
 import { METRICS } from '~/pages/dashboard/constants';
 
+// 4 ô số UI 2.0 trên Tổng quan: ô "Sắp tới hạn (7 ngày)" dùng nền mực #1D1D1F chữ trắng.
 export default function MetricGrid({ stats }) {
   return (
-    <section>
-      <h2 className="heading-3 mb-4">Tổng quan</h2>
-      <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
-        {METRICS.map(({ id, label, key, icon: Icon, color }) => (
-          <Card key={id} className="hover">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-ink-300 mb-2">{label}</p>
-                  <p className="text-2xl font-bold text-primary-400">{stats[key]}</p>
-                </div>
-                <Icon className={cn('w-8 h-8', color)} />
-              </div>
-            </CardContent>
-          </Card>
+    <section aria-label="Thống kê nhanh">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {METRICS.map(({ id, label, key, note, dark }) => (
+          <div
+            key={id}
+            className={`rounded-tile border p-5 shadow-tile ${
+              dark
+                ? 'border-heading bg-heading text-white'
+                : 'border-line bg-surface text-heading'
+            }`}
+          >
+            <p className={`text-label font-semibold ${dark ? 'text-white/75' : 'text-fg-muted'}`}>
+              {label}
+            </p>
+            <p className={`mt-2 text-hero-title font-extrabold leading-none ${dark ? 'text-white' : 'text-heading'}`}>
+              {stats[key] ?? 0}
+            </p>
+            <p className={`mt-2.5 text-label ${dark ? 'text-white/70' : 'text-fg-muted'}`}>
+              {note}
+            </p>
+          </div>
         ))}
       </div>
     </section>

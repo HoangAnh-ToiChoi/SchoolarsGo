@@ -1,9 +1,8 @@
-import { Send, Loader2 } from 'lucide-react';
+import { PaperAirplaneIcon } from '@heroicons/react/20/solid';
 
 import { CHAT_COUNTER_FROM, CHAT_MAX_LENGTH, CHAT_WARN_LENGTH } from '~/pages/chat/constants';
-import { cn } from '~/utils/cn';
 
-// Enter gửi, Shift + Enter không gửi
+// Ô nhập tin nhắn dạng viên thuốc UI 2.0: Enter gửi, Shift + Enter không gửi.
 export default function ChatInput({ input, setInput, onSend, isLoading, inputRef }) {
   const charCount = input.length;
   const charOver = charCount > CHAT_WARN_LENGTH;
@@ -13,6 +12,7 @@ export default function ChatInput({ input, setInput, onSend, isLoading, inputRef
     e.preventDefault();
     onSend(input);
   };
+
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -21,45 +21,52 @@ export default function ChatInput({ input, setInput, onSend, isLoading, inputRef
   };
 
   return (
-    <div className="border-t border-ink-800 bg-ink-900 px-4 py-3 shrink-0">
-      <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
-        <div className={cn(
-          'flex items-end gap-2 rounded-xl border bg-ink-950 transition-all duration-200 px-4 py-2',
-          'focus-within:border-primary-400/50 focus-within:shadow-glow-sm',
-          charOver ? 'border-danger-500/50' : 'border-ink-700'
-        )}>
+    <div className="shrink-0 border-t border-line bg-surface px-4 py-3.5 sm:px-6">
+      <form onSubmit={handleSubmit} className="mx-auto max-w-3xl">
+        <div
+          className={`flex h-control items-center gap-2 rounded-pill border bg-canvas pl-4 pr-1.5 transition-[border-color,background-color,box-shadow] focus-within:bg-surface focus-within:ring-2 ${
+            charOver
+              ? 'border-danger-600 focus-within:border-danger-600 focus-within:ring-danger-600/15'
+              : 'border-line focus-within:border-brand-600 focus-within:ring-brand-600/15'
+          }`}
+        >
+          <label htmlFor="chat-message-input" className="sr-only">
+            Nhập câu hỏi cho trợ lý AI
+          </label>
           <input
+            id="chat-message-input"
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Hỏi về học bổng, hồ sơ, deadline..."
+            placeholder="Hỏi về học bổng, hồ sơ, giấy tờ cần nộp…"
             disabled={isLoading}
             maxLength={CHAT_MAX_LENGTH}
-            className="flex-1 bg-transparent text-sm text-ink-100 placeholder:text-ink-600 focus:outline-none disabled:opacity-50 py-1.5 resize-none"
-            autoFocus
+            className="min-w-0 flex-1 bg-transparent text-ui text-heading outline-none placeholder:text-fg-muted disabled:opacity-50"
           />
-          <div className="flex items-center gap-2 pb-1.5">
-            {charCount > CHAT_COUNTER_FROM && (
-              <span className={cn('text-xs tabular-nums', charOver ? 'text-danger-400' : 'text-ink-600')}>
-                {charCount}/{CHAT_MAX_LENGTH}
-              </span>
-            )}
-            <button
-              type="submit"
-              disabled={!canSend}
-              className={cn(
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all',
-                canSend
-                  ? 'bg-primary-400 text-ink-950 hover:bg-primary-300 hover:shadow-glow-sm'
-                  : 'bg-ink-800 text-ink-600 cursor-not-allowed'
-              )}
-            >
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            </button>
-          </div>
+
+          {charCount > CHAT_COUNTER_FROM && (
+            <span className={`shrink-0 text-label tabular-nums ${charOver ? 'font-semibold text-danger-600' : 'text-fg-muted'}`}>
+              {charCount}/{CHAT_MAX_LENGTH}
+            </span>
+          )}
+
+          <button
+            type="submit"
+            disabled={!canSend}
+            aria-label="Gửi tin nhắn"
+            className={`flex size-9 shrink-0 items-center justify-center rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
+              canSend
+                ? 'bg-brand-600 text-white hover:bg-brand-700'
+                : 'cursor-not-allowed bg-track text-fg-muted'
+            }`}
+          >
+            <PaperAirplaneIcon className="size-4" aria-hidden="true" />
+          </button>
         </div>
-        <p className="mt-1.5 text-center text-xs text-ink-700">Enter để gửi · ScholarsBot có thể mắc lỗi</p>
+        <p className="mt-1.5 text-center text-label-sm text-fg-muted">
+          Nhấn Enter để gửi · Trả lời chỉ dựa trên dữ liệu học bổng có trên ScholarsGo
+        </p>
       </form>
     </div>
   );

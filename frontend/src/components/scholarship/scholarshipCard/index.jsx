@@ -34,8 +34,8 @@ export default function ScholarshipCard({
           selected ? 'border-brand-600' : 'border-line group-hover:border-line-strong',
         )}
       >
-        {/* pr-12 chừa chỗ cho nút lưu tròn 36px ở góc trên phải */}
-        <div className="flex flex-wrap items-center gap-2 pr-12">
+        {/* Chừa chỗ cho nút lưu tròn 36px (và nút phụ topSlot như + So sánh ở trang Đã lưu) */}
+        <div className={`flex flex-wrap items-center gap-2 ${topSlot ? 'pr-36' : 'pr-12'}`}>
           <Badge variant={scope === 'domestic' ? 'domestic' : 'abroad'}>{SCOPE_LABELS[scope]}</Badge>
           {countryLabel && (
             <span className="min-w-0 truncate text-label font-semibold text-fg-muted">{countryLabel}</span>

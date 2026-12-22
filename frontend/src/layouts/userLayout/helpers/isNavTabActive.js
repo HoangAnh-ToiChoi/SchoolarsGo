@@ -1,13 +1,11 @@
 import { ROUTES } from '~/utils/routes';
 
-const [PROFILE_PATH, PROFILE_QUERY] = ROUTES.profile.split('?');
+const PROFILE_PATH = ROUTES.profile.split('?')[0];
 
 function isProfileLocation(pathname, search) {
-  if (PROFILE_QUERY) {
-    const params = new URLSearchParams(search);
-    if (pathname === PROFILE_PATH && params.get('tab') === 'profile') return true;
-  }
-  return PROFILE_PATH !== ROUTES.dashboard && (pathname === PROFILE_PATH || pathname.startsWith(`${PROFILE_PATH}/`));
+  if (pathname === PROFILE_PATH || pathname.startsWith(`${PROFILE_PATH}/`)) return true;
+  const params = new URLSearchParams(search);
+  return pathname === ROUTES.dashboard && params.get('tab') === 'profile';
 }
 
 // Xác định đích đến cho từng tab điều hướng: khách ở tab "Khám phá" đi sang /scholarships để không quay lại landing.
