@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   CV_DEGREES, CV_MAX_CERTIFICATES, CV_CERTIFICATE_TYPE_MAX, CV_CERTIFICATE_LEVEL_MAX,
   CV_BIRTH_YEAR_MIN, CV_BIRTH_YEAR_MAX, CV_MAJOR_MAX, CV_EXPERIENCE_MAX,
+  CV_MAX_FIELDS, CV_MAX_SKILLS, CV_TAG_MAX, CV_TAG_LIST_MAX,
 } from '~/constants/cv.js';
 import { hasValidCertificateScore } from '~/utils/eligibility.js';
 
@@ -26,6 +27,19 @@ function keepValidCertificates(items) {
   return certificates.length > 0 ? certificates : undefined;
 }
 
+// Lĩnh vực / kỹ năng: bỏ phần tử không phải chuỗi, rỗng hoặc quá dài, gộp trùng không phân biệt hoa thường, cắt còn `max`
+function toTagList(max) {
+  return function keepValidTags(items) {
+    const texts = items.filter(item => typeof item === 'string');
+    const trimmed = texts.map(item => item.trim());
+    const valid = trimmed.filter(item => item.length > 0 && item.length <= CV_TAG_MAX);
+    // Giữ cách viết gặp đầu tiên ("Computer Science" thắng " computer science ")
+    const unique = valid.filter((item, index) => valid.findIndex(other => other.toLowerCase() === item.toLowerCase()) === index);
+
+    return unique.slice(0, max);
+  };
+}
+
 // Trường nào AI trả sai thì chỉ bỏ riêng trường đó (catch), không làm hỏng cả bản nháp
 const cvDraftSchema = z.object({
   gpa: z.number().min(0).optional().catch(undefined),
@@ -35,6 +49,8 @@ const cvDraftSchema = z.object({
   birth_year: z.number().int().min(CV_BIRTH_YEAR_MIN).max(CV_BIRTH_YEAR_MAX).optional().catch(undefined),
   major: z.string().max(CV_MAJOR_MAX).optional().catch(undefined),
   experience: z.string().max(CV_EXPERIENCE_MAX).optional().catch(undefined),
+  fields: z.array(z.unknown()).max(CV_TAG_LIST_MAX).transform(toTagList(CV_MAX_FIELDS)).optional().catch(undefined),
+  skills: z.array(z.unknown()).max(CV_TAG_LIST_MAX).transform(toTagList(CV_MAX_SKILLS)).optional().catch(undefined),
 });
 
 export { cvDraftSchema };

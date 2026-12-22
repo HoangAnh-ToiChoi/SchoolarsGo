@@ -67,6 +67,9 @@
 | birth_year | smallint | NULLABLE, CHECK 1940–2100 | Năm sinh, migration 008. NULL = chưa khai |
 | experience | text | NULLABLE | Kinh nghiệm, migration 008 |
 | certificates | jsonb | NOT NULL, DEFAULT '[]', CHECK là mảng | `[{ "type": "ielts", "score": 7.0 }]`, migration 008 |
+| cv_fields | text[] | NOT NULL, DEFAULT '{}' | Lĩnh vực AI đọc từ CV (≤ 5), migration 029. Chỉ `POST /profile/cv` ghi |
+| cv_skills | text[] | NOT NULL, DEFAULT '{}' | Kỹ năng AI đọc từ CV (≤ 10), migration 029 |
+| cv_updated_at | timestamptz | NULLABLE | Lần đọc CV gần nhất; NULL = chưa tải CV (FE nhắc tải CV), migration 029 |
 | created_at | timestamp | DEFAULT now() | Thời điểm tạo |
 | updated_at | timestamp | DEFAULT now() | Thời điểm cập nhật |
 
@@ -244,6 +247,20 @@ Migration `006_userSessions.sql`. Mỗi dòng là một thiết bị đăng nh�
 
 **Indexes:** partial `(user_id, last_used_at DESC) WHERE revoked_at IS NULL`; `(expires_at)`.
 Giới hạn ba thiết bị được áp dụng trong một transaction khóa dòng user; job dọn xóa phiên hết hạn và phiên bị thu hồi quá bảy ngày.
+
+---
+
+### 9. scholarship_views
+
+Migration `029_personalization.sql`. Lượt mở trang chi tiết dùng cho cá nhân hóa (`GET /forYou`): mỗi người mỗi học bổng mỗi ngày giờ VN một dòng. Chỉ đọc 30 ngày gần nhất; job 3:30 hằng ngày xóa dòng cũ hơn.
+
+| Column | Type | Constraints | Mô tả |
+|--------|------|-------------|-------|
+| user_id | uuid | FK → users.id, ON DELETE CASCADE | Người xem |
+| scholarship_id | uuid | FK → scholarships.id, ON DELETE CASCADE | Học bổng |
+| viewed_on | date | NOT NULL, DEFAULT ngày VN | Ngày xem |
+
+**Khóa chính:** `(user_id, scholarship_id, viewed_on)` (chặn trùng trong ngày). **Indexes:** `(user_id, viewed_on)`, `(viewed_on)`. RLS bật, không policy.
 
 ---
 

@@ -271,18 +271,29 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
       const contentType = request.headers()['content-type'] || '';
       const rawBuffer = request.postDataBuffer() || Buffer.alloc(0);
       state.log.cvUploads.push({ contentType, rawText: rawBuffer.toString('utf8') });
+      const extracted = {
+        gpa: 3.75,
+        certificates: [{ type: 'IELTS', score: 7.5 }],
+        birth_year: 2001,
+        current_degree: 'Bachelor',
+        major: 'Computer Science',
+        experience: '1 năm thực tập phát triển phần mềm tại phòng lab AI',
+        fields: ['Computer Science', 'Data Science'],
+        skills: ['Python', 'Machine Learning'],
+      };
+      const { fields, skills, ...profileFields } = extracted;
+      Object.assign(state.profile, profileFields, { cv_fields: fields, cv_skills: skills });
       return json(route, {
         success: true,
-        data: {
-          gpa: 3.75,
-          certificates: [{ type: 'IELTS', score: 7.5 }],
-          birth_year: 2001,
-          current_degree: 'Bachelor',
-          major: 'Computer Science',
-          experience: '1 năm thực tập phát triển phần mềm tại phòng lab AI',
-        },
-        message: 'Đã đọc CV, vui lòng xác nhận trước khi lưu',
+        data: { profile: { ...state.profile }, extracted },
+        message: 'Đã đọc CV và cập nhật hồ sơ',
       });
+    }
+    if (method === 'GET' && path === '/forYou') {
+      return json(route, { success: true, data: [], meta: { has_cv: false, total: 0 } });
+    }
+    if (method === 'POST' && path === '/interactions/views') {
+      return json(route, { success: true, data: null });
     }
     if (method === 'GET' && path === '/documents') {
       return json(route, { success: true, data: state.documents });

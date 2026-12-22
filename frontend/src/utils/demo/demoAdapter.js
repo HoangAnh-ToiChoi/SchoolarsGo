@@ -172,18 +172,23 @@ export function demoAdapter(config) {
     return ok(config, { success: true, data: { ...DEMO_PROFILE } });
   }
   if (method === 'POST' && url === '/profile/cv') {
-    return ok(config, {
-      success: true,
-      data: {
-        gpa: 3.65,
-        certificates: [{ type: 'IELTS', score: 7.5 }],
-        birth_year: 2001,
-        current_degree: 'Bachelor',
-        major: 'Computer Science',
-        experience: '1 năm thực tập phát triển phần mềm',
-      },
-    });
+    const extracted = {
+      gpa: 3.65,
+      certificates: [{ type: 'IELTS', score: 7.5 }],
+      birth_year: 2001,
+      current_degree: 'Bachelor',
+      major: 'Computer Science',
+      experience: '1 năm thực tập phát triển phần mềm',
+      fields: ['Computer Science', 'Data Science'],
+      skills: ['Python', 'Machine Learning', 'React'],
+    };
+    const { fields, skills, ...profileFields } = extracted;
+    Object.assign(DEMO_PROFILE, profileFields, { cv_fields: fields, cv_skills: skills, cv_updated_at: new Date().toISOString() });
+    return ok(config, { success: true, data: { profile: { ...DEMO_PROFILE }, extracted } });
   }
+  // Bản demo không cá nhân hóa: trang Khám phá hiện danh sách thường
+  if (method === 'GET' && url === '/forYou') return ok(config, { success: true, data: [], meta: { has_cv: false, total: 0 } });
+  if (method === 'POST' && url === '/interactions/views') return ok(config, { success: true, data: null });
   // Khôi phục phiên lúc mở app; thiếu thì bản demo tự đăng xuất ngay
   if (method === 'GET' && url === '/auth/me') return ok(config, { success: true, data: DEMO_USER });
   if (method === 'POST' && url === '/auth/logout') return ok(config, { success: true });

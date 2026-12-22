@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 
 import { profileService } from '~/services/profile.service';
 import { documentService } from '~/services/document.service';
+import { FOR_YOU_KEY } from '~/hooks/useForYou';
 import { RECOMMEND_KEY } from '~/hooks/useRecommend';
 import { toPayload } from '~/utils/apiPayload';
 import { ELIGIBILITY_KEY } from '~/utils/constants';
@@ -26,6 +27,8 @@ export const useUpdateProfile = () => {
       queryClient.invalidateQueries({ queryKey: ELIGIBILITY_KEY });
       // Gợi ý chấm điểm theo hồ sơ: đổi hồ sơ thì danh sách gợi ý cũ không còn đúng
       queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
+      // Thứ tự ưu tiên ở trang Khám phá cũng dựa trên hồ sơ (nước, ngành, bậc muốn học)
+      queryClient.invalidateQueries({ queryKey: FOR_YOU_KEY });
       toast.success('Cập nhật profile thành công');
     },
     onError: (error) => {

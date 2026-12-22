@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
-import { useUpdateProfile } from '~/hooks/useProfile';
-import {
-  buildCvDiffRows,
-  buildCvUpdatePayload,
-  mapCvError,
-  validateCvFile,
-} from '~/pages/profile/helpers';
+import { FOR_YOU_KEY } from '~/hooks/useForYou';
+import { RECOMMEND_KEY } from '~/hooks/useRecommend';
+import { buildCvSummary, mapCvError, validateCvFile } from '~/pages/profile/helpers';
 import { profileService } from '~/services/profile.service';
 import { toPayload } from '~/utils/apiPayload';
+import { ELIGIBILITY_KEY } from '~/utils/constants';
 
 function isAbortError(error, signal) {
   return Boolean(signal?.aborted || error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError');
 }
 
-export function useCvAutofill(profile, onApplied) {
-  const updateProfile = useUpdateProfile();
+// Tải CV lên là xong: backend đọc bằng AI rồi ghi thẳng vào hồ sơ, hộp thoại chỉ báo lại những gì đã ghi
+export function useCvAutofill(onApplied) {
+  const queryClient = useQueryClient();
   const abortRef = useRef(null);
   const fileRef = useRef(null);
 
@@ -24,12 +23,11 @@ export function useCvAutofill(profile, onApplied) {
   const [fileName, setFileName] = useState('');
   const [fileError, setFileError] = useState('');
   const [apiError, setApiError] = useState(null);
-  const [rows, setRows] = useState([]);
-  const [validationErrors, setValidationErrors] = useState({});
+  const [summary, setSummary] = useState({ rows: [], fields: [], skills: [] });
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  const resetDraft = () => {
+  const reset = () => {
     abortRef.current?.abort();
     abortRef.current = null;
     fileRef.current = null;
@@ -37,24 +35,32 @@ export function useCvAutofill(profile, onApplied) {
     setFileName('');
     setFileError('');
     setApiError(null);
-    setRows([]);
-    setValidationErrors({});
+    setSummary({ rows: [], fields: [], skills: [] });
   };
 
   const open = () => {
-    resetDraft();
+    reset();
     setIsOpen(true);
   };
 
   const close = () => {
-    resetDraft();
+    reset();
     setIsOpen(false);
   };
 
   const handleOpenChange = (nextOpen) => {
-    if (!nextOpen && updateProfile.isPending) return;
+    if (!nextOpen && phase === 'uploading') return;
     if (!nextOpen) close();
     else setIsOpen(true);
+  };
+
+  // Hồ sơ đổi thì điều kiện, gợi ý và thứ tự ưu tiên ở trang Khám phá đều phải tính lại
+  const refreshAfterSave = (extracted) => {
+    queryClient.invalidateQueries({ queryKey: ['profile'] });
+    queryClient.invalidateQueries({ queryKey: ELIGIBILITY_KEY });
+    queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
+    queryClient.invalidateQueries({ queryKey: FOR_YOU_KEY });
+    onApplied?.(Object.keys(extracted));
   };
 
   async function submitFile(file) {
@@ -72,7 +78,6 @@ export function useCvAutofill(profile, onApplied) {
     setFileName(file.name);
     setFileError('');
     setApiError(null);
-    setValidationErrors({});
     setPhase('uploading');
 
     const formData = new FormData();
@@ -82,8 +87,10 @@ export function useCvAutofill(profile, onApplied) {
       const response = await profileService.parseCv(formData, controller.signal);
       if (controller.signal.aborted) return;
 
-      setRows(buildCvDiffRows(profile, toPayload(response) ?? {}));
-      setPhase('review');
+      const extracted = toPayload(response)?.extracted ?? {};
+      setSummary(buildCvSummary(extracted));
+      refreshAfterSave(extracted);
+      setPhase('saved');
     } catch (error) {
       if (isAbortError(error, controller.signal)) return;
       setApiError(mapCvError(error));
@@ -111,38 +118,8 @@ export function useCvAutofill(profile, onApplied) {
     setPhase('idle');
   };
 
-  const toggleRow = (key) => {
-    setRows((prev) => prev.map((row) => (row.key === key ? { ...row, checked: !row.checked } : row)));
-    setValidationErrors((prev) => ({ ...prev, [key]: '', _form: '' }));
-  };
-
-  const updateRowValue = (key, value) => {
-    setRows((prev) => prev.map((row) => (row.key === key ? { ...row, value } : row)));
-    setValidationErrors((prev) => ({ ...prev, [key]: '', _form: '' }));
-  };
-
-  const saveSelected = () => {
-    const { errors, payload } = buildCvUpdatePayload(rows);
-    if (!payload) {
-      setValidationErrors(errors);
-      return;
-    }
-    setValidationErrors({});
-    updateProfile.mutate(payload, {
-      onSuccess: () => {
-        onApplied?.(Object.keys(payload));
-        close();
-      },
-      onError: (error) => {
-        setValidationErrors((prev) => ({ ...prev, _form: error?.message || 'Lưu hồ sơ thất bại. Vui lòng thử lại.' }));
-      },
-    });
-  };
-
   return {
-    isOpen, phase, fileName, fileError, apiError, rows, validationErrors,
-    isSaving: updateProfile.isPending,
+    isOpen, phase, fileName, fileError, apiError, summary,
     open, close, handleOpenChange, submitFile, cancelUpload, retry, pickAnother,
-    toggleRow, updateRowValue, saveSelected,
   };
 }

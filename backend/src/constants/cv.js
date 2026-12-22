@@ -34,6 +34,12 @@ const CV_BIRTH_YEAR_MIN = 1940;
 const CV_BIRTH_YEAR_MAX = new Date().getFullYear();
 const CV_MAJOR_MAX = 100;
 const CV_EXPERIENCE_MAX = 2000;
+// Lĩnh vực + kỹ năng AI rút từ CV để xếp học bổng hợp lên đầu (migration 029). Tag quá dài là AI viết cả câu: bỏ
+const CV_MAX_FIELDS = 5;
+const CV_MAX_SKILLS = 10;
+const CV_TAG_MAX = 60;
+// Mảng AI trả dài hơn CV_MAX_* thì cắt bớt; dài quá mức này coi như AI trả rác, bỏ cả trường
+const CV_TAG_LIST_MAX = 30;
 
 // Xóa thông tin liên hệ và giấy tờ tùy thân trước khi gửi chữ CV cho AI bên ngoài (R17). Mỗi mẫu chỉ dùng lượng từ đơn giản, không lồng nhau, để chuỗi dài không làm regex chạy mãi
 const CV_HIDDEN_MARK = '[ẩn]';
@@ -69,4 +75,5 @@ export {
   CV_DEGREES, CV_MAX_CERTIFICATES, CV_CERTIFICATE_TYPE_MAX, CV_MAJOR_MAX, CV_EXPERIENCE_MAX,
   CV_CERTIFICATE_LEVEL_MAX, CV_BIRTH_YEAR_MIN, CV_BIRTH_YEAR_MAX, CV_BIRTH_DATE_PATTERN,
   CV_HIDDEN_MARK, CV_CONTACT_PATTERNS, CV_FILE_ERROR_NAMES,
+  CV_MAX_FIELDS, CV_MAX_SKILLS, CV_TAG_MAX, CV_TAG_LIST_MAX,
 };

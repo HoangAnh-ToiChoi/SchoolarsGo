@@ -1,9 +1,9 @@
 import getSupabase from '~/configs/supabase.js';
-import { PROFILE_UPDATABLE_FIELDS } from '~/constants/profile.js';
+import { PROFILE_UPDATABLE_FIELDS, PROFILE_CV_COLUMNS } from '~/constants/profile.js';
 import { ELIGIBILITY_PROFILE_COLUMNS } from '~/constants/eligibility.js';
 
-// Cột trả về cho FE: cột ghi được qua PUT /profile + khóa và mốc thời gian
-const PROFILE_COLUMNS = ['id', 'user_id', ...PROFILE_UPDATABLE_FIELDS, 'created_at', 'updated_at'].join(', ');
+// Cột trả về cho FE: cột ghi được qua PUT /profile + cột CV (chỉ đọc) + khóa và mốc thời gian
+const PROFILE_COLUMNS = ['id', 'user_id', ...PROFILE_UPDATABLE_FIELDS, ...PROFILE_CV_COLUMNS, 'created_at', 'updated_at'].join(', ');
 // Link tải tài liệu lấy qua GET /documents (link ký có hạn), ở đây chỉ cần thông tin tóm tắt
 const PROFILE_DOCUMENT_COLUMNS = 'id, type, file_name, file_size, mime_type, is_verified, created_at';
 
@@ -37,6 +37,17 @@ class ProfileModel {
       const { error: userError } = await getSupabase().from('users').update(userUpdate).eq('id', userId);
       if (userError) throw userError;
     }
+
+    return data;
+  }
+
+  /** Ghi thẳng kết quả đọc CV (POST /profile/cv). `updates` chỉ chứa trường AI đọc được: trường vắng giữ giá trị cũ. */
+  async saveCvExtract(userId, updates) {
+    const now = new Date().toISOString();
+    const payload = { user_id: userId, ...updates, cv_updated_at: now, updated_at: now };
+
+    const { data, error } = await getSupabase().from('profiles').upsert(payload, { onConflict: 'user_id' }).select(PROFILE_COLUMNS).single();
+    if (error) throw error;
 
     return data;
   }

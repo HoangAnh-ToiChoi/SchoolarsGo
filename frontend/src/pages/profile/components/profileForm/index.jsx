@@ -24,7 +24,7 @@ export default function ProfileForm({ profile = {} }) {
       return next;
     });
   };
-  const cvAutofill = useCvAutofill(profile, clearAppliedKeys);
+  const cvAutofill = useCvAutofill(clearAppliedKeys);
 
   const currentProfile = { ...profile, ...form };
   // Tính trên cả phần đang gõ dở để thanh tiến độ đổi ngay khi điền

@@ -10,6 +10,7 @@ import ScholarshipCard from '~/components/scholarship/scholarshipCard';
 import ScholarshipGrid from '~/components/scholarship/scholarshipGrid';
 import ScholarshipCardSkeleton from '~/components/scholarship/scholarshipCardSkeleton';
 import { Button } from '~/components/ui/button';
+import { useForYou } from '~/hooks/useForYou';
 import { useSavedScholarships, useScholarships } from '~/hooks/useScholarship';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
@@ -19,7 +20,7 @@ import { filterOpened } from '~/store/slices/uiSlice';
 import ExpiringSavedBanner from '~/pages/home/components/expiringSavedBanner';
 import FilterBar from '~/pages/home/components/filterBar';
 import NewScholarshipsNotice from '~/pages/home/components/newScholarshipsNotice';
-import { countExpiringSaved } from '~/pages/home/helpers';
+import { countExpiringSaved, mergeForYou } from '~/pages/home/helpers';
 import { useNewScholarships } from '~/pages/home/hooks';
 
 // Trang Khám phá UI 2.0 (Khuôn B): tiêu đề + nút Bộ lọc, hàng chip viên thuốc nền mực,
@@ -30,17 +31,20 @@ export default function HomePage() {
   const [scope, setScope] = useState('all');
   const { filters, page, activeCount, setPage } = useScholarshipFilters();
 
-  const { data, isLoading, isError, fetchStatus, refetch } = useScholarships({
-    ...filters,
-    scope: scope === 'all' ? undefined : scope,
-    page,
-    limit: PAGE_SIZE,
-  });
+  const listFilters = { ...filters, scope: scope === 'all' ? undefined : scope };
+  const { data, isLoading: isListLoading, isError, fetchStatus, refetch } = useScholarships({ ...listFilters, page, limit: PAGE_SIZE });
+  // Kiểu YouTube: trang 1 của người đã đăng nhập mở đầu bằng học bổng hợp nhất (trong đúng bộ lọc đang chọn), thẻ y như thẻ thường
+  const isPersonalized = isAuthenticated && page === 1;
+  const forYou = useForYou(listFilters, isPersonalized);
+  const isLoading = isListLoading || (isPersonalized && forYou.isLoading);
   const { data: savedItems } = useSavedScholarships();
   const isSlow = useSlowLoading(isLoading);
   const newScholarships = useNewScholarships();
 
-  const scholarships = data?.items ?? [];
+  const scholarships = useMemo(
+    () => (isPersonalized ? mergeForYou(forYou.data?.items, data?.items) : data?.items ?? []),
+    [isPersonalized, forYou.data, data]
+  );
   const today = useMemo(() => new Date(), []);
   const expiringSavedCount = useMemo(
     () => (isAuthenticated ? countExpiringSaved(savedItems, today) : 0),

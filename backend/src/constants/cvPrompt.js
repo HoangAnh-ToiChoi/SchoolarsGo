@@ -7,6 +7,8 @@ Chỉ trả về một JSON object, không thêm chữ nào khác. Bỏ khóa n�
 - birth_year: năm sinh, số có 4 chữ số
 - major: ngành học, chuỗi ngắn
 - experience: tóm tắt kinh nghiệm và dự án, tối đa 500 ký tự
+- fields: mảng tối đa 5 lĩnh vực học bổng phù hợp với CV, viết bằng tiếng Anh theo tên ngành phổ biến (ví dụ "Computer Science", "Data Science", "Business Administration")
+- skills: mảng tối đa 10 kỹ năng nổi bật ghi trong CV, mỗi kỹ năng là chuỗi ngắn (ví dụ "Python", "Machine Learning", "Public Speaking")
 Không bịa số liệu. Không chắc thì bỏ khóa đó.`;
 
 export { CV_PROMPT };
