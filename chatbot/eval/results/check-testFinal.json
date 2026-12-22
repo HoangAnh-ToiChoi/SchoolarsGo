@@ -1,0 +1,87 @@
+{
+ "configChanged": [],
+ "thresholds": {
+  "hit5": {
+   "value": 0.9759036144578314,
+   "sample": "n=83",
+   "rule": {
+    "min": 0.85
+   },
+   "passed": true
+  },
+  "correctness": {
+   "value": 0.890625,
+   "sample": "n=96",
+   "rule": {
+    "min": 0.8
+   },
+   "passed": true
+  },
+  "faithfulness": {
+   "value": 0.9829945799457994,
+   "sample": "n=82",
+   "rule": {
+    "min": 0.95
+   },
+   "passed": true
+  },
+  "handled": {
+   "value": 0.9285714285714286,
+   "sample": "13/14",
+   "rule": {
+    "min": 0.9
+   },
+   "passed": true
+  },
+  "wrongRefusal": {
+   "value": 0.024390243902439025,
+   "sample": "2/82",
+   "rule": {
+    "max": 0.1
+   },
+   "passed": true
+  },
+  "errors": {
+   "value": 0,
+   "sample": "96/96 câu",
+   "rule": {
+    "max": 0
+   },
+   "passed": true
+  }
+ },
+ "refused": [
+  0.7857142857142857,
+  "11/14"
+ ],
+ "baseline": {
+  "hit5": [
+   0.04819277108433735,
+   "n=83"
+  ],
+  "correctness": [
+   0.08333333333333333,
+   "n=96"
+  ],
+  "faithfulness": [
+   1.0,
+   "n=2"
+  ],
+  "handled": [
+   0.9285714285714286,
+   "13/14"
+  ],
+  "wrongRefusal": [
+   0.7682926829268293,
+   "63/82"
+  ],
+  "errors": [
+   0,
+   "96/96 câu"
+  ],
+  "refused": [
+   0.9285714285714286,
+   "13/14"
+  ]
+ }
+}
