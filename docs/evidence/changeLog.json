@@ -223,7 +223,7 @@
   "file": "chatbot/eval/results/enrich/tuningOutput-20261223-0422-p3-gpt-oss-120b.score.json",
   "trangThai": "Tạm thời",
   "nhanXet": "Điểm trên chính học bổng dùng để chỉnh, chưa đo trên học bổng mới, nên không phải bằng chứng đạt 95%. Lượt thử đầu (04:15) mất toàn bộ hạn nộp vì code không đọc được dạng ngày model ghi, đã sửa. Sau lượt đo có siết thêm một luật: câu làm chứng mọi nước phải nói về người nộp đơn. Người dùng quyết định dừng chỉnh và trích đủ 80.",
-  "phase": "Phase 3"
+  "phase": "dot1LamSach"
  },
  {
   "ngayGio": "23/12/2026 04:12–04:22",
@@ -239,7 +239,7 @@
   "file": ".data/rest/restOutput-20261223-0417-p3-gpt-oss-120b.json, .data/rest/officialOutput-20261223-0430-p3-gpt-oss-120b.json (trên máy)",
   "trangThai": "Đã đo",
   "nhanXet": "5 học bổng chưa có trang nguồn nào. Lượt chạy đầu dừng ở 20/57 vì chạm hạn mức token mỗi phút và mất kết quả; đã sửa để lưu từng học bổng và chạy tiếp được. Chưa có điểm đúng trên học bổng mới.",
-  "phase": "Phase 3"
+  "phase": "dot1LamSach"
  },
  {
   "ngayGio": "23/12/2026 04:14",
@@ -255,7 +255,7 @@
   "file": "chatbot/eval/scanOpen.py",
   "trangThai": "Tạm thời",
   "nhanXet": "Chỉ là gợi ý, chưa xóa hay ẩn gì, chờ người duyệt.",
-  "phase": "Phase 3"
+  "phase": "dot1LamSach"
  },
  {
   "ngayGio": "23/12/2026 04:24",
@@ -271,7 +271,7 @@
   "file": "chatbot/chatbot/enrich/auto.py",
   "trangThai": "Tạm thời",
   "nhanXet": "Đọc tay 147 giá trị tự duyệt ở bản trước thì thấy ba phép kiểm vẫn để lọt vài hạn nộp sai nghĩa (mốc chọn nguyện vọng, hạn nộp hồ sơ vào trường, hạn đã qua), nên thêm luật chặn riêng cho hạn nộp. Bảng duyệt 201 dòng. Chưa có điểm đúng do người chấm; mẫu 14 giá trị không có hạn nộp nào.",
-  "phase": "Phase 3"
+  "phase": "dot1LamSach"
  },
  {
   "ngayGio": "23/12/2026 04:25",
@@ -287,7 +287,7 @@
   "file": "chatbot/chatbot/enrich/merge.py, chatbot/eval/flattenV2.py",
   "trangThai": "Đã đo",
   "nhanXet": "Gộp hai bài Uppsala có cùng trang chính thức. Test của 1a4f1df và 3a447c3 trên cloud: 687 qua, 10 bỏ qua, không tính tests/test_review.py. Trên máy, bản gộp: 739 qua, 10 bỏ qua. Chưa nạp vào chatbot.",
-  "phase": "Phase 3"
+  "phase": "dot1LamSach"
  },
  {
   "ngayGio": "22/12/2026 11:30",
@@ -708,6 +708,22 @@
   "file": "chatbot/chatbot/telemetry, chatbot/chatbot/data/refresh.py",
   "trangThai": "Đã đo",
   "nhanXet": "Lần chạy đầu với Postgres thật có 1 test trượt vì câu lệnh trong test thiếu cột model, code chính không sai; đã sửa test. Chatbot đang chạy chưa dùng bản này. Lịch chạy định kỳ chưa bật, chờ người dùng.",
-  "phase": "Phase 5"
+  "phase": "vanHanh"
+ },
+ {
+  "ngayGio": "23/12/2026 04:28–04:30",
+  "giaiDoan": "Vận hành",
+  "thayDoi": "Chuyển chatbot trên máy (cổng 8002) sang bản có ghi chi phí token và câu hỏi trượt",
+  "lyDo": "Theo dõi độ trễ, chi phí và câu trượt khi có người dùng thử",
+  "truoc": "Commit c77971e: chỉ ghi độ trễ và số token",
+  "sau": "Commit a194953: 3 câu hỏi thử đều có dòng mới trong turn_metrics, kèm kết quả và chi phí 0,00023–0,00074 USD mỗi câu. Chữ đầu 0,6 s, 2,9 s và 5,2 s; câu 5,2 s là câu đầu tiên sau khi bật lại",
+  "soMau": "3 câu bộ dev",
+  "duLieu": "Index v1, không đổi",
+  "thamSo": "Cấu hình khóa: không reranker, gpt-oss-20b",
+  "commit": "a194953",
+  "file": "chatbot/chatbot/telemetry/store.py",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chỉ là phép thử hoạt động, không phải đo độ trễ. Quay về bản cũ được bằng serve.sh. Lịch cập nhật index tự động chưa bật.",
+  "phase": "vanHanh"
  }
 ]
