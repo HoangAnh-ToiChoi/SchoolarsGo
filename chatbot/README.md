@@ -126,7 +126,9 @@ uv run --env-file .env python -m chatbot.cli eval --name devRaw --split dev --ra
 ```
 
 - **Kết quả** ở `eval/results/<name>/`: `config.json` (commit, model + revision, hash goldset / chỉ mục / prompt), `corpus.json` (ảnh chụp chỉ mục), mỗi giai đoạn một `.jsonl` (số thô từng câu), `summary.json`, `report.md`. Chạy lại cùng lệnh thì làm tiếp câu còn thiếu; cấu hình khác lần trước thì dừng.
-- **Hạn mức Groq** (đo 22/12: 100 lượt gọi / ngày / model, 8000 token / phút): hết lượt ngày thì lưu tiến độ, thoát mã 2; `--wait` để chờ hồi (~1 lượt / 14,4 phút); `--reserve N` chừa N lượt cho người đang chat.
+- **Hạn mức Groq** (gói miễn phí, đo 22/12: 100 lượt gọi / ngày / model, 8000 token / phút): hết lượt ngày thì lưu tiến độ, thoát mã 2; `--wait` để chờ hồi (~1 lượt / 14,4 phút); `--reserve N` chừa N lượt cho người đang chat.
+- **Giá Groq gói trả tiền** (USD / 1 triệu token vào / ra, [console.groq.com/docs/models](https://console.groq.com/docs/models), xem 22/12/2026): `gpt-oss-20b` 0,17 / 0,36; `gpt-oss-120b` 0,33 / 0,71; `qwen/qwen3.8-27b` 0,80 / 4,00 (bản preview). Giới hạn 250K token / phút, 1K lượt / phút. Bảng giá trong code: `chatbot/evaluation/cost.py`; `report.md` có mục chi phí mỗi câu và cả lượt.
+- **Trần chi tiêu Groq**: chạm trần thì mọi khóa nhận HTTP 400 mã `blocked_api_access` ([tài liệu](https://console.groq.com/docs/spend-limits)). Chatbot trả `CHATBOT_LLM_LIMITED` để Express về chế độ cơ bản; `eval` lưu tiến độ, thoát mã 3; `evalLoop` dừng hẳn, nâng trần rồi chạy lại `start`.
 - **Chạy nền nhiều ngày** (`evalLoop`): mỗi đợt tối đa `--batch` câu, trả lời xong câu đã hiểu rồi mới hiểu câu mới; hết lượt thì nghỉ `--pause` giây. Tắt máy thì chạy lại đúng lệnh `start` là tiếp. Đĩa còn dưới 2,5 GB thì chưa nạp model.
 
 ```bash

@@ -9,6 +9,10 @@ def number(value: float | None) -> str:
     return "—" if value is None else f"{value:.3f}"
 
 
+def usd(value: float | None) -> str:
+    return "—" if value is None else f"{value:.5f} USD"
+
+
 def seconds(value: float | None) -> str:
     return "—" if value is None else f"{value / 1000:.1f} s"
 
@@ -63,6 +67,17 @@ def latency_section(data: dict) -> str:
     return table(["Độ trễ", "Số lượt", "p50", "p95"], rows) + "\n\n" + skipped
 
 
+def cost_section(data: dict) -> str:
+    rows = [
+        [name, row["model"], row["n"], row["noTokens"], row["tokensIn"], row["tokensOut"], usd(row["usd"])]
+        for name, row in data["stages"].items()
+    ]
+    head = ["Bước", "Model", "Số câu gọi LLM", "Thiếu số token", "Token vào", "Token ra", "USD"]
+    each = f"Trả lời một câu (hiểu câu hỏi + trả lời): trung bình {usd(data['perAnswerUsd'])}."
+    total = f"Cả lượt, kể cả lần chạy lại và giám khảo: {usd(data['totalUsd'])}."
+    return table(head, rows) + f"\n\n{each} {total} Giá Groq ngày {data['priceDate']}."
+
+
 def render(name: str, summary: dict) -> str:
     progress = " · ".join(f"{stage} {done}/{total}" for stage, (done, total) in summary["progress"].items())
     parts = [f"# Kết quả eval: {name}", f"Tiến độ: {progress}. Cấu hình ở `config.json`."]
@@ -76,4 +91,6 @@ def render(name: str, summary: dict) -> str:
     if summary["answers"]["all"]["n"]:
         parts += ["## Câu trả lời", answer_section(summary["answers"])]
         parts += ["## Độ trễ (ghép từ các bước)", latency_section(summary["latency"])]
+    if summary.get("cost"):
+        parts += ["## Chi phí LLM theo giá niêm yết", cost_section(summary["cost"])]
     return "\n\n".join(parts) + "\n"

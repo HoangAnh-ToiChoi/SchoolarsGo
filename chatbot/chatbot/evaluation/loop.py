@@ -16,6 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 QUOTA_EXIT = 2
+BLOCKED_EXIT = 3
 POLL_S = 2.0
 # Swap ăn vào ổ đĩa: thiếu chỗ thì chưa nạp model; tụt sâu khi đang chạy thì dừng tiến trình con
 MIN_FREE_MB = 2500
@@ -140,7 +141,7 @@ class EvalLoop:
         return None
 
     def run(self) -> bool:
-        """True khi xong mọi câu; False khi bị yêu cầu dừng."""
+        """True khi xong mọi câu; False khi bị yêu cầu dừng hoặc chạm trần chi tiêu."""
         failures = 0
         while not self.stopping:
             step = self.next_stage()
@@ -155,6 +156,9 @@ class EvalLoop:
             code = self.run_stage(stage, limit)
             if self.stopping:
                 break
+            if code == BLOCKED_EXIT:
+                self.log("Groq chặn vì chạm trần chi tiêu: tiến độ đã lưu, nâng trần rồi chạy lại lệnh start")
+                return False
             if code == QUOTA_EXIT:
                 self.sleep(self.pause_s)
             elif code != 0:
