@@ -1,0 +1,32 @@
+# Grafana đọc turn_metrics, tách file riêng: thiếu biến GRAFANA_* thì `docker compose up -d` của Qdrant + Postgres
+# vẫn chạy. Bật: docker compose -f docker-compose.yml -f docker-compose.grafana.yml --profile grafana up -d grafana
+services:
+  # profile grafana: lỡ gộp file mà quên --profile thì Grafana vẫn không bật. Chỉ bật khi máy rảnh (8 GB)
+  grafana:
+    image: grafana/grafana:13.4.0
+    profiles: [grafana]
+    mem_limit: 200m
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Thiếu GRAFANA_ADMIN_PASSWORD trong chatbot/.env}
+      # Mật khẩu role grafana_reader (migration 003), datasource đọc qua $__env{GRAFANA_DB_PASSWORD}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?Thiếu GRAFANA_DB_PASSWORD trong chatbot/.env}
+      # Không gửi thống kê, không hỏi bản mới, không tải plugin cài sẵn, không đăng ký / khách vô danh
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_ANALYTICS_FEEDBACK_LINKS_ENABLED: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafanaData:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  grafanaData:

@@ -1,0 +1,21 @@
+# Postgres của chatbot (service postgres cùng compose), đăng nhập bằng role chỉ đọc grafana_reader (migration 003)
+apiVersion: 1
+
+datasources:
+  - name: chatbotPostgres
+    uid: chatbotPostgres
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: grafana_reader
+    isDefault: true
+    editable: false
+    secureJsonData:
+      password: $__env{GRAFANA_DB_PASSWORD}
+    jsonData:
+      database: chatbot
+      # Mạng nội bộ Docker, Postgres không bật TLS
+      sslmode: disable
+      # Postgres chỉ cho 20 kết nối (docker-compose.yml)
+      maxOpenConns: 2
+      maxIdleConns: 2
+      timeInterval: 1m
