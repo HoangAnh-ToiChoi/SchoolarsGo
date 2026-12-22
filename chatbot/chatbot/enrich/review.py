@@ -24,7 +24,18 @@ LABELS = {
     "eligibleForVietnam": "Người Việt nộp được không",
     "cycle": "Kỳ tuyển",
     "applicationUrl": "Link nộp đơn",
+    "officialUrl": "Trang chính thức",
+    "degrees": "Bậc học",
+    "minIelts": "IELTS tối thiểu",
+    "minGpa": "GPA tối thiểu",
+    "amounts": "Giá trị học bổng",
+    # Ba mục dưới do bộ rà (scan.py) gợi ý
+    "closed": "Nghi đã đóng",
+    "duplicate": "Nghi trùng",
+    "notVietnam": "Nghi không nhận người Việt",
 }
+# Trường hỏi người khi máy chưa chắc; trường khác đang chờ thì chỉ đếm
+ASKED = ("deadlines", "eligibleForVietnam", "cycle", "applicationUrl", "officialUrl")
 GUIDE = (
     "Cột Duyệt nói về cột Máy gợi ý: Đúng / Sai / Không chắc.",
     "Chọn Sai thì ghi giá trị đúng vào cột Sửa thành. Ngày viết dạng ngày/tháng/năm, ví dụ 31/01/2027.",
@@ -32,6 +43,15 @@ GUIDE = (
     "Dòng có chữ LỆCH: máy và đáp án đọc tay khác nhau, cần xem kỹ. Đáp án đọc tay cũng có thể sai.",
     "Còn hạn không: tính bằng code từ các ngày hạn nộp, không phải model trả lời.",
     "Không xóa dòng, không sửa cột Khóa.",
+)
+
+
+BATCH_GUIDE = (
+    "Bảng chỉ gồm chỗ máy chưa chắc và mẫu ngẫu nhiên 10% giá trị máy đã tự duyệt (dòng ghi Mẫu kiểm).",
+    "Máy trích bản này chưa có điểm đúng đo trên học bổng mới. Mẫu kiểm của bạn chính là phép đo đó.",
+    "Đúng / Sai / Không chắc nói về phần Máy gợi ý. Chọn Sai thì ghi giá trị đúng vào ô Sửa thành.",
+    "Dòng Nghi đã đóng, Nghi trùng, Nghi không nhận người Việt: chọn Đúng nghĩa là nên ẩn khỏi chatbot.",
+    "Dòng chờ duyệt mà bạn chưa xem thì chưa được đưa vào chatbot. Có thể duyệt dần, trang tự lưu.",
 )
 
 
@@ -99,6 +119,80 @@ def review_rows(results: list[dict], answers: dict, sources: dict[str, str], tod
         urgent = row["Mục cần duyệt"] in order[:2]
         row["Mức"] = 1 if row["Lệch?"] else 2 if urgent else 3
     return sorted(rows, key=lambda row: (row["Mức"], order.index(row["Mục cần duyệt"]), row["Học bổng"]))
+
+
+def show_item(name: str, value, today: date) -> str:
+    if name == "deadlines":
+        scope = f" — chỉ áp dụng: {value['appliesTo']}" if value["appliesTo"] else ""
+        return show_date(value["date"]) + (" (đã qua)" if value["date"] < today.isoformat() else "") + scope
+    if name == "amounts":
+        return f"{value['value']:,g} {value['unit']} {value['appliesTo']}".strip()
+    if name in ("minIelts", "minGpa"):
+        return f"{value['value']:g} / {value['scale']:g} {value['appliesTo']}".strip()
+    return show(name, value)
+
+
+def key_of(name: str, value) -> str:
+    if name == "deadlines":
+        return value["date"]
+    return (
+        f"{value['value']} {value.get('unit') or value.get('scale')}"
+        if isinstance(value, dict)
+        else str(value)
+    )
+
+
+def batch_rows(
+    records: list[dict], proofs: dict[str, dict], picked: set, scan: dict, today: date
+) -> list[dict]:
+    """Gom theo học bổng: nghi vấn của bộ rà, trường quan trọng đang chờ người, mẫu kiểm máy tự duyệt.
+
+    `records` từ auto.decide; `proofs[id]`: bằng chứng của các lượt trích; `picked` từ auto.sample.
+    """
+    twins: dict[str, list[tuple[str, str, str]]] = {}
+    for pair in scan["duplicates"]:
+        for me, other in ((0, 1), (1, 0)):
+            entry = (pair["ids"][other], pair["titles"][other], pair["why"])
+            twins.setdefault(pair["ids"][me], []).append(entry)
+    groups = []
+    for record in records:
+        full, rows = record["scholarshipId"], []
+
+        def add(name, key, shown, quote="", url="", level=2, full=full, title=record["title"], rows=rows):
+            rows.append({
+                "Học bổng": title, "Mục cần duyệt": LABELS[name], "Máy gợi ý": shown, "Đáp án đọc tay": "",
+                "Lệch?": "", "Câu trích": quote, "Link nguồn": url, "Khóa": f"{full[:8]}|{name}|{key}",
+                "Mức": level,
+            })  # fmt: skip
+
+        flags = scan["flags"].get(full, {})
+        home = proofs[full]["sourceUrl"]
+        if flags.get("closed"):
+            add("closed", "", "Có thể đã đóng nhận đơn", "; ".join(flags["closed"][:2]), home, 1)
+        for other, title, why in twins.get(full, []):
+            add("duplicate", other[:8], f"Có thể trùng với: {title}", why, home, 1)
+        if flags.get("notVietnam"):
+            add("notVietnam", "", "Có thể không nhận người Việt", "; ".join(flags["notVietnam"][:2]), home, 1)
+        for name, field in record["fields"].items():
+            waiting = field["status"] == "pending" and name in ASKED
+            values = field["suggestions"] if waiting else field["value"]
+            if not waiting and field["status"] != "autoApproved":
+                continue
+            for index, value in enumerate(values if isinstance(values, list) else [values]):
+                if not waiting and (full, name, index) not in picked:
+                    continue
+                quote, url = proof_of(proofs[full], name, value["date"] if name == "deadlines" else "")
+                link = url or (field["sources"] or [home])[0]
+                add(name, key_of(name, value), show_item(name, value, today), quote, link)
+                why = f"Chờ duyệt: {field['why']}" if waiting else "Mẫu kiểm: máy đã tự duyệt"
+                rows[-1]["Vì sao hỏi"] = why
+        blank = [LABELS[name] for name in ASKED if name not in record["fields"]]
+        for row in rows:
+            row["Thiếu"] = ", ".join(blank)
+        if rows:
+            groups.append(rows)
+    groups.sort(key=lambda rows: (min(row["Mức"] for row in rows), rows[0]["Học bổng"]))
+    return [row for rows in groups for row in rows]
 
 
 def write_sheet(rows: list[dict], path: Path) -> None:

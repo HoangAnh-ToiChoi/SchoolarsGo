@@ -13,7 +13,7 @@ from chatbot.enrich.consensus import extract_twice
 from chatbot.enrich.facts import FACTS_VERSION
 from chatbot.enrich.lines import MAX_PAGE_CHARS
 
-WORKERS = 4
+WORKERS = 3
 
 
 def run(args: argparse.Namespace) -> None:
@@ -22,6 +22,9 @@ def run(args: argparse.Namespace) -> None:
     out = args.outDir / f"{group}Output-{args.run}-p{FACTS_VERSION}-{label}.json"
     if out.exists():
         raise SystemExit(f"{out.name} đã có: đặt --run khác")
+    # Xong học bổng nào ghi ngay học bổng đó: đứt giữa chừng thì chạy lại cùng --run để làm tiếp
+    partial_dir = args.outDir / out.stem
+    partial_dir.mkdir(parents=True, exist_ok=True)
     items = json.loads(args.input.read_text(encoding="utf-8"))["items"]
     ledger = Ledger(DATA_DIR / "groqSpend.jsonl", args.budget)
     before = ledger.spent()
@@ -29,10 +32,17 @@ def run(args: argparse.Namespace) -> None:
     base = args.base or os.environ["LLM_BASE_URL"]
 
     def one(client: httpx.Client, item: dict) -> dict:
+        saved = partial_dir / f"{item['scholarshipId']}.json"
+        if saved.exists():
+            return json.loads(saved.read_text(encoding="utf-8"))
+
         def call(system: str, user: str, shape: type, seed: int):
             return ask(client, ledger, args.model, system, user, shape, seed)[0]
 
         row = extract_twice(item, call)
+        draft = saved.with_suffix(".tmp")
+        draft.write_text(json.dumps(row, ensure_ascii=False), encoding="utf-8")
+        draft.replace(saved)
         print(f"xong {item['title'][:50]} · {len(row['issues'])} giá trị bị loại", flush=True)
         return row
 

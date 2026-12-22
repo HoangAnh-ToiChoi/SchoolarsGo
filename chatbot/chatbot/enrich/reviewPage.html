@@ -18,6 +18,8 @@
   article.done { border-left: 5px solid #067647; }
   article.bad { border-left: 5px solid #b42318; }
   h2 { font-size: 16px; margin: 0; }
+  .group { font-size: 18px; margin: 28px 0 0; }
+  .blank { color: #63636e; margin: 2px 0 0; }
   .sub { color: #63636e; margin: 0 0 8px; }
   .tag { background: #fde4e1; color: #b42318; border-radius: 6px; padding: 1px 8px; font-size: 13px; font-weight: 600; }
   dl { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; margin: 0 0 10px; }
@@ -46,6 +48,8 @@ const { name, rows, verdicts, guide } = JSON.parse(document.getElementById("data
 const KEY = `review:${name}`;
 const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
 let onlyOpen = false;
+// Lượt lớn gom theo học bổng: dòng có trường "Thiếu"
+const grouped = rows.some((row) => "Thiếu" in row);
 
 function make(tag, text, className) {
   const node = document.createElement(tag);
@@ -66,11 +70,13 @@ function card(row) {
   const box = make("article");
   const title = make("h2", row["Mục cần duyệt"] + " ");
   if (row["Lệch?"]) title.append(make("span", "Máy và đáp án khác nhau", "tag"));
-  box.append(title, make("p", row["Học bổng"], "sub"));
+  box.append(title);
+  if (!grouped) box.append(make("p", row["Học bổng"], "sub"));
   const facts = make("dl");
   const fact = (label, node) => { const dd = make("dd"); dd.append(node); facts.append(make("dt", label), dd); return dd; };
   fact("Máy gợi ý", row["Máy gợi ý"]).className = "big";
-  fact("Đáp án đọc tay", row["Đáp án đọc tay"] || "—");
+  if (row["Vì sao hỏi"]) fact("Vì sao hỏi", row["Vì sao hỏi"]);
+  if (row["Đáp án đọc tay"]) fact("Đáp án đọc tay", row["Đáp án đọc tay"]);
   fact("Câu trích", row["Câu trích"] || "—");
   if (/^https?:\/\//.test(row["Link nguồn"])) {
     const link = make("a", row["Link nguồn"]);
@@ -109,7 +115,15 @@ function card(row) {
 
 function draw() {
   const shown = rows.filter((row) => !onlyOpen || !(saved[row["Khóa"]] || {})["Duyệt"]);
-  document.getElementById("list").replaceChildren(...shown.map(card));
+  const nodes = [];
+  shown.forEach((row, index) => {
+    if (grouped && (index === 0 || shown[index - 1]["Học bổng"] !== row["Học bổng"])) {
+      nodes.push(make("h2", row["Học bổng"], "group"));
+      if (row["Thiếu"]) nodes.push(make("p", `Máy không tìm thấy: ${row["Thiếu"]}`, "blank"));
+    }
+    nodes.push(card(row));
+  });
+  document.getElementById("list").replaceChildren(...nodes);
   progress();
 }
 

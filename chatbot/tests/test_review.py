@@ -8,7 +8,15 @@ import pytest
 from openpyxl import load_workbook
 
 from chatbot.enrich.record import Extracted
-from chatbot.enrich.review import HEADERS, NONE, open_status, read_review, review_rows, write_sheet
+from chatbot.enrich.review import (
+    HEADERS,
+    NONE,
+    batch_rows,
+    open_status,
+    read_review,
+    review_rows,
+    write_sheet,
+)
 from chatbot.enrich.review_page import write_page
 
 TODAY = date(2026, 12, 23)
@@ -158,3 +166,39 @@ def test_reads_json_from_the_page_with_the_same_rules(tmp_path):
     path.write_text("{}", encoding="utf-8")
     with pytest.raises(SystemExit, match="JSON"):
         read_review(path)
+
+
+def test_batch_asks_pending_values_samples_and_suspects(tmp_path):
+    day = {"date": "2027-01-31", "appliesTo": "Y khoa", "general": False}
+    waiting = {
+        "status": "pending",
+        "value": None,
+        "sources": [],
+        "suggestions": [day],
+        "why": "chưa có câu trích",
+    }
+    auto = {"status": "autoApproved", "value": ["Master", "PhD"], "sources": [URL]}
+    human = {"status": "approved", "value": "2027", "sources": []}
+    fields = {"deadlines": waiting, "degrees": auto, "cycle": human}
+    records = [
+        {"scholarshipId": "abcdefgh-1", "title": "Award", "fields": fields},
+        {"scholarshipId": "zzzzzzzz-2", "title": "Zeta", "fields": {}},
+        {"scholarshipId": "yyyyyyyy-3", "title": "Quiet", "fields": {"minGpa": waiting}},
+    ]  # fmt: skip
+    scan = {
+        "flags": {"zzzzzzzz-2": {"closed": ["official: now closed"], "notVietnam": []}},
+        "duplicates": [],
+    }
+    proofs = {r["scholarshipId"]: {"evidence": {}, "sourceUrl": URL} for r in records}
+    rows = batch_rows(records, proofs, {("abcdefgh-1", "degrees", 1)}, scan, date(2027, 3, 1))
+    shown = [(row["Học bổng"], row["Mục cần duyệt"], row["Máy gợi ý"]) for row in rows]
+    assert shown == [
+        ("Zeta", "Nghi đã đóng", "Có thể đã đóng nhận đơn"),
+        ("Award", "Hạn nộp", "31/01/2027 (đã qua) — chỉ áp dụng: Y khoa"),
+        ("Award", "Bậc học", "PhD"),
+    ]
+    path = tmp_path / "ketQua.json"
+    lines = [{"Khóa": row["Khóa"], "Duyệt": "Đúng", "Sửa thành": "", "Ghi chú": ""} for row in rows]
+    path.write_text(json.dumps(lines), encoding="utf-8")
+    decisions, problems = read_review(path)
+    assert not problems and len(decisions) == len(rows)

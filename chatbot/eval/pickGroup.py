@@ -1,8 +1,9 @@
-"""Rút nhóm học bổng mới (chưa dùng để chỉnh prompt) rồi lấy trang nguồn và trang chính thức của chúng.
+"""Rút một nhóm học bổng chưa trích rồi lấy trang nguồn và trang chính thức của chúng.
 
-    uv run python eval/pickHoldout.py
+    uv run python eval/pickGroup.py holdout   # 10 học bổng ngẫu nhiên có seed (đã chạy 23/12/2026)
+    uv run python eval/pickGroup.py rest      # mọi học bổng còn lại
 
-Ghi crawl/holdout.json (id, link, kết quả lấy trang). HTML nằm ở .data/pages (gitignore).
+Ghi crawl/<nhóm>.json (id, link, kết quả lấy trang). HTML nằm ở .data/pages (gitignore).
 """
 
 import asyncio
@@ -20,14 +21,20 @@ from chatbot.crawl.links import official_candidates  # noqa: E402
 from chatbot.crawl.official import choose_official, subpages  # noqa: E402
 from chatbot.crawl.text import page_text  # noqa: E402
 
-SEED, SIZE = 20261223, 10
+SEED = 20261223
+SIZES = {"holdout": 10, "rest": None}
+BEFORE = {"holdout": ("pilot",), "rest": ("pilot", "holdout")}
 
 
-def pick() -> list[dict]:
+def pick(group: str) -> list[dict]:
     """Xen kẽ các trang nguồn để nhóm nhỏ vẫn có đủ kiểu trình bày."""
     version = json.loads((HERE.parent / ".data/versions/v1.json").read_text(encoding="utf-8"))
     indexed = {point["payload"]["scholarshipId"] for point in version["points"]}
-    used = {item["scholarshipId"] for item in json.loads((OUT / "pilot.json").read_text(encoding="utf-8"))}
+    used = {
+        item["scholarshipId"]
+        for name in BEFORE[group]
+        for item in json.loads((OUT / f"{name}.json").read_text(encoding="utf-8"))
+    }
     hosts: dict[str, list[dict]] = {}
     for row in sorted(version["scholarships"], key=lambda row: row["id"]):
         host = host_of(row["source_url"] or "")
@@ -36,8 +43,9 @@ def pick() -> list[dict]:
     chance = random.Random(SEED)
     for rows in hosts.values():
         chance.shuffle(rows)
-    order = [rows[i] for i in range(SIZE) for _, rows in sorted(hosts.items()) if i < len(rows)]
-    return order[:SIZE]
+    longest = max(map(len, hosts.values()))
+    order = [rows[i] for i in range(longest) for _, rows in sorted(hosts.items()) if i < len(rows)]
+    return order[: SIZES[group]]
 
 
 def html_of(url: str) -> str:
@@ -48,8 +56,8 @@ def fetched(index: dict, url: str) -> bool:
     return index.get(url, {}).get("status") == "ok"
 
 
-def main() -> None:
-    rows = pick()
+def main(group: str) -> None:
+    rows = pick(group)
     index = asyncio.run(crawl([row["source_url"] for row in rows], refresh=False))
     official = {}
     for row in rows:
@@ -74,7 +82,7 @@ def main() -> None:
             "officialUrl": link, "officialFetch": reason,
             "pages": [{"kind": kind, "url": url} for kind, url in pages if fetched(index, url)],
         })  # fmt: skip
-    (OUT / "holdout.json").write_text(
+    (OUT / f"{group}.json").write_text(
         json.dumps(items, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
     for item in items:
@@ -84,4 +92,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1])
