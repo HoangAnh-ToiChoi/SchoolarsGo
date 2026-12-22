@@ -9,13 +9,15 @@ import DeleteConversationDialog from '~/pages/chat/components/deleteConversation
 import EnableAiBar from '~/pages/chat/components/enableAiBar';
 import { useScholarship } from '~/hooks/useScholarship';
 import { useChatSelection, useChatTurn, useConversation, useConversations, useDeleteConversation } from '~/pages/chat/hooks';
+import { canLoadConversation } from '~/pages/chat/helpers';
 
 // Cột hội thoại (lg+) hoặc menu trượt (màn hẹp) + khung chat
 export default function ChatWorkspace({ status }) {
   const selection = useChatSelection();
   const { conversationId } = selection;
   const conversations = useConversations({ enabled: true });
-  const conversation = useConversation(conversationId);
+  const [deletedId, setDeletedId] = useState(null);
+  const conversation = useConversation(conversationId, { enabled: canLoadConversation(conversationId, deletedId) });
   const scholarshipId = selection.scholarshipId ?? conversation.data?.scholarship_id ?? null;
   const { data: scholarship } = useScholarship(scholarshipId);
   const chat = useChatTurn({ conversationId, scholarshipId: selection.scholarshipId, onCreated: selection.openCreated });
@@ -25,6 +27,7 @@ export default function ChatWorkspace({ status }) {
   const removal = useDeleteConversation({
     onDeleted: (id) => {
       setPendingDelete(null);
+      setDeletedId(id);
       if (id === conversationId) selection.startNew();
     },
   });
