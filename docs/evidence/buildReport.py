@@ -2,6 +2,7 @@
 
 Chạy (trong docs/evidence/):
     uv run --with python-docx --with matplotlib python diagrams/diagrams.py diagrams
+    python3 collectNumbers.py ~/sgChatbot/chatbot/eval   # số chi tiết từ file kết quả → numbers.json
     uv run --with python-docx python buildReport.py
 
 Thêm một lần chạy có số liệu: thêm ảnh vào images/, thêm một mục vào EVIDENCE (hoặc điền mục khung), chạy lại.
@@ -23,6 +24,8 @@ OUT = HERE / "scholarsgoChatbotEvidence.docx"
 NOTE_FIELDS = ("Ngày giờ", "Notebook / commit", "Việc đang chạy", "GPU / runtime", "Model / revision",
                "Snapshot dữ liệu", "Tham số chính", "Số liệu", "Thời gian chạy", "Nhận xét")
 NOT_RUN = "Chưa chạy"
+# Bảng tới chừng này dòng thì giữ trọn trên một trang
+SHORT_TABLE = 14
 
 DIAGRAMS = [
     ("1. Sơ đồ kiến trúc tổng", "01-kienTruc.png",
@@ -35,7 +38,7 @@ DIAGRAMS = [
     ("4. DAG pipeline dữ liệu", "04-dagPipeline.png",
      "Điều phối bằng CLI, không dùng Airflow (quyết định 21/12/2026: RAM M2 8 GB). Mỗi bước chạy lại được."),
     ("5. DAG xử lý một câu hỏi (LangGraph)", "05-langgraph.png",
-     "Đồ thị đang chạy ở chế độ mock (Phần 1); bản live (LLM, rerank, SQL thật) ở Phần 2."),
+     "Đồ thị đã chạy live từ 21/12/2026 (Groq, Qdrant, SQL trên Postgres local). Từ 22/12 bước rerank tắt mặc định, bật lại bằng RERANK=bge."),
 ]
 
 QUALITY = [
@@ -51,7 +54,7 @@ QUALITY = [
     ("Học bổng mở có số tiền, trường, ngành, kỳ nhập học", "0 / 89"),
     ("Cột provider chứa câu mô tả cào lẫn (> 80 ký tự)", "23/89"),
     ("Bản ghi không phải học bổng", "có (ví dụ \"Australia Student Visa Guide 2026\")"),
-    ("Chunk lần encode 21/12 (hiện còn 136, xem mục A)", "149 = 89 keyInfo + 60 summary · TB 466, min 304, max 675 ký tự"),
+    ("Chunk lần encode 21/12 (hiện còn 136, xem Nhật ký thay đổi)", "149 = 89 keyInfo + 60 summary · TB 466, min 304, max 675 ký tự"),
     ("Test hồi quy clean() trên fixture giả 20 dòng", "đạt (pytest, 121 test toàn chatbot/)"),
 ]
 
@@ -84,7 +87,7 @@ SMOKE = [
     ("Điểm RRF câu ngoài phạm vi", "≤ 0,017 (các câu khác 0,029–0,033)"),
     ("Độ trễ truy vấn Qdrant (không tính encode)", "TB 3,7 ms · p95 5,7 ms (100 lượt)"),
     ("Qdrant sau nạp", "149 điểm · 148 MiB / 768 MiB"),
-    ("hit@5 · MRR@10 · recall@20 · faithfulness", "Xem mục A, Truy xuất và đánh giá"),
+    ("hit@5 · MRR@10 · recall@20 · faithfulness", "Xem phần Số liệu chi tiết"),
 ]
 
 SPIKE_NOTE = {
@@ -123,7 +126,9 @@ LIVE_CHECKS = [
     ("Tunnel ngrok domain tĩnh → chatbot live", ("GET /health 200 · không ký / ký sai / lệch 10 phút → 401 · "
      "body 3 MB → 413 · SSE có ký chạy từng phần qua tunnel")),
     ("TTFT qua ngrok (máy còn RAM)", "ấm 2,0–2,4 s · lạnh (lần đầu nạp model) 42,7 s"),
-    ("SSE qua Vercel / Railway", f"{NOT_RUN}: trial Railway hết hạn, chờ chọn nơi chạy preview"),
+    ("Preview trên Render (Express) + Vercel (web)", ("Theo ghi chú làm việc 22/12 11:08: trang mở được, backend nối được DB. "
+     "Chưa lưu ảnh hay log")),
+    ("Chat AI (SSE) qua preview sau khi đăng nhập", f"{NOT_RUN}. Tunnel tới laptop trả /health 200 lúc 18:57 ngày 22/12"),
 ]
 
 E2E_TABLE = [
@@ -156,26 +161,66 @@ LATENCY_TABLE = [
     ("Thạc sĩ Hà Lan", "2,1 s", "9,2 s", "2,3 s", "15,0 s"),
 ]
 
-PLACEHOLDERS = [
-    ("Pipeline train (LoRA rewriter)", "Phần 5",
-     "Ảnh cần chụp: cell cấu hình (model nền, rank, lr, epoch), nvidia-smi, biểu đồ loss, bảng so không viết lại / prompt / LoRA."),
-    ("Dashboard Grafana: A/B hai phiên bản", "Phần 2/3",
-     "Grafana trong docker-compose đọc bảng log chat ở Postgres local; so hai phiên bản theo điểm giám khảo và độ trễ."),
-    ("Dashboard Grafana: độ trễ", "Phần 2/3", "Độ trễ từng bước understand → retrieve → rerank → generate, thời gian tới chữ đầu (p50, p95)."),
-    ("Dashboard Grafana: token", "Phần 2/3", "Token vào / ra mỗi lượt và theo ngày."),
-    ("Dashboard Grafana: số lần gọi tool", "Phần 2/3", "Số lần gọi hàm SQL và truy xuất RAG mỗi lượt, theo ý định."),
+PENDING = [
+    ("Mục", "Tình trạng", "Khi chạy sẽ ghi"),
+    ("Training LoRA (viết lại câu hỏi)", NOT_RUN,
+     "Model nền, rank, lr, epoch, loss, thời gian, dữ liệu, ảnh Colab, so không viết lại / prompt / LoRA"),
+    ("Grafana: độ trễ từng bước, chữ đầu", "Đã viết cấu hình và dashboard (61a27af, 96663c6). Chưa bật, chưa có ảnh",
+     "p50, p95 từng bước; ảnh dashboard"),
+    ("Grafana: token, số lần gọi tool", "Như trên", "Token vào / ra mỗi lượt và theo ngày; số lần gọi SQL và RAG"),
+    ("Grafana: so A/B hai phiên bản", "Như trên", "Độ trễ theo variant, cùng loại câu"),
 ]
 
 
-def grid_table(doc, rows):
+PAGE_CM = 17.0
+
+
+def keep_rows(table, header: bool = True):
+    """Dòng không bị cắt đôi; bảng ngắn nằm trọn một trang; bảng dài lặp dòng tiêu đề ở trang sau."""
+    rows = table.rows
+    for index, row in enumerate(rows):
+        props = row._tr.get_or_add_trPr()
+        props.append(OxmlElement("w:cantSplit"))
+        if header and index == 0:
+            props.append(OxmlElement("w:tblHeader"))
+        if len(rows) <= SHORT_TABLE and index < len(rows) - 1:
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    paragraph.paragraph_format.keep_with_next = True
+
+
+def set_widths(table, widths):
+    table.autofit = False
+    for column, width in zip(table.columns, widths, strict=True):
+        column.width = Cm(width)
+        for cell in column.cells:
+            cell.width = Cm(width)
+
+
+def small_text(table, size: float = 9):
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                paragraph.paragraph_format.space_after = Pt(1)
+                for run in paragraph.runs:
+                    run.font.size = Pt(size)
+
+
+def grid_table(doc, rows, widths=None, fills=None):
+    """`fills`: màu cho ô cuối của từng dòng dữ liệu (trạng thái)."""
     table = doc.add_table(rows=0, cols=len(rows[0]))
     table.style = "Table Grid"
     for index, row in enumerate(rows):
         cells = table.add_row().cells
         for cell, value in zip(cells, row, strict=True):
-            cell.text = value
+            cell.text = str(value)
             if index == 0:
                 shade(cell, "EEF0FF")
+        if fills and index and fills[index - 1]:
+            shade(cells[-1], fills[index - 1])
+    set_widths(table, widths or [PAGE_CM / len(rows[0])] * len(rows[0]))
+    small_text(table)
+    keep_rows(table)
     doc.add_paragraph()
 
 
@@ -187,7 +232,7 @@ def shade(cell, hex_fill):
     props.append(fill)
 
 
-def key_value_table(doc, rows, widths=(6.0, 10.5)):
+def key_value_table(doc, rows, widths=(4.25, 12.75)):
     table = doc.add_table(rows=0, cols=2)
     table.style = "Table Grid"
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -195,11 +240,9 @@ def key_value_table(doc, rows, widths=(6.0, 10.5)):
         cells = table.add_row().cells
         cells[0].text, cells[1].text = key, value
         shade(cells[0], "EEF0FF")
-        for cell, width in zip(cells, widths, strict=True):
-            cell.width = Cm(width)
-            for paragraph in cell.paragraphs:
-                for run in paragraph.runs:
-                    run.font.size = Pt(9.5)
+    set_widths(table, widths)
+    small_text(table, 9.5)
+    keep_rows(table, header=False)
     doc.add_paragraph()
 
 
@@ -222,23 +265,148 @@ def change_log(doc):
     for stage in LOG_STAGES:
         doc.add_heading(stage, 2)
         chosen = [entry for entry in entries if entry["giaiDoan"] == stage]
-        table = doc.add_table(rows=0, cols=4)
-        table.style, table.autofit = "Table Grid", False
         rows = [("Thay đổi", "Số trước", "Số sau", "Trạng thái")]
         rows += [(entry["thayDoi"], entry["truoc"], entry["sau"], entry["trangThai"]) for entry in chosen]
-        for index, row in enumerate(rows):
-            cells = table.add_row().cells
-            for cell, value, width in zip(cells, row, (5.2, 4.3, 5.2, 2.3), strict=True):
-                cell.text, cell.width = value, Cm(width)
-                cell.paragraphs[0].runs[0].font.size = Pt(9)
-            fill = "EEF0FF" if index == 0 else LOG_COLORS.get(row[3])
-            for cell in cells if index == 0 else cells[3:]:
-                if fill:
-                    shade(cell, fill)
-        doc.add_paragraph()
+        grid_table(doc, rows, (5.2, 4.3, 5.2, 2.3), [LOG_COLORS.get(row[3]) for row in rows[1:]])
         for entry in chosen:
             doc.add_heading(entry["thayDoi"], 3)
-            key_value_table(doc, [(label, entry[key]) for key, label in LOG_FIELDS], (4.0, 13.0))
+            key_value_table(doc, [(label, entry[key]) for key, label in LOG_FIELDS])
+
+
+PIPELINE = [
+    ("Bước", "Vào", "Ra", "Bị loại", "Lý do loại"),
+    ("Xuất từ DB production", "—", "111 học bổng", "—", "—"),
+    ("Lọc còn mở", "111", "89 học bổng", "22", "15 bị tắt, 7 quá hạn"),
+    ("Khử trùng nội dung", "89", "89 học bổng", "0", "—"),
+    ("Lọc không phải học bổng (21/12)", "89", "85 học bổng", "4", "2 bài visa, 1 khóa học, 1 quỹ"),
+    ("Lọc bài tổng hợp (22/12)", "85", "80 học bổng", "5", "Tiêu đề mở đầu \"(Fully Funded) Scholarships for …\""),
+    ("Chunk lần 1 (chỉ summary)", "89 học bổng", "60 học bổng, 60 chunk", "29 học bổng", "Không có chữ ở 4 cột nội dung"),
+    ("Chunk lần 2 (thêm keyInfo)", "89 học bổng", "149 chunk", "0", "—"),
+    ("Chunk sau lọc 21/12", "85 học bổng", "141 chunk", "8 chunk", "Theo 4 bản ghi bị lọc"),
+    ("Chunk sau lọc 22/12 (đang dùng)", "80 học bổng", "136 chunk", "5 chunk", "Theo 5 bài tổng hợp"),
+    ("Encode bge-m3 trên Colab", "149 chunk", "149 vector", "0", "Vector của chunk bị lọc đã gỡ khỏi Qdrant"),
+]
+
+
+def percent(value: float) -> str:
+    return f"{value * 100:.1f}%".replace(".", ",")
+
+
+def decimal(value: float) -> str:
+    return f"{value:.3f}".replace(".", ",")
+
+
+def seconds(ms: float) -> str:
+    return f"{ms / 1000:.2f} s".replace(".", ",")
+
+
+def summary_rows(numbers: dict) -> list[tuple]:
+    scores, dev = numbers["retrieval"], numbers["dev"]
+    done, total = dev["progress"]["generate"]
+    finished = "answers" in dev
+
+    def hit(name: str) -> str:
+        _, hit5, mrr = scores[name]["Tất cả"]
+        return f"hit@5 {percent(hit5)}, MRR@10 {decimal(mrr)} (42 câu dev)"
+
+    faithful = percent(dev["answers"]["all"]["faithfulness"]) if finished else f"Mới trả lời {done}/{total} câu dev"
+    slow = next((row for row in numbers["latency"] or [] if row[0] == "Nghỉ 40 giây" and row[1] == 3), None)
+    return [
+        ("Nội dung", "Số chính", "Trạng thái"),
+        ("Dữ liệu học bổng", "111 bản ghi thô → 80 học bổng còn mở, 136 chunk", "Đã đo"),
+        ("Bảng lỗi dữ liệu", "23 dòng: cao 7, trung bình 10, thấp 6", "Đã đo"),
+        ("Goldset", f"{numbers['goldset']['total']} câu (dev 47, test 96), đã duyệt {numbers['goldset']['reviewed']}", "Đã đo"),
+        ("Giám khảo faithfulness", "Khớp nhãn 12/12 sau khi sửa prompt (trước đó 11/12)", "Đã đo"),
+        ("Truy xuất, không reranker", hit("Không reranker"), "Đã đo"),
+        ("Truy xuất, reranker 20", hit("Reranker 20") + ". Chưa đủ để kết luận tốt hơn", "Đã đo"),
+        ("Mốc so sánh: chat cũ theo luật", hit("Chat cũ"), "Tạm thời"),
+        ("Nhánh SQL tìm theo tên", "3/28 → 27/28 câu dev nêu tên học bổng", "Tạm thời"),
+        ("Độ trễ chat khi còn reranker", "Chữ đầu nhánh RAG p50 36,7 s (13 lượt), nhánh SQL p50 2,0 s (5 lượt)", "Đo khi máy swap"),
+        ("Độ trễ truy xuất, tắt reranker", f"p50 {seconds(slow[3])}, p95 {seconds(slow[4])} khi nghỉ 40 giây ({slow[2]} lượt)"
+         if slow else "Đang đo", "Đã đo" if slow else "Chưa chạy"),
+        ("Faithfulness, từ chối, độ trễ cả hệ thống", faithful, "Đã đo" if finished else "Chưa chạy"),
+        ("Test (96 câu)", "Chưa chạy câu nào", "Chưa chạy"),
+        ("Training LoRA", "Chưa có số", "Chưa chạy"),
+    ]
+
+
+def summary(doc, numbers: dict):
+    doc.add_heading("Tóm tắt", 1)
+    rows = summary_rows(numbers)
+    grid_table(doc, rows, (5.0, 9.4, 2.6), [LOG_COLORS.get(row[2]) for row in rows[1:]])
+    doc.add_page_break()
+
+
+def retrieval_rows(table: dict, column: int, show) -> list[tuple]:
+    rows = [("Loại câu", "Số câu", *table)]
+    for kind, (count, *_) in table["Không reranker"].items():
+        rows.append((kind, count, *(show(system[kind][column]) for system in table.values())))
+    return rows
+
+
+def details(doc, numbers: dict):
+    doc.add_heading("B. Số liệu chi tiết", 1)
+    doc.add_heading("Pipeline dữ liệu từng bước", 2)
+    grid_table(doc, PIPELINE, (4.4, 2.6, 2.8, 2.2, 5.0))
+
+    doc.add_heading("Phân bố goldset", 2)
+    gold = numbers["goldset"]
+    rows = [("Loại câu", "dev", "test", "Tổng"), *((k, d, t, d + t) for k, d, t in gold["kinds"])]
+    rows.append(("Tổng", *(sum(row[i] for row in rows[1:]) for i in (1, 2, 3))))
+    grid_table(doc, rows, (8.0, 3.0, 3.0, 3.0))
+    names = {"người": "Cần người phán đoán (phần A)", "script": "Script đối chiếu được với dữ liệu (phần B)"}
+    rows = [("Nguồn kiểm đáp án", "dev", "test", "Tổng")]
+    grid_table(doc, rows + [(names[k], d, t, d + t) for k, (d, t) in gold["source"].items()], (8.0, 3.0, 3.0, 3.0))
+
+    doc.add_heading("Truy xuất theo loại câu (dev)", 2)
+    doc.add_paragraph("Ba cột đầu truy bằng câu gốc, không gọi LLM. Chat cũ dùng regex và bộ lọc. Nhóm nhỏ (5–7 câu) chỉ để tham khảo.")
+    doc.add_paragraph("hit@5")
+    grid_table(doc, retrieval_rows(numbers["retrieval"], 1, percent), (3.4, 1.8, 3.2, 2.8, 2.9, 2.9))
+    doc.add_paragraph("MRR@10")
+    grid_table(doc, retrieval_rows(numbers["retrieval"], 2, decimal), (3.4, 1.8, 3.2, 2.8, 2.9, 2.9))
+
+    doc.add_heading("Câu dev trượt hit@5", 2)
+    grid_table(doc, [("Câu", "Loại", "Trượt ở cấu hình", "Lý do đã kiểm"), *numbers["misses"]], (1.6, 2.6, 5.0, 7.8))
+    doc.add_paragraph("Chat cũ theo luật:")
+    grid_table(doc, [("Lý do đã kiểm", "Số câu", "Mã câu"), *numbers["ruleMisses"]], (6.0, 1.8, 9.2))
+
+    doc.add_heading("Kiểm giám khảo trên 12 câu trả lời biết nhãn", 2)
+    head = ("Câu", "Câu trả lời đưa cho giám khảo", "Độ đúng", "Từ chối", "Faithfulness", "So với nhãn")
+    grid_table(doc, [head, *numbers["judge"]], (1.4, 7.2, 1.9, 1.7, 2.5, 2.3))
+
+    doc.add_heading("Độ trễ embed + truy xuất sau khi tắt reranker", 2)
+    if numbers["latency"]:
+        doc.add_paragraph("Chỉ bge-m3 trong tiến trình đo; chatbot vẫn mở và giữ một bản bge-m3 khác. Không gồm thời gian gọi Groq.")
+        rows = [("Điều kiện", "Số câu truy mỗi lượt", "Số lượt", "p50", "p95", "Lớn nhất", "Swap cao nhất")]
+        rows += [(m, q, n, *(seconds(v) for v in (a, b, c)), f"{swap} MB") for m, q, n, a, b, c, swap in numbers["latency"]]
+        grid_table(doc, rows, (3.0, 2.8, 1.8, 2.2, 2.2, 2.4, 2.6))
+    else:
+        doc.add_paragraph("Đang đo, chưa có số.")
+
+    doc.add_heading("Lượt gọi Groq và token đã lưu (lượt mốc dev)", 2)
+    grid_table(doc, [("Bước", "Lượt gọi có log", "Token vào", "Token ra"), *numbers["usage"]], (6.2, 3.6, 3.6, 3.6))
+    doc.add_paragraph("Chỉ tính các câu đã lưu của lượt mốc dev. Lượt gọi của giám khảo không ghi token: không có số liệu. "
+                      "Hạn mức đo được: 100 lượt gọi mỗi ngày mỗi model.")
+    dev_section(doc, numbers["dev"])
+
+
+def dev_section(doc, dev: dict):
+    doc.add_heading("Eval đầy đủ trên dev (lượt mốc)", 2)
+    if "answers" not in dev:
+        steps = {"understand": "hiểu câu hỏi", "retrieve": "truy xuất", "rerank": "rerank", "generate": "trả lời", "judge": "chấm"}
+        done = ", ".join(f"{label} {dev['progress'][step][0]}/{dev['progress'][step][1]}" for step, label in steps.items())
+        doc.add_paragraph(f"Chưa xong: {done}. Số của vài câu đầu không đại diện nên chưa đưa vào báo cáo.")
+        return
+    total, wrong = dev["answers"]["refusalAll"], dev["answers"]["wrongRefusal"]
+    rows = [("Loại câu", "Số câu", "Lỗi", "Faithfulness", "Độ đúng")]
+    for kind, row in {"Tất cả": dev["answers"]["all"], **dev["answers"]["byKind"]}.items():
+        shown = [f"{percent(row[k])} (n={row[k + 'N']})" if row[k] is not None else "—" for k in ("faithfulness", "correctness")]
+        rows.append((kind, row["n"], row["errors"], *shown))
+    grid_table(doc, rows)
+    doc.add_paragraph(f"Từ chối đúng {total['refused']}/{total['n']}; từ chối nhầm câu có đáp án {wrong['refused']}/{wrong['n']}.")
+    rows = [("Độ trễ (ghép từ các bước)", "Số lượt", "p50", "p95")]
+    rows += [(name, r["n"], seconds(r["p50"]), seconds(r["p95"])) for name, r in dev["latency"]["parts"].items()]
+    grid_table(doc, rows)
 
 
 def note_rows(note: dict) -> list[tuple[str, str]]:
@@ -256,38 +424,49 @@ def build() -> Path:
     doc = Document()
     doc.styles["Normal"].font.name = "Arial"
     doc.styles["Normal"].font.size = Pt(11)
+    for name in ("Title", "Heading 1", "Heading 2", "Heading 3"):
+        # Kiểu tiêu đề mặc định lấy phông theo theme, thiếu dấu tiếng Việt khi máy không có phông đó
+        fonts = doc.styles[name].element.get_or_add_rPr().get_or_add_rFonts()
+        for attribute in list(fonts.attrib):
+            del fonts.attrib[attribute]
+        for slot in ("ascii", "hAnsi", "cs", "eastAsia"):
+            fonts.set(qn(f"w:{slot}"), "Arial")
     for section in doc.sections:
+        section.page_width, section.page_height = Cm(21.0), Cm(29.7)
         section.left_margin = section.right_margin = Cm(2.0)
     doc.add_heading("ScholarsGo · Chatbot RAG tư vấn học bổng — Minh chứng", 0)
-    doc.add_paragraph("Số liệu đo thật, chép từ docs/evidence/*.md. Mục chưa chạy để khung, ghi rõ phần dự kiến.")
+    doc.add_paragraph("Số liệu đo thật, chép từ docs/evidence/*.md. Mục chưa chạy ghi rõ là chưa chạy, không điền số ước lượng.")
 
+    numbers = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))
+    summary(doc, numbers)
     change_log(doc)
+    details(doc, numbers)
 
-    doc.add_heading("B. Sơ đồ", 1)
+    doc.add_heading("C. Sơ đồ", 1)
     for title, image, caption in DIAGRAMS:
         doc.add_heading(title, 2)
         figure(doc, HERE / "diagrams" / image, caption)
 
-    doc.add_heading("C. Kiểm tra chất lượng dữ liệu", 1)
+    doc.add_heading("D. Kiểm tra chất lượng dữ liệu", 1)
     doc.add_paragraph("Lần chạy 21/12/2026 19:54–20:15 giờ VN · laptop M2 · prepare.report.json + đếm trên file xuất. "
                       "Chỉ số tổng hợp, không có dữ liệu người dùng.")
     key_value_table(doc, QUALITY)
 
-    doc.add_heading("D. Encode trên Colab và truy vấn thử", 1)
+    doc.add_heading("E. Encode trên Colab và truy vấn thử", 1)
     for title, image, note in EVIDENCE:
         doc.add_heading(title, 2)
         figure(doc, HERE / "images" / image, title, 15.0)
-        key_value_table(doc, note_rows(note), (4.5, 12.0))
+        key_value_table(doc, note_rows(note))
     doc.add_heading("Kết quả 10 truy vấn thử (hybrid dense + sparse, RRF k = 60, chưa rerank)", 2)
     key_value_table(doc, SMOKE)
 
-    doc.add_heading("E. Spike RAM / độ trễ trên laptop (T9)", 1)
+    doc.add_heading("F. Spike RAM / độ trễ trên laptop (T9)", 1)
     figure(doc, HERE / "diagrams" / "06-spikeTtft.png", "Độ trễ theo model, vẽ từ JSON thật của lần chạy (cột p50, gạch p95).")
     figure(doc, HERE / "diagrams" / "07-spikeRam.png", "RAM Ollama, Python và swap cả máy, lấy mẫu mỗi giây (CSV thật).")
-    key_value_table(doc, note_rows(SPIKE_NOTE), (4.5, 12.0))
+    key_value_table(doc, note_rows(SPIKE_NOTE))
     grid_table(doc, SPIKE_TABLE)
 
-    doc.add_heading("F. Nối thật (Phần 2, Đợt D) và chạy thử toàn luồng", 1)
+    doc.add_heading("G. Nối thật (Phần 2, Đợt D) và chạy thử toàn luồng", 1)
     doc.add_paragraph("22/12/2026 · laptop M2 8 GB · chatbot feat/chatbotPart1, Express + FE feat/chatAiExpress. "
                       "Không ghi domain, host, khóa. Chi tiết: docs/evidence/2026-12-22-*.md.")
     key_value_table(doc, LIVE_CHECKS)
@@ -300,11 +479,8 @@ def build() -> Path:
                       "Groq chỉ 0,9–2,3 s, không có 429. Câu SQL luôn 1–3 s.")
     grid_table(doc, LATENCY_TABLE)
 
-    doc.add_heading("G. Mục chưa chạy (khung)", 1)
-    for title, part, guide in PLACEHOLDERS:
-        doc.add_heading(title, 2)
-        doc.add_paragraph(f"{NOT_RUN} — dự kiến {part}. {guide}")
-        key_value_table(doc, note_rows({}), (4.5, 12.0))
+    doc.add_heading("H. Mục chưa chạy", 1)
+    grid_table(doc, PENDING, (4.6, 5.6, 6.8))
 
     # Mẫu mặc định của python-docx thiếu w:zoom/@w:percent: thêm để file đúng schema OOXML
     for zoom in doc.settings.element.findall(qn("w:zoom")):

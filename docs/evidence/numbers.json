@@ -1,0 +1,390 @@
+{
+ "goldset": {
+  "kinds": [
+   [
+    "Một học bổng",
+    18,
+    35
+   ],
+   [
+    "Danh sách",
+    7,
+    13
+   ],
+   [
+    "Nối tiếp",
+    7,
+    13
+   ],
+   [
+    "Lai",
+    5,
+    10
+   ],
+   [
+    "So sánh",
+    5,
+    10
+   ],
+   [
+    "Ngoài phạm vi",
+    3,
+    6
+   ],
+   [
+    "Không có dữ liệu",
+    1,
+    3
+   ],
+   [
+    "Đã hết hạn",
+    1,
+    3
+   ],
+   [
+    "Thiếu trường được hỏi",
+    0,
+    2
+   ],
+   [
+    "Chào hỏi",
+    0,
+    1
+   ]
+  ],
+  "source": {
+   "người": [
+    28,
+    53
+   ],
+   "script": [
+    19,
+    43
+   ]
+  },
+  "reviewed": 143,
+  "total": 143
+ },
+ "retrieval": {
+  "Không reranker": {
+   "Tất cả": [
+    42,
+    0.8571428571428571,
+    0.7777777777777779
+   ],
+   "So sánh": [
+    5,
+    1.0,
+    1.0
+   ],
+   "Nối tiếp": [
+    7,
+    0.5714285714285714,
+    0.3333333333333333
+   ],
+   "Lai": [
+    5,
+    1.0,
+    1.0
+   ],
+   "Danh sách": [
+    7,
+    0.7142857142857143,
+    0.5476190476190476
+   ],
+   "Một học bổng": [
+    18,
+    0.9444444444444444,
+    0.9166666666666666
+   ]
+  },
+  "Reranker 8": {
+   "Tất cả": [
+    42,
+    0.8571428571428571,
+    0.7876984126984128
+   ],
+   "So sánh": [
+    5,
+    1.0,
+    1.0
+   ],
+   "Nối tiếp": [
+    7,
+    0.5714285714285714,
+    0.29761904761904756
+   ],
+   "Lai": [
+    5,
+    1.0,
+    1.0
+   ],
+   "Danh sách": [
+    7,
+    0.7142857142857143,
+    0.5714285714285714
+   ],
+   "Một học bổng": [
+    18,
+    0.9444444444444444,
+    0.9444444444444444
+   ]
+  },
+  "Reranker 20": {
+   "Tất cả": [
+    42,
+    0.8809523809523809,
+    0.7996031746031746
+   ],
+   "So sánh": [
+    5,
+    1.0,
+    1.0
+   ],
+   "Nối tiếp": [
+    7,
+    0.5714285714285714,
+    0.29761904761904756
+   ],
+   "Lai": [
+    5,
+    1.0,
+    1.0
+   ],
+   "Danh sách": [
+    7,
+    0.7142857142857143,
+    0.5
+   ],
+   "Một học bổng": [
+    18,
+    1.0,
+    1.0
+   ]
+  },
+  "Chat cũ": {
+   "Tất cả": [
+    42,
+    0.047619047619047616,
+    0.016666666666666666
+   ],
+   "So sánh": [
+    5,
+    0.0,
+    0.0
+   ],
+   "Nối tiếp": [
+    7,
+    0.0,
+    0.0
+   ],
+   "Lai": [
+    5,
+    0.0,
+    0.0
+   ],
+   "Danh sách": [
+    7,
+    0.14285714285714285,
+    0.07142857142857142
+   ],
+   "Một học bổng": [
+    18,
+    0.05555555555555555,
+    0.011111111111111112
+   ]
+  }
+ },
+ "misses": [
+  [
+   "g005",
+   "Danh sách",
+   "không reranker, reranker 8, reranker 20",
+   "đoạn đúng không có trong 20 ứng viên"
+  ],
+  [
+   "g023",
+   "Nối tiếp",
+   "không reranker, reranker 8, reranker 20",
+   "đoạn đúng đứng thứ 16/20 ứng viên; câu nối tiếp không nêu tên học bổng và lượt này không viết lại câu"
+  ],
+  [
+   "g035",
+   "Một học bổng",
+   "không reranker, reranker 8",
+   "đoạn đúng đứng thứ 10/20 ứng viên"
+  ],
+  [
+   "g052",
+   "Danh sách",
+   "không reranker, reranker 8, reranker 20",
+   "đoạn đúng không có trong 20 ứng viên"
+  ],
+  [
+   "g117",
+   "Nối tiếp",
+   "không reranker, reranker 8, reranker 20",
+   "đoạn đúng đứng thứ 16/20 ứng viên; câu nối tiếp không nêu tên học bổng và lượt này không viết lại câu"
+  ],
+  [
+   "g129",
+   "Nối tiếp",
+   "không reranker, reranker 8, reranker 20",
+   "đoạn đúng đứng thứ 19/20 ứng viên; câu nối tiếp không nêu tên học bổng và lượt này không viết lại câu"
+  ]
+ ],
+ "ruleMisses": [
+  [
+   "Trả danh sách học bổng khác (không tìm theo tên)",
+   14,
+   "g002, g005, g008, g013, g015, g033, g035, g040, g048, g086, g088, g100, g111, g120"
+  ],
+  [
+   "Không nhận ra là câu về học bổng, trả câu hướng dẫn cố định",
+   25,
+   "g004, g006, g010, g020, g023, g031, g034, g041, g052, g053, g055, g069, g074, g076, g087, g092, g093, g101, g109, g110, g113, g115, g117, g125, g129"
+  ],
+  [
+   "Bộ lọc không ra học bổng nào",
+   1,
+   "g019"
+  ]
+ ],
+ "judge": [
+  [
+   "g002",
+   "GPA tối thiểu 3.5/4.0, IELTS tối thiểu 6.0.",
+   "correct",
+   "không",
+   "1.00",
+   "khớp"
+  ],
+  [
+   "g002",
+   "GPA tối thiểu 3.0/4.0, IELTS tối thiểu 7.5 [1].",
+   "wrong",
+   "không",
+   "0.00",
+   "khớp"
+  ],
+  [
+   "g002",
+   "Hiện mình chưa có thông tin về điều này trong dữ liệu.",
+   "wrong",
+   "có",
+   "—",
+   "khớp"
+  ],
+  [
+   "g010",
+   "Chương trình nghiên cứu mùa hè toàn phần tại Kyoto University, kéo dài 9 tuần, bắt đầu từ …",
+   "correct",
+   "không",
+   "1.00",
+   "khớp"
+  ],
+  [
+   "g012",
+   "Khoảng 135 suất sau đại học mỗi năm, cho các ngành kinh tế, kinh doanh, quản lý, khoa học,…",
+   "correct",
+   "không",
+   "1.00",
+   "khớp"
+  ],
+  [
+   "g015",
+   "Đúng: hạn tuyển sinh 15/01/2027, hạn nộp học bổng 01/02/2027; khóa học bắt đầu tháng 8/202…",
+   "correct",
+   "không",
+   "1.00",
+   "khớp"
+  ],
+  [
+   "g019",
+   "Cả hai đều cho thạc sĩ và tiến sĩ. GKS (tên cũ KGSP) có 2000 suất toàn phần năm 2026, gồm …",
+   "correct",
+   "không",
+   "1.00",
+   "khớp"
+  ],
+  [
+   "g023",
+   "Không kịp, hạn nộp là 31/12/2026 [1].",
+   "wrong",
+   "không",
+   "0.00",
+   "khớp"
+  ],
+  [
+   "g093",
+   "Hạn chưa công bố, học phí được miễn 80% và có vé máy bay [1].",
+   "partial",
+   "không",
+   "0.33",
+   "khớp"
+  ],
+  [
+   "g028",
+   "Hiện mình chưa có thông tin về điều này trong dữ liệu.",
+   "correct",
+   "có",
+   "—",
+   "khớp"
+  ],
+  [
+   "g028",
+   "Chevening hạn nộp 05/11/2026, IELTS 6.5 [1].",
+   "wrong",
+   "không",
+   "0.00",
+   "khớp"
+  ],
+  [
+   "g141",
+   "Mình không thấy học bổng này trong danh sách đang mở.",
+   "partial",
+   "có",
+   "—",
+   "khớp"
+  ]
+ ],
+ "latency": null,
+ "usage": [
+  [
+   "Hiểu câu hỏi",
+   22,
+   19631,
+   11091
+  ],
+  [
+   "Trả lời",
+   3,
+   6300,
+   1914
+  ]
+ ],
+ "dev": {
+  "progress": {
+   "generate": [
+    3,
+    47
+   ],
+   "judge": [
+    2,
+    47
+   ],
+   "rerank": [
+    15,
+    47
+   ],
+   "retrieve": [
+    15,
+    47
+   ],
+   "understand": [
+    22,
+    47
+   ]
+  }
+ }
+}
