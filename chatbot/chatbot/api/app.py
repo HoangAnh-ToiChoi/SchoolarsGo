@@ -1,3 +1,5 @@
+import asyncio
+import contextlib
 import logging
 import time
 from collections.abc import AsyncIterator, Callable
@@ -51,7 +53,34 @@ def create_app(
     deps = deps or make_chat_deps(settings)
     graph = build_graph(deps)
     queue = ChatQueue(max_waiting=settings.max_waiting)
-    app = FastAPI(title="ScholarsGo Chatbot", version="1", docs_url=None, redoc_url=None, openapi_url=None)
+    warmer = deps.warmer
+    if warmer:
+        warmer.is_busy = lambda: len(queue) > 0
+
+    @contextlib.asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        task = asyncio.create_task(warmer.run()) if warmer else None
+        yield
+        if task:
+            task.cancel()
+
+    def warm_if_signed(request: Request) -> None:
+        """Express ký /health khi có người mở trang chat. Gọi không ký (giám sát) thì không làm ấm."""
+        try:
+            skew = settings.signature_max_skew_seconds
+            verify_signature(settings.key, request.headers, b"", clock(), skew)
+        except ApiError:
+            return
+        warmer.request()
+
+    app = FastAPI(
+        lifespan=lifespan,
+        title="ScholarsGo Chatbot",
+        version="1",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
     app.state.queue = queue
     register_errors(app)
 
@@ -70,12 +99,16 @@ def create_app(
             yield format_sse(stream_error(code))
         finally:
             await queue.leave(ticket)
+            if warmer:
+                warmer.note_chat()
             metrics.finish()
             if deps.record_turn:
                 await deps.record_turn(body, metrics)
 
     @app.get("/health", response_model=HealthResponse)
-    def health() -> HealthResponse:
+    async def health(request: Request) -> HealthResponse:
+        if warmer:
+            warm_if_signed(request)
         return HealthResponse(ok=True, queueLength=len(queue), model=deps.model)
 
     @app.post("/v1/chat")

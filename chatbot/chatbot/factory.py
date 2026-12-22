@@ -27,6 +27,8 @@ def make_chat_deps(settings: Settings) -> Deps:
         reranker=make_reranker(settings),
         database_url=database_url,
         variant=settings.chat_variant,
+        warm_interval=settings.warm_interval_seconds,
+        warm_window=settings.warm_window_seconds,
     )
     return build_live_deps(parts)
 

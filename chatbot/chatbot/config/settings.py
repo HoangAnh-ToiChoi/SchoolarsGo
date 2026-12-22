@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     internal_key: str = ""
     hf_dataset_repo: str = ""
     encode_device: str | None = None
+    # Giữ bge-m3 trong RAM (retrieval/warmer.py): chu kỳ (giây, 0 = tắt), thời lượng sau lượt chat cuối
+    warm_interval_seconds: float = Field(default=30.0, ge=0)
+    warm_window_seconds: float = Field(default=1800.0, ge=0)
     # Thiết kế mục 7: tối đa 3 người chờ, đầy thì Express chuyển chế độ cơ bản
     max_waiting: int = 3
     signature_max_skew_seconds: int = 60

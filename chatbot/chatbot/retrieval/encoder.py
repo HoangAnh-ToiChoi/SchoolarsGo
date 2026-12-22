@@ -3,6 +3,7 @@
 import hashlib
 import math
 import re
+import threading
 import unicodedata
 from dataclasses import dataclass
 from typing import Protocol
@@ -70,16 +71,19 @@ class BgeM3Encoder:
         self._model = BGEM3FlagModel(path, use_fp16=device not in (None, "cpu"), devices=device)
         self._batch_size = batch_size
         self.name = f"{BGE_M3_REPO}@{BGE_M3_REVISION[:12]}"
+        # Lượt làm ấm và lượt chat ở hai thread: không cho cùng chạy trên một model
+        self._lock = threading.Lock()
 
     def encode(self, texts: list[str]) -> list[Encoded]:
-        output = self._model.encode(
-            texts,
-            batch_size=self._batch_size,
-            max_length=BGE_M3_MAX_TOKENS,
-            return_dense=True,
-            return_sparse=True,
-            return_colbert_vecs=False,
-        )
+        with self._lock:
+            output = self._model.encode(
+                texts,
+                batch_size=self._batch_size,
+                max_length=BGE_M3_MAX_TOKENS,
+                return_dense=True,
+                return_sparse=True,
+                return_colbert_vecs=False,
+            )
         return [
             Encoded(
                 dense=l2_normalize([float(value) for value in dense]),

@@ -16,6 +16,7 @@ from chatbot.retrieval.encoder import Encoder
 from chatbot.retrieval.rag_live import make_search_rag
 from chatbot.retrieval.rerank import Reranker
 from chatbot.retrieval.sql_tools import make_search_sql
+from chatbot.retrieval.warmer import Warmer
 from chatbot.schemas.chat import Doc, Understanding
 from chatbot.telemetry.metrics import timed, timed_stream
 from chatbot.telemetry.store import make_record_turn
@@ -32,6 +33,8 @@ class LiveParts:
     reranker: Reranker
     database_url: str
     variant: str = "baseline"
+    warm_interval: float = 0.0
+    warm_window: float = 0.0
 
 
 def with_metrics(deps: Deps) -> Deps:
@@ -52,6 +55,9 @@ def build_live_deps(parts: LiveParts) -> Deps:
     async def rerank(understanding: Understanding, docs: list[Doc]) -> list[Doc]:
         return await parts.reranker.rerank(understanding.rewrittenVi, docs)
 
+    warmer = (
+        Warmer(parts.encoder.encode, parts.warm_interval, parts.warm_window) if parts.warm_interval else None
+    )
     deps = Deps(
         model=parts.chat.name,
         understand=make_understand(parts.chat, fallback=mock.understand),
@@ -60,5 +66,6 @@ def build_live_deps(parts: LiveParts) -> Deps:
         rerank=rerank,
         complete=make_complete(parts.chat),
         record_turn=make_record_turn(connect, parts.chat.name, parts.variant),
+        warmer=warmer,
     )
     return with_metrics(deps)
