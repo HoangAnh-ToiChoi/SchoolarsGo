@@ -1,0 +1,830 @@
+{
+  "uid": "chatbotTurns",
+  "title": "Chatbot: số đo mỗi lượt",
+  "description": "Đọc bảng turn_metrics (Postgres local của chatbot) bằng role chỉ đọc grafana_reader.",
+  "tags": [
+    "chatbot"
+  ],
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "variant",
+        "label": "Variant",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "chatbotPostgres"
+        },
+        "query": "SELECT DISTINCT variant FROM turn_metrics ORDER BY 1",
+        "definition": "SELECT DISTINCT variant FROM turn_metrics ORDER BY 1",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Số lượt",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS value FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Chữ đầu p50",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float) AS value FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Chữ đầu p95",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT percentile_cont(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float) AS value FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Tổng p95",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT percentile_cont(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float) AS value FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Lượt lỗi",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FILTER (WHERE (intent IS NULL OR error_code IS NOT NULL)) AS value FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Lần bị 429",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT coalesce(sum(rate_limited), 0) AS value FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Độ trễ từng node p50",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(created_at, $__interval), n.node AS metric,\n  percentile_cont(0.5) WITHIN GROUP (ORDER BY (latency_ms->>n.node)::float) AS value\nFROM turn_metrics CROSS JOIN unnest(ARRAY['understand', 'sql', 'rag', 'rerank', 'generate']) AS n(node)\nWHERE $__timeFilter(created_at) AND variant IN ($variant) AND latency_ms->>n.node IS NOT NULL\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": true,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "retrieve = sql + rag (cộng dồn nếu một lượt gọi nhiều lần). Node không chạy trong lượt thì không tính."
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Độ trễ từng node p95",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(created_at, $__interval), n.node AS metric,\n  percentile_cont(0.95) WITHIN GROUP (ORDER BY (latency_ms->>n.node)::float) AS value\nFROM turn_metrics CROSS JOIN unnest(ARRAY['understand', 'sql', 'rag', 'rerank', 'generate']) AS n(node)\nWHERE $__timeFilter(created_at) AND variant IN ($variant) AND latency_ms->>n.node IS NOT NULL\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": true,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "retrieve = sql + rag (cộng dồn nếu một lượt gọi nhiều lần). Node không chạy trong lượt thì không tính."
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Chữ đầu (TTFT) và tổng p50 / p95",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(created_at, $__interval),\n  percentile_cont(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float) AS \"chữ đầu p50\",\n  percentile_cont(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float) AS \"chữ đầu p95\",\n  percentile_cont(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float) AS \"tổng p50\",\n  percentile_cont(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float) AS \"tổng p95\"\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": true,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Tính từ lúc bắt đầu lượt, gồm cả thời gian chờ hàng đợi (Quyết định tạm 29)."
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "A/B: tổng p95 theo variant",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(created_at, $__interval), variant AS metric,\n  percentile_cont(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float) AS value\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant)\n  AND (SELECT count(DISTINCT variant) FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)) > 1\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": true,
+            "lineWidth": 2
+          },
+          "noValue": "Chưa có dữ liệu: cần ít nhất 2 variant trong khoảng thời gian"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Chỉ hiện khi có từ 2 variant (CHAT_VARIANT) trở lên."
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Token vào / ra trung bình mỗi lượt",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(created_at, $__interval),\n  avg(tokens_in) AS \"vào\", avg(tokens_out) AS \"ra\"\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": true,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Lấy từ usage của API LLM; server không trả usage thì 0."
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Token theo ngày (giờ VN)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('day', created_at AT TIME ZONE 'Asia/Ho_Chi_Minh') AT TIME ZONE 'Asia/Ho_Chi_Minh' AS time,\n  sum(tokens_in) AS \"vào\", sum(tokens_out) AS \"ra\"\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Số lần gọi tool mỗi lượt",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(created_at, $__interval),\n  avg(tool_calls) AS \"tool / lượt (sql + rag)\",\n  avg(CASE WHEN latency_ms ? 'sql' THEN 1 ELSE 0 END) AS \"tỷ lệ lượt gọi sql\",\n  avg(CASE WHEN latency_ms ? 'rag' THEN 1 ELSE 0 END) AS \"tỷ lệ lượt gọi rag\"\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": true,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "tool_calls chỉ có tổng sql + rag; tách sql / rag theo việc lượt có độ trễ của node đó (không đếm số lần)."
+    },
+    {
+      "id": 14,
+      "type": "barchart",
+      "title": "Phân bố số lần gọi tool",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT tool_calls::text AS \"số lần gọi\", count(*) AS \"lượt\"\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY tool_calls\nORDER BY tool_calls"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "xField": "số lần gọi",
+        "orientation": "vertical",
+        "legend": {
+          "showLegend": false
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "piechart",
+      "title": "Tỷ lệ intent",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 28,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT coalesce(intent, '(lỗi)') AS intent, count(*) AS \"lượt\"\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1\nORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "pieType": "pie",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "percent"
+          ]
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Lượt lỗi theo loại",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(created_at, $__interval),\n  coalesce(error_code, 'không rõ (trước migration 004)') AS metric, count(*) AS value\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant) AND (intent IS NULL OR error_code IS NOT NULL)\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1
+          },
+          "noValue": "Không có lượt lỗi"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Lượt hỏng giữa chừng (intent = null). error_code = tên lớp lỗi, ghi từ migration 004."
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Lần LLM trả 429",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(created_at, $__interval), sum(rate_limited) AS \"429\"\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Groq gói free giới hạn token / phút; client chờ retry-after rồi gọi lại. Ghi từ migration 004."
+    },
+    {
+      "id": 18,
+      "type": "table",
+      "title": "So sánh A/B theo variant",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT variant, string_agg(DISTINCT model, ', ') AS model, count(*) AS \"lượt\",\n  round(percentile_cont(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float)::numeric) AS \"chữ đầu p50 (ms)\",\n  round(percentile_cont(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float)::numeric) AS \"chữ đầu p95 (ms)\",\n  round(percentile_cont(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float)::numeric) AS \"tổng p50 (ms)\",\n  round(percentile_cont(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float)::numeric) AS \"tổng p95 (ms)\",\n  round(avg(tokens_in)) AS \"token vào TB\", round(avg(tokens_out)) AS \"token ra TB\",\n  round(avg(tool_calls), 2) AS \"tool / lượt\",\n  round(100.0 * count(*) FILTER (WHERE (intent IS NULL OR error_code IS NOT NULL)) / count(*), 1) AS \"% lỗi\",\n  sum(rate_limited) AS \"429\"\nFROM turn_metrics\nWHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY variant\nHAVING (SELECT count(DISTINCT variant) FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)) > 1\nORDER BY variant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có dữ liệu: cần ít nhất 2 variant trong khoảng thời gian"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "So hai variant chỉ công bằng khi cùng model và cùng bộ câu hỏi; cột model để kiểm."
+    }
+  ]
+}
