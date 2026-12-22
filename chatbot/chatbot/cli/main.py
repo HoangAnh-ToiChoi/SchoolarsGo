@@ -9,6 +9,7 @@ from chatbot.cli import (
     eval_compare,
     eval_loop,
     evaluate,
+    expand,
     hub,
     index,
     llm,
@@ -24,6 +25,7 @@ from chatbot.cli import (
 )
 
 COMMANDS = (
+    expand,
     merge_data,
     serve,
     migrate,

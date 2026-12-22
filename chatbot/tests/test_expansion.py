@@ -1,0 +1,115 @@
+"""Nguồn mở rộng: bản thu thập chỉ là một ý kiến, code kiểm lại trên trang gốc. Học bổng trong test là bịa."""
+
+import json
+from datetime import date
+
+from chatbot.cli import expand
+from chatbot.cli.main import main
+from chatbot.crawl.fetch import cache_name
+from chatbot.enrich.expansion import (
+    approve_record,
+    availability,
+    by_urgency,
+    page_urls,
+    quote_status,
+    to_item,
+)
+from chatbot.enrich.record import Extracted
+
+SITE = "https://vega.example/"
+APPLY = "https://vega.example/apply"
+QUOTE = "Scholarship applications close on 12.01.2027."
+TEXT = f"VEGA Master\n{QUOTE}\nStudents from all countries may apply."
+TODAY = date(2026, 12, 23)
+
+
+def collected(**changes) -> dict:
+    base = {
+        "scholarshipId": "s1",
+        "title": "Erasmus Mundus VEGA: Joint Master in Very Long Names of Things",
+        "officialUrl": SITE,
+        "deadlines": [{"kind": "application", "date": "2027-01-12", "appliesTo": ""}],
+        "benefits": ["Học phí"],
+        "evidence": {
+            "deadlines": [{"url": APPLY, "quote": QUOTE}],
+            "degrees": [{"url": "https://www.eacea.ec.europa.eu/x", "quote": "VEGA"}],
+            "benefits": [{"url": APPLY, "quote": "Tuition is covered."}],
+        },
+    }
+    return {**base, **changes}
+
+
+def result(day="2027-01-12") -> dict:
+    evidence = {"deadlines": [{"url": APPLY, "quote": QUOTE}]}
+    run = Extracted(deadlines=[{"kind": "application", "date": day}], evidence=evidence).model_dump(
+        mode="json"
+    )
+    return {"scholarshipId": "s1", "title": "x", "raw": run, "second": run, "kept": run, "issues": []}
+
+
+def test_pages_come_from_the_programme_not_the_catalogue():
+    assert page_urls(collected()) == [SITE, APPLY]
+
+
+def test_quotes_are_compared_with_the_real_page():
+    status = quote_status(collected(), {APPLY: TEXT})
+    assert status == {"deadlines": "ok", "degrees": "noPage", "benefits": "notFound"}
+
+
+def test_value_agreed_by_everyone_is_approved_and_unproven_text_is_labelled():
+    item = to_item(collected(), {SITE: TEXT, APPLY: TEXT}, {SITE: "ok"})
+    record = approve_record(collected(recurring=True), result(), item)
+    assert record["fields"]["deadlines"]["status"] == "autoApproved"
+    assert record["texts"]["benefits"] == {"value": ["Học phí"], "quoteVerified": False}
+    # recurring không có câu trích trên trang thì coi như chưa rõ
+    assert record["recurring"] is None
+
+
+def test_deadline_that_differs_from_the_collected_one_waits_for_a_person():
+    item = to_item(collected(), {APPLY: TEXT}, {SITE: "HTTP 403"})
+    other = collected(deadlines=[{"kind": "application", "date": "2027-01-15", "appliesTo": ""}])
+    field = approve_record(other, result(), item)["fields"]["deadlines"]
+    assert field["status"] == "pending" and field["why"] == "hạn khác với bản thu thập"
+
+
+def test_press_page_never_proves_a_value():
+    item = to_item(collected(sourceKind="press"), {APPLY: TEXT}, {})
+    assert approve_record(collected(), result(), item)["fields"]["deadlines"]["status"] == "pending"
+
+
+def test_nearest_deadline_goes_first():
+    late = collected(scholarshipId="s2", deadlines=[{"kind": "application", "date": "2027-03-01"}])
+    past = collected(scholarshipId="s0", deadlines=[{"kind": "application", "date": "2026-05-01"}])
+    assert [r["scholarshipId"] for r in by_urgency([past, late, collected()], TODAY)] == ["s1", "s2", "s0"]
+
+
+def test_availability():
+    assert availability(["2026-05-01", "2027-01-12"], None, TODAY) == "open"
+    assert availability(["2026-05-01"], True, TODAY) == "reopening"
+    assert availability(["2026-05-01"], None, TODAY) == "closed"
+    assert availability([], True, TODAY) == "unknown"
+
+
+def test_commands_end_to_end(tmp_path, monkeypatch):
+    monkeypatch.setattr(expand, "PAGES", tmp_path / "pages")
+    monkeypatch.setattr(expand, "OUT", tmp_path / "crawl")
+    monkeypatch.setattr(expand, "INPUT", tmp_path / "expansionInput.json")
+    (tmp_path / "pages").mkdir()
+    (tmp_path / "pages" / f"{cache_name(APPLY)}.html").write_text(
+        "<body><h1>VEGA Master</h1>" + "".join(f"<p>{line}</p>" for line in TEXT.split("\n")) + "</body>"
+    )
+
+    async def no_network(urls):
+        return {SITE: {"status": "skipped", "reason": "HTTP 403"}, APPLY: {"status": "ok"}}
+
+    monkeypatch.setattr(expand, "crawl", no_network)
+    source, facts = tmp_path / "erasmus.json", tmp_path / "facts.json"
+    source.write_text(json.dumps([collected()]), encoding="utf-8")
+    facts.write_text(json.dumps({"results": [result()]}), encoding="utf-8")
+    main(["expandInput", "--in", str(source)])
+    sheet = tmp_path / "sheet.html"
+    main(["expandApprove", "--in", str(source), "--results", str(facts), "--sheet", str(sheet)])
+    (record,) = json.loads((tmp_path / "crawl" / "approvedExpansion.json").read_text(encoding="utf-8"))
+    assert record["fields"]["deadlines"]["value"][0]["date"] == "2027-01-12" and sheet.exists()
+    # Văn bản trang bên thứ ba không được lọt vào thư mục commit
+    assert "Students from all countries" not in (tmp_path / "crawl" / "expansionScan.json").read_text()
