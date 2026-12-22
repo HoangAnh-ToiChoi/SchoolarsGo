@@ -9,7 +9,14 @@ from chatbot.data.programs import PENDING_SQL, load_programs, review_programs
 from chatbot.data.sync_db import sync_rows
 from chatbot.graph.routing import choose_branch
 from chatbot.nodes.generate import number_docs, sources_of
-from chatbot.retrieval.programs import UNVERIFIED, asks_programs, page_doc, programs_query
+from chatbot.retrieval.programs import (
+    INCOMPLETE,
+    MAX_PROGRAMS,
+    UNVERIFIED,
+    asks_programs,
+    page_doc,
+    programs_query,
+)
 from chatbot.retrieval.sql_tools import run_tool
 from chatbot.schemas.chat import Understanding
 from tests.conftest import TODAY, fixture_id
@@ -32,10 +39,10 @@ def program(name: str = "MSc Data Science", tuition: float = 24000, degree: str 
     }  # fmt: skip
 
 
-def page(*programs, sha: str = "h1", ids=(SCHOLARSHIP,)) -> dict:
+def page(*programs, sha: str = "h1", ids=(SCHOLARSHIP,), partial: bool = False) -> dict:
     return {
         "url": URL, "sha256": sha, "crawledAt": "2026-12-23T00:00:00+00:00",
-        "scholarshipIds": list(ids), "programs": list(programs),
+        "partial": partial, "scholarshipIds": list(ids), "programs": list(programs),
     }  # fmt: skip
 
 
@@ -45,6 +52,7 @@ def db_row(**changes) -> dict:
         "degree": "Master", "tuition": 24000, "currency": "GBP", "tuition_period": "year", "intake": None,
         "min_ielts": 6.5, "min_gpa": 75, "gpa_scale": 100, "deadline": datetime(2026, 6, 30),
         "requirements": None, "source_url": URL, "crawled_at": datetime(2026, 12, 23), "needs_review": True,
+        "page_partial": False,
     }  # fmt: skip
     return values | changes
 
@@ -188,3 +196,18 @@ def test_programs_follow_the_named_scholarship_unless_it_has_expired(database, s
             "UPDATE scholarships SET deadline = '2026-01-01' WHERE id::text = %s", [SCHOLARSHIP]
         )
     assert run_tool(database, ask(question, "rag"), TODAY) == []
+
+
+def test_partial_list_is_announced_to_the_model(database):
+    whole = page_doc([db_row()], TODAY)
+    assert INCOMPLETE not in whole.text
+    assert INCOMPLETE in page_doc([db_row(page_partial=True)], TODAY).text
+    question = ask("có ngành nào", scholarshipId=SCHOLARSHIP)
+    load(database, page(program()))
+    assert INCOMPLETE not in run_tool(database, question, TODAY)[-1].text
+    # Nạp lại cùng trang, cùng giá trị: cờ vẫn được cập nhật
+    load(database, page(program(), partial=True))
+    assert INCOMPLETE in run_tool(database, question, TODAY)[-1].text
+    # Nhiều hơn số chương trình một thẻ chứa được thì cũng là chưa đủ
+    load(database, page(*(program(f"MSc Field{n}") for n in range(MAX_PROGRAMS + 1)), sha="h2"))
+    assert INCOMPLETE in run_tool(database, question, TODAY)[-1].text

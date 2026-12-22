@@ -17,14 +17,14 @@ VALUE_COLUMNS = (
 )  # fmt: skip
 COLUMNS = (
     "scholarship_id", "source_url", "program_name", "degree", *VALUE_COLUMNS, "evidence", "page_sha256",
-    "crawled_at", "extract_model",
+    "page_partial", "crawled_at", "extract_model",
 )  # fmt: skip
 INSERT_SQL = f"INSERT INTO programs ({', '.join(COLUMNS)}) VALUES ({', '.join(['%s'] * len(COLUMNS))})"
 UPDATE_SQL = (
     f"UPDATE programs SET {', '.join(f'{column} = %s' for column in COLUMNS)}, "
     "needs_review = true, reviewed_at = NULL, rejected_at = NULL WHERE id = %s"
 )
-SEEN_SQL = "UPDATE programs SET page_sha256 = %s, crawled_at = %s WHERE id = %s"
+SEEN_SQL = "UPDATE programs SET page_sha256 = %s, page_partial = %s, crawled_at = %s WHERE id = %s"
 RECHECK_SQL = "UPDATE programs SET needs_review = true, reviewed_at = NULL WHERE id = %s"
 EXISTING_SQL = (
     f"SELECT id, program_name, degree, {', '.join(VALUE_COLUMNS)}, page_sha256, needs_review, rejected_at "
@@ -83,7 +83,8 @@ def load_page(cursor: psycopg.Cursor, scholarship_id: str, page: dict, model: st
         values, row = row_values(program), old.pop(_key(program["name"], degree), None)
         params = (
             scholarship_id, page["url"], program["name"], degree, *values.values(),
-            json.dumps(program["evidence"], ensure_ascii=False), page["sha256"], page["crawledAt"], model,
+            json.dumps(program["evidence"], ensure_ascii=False), page["sha256"], page["partial"],
+            page["crawledAt"], model,
         )  # fmt: skip
         if row is None:
             cursor.execute(INSERT_SQL, params)
@@ -92,7 +93,7 @@ def load_page(cursor: psycopg.Cursor, scholarship_id: str, page: dict, model: st
         judged = not row["needs_review"] or row["rejected_at"] is not None
         same = all(_plain(row[column]) == _plain(value) for column, value in values.items())
         if same or (judged and row["page_sha256"] == page["sha256"]):
-            cursor.execute(SEEN_SQL, (page["sha256"], page["crawledAt"], row["id"]))
+            cursor.execute(SEEN_SQL, (page["sha256"], page["partial"], page["crawledAt"], row["id"]))
             done["kept"] += 1
         else:
             cursor.execute(UPDATE_SQL, (*params, row["id"]))
