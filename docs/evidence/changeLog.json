@@ -555,6 +555,21 @@
   "nhanXet": "So với mốc: hit@5 +11,9 điểm (khoảng tin cậy 95% +2,4 đến +21,4; hơn 5 câu, kém 0; McNemar p = 0,06). Số câu đúng hoàn toàn 36/47 so với 38/47 ở mốc, khác biệt không có ý nghĩa (p = 0,69). So với chat cũ: hit@5 92,9% so với 4,8%. Chi phí 0,119 USD cả lượt, 0,00085 USD mỗi câu trả lời."
  },
  {
+  "ngayGio": "23/12/2026 04:00",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Hỏi học bổng đã qua hạn: trả đúng học bổng kèm trạng thái đã hết hạn (cấu hình đề xuất khóa)",
+  "lyDo": "g141 hỏi học bổng Warwick đã hết hạn, chatbot lấy học bổng Warwick khác và nói chưa công bố hạn",
+  "truoc": "devCountry: độ đúng 85,1%, faithfulness 96,3%, xử lý đúng câu không có đáp án 4/5, hit@5 92,9%",
+  "sau": "devFinal: độ đúng 91,5%, faithfulness 99,6% (n=41), xử lý đúng câu không có đáp án 5/5, từ chối nhầm 2/42, hit@5 92,9%, MRR@10 0,909; chữ đầu p50 1,7 s, p95 9,8 s",
+  "soMau": "47 câu, chỉ 1 câu đổi dữ liệu đầu vào",
+  "duLieu": "goldset dev, dữ liệu v1 (136 chunk)",
+  "thamSo": "gpt-oss-20b, không reranker, giám khảo qwen3.8-27b, chung kết quả hiểu câu hỏi của lượt mốc",
+  "commit": "466e0c6, 3796973; kết quả ed29816",
+  "file": "chatbot/eval/results/devFinal (lượt trung gian: devExpired)",
+  "trangThai": "Đã đo",
+  "nhanXet": "Chỉ một câu đổi đầu vào mà độ đúng tăng 6,4 điểm, nên phần lớn mức tăng là dao động giữa các lượt sinh. Lượt trung gian được 89,4%. So với mốc: đúng hoàn toàn 41/47 so với 38/47 (p = 0,45, chưa có ý nghĩa). Thêm thước đo xử lý đúng câu không có đáp án trước khi chạy test; thước từ chối đúng giữ nguyên (4/5). Chi phí 0,120 USD cả lượt."
+ },
+ {
   "ngayGio": "Chưa chạy",
   "giaiDoan": "Training",
   "thayDoi": "LoRA viết lại câu hỏi",
