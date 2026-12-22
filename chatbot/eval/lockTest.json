@@ -1,0 +1,92 @@
+{
+ "approved": {
+  "by": "chủ dự án",
+  "at": "2026-12-23 03:56 giờ VN",
+  "choice": "Khóa và chạy test"
+ },
+ "codeCommit": "ed29816",
+ "config": {
+  "pipelineHash": "92deb8d75578",
+  "llm": "openai/gpt-oss-20b",
+  "temperature": 0.3,
+  "reasoningEffort": "mặc định",
+  "promptHash": "7506fedced0d",
+  "encoderRevision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "corpusHash": "19027a329f40",
+  "corpusChunks": 136,
+  "goldsetHash": "973bb06e56e9",
+  "judge": "qwen/qwen3.8-27b",
+  "judgeVersion": 2,
+  "judgePromptHash": "bf13e9077f6f",
+  "variant": "none",
+  "system": "rag",
+  "raw": false
+ },
+ "notes": {
+  "reranker": "tắt (variant none)",
+  "sql": "tìm theo tên, ưu tiên đúng nước, học bổng đã qua hạn trả kèm trạng thái",
+  "llmMaxTokens": "mặc định của Groq",
+  "understand": "chạy mới trên test, không dùng lại của lượt nào"
+ },
+ "data": {
+  "scholarships": 102,
+  "scholarshipsSha256": "da4a827228d212d56c133a5d176263d4c2444dc0e7ca6d0b1151d02c0a9c4600",
+  "chunks": 136,
+  "indexedScholarships": 80,
+  "chunksSha256": "4d525c725081e5c9b3c985e7ca367b18962753a543a0f8b36eb2b999cd69761a",
+  "collection": "scholarsgo"
+ },
+ "goldset": {
+  "sha256": "973bb06e56e9dcbeb0633103b83b2f728b5b13c993bed37df67628de02d190ce",
+  "split": "test",
+  "items": 96,
+  "withScholarship": 83,
+  "mustRefuse": 14
+ },
+ "thresholds": {
+  "hit5": {
+   "min": 0.85
+  },
+  "correctness": {
+   "min": 0.8
+  },
+  "faithfulness": {
+   "min": 0.95
+  },
+  "handled": {
+   "min": 0.9
+  },
+  "wrongRefusal": {
+   "max": 0.1
+  },
+  "errors": {
+   "max": 0
+  }
+ },
+ "reportOnly": [
+  "refused",
+  "mrr10",
+  "recall5",
+  "factsOk",
+  "độ trễ p50 / p95",
+  "chi phí"
+ ],
+ "definitions": {
+  "hit5": "câu có học bổng đúng, học bổng đúng nằm trong 5 học bổng đầu đưa vào prompt; ignoreIds bị rút ra trước khi tính",
+  "correctness": "trung bình của đúng 1, một phần 0,5, sai 0 trên mọi câu",
+  "faithfulness": "trung bình tỷ lệ khẳng định có nguồn, trên câu có khẳng định",
+  "handled": "câu phải từ chối: từ chối, hoặc câu đã hết hạn được chấm đúng",
+  "wrongRefusal": "câu có đáp án mà từ chối",
+  "errors": "câu lỗi + câu chưa chấm + câu chưa chạy"
+ },
+ "analysis": {
+  "baseline": "testRule: chat cũ theo luật, cùng 96 câu, cùng dữ liệu, cùng giám khảo",
+  "paired": "evalCompare testFinal testRule: McNemar chính xác hai phía cho hit@5 và câu đúng hoàn toàn; bootstrap theo câu 10.000 lần, seed 20261222, khoảng tin cậy 95%; tách theo loại câu",
+  "subgroups": "chỉ mô tả, không kết luận vì mỗi loại ít câu"
+ },
+ "rules": [
+  "Chạy một lần. Lỗi hạ tầng thì chỉ chạy câu còn thiếu hoặc câu lỗi, và ghi lại.",
+  "Không sửa code, prompt, goldset hay ngưỡng sau khi thấy điểm test.",
+  "Câu trả lời rỗng tính là lỗi."
+ ]
+}
