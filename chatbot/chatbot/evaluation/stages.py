@@ -7,6 +7,7 @@ máy 8 GB nạp bge-m3 và reranker cùng lúc thì swap. "Hôm nay" luôn là a
 import time
 from datetime import date
 
+from chatbot.config.settings import COLLECTION
 from chatbot.graph import mock
 from chatbot.graph.routing import RETRIEVAL_INTENTS, needs_sql
 from chatbot.llm.answer import make_complete
@@ -61,7 +62,9 @@ def raw_understanding(item: dict) -> dict:
             "rateLimited": 0, "tokens": [0, 0]}  # fmt: skip
 
 
-async def retrieve_item(item: dict, understanding: Understanding, encoder, qdrant, connect) -> dict:
+async def retrieve_item(
+    item: dict, understanding: Understanding, encoder, qdrant, connect, collection: str = COLLECTION
+) -> dict:
     row = {"id": item["id"], "sqlDocs": [], "candidates": [], "sqlMs": 0.0, "ragMs": 0.0}
     if needs_sql(understanding):
         today, start = date.fromisoformat(item["asOf"]), time.perf_counter()
@@ -69,7 +72,7 @@ async def retrieve_item(item: dict, understanding: Understanding, encoder, qdran
         row["sqlDocs"], row["sqlMs"] = [doc.model_dump() for doc in docs], elapsed_ms(start)
     if understanding.intent in ("rag", "hybrid"):
         start = time.perf_counter()
-        docs = await make_search_rag(encoder, qdrant)(request_of(item), understanding)
+        docs = await make_search_rag(encoder, qdrant, collection=collection)(request_of(item), understanding)
         row["candidates"], row["ragMs"] = [doc.id for doc in docs], elapsed_ms(start)
     return row
 

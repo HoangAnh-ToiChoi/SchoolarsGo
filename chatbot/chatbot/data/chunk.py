@@ -6,7 +6,7 @@ from pathlib import Path
 
 from chatbot.data.clean import CLEAN_VERSION, SCHOLARSHIP_BLOCKS, CleanedScholarship
 from chatbot.data.key_info import KEY_INFO_BLOCK, KEY_INFO_LABEL, key_info_text
-from chatbot.schemas.data import Chunk
+from chatbot.schemas.data import Chunk, ScholarshipRow
 
 # ~300 token tiếng Việt: đủ một khối điều kiện thường gặp, prompt 4–5 đoạn vẫn vừa ngân sách prefill (mục 8)
 MAX_CHUNK_CHARS = 1200
@@ -46,6 +46,11 @@ def split_long(text: str, limit: int = MAX_CHUNK_CHARS) -> list[str]:
     return [part.strip() for part in parts if part.strip()]
 
 
+def card_url(row: ScholarshipRow) -> str:
+    """Thẻ nguồn mở trang chi tiết trong app (quyết định tạm 6); chưa có trang đó thì mở trang chính thức."""
+    return row.public_url or f"/scholarships/{row.slug or row.id}"
+
+
 def _scholarship_chunk(item: CleanedScholarship, block_id: str, label: str, body: str) -> Chunk:
     row = item.row
     return Chunk(
@@ -53,8 +58,7 @@ def _scholarship_chunk(item: CleanedScholarship, block_id: str, label: str, body
         kind="scholarship",
         text=f"{item.title}{BREADCRUMB}{label}\n\n{body}",
         title=item.title,
-        # Thẻ nguồn mở trang chi tiết trong app (quyết định tạm 6)
-        url=f"/scholarships/{row.slug or row.id}",
+        url=card_url(row),
         scholarshipId=row.id,
         slug=row.slug,
         country=row.country,

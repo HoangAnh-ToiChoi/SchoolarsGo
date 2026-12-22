@@ -3,6 +3,9 @@ from pydantic import Field
 from chatbot.schemas.base import ContractModel
 from chatbot.schemas.chat import DocKind
 
+# Học bổng cho nhiều bậc ghi "Bachelor, Master" trong một cột
+DEGREE_SEPARATOR = ", "
+
 
 class ScholarshipRow(ContractModel):
     """Một dòng JSONL của backend/scripts/exportScholarships.js (cùng định dạng route nội bộ Phần 2)."""
@@ -32,6 +35,10 @@ class ScholarshipRow(ContractModel):
     is_active: bool = True
     admin_locked_at: str | None = None
     updated_at: str
+    # Chỉ có ở bản dữ liệu đã làm giàu. key_info: đoạn "Thông tin chính" dựng sẵn, đủ mọi hạn kèm phạm vi;
+    # public_url: link thẻ nguồn của học bổng chưa có trang trong app
+    key_info: str | None = None
+    public_url: str | None = None
 
 
 class Chunk(ContractModel):

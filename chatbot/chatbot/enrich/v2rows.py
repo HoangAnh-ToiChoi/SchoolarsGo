@@ -1,4 +1,4 @@
-"""Bản ghi đã duyệt (mergeData) → dòng học bổng và chunk của index v2.
+"""Bản ghi đã duyệt (mergeData) → dòng học bổng của bản v2.
 
 Quy tắc: giá trị đã duyệt thắng giá trị của v1; giá trị đang chờ duyệt không bao giờ vào đây. Học bổng của v1
 chưa có giá trị nào được duyệt vẫn giữ nguyên dữ liệu v1, vì đó là thứ chatbot đang phục vụ.
@@ -7,15 +7,18 @@ chưa có giá trị nào được duyệt vẫn giữ nguyên dữ liệu v1, v
 import re
 from datetime import date
 
-from chatbot.data.key_info import DEGREES
+from chatbot.data.key_info import DEGREES, key_info_text
+from chatbot.enrich.expansion import availability
 from chatbot.enrich.normalize import gpa_on_four
-from chatbot.schemas.data import Chunk, ScholarshipRow
+from chatbot.schemas.data import DEGREE_SEPARATOR, ScholarshipRow
 
 DEGREE_NAMES = {**DEGREES, "Postdoc": "Sau tiến sĩ", "NonDegree": "Chương trình không cấp bằng"}
 TEXTS = ("eligibility", "requirements", "benefits")
 LINKS = ("applicationUrl", "officialUrl")
 MAX_VALUES = 8
 DECIDED = ("approved", "autoApproved")
+UNKNOWN_DEADLINE = "chưa có hạn đã kiểm, xem trang chính thức"
+MACHINE_CHECKED = "máy đối chiếu với trang nguồn, người chưa đọc lại"
 
 
 def flatten(record: dict, about: dict) -> dict:
@@ -88,52 +91,95 @@ def last_deadline(record: dict) -> str | None:
     return max(general or [item["date"] for item in days], default=None)
 
 
+def reopening_line(record: dict, about: dict, today: date) -> str | None:
+    """Kỳ này đã đóng nhưng trang chính thức nói còn kỳ sau: vẫn giới thiệu, ghi rõ là chưa nộp được."""
+    last = last_deadline(record)
+    if availability([last] if last else [], about.get("recurring"), today) != "reopening":
+        return None
+    day = date.fromisoformat(last).strftime("%d/%m/%Y")
+    return f"kỳ trước đã đóng ngày {day}; trang chính thức cho biết còn kỳ sau, chưa công bố hạn mới"
+
+
+def usable(record: dict, about: dict, today: date) -> bool:
+    """Học bổng mới có nên vào bản v2: phải có trang chính thức, người Việt nộp được, và có điều để nói.
+
+    `about`: bản thu thập + kết quả duyệt. Hạn thu thập đã qua mà máy chưa xác nhận thì chờ người, không giới
+    thiệu như đang mở.
+    """
+    if not record.get("officialUrl") or record.get("eligibleForVietnam") is False:
+        return False
+    collected = [item["date"] for item in about.get("collected") or [] if item["kind"] == "application"]
+    if not record.get("deadlines") and collected and max(collected) < today.isoformat():
+        return False
+    facts = ("deadlines", "degrees", "amounts", "minIelts", "minGpa", "cycle", "eligibleForVietnam")
+    return any(record.get(name) for name in facts) or bool(verified_texts(about.get("texts") or {}))
+
+
+def verified_texts(texts: dict) -> dict[str, str]:
+    """Câu viết lại chỉ được dùng khi câu trích của nó có nguyên văn trên trang."""
+    return {
+        name: "\n".join(f"- {line}" for line in texts[name]["value"])
+        for name in TEXTS
+        if texts.get(name, {}).get("quoteVerified")
+    }
+
+
 def _single(items: list | None):
     return items[0] if items and len(items) == 1 else None
 
 
-def to_row(record: dict, old: dict | None, texts: dict, today: date) -> ScholarshipRow:
-    base = {name: value for name, value in (old or {}).items() if name in ScholarshipRow.model_fields}
-    fresh = {
-        "id": record["scholarshipId"], "title": record["title"], "deadline": last_deadline(record),
-        "intake": record.get("cycle"), "application_url": record.get("applicationUrl"),
-        "country": record.get("country"), "provider": record.get("provider"),
-        "source_url": record.get("officialUrl"),
+def _columns(record: dict) -> dict:
+    """Cột để lọc bằng SQL: mỗi cột một giá trị, đủ mọi giá trị nằm ở key_info."""
+    columns = {
+        "deadline": last_deadline(record), "intake": record.get("cycle"),
+        "application_url": record.get("applicationUrl"), "country": record.get("country"),
+        "provider": record.get("provider"), "source_url": record.get("officialUrl"),
     }  # fmt: skip
     if record.get("degrees"):
-        only = _single(record["degrees"])
-        fresh["degree"] = only if only in ("Bachelor", "Master", "PhD") else "Any"
+        columns["degree"] = DEGREE_SEPARATOR.join(record["degrees"])
     if gpa := _single(record.get("minGpa")):
-        fresh["min_gpa"] = gpa_on_four(gpa["value"], gpa.get("scale"))
+        columns["min_gpa"] = gpa_on_four(gpa["value"], gpa.get("scale"))
     if ielts := _single(record.get("minIelts")):
-        fresh["min_ielts"] = ielts["value"]
+        columns["min_ielts"] = ielts["value"]
     amount = _single(record.get("amounts"))
     if amount and amount["unit"] != "%":
-        fresh |= {"amount": amount["value"], "currency": amount["unit"]}
-    if not record.get("country") and record["title"].startswith("Erasmus Mundus"):
-        # Học ở nhiều nước: "International" là giá trị bộ lọc nước luôn giữ lại
-        fresh["country"] = "International"
-    for name in TEXTS:
-        # Câu viết lại chỉ được dùng khi câu trích của nó có nguyên văn trên trang
-        if texts.get(name, {}).get("quoteVerified"):
-            fresh[name] = "\n".join(f"- {line}" for line in texts[name]["value"])
-    merged = base | {name: value for name, value in fresh.items() if value is not None}
-    merged.setdefault("updated_at", today.isoformat())
-    return ScholarshipRow(**merged)
+        columns |= {"amount": amount["value"], "currency": amount["unit"]}
+    return {name: value for name, value in columns.items() if value is not None}
 
 
-def finish_chunk(chunk: Chunk, record: dict | None, in_app: bool) -> Chunk:
-    """Ghi dòng đầy đủ vào "Thông tin chính"; học bổng chưa có trong app thì thẻ nguồn mở trang chính thức."""
-    if record is None:
-        return chunk
-    changes = {}
-    if chunk.chunkId.endswith("#keyInfo"):
-        text = chunk.text
-        for label, value in key_lines(record).items():
-            line = f"{label}: {value}"
-            pattern = re.compile(rf"^{re.escape(label)}: .*$", re.M)
-            text = pattern.sub(lambda _, line=line: line, text) if pattern.search(text) else f"{text}\n{line}"
-        changes["text"] = text
-    if not in_app and chunk.sourceUrl:
-        changes["url"] = chunk.sourceUrl
-    return chunk.model_copy(update=changes)
+def to_row(record: dict, old: dict | None, about: dict, today: date) -> ScholarshipRow:
+    """`about`: phần ngoài mergeData, gồm `raw` (giá trị đã duyệt), `texts`, `recurring`, `collected`."""
+    values = {name: value for name, value in (old or {}).items() if name in ScholarshipRow.model_fields}
+    # Người đã xác nhận trang không ghi thì xóa giá trị cũ của v1, không giữ lại một con số sai
+    raw = about.get("raw") or {}
+    for name, column in (("deadlines", "deadline"), ("minGpa", "min_gpa"), ("minIelts", "min_ielts")):
+        if raw.get(name) == []:
+            values[column] = None
+    values |= _columns(record) | verified_texts(about.get("texts") or {})
+    values |= {
+        "id": record["scholarshipId"], "title": record["title"],
+        "updated_at": f"{today.isoformat()}T00:00:00Z",
+        # Người Việt không nộp được thì không giới thiệu
+        "is_active": values.get("is_active", True) and record.get("eligibleForVietnam") is not False,
+    }  # fmt: skip
+    if old is None:
+        values["public_url"] = record["officialUrl"]
+    lines = key_lines(record)
+    if reopening := reopening_line(record, about, today):
+        # Hạn cũ không còn là hạn nộp: để trống cho luật "còn mở", câu chữ nói rõ kỳ trước đã đóng
+        values["deadline"], lines["Hạn nộp"] = None, reopening
+    elif old is None and not record.get("deadlines"):
+        lines["Hạn nộp"] = UNKNOWN_DEADLINE
+    if record.get("reviewStatus") == "autoApproved":
+        lines["Kiểm dữ liệu"] = MACHINE_CHECKED
+    row = ScholarshipRow(**values)
+    return row.model_copy(update={"key_info": overlay(key_info_text(row, row.title), lines)})
+
+
+def overlay(text: str, lines: dict[str, str]) -> str:
+    """Thay dòng cùng nhãn, thiếu thì thêm vào cuối."""
+    for label, value in lines.items():
+        line = f"{label}: {value}"
+        pattern = re.compile(rf"^{re.escape(label)}: .*$", re.M)
+        text = pattern.sub(lambda _, line=line: line, text) if pattern.search(text) else f"{text}\n{line}"
+    return text

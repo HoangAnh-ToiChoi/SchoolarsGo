@@ -17,6 +17,7 @@ COLUMNS = (
     "id", "slug", "title", "provider", "country", "university", "degree", "field_of_study", "amount",
     "currency", "coverage", "deadline", "intake", "language", "min_gpa", "min_ielts", "summary",
     "eligibility", "requirements", "benefits", "application_url", "source_url", "is_active", "updated_at",
+    "key_info", "public_url",
 )  # fmt: skip
 UPSERT_SQL = (
     f"INSERT INTO scholarships ({', '.join(COLUMNS)}) VALUES ({', '.join(['%s'] * len(COLUMNS))}) "

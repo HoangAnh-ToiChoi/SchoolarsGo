@@ -118,6 +118,11 @@ def text_hash(text: str) -> str:
     return hashlib.sha256(_paragraph_key(text).encode()).hexdigest()
 
 
+def is_curated(row: ScholarshipRow) -> bool:
+    """Học bổng từ nguồn mở rộng: chữ ngắn do mình viết lại, đã gộp trùng theo tên."""
+    return row.public_url is not None
+
+
 def clean_scholarship(row: ScholarshipRow) -> CleanedScholarship:
     blocks: dict[str, str] = {}
     seen_paragraphs: set[str] = set()
@@ -133,7 +138,7 @@ def clean_scholarship(row: ScholarshipRow) -> CleanedScholarship:
                 seen_paragraphs.add(paragraph_key)
                 paragraphs.append(paragraph)
         cleaned = "\n\n".join(paragraphs)
-        if len(cleaned) >= MIN_BLOCK_CHARS:
+        if len(cleaned) >= (1 if is_curated(row) else MIN_BLOCK_CHARS):
             blocks[key] = cleaned
     kept_chars = sum(len(text) for text in blocks.values())
     too_short = kept_chars < MIN_TOTAL_CHARS
@@ -142,7 +147,7 @@ def clean_scholarship(row: ScholarshipRow) -> CleanedScholarship:
         row=row,
         title=clean_text(row.title),
         blocks=blocks,
-        needsReview=too_short or mostly_removed,
+        needsReview=not is_curated(row) and (too_short or mostly_removed),
         contentHash=text_hash("\n".join(blocks.values())),
     )
 
@@ -152,8 +157,10 @@ def dedupe(items: list[CleanedScholarship]) -> tuple[list[CleanedScholarship], l
     kept: dict[str, CleanedScholarship] = {}
     dropped: list[CleanedScholarship] = []
     for item in sorted(items, key=lambda x: (x.row.updated_at, x.row.id), reverse=True):
-        if item.blocks and item.contentHash in kept:
+        # Các học bổng cùng một quỹ hay ghi quyền lợi y hệt nhau: không coi là đăng lại
+        key = item.row.id if is_curated(item.row) else item.contentHash
+        if item.blocks and key in kept:
             dropped.append(item)
         else:
-            kept[item.contentHash] = item
+            kept[key] = item
     return list(kept.values()), dropped

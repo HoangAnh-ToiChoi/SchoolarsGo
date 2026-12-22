@@ -3,14 +3,21 @@ from pathlib import Path
 
 from chatbot import factory
 from chatbot.cli.paths import CHUNKS, REPORT, SCHOLARSHIPS, VECTORS
-from chatbot.config.settings import get_settings, require
+from chatbot.config.settings import Settings, get_settings, require
 from chatbot.data.changes_client import ChangesClient, SyncError
 from chatbot.data.export_reader import read_rows
 from chatbot.data.sync_api import IndexPaths, PostgresStore, pull_changes, refresh_index
 from chatbot.data.sync_db import sync_rows
 
 
+def refuse_enriched(settings: Settings) -> None:
+    """Kéo từ Express sẽ ghi đè giá trị đã duyệt của bản làm giàu: bản đó dựng lại bằng buildV2 + loadV2."""
+    if settings.data_version:
+        raise SystemExit(f"Bản {settings.data_version} không cập nhật từ Express")
+
+
 def run(args: argparse.Namespace) -> None:
+    refuse_enriched(get_settings())
     if args.source == "api":
         run_api(args)
         return

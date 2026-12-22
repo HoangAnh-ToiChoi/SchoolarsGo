@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from chatbot.cli.evaluate import GOLDSET, add_run_options
+from chatbot.cli.evaluate import add_run_options
 from chatbot.cli.paths import DATA_DIR
 from chatbot.evaluation.loop import EvalLoop, LoopState, stamp, stop_loop
 from chatbot.evaluation.store import RunStore, read_jsonl
@@ -31,7 +31,7 @@ def eval_command(args: argparse.Namespace) -> list[str]:
         "--results",
         str(args.results),
     ]
-    options += ["--system", args.system]
+    options += ["--system", args.system, "--goldset", str(args.goldset)]
     return [sys.executable, "-m", "chatbot.cli", "eval", *options]
 
 
@@ -39,7 +39,7 @@ def work(args: argparse.Namespace, state: LoopState) -> None:
     held = state.lock()
     if held is None:
         sys.exit("evalLoop đang chạy rồi")
-    total = sum(item["split"] == args.split for item in read_jsonl(GOLDSET))
+    total = sum(item["split"] == args.split for item in read_jsonl(args.goldset))
     store = RunStore(args.results / args.name)
     loop = EvalLoop(
         eval_command(args), lambda: stage_counts(store, total), args.batch, args.pause, store.folder, stamp

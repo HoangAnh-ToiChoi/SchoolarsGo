@@ -45,6 +45,8 @@ def _translated(value: str | None, names: dict[str, str]) -> str | None:
 
 
 def key_info_text(row: ScholarshipRow, title: str) -> str:
+    if row.key_info:
+        return row.key_info
     amount = f"{_number(row.amount)} {row.currency or ''}".strip() if row.amount is not None else None
     fields = [
         ("Đơn vị cấp", row.provider if len(row.provider or "") <= MAX_PROVIDER_CHARS else None),

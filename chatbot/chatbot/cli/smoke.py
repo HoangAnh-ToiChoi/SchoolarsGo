@@ -19,13 +19,15 @@ def encode(args: argparse.Namespace) -> None:
 
 def search(args: argparse.Namespace) -> None:
     index_encoders = {row["encoder"] for row in read_vectors(args.vectors).values()}
-    client = factory.make_qdrant(get_settings())
+    settings = get_settings()
+    client, name = factory.make_qdrant(settings), settings.collection
     for number, (query, encoder, vector) in enumerate(read_queries(args.queries), start=1):
         # Câu hỏi và chỉ mục phải cùng encoder, cùng revision: lệch thì điểm vô nghĩa
         if encoder not in index_encoders:
             raise SystemExit(f"Câu hỏi encode bằng {encoder}, chỉ mục dùng {sorted(index_encoders)}")
         print(f"\n{number}. {query}")
-        for rank, (chunk, score) in enumerate(hybrid_search_scored(client, vector, limit=args.limit), 1):
+        found = hybrid_search_scored(client, vector, limit=args.limit, name=name)
+        for rank, (chunk, score) in enumerate(found, 1):
             block = chunk.chunkId.split("#")[-1]
             print(f"   {rank}. {score:.4f}  [{chunk.kind}/{block}] {chunk.title}")
 

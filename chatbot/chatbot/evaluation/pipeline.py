@@ -3,12 +3,8 @@
 Máy 8 GB: gọi mỗi giai đoạn bằng một lệnh riêng (--stages) để tiến trình thoát là nhả hết model.
 """
 
-from functools import partial
-
-import psycopg
-
 from chatbot import factory
-from chatbot.config.settings import Settings, require
+from chatbot.config.settings import Settings
 from chatbot.evaluation.judge import judge_item
 from chatbot.evaluation.quota import PacedChat
 from chatbot.evaluation.runner import pending, run_stage
@@ -59,12 +55,15 @@ class EvalPipeline:
         if not pending(ready, self.store, "retrieve"):
             return
         encoder, qdrant = factory.make_encoder(self.settings), factory.make_qdrant(self.settings)
-        connect = partial(psycopg.connect, require(self.settings.database_url, "DATABASE_URL"))
+        connect = factory.connector(self.settings)
         # Lần đầu gánh thời gian nạp trọng số lên GPU: chạy nháp để số đo là lúc model đã ấm
         encoder.encode(["khởi động"])
 
         async def job(item: dict) -> dict:
-            return await retrieve_item(item, self._understanding(item), encoder, qdrant, connect)
+            understanding = self._understanding(item)
+            return await retrieve_item(
+                item, understanding, encoder, qdrant, connect, self.settings.collection
+            )
 
         await run_stage(ready, self.store, "retrieve", job, self.wait)
 

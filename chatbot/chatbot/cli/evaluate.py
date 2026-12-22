@@ -25,10 +25,9 @@ from chatbot.llm.client import TEMPERATURE
 from chatbot.llm.prompt import ANSWER_SYSTEM_PROMPT
 from chatbot.llm.understand_prompt import UNDERSTAND_SYSTEM_PROMPT
 from chatbot.retrieval.encoder import BGE_M3_REVISION
-from chatbot.retrieval.qdrant_store import COLLECTION
+from chatbot.retrieval.qdrant_store import chunk_of
 from chatbot.retrieval.rag_live import chunk_doc
 from chatbot.retrieval.rerank import BGE_RERANKER_REVISION
-from chatbot.schemas.data import Chunk
 
 STAGES = ("understand", "retrieve", "rerank", "generate", "judge")
 GOLDSET = Path("eval/goldset.jsonl")
@@ -44,8 +43,8 @@ def digest(text: str) -> str:
 
 
 def load_corpus(settings: Settings) -> dict:
-    points, _ = factory.make_qdrant(settings).scroll(COLLECTION, limit=10_000, with_payload=True)
-    docs = [chunk_doc(Chunk.model_validate(point.payload)) for point in points]
+    points, _ = factory.make_qdrant(settings).scroll(settings.collection, limit=10_000, with_payload=True)
+    docs = [chunk_doc(chunk_of(point.payload)) for point in points]
     return {doc.id: doc.model_dump() for doc in sorted(docs, key=lambda doc: doc.id)}
 
 
@@ -66,9 +65,10 @@ def run_config(args: argparse.Namespace, settings: Settings, corpus: dict) -> di
         "split": args.split,
         "raw": args.raw,
         "variant": args.variant,
-        "goldsetHash": digest(GOLDSET.read_text(encoding="utf-8")),
+        "goldsetHash": digest(args.goldset.read_text(encoding="utf-8")),
         "corpusHash": digest(json.dumps(corpus, sort_keys=True)),
         "corpusChunks": len(corpus),
+        "dataVersion": settings.data_version or "v1",
         "encoderRevision": BGE_M3_REVISION,
         "rerankerRevision": BGE_RERANKER_REVISION,
         "llm": settings.llm_model,
@@ -96,8 +96,8 @@ async def run_stages(args: argparse.Namespace, pipeline: EvalPipeline, settings:
         await pipeline.judge(make_judge_chat(settings, args.judge_model))
 
 
-def load_items(split: str) -> list[dict]:
-    items = [item for item in read_jsonl(GOLDSET) if item["split"] == split]
+def load_items(args: argparse.Namespace) -> list[dict]:
+    items = [item for item in read_jsonl(args.goldset) if item["split"] == args.split]
     if not all(item["reviewed"] for item in items):
         sys.exit("Goldset còn câu chưa duyệt (reviewed: false)")
     return items
@@ -133,7 +133,7 @@ def run(args: argparse.Namespace) -> None:
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
     logging.getLogger("scholarsgo.eval").setLevel(logging.INFO)
     settings = get_settings()
-    items, store = load_items(args.split), open_store(args, settings)
+    items, store = load_items(args), open_store(args, settings)
     pipeline = EvalPipeline(items, store, settings, args.variant, args.wait, args.limit)
     status = 0
     try:
@@ -165,6 +165,7 @@ def add_run_options(parser: argparse.ArgumentParser, required: bool = True) -> N
         "--system", choices=("rag", "rule"), default="rag", help="rule = chat cũ không LLM, tạo bằng evalRule"
     )
     parser.add_argument("--results", type=Path, default=RESULTS)
+    parser.add_argument("--goldset", type=Path, default=GOLDSET, help="bộ câu hỏi, mặc định là bộ đã khóa")
 
 
 def register(commands: argparse._SubParsersAction) -> None:

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from chatbot import factory
 from chatbot.cli.paths import CHUNKS, DATA_DIR, REPORT, SCHOLARSHIPS, VECTORS
+from chatbot.cli.sync_db import refuse_enriched
 from chatbot.config.settings import get_settings, require
 from chatbot.data.changes_client import ChangesClient
 from chatbot.data.open_filter import vn_today
@@ -23,6 +24,7 @@ LOCK = DATA_DIR / "refresh.lock"
 
 def run(args: argparse.Namespace) -> None:
     settings = get_settings()
+    refuse_enriched(settings)
     summary = RunSummary(started_at=datetime.now(UTC), full_pull=is_full_day(vn_today(), args.full))
     try:
         with refresh_lock(LOCK), factory.connect_postgres(settings) as connection:

@@ -3,13 +3,11 @@
 import argparse
 import json
 import sys
-from functools import partial
 from pathlib import Path
 
-import psycopg
-
-from chatbot.cli.evaluate import RESULTS, add_run_options, load_items, open_store, summarize
-from chatbot.config.settings import get_settings, require
+from chatbot import factory
+from chatbot.cli.evaluate import GOLDSET, RESULTS, add_run_options, load_items, open_store, summarize
+from chatbot.config.settings import get_settings
 from chatbot.evaluation import score
 from chatbot.evaluation.compare import paired
 from chatbot.evaluation.metrics import grouped
@@ -22,10 +20,10 @@ METRICS = ("hit5", "mrr10", "recall5", "factsOk", "correct", "refused", "notRefu
 
 def run_rule(args: argparse.Namespace) -> None:
     settings, args.system, args.variant, args.raw = get_settings(), "rule", "none", False
-    items, store = load_items(args.split), open_store(args, settings)
+    items, store = load_items(args), open_store(args, settings)
     if store.rows("generate"):
         sys.exit(f"{args.name} đã có kết quả, đặt tên lượt khác")
-    write_rule_run(items, store, partial(psycopg.connect, require(settings.database_url, "DATABASE_URL")))
+    write_rule_run(items, store, factory.connector(settings))
     summary = summarize(items, store, "none")
     store.write_json("summary.json", summary)
     (store.folder / "report.md").write_text(render(args.name, summary), encoding="utf-8")
@@ -56,7 +54,8 @@ def run_compare(args: argparse.Namespace) -> None:
     split, other = (store.read_json("config.json")["split"] for store in (first, second))
     if split != other:
         sys.exit("hai lượt khác split")
-    items = load_items(split)
+    args.split = split
+    items = load_items(args)
     left, right = metric_values(items, first), metric_values(items, second)
     kinds = grouped(items, lambda item: item["kind"])
     result = {}
@@ -89,4 +88,5 @@ def register(commands: argparse._SubParsersAction) -> None:
     compare.add_argument("first")
     compare.add_argument("second")
     compare.add_argument("--results", type=Path, default=RESULTS)
+    compare.add_argument("--goldset", type=Path, default=GOLDSET)
     compare.set_defaults(handler=run_compare)

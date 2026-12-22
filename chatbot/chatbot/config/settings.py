@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+COLLECTION = "scholarsgo"
 Mode = Literal["mock", "live"]
 RerankMode = Literal["bge", "none"]
 JsonMode = Literal["json_schema", "json_object"]
@@ -19,6 +20,8 @@ class Settings(BaseSettings):
     key: str = Field(default="", validation_alias=AliasChoices("key", "CHATBOT_KEY"))
     database_url: str = ""
     qdrant_url: str = "http://127.0.0.1:6333"
+    # Bản dữ liệu đang dùng: trống là bản đồng bộ từ Express; "v2" là schema Postgres và collection riêng
+    data_version: str = Field(default="", pattern=r"^([a-z][a-z0-9]{0,15})?$")
     llm_base_url: str = "http://127.0.0.1:11434/v1"
     llm_model: str = ""
     llm_api_key: str = ""
@@ -46,6 +49,10 @@ class Settings(BaseSettings):
     max_waiting: int = 3
     signature_max_skew_seconds: int = 60
     max_body_bytes: int = 64_000
+
+    @property
+    def collection(self) -> str:
+        return f"{COLLECTION}_{self.data_version}" if self.data_version else COLLECTION
 
     @field_validator("hf_dataset_repo", mode="before")
     @classmethod

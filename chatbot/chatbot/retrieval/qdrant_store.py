@@ -5,11 +5,11 @@ from collections.abc import Iterable
 
 from qdrant_client import QdrantClient, models
 
+from chatbot.config.settings import COLLECTION
 from chatbot.retrieval.encoder import DENSE_SIZE, Encoded
 from chatbot.retrieval.fusion import RRF_K, rrf_fuse
-from chatbot.schemas.data import Chunk
+from chatbot.schemas.data import DEGREE_SEPARATOR, Chunk
 
-COLLECTION = "scholarsgo"
 PAYLOAD_INDEXES = ("country", "degree", "kind", "scholarshipId")
 CANDIDATES = 20
 UPSERT_BATCH = 256
@@ -37,6 +37,18 @@ def _sparse(encoded: Encoded) -> models.SparseVector:
     return models.SparseVector(indices=indices, values=[encoded.sparse[i] for i in indices])
 
 
+def _payload(chunk: Chunk) -> dict:
+    # Học bổng cho nhiều bậc ("Bachelor, Master"): Qdrant khớp từng phần tử khi payload là danh sách
+    degrees = (chunk.degree or "").split(DEGREE_SEPARATOR)
+    return {**chunk.model_dump(), "degree": degrees if len(degrees) > 1 else chunk.degree}
+
+
+def chunk_of(payload: dict) -> Chunk:
+    degree = payload.get("degree")
+    joined = DEGREE_SEPARATOR.join(degree) if isinstance(degree, list) else degree
+    return Chunk.model_validate({**payload, "degree": joined})
+
+
 def delete_sources(
     client: QdrantClient, scholarship_ids: Iterable[str], handbook: bool, name: str = COLLECTION
 ) -> None:
@@ -59,7 +71,7 @@ def upsert_chunks(
         models.PointStruct(
             id=point_id(chunk.chunkId),
             vector={"dense": encoded.dense, "sparse": _sparse(encoded)},
-            payload=chunk.model_dump(),
+            payload=_payload(chunk),
         )
         for chunk, encoded in zip(chunks, vectors, strict=True)
     ]
@@ -101,23 +113,31 @@ def hybrid_search_scored(
         limit=limit,
         with_payload=True,
     )
-    return [(Chunk.model_validate(point.payload), point.score) for point in result.points]
+    return [(chunk_of(point.payload), point.score) for point in result.points]
 
 
 def hybrid_search(
-    client: QdrantClient, query: Encoded, filters: dict[str, str] | None = None, limit: int = 5
+    client: QdrantClient,
+    query: Encoded,
+    filters: dict[str, str] | None = None,
+    limit: int = 5,
+    name: str = COLLECTION,
 ) -> list[Chunk]:
-    return [chunk for chunk, _ in hybrid_search_scored(client, query, filters, limit)]
+    return [chunk for chunk, _ in hybrid_search_scored(client, query, filters, limit, name=name)]
 
 
 def search_many(
-    client: QdrantClient, queries: list[Encoded], filters: dict[str, str] | None = None, limit: int = 5
+    client: QdrantClient,
+    queries: list[Encoded],
+    filters: dict[str, str] | None = None,
+    limit: int = 5,
+    name: str = COLLECTION,
 ) -> list[Chunk]:
     """Truy bằng nhiều câu (câu gốc, rewrittenVi, queryEn) rồi gộp RRF lần nữa ở phía code."""
     found: dict[str, Chunk] = {}
     rankings = []
     for query in queries:
-        chunks = hybrid_search(client, query, filters, limit=CANDIDATES)
+        chunks = hybrid_search(client, query, filters, limit=CANDIDATES, name=name)
         found.update((chunk.chunkId, chunk) for chunk in chunks)
         rankings.append([chunk.chunkId for chunk in chunks])
     return [found[chunk_id] for chunk_id in rrf_fuse(rankings)[:limit]]

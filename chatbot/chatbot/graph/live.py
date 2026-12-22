@@ -2,11 +2,10 @@
 
 import dataclasses
 from dataclasses import dataclass
-from functools import partial
 
-import psycopg
 from qdrant_client import QdrantClient
 
+from chatbot.config.settings import COLLECTION
 from chatbot.graph import mock
 from chatbot.graph.deps import Deps
 from chatbot.llm.answer import make_complete
@@ -15,7 +14,7 @@ from chatbot.llm.understand import make_understand
 from chatbot.retrieval.encoder import Encoder
 from chatbot.retrieval.rag_live import make_search_rag
 from chatbot.retrieval.rerank import Reranker
-from chatbot.retrieval.sql_tools import make_search_sql
+from chatbot.retrieval.sql_tools import Connect, make_search_sql
 from chatbot.retrieval.warmer import Warmer
 from chatbot.schemas.chat import Doc, Understanding
 from chatbot.telemetry.metrics import timed, timed_stream
@@ -31,7 +30,8 @@ class LiveParts:
     encoder: Encoder
     qdrant: QdrantClient
     reranker: Reranker
-    database_url: str
+    connect: Connect
+    collection: str = COLLECTION
     variant: str = "baseline"
     warm_interval: float = 0.0
     warm_window: float = 0.0
@@ -50,8 +50,6 @@ def with_metrics(deps: Deps) -> Deps:
 
 
 def build_live_deps(parts: LiveParts) -> Deps:
-    connect = partial(psycopg.connect, parts.database_url, connect_timeout=CONNECT_TIMEOUT)
-
     async def rerank(understanding: Understanding, docs: list[Doc]) -> list[Doc]:
         return await parts.reranker.rerank(understanding.rewrittenVi, docs)
 
@@ -61,11 +59,11 @@ def build_live_deps(parts: LiveParts) -> Deps:
     deps = Deps(
         model=parts.chat.name,
         understand=make_understand(parts.chat, fallback=mock.understand),
-        search_sql=make_search_sql(connect),
-        search_rag=make_search_rag(parts.encoder, parts.qdrant),
+        search_sql=make_search_sql(parts.connect),
+        search_rag=make_search_rag(parts.encoder, parts.qdrant, collection=parts.collection),
         rerank=rerank,
         complete=make_complete(parts.chat),
-        record_turn=make_record_turn(connect, parts.chat.name, parts.variant),
+        record_turn=make_record_turn(parts.connect, parts.chat.name, parts.variant),
         warmer=warmer,
     )
     return with_metrics(deps)

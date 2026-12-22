@@ -11,26 +11,28 @@ from datetime import date
 import psycopg
 from psycopg.rows import dict_row
 
+from chatbot.data.chunk import card_url
 from chatbot.data.key_info import key_info_text
 from chatbot.data.open_filter import EXPIRED_SQL, OPEN_SQL, vn_today
 from chatbot.retrieval.name_match import match_names
 from chatbot.retrieval.programs import asks_programs, programs_of
+from chatbot.retrieval.regions import countries_of
 from chatbot.schemas.chat import Doc, Filters, Understanding
-from chatbot.schemas.data import ScholarshipRow
+from chatbot.schemas.data import DEGREE_SEPARATOR, ScholarshipRow
 
 Connect = Callable[[], psycopg.Connection]
 SEARCH_LIMIT = 5
 KEY_COLUMNS = (
     "id", "slug", "title", "provider", "country", "university", "degree", "field_of_study", "amount",
     "currency", "coverage", "deadline", "intake", "language", "min_gpa", "min_ielts", "source_url",
-    "is_active", "updated_at",
+    "is_active", "updated_at", "key_info", "public_url",
 )  # fmt: skip
 # Cột chữ ghép thêm sau "Thông tin chính" theo từng hàm
 EXTRA_COLUMNS = {
     "deadline_of": (),
     "amount_of": ("benefits",),
     "requirements_of": ("eligibility", "requirements"),
-    "search_scholarships": ("summary",),
+    "search_scholarships": ("summary", "eligibility", "requirements", "benefits"),
 }
 EXTRA_LABELS = {
     "benefits": "Quyền lợi",
@@ -42,8 +44,8 @@ MAX_EXTRA_CHARS = 600
 EXPIRED_LABEL = "Hạn nộp: ĐÃ HẾT HẠN, không còn nhận hồ sơ. Hạn cũ là "
 # Học bổng "International" / "Any" nhận mọi nước / mọi bậc nên luôn khớp
 FILTER_SQL = {
-    "country": "(lower(country) = lower(%s) OR country = 'International')",
-    "degree": "(degree = %s OR degree = 'Any')",
+    "country": "(lower(country) = ANY(%s) OR country = 'International')",
+    "degree": f"(%s = ANY(string_to_array(degree, '{DEGREE_SEPARATOR}')) OR degree = 'Any')",
     "deadlineAfter": "deadline::date >= %s",
     "maxIelts": "(min_ielts IS NULL OR min_ielts <= %s)",
     "maxGpa": "(min_gpa IS NULL OR min_gpa <= %s)",
@@ -63,18 +65,22 @@ def by_id_query(tool: str, scholarship_id: str, today: date) -> tuple[str, list]
     return f"{_select(tool)} WHERE id::text = %s AND {OPEN_SQL} LIMIT 1", [scholarship_id, today]
 
 
+def _places(country: str) -> list[str]:
+    return [name.lower() for name in countries_of(country)]
+
+
 def search_query(filters: Filters, today: date, limit: int = SEARCH_LIMIT) -> tuple[str, list]:
     conditions, params = [OPEN_SQL], [today]
     for field, condition in FILTER_SQL.items():
         value = getattr(filters, field)
         if value is not None and value != "":
             conditions.append(condition)
-            params.append(value)
+            params.append(_places(value) if field == "country" else value)
     where, order = " AND ".join(conditions), "deadline ASC NULLS LAST, title"
     if filters.country:
         # Đúng nước được hỏi lên trước: xếp chung theo hạn thì bản "International" chiếm hết chỗ
-        order = f"(lower(country) = lower(%s)) DESC NULLS LAST, {order}"
-        params.append(filters.country)
+        order = f"(lower(country) = ANY(%s)) DESC NULLS LAST, {order}"
+        params.append(_places(filters.country))
     sql = f"{_select('search_scholarships')} WHERE {where} ORDER BY {order} LIMIT %s"
     return sql, [*params, limit]
 
@@ -134,7 +140,7 @@ def to_doc(record: dict, tool: str) -> Doc:
     return Doc(
         id=f"sql:{row.id}#{tool}",
         title=row.title,
-        url=f"/scholarships/{row.slug or row.id}",
+        url=card_url(row),
         updatedAt=row.updated_at,
         kind="scholarship",
         text="\n".join(parts),

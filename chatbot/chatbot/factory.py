@@ -1,5 +1,8 @@
 """Nơi duy nhất chọn bản mock / live theo CHATBOT_MODE và tạo client Postgres, Qdrant, LLM."""
 
+from collections.abc import Callable
+from functools import partial
+
 import psycopg
 from qdrant_client import QdrantClient
 
@@ -13,19 +16,22 @@ from chatbot.llm.ollama import OllamaChat
 from chatbot.retrieval.encoder import BgeM3Encoder, Encoder, MockEncoder
 from chatbot.retrieval.rerank import BgeReranker, KeepOrderReranker, Reranker
 
+CONNECT_TIMEOUT = 5
+
 
 def make_chat_deps(settings: Settings) -> Deps:
     if settings.mode == "mock":
         return MOCK_DEPS
     # Kiểm biến bắt buộc trước khi nạp model (bge-m3 ~2,3 GB): thiếu thì báo ngay, không chờ tải
     chat = make_chat_model(settings)
-    database_url = require(settings.database_url, "DATABASE_URL")
+    connect = connector(settings, connect_timeout=CONNECT_TIMEOUT)
     parts = LiveParts(
         chat=chat,
         encoder=make_encoder(settings),
         qdrant=make_qdrant(settings),
         reranker=make_reranker(settings),
-        database_url=database_url,
+        connect=connect,
+        collection=settings.collection,
         variant=settings.chat_variant,
         warm_interval=settings.warm_interval_seconds,
         warm_window=settings.warm_window_seconds,
@@ -77,5 +83,12 @@ def make_qdrant(settings: Settings) -> QdrantClient:
     return QdrantClient(url=settings.qdrant_url)
 
 
+def connector(settings: Settings, **options) -> Callable[[], psycopg.Connection]:
+    """Hàm mở kết nối đúng bản dữ liệu: bảng của bản đó đứng trước, số đo và nhật ký vẫn ở schema chung."""
+    if settings.data_version:
+        options["options"] = f"-c search_path={settings.data_version},public"
+    return partial(psycopg.connect, require(settings.database_url, "DATABASE_URL"), **options)
+
+
 def connect_postgres(settings: Settings) -> psycopg.Connection:
-    return psycopg.connect(require(settings.database_url, "DATABASE_URL"))
+    return connector(settings)()

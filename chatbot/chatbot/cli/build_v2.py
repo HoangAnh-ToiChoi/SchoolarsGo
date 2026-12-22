@@ -1,17 +1,28 @@
-"""Gộp học bổng đã làm sạch với nguồn mở rộng → chunk của index v2. Không đụng index đang phục vụ."""
+"""Bản dữ liệu v2: `buildV2` gộp học bổng đã làm sạch với nguồn mở rộng, `loadV2` nạp vào chỗ riêng.
+
+Không lệnh nào đụng bảng và collection đang phục vụ: loadV2 chỉ chạy khi DATA_VERSION có giá trị.
+"""
 
 import argparse
 import json
 from collections import Counter
 from pathlib import Path
 
+from chatbot import factory
 from chatbot.cli.crawl_pages import OUT
 from chatbot.cli.paths import DATA_DIR
+from chatbot.config.settings import get_settings
+from chatbot.data.load import load_index
 from chatbot.data.open_filter import vn_today
-from chatbot.data.prepare import prepare, write_chunks, write_report
+from chatbot.data.prepare import prepare, read_chunks, write_chunks, write_report
+from chatbot.data.sync_api import read_mirror, write_mirror
+from chatbot.db.versions import create_schema, replace_rows
 from chatbot.enrich.merge import merge_records, normalize_record
-from chatbot.enrich.v2rows import finish_chunk, flatten, restore_links, to_row
+from chatbot.enrich.v2rows import flatten, restore_links, to_row, usable
 from chatbot.schemas.data import ScholarshipRow
+
+V2 = DATA_DIR / "v2"
+ROWS = "scholarships.jsonl"
 
 
 def read(path: Path):
@@ -22,51 +33,82 @@ def plain_row(row: dict) -> ScholarshipRow:
     return ScholarshipRow(**{name: row[name] for name in ScholarshipRow.model_fields if name in row})
 
 
-def run(args: argparse.Namespace) -> None:
+def build_rows(old: dict, approved: list, expansion: list, collected: dict, today) -> dict[str, list]:
+    """`old`: học bổng v1 đang phục vụ theo id. Trả `rows`, cùng id các học bổng mới phải chờ người."""
+    extras = {item["scholarshipId"]: item for item in expansion}
+    flat = [flatten(record, old[record["scholarshipId"]]) for record in approved]
+    flat += [flatten(record, record) for record in expansion]
+    raw = {item["scholarshipId"]: item for item in flat}
+    merged = merge_records([normalize_record(item, item["sourceType"]) for item in flat])
+    rows, waiting = [], []
+    for record in merged:
+        key = record["scholarshipId"]
+        about = {
+            "raw": raw[key],
+            "texts": extras.get(key, {}).get("texts", {}),
+            "recurring": extras.get(key, {}).get("recurring"),
+            "collected": collected.get(key, {}).get("deadlines"),
+        }
+        shown = restore_links(record, raw[key])
+        if key not in old and not usable(shown, about, today):
+            waiting.append(key)
+            continue
+        rows.append(to_row(shown, old.get(key), about, today))
+    # Học bổng chưa lấy được trang nào: giữ nguyên dữ liệu v1
+    rows += [plain_row(row) for key, row in old.items() if key not in raw]
+    return {"rows": rows, "waiting": waiting}
+
+
+def build(args: argparse.Namespace) -> None:
     version, today = read(args.version), vn_today()
     served = {point["payload"]["scholarshipId"] for point in version["points"]}
     old = {row["id"]: row for row in version["scholarships"] if row["id"] in served}
     approved, expansion = read(args.approved), read(args.expansion)
-    texts = {record["scholarshipId"]: record["texts"] for record in expansion}
-    raw = [flatten(record, old[record["scholarshipId"]]) for record in approved]
-    # Học bổng mới chưa có giá trị nào được duyệt thì chưa có gì để trả lời
-    fresh = [flatten(record, record) for record in expansion]
-    raw += [record for record in fresh if record["reviewStatus"] != "pending"]
-    records = merge_records([normalize_record(item, item["sourceType"]) for item in raw])
-    sources = {item["scholarshipId"]: item for item in raw}
-    shown = [restore_links(record, sources[record["scholarshipId"]]) for record in records]
-    by_id = {record["scholarshipId"]: record for record in shown}
-    rows = [to_row(record, old.get(key), texts.get(key, {}), today) for key, record in by_id.items()]
-    # Học bổng chưa lấy được trang nào: giữ nguyên dữ liệu v1
-    rows += [plain_row(row) for key, row in old.items() if key not in sources]
+    collected = {item["scholarshipId"]: item for item in read(args.collected)}
+    built = build_rows(old, approved, expansion, collected, today)
+    rows = built["rows"]
     chunks, report = prepare(rows, args.handbook, today)
-    chunks = [
-        finish_chunk(chunk, by_id.get(chunk.scholarshipId), chunk.scholarshipId in old) for chunk in chunks
-    ]
     write_chunks(args.out / "chunks.parquet", chunks)
     write_report(args.out / "prepare.report.json", report)
-    (args.out / "merged.json").write_text(
-        json.dumps(records, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-    )
+    write_mirror(args.out / ROWS, {row.id: row for row in rows})
     indexed = {chunk.scholarshipId for chunk in chunks if chunk.scholarshipId}
-    decided = {key for key, record in by_id.items() if record["deadlines"]}
     summary = {
         "date": today.isoformat(),
         "cleaned": len(approved),
         "expansion": len(expansion),
-        "v1Only": len(old.keys() - sources.keys()),
-        "afterMerge": len(rows),
+        "waitingForPerson": len(built["waiting"]),
+        "rows": len(rows),
         "indexed": len(indexed),
         "indexedNew": len(indexed - old.keys()),
-        "indexedWithApprovedDeadline": len(indexed & decided),
-        "indexedWithAnyDeadline": len({chunk.scholarshipId for chunk in chunks if chunk.deadline}),
+        "indexedWithDeadline": len({chunk.scholarshipId for chunk in chunks if chunk.deadline}),
+        "reopening": sum("kỳ trước đã đóng" in (row.key_info or "") for row in rows),
         "closed": len(report.closedIds),
         "droppedDuplicates": len(report.duplicateIds),
         "chunks": dict(Counter(chunk.kind for chunk in chunks)),
         "handbookPages": len({chunk.chunkId.split("#")[0] for chunk in chunks if chunk.kind == "handbook"}),
-    }  # fmt: skip
+        "countries": dict(Counter(row.country for row in rows if row.id in indexed).most_common()),
+    }
     (OUT / "v2Build.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", "utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1))
+
+
+def load(args: argparse.Namespace) -> None:
+    settings = get_settings()
+    if not settings.data_version:
+        raise SystemExit("Đặt DATA_VERSION=v2: lệnh này không nạp vào bản đang phục vụ")
+    rows = list(read_mirror(args.data / ROWS).values())
+    base = settings.model_copy(update={"data_version": ""})
+    with factory.connect_postgres(base) as connection:
+        create_schema(connection, settings.data_version)
+    with factory.connect_postgres(settings) as connection, connection.cursor() as cursor:
+        count = replace_rows(cursor, rows)
+    client = factory.make_qdrant(settings)
+    # Dựng lại từ đầu: chunk của lần dựng trước không được sót
+    if client.collection_exists(settings.collection):
+        client.delete_collection(settings.collection)
+    chunks = read_chunks(args.data / "chunks.parquet")
+    loaded = load_index(client, chunks, args.data / "vectors.parquet", None, settings.collection)
+    print(f"{count} học bổng → schema {settings.data_version}, {loaded} chunk → {settings.collection}")
 
 
 def register(commands: argparse._SubParsersAction) -> None:
@@ -74,6 +116,10 @@ def register(commands: argparse._SubParsersAction) -> None:
     parser.add_argument("--version", type=Path, default=DATA_DIR / "versions/v1.json")
     parser.add_argument("--approved", type=Path, default=OUT / "approvedV2.json")
     parser.add_argument("--expansion", type=Path, default=OUT / "approvedExpansion.json")
+    parser.add_argument("--collected", type=Path, default=OUT / "expansion.json")
     parser.add_argument("--handbook", type=Path, default=Path("handbook"))
-    parser.add_argument("--out", type=Path, default=DATA_DIR / "v2")
-    parser.set_defaults(handler=run)
+    parser.add_argument("--out", type=Path, default=V2)
+    parser.set_defaults(handler=build)
+    parser = commands.add_parser("loadV2", help="nạp bản v2 vào schema và collection của DATA_VERSION")
+    parser.add_argument("--data", type=Path, default=V2)
+    parser.set_defaults(handler=load)
