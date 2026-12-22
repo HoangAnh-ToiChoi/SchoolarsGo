@@ -115,17 +115,66 @@ SPIKE_TABLE = [
     ("Kết luận (ngưỡng mục 8)", "gần đạt", "không đạt", "không đạt"),
 ]
 
+LIVE_CHECKS = [
+    ("Migration 027 + 028 (Supabase production)", ("22/12 00:27 · dry-run trước: chỉ 2 file chờ, chỉ thêm bảng / cột / "
+     "index; kiểm lại chỉ đọc: RLS bật, 3 cột đồng ý, client_message_id + index")),
+    ("Tunnel ngrok domain tĩnh → chatbot live", ("GET /health 200 · không ký / ký sai / lệch 10 phút → 401 · "
+     "body 3 MB → 413 · SSE có ký chạy từng phần qua tunnel")),
+    ("TTFT qua ngrok (máy còn RAM)", "ấm 2,0–2,4 s · lạnh (lần đầu nạp model) 42,7 s"),
+    ("SSE qua Vercel / Railway", f"{NOT_RUN}: trial Railway hết hạn, chờ chọn nơi chạy preview"),
+]
+
+E2E_TABLE = [
+    ("#", "Kịch bản (FE + Express + DB local, chatbot qua ngrok)", "Kết quả"),
+    ("1", "Chế độ AI có nguồn [n] bấm được", "Đạt (sửa thẻ <source> → [k]: d6d905e)"),
+    ("2", "Câu nối tiếp \"còn hạn nộp thì sao\"", "Đạt · TTFT 3,0 s"),
+    ("3", "Câu ngoài phạm vi", "Đạt · TTFT 1,2 s"),
+    ("4", "Người chưa đồng ý: chế độ cơ bản, không gọi laptop", "Đạt · 0,12 s"),
+    ("5", "Đồng ý rồi rút lại", "Đạt"),
+    ("6", "Tắt chatbot giữa lượt / tắt hẳn / bật lại", "Đạt · về cơ bản sau 0,3–0,5 s"),
+    ("7", "Thử lại cùng clientMessageId không lưu trùng", "Đạt · 1 dòng câu hỏi"),
+    ("8", "Xem và xóa hội thoại", "Đạt"),
+]
+
+E2E_IMAGES = [
+    ("01", "Hội thoại AI có nguồn [n], câu nối tiếp và một lượt chế độ cơ bản"),
+    ("02", "Câu trả lời AI có trích [1] và danh sách nguồn"),
+    ("03", "Đang chờ: bước chọn nguồn (rerank)"),
+    ("04", "Chế độ cơ bản sau khi rút lại đồng ý"),
+    ("05", "Hộp thoại đồng ý: ô bắt buộc, ô chia sẻ câu hỏi không tích sẵn"),
+    ("06", "Hộp thoại xác nhận xóa hội thoại"),
+    ("07", "Lượt bị ngắt khi tắt chatbot giữa chừng"),
+]
+
+LATENCY_TABLE = [
+    ("Câu (chatbot trực tiếp, đã tắt web stack)", "retrieve", "rerank", "Groq → chữ đầu", "TTFT"),
+    ("Chevening IELTS", "14,5 s", "29,3 s", "1,5 s", "46,3 s"),
+    ("Kỹ thuật ở Úc (sql)", "—", "—", "0,9 s", "2,9 s"),
+    ("Điều kiện MEXT", "17,7 s", "10,7 s", "2,2 s", "31,6 s"),
+    ("Thạc sĩ Hà Lan", "2,1 s", "9,2 s", "2,3 s", "15,0 s"),
+]
+
 PLACEHOLDERS = [
     ("Pipeline train (LoRA rewriter)", "Phần 5",
      "Ảnh cần chụp: cell cấu hình (model nền, rank, lr, epoch), nvidia-smi, biểu đồ loss, bảng so không viết lại / prompt / LoRA."),
-    ("Giao diện chat có số đo", "Phần 2",
-     "Ảnh cần chụp: câu trả lời có trích nguồn [n], câu nối tiếp, chế độ cơ bản khi laptop tắt, thời gian tới chữ đầu."),
     ("Dashboard Grafana: A/B hai phiên bản", "Phần 2/3",
      "Grafana trong docker-compose đọc bảng log chat ở Postgres local; so hai phiên bản theo điểm giám khảo và độ trễ."),
     ("Dashboard Grafana: độ trễ", "Phần 2/3", "Độ trễ từng bước understand → retrieve → rerank → generate, thời gian tới chữ đầu (p50, p95)."),
     ("Dashboard Grafana: token", "Phần 2/3", "Token vào / ra mỗi lượt và theo ngày."),
     ("Dashboard Grafana: số lần gọi tool", "Phần 2/3", "Số lần gọi hàm SQL và truy xuất RAG mỗi lượt, theo ý định."),
 ]
+
+
+def grid_table(doc, rows):
+    table = doc.add_table(rows=0, cols=len(rows[0]))
+    table.style = "Table Grid"
+    for index, row in enumerate(rows):
+        cells = table.add_row().cells
+        for cell, value in zip(cells, row, strict=True):
+            cell.text = value
+            if index == 0:
+                shade(cell, "EEF0FF")
+    doc.add_paragraph()
 
 
 def shade(cell, hex_fill):
@@ -194,17 +243,22 @@ def build() -> Path:
     figure(doc, HERE / "diagrams" / "06-spikeTtft.png", "Độ trễ theo model, vẽ từ JSON thật của lần chạy (cột p50, gạch p95).")
     figure(doc, HERE / "diagrams" / "07-spikeRam.png", "RAM Ollama, Python và swap cả máy, lấy mẫu mỗi giây (CSV thật).")
     key_value_table(doc, note_rows(SPIKE_NOTE), (4.5, 12.0))
-    grid = doc.add_table(rows=0, cols=4)
-    grid.style = "Table Grid"
-    for index, row in enumerate(SPIKE_TABLE):
-        cells = grid.add_row().cells
-        for cell, value in zip(cells, row, strict=True):
-            cell.text = value
-            if index == 0:
-                shade(cell, "EEF0FF")
-    doc.add_paragraph()
+    grid_table(doc, SPIKE_TABLE)
 
-    doc.add_heading("E. Mục chưa chạy (khung)", 1)
+    doc.add_heading("E. Nối thật (Phần 2, Đợt D) và chạy thử toàn luồng", 1)
+    doc.add_paragraph("22/12/2026 · laptop M2 8 GB · chatbot feat/chatbotPart1, Express + FE feat/chatAiExpress. "
+                      "Không ghi domain, host, khóa. Chi tiết: docs/evidence/2026-12-22-*.md.")
+    key_value_table(doc, LIVE_CHECKS)
+    doc.add_heading("Chạy thử 8 kịch bản trên laptop", 2)
+    grid_table(doc, E2E_TABLE)
+    for number, caption in E2E_IMAGES:
+        figure(doc, HERE / "images" / f"2026-12-22-laptop-e2eChatLocal-{number}.png", caption, 14.0)
+    doc.add_heading("Vì sao câu RAG chậm 15–50 s khi máy thiếu RAM", 2)
+    doc.add_paragraph("Swap cả máy 10,2 → 12,0 GB trong lúc đo; encode + rerank tỉ lệ với lượng swap mỗi câu. "
+                      "Groq chỉ 0,9–2,3 s, không có 429. Câu SQL luôn 1–3 s.")
+    grid_table(doc, LATENCY_TABLE)
+
+    doc.add_heading("F. Mục chưa chạy (khung)", 1)
     for title, part, guide in PLACEHOLDERS:
         doc.add_heading(title, 2)
         doc.add_paragraph(f"{NOT_RUN} — dự kiến {part}. {guide}")
