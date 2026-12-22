@@ -63,16 +63,17 @@ class Quote(BaseModel):
 class ModelOutput(BaseModel):
     """Khuôn ép cho model: phẳng hơn `Extracted` để grammar JSON đơn giản."""
 
-    degrees: list[Degree]
-    deadlines: list[Deadline]
+    # Danh sách không giới hạn thì model nhỏ có thể lặp một giá trị tới hết num_predict
+    degrees: list[Degree] = Field(max_length=6)
+    deadlines: list[Deadline] = Field(max_length=12)
     deadlineStatus: DeadlineStatus | None
     eligibility: list[str] = Field(max_length=8)
     requirements: list[str] = Field(max_length=8)
     benefits: list[str] = Field(max_length=8)
     eligibleForVietnam: bool | None
-    minIelts: list[Score]
-    minGpa: list[Score]
-    amounts: list[Amount]
+    minIelts: list[Score] = Field(max_length=8)
+    minGpa: list[Score] = Field(max_length=8)
+    amounts: list[Amount] = Field(max_length=12)
     fields: list[str] = Field(max_length=12)
     cycle: str | None
     applicationUrl: str | None
@@ -118,6 +119,14 @@ def ask(client: httpx.Client, model: str, messages: list[dict]) -> tuple[str, di
     usage = {"tokensIn": data.get("prompt_eval_count", 0), "tokensOut": data.get("eval_count", 0),
              "seconds": round(data.get("total_duration", 0) / 1e9, 1)}  # fmt: skip
     return data["message"]["content"], usage
+
+
+def on_gpu(client: httpx.Client, model: str) -> bool:
+    """Nạp model rồi hỏi Ollama phần nằm trong VRAM. Chạy bằng CPU thì mỗi lượt có thể quá 15 phút."""
+    body = {"model": model, "options": {"num_ctx": NUM_CTX}}
+    client.post("/api/generate", json=body).raise_for_status()
+    loaded = client.get("/api/ps").raise_for_status().json()["models"]
+    return any(item["size_vram"] >= item["size"] * 0.9 for item in loaded if item["name"] == model)
 
 
 def extract_one(client: httpx.Client, model: str, item: dict, retries: int = 1) -> dict:

@@ -8,7 +8,7 @@ from chatbot.cli.crawl_pages import OUT, PAGES
 from chatbot.cli.paths import DATA_DIR
 from chatbot.crawl.fetch import cache_name
 from chatbot.crawl.text import page_text
-from chatbot.enrich.extract import MAX_PAGE_CHARS, PROMPT_VERSION, extract_one, load_input
+from chatbot.enrich.extract import MAX_PAGE_CHARS, PROMPT_VERSION, extract_one, load_input, on_gpu
 from chatbot.enrich.grade import grade, total
 from chatbot.enrich.record import Extracted
 
@@ -29,20 +29,43 @@ def build_input(args: argparse.Namespace) -> None:
     print(f"{len(items)} học bổng → {args.out}")
 
 
+def finished(path: Path, model: str) -> list[dict]:
+    """Kết quả đã có của cùng model và prompt, để chạy lại thì làm tiếp."""
+    if not path.exists():
+        return []
+    old = json.loads(path.read_text(encoding="utf-8"))
+    same = old["model"] == model and old["promptVersion"] == PROMPT_VERSION
+    return old["results"] if same else []
+
+
 def run(args: argparse.Namespace) -> None:
-    results = []
+    results, failed = finished(args.out, args.model), []
+    done = {row["scholarshipId"] for row in results}
+    items = load_input(args.input)
     with httpx.Client(base_url=args.ollama, timeout=900) as client:
-        items = load_input(args.input)
+        if not on_gpu(client, args.model):
+            raise SystemExit(
+                "Model không nằm trong GPU, dừng để khỏi chạy hàng giờ. Kiểm T4 GPU và ollama ps."
+            )
         for number, item in enumerate(items, start=1):
+            if item["scholarshipId"] in done:
+                continue
             print(f"[{number}/{len(items)}] đang trích {item['title'][:45]}", flush=True)
-            row = extract_one(client, args.model, item)
+            try:
+                row = extract_one(client, args.model, item)
+            except httpx.HTTPError as error:
+                detail = error.response.text[:300] if isinstance(error, httpx.HTTPStatusError) else ""
+                print(f"  LỖI {type(error).__name__}: {error} {detail}", flush=True)
+                failed.append(item["title"])
+                continue
             results.append(row)
             seconds = sum(call["seconds"] for call in row["calls"])
-            print(
-                f"{row['title'][:45]:45} {len(row['calls'])} lượt {seconds:.0f} s, lỗi kiểm: {row['issues']}"
-            )
+            print(f"  {len(row['calls'])} lượt {seconds:.0f} s, lỗi kiểm: {row['issues']}", flush=True)
             report = {"model": args.model, "promptVersion": PROMPT_VERSION, "results": results}
             args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if failed:
+        raise SystemExit(f"{len(failed)} học bổng lỗi, chạy lại ô này để làm tiếp: {failed}")
+    print(f"XONG {len(results)}/{len(items)} học bổng")
 
 
 def show(value: float | None) -> str:

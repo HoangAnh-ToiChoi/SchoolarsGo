@@ -1,11 +1,13 @@
 """Trích dữ liệu làm giàu: tách văn bản, chọn link chính thức, bộ kiểm bằng code, vòng sửa, chấm điểm."""
 
 import json
+from argparse import Namespace
 from datetime import date
 
 import httpx
 import pytest
 
+from chatbot.cli import enrich as cli
 from chatbot.crawl.official import choose_official, is_form, subpages
 from chatbot.crawl.text import page_text, plain
 from chatbot.enrich.check import check, dates_in, numbers_in, years_in
@@ -151,6 +153,48 @@ def test_model_fixes_once_then_unproven_fields_are_dropped(second, kept):
         row = extract_one(client, "m", item)
     assert len(bodies) == 2 and "câu trích không có nguyên văn" in bodies[1]["messages"][-1]["content"]
     assert row["kept"]["degrees"] == kept
+
+
+def run_cli(tmp_path, monkeypatch, vram: int, broken: set[str]) -> list[str]:
+    """Chạy lệnh enrich trên hai học bổng A, B với Ollama giả; trả tên các học bổng đã gửi cho model."""
+    page = {"url": URL, "kind": "official", "text": PAGE}
+    source, asked = tmp_path / "in.json", []
+    source.write_text(
+        json.dumps({"items": [{"scholarshipId": t, "title": t, "pages": [page]} for t in "AB"]})
+    )
+
+    def handler(request):
+        if request.url.path == "/api/ps":
+            return httpx.Response(200, json={"models": [{"name": "m", "size": 100, "size_vram": vram}]})
+        if request.url.path == "/api/generate":
+            return httpx.Response(200, json={})
+        title = json.loads(request.content)["messages"][1]["content"].split("\n")[0][-1]
+        asked.append(title)
+        if title in broken:
+            raise httpx.ReadTimeout("quá giờ")
+        return httpx.Response(200, json=reply("for Master students"))
+
+    real = httpx.Client
+    monkeypatch.setattr(cli.httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    try:
+        cli.run(Namespace(input=source, out=tmp_path / "out.json", model="m", ollama="http://ollama"))
+    finally:
+        monkeypatch.undo()
+    return asked
+
+
+def test_one_failure_keeps_the_rest_and_a_rerun_resumes(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="1 học bổng lỗi"):
+        run_cli(tmp_path, monkeypatch, vram=100, broken={"A"})
+    assert run_cli(tmp_path, monkeypatch, vram=100, broken=set()) == ["A"]
+    saved = json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))["results"]
+    assert {row["scholarshipId"] for row in saved} == {"A", "B"}
+
+
+def test_stops_before_extracting_when_the_model_is_on_cpu(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="GPU"):
+        run_cli(tmp_path, monkeypatch, vram=0, broken=set())
+    assert not (tmp_path / "out.json").exists()
 
 
 def test_grade_counts_values():
