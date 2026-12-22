@@ -130,7 +130,9 @@ async def test_turn_outcome_cost_and_sample_on_real_postgres(pg_connect):
 def test_refresh_helpers_on_real_postgres(pg_connect):
     with pg_connect() as connection:
         assert not chat_is_busy(connection)
-        connection.execute("INSERT INTO turn_metrics (variant, latency_ms) VALUES ('baseline', '{}')")
+        connection.execute(
+            "INSERT INTO turn_metrics (variant, model, latency_ms) VALUES ('baseline', 'm', '{}')"
+        )
         assert chat_is_busy(connection)
         connection.execute(
             "INSERT INTO question_samples (text_masked, created_at) "
