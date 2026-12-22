@@ -17,6 +17,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Hậu tố tên artifact: số PR khi chạy cho PR, sha khi push vào dev/main. Danh sách artifact: docs/release.md.
+# Repo public: ai có tài khoản GitHub cũng tải được, nên chỉ đẩy bản build và báo cáo test, không đẩy .env*, dữ liệu, khóa.
+# Báo cáo JUnit của node:test lấy qua NODE_OPTIONS để không phải đổi script npm (tham số sau mẫu file không tới được node).
+env:
+  ARTIFACT_SUFFIX: ${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.sha }}
+  JUNIT_REPORTER: --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination
+
 jobs:
   backend:
     name: Backend (lint + test)
@@ -36,8 +43,28 @@ jobs:
 
       - run: npm ci
       - run: npm run lint
-      - run: npm run test:contract
-      - run: npm run test:ingestion
+
+      - id: contract
+        env:
+          NODE_OPTIONS: ${{ env.JUNIT_REPORTER }}=${{ runner.temp }}/testReports/backend-contract.xml
+        run: |
+          mkdir -p "$RUNNER_TEMP/testReports"
+          npm run test:contract
+
+      - id: ingestion
+        env:
+          NODE_OPTIONS: ${{ env.JUNIT_REPORTER }}=${{ runner.temp }}/testReports/backend-ingestion.xml
+        run: npm run test:ingestion
+
+      - name: Lưu báo cáo test backend (JUnit)
+        if: ${{ !cancelled() && steps.contract.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
 
   frontend:
     name: Frontend (lint + test + build)
@@ -56,10 +83,38 @@ jobs:
 
       - run: npm ci
       - run: npm run lint
-      - run: npm test
-      - run: npm run build
+
+      - id: test
         env:
-          VITE_API_BASE_URL: /api
+          NODE_OPTIONS: ${{ env.JUNIT_REPORTER }}=${{ runner.temp }}/testReports/frontend.xml
+        run: |
+          mkdir -p "$RUNNER_TEMP/testReports"
+          npm test
+
+      - id: build
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: /api # chỉ biến VITE_* công khai được nhúng vào dist
+
+      - name: Lưu báo cáo test frontend (JUnit)
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
+
+      - name: Lưu bản build frontend (dist)
+        if: ${{ steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dist-${{ env.ARTIFACT_SUFFIX }}
+          path: frontend/dist/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
 
   # Kiểm thử E2E luồng người dùng chính (F13) trên bản production build bằng Playwright (Phương án A: mock /api/**).
   # Tầng Express + PostgreSQL chạy độc lập trong job Integration phía dưới.
@@ -84,15 +139,19 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Chạy Playwright E2E
+        id: e2e
         run: npm run test:e2e
 
-      - name: Lưu báo cáo Playwright khi lỗi
-        if: failure()
-        uses: actions/upload-artifact@v4
+      # Lưu cả khi xanh để xem lại; dữ liệu trong báo cáo là mock /api/**, không có dữ liệu thật
+      - name: Lưu báo cáo Playwright
+        if: ${{ !cancelled() && steps.e2e.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
-          path: frontend/playwright-report
-          retention-days: 7
+          name: e2e-playwright-report-${{ env.ARTIFACT_SUFFIX }}
+          path: frontend/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
 
   # Dựng DB từ trống bằng migration (000 → mới nhất) trên Supabase local rồi chạy app thật qua HTTP.
   # Test gắn todo là lỗi đã biết (mã R## trong docs/pendingWork.md): chạy nhưng không làm job đỏ.
@@ -153,8 +212,23 @@ jobs:
           npm run migrate | tee migrate2.log
           grep -q ': 0 migration chưa áp' migrate2.log
 
-      - run: npm run test:integration
+      - id: integration
         working-directory: backend
+        env:
+          NODE_OPTIONS: ${{ env.JUNIT_REPORTER }}=${{ runner.temp }}/testReports/integration.xml
+        run: |
+          mkdir -p "$RUNNER_TEMP/testReports"
+          npm run test:integration
+
+      - name: Lưu báo cáo test integration (JUnit)
+        if: ${{ !cancelled() && steps.integration.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
 
   harness:
     name: Harness (hook test + quy ước)
@@ -224,8 +298,19 @@ jobs:
           uv run ruff format --check .
 
       - if: steps.changes.outputs.run == 'true'
+        id: pytest
         working-directory: ai
-        run: uv run pytest -q
+        run: uv run pytest -q --junitxml="$RUNNER_TEMP/testReports/ai.xml"
+
+      - name: Lưu báo cáo pytest AI (JUnit)
+        if: ${{ !cancelled() && steps.changes.outputs.run == 'true' && steps.pytest.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
 
   # Dịch vụ chatbot RAG (docs/plans/ragChatbot.md). Cùng cách với job ai: luôn báo kết quả để làm check bắt buộc được,
   # tự bỏ qua khi chưa có chatbot/ hoặc PR không đổi chatbot/, contracts/chat/. Chỉ chạy chế độ mock, không tải model.
@@ -269,7 +354,19 @@ jobs:
           uv run ruff format --check .
 
       - if: steps.changes.outputs.run == 'true'
+        id: pytest
         working-directory: chatbot
         env:
           CHATBOT_MODE: mock # không gọi Ollama, Qdrant hay mạng ngoài
-        run: uv run pytest -q
+        run: uv run pytest -q --junitxml="$RUNNER_TEMP/testReports/chatbot.xml"
+
+      # Chỉ đẩy báo cáo test, không đẩy chatbot/.data/ (dữ liệu chỉ mục)
+      - name: Lưu báo cáo pytest Chatbot (JUnit)
+        if: ${{ !cancelled() && steps.changes.outputs.run == 'true' && steps.pytest.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: chatbot-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
