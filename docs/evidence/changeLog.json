@@ -165,6 +165,21 @@
   "nhanXet": "Chưa đạt ngưỡng 95%. Bộ kiểm loại oan câu trích khác kiểu dấu nháy; mỗi trường chỉ có một câu trích. Sau đó bộ chấm bỏ qua khác biệt http/https nên file JSON ghi 42/13/17 và 22/7/37 (76%). Đáp án do Claude đọc trang và lập, chưa có người kiểm."
  },
  {
+  "ngayGio": "23/12/2026 02:55",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Trích dữ liệu làm giàu, lượt 2: mỗi giá trị một câu trích, so câu trích không phân biệt dấu nháy",
+  "lyDo": "Lượt 1 bị loại oan nhiều câu trích và nhầm link giới thiệu với link nộp đơn",
+  "truoc": "Sau bộ kiểm: đúng 22, sai 7, sót 37 (76%). Hạn nộp 2/4 (chấm lại lượt 1 bằng bộ chấm hiện tại)",
+  "sau": "Sau bộ kiểm: đúng 42, sai 7, sót 17 (86%). Hạn nộp 4/4. Model trả về: đúng 46, sai 12, sót 13 (79%)",
+  "soMau": "8 học bổng, cùng nhóm lượt 1",
+  "duLieu": "pilotInput.json, sha256 6670fa3c…",
+  "thamSo": "qwen3.5:9b-q4_K_M, prompt 2, nhiệt độ 0, ngữ cảnh 32768, Colab T4",
+  "commit": "17a5605",
+  "file": "chatbot/eval/results/enrich/pilotOutput-20261223-0237-p2.score.json",
+  "trangThai": "Tạm thời",
+  "nhanXet": "Chưa đạt ngưỡng 95%. Cả 7 giá trị sai nằm ở 3 trường phải suy luận: kỳ tuyển (3), trạng thái hạn nộp (2), người Việt có được nộp (2). Sáu trường còn lại đúng 32, sai 0. Sửa dựa trên chính 8 học bổng này nên phải thử lại trên nhóm mới. Lượt chạy dừng ở học bổng thứ 4 vì hai giới hạn độ dài câu trích lệch nhau, sửa ở 3033deb rồi chạy tiếp 5 học bổng còn lại."
+ },
+ {
   "ngayGio": "22/12/2026 11:30",
   "giaiDoan": "Gán nhãn",
   "thayDoi": "Soạn goldset nháp",

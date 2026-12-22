@@ -97,6 +97,12 @@ ENRICH_EVIDENCE = [
         **ENRICH, "Ngày giờ": "23/12/2026 02:33 giờ VN", "Việc đang chạy": "enrichScore",
         "Số liệu": "Model trả về: đúng 41, sai 15, sót 18. Sau bộ kiểm: đúng 21, sai 8, sót 38 (72%)",
         "Thời gian chạy": "2 s", "Nhận xét": "Chưa đạt ngưỡng 95%. Đáp án chưa có người trong nhóm kiểm lại."}),
+    ("Lượt 2: bảng điểm so với đáp án đọc tay", "2026-12-23-colab-enrichPilot-03.png", {
+        **ENRICH, "Notebook / commit": "chatbot/notebooks/enrich.ipynb · feat/dataEnrichment f27202d, chạy tiếp ở 3033deb",
+        "Tham số chính": "prompt 2 · nhiệt độ 0 · ngữ cảnh 32768 · tối đa 2 lượt mỗi học bổng",
+        "Ngày giờ": "23/12/2026 02:37–02:55 giờ VN", "Việc đang chạy": "trích 8 học bổng rồi enrichScore",
+        "Số liệu": "Model trả về: đúng 46, sai 12, sót 13. Sau bộ kiểm: đúng 42, sai 7, sót 17 (86%)",
+        "Thời gian chạy": "hai đợt: 3 học bổng, rồi 5 học bổng", "Nhận xét": "Hạn nộp đúng 4/4. Chưa đạt ngưỡng 95%."}),
 ]
 
 SMOKE = [
