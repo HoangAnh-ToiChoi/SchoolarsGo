@@ -66,7 +66,7 @@ export default function ScholarshipDetailPage() {
   }
 
   return (
-    <div key={scholarship.id} className="pb-20 md:pb-0">
+    <div key={scholarship.id} className="pb-20 motion-safe:animate-page-in md:pb-0">
       <DetailHeader scholarship={scholarship} />
 
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -87,7 +87,7 @@ export default function ScholarshipDetailPage() {
       <div className="fixed inset-x-0 bottom-tabbar z-20 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur-sm md:hidden">
         <div className="mx-auto flex max-w-app items-center gap-2.5">
           <CompareToggleButton scholarship={scholarship} className="shrink-0" />
-          <Button type="button" onClick={handleCreateApplication} disabled={isCreating} className="flex-1">
+          <Button type="button" onClick={handleCreateApplication} loading={isCreating} className="flex-1">
             {isCreating ? 'Đang tạo đơn…' : 'Bắt đầu ứng tuyển'}
           </Button>
         </div>

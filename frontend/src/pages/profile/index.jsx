@@ -98,7 +98,7 @@ export default function ProfilePage() {
   );
 
   return (
-    <section className="min-w-0">
+    <section className="min-w-0 motion-safe:animate-page-in">
       {/* Điện thoại (< md): chưa chọn ?section thì hiện Menu tổng */}
       {!hasExplicitSection && (
         <div className="md:hidden">

@@ -4,15 +4,18 @@ import { Link } from 'react-router-dom';
 import AuthLayout from '~/layouts/authLayout';
 import AuthField from '~/layouts/authLayout/components/authField';
 import GoogleSignInButton from '~/components/common/googleSignInButton';
+import SlowLoading from '~/components/common/slowLoading';
 import { Button } from '~/components/ui/button';
 import { useRegister } from '~/hooks/useAuth';
-import { PASSWORD_MIN_LENGTH } from '~/utils/constants';
+import { useSlowLoading } from '~/hooks/useSlowLoading';
+import { AUTH_SLOW_MS, PASSWORD_MIN_LENGTH } from '~/utils/constants';
 import { ROUTES } from '~/utils/routes';
 import CheckInbox from '~/pages/register/components/checkInbox';
 
 export default function RegisterPage() {
   const [form, setForm] = useState({ email: '', password: '', full_name: '' });
   const { mutate, isPending, isSuccess } = useRegister();
+  const isSlow = useSlowLoading(isPending, AUTH_SLOW_MS);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -67,9 +70,13 @@ export default function RegisterPage() {
               minLength={PASSWORD_MIN_LENGTH}
             />
 
-            <Button type="submit" disabled={isPending} className="mt-2 w-full">
+            <Button type="submit" loading={isPending} className="mt-2 w-full">
               {isPending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
             </Button>
+
+            {isSlow && (
+              <SlowLoading message="Máy chủ đang xử lý chậm hơn bình thường, vui lòng đợi thêm chút…" />
+            )}
           </form>
 
           <GoogleSignInButton text="signup_with" />

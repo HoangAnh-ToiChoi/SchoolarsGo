@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { DocumentTextIcon, SignalSlashIcon } from '@heroicons/react/20/solid';
 
 import PageHeader from '~/components/common/pageHeader';
+import Reveal from '~/components/common/reveal';
 import SlowLoading from '~/components/common/slowLoading';
 import { Button } from '~/components/ui/button';
 import { useApplications } from '~/hooks/useApplication';
@@ -87,28 +88,33 @@ export default function ApplicationsPage() {
       )}
 
       {!isLoading && !isError && !isOffline && visible.length === 0 && (
-        <div className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface px-6 py-12 text-center shadow-tile">
-          <span className="flex size-12 items-center justify-center rounded-pill bg-brand-50 text-brand-600">
-            <DocumentTextIcon className="size-6" aria-hidden="true" />
-          </span>
-          <p className="mt-4 text-block-title text-heading">
-            {all.length === 0 ? 'Chưa có đơn ứng tuyển nào' : 'Không có đơn nào ở mục này'}
-          </p>
-          <p className="mt-1 max-w-sm text-ui text-fg-muted">
-            {all.length === 0
-              ? 'Mở một học bổng và bấm "Bắt đầu ứng tuyển" để tạo đơn kèm danh sách giấy tờ cần chuẩn bị.'
-              : 'Chọn trạng thái khác để xem các đơn còn lại.'}
-          </p>
-          {all.length === 0 && (
-            <Button asChild className="mt-5">
-              <Link to={ROUTES.home}>Tìm học bổng</Link>
-            </Button>
-          )}
-        </div>
+        <Reveal key={`empty-${stageValue}`}>
+          <div className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface px-6 py-12 text-center shadow-tile">
+            <span className="flex size-12 items-center justify-center rounded-pill bg-brand-50 text-brand-600">
+              <DocumentTextIcon className="size-6" aria-hidden="true" />
+            </span>
+            <p className="mt-4 text-block-title text-heading">
+              {all.length === 0 ? 'Chưa có đơn ứng tuyển nào' : 'Không có đơn nào ở mục này'}
+            </p>
+            <p className="mt-1 max-w-sm text-ui text-fg-muted">
+              {all.length === 0
+                ? 'Mở một học bổng và bấm "Bắt đầu ứng tuyển" để tạo đơn kèm danh sách giấy tờ cần chuẩn bị.'
+                : 'Chọn trạng thái khác để xem các đơn còn lại.'}
+            </p>
+            {all.length === 0 && (
+              <Button asChild className="mt-5">
+                <Link to={ROUTES.home}>Tìm học bổng</Link>
+              </Button>
+            )}
+          </div>
+        </Reveal>
       )}
 
       {(isLoading || visible.length > 0) && !isError && !isOffline && (
-        <div className="overflow-hidden rounded-tile border border-line bg-surface shadow-tile">
+        <div
+          key={isLoading ? 'loading' : stageValue}
+          className={`overflow-hidden rounded-tile border border-line bg-surface shadow-tile${isLoading ? '' : ' motion-safe:animate-page-in'}`}
+        >
           <div className="hidden items-center gap-6 border-b border-line bg-canvas px-5 py-3 text-label font-semibold uppercase tracking-wide text-fg-muted md:flex">
             <span className="flex-1">Học bổng</span>
             <span className="w-44 shrink-0">Giấy tờ</span>

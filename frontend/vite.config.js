@@ -118,7 +118,10 @@ export default defineConfig(({ mode }) => {
         // Bản GitHub Pages (mode "pages") chạy dưới /SchoolarsGo/
         base: env.VITE_BASE_PATH || "/",
         plugins: [
-            react(),
+            react({
+                // React 19 Compiler: tự động memoize component/hook theo chuẩn React 19 để giảm re-render thừa
+                babel: { plugins: ["babel-plugin-react-compiler"] },
+            }),
             cspPlugin(),
             ...(mode === "pages" ? [spaFallbackPlugin(outDir)] : []),
         ],

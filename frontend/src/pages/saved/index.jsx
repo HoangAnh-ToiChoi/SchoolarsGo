@@ -116,63 +116,69 @@ export default function SavedPage() {
       )}
 
       {!isLoading && !isError && !isOffline && total === 0 && (
-        <div className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface px-6 py-12 text-center shadow-tile">
-          <span className="flex size-12 items-center justify-center rounded-pill bg-brand-50 text-brand-600">
-            <BookmarkIcon className="size-6" aria-hidden="true" />
-          </span>
-          <p className="mt-4 text-block-title text-heading">Chưa lưu học bổng nào</p>
-          <p className="mt-1 max-w-sm text-ui text-fg-muted">
-            Bấm biểu tượng lưu ở góc thẻ học bổng để đưa vào đây và nhận nhắc hạn nộp.
-          </p>
-          <Button asChild className="mt-5">
-            <Link to={ROUTES.home}>Tìm học bổng</Link>
-          </Button>
-        </div>
+        <Reveal>
+          <div className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface px-6 py-12 text-center shadow-tile">
+            <span className="flex size-12 items-center justify-center rounded-pill bg-brand-50 text-brand-600">
+              <BookmarkIcon className="size-6" aria-hidden="true" />
+            </span>
+            <p className="mt-4 text-block-title text-heading">Chưa lưu học bổng nào</p>
+            <p className="mt-1 max-w-sm text-ui text-fg-muted">
+              Bấm biểu tượng lưu ở góc thẻ học bổng để đưa vào đây và nhận nhắc hạn nộp.
+            </p>
+            <Button asChild className="mt-5">
+              <Link to={ROUTES.home}>Tìm học bổng</Link>
+            </Button>
+          </div>
+        </Reveal>
       )}
 
       {!isLoading && !isError && !isOffline && total > 0 && visible.length === 0 && (
-        <div className="rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile">
-          <p className="text-block-title text-heading">
-            {tab === 'active' ? 'Không có học bổng nào còn hạn' : 'Chưa có học bổng nào hết hạn'}
-          </p>
-        </div>
+        <Reveal key={`empty-${tab}`}>
+          <div className="rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile">
+            <p className="text-block-title text-heading">
+              {tab === 'active' ? 'Không có học bổng nào còn hạn' : 'Chưa có học bổng nào hết hạn'}
+            </p>
+          </div>
+        </Reveal>
       )}
 
       {(isLoading || visible.length > 0) && !isError && !isOffline && (
-        <ScholarshipGrid>
-          {isLoading
-            ? Array.from({ length: 3 }, (_, i) => <ScholarshipCardSkeleton key={i} />)
-            : visible.map((s, i) => {
-                const isSelected = comparedIds.has(s.id);
-                const existingAppId = appByScholarshipId.get(s.id);
-                return (
-                  <Reveal key={s.id} index={i} className="flex">
-                    <ScholarshipCard
-                      scholarship={s}
-                      selected={isSelected}
-                      to={existingAppId ? ROUTES.applicationDetail(existingAppId) : scholarshipPath(s)}
-                      footerLabel={existingAppId ? 'Mở đơn' : 'Tạo đơn'}
-                      topSlot={
-                        <button
-                          type="button"
-                          aria-pressed={isSelected}
-                          aria-label={isSelected ? `Bỏ ${s.title} khỏi so sánh` : `So sánh ${s.title}`}
-                          onClick={() => handleToggleCompare(s)}
-                          className={`inline-flex h-9 items-center gap-1 rounded-pill border px-2.5 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
-                            isSelected
-                              ? 'border-brand-600 bg-brand-50 text-brand-600'
-                              : 'border-line bg-surface text-heading hover:border-line-strong'
-                          }`}
-                        >
-                          {isSelected ? <CheckIcon className="size-3.5" aria-hidden="true" /> : <PlusIcon className="size-3.5" aria-hidden="true" />}
-                          <span>So sánh</span>
-                        </button>
-                      }
-                    />
-                  </Reveal>
-                );
-              })}
-        </ScholarshipGrid>
+        <div key={isLoading ? 'loading' : tab} className={isLoading ? undefined : 'motion-safe:animate-page-in'}>
+          <ScholarshipGrid>
+            {isLoading
+              ? Array.from({ length: 3 }, (_, i) => <ScholarshipCardSkeleton key={i} />)
+              : visible.map((s, i) => {
+                  const isSelected = comparedIds.has(s.id);
+                  const existingAppId = appByScholarshipId.get(s.id);
+                  return (
+                    <Reveal key={`${tab}-${s.id}`} index={i} className="flex">
+                      <ScholarshipCard
+                        scholarship={s}
+                        selected={isSelected}
+                        to={existingAppId ? ROUTES.applicationDetail(existingAppId) : scholarshipPath(s)}
+                        footerLabel={existingAppId ? 'Mở đơn' : 'Tạo đơn'}
+                        topSlot={
+                          <button
+                            type="button"
+                            aria-pressed={isSelected}
+                            aria-label={isSelected ? `Bỏ ${s.title} khỏi so sánh` : `So sánh ${s.title}`}
+                            onClick={() => handleToggleCompare(s)}
+                            className={`inline-flex h-9 items-center gap-1 rounded-pill border px-2.5 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
+                              isSelected
+                                ? 'border-brand-600 bg-brand-50 text-brand-600'
+                                : 'border-line bg-surface text-heading hover:border-line-strong'
+                            }`}
+                          >
+                            {isSelected ? <CheckIcon className="size-3.5" aria-hidden="true" /> : <PlusIcon className="size-3.5" aria-hidden="true" />}
+                            <span>So sánh</span>
+                          </button>
+                        }
+                      />
+                    </Reveal>
+                  );
+                })}
+          </ScholarshipGrid>
+        </div>
       )}
     </section>
   );

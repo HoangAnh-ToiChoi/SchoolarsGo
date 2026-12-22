@@ -1,11 +1,11 @@
-import { forwardRef } from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/solid';
 import { XMarkIcon } from '@heroicons/react/16/solid';
 
 import { cn } from '~/utils/cn';
 
 // Ô tìm kiếm viên thuốc UI 2.0 trên header. Bấm vào ô (onFocus) thì mở bảng bộ lọc; nút "Tìm" gửi form.
-const SearchInput = forwardRef(({ value, onChange, onFocus, isOpen, controlsId }, ref) => (
+export default function SearchInput({ value, onChange, onFocus, isOpen, controlsId, ref }) {
+  return (
   <div
     className={cn(
       'flex h-control items-center gap-2 rounded-pill border pl-3.5 pr-1.5 transition-[background-color,border-color,box-shadow] duration-150',
@@ -50,7 +50,5 @@ const SearchInput = forwardRef(({ value, onChange, onFocus, isOpen, controlsId }
       Tìm
     </button>
   </div>
-));
-SearchInput.displayName = 'SearchInput';
-
-export default SearchInput;
+  );
+}

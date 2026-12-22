@@ -1,4 +1,3 @@
-import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva } from "class-variance-authority";
 
@@ -40,16 +39,29 @@ const buttonVariants = cva(
   }
 )
 
-const Button = React.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
+function Button({ className, variant, size, asChild = false, loading = false, disabled, children, ref, ...props }) {
   const Comp = asChild ? Slot : "button"
   return (
     <Comp
       className={cn(buttonVariants({ variant, size, className }))}
       ref={ref}
+      disabled={!asChild ? Boolean(disabled || loading) : disabled}
+      aria-busy={loading || undefined}
       {...props}
-    />
+    >
+      {!asChild && loading ? (
+        <>
+          <span
+            aria-hidden="true"
+            className="size-4 shrink-0 animate-spin rounded-pill border-2 border-current border-t-transparent"
+          />
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   )
-})
-Button.displayName = "Button"
+}
 
 export { Button, buttonVariants }

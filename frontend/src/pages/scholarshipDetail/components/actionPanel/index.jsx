@@ -45,7 +45,7 @@ export default function ActionPanel({ scholarship }) {
         <Button
           type="button"
           onClick={handleCreateApplication}
-          disabled={isPending}
+          loading={isPending}
           className="mt-5 w-full"
         >
           {isPending ? 'Đang tạo đơn…' : 'Bắt đầu ứng tuyển'}
