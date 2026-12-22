@@ -13,6 +13,7 @@ from psycopg.rows import dict_row
 
 from chatbot.data.key_info import key_info_text
 from chatbot.data.open_filter import OPEN_SQL, vn_today
+from chatbot.retrieval.name_match import match_names
 from chatbot.schemas.chat import Doc, Filters, Understanding
 from chatbot.schemas.data import ScholarshipRow
 
@@ -72,6 +73,19 @@ def search_query(filters: Filters, today: date, limit: int = SEARCH_LIMIT) -> tu
     return sql, [*params, limit]
 
 
+def titles_query(today: date) -> tuple[str, list]:
+    return f"SELECT id::text AS id, title, country FROM scholarships WHERE {OPEN_SQL} ORDER BY id", [today]
+
+
+def by_ids_query(ids: list[str], today: date) -> tuple[str, list]:
+    where = f"id::text = ANY(%s) AND {OPEN_SQL}"
+    return f"{_select('search_scholarships')} WHERE {where} ORDER BY array_position(%s, id::text)", [
+        ids,
+        today,
+        ids,
+    ]
+
+
 def choose_tool(understanding: Understanding) -> str:
     if not understanding.filters.scholarshipId:
         return "search_scholarships"
@@ -111,15 +125,27 @@ def to_doc(record: dict, tool: str) -> Doc:
     )
 
 
+def named_records(cursor: psycopg.Cursor, understanding: Understanding, today: date) -> list[dict]:
+    """Học bổng được gọi tên trong câu hỏi. Bỏ qua nước / bậc LLM đoán: tên cụ thể đáng tin hơn bộ lọc."""
+    rows = cursor.execute(*titles_query(today)).fetchall()
+    titles = {row["id"]: row["title"] for row in rows}
+    places = {row["country"] for row in rows if row["country"]}
+    ids = match_names((understanding.rewrittenVi, understanding.queryEn), titles, places)
+    return cursor.execute(*by_ids_query(ids, today)).fetchall() if ids else []
+
+
 def run_tool(connect: Connect, understanding: Understanding, today: date) -> list[Doc]:
     tool = choose_tool(understanding)
     filters = understanding.filters
-    if tool == "search_scholarships":
-        sql, params = search_query(filters, today)
-    else:
-        sql, params = by_id_query(tool, filters.scholarshipId, today)
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-        records = cursor.execute(sql, params).fetchall()
+        if tool == "search_scholarships":
+            records = named_records(cursor, understanding, today)
+            known = {record["id"] for record in records}
+            # Vẫn điền thêm kết quả lọc: chữ trùng tên chỉ là gợi ý, câu hỏi có thể là câu tìm danh sách
+            found = cursor.execute(*search_query(filters, today)).fetchall()
+            records = [*records, *(record for record in found if record["id"] not in known)][:SEARCH_LIMIT]
+        else:
+            records = cursor.execute(*by_id_query(tool, filters.scholarshipId, today)).fetchall()
     return [to_doc(record, tool) for record in records]
 
 
