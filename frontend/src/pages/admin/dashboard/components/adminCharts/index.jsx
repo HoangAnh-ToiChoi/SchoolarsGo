@@ -1,10 +1,8 @@
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
-import { ExclamationCircleIcon, SignalSlashIcon } from '@heroicons/react/24/outline';
 
-import { Button } from '~/components/ui/button';
-import { Skeleton } from '~/components/ui/skeleton';
+import ChartPanel from '~/pages/admin/dashboard/components/chartPanel';
 import { color } from '~/utils/palette';
 
 const getStatusColors = () => ({
@@ -16,42 +14,6 @@ const getStatusColors = () => ({
   rejected: color('danger'),
   withdrawn: color('neutral', { mix: 35 }),
 });
-
-function ChartPanel({ title, subtitle, isLoading, isOffline, isError, onRetry, isEmpty, children }) {
-  return (
-    <section className="rounded-tile border border-line bg-surface p-6 shadow-tile">
-      <h2 className="text-card-title text-heading">{title}</h2>
-      <p className="mt-0.5 text-label text-fg-muted">{subtitle}</p>
-
-      <div className="mt-5">
-        {isLoading ? (
-          <div role="status" className="flex h-56 flex-col justify-end gap-3">
-            <span className="sr-only">Đang tải biểu đồ</span>
-            <Skeleton className="h-44 w-full rounded-inner" />
-          </div>
-        ) : isOffline ? (
-          <div role="status" className="flex h-56 flex-col items-center justify-center rounded-inner border border-dashed border-line text-center">
-            <SignalSlashIcon className="size-7 text-fg-muted" aria-hidden="true" />
-            <p className="mt-2 text-ui font-medium text-heading">Đang chờ kết nối mạng</p>
-            <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-3">Thử lại</Button>
-          </div>
-        ) : isError ? (
-          <div role="alert" className="flex h-56 flex-col items-center justify-center rounded-inner border border-line text-center">
-            <ExclamationCircleIcon className="size-7 text-urgent-fg" aria-hidden="true" />
-            <p className="mt-2 text-ui font-medium text-heading">Không tải được dữ liệu biểu đồ</p>
-            <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-3">Thử lại</Button>
-          </div>
-        ) : isEmpty ? (
-          <div className="flex h-56 items-center justify-center rounded-inner border border-dashed border-line text-ui text-fg-muted">
-            Chưa có dữ liệu thống kê
-          </div>
-        ) : (
-          children
-        )}
-      </div>
-    </section>
-  );
-}
 
 // 2 biểu đồ cột quản trị (không gradient, toàn bộ màu đọc từ color() trong utils/palette.js)
 export default function AdminCharts({ regByWeek, appByStatus, isLoading, isOffline, isError, onRetry }) {

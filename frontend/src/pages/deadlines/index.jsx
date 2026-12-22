@@ -1,15 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { format, isSameDay } from 'date-fns';
-import { CalendarDaysIcon, SignalSlashIcon } from '@heroicons/react/24/solid';
+import { CalendarDaysIcon } from '@heroicons/react/24/solid';
 
+import EmptyState from '~/components/common/emptyState';
 import PageHeader from '~/components/common/pageHeader';
 import Reveal from '~/components/common/reveal';
 import SlowLoading from '~/components/common/slowLoading';
-import { Button } from '~/components/ui/button';
+import StateNotice from '~/components/common/stateNotice';
 import { Skeleton } from '~/components/ui/skeleton';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
-import { ROUTES } from '~/utils/routes';
 import ColorLegend from '~/pages/deadlines/components/colorLegend';
 import EventList from '~/pages/deadlines/components/eventList';
 import MonthCalendar from '~/pages/deadlines/components/monthCalendar';
@@ -42,23 +41,11 @@ export default function DeadlinesPage() {
       {isSlow && <SlowLoading />}
 
       {isOffline && (
-        <div role="status" className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile">
-          <SignalSlashIcon className="size-7 text-fg-muted" aria-hidden="true" />
-          <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
-          <p className="mt-1 text-ui text-fg-muted">Lịch hạn nộp sẽ tải lại khi có mạng.</p>
-          <Button type="button" variant="outline" onClick={refetch} className="mt-4">
-            Thử lại
-          </Button>
-        </div>
+        <StateNotice tone="offline" description="Lịch hạn nộp sẽ tải lại khi có mạng." onRetry={refetch} />
       )}
 
       {isError && (
-        <div role="alert" className="rounded-tile border border-line bg-surface p-10 text-center shadow-tile">
-          <p className="text-block-title text-heading">Không tải được lịch hạn nộp</p>
-          <Button type="button" variant="outline" onClick={refetch} className="mt-4">
-            Thử lại
-          </Button>
-        </div>
+        <StateNotice tone="error" title="Không tải được lịch hạn nộp" onRetry={refetch} />
       )}
 
       {isLoading && (
@@ -70,20 +57,12 @@ export default function DeadlinesPage() {
       )}
 
       {!isLoading && !isError && !isOffline && events.length === 0 && (
-        <Reveal>
-          <div className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface px-6 py-12 text-center shadow-tile">
-            <span className="flex size-12 items-center justify-center rounded-pill bg-brand-50 text-brand-600">
-              <CalendarDaysIcon className="size-6" aria-hidden="true" />
-            </span>
-            <p className="mt-4 text-block-title text-heading">Chưa có hạn nộp nào để theo dõi</p>
-            <p className="mt-1 max-w-md text-ui text-fg-muted">
-              Bấm nút lưu trên thẻ học bổng hoặc tạo đơn ứng tuyển, hạn nộp sẽ tự hiện tại đây.
-            </p>
-            <Button asChild className="mt-5">
-              <Link to={ROUTES.home}>Tìm học bổng</Link>
-            </Button>
-          </div>
-        </Reveal>
+        <EmptyState
+          icon={CalendarDaysIcon}
+          title="Chưa có hạn nộp nào để theo dõi"
+          description="Bấm nút lưu trên thẻ học bổng hoặc tạo đơn ứng tuyển, hạn nộp sẽ tự hiện tại đây."
+          descriptionClassName="max-w-md"
+        />
       )}
 
       {!isLoading && !isError && !isOffline && events.length > 0 && (

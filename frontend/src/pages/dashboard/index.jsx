@@ -1,9 +1,9 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { SignalSlashIcon } from '@heroicons/react/20/solid';
 
 import Reveal from '~/components/common/reveal';
 import SlowLoading from '~/components/common/slowLoading';
+import StateNotice from '~/components/common/stateNotice';
 import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
@@ -53,27 +53,17 @@ export default function DashboardPage() {
   }
 
   if (data.isOffline) {
-    return (
-      <section role="status" className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile">
-        <SignalSlashIcon className="size-7 text-fg-muted" aria-hidden="true" />
-        <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
-        <p className="mt-1 text-ui text-fg-muted">Tổng quan sẽ tải lại ngay khi có mạng.</p>
-        <Button type="button" variant="outline" onClick={data.refetch} className="mt-4">
-          Thử lại
-        </Button>
-      </section>
-    );
+    return <StateNotice tone="offline" description="Tổng quan sẽ tải lại ngay khi có mạng." onRetry={data.refetch} />;
   }
 
   if (data.isError) {
     return (
-      <section role="alert" className="rounded-tile border border-line bg-surface p-10 text-center shadow-tile">
-        <p className="text-block-title text-heading">Không tải được trang tổng quan</p>
-        <p className="mt-1 text-ui text-fg-muted">Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại.</p>
-        <Button type="button" variant="outline" onClick={data.refetch} className="mt-4">
-          Thử lại
-        </Button>
-      </section>
+      <StateNotice
+        tone="error"
+        title="Không tải được trang tổng quan"
+        description="Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại."
+        onRetry={data.refetch}
+      />
     );
   }
 

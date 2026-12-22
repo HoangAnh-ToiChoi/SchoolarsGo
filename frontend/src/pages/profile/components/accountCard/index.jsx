@@ -1,14 +1,13 @@
-import { ExclamationCircleIcon, SignalSlashIcon } from '@heroicons/react/24/outline';
-
 import { useAccount } from '~/hooks/useAuth';
 import { Card } from '~/components/ui/card';
-import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
+import LoadNotice from '~/pages/profile/components/loadNotice';
 import { formatDate } from '~/utils/format';
+import { isQueryOffline } from '~/utils/queryStatus';
 
 export default function AccountCard() {
   const { data: account, isLoading, isError, fetchStatus, refetch } = useAccount();
-  const isOffline = !isLoading && !isError && fetchStatus === 'paused' && !account;
+  const isOffline = isQueryOffline({ isLoading, isError, fetchStatus }, Boolean(account));
 
   if (isLoading) {
     return (
@@ -24,27 +23,14 @@ export default function AccountCard() {
     );
   }
 
-  if (isOffline) {
+  if (isOffline || isError) {
     return (
-      <Card role="status" className="flex flex-col items-center p-6 text-center sm:p-8">
-        <SignalSlashIcon className="size-8 text-fg-muted" aria-hidden="true" />
-        <p className="mt-2 text-ui font-semibold text-heading">Đang chờ kết nối mạng.</p>
-        <Button type="button" variant="outline" size="sm" onClick={() => refetch()} className="mt-3">
-          Thử lại
-        </Button>
-      </Card>
-    );
-  }
-
-  if (isError) {
-    return (
-      <Card role="alert" className="flex flex-col items-center p-6 text-center sm:p-8">
-        <ExclamationCircleIcon className="size-8 text-urgent-fg" aria-hidden="true" />
-        <p className="mt-2 text-ui font-semibold text-heading">Không tải được thông tin tài khoản.</p>
-        <Button type="button" variant="outline" size="sm" onClick={() => refetch()} className="mt-3">
-          Thử lại
-        </Button>
-      </Card>
+      <LoadNotice
+        isOffline={isOffline}
+        errorText="Không tải được thông tin tài khoản."
+        onRetry={refetch}
+        className="sm:p-8"
+      />
     );
   }
 

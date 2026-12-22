@@ -4,12 +4,9 @@ import { InformationCircleIcon } from '@heroicons/react/20/solid';
 
 import AuthLayout from '~/layouts/authLayout';
 import AuthField from '~/layouts/authLayout/components/authField';
+import AuthSubmit from '~/layouts/authLayout/components/authSubmit';
 import GoogleSignInButton from '~/components/common/googleSignInButton';
-import SlowLoading from '~/components/common/slowLoading';
-import { Button } from '~/components/ui/button';
 import { useLogin } from '~/hooks/useAuth';
-import { useSlowLoading } from '~/hooks/useSlowLoading';
-import { AUTH_SLOW_MS } from '~/utils/constants';
 import { ROUTES } from '~/utils/routes';
 import LoginNotice from '~/pages/login/components/loginNotice';
 import { getLoginNotice } from '~/pages/login/helpers';
@@ -19,7 +16,6 @@ import { useRetryCountdown } from '~/pages/login/hooks';
 export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
   const { mutate, isPending, error } = useLogin();
-  const isSlow = useSlowLoading(isPending, AUTH_SLOW_MS);
   const location = useLocation();
 
   // Lỗi hiện ngay trên form (sai, sắp bị khóa, đang khóa, bị block); đang khóa tạm thì nút đăng nhập tắt tới khi hết giờ
@@ -78,13 +74,13 @@ export default function LoginPage() {
           }
         />
 
-        <Button type="submit" loading={isPending} disabled={lockedOut} className="mt-2 w-full">
-          {isPending ? 'Đang đăng nhập…' : 'Đăng nhập'}
-        </Button>
-
-        {isSlow && (
-          <SlowLoading message="Máy chủ đang khởi động hoặc phản hồi chậm, vui lòng đợi thêm chút…" />
-        )}
+        <AuthSubmit
+          isPending={isPending}
+          disabled={lockedOut}
+          label="Đăng nhập"
+          pendingLabel="Đang đăng nhập…"
+          slowMessage="Máy chủ đang khởi động hoặc phản hồi chậm, vui lòng đợi thêm chút…"
+        />
       </form>
 
       <GoogleSignInButton />

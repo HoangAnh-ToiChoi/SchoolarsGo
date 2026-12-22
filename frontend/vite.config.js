@@ -66,7 +66,6 @@ const VENDOR_CHUNKS = {
     ui: [
         "@radix-ui",
         "@floating-ui",
-        "lucide-react",
         "@heroicons/react",
         "date-fns",
         "tailwind-merge",

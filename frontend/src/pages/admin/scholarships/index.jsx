@@ -6,6 +6,7 @@ import AdminTable from '~/components/admin/adminTable';
 import { Button } from '~/components/ui/button';
 import { useScholarships } from '~/hooks/useScholarship';
 import { ADMIN_PAGE_SIZE, EMPTY_META } from '~/utils/constants';
+import { isQueryOffline } from '~/utils/queryStatus';
 import EditScholarshipModal from '~/pages/admin/scholarships/components/editScholarshipModal';
 import ScholarshipModal from '~/pages/admin/scholarships/components/scholarshipModal';
 import ScholarshipRow from '~/pages/admin/scholarships/components/scholarshipRow';
@@ -19,7 +20,7 @@ export default function AdminScholarshipsPage() {
 
   const scholarships = data?.items ?? [];
   const meta = data?.meta || EMPTY_META;
-  const isOffline = !isLoading && !error && fetchStatus === 'paused' && scholarships.length === 0;
+  const isOffline = isQueryOffline({ isLoading, isError: Boolean(error), fetchStatus }, scholarships.length > 0);
 
   return (
     <div className="mx-auto max-w-app p-4 sm:p-6 lg:p-10">

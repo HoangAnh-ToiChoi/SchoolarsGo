@@ -1,31 +1,18 @@
-import { useRef, useState } from 'react';
 import { CheckCircleIcon, ExclamationTriangleIcon, DocumentArrowUpIcon } from '@heroicons/react/24/solid';
 
 import { Button } from '~/components/ui/button';
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '~/components/ui/dialog';
 import CvSavedSummary from '~/pages/profile/components/cvSavedSummary';
+import { useFilePicker } from '~/pages/profile/hooks';
 import { cn } from '~/utils/cn';
 
 export default function CvAutofillDialog({ controller }) {
-  const inputRef = useRef(null);
-  const [isDragging, setIsDragging] = useState(false);
   const {
     isOpen, phase, fileName, fileError, apiError, summary,
     handleOpenChange, submitFile, cancelUpload, retry, pickAnother, close,
   } = controller;
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) submitFile(file);
-    if (inputRef.current) inputRef.current.value = '';
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) submitFile(file);
-  };
+  const { inputRef, isDragging, dropZoneProps, handleFileChange } = useFilePicker(submitFile);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange} dismissible={phase !== 'uploading'}>
@@ -40,10 +27,7 @@ export default function CvAutofillDialog({ controller }) {
         <div className="mt-5 space-y-3">
           <button
             type="button"
-            onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            onClick={() => inputRef.current?.click()}
+            {...dropZoneProps}
             className={cn(
               'flex w-full cursor-pointer flex-col items-center justify-center rounded-inner border-2 border-dashed p-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
               isDragging ? 'border-brand-600 bg-brand-50/50' : 'border-line bg-canvas hover:border-brand-200 hover:bg-brand-50/20'

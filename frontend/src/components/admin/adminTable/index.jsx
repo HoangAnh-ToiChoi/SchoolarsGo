@@ -20,34 +20,7 @@ export default function AdminTable({
   setPage,
   children,
 }) {
-  if (isOffline) {
-    return (
-      <div role="status" className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-12 text-center shadow-tile">
-        <SignalSlashIcon className="size-8 text-fg-muted" aria-hidden="true" />
-        <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
-        <p className="mt-1 text-ui text-fg-muted">Dữ liệu quản trị sẽ tải lại ngay khi có mạng.</p>
-        {onRetry && (
-          <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-4">
-            Thử lại
-          </Button>
-        )}
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div role="alert" className="flex flex-col items-center rounded-tile border border-line bg-surface p-12 text-center shadow-tile">
-        <ExclamationCircleIcon className="size-8 text-urgent-fg" aria-hidden="true" />
-        <p className="mt-3 text-block-title text-heading">{errorText}</p>
-        {onRetry && (
-          <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-4">
-            Thử lại
-          </Button>
-        )}
-      </div>
-    );
-  }
+  if (isOffline || error) return <TableNotice isOffline={isOffline} errorText={errorText} onRetry={onRetry} />;
 
   let body = children;
   if (isEmpty) {
@@ -84,6 +57,26 @@ export default function AdminTable({
       </div>
 
       {!isLoading && meta.totalPages > 1 && <AdminPagination meta={meta} setPage={setPage} />}
+    </div>
+  );
+}
+
+function TableNotice({ isOffline, errorText, onRetry }) {
+  const Icon = isOffline ? SignalSlashIcon : ExclamationCircleIcon;
+
+  return (
+    <div
+      role={isOffline ? 'status' : 'alert'}
+      className={`flex flex-col items-center rounded-tile border ${isOffline ? 'border-dashed ' : ''}border-line bg-surface p-12 text-center shadow-tile`}
+    >
+      <Icon className={`size-8 ${isOffline ? 'text-fg-muted' : 'text-urgent-fg'}`} aria-hidden="true" />
+      <p className="mt-3 text-block-title text-heading">{isOffline ? 'Đang chờ kết nối mạng' : errorText}</p>
+      {isOffline && <p className="mt-1 text-ui text-fg-muted">Dữ liệu quản trị sẽ tải lại ngay khi có mạng.</p>}
+      {onRetry && (
+        <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-4">
+          Thử lại
+        </Button>
+      )}
     </div>
   );
 }

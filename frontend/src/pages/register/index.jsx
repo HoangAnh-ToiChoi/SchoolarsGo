@@ -3,19 +3,16 @@ import { Link } from 'react-router-dom';
 
 import AuthLayout from '~/layouts/authLayout';
 import AuthField from '~/layouts/authLayout/components/authField';
+import AuthSubmit from '~/layouts/authLayout/components/authSubmit';
+import NewPasswordField from '~/layouts/authLayout/components/newPasswordField';
 import GoogleSignInButton from '~/components/common/googleSignInButton';
-import SlowLoading from '~/components/common/slowLoading';
-import { Button } from '~/components/ui/button';
 import { useRegister } from '~/hooks/useAuth';
-import { useSlowLoading } from '~/hooks/useSlowLoading';
-import { AUTH_SLOW_MS, PASSWORD_MIN_LENGTH } from '~/utils/constants';
 import { ROUTES } from '~/utils/routes';
 import CheckInbox from '~/pages/register/components/checkInbox';
 
 export default function RegisterPage() {
   const [form, setForm] = useState({ email: '', password: '', full_name: '' });
   const { mutate, isPending, isSuccess } = useRegister();
-  const isSlow = useSlowLoading(isPending, AUTH_SLOW_MS);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -58,25 +55,13 @@ export default function RegisterPage() {
               required
             />
 
-            <AuthField
+            <NewPasswordField
               label="Mật khẩu"
-              type="password"
-              autoComplete="new-password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder={`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự`}
-              hint={`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự, nên kết hợp chữ và số.`}
-              required
-              minLength={PASSWORD_MIN_LENGTH}
             />
 
-            <Button type="submit" loading={isPending} className="mt-2 w-full">
-              {isPending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
-            </Button>
-
-            {isSlow && (
-              <SlowLoading message="Máy chủ đang xử lý chậm hơn bình thường, vui lòng đợi thêm chút…" />
-            )}
+            <AuthSubmit isPending={isPending} label="Tạo tài khoản" pendingLabel="Đang tạo tài khoản…" />
           </form>
 
           <GoogleSignInButton text="signup_with" />
