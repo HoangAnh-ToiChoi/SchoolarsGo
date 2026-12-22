@@ -9,7 +9,7 @@ import { REALTIME_NOTIFICATION_EVENT } from '~/utils/constants';
 import { useUserChannel } from './useUserChannel';
 
 const KEY = ['notifications'];
-// Dự phòng khi realtime tắt hoặc mất kết nối: mở tab lâu thì vẫn thấy nhắc hạn mới
+// Chỉ dùng khi không có kênh realtime (realtime tắt, bản demo, BE chưa bật kênh): không thì chuông đứng yên
 const REFRESH_MS = 5 * 60 * 1000;
 
 // Thông báo của người dùng: server tạo nhắc hạn (14/7/1 ngày) và lưu trạng thái đã đọc,
@@ -17,17 +17,21 @@ const REFRESH_MS = 5 * 60 * 1000;
 export function useNotifications() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const queryClient = useQueryClient();
+  const ticket = useUserChannel();
 
+  // Có kênh realtime thì không hỏi định kỳ. Mở lại tab vẫn tải lại một lần: máy ngủ lâu có thể lỡ tín hiệu
   const query = useQuery({
     queryKey: KEY,
     queryFn: () => notificationService.getAll().then(toPage),
     enabled: isAuthenticated,
-    refetchInterval: REFRESH_MS,
+    refetchInterval: ticket ? false : REFRESH_MS,
+    refetchOnWindowFocus: true,
   });
 
-  // Có thông báo mới thì DB phát tín hiệu lên kênh riêng của người dùng → tải lại danh sách ngay
-  const ticket = useUserChannel();
-  useRealtimeSignal(ticket, REALTIME_NOTIFICATION_EVENT, () => queryClient.invalidateQueries({ queryKey: KEY, exact: true }));
+  // Có thông báo mới thì DB phát tín hiệu lên kênh riêng của người dùng → tải lại danh sách ngay.
+  // Kênh vào lại sau khi rớt mạng cũng tải lại, vì tín hiệu phát lúc rớt đã mất
+  const reload = () => queryClient.invalidateQueries({ queryKey: KEY, exact: true });
+  useRealtimeSignal(ticket, REALTIME_NOTIFICATION_EVENT, reload, reload);
 
   // Đánh dấu ngay trên giao diện, lỗi thì trả lại như cũ
   const optimistic = (isTarget) => ({
