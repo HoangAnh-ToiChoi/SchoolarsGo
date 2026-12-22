@@ -1214,5 +1214,53 @@
   "trangThai": "Tạm thời",
   "nhanXet": "Máy đang dùng 7,6 GB swap lúc đo; CPU máy chủ Linux có thể khác.",
   "phase": "vanHanh"
+ },
+ {
+  "ngayGio": "23/12/2026 05:04–05:18",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "So dữ liệu v2 với v1 trên 47 câu dev",
+  "lyDo": "Quyết định có bật v2 hay chưa",
+  "truoc": "v1: đúng hoàn toàn 42/47 (89,4%), độ đúng 91,5%, hit@5 92,9%, MRR 0,917, có nguồn 98,2%",
+  "sau": "v2: đúng hoàn toàn 32/47 (68,1%), độ đúng 75,5%, hit@5 92,9%, MRR 0,881, có nguồn 94,9%. v2 hơn 1 câu, kém 11 câu, McNemar p = 0,006",
+  "soMau": "47 câu dev, không dùng câu test",
+  "duLieu": "v1: 80 học bổng, 136 đoạn; v2: 215 học bổng, 566 đoạn",
+  "thamSo": "Cấu hình khóa, không rerank, giám khảo qwen3.8-27b, 0,246 USD hai lượt",
+  "commit": "e17a76f",
+  "file": "chatbot/eval/results/compare-devV1Data-devV2Data.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Đáp án mẫu soạn theo v1 nên phép so này bất lợi cho v2: 1 câu đáp án đã cũ, 3 câu danh sách có thêm học bổng mới. 2 câu là lỗi dựng dữ liệu thật (g141 mất học bổng đã hết hạn, g015 mất hạn tuyển sinh). 5 câu có thể do model dao động, chưa chạy lặp để xác nhận. Kết luận: chưa bật v2.",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 05:20–05:35",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Nạp chương trình học vào bản v2 trên máy và kiểm mẫu 20 mới",
+  "lyDo": "Phần 4 cần dữ liệu để trả lời câu hỏi về chương trình",
+  "truoc": "Chưa nạp; hai mẫu trước đúng 8/10 và 16/20, đã dùng để sửa bộ lọc",
+  "sau": "Nạp 98 chương trình. Mẫu 20 mới: 19 đúng, 1 sai",
+  "soMau": "20, seed 20261225",
+  "duLieu": "Postgres trên máy, schema v2; bảng v1 vẫn trống",
+  "thamSo": "Bộ lọc b759cac",
+  "commit": "c735cf1",
+  "file": "chatbot/chatbot/enrich/refine_programs.py",
+  "trangThai": "Đã đo",
+  "nhanXet": "Dòng sai: \"Bachelor of Commerce\" (University of Sydney) là ngành của một sinh viên được trích lời. 4 dòng đúng tên nhưng thiếu bậc học hoặc tên trường đầy đủ. Người kiểm là Claude, đối chiếu văn bản trang đã tải.",
+  "phase": "phan4ChuongTrinhHoc"
+ },
+ {
+  "ngayGio": "23/12/2026 05:20–05:35",
+  "giaiDoan": "Vận hành",
+  "thayDoi": "Đo RAM, tốc độ mã hóa câu hỏi và dung lượng đĩa trên máy",
+  "lyDo": "Chọn nơi chạy ngoài laptop",
+  "truoc": "Chưa có số cho CPU",
+  "sau": "Tiến trình chatbot 3,7 GB, đỉnh 3,8 GB. Mã hóa một câu: CPU p50 218 ms, p95 241 ms; MPS p50 38 ms, p95 163 ms. Model 2,1 GB trên đĩa, Postgres 11 MB",
+  "soMau": "20 câu dev",
+  "duLieu": "Laptop M2 8 GB",
+  "thamSo": "bge-m3; nạp model 10,8 và 14,1 giây",
+  "commit": "c735cf1",
+  "file": "docs/plans/ragChatbotV2Spec.md, mục 4.5",
+  "trangThai": "Tạm thời",
+  "nhanXet": "Máy đang dùng 7,6 GB swap lúc đo nên RAM của lượt CPU (1,68 GB) có thể thấp hơn thực tế. Chưa đo được dung lượng Qdrant vì lệnh docker trên máy bị treo.",
+  "phase": "vanHanh"
  }
 ]

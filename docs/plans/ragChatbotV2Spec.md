@@ -21,7 +21,17 @@ Ký hiệu: **[đo]** là số tự chạy ra, **[đọc]** là đọc từ code
 | Từ chữ đầu tới hết câu | p50 60 ms, tối đa 531 ms, 88 câu [đo] | `testFinal/generate.jsonl` |
 | Chi phí trả lời | 0,00081 USD mỗi câu, 96 câu [đo] | `testFinal/summary.json` |
 | Test tự động | chatbot 877 đạt, 1 bỏ qua · Express 482/482 · frontend 337/337 [đo] | nhánh `feat/chatbotV2`, `feat/chatAiExpress` |
+| v2 so với v1 trên 47 câu dev, đáp án soạn theo v1 | **Đúng hoàn toàn: v1 42/47, v2 32/47**; hit@5 đều 92,9% [đo] | `eval/results/compare-devV1Data-devV2Data.json` |
 | Dữ liệu v2 (chưa bật) | 215 học bổng còn mở (v1: 80), **chỉ 84 có hạn nộp**, 10 bài cẩm nang [đo] | `crawl/v2Build.json` |
+
+**Vì sao v2 kém hơn ở 11 câu dev:**
+
+| Nguyên nhân | Câu | Xử lý |
+|---|---|---|
+| Đáp án mẫu theo dữ liệu cũ | 1 | Soạn `devV2` |
+| Câu danh sách: v2 có nhiều học bổng hơn, đáp án mẫu chỉ có học bổng cũ; bộ tìm chỉ trả 5 học bổng nên vẫn thiếu | 3 | Soạn `devV2` và sửa ở lát 2 |
+| Lỗi dựng dữ liệu: mất học bổng đã hết hạn, mất hạn tuyển sinh Uppsala | 2 | Lỗi đầu đang sửa trong `buildV2`; lỗi sau ở lát 1 |
+| Model trả lời khác dù dữ liệu gần như giống [suy từ một lượt chạy] | 5 | Đo lặp trên `devV2` |
 
 ### 1.2 Vì sao 25/96 câu test chưa đạt tối đa
 
@@ -92,7 +102,7 @@ Nhận xét chung: gần như không hãng nào nói rõ trợ lý làm gì khi 
 | Lớp | Việc | Chặn lỗi gì |
 |---|---|---|
 | 1. Dữ liệu | Cột mới `deadlines` dạng JSON `[{date, appliesTo, kind, note}]` và `deadline_checked_at`. `kind` gồm `scholarship` và `admission` (hạn tuyển sinh của trường). Mốc chưa có ngày cụ thể thì `date` trống, `note` ghi chữ ("khoảng tháng 11–12/2026") | Mất phạm vi, thiếu mốc sớm hơn |
-| 2. Truy xuất | Lọc còn mở theo ngày hôm nay ở **cả** SQL và RAG; tra tên học bổng đã hết hạn ở mọi nhánh; thêm mốc cuối `deadlineBefore` cho câu "trong 3 tháng tới" | Đoạn cũ lọt vào prompt; không báo đã hết hạn |
+| 2. Truy xuất | Lọc còn mở theo ngày hôm nay ở **cả** SQL và RAG; tra tên học bổng đã hết hạn ở mọi nhánh; thêm mốc cuối `deadlineBefore` cho câu "trong 3 tháng tới"; câu danh sách trả tối đa 10 học bổng và nói còn bao nhiêu học bổng nữa (hiện dừng ở 5) | Đoạn cũ lọt vào prompt; không báo đã hết hạn |
 | 3. Ngữ cảnh | Code ghi ngày hôm nay và trạng thái từng học bổng: "còn 11 ngày", "đã đóng", "chưa có hạn đã kiểm" | Không kết luận được còn kịp hay không |
 | 4. Hiển thị | Thẻ nguồn in **mọi** mốc kèm phạm vi và ngày kiểm, lấy thẳng từ dữ liệu, không qua model | Model bỏ sót mốc thì người dùng vẫn thấy |
 | 5. Lưới kiểm | Đệm cả câu, đọc mọi ngày trong đó, so với dữ liệu của học bổng được trích, **ghi nhật ký** | Ngày do model bịa hoặc gán nhầm |
@@ -101,6 +111,7 @@ Nhận xét chung: gần như không hãng nào nói rõ trợ lý làm gì khi 
 - **Lớp 5 chưa thay chữ.** Chưa câu nào sai ngày nên thay ngay có thể gây hại hơn. T1 thấy từ một ngày sai trở lên thì bật chế độ thay cụm ngày bằng "xem hạn trên thẻ nguồn", rồi đo thêm số lần thay nhầm. Đệm cả câu gần như không làm chậm: p50 60 ms, tối đa 531 ms.
 - **Một đường code.** Lớp 3 và 5 nằm trong một hàm dùng chung cho người dùng thật và cho `eval`, nhận ngày `asOf`. Hiện `eval` gọi thẳng bước sinh chữ nên sẽ không đo được lưới. Ngày do code ghi phải thắng ngày nhà cung cấp model có thể tự chèn.
 - **Mỗi học bổng một số `[n]`**, kể cả khi hai học bổng chung một trang, để thẻ và lưới biết đang nói về học bổng nào.
+- **Trình bày:** giao diện không hiện được bảng và không nhận `【1】`. Code đổi `【1】` thành `[1]`; câu danh sách viết thành gạch đầu dòng ngắn thay cho bảng nhiều cột.
 - **Không chọn** cách để model viết `{{deadline}}` rồi code điền ([SymGen](https://arxiv.org/abs/2311.09188)): lỗi đã thấy là thiếu mốc, cách đó không chữa được.
 - **Giới hạn:** cách này giúp câu trả lời khớp dữ liệu, **không** bảo đảm dữ liệu khớp trang gốc. Phần đó dựa vào người kiểm hạn ở lát 1 và ngày kiểm trên thẻ.
 
@@ -130,7 +141,7 @@ Nhận xét chung: gần như không hãng nào nói rõ trợ lý làm gì khi 
 
 ### 4.5 Chạy ngoài laptop
 
-Chỉ **bge-m3** cần nhiều RAM. Chỉ mục 566 đoạn đủ nhỏ để nằm ngay trong tiến trình chatbot.
+Chỉ **bge-m3** cần nhiều RAM: tiến trình chatbot trên laptop chiếm 3,7 GB [đo]. Chỉ mục 566 đoạn đủ nhỏ để nằm ngay trong tiến trình chatbot.
 
 | Phần | Đề xuất | Vì sao | Dự phòng |
 |---|---|---|---|
@@ -138,6 +149,8 @@ Chỉ **bge-m3** cần nhiều RAM. Chỉ mục 566 đoạn đủ nhỏ để n�
 | Chỉ mục | Nạp trong tiến trình bằng `QdrantClient(":memory:")` | Bớt một dịch vụ. 566 đoạn với vector ngẫu nhiên: thêm 52 MB RAM, ba câu truy vấn mất 147 ms (p50), 190 ms (p95) [đo trên máy cloud] | [Qdrant Cloud free](https://qdrant.tech/pricing), nhưng [tạm ngưng sau 1 tuần không dùng, xóa sau 4 tuần](https://qdrant.tech/documentation/cloud/create-cluster/) |
 | Postgres của chatbot | [Neon free](https://neon.com/pricing): 1 GB, ngủ sau 5 phút, thức lại vài trăm ms, không xóa vì ít dùng | Tách khỏi DB production | Postgres trên laptop |
 | Chatbot FastAPI | Máy chủ nhỏ trả phí theo tháng. Tiến trình ở chế độ giả lập dùng 189 MB [đo] | [Render free](https://render.com/docs/free) ngủ sau 15 phút, thức lại khoảng 1 phút: chỉ hợp để thử | Laptop |
+
+**Phương án thay thế, không thêm bên thứ ba:** một máy chủ 4 GB tự chạy bge-m3 trên CPU. Hetzner CX23 ở Đức hoặc Phần Lan khoảng 5,99 EUR/tháng kể cả IPv4 ([bảng giá do bên thứ ba tổng hợp, 01/12/2026](https://costgoat.com/pricing/hetzner)); máy 4 GB ở DigitalOcean hoặc Lightsail khoảng 24 USD/tháng ([so sánh giá](https://tech-insider.org/digitalocean-vs-vultr-vs-aws-lightsail-2026/)). Trên laptop M2, mã hóa một câu bằng CPU mất 218 ms (p50), 241 ms (p95) [đo]; máy chủ rẻ sẽ chậm hơn và RAM sát trần [chưa kiểm]. Chọn cách này nếu không muốn câu hỏi đi qua DeepInfra.
 
 Đã loại: Cloudflare Workers AI (trang giá không nêu sparse, đổi cách tìm là phải đo lại từ đầu); Oracle Always Free (từ 15/6/2026 [giảm còn 2 OCPU, 12 GB](https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/)); Hugging Face Spaces (trang giá xếp Docker Space vào quyền lợi gói PRO).
 
@@ -153,13 +166,13 @@ Mỗi lát chạy được, đo được, quay lui được.
 |---|---|---|---|---|
 | **0. Bộ đo** | Câu hỏi `devV2`, `testV2`, ngưỡng, hướng dẫn chấm, các script đo | Chủ dự án duyệt, khóa phần câu hỏi và ngưỡng **trước** khi sửa code trả lời | Không cần | Vừa |
 | **1. Dữ liệu hạn nộp** | Lớp 1 của mục 4.1. Người kiểm **cả 77** trường hạn do máy tự duyệt và xem mẫu các trường khác. Người dùng chưa thấy gì đổi | 77/77 đã kiểm, chỗ sai đã sửa; mẫu trường khác đúng ≥ 95% | Không cần, v2 chưa bật | Vừa |
-| **2. Bật v2 cùng lớp chặn hạn** | Lớp 2, 3, 5; mỗi học bổng một số `[n]`; bật `DATA_VERSION=v2`. Xong thì khóa nốt dữ liệu và đáp án | T1, T2 đạt; trên câu dev mà học bổng có ở cả hai bản, v2 kém hơn v1 không quá 2 câu | Bỏ biến `DATA_VERSION` | Vừa |
+| **2. Bật v2 cùng lớp chặn hạn** | Lớp 2, 3, 5; mỗi học bổng một số `[n]`; phần trình bày; bật `DATA_VERSION=v2`. Xong thì khóa nốt dữ liệu và đáp án | T1, T2 đạt; trên câu của `devV2` mà học bổng có ở cả hai bản, v2 kém hơn v1 không quá 2 câu | Bỏ biến `DATA_VERSION` | Vừa |
 | **3. An toàn, dự phòng, câu trượt** | Mục 4.3, 4.4 | T6, T7, T8 đạt | Revert từng commit | Vừa |
 | **4. Bước tiếp theo** | Mục 4.2 và lớp 4 | T9 đạt | Revert phần frontend | Vừa |
 | **5. Ngoài laptop** | Mục 4.5. Làm song song được với 4 | Cổng kiểm đạt; T5 đạt khi laptop tắt; thêm kịch bản "API mã hóa hỏng" vào T8 | Trỏ Express về tunnel cũ | Lớn |
 | **6. Chạy `testV2` một lần** | Theo bản khóa | Báo cáo đủ mọi tiêu chí, kể cả khi trượt | Không cần | Nhỏ |
 
-- **Không bật v2 trước lớp chặn hạn.** Ví dụ Uppsala University Scholarship 2027: v1 đang ghi 16/01/2027, v2 ghi hạn học bổng 01/02/2027, còn hạn nộp đơn vào trường là 15/01/2027. Bật v2 sớm có thể làm người dùng trễ mốc đầu.
+- **Không bật v2 trước lớp chặn hạn.** Trên 47 câu dev, v2 đúng hoàn toàn ít hơn v1 10 câu (mục 1.1). Ví dụ Uppsala University Scholarship 2027: v1 đang ghi 16/01/2027, v2 ghi hạn học bổng 01/02/2027, còn hạn nộp đơn vào trường là 15/01/2027. Bật v2 sớm có thể làm người dùng trễ mốc đầu.
 - Ghi dữ liệu mới vào database của app là việc riêng, đụng production, đi qua PR của nhóm và chờ chủ dự án duyệt.
 - Mỗi lát: `ruff` + `pytest` cho chatbot, `/verify` cho Express và frontend, rồi `be-reviewer`, `fe-reviewer`; lát 3 và 5 thêm `security-reviewer`.
 
