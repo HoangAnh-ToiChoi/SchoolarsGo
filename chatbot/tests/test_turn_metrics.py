@@ -10,7 +10,7 @@ from chatbot.graph.mock import MOCK_DEPS
 from chatbot.llm.answer import make_complete
 from chatbot.llm.client import OpenAICompatibleChat
 from chatbot.schemas.chat import ChatRequest
-from chatbot.telemetry.metrics import TurnMetrics
+from chatbot.telemetry.metrics import TurnMetrics, start_turn
 from chatbot.telemetry.store import conversation_hash, make_record_turn
 from tests.conftest import make_app
 from tests.test_api import SSE_BLOCK, contract_text, post_chat
@@ -73,6 +73,7 @@ async def test_llm_error_mid_stream_becomes_error_event():
     assert '"Xin "' in response.text and "event: done" not in response.text
     ((_, metrics),) = recorded
     assert metrics.intent is None and "total" in metrics.latency_ms
+    assert metrics.error_code == "ReadError"
 
 
 async def test_mock_app_still_matches_contract_and_records_nothing():
@@ -95,14 +96,28 @@ async def test_record_turn_swallows_database_errors(caplog):
 
 
 async def test_record_turn_writes_row_on_real_postgres(pg_connect):
-    metrics = TurnMetrics(intent="sql", tokens_in=10, tokens_out=5, tool_calls=1)
+    metrics = TurnMetrics(intent="sql", tokens_in=10, tokens_out=5, tool_calls=1, error_code="ReadError")
+    metrics.rate_limited = 2
     metrics.latency_ms.update(understand=12.5, total=40.0)
     request = ChatRequest(conversationId="c-1", message="x")
     await make_record_turn(pg_connect, "llama-test", "baseline")(request, metrics)
     with pg_connect() as connection:
         row = connection.execute(
-            "SELECT conversation_hash, variant, intent, latency_ms, tokens_in, tokens_out, tool_calls, model "
-            "FROM turn_metrics"
+            "SELECT conversation_hash, variant, intent, latency_ms, tokens_in, tokens_out, tool_calls, "
+            "model, error_code, rate_limited FROM turn_metrics"
         ).fetchone()
     assert row == (conversation_hash("c-1"), "baseline", "sql", {"understand": 12.5, "total": 40.0}, 10, 5, 1,
-                   "llama-test")  # fmt: skip
+                   "llama-test", "ReadError", 2)  # fmt: skip
+
+
+async def test_rate_limited_responses_are_counted_in_turn(monkeypatch):
+    async def no_sleep(seconds):
+        return None
+
+    monkeypatch.setattr("chatbot.llm.client.asyncio.sleep", no_sleep)
+    responses = iter([httpx.Response(429), httpx.Response(429), httpx.Response(200, text="data: [DONE]")])
+    transport = httpx.MockTransport(lambda _: next(responses))
+    chat = OpenAICompatibleChat("http://llm/v1", "m", transport=transport)
+    metrics = start_turn()
+    assert [token async for token in chat.stream([{"role": "user", "content": "hi"}])] == []
+    assert metrics.rate_limited == 2

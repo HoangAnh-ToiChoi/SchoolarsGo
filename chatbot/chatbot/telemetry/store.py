@@ -1,4 +1,7 @@
-"""Ghi một dòng turn_metrics mỗi lượt live (migration 002). Lỗi ghi không được làm hỏng câu trả lời."""
+"""Ghi một dòng turn_metrics mỗi lượt live (migration 002, cột lỗi / 429 ở 004).
+
+Lỗi ghi không được làm hỏng câu trả lời.
+"""
 
 import asyncio
 import hashlib
@@ -14,7 +17,7 @@ from chatbot.telemetry.metrics import TurnMetrics
 logger = logging.getLogger("scholarsgo.chatbot")
 INSERT_SQL = (
     "INSERT INTO turn_metrics (conversation_hash, variant, intent, latency_ms, tokens_in, tokens_out, "
-    "tool_calls, model) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+    "tool_calls, model, error_code, rate_limited) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
 )
 
 
@@ -33,6 +36,8 @@ def turn_params(request: ChatRequest, metrics: TurnMetrics, model: str, variant:
         metrics.tokens_out,
         metrics.tool_calls,
         model,
+        metrics.error_code,
+        metrics.rate_limited,
     )
 
 

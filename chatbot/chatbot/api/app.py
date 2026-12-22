@@ -64,6 +64,7 @@ def create_app(
         except Exception as exc:
             # Lỗi giữa chừng thành sự kiện error, không cắt ngang stream. Chỉ ghi loại lỗi, không ghi câu hỏi
             logger.error("chat failed: %s", type(exc).__name__)
+            metrics.error_code = type(exc).__name__
             yield format_sse(stream_error())
         finally:
             await queue.leave(ticket)

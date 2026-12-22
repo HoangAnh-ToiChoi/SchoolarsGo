@@ -19,6 +19,10 @@ class TurnMetrics:
     tokens_in: int = 0
     tokens_out: int = 0
     tool_calls: int = 0
+    # Tên lớp lỗi khi lượt hỏng giữa chừng (không chứa nội dung câu hỏi); None = lượt xong bình thường
+    error_code: str | None = None
+    # Số lần LLM trả 429 trong lượt (Groq gói free giới hạn token / phút)
+    rate_limited: int = 0
 
     def elapsed_ms(self, since: float | None = None) -> float:
         return round((time.perf_counter() - (since or self.started)) * 1000, 1)
@@ -52,6 +56,12 @@ def record_usage(usage: dict | None) -> None:
     if metrics and usage:
         metrics.tokens_in += usage.get("prompt_tokens") or 0
         metrics.tokens_out += usage.get("completion_tokens") or 0
+
+
+def record_rate_limited() -> None:
+    metrics = current()
+    if metrics:
+        metrics.rate_limited += 1
 
 
 def _add_latency(name: str, start: float, tool: bool) -> None:

@@ -7,7 +7,7 @@ from typing import Protocol
 
 import httpx
 
-from chatbot.telemetry.metrics import record_usage
+from chatbot.telemetry.metrics import record_rate_limited, record_usage
 
 Message = dict[str, str]
 # Bài báo Caraman (Phụ lục A): temperature > 0,3 làm giảm điểm
@@ -60,7 +60,10 @@ class OpenAICompatibleChat:
 
     async def _wait_if_rate_limited(self, response: httpx.Response, attempt: int) -> bool:
         """Groq gói free giới hạn token / phút: 429 trước chữ đầu thì chờ theo retry-after rồi gọi lại."""
-        if response.status_code != 429 or attempt >= RATE_LIMIT_RETRIES:
+        if response.status_code != 429:
+            return False
+        record_rate_limited()
+        if attempt >= RATE_LIMIT_RETRIES:
             return False
         await asyncio.sleep(min(float(response.headers.get("retry-after") or 2), RATE_LIMIT_MAX_WAIT_S))
         return True
