@@ -2228,6 +2228,155 @@
   }
  },
  {
+  "scholarshipId": "eca7e6d3-f9c7-50b8-a137-f79aefeeb875",
+  "title": "Surrey Vietnam Merit Scholarship – kỳ tháng 9/2027",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-20",
+    "appliesTo": "Vòng 1"
+   },
+   {
+    "kind": "application",
+    "date": "2027-04-15",
+    "appliesTo": "Vòng 2"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Mang hộ chiếu Việt Nam và đang sống ở Việt Nam"
+  ],
+  "requirements": [
+   "Phải có thư mời nhập học của Surrey trước khi nộp"
+  ],
+  "benefits": [
+   "Giảm 10.000 bảng học phí"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       23,
+       "da9c7144dd33bb215a11"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       23,
+       "da9c7144dd33bb215a11"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       50,
+       "3e2f2f9f56c20f42a012"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       32,
+       "8235efebfb3dc0fbf7ea"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       30,
+       "a1af085f6ec8b70ff227"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       32,
+       "8235efebfb3dc0fbf7ea"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       30,
+       "a1af085f6ec8b70ff227"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       25,
+       "af7a00dd8c1e62ab2850"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       30,
+       "b08bd7dd8f7e65a5bf45"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       50,
+       "3e2f2f9f56c20f42a012"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+     "marks": [
+      [
+       54,
+       "a87740d2497a85610eec"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "3f4e8bf9-258e-5257-94fd-98951226a5c8",
   "title": "Erasmus Mundus CDE: Copernicus Master in Digital Earth",
   "provider": null,
@@ -2895,6 +3044,84 @@
       [
        16,
        "a532083464e182f011c3"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "2954f4b5-1f54-532a-b864-b01ca2606911",
+  "title": "Dundee Vice Chancellor's South East Asia Postgraduate Scholarship (tháng 1/2027)",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.dundee.ac.uk/scholarships/postgraduate-international",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-01-31",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Giảm 4.000 bảng học phí"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.dundee.ac.uk/scholarships/postgraduate-international",
+     "marks": [
+      [
+       11,
+       "b4e80bd9ccd1e8f9a1b4"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.dundee.ac.uk/scholarships/postgraduate-international",
+     "marks": [
+      [
+       11,
+       "b4e80bd9ccd1e8f9a1b4"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.dundee.ac.uk/scholarships/postgraduate-international",
+     "marks": [
+      [
+       9,
+       "cd0723b79eb8aac7ea04"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.dundee.ac.uk/scholarships/postgraduate-international",
+     "marks": [
+      [
+       24,
+       "7a68600ce98bf0e4a316"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.dundee.ac.uk/scholarships/postgraduate-international",
+     "marks": [
+      [
+       24,
+       "7a68600ce98bf0e4a316"
       ]
      ]
     }
@@ -4174,6 +4401,230 @@
       [
        48,
        "122b6f5d0f22092d89c3"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "3f7672dd-fe25-57d3-87be-d524da8a033a",
+  "title": "Bath School of Management – Scholarship for Academic Excellence",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-04",
+    "appliesTo": "Vòng 1, kỳ tháng 9/2027"
+   },
+   {
+    "kind": "application",
+    "date": "2027-04-08",
+    "appliesTo": "Vòng 2, kỳ tháng 9/2027"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Giảm 10.000 bảng học phí"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       67,
+       "390387ef55fae6572097"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       67,
+       "390387ef55fae6572097"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       34,
+       "de271180ef21fb70c616"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       48,
+       "8099d7b591fb65e0a4f9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       39,
+       "f5b3aa105dbd6ca4af73"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       48,
+       "8099d7b591fb65e0a4f9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       39,
+       "f5b3aa105dbd6ca4af73"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       41,
+       "fbe04fdfaca5ef7229f8"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "7576af7a-96f9-5139-8f03-fb6b94b1543e",
+  "title": "Bath School of Management – Scholarship for Outstanding Individual",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-02-04",
+    "appliesTo": "Vòng 1, kỳ tháng 9/2027"
+   },
+   {
+    "kind": "application",
+    "date": "2027-04-08",
+    "appliesTo": "Vòng 2, kỳ tháng 9/2027"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Giảm 10.000 bảng học phí"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       67,
+       "390387ef55fae6572097"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       67,
+       "390387ef55fae6572097"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       34,
+       "de271180ef21fb70c616"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       48,
+       "8099d7b591fb65e0a4f9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       39,
+       "f5b3aa105dbd6ca4af73"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       48,
+       "8099d7b591fb65e0a4f9"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       39,
+       "f5b3aa105dbd6ca4af73"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       41,
+       "fbe04fdfaca5ef7229f8"
       ]
      ]
     }
@@ -5534,6 +5985,119 @@
   }
  },
  {
+  "scholarshipId": "c977c92b-247b-5b1a-a3d1-400dd9732ebf",
+  "title": "Birmingham Business School Masters Scholarship",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-03-01",
+    "appliesTo": ""
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Có thư mời nhập học và cư trú ngoài Trung Quốc, Ấn Độ"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Tối đa 25.000 bảng"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+     "marks": [
+      [
+       17,
+       "0a59977de50954e267bc"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+     "marks": [
+      [
+       17,
+       "0a59977de50954e267bc"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+     "marks": [
+      [
+       49,
+       "cad7e1a3f0fa14eb28e9"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+     "marks": [
+      [
+       29,
+       "eaee0954547bfed53bca"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+     "marks": [
+      [
+       29,
+       "eaee0954547bfed53bca"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+     "marks": [
+      [
+       39,
+       "871a92dc1877f4a92729"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+     "marks": [
+      [
+       43,
+       "a909debaf9cec0ea9ceb"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship",
+     "marks": [
+      [
+       49,
+       "cad7e1a3f0fa14eb28e9"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "52040f09-51cb-5bce-98e6-9f97a815ea15",
   "title": "Erasmus Mundus MICROSCOM: Erasmus Mundus Joint Master Degree in Advanced Microscopy with Artificial Intelligence",
   "provider": null,
@@ -6069,6 +6633,84 @@
       [
        22,
        "662942f6e9643fd087c8"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "a18e4795-b7ac-5d77-ac13-30215ea4b64d",
+  "title": "NL Scholarship – Đại học Wageningen",
+  "provider": null,
+  "country": "Netherlands",
+  "officialUrl": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2027-05-01",
+    "appliesTo": "Phải nộp trước ngày này"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "5.000 euro, không phải toàn phần"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       48,
+       "b542f76a3b8c4a73d494"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       48,
+       "b542f76a3b8c4a73d494"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       63,
+       "d8145b6923314c1a7239"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       53,
+       "1521835eeb64d55f0e8f"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       53,
+       "1521835eeb64d55f0e8f"
       ]
      ]
     }
@@ -7132,11 +7774,11 @@
    ],
    "eligibleForVietnam": [
     {
-     "url": "https://internationalhealth.charite.de/en/application_admission/",
+     "url": "https://internationalhealth.charite.de/en/application_admission/application_study_programmes/",
      "marks": [
       [
-       81,
-       "e5ffad8293ba343f316d"
+       99,
+       "8956cee055d5f9471ee4"
       ]
      ]
     }
@@ -7190,6 +7832,15 @@
        "e1a26b981f841f4c72d8"
       ]
      ]
+    },
+    {
+     "url": "https://internationalhealth.charite.de/en/application_admission/application_study_programmes/",
+     "marks": [
+      [
+       99,
+       "8956cee055d5f9471ee4"
+      ]
+     ]
     }
    ],
    "recurring": [
@@ -7225,7 +7876,8 @@
    "Chưa có bằng thạc sĩ ngành tương tự"
   ],
   "requirements": [
-   "Giấy xác nhận công tác cộng lại đủ ít nhất 2 năm"
+   "Giấy xác nhận công tác cộng lại đủ ít nhất 2 năm",
+   "Người Việt phải nộp chứng chỉ APS"
   ],
   "benefits": [
    "Có một số suất toàn phần"
@@ -7291,6 +7943,46 @@
       [
        56,
        "56ce0352cef81ac90379"
+      ]
+     ]
+    },
+    {
+     "url": "https://unu.edu/ehs/learning/msc-geography-environmental-risks-and-human-security",
+     "marks": [
+      [
+       24,
+       "27e8bea1b0a2e248462f"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://unu.edu/ehs/learning/msc-geography-environmental-risks-and-human-security",
+     "marks": [
+      [
+       71,
+       "64b7e044df005be9d0eb"
+      ]
+     ]
+    },
+    {
+     "url": "https://unu.edu/ehs/learning/msc-geography-environmental-risks-and-human-security",
+     "marks": [
+      [
+       40,
+       "910f99309495aecc07c2"
+      ]
+     ]
+    }
+   ],
+   "minIelts": [
+    {
+     "url": "https://unu.edu/ehs/learning/msc-geography-environmental-risks-and-human-security",
+     "marks": [
+      [
+       8,
+       "ee512138dfc903ca70ff"
       ]
      ]
     }
@@ -8690,6 +9382,121 @@
   }
  },
  {
+  "scholarshipId": "139e12c2-bf19-5a47-84ca-91bd68416d64",
+  "title": "VU Global Research Scholarship",
+  "provider": null,
+  "country": "Australia",
+  "officialUrl": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Sinh viên quốc tế bắt đầu thạc sĩ nghiên cứu hoặc tiến sĩ"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Giảm 20% học phí toàn khóa nghiên cứu"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       54,
+       "d32d135aa7afe0b60779"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       54,
+       "d32d135aa7afe0b60779"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       81,
+       "82746f6893d0b42409b0"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       81,
+       "82746f6893d0b42409b0"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       81,
+       "82746f6893d0b42409b0"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "13b101ff-0aa0-540e-a629-98cbc4539e7c",
+  "title": "University of Oregon ICSP Tuition Scholarship",
+  "provider": null,
+  "country": "United States",
+  "officialUrl": "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Xét theo nhu cầu tài chính, học lực và khả năng trình bày"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Giảm một phần học phí"
+  ],
+  "evidence": {
+   "benefits": [
+    {
+     "url": "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/",
+     "marks": [
+      [
+       26,
+       "67be3de5ef3cf69e8350"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/",
+     "marks": [
+      [
+       70,
+       "10815807a3b9cf4f5495"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "151bc034-792f-502a-8ccd-fc8e502c4bf8",
   "title": "DAAD EPOS – MSc Tropical Hydrogeology (TropHEE), TU Darmstadt",
   "provider": null,
@@ -8752,6 +9559,84 @@
       [
        31,
        "44efc83bae377f334879"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "15d1405b-0e57-598f-85ec-e67ae51f6daa",
+  "title": "Anne van den Ban Fund – Đại học Wageningen",
+  "provider": null,
+  "country": "Netherlands",
+  "officialUrl": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-12-01",
+    "appliesTo": "Phải nộp trước ngày này"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [
+   "Không đồng thời có quốc tịch EU"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Sinh hoạt phí và học phí trong 24 tháng"
+  ],
+  "evidence": {
+   "benefits": [
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       26,
+       "70f262ab683ebcc971ff"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       29,
+       "cfee0b3b994675643a5f"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       19,
+       "d38b15be750c53e2e7e0"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       19,
+       "d38b15be750c53e2e7e0"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships",
+     "marks": [
+      [
+       28,
+       "e0c50480942a0cc2c397"
       ]
      ]
     }
@@ -9602,6 +10487,82 @@
   }
  },
  {
+  "scholarshipId": "1b63e4ae-bf96-599e-aa6c-f0cd0f011ade",
+  "title": "ECU ASEAN International Scholarship 2027",
+  "provider": null,
+  "country": "Australia",
+  "officialUrl": "https://www.ecu.edu.au/scholarships/details/2027-asean-international-scholarship",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Sinh viên đóng đủ học phí, không có đơn vị tài trợ"
+  ],
+  "requirements": [
+   "Được xét tự động"
+  ],
+  "benefits": [
+   "Giảm 20% học phí trong thời gian chuẩn của khóa"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.ecu.edu.au/scholarships/details/2027-asean-international-scholarship",
+     "marks": [
+      [
+       67,
+       "f9b649a2d8a639a76bb4"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.ecu.edu.au/scholarships/details/2027-asean-international-scholarship",
+     "marks": [
+      [
+       67,
+       "f9b649a2d8a639a76bb4"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.ecu.edu.au/scholarships/details/2027-asean-international-scholarship",
+     "marks": [
+      [
+       43,
+       "e308b28761090d5a50f6"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.ecu.edu.au/scholarships/details/2027-asean-international-scholarship",
+     "marks": [
+      [
+       35,
+       "b44f44452c1f4c678a28"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.ecu.edu.au/scholarships/details/2027-asean-international-scholarship",
+     "marks": [
+      [
+       80,
+       "eedc204eb041b77501c0"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "1d448318-d7c9-5d8d-ad6b-d6be4cd40000",
   "title": "Knight-Hennessy Scholars, Stanford",
   "provider": null,
@@ -9793,6 +10754,84 @@
       [
        35,
        "56e7fc14fd36039a9f33"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "1e49a77d-5360-5630-9321-f8dcf0ae8002",
+  "title": "DAAD Helmut-Schmidt-Programme – MA Peace and Conflict Studies, Đại học Magdeburg",
+  "provider": null,
+  "country": "Germany",
+  "officialUrl": "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-07-15",
+    "appliesTo": "Kỳ mùa đông 2027/2028"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Khoảng 992 euro mỗi tháng"
+  ],
+  "evidence": {
+   "deadlineStatus": [
+    {
+     "url": "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html",
+     "marks": [
+      [
+       38,
+       "289b1d4f36bff7672d5b"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html",
+     "marks": [
+      [
+       38,
+       "289b1d4f36bff7672d5b"
+      ]
+     ]
+    }
+   ],
+   "amounts": [
+    {
+     "url": "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html",
+     "marks": [
+      [
+       30,
+       "3dfb427ecc6e6a3a3742"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html",
+     "marks": [
+      [
+       30,
+       "3dfb427ecc6e6a3a3742"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html",
+     "marks": [
+      [
+       80,
+       "c82061fdcbec010e9957"
       ]
      ]
     }
@@ -10295,6 +11334,73 @@
       [
        67,
        "23990e2df1e5876c77dc"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "26afb256-6914-5267-b693-f96282a42a4d",
+  "title": "Maastricht University NL-High Potential Scholarship",
+  "provider": null,
+  "country": "Netherlands",
+  "officialUrl": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+  "sourceKind": null,
+  "deadlines": [
+   {
+    "kind": "application",
+    "date": "2026-12-10",
+    "appliesTo": "Năm học 2027–2028"
+   }
+  ],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "18 suất toàn phần, gồm miễn học phí và trợ cấp tháng"
+  ],
+  "evidence": {
+   "benefits": [
+    {
+     "url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+     "marks": [
+      [
+       66,
+       "fbec289410393f5f03c1"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+     "marks": [
+      [
+       45,
+       "ce81bcb7b7169340b7b4"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+     "marks": [
+      [
+       20,
+       "24147d2df9a2e5d512bb"
+      ]
+     ]
+    }
+   ],
+   "deadlines": [
+    {
+     "url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+     "marks": [
+      [
+       20,
+       "24147d2df9a2e5d512bb"
       ]
      ]
     }
@@ -11235,6 +12341,45 @@
   }
  },
  {
+  "scholarshipId": "32decb9e-229a-52a5-b68f-8014cf483c4f",
+  "title": "Swansea International Excellence Scholarships",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Giảm tối đa 5.000 bảng học phí"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
+     "marks": [
+      [
+       61,
+       "fa8ee945e0c6fa8340c1"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
+     "marks": [
+      [
+       61,
+       "fa8ee945e0c6fa8340c1"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "38503b61-bc42-5240-99d7-9810db791c3a",
   "title": "DAAD EPOS – MSc Agricultural Economics, Đại học Hohenheim",
   "provider": null,
@@ -11833,6 +12978,67 @@
       [
        23,
        "259272e558935c73463d"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "44b0ed92-d769-5194-b520-9ebc880fecf1",
+  "title": "Bath School of Management – Dream Big Fly High",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Giảm 15.000 bảng học phí"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       66,
+       "b4d3cf523da4f9f605a5"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       66,
+       "b4d3cf523da4f9f605a5"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       46,
+       "d9f0743f29ecf09da1f9"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       41,
+       "fbe04fdfaca5ef7229f8"
       ]
      ]
     }
@@ -13809,6 +15015,78 @@
   }
  },
  {
+  "scholarshipId": "6250f2c2-c8c3-54af-bf1f-abf96b84b07b",
+  "title": "DAAD Helmut-Schmidt-Programme – MA Development and Governance, Đại học Duisburg-Essen",
+  "provider": null,
+  "country": "Germany",
+  "officialUrl": "https://www.uni-due.de/ma-dev-gov/scholarships.php",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Ứng viên giỏi từ châu Phi, Mỹ Latinh, Nam Á và Đông Nam Á"
+  ],
+  "requirements": [
+   "Người Việt phải nộp chứng chỉ APS"
+  ],
+  "benefits": [],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.uni-due.de/ma-dev-gov/scholarships.php",
+     "marks": [
+      [
+       69,
+       "33c1fbd27bbad16562a4"
+      ]
+     ]
+    },
+    {
+     "url": "https://www.uni-due.de/ma-dev-gov/scholarships.php",
+     "marks": [
+      [
+       70,
+       "4d970f911809ab90c8ee"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.uni-due.de/ma-dev-gov/scholarships.php",
+     "marks": [
+      [
+       69,
+       "33c1fbd27bbad16562a4"
+      ]
+     ]
+    }
+   ],
+   "minIelts": [
+    {
+     "url": "https://www.uni-due.de/ma-dev-gov/scholarships.php",
+     "marks": [
+      [
+       22,
+       "176cf7cb8c8f4a639744"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.uni-due.de/ma-dev-gov/scholarships.php",
+     "marks": [
+      [
+       70,
+       "4d970f911809ab90c8ee"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "62c46f2e-7d87-5bb1-9a6b-0df0f1bbb3a2",
   "title": "UTS – Đề án 89 (tiến sĩ)",
   "provider": null,
@@ -15100,6 +16378,56 @@
   }
  },
  {
+  "scholarshipId": "7037d301-80e5-515b-9bc8-5f01d9208fdc",
+  "title": "University of Oregon Division of Global Engagement Endowed Scholarships",
+  "provider": null,
+  "country": "United States",
+  "officialUrl": "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Từ 1.000 đến 12.000 USD"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/",
+     "marks": [
+      [
+       25,
+       "1442c03186bc04ea82bc"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/",
+     "marks": [
+      [
+       25,
+       "1442c03186bc04ea82bc"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.uoregon.edu/admissions/undergraduate/find-your-path/international/documents-and-scholarships/international-scholarships/",
+     "marks": [
+      [
+       64,
+       "27db1a80c33921cc0fc1"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "70d1ab78-972a-5690-9a18-5dc1dd7ae1ac",
   "title": "DAAD EPOS – MSc ENREM (song bằng), TH Köln",
   "provider": null,
@@ -15167,6 +16495,154 @@
       [
        19,
        "2e1b0c502f42d742ab1c"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "72634d18-f162-5c51-8ed8-1d48810732b6",
+  "title": "Hanyang International Excellence Awards (đang học)",
+  "provider": null,
+  "country": "South Korea",
+  "officialUrl": "https://www.hanyang.ac.kr/web/eng/scholarships",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": true,
+  "eligibility": [
+   "Có chứng chỉ TOPIK và GPA học kỳ trước từ 3.0"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Giảm 70%, 50% hoặc 30% học phí"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.hanyang.ac.kr/web/eng/scholarships",
+     "marks": [
+      [
+       79,
+       "06004a1ce627f3ae285c"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.hanyang.ac.kr/web/eng/scholarships",
+     "marks": [
+      [
+       79,
+       "06004a1ce627f3ae285c"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.hanyang.ac.kr/web/eng/scholarships",
+     "marks": [
+      [
+       99,
+       "8b46f719bdc538b3b6ad"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.hanyang.ac.kr/web/eng/scholarships",
+     "marks": [
+      [
+       54,
+       "7da9a4e11f5565c341a8"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.hanyang.ac.kr/web/eng/scholarships",
+     "marks": [
+      [
+       99,
+       "8b46f719bdc538b3b6ad"
+      ]
+     ]
+    }
+   ],
+   "recurring": [
+    {
+     "url": "https://www.hanyang.ac.kr/web/eng/scholarships",
+     "marks": [
+      [
+       54,
+       "7da9a4e11f5565c341a8"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "74de8b98-72ab-5890-9a78-a35596efcb95",
+  "title": "Waseda SPSE – Reserved Scholarship for Successful International Examinees",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Sinh viên quốc tế tự túc có tiềm năng học thuật nổi bật"
+  ],
+  "requirements": [],
+  "benefits": [
+   "500.000 yên"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+     "marks": [
+      [
+       14,
+       "2d6b95e76b736eb2f0df"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+     "marks": [
+      [
+       14,
+       "2d6b95e76b736eb2f0df"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+     "marks": [
+      [
+       70,
+       "791c2af596b1f4fbe249"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+     "marks": [
+      [
+       70,
+       "791c2af596b1f4fbe249"
       ]
      ]
     }
@@ -15889,6 +17365,56 @@
   }
  },
  {
+  "scholarshipId": "8691dcd2-98e0-5009-92f2-d7a9b1d62059",
+  "title": "Kent International Scholarships, tháng 9/2027",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.kent.ac.uk/international/international-scholarships",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Tối đa 5.000 bảng"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.kent.ac.uk/international/international-scholarships",
+     "marks": [
+      [
+       69,
+       "71c7be94507179d6efee"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.kent.ac.uk/international/international-scholarships",
+     "marks": [
+      [
+       69,
+       "71c7be94507179d6efee"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.kent.ac.uk/international/international-scholarships",
+     "marks": [
+      [
+       69,
+       "71c7be94507179d6efee"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "8a0fe87a-917e-5096-8279-9e805b16aaa8",
   "title": "Erasmus Mundus WOCC: International Master in Contemporary Challenges in the World of Work",
   "provider": null,
@@ -16176,6 +17702,119 @@
       [
        72,
        "c81a5bce088598af486b"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "918d6afa-6a29-542f-811a-d6f6a2eff57a",
+  "title": "Vingroup Scholarships tại ANU",
+  "provider": null,
+  "country": "Australia",
+  "officialUrl": "https://science.anu.edu.au/study/scholarships/vingroup-scholarships",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Học phí, sinh hoạt phí, bảo hiểm, vé máy bay và phí visa"
+  ],
+  "evidence": {
+   "benefits": [
+    {
+     "url": "https://science.anu.edu.au/study/scholarships/vingroup-scholarships",
+     "marks": [
+      [
+       87,
+       "d75038858d6777b19f6f"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://science.anu.edu.au/study/scholarships/vingroup-scholarships",
+     "marks": [
+      [
+       78,
+       "668dc9951a5eb96e1b88"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://science.anu.edu.au/study/scholarships/vingroup-scholarships",
+     "marks": [
+      [
+       78,
+       "668dc9951a5eb96e1b88"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "9202e5b7-c526-581d-a5af-9443f2b49eb2",
+  "title": "Reading Master's Excellence Scholarship 2027/28",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/masters-excellence-scholarships",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Sinh viên đóng học phí quốc tế"
+  ],
+  "requirements": [
+   "Xét tự động theo kết quả bằng trước"
+  ],
+  "benefits": [],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/masters-excellence-scholarships",
+     "marks": [
+      [
+       34,
+       "6281522c5325aaf98c88"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/masters-excellence-scholarships",
+     "marks": [
+      [
+       43,
+       "376e38091fa077a16671"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/masters-excellence-scholarships",
+     "marks": [
+      [
+       34,
+       "6281522c5325aaf98c88"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/masters-excellence-scholarships",
+     "marks": [
+      [
+       85,
+       "8828720b0492fb35508d"
       ]
      ]
     }
@@ -16581,6 +18220,91 @@
       [
        26,
        "72f630476ad93a4de78d"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "97cac6b4-6737-568e-8fcf-1b654b5786f3",
+  "title": "University of Wollongong Country Scholarship",
+  "provider": null,
+  "country": "Australia",
+  "officialUrl": "https://www.uow.edu.au/study/scholarships/international/country-scholarship/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [
+   "Tự động nhận khi được mời nhập học"
+  ],
+  "benefits": [
+   "Giảm 20% học phí trong thời gian tối thiểu của khóa"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.uow.edu.au/study/scholarships/international/country-scholarship/",
+     "marks": [
+      [
+       61,
+       "10d25f5ba8c14cc71ca1"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.uow.edu.au/study/scholarships/international/country-scholarship/",
+     "marks": [
+      [
+       61,
+       "10d25f5ba8c14cc71ca1"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.uow.edu.au/study/scholarships/international/country-scholarship/",
+     "marks": [
+      [
+       32,
+       "48ee2f38e97a88d56b38"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.uow.edu.au/study/scholarships/international/country-scholarship/",
+     "marks": [
+      [
+       25,
+       "087642d8ee732386bc00"
+      ]
+     ]
+    }
+   ],
+   "degrees": [
+    {
+     "url": "https://www.uow.edu.au/study/scholarships/international/country-scholarship/",
+     "marks": [
+      [
+       66,
+       "2d7cd6782ea046e7baf0"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.uow.edu.au/study/scholarships/international/country-scholarship/",
+     "marks": [
+      [
+       106,
+       "b1472587d400359f4cfc"
       ]
      ]
     }
@@ -17139,6 +18863,45 @@
   }
  },
  {
+  "scholarshipId": "a07c6078-1eb4-5e2b-b974-4d3c1293528c",
+  "title": "Victoria University – Đề án 89 (tiến sĩ)",
+  "provider": null,
+  "country": "Australia",
+  "officialUrl": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Công dân Việt Nam"
+  ],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       19,
+       "1a858617fd6833709ce2"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       19,
+       "1a858617fd6833709ce2"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "a23911d5-0cba-5483-8cf9-3332cde5c5c6",
   "title": "KDI School – MIPD Scholarship",
   "provider": null,
@@ -17469,6 +19232,45 @@
       [
        40,
        "5d59c8688d89796d3ab2"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "a86c3deb-faa7-544b-a075-9f21633ba888",
+  "title": "Victoria University Block Model International Scholarship",
+  "provider": null,
+  "country": "Australia",
+  "officialUrl": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Giảm tối đa 30% học phí năm đầu"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       51,
+       "29697ff5c48ad3aeaedb"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       51,
+       "29697ff5c48ad3aeaedb"
       ]
      ]
     }
@@ -19468,6 +21270,58 @@
   }
  },
  {
+  "scholarshipId": "c45d0c4e-0e25-5431-85a9-a1f0589070ed",
+  "title": "Victoria University STEM Accommodation Scholarship",
+  "provider": null,
+  "country": "Australia",
+  "officialUrl": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Xét theo kết quả học tập trước đó"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Miễn phí chỗ ở một năm (bậc đại học)"
+  ],
+  "evidence": {
+   "benefits": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       45,
+       "c593aefa7143f388a2b5"
+      ]
+     ]
+    }
+   ],
+   "deadlineStatus": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       35,
+       "ca8893357031e0fd88fd"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships",
+     "marks": [
+      [
+       58,
+       "c871a40da6fd6038ec3e"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "c552ac77-da22-5d1b-ad4d-8c6b11e4f642",
   "title": "KDI School – Global Ambassador Scholarship",
   "provider": null,
@@ -20102,6 +21956,45 @@
   "evidence": {}
  },
  {
+  "scholarshipId": "cbefde8e-891d-534d-9a8a-3eaf1074ab15",
+  "title": "DAAD EPOS – MSc Integrated Urbanism and Sustainable Design (IUSD), Stuttgart và Ain Shams",
+  "provider": null,
+  "country": "Germany",
+  "officialUrl": "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [
+   "Nộp trước 29/07 của năm trước khi nhập học"
+  ],
+  "benefits": [],
+  "evidence": {
+   "minIelts": [
+    {
+     "url": "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/",
+     "marks": [
+      [
+       34,
+       "52d57d3ced35cff2163a"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/",
+     "marks": [
+      [
+       56,
+       "34f078f3bf710ca51806"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "cc32d598-a21c-5f39-a0ad-310c457eacc3",
   "title": "JASSO Honors Scholarship cho du học sinh tự túc",
   "provider": null,
@@ -20333,6 +22226,69 @@
       [
        16,
        "8be0fbb8cf475fc09e5c"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "cdad4aba-4a76-5c31-ba16-b6cc00f7b2be",
+  "title": "Essex International Undergraduate Scholarship",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.essex.ac.uk/scholarships/international-undergraduate-scholarship",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [
+   "Được xét tự động"
+  ],
+  "benefits": [
+   "Giảm 5.000 bảng học phí năm đầu"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.essex.ac.uk/scholarships/international-undergraduate-scholarship",
+     "marks": [
+      [
+       85,
+       "48f89e6cba127924a7da"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.essex.ac.uk/scholarships/international-undergraduate-scholarship",
+     "marks": [
+      [
+       85,
+       "48f89e6cba127924a7da"
+      ]
+     ]
+    }
+   ],
+   "cycle": [
+    {
+     "url": "https://www.essex.ac.uk/scholarships/international-undergraduate-scholarship",
+     "marks": [
+      [
+       19,
+       "c740361a6da8fdeea697"
+      ]
+     ]
+    }
+   ],
+   "requirements": [
+    {
+     "url": "https://www.essex.ac.uk/scholarships/international-undergraduate-scholarship",
+     "marks": [
+      [
+       44,
+       "150568345edd419e3520"
       ]
      ]
     }
@@ -21229,6 +23185,45 @@
   }
  },
  {
+  "scholarshipId": "d410407b-cacf-58e8-a07a-4af53991724b",
+  "title": "Swansea Thrive Bursary",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Giảm 4.000 bảng học phí"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
+     "marks": [
+      [
+       47,
+       "8f36918dabbfb4cff5bd"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
+     "marks": [
+      [
+       47,
+       "8f36918dabbfb4cff5bd"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "d46bee0c-e9e3-54e6-b5a1-16ab04dfe353",
   "title": "ARES International Training Scholarships (Bỉ)",
   "provider": "ARES (Bỉ)",
@@ -21484,6 +23479,56 @@
   }
  },
  {
+  "scholarshipId": "d7cc21a7-c2a2-5e4a-9384-c4e044778b4e",
+  "title": "Bath GREAT Scholarship Vietnam 2027",
+  "provider": null,
+  "country": "United Kingdom",
+  "officialUrl": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [],
+  "requirements": [],
+  "benefits": [
+   "Một suất 10.000 bảng cho sinh viên Việt Nam"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       31,
+       "a51a778774013bec64b4"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       31,
+       "a51a778774013bec64b4"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+     "marks": [
+      [
+       31,
+       "a51a778774013bec64b4"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
   "scholarshipId": "d87a493d-eeb5-5412-a0ce-ee59c8295f6f",
   "title": "Türkiye Scholarships (Türkiye Bursları)",
   "provider": "Chính phủ Thổ Nhĩ Kỳ",
@@ -21618,6 +23663,58 @@
       [
        36,
        "f71106075ffd29975caf"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "d9b1299a-8f1f-5264-9834-f1006c322ff1",
+  "title": "DAAD Helmut-Schmidt-Programme – MPP, Willy Brandt School, Đại học Erfurt",
+  "provider": null,
+  "country": "Germany",
+  "officialUrl": "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Dành cho ứng viên từ châu Phi, Mỹ Latinh, phần lớn châu Á và một số nước châu Âu"
+  ],
+  "requirements": [],
+  "benefits": [
+   "Sinh hoạt phí và miễn học phí"
+  ],
+  "evidence": {
+   "eligibility": [
+    {
+     "url": "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme",
+     "marks": [
+      [
+       69,
+       "bc843332e2fd5c0a42a7"
+      ]
+     ]
+    }
+   ],
+   "minIelts": [
+    {
+     "url": "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme",
+     "marks": [
+      [
+       46,
+       "a76f5b651784b08e782a"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme",
+     "marks": [
+      [
+       91,
+       "ab9860f2638983b6417c"
       ]
      ]
     }
@@ -22388,6 +24485,69 @@
       [
        41,
        "d45d30557c5af0f6a068"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "e6748d9e-a899-523c-bb0c-acab5a592836",
+  "title": "Waseda SPSE – Global Leader International Student Scholarship",
+  "provider": null,
+  "country": "Japan",
+  "officialUrl": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Sinh viên quốc tế tự túc có tiềm năng học thuật nổi bật"
+  ],
+  "requirements": [],
+  "benefits": [
+   "1.000.000 yên"
+  ],
+  "evidence": {
+   "amounts": [
+    {
+     "url": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+     "marks": [
+      [
+       12,
+       "3a4673438f79aa4033fc"
+      ]
+     ]
+    }
+   ],
+   "benefits": [
+    {
+     "url": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+     "marks": [
+      [
+       12,
+       "3a4673438f79aa4033fc"
+      ]
+     ]
+    }
+   ],
+   "eligibleForVietnam": [
+    {
+     "url": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+     "marks": [
+      [
+       70,
+       "791c2af596b1f4fbe249"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://www.waseda.jp/fpse/pse/en/applicants/tuition/",
+     "marks": [
+      [
+       70,
+       "791c2af596b1f4fbe249"
       ]
      ]
     }
@@ -23179,6 +25339,45 @@
       [
        40,
        "13b199048284ab1af242"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "scholarshipId": "ef75aa76-d08a-56dc-9169-7854ded17d71",
+  "title": "Yonsei International Companion Scholarship",
+  "provider": null,
+  "country": "South Korea",
+  "officialUrl": "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do",
+  "sourceKind": null,
+  "deadlines": [],
+  "recurring": null,
+  "eligibility": [
+   "Học viên quốc tế toàn thời gian vào theo diện tuyển sinh quốc tế"
+  ],
+  "requirements": [],
+  "benefits": [],
+  "evidence": {
+   "eligibleForVietnam": [
+    {
+     "url": "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do",
+     "marks": [
+      [
+       99,
+       "d92930af36947818b2c9"
+      ]
+     ]
+    }
+   ],
+   "eligibility": [
+    {
+     "url": "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do",
+     "marks": [
+      [
+       99,
+       "d92930af36947818b2c9"
       ]
      ]
     }
