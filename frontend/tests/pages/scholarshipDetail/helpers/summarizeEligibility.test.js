@@ -9,14 +9,30 @@ describe('summarizeEligibility', () => {
     assert.deepEqual(summarizeEligibility([]), { met: 0, total: 0 });
   });
 
-  it('đếm số tiêu chí đạt (status === "pass") trên tổng tiêu chí có yêu cầu', () => {
+  it('đếm số tiêu chí đạt trên tổng tiêu chí học bổng có yêu cầu, kể cả tiêu chí hồ sơ còn thiếu', () => {
     const checks = [
-      { criterion: 'gpa', status: 'pass' },
-      { criterion: 'ielts', status: 'fail' },
-      { criterion: 'degree', status: 'pass' },
-      { criterion: 'maxAge', status: 'unknown' },
-      { criterion: 'nationality', status: 'not_required' },
+      { criterion: 'degree', status: 'pass', need: 'Thạc sĩ', have: 'Thạc sĩ' },
+      { criterion: 'gpa', status: 'pass', need: '3.0/4', have: '3.8/4' },
+      { criterion: 'ielts', status: 'fail', need: '6.5', have: '6.0' },
+      { criterion: 'nationality', status: 'unknown', need: null, have: 'VN' },
+      { criterion: 'maxAge', status: 'unknown', need: 'Tối đa 35 tuổi', have: null },
     ];
     assert.deepEqual(summarizeEligibility(checks), { met: 2, total: 4 });
+  });
+
+  it('đạt mọi yêu cầu học bổng có ghi thì X = Y dù API trả "unknown" cho tiêu chí không yêu cầu', () => {
+    const checks = [
+      { criterion: 'degree', status: 'pass', need: 'Thạc sĩ', have: 'Thạc sĩ' },
+      { criterion: 'gpa', status: 'pass', need: '3.0/4', have: '3.8/4' },
+      { criterion: 'ielts', status: 'unknown', need: null, have: '8.0' },
+      { criterion: 'nationality', status: 'unknown', need: null, have: 'VN' },
+      { criterion: 'maxAge', status: 'unknown', need: null, have: null },
+    ];
+    assert.deepEqual(summarizeEligibility(checks), { met: 2, total: 2 });
+  });
+
+  it('học bổng không ghi yêu cầu nào → 0/0 (giao diện ẩn bộ đếm)', () => {
+    const checks = [{ criterion: 'gpa', status: 'unknown', need: null, have: '3.8/4' }];
+    assert.deepEqual(summarizeEligibility(checks), { met: 0, total: 0 });
   });
 });

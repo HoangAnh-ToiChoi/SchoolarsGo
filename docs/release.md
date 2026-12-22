@@ -16,7 +16,7 @@ Check bắt buộc (tên job trong `.github/workflows/ci.yml`): `Backend (lint +
 
 1. Mở PR `dev` → `main`. Ghi trong mô tả: migration mới (số + thứ tự chạy), biến môi trường mới, việc phải làm tay sau deploy (xem `docs/pendingWork.md` mục 2).
 2. CI xanh, có người duyệt → merge (merge commit, không squash, để `main` giữ lịch sử của `dev`).
-3. **Migration trước, backend sau:** nếu có migration mà `AUTO_MIGRATE` chưa bật, chạy `npm run migrate -- --env=.env.cloud --allow-remote` trong `backend/` trước khi Railway deploy xong.
+3. **Migration trước, backend sau:** nếu có migration mà `AUTO_MIGRATE` chưa bật, chạy `npm run migrate -- --env=.env.production --allow-remote` trong `backend/` trước khi Railway deploy xong.
 4. Gắn tag trên `main` theo SemVer rồi push:
 
    ```bash

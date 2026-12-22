@@ -11,12 +11,8 @@ export function formatProfileSummary(profile) {
   }
   if (profile.english_level) parts.push(profile.english_level);
 
-  const countries = Array.isArray(profile.target_countries)
-    ? profile.target_countries.filter(Boolean).map((c) => labelOf(COUNTRY_LABELS, c))
-    : [];
-  if (countries.length > 0) parts.push(`muốn đi ${countries.slice(0, 3).join(', ')}`);
-
-  if (profile.degree_level) parts.push(labelOf(DEGREE_LABELS, profile.degree_level));
+  if (profile.target_country) parts.push(`muốn đi ${labelOf(COUNTRY_LABELS, profile.target_country)}`);
+  if (profile.target_degree) parts.push(labelOf(DEGREE_LABELS, profile.target_degree));
 
   return parts.length > 0 ? `Dựa trên hồ sơ: ${parts.join(' · ')}` : '';
 }
