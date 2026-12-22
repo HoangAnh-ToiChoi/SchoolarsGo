@@ -97,7 +97,7 @@ Nhận xét chung: gần như không hãng nào nói rõ trợ lý làm gì khi 
 | 4. Hiển thị | Thẻ nguồn in **mọi** mốc kèm phạm vi và ngày kiểm, lấy thẳng từ dữ liệu, không qua model | Model bỏ sót mốc thì người dùng vẫn thấy |
 | 5. Lưới kiểm | Đệm cả câu, đọc mọi ngày trong đó, so với dữ liệu của học bổng được trích, **ghi nhật ký** | Ngày do model bịa hoặc gán nhầm |
 
-- **Lớp 1 cần thêm dữ liệu.** Bước trích hiện nhận ra hạn tuyển sinh nhưng bỏ đi: `crawl/expansion.json` có 0 mốc `admission`. Đọc lại output đã lưu trước, chỉ gọi model lại cho trang còn thiếu.
+- **Lớp 1 cần thêm dữ liệu.** Bước trích hiện nhận ra hạn tuyển sinh nhưng bỏ đi: `crawl/expansion.json` có 0 mốc `admission`. Output đã lưu không giữ các mốc bị bỏ, nên phải trích lại. Đếm bằng từ khóa thấy 33/364 trang đã tải có nhắc hạn nộp đơn vào trường kèm ngày đầy đủ [đo], số thật có thể cao hơn. Trích lại các trang đó trước.
 - **Lớp 5 chưa thay chữ.** Chưa câu nào sai ngày nên thay ngay có thể gây hại hơn. T1 thấy từ một ngày sai trở lên thì bật chế độ thay cụm ngày bằng "xem hạn trên thẻ nguồn", rồi đo thêm số lần thay nhầm. Đệm cả câu gần như không làm chậm: p50 60 ms, tối đa 531 ms.
 - **Một đường code.** Lớp 3 và 5 nằm trong một hàm dùng chung cho người dùng thật và cho `eval`, nhận ngày `asOf`. Hiện `eval` gọi thẳng bước sinh chữ nên sẽ không đo được lưới. Ngày do code ghi phải thắng ngày nhà cung cấp model có thể tự chèn.
 - **Mỗi học bổng một số `[n]`**, kể cả khi hai học bổng chung một trang, để thẻ và lưới biết đang nói về học bổng nào.
@@ -109,7 +109,7 @@ Nhận xét chung: gần như không hãng nào nói rõ trợ lý làm gì khi 
 - Sự kiện `sources` thêm `inApp`, `deadlines`, `deadlineStatus`, `checkedAt`, `verified`, `appDeadlineMatches`. Phải thêm vào `toSafeSources` của Express, hiện chỉ giữ 6 trường.
 - Học bổng có trong app: **Lưu**, **Tạo đơn**, **Đối chiếu hồ sơ**. Chưa có trong app: chỉ **Mở trang chính thức**, không hiện nút sẽ báo lỗi.
 - **Đối chiếu hồ sơ** mở `eligibilityPanel` có sẵn, gọi `GET /scholarships/:id/eligibility` có sẵn. Không gửi hồ sơ cho model. Câu gợi ý "Mình có đủ điều kiện IELTS và GPA không?" đổi thành nút này.
-- **Nhắc hạn đọc ngày trong database của app.** 8/18 học bổng cũ đã duyệt hạn có ngày khác bản v2. Hai ngày lệch nhau thì nút ghi "Lưu", không hứa nhắc hạn, cho tới khi database của app được sửa (câu hỏi 3).
+- **Nhắc hạn đọc ngày trong database của app.** Trong 18 học bổng cũ đã duyệt hạn, 2 học bổng lệch ngày với bản v2 và 6 học bổng app đang để trống. Hai bên lệch nhau hoặc app để trống thì nút ghi "Lưu", không hứa nhắc hạn, cho tới khi database của app được sửa (câu hỏi 3).
 - Bấm `[n]` cuộn tới thẻ nguồn. Nút và link cao tối thiểu 40px. Tên dài không đẩy khung tin nhắn trôi ngang.
 - Không trả lời được: nói thiếu thông tin gì, đưa link chính thức nếu có, mời tạo thông báo.
 
@@ -277,7 +277,7 @@ SPEC đang viết theo cột "Đề xuất". Câu trả lời khác thì sửa c
 |---|---|---|---|
 | 1 | Có danh sách tiêu chí riêng không? | Dùng T1–T9 | 6, 7 |
 | 2 | Rời laptop, qua DeepInfra, trần 10 USD/tháng? | Có | 4.4, 4.5, 8 |
-| 3 | Đưa 138 học bổng mới vào database của app, và sửa hạn lệch của học bổng cũ? | Có, sau khi kiểm hạn | 4.2, 5 |
+| 3 | Đưa 138 học bổng mới vào database của app, và cập nhật hạn của 8 học bổng cũ (2 lệch, 6 trống)? | Có, sau khi kiểm hạn | 4.2, 5 |
 | 4 | Bỏ LoRA? Đồ án có bắt buộc fine-tune không? | Bỏ | 3 |
 | 5 | Ai chấm `testV2`? | Chủ dự án, một người khác chấm lại 40 câu | 7.2 |
 
