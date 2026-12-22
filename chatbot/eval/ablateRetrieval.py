@@ -1,6 +1,6 @@
 """Ablation truy xuất trên split dev. Không gọi Groq, chỉ đọc Qdrant.
 
-    uv run --env-file .env python eval/ablateRetrieval.py encode        # nạp bge-m3 một lần, lưu vector câu hỏi
+    uv run --env-file .env python eval/ablateRetrieval.py encode   # nạp bge-m3, lưu vector câu hỏi
     uv run --env-file .env --with underthesea==9.5.0 python eval/ablateRetrieval.py score
 
 `encode` cần ~3,8 GB RAM: chỉ chạy khi không có bản bge-m3 nào khác đang mở. Ghi eval/results/ablation.json.
