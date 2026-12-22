@@ -128,7 +128,8 @@ def show_item(name: str, value, today: date) -> str:
     if name == "amounts":
         return f"{value['value']:,g} {value['unit']} {value['appliesTo']}".strip()
     if name in ("minIelts", "minGpa"):
-        return f"{value['value']:g} / {value['scale']:g} {value['appliesTo']}".strip()
+        scale = f"/ {value['scale']:g}" if value["scale"] else "(trang không ghi thang điểm)"
+        return f"{value['value']:g} {scale} {value['appliesTo']}".strip()
     return show(name, value)
 
 
