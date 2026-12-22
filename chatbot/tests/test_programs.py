@@ -27,7 +27,8 @@ def program(name: str = "MSc Data Science", tuition: float = 24000, degree: str 
         "name": name, "university": {"value": "Example University"}, "degree": {"value": degree},
         "tuition": {"value": tuition, "currency": "gbp", "period": "year"}, "intake": None,
         "minIelts": {"value": 6.5}, "minGpa": {"value": 75, "scale": 100},
-        "deadline": {"value": "2027-06-30"}, "requirements": ["Hai thư giới thiệu"], "evidence": {"name": name},
+        "deadline": {"value": "2027-06-30"}, "requirements": ["Hai thư giới thiệu"],
+        "evidence": {"name": name},
     }  # fmt: skip
 
 
