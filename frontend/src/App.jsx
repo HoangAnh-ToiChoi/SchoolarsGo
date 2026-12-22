@@ -51,22 +51,27 @@ function AdminRoute({ children }) {
   return children;
 }
 
-// Route gốc '/': khách thấy Landing Page độc lập (không UserLayout); người đã đăng nhập vào thẳng ứng dụng
-function RootEntry() {
+// Khung chung cho toàn bộ route người dùng: ở '/' thì kiểm tra khách (Landing) hay đã đăng nhập (UserLayout).
+// Gộp vào một layout route duy nhất để khi chuyển qua lại giữa '/' và /dashboard, /saved, /recommend…
+// React giữ nguyên UserLayout/UserHeader/MobileTabBar (không unmount gây khựng), chỉ nội dung trồi lên.
+function AppShell() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const isAuthLoading = useSelector(selectAuthLoading);
-  const { search } = useLocation();
-  const view = resolveRootView({ isAuthenticated, isAuthLoading, search });
+  const { pathname, search } = useLocation();
 
-  if (view === 'loader') return <PageLoader />;
-  if (view === 'redirect') return <Navigate to={{ pathname: ROUTES.scholarships, search }} replace />;
-  if (view === 'landing') {
-    return (
-      <ErrorBoundary resetKey={ROUTES.home}>
-        <LandingPage />
-      </ErrorBoundary>
-    );
+  if (pathname === ROUTES.home) {
+    const view = resolveRootView({ isAuthenticated, isAuthLoading, search });
+    if (view === 'loader') return <PageLoader />;
+    if (view === 'redirect') return <Navigate to={{ pathname: ROUTES.scholarships, search }} replace />;
+    if (view === 'landing') {
+      return (
+        <ErrorBoundary resetKey={ROUTES.home}>
+          <LandingPage />
+        </ErrorBoundary>
+      );
+    }
   }
+
   return <UserLayout />;
 }
 
@@ -92,11 +97,8 @@ export default function App() {
           }
         />
 
-        <Route path={ROUTES.home} element={<RootEntry />}>
+        <Route path={ROUTES.home} element={<AppShell />}>
           <Route index element={<HomePage />} />
-        </Route>
-
-        <Route element={<UserLayout />}>
           <Route path="scholarships" element={<HomePage />} />
           <Route path="scholarships/:slug" element={<ScholarshipDetailPage />} />
           <Route path="saved" element={guard(<SavedPage />)} />

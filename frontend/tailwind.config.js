@@ -180,7 +180,7 @@ export default {
       animation: {
         // Nội dung trang trồi lên khi đổi route. Không fill-mode forwards: hết hiệu ứng thì bỏ hẳn transform,
         // tránh biến vùng nội dung thành khung chứa của phần tử fixed bên trong trang.
-        'page-in':        'pageIn 200ms ease-out',
+        'page-in':        'pageIn 240ms cubic-bezier(0.22, 1, 0.36, 1)',
         'fade-in':        'fadeIn 0.25s ease-out',
         'slide-up':       'slideUp 0.3s ease-out',
         'slide-down':     'slideDown 0.3s ease-out',
@@ -193,7 +193,7 @@ export default {
         'float':          'float 6s ease-in-out infinite',
       },
       keyframes: {
-        pageIn: { '0%': { opacity: '0', transform: 'translateY(12px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+        pageIn: { '0%': { opacity: '0', transform: 'translateY(18px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
         fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
         slideUp: { '0%': { opacity: '0', transform: 'translateY(10px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
         slideDown: { '0%': { opacity: '0', transform: 'translateY(-10px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },

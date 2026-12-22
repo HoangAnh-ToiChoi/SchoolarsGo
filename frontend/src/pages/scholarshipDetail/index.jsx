@@ -2,7 +2,6 @@ import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { DocumentMagnifyingGlassIcon, ExclamationTriangleIcon, SignalSlashIcon } from '@heroicons/react/24/solid';
 
-import Reveal from '~/components/common/reveal';
 import SlowLoading from '~/components/common/slowLoading';
 import { Button } from '~/components/ui/button';
 import { useScholarship } from '~/hooks/useScholarship';
@@ -13,19 +12,17 @@ import DetailHeader from '~/pages/scholarshipDetail/components/detailHeader';
 import DetailMessage from '~/pages/scholarshipDetail/components/detailMessage';
 import DetailTabs from '~/pages/scholarshipDetail/components/detailTabs';
 import DetailSkeleton from '~/pages/scholarshipDetail/components/detailSkeleton';
-import EligibilityPanel from '~/pages/scholarshipDetail/components/eligibilityPanel';
 import SimilarScholarships from '~/pages/scholarshipDetail/components/similarScholarships';
-import { ASIDE_LABEL } from '~/pages/scholarshipDetail/constants';
 import { buildSections } from '~/pages/scholarshipDetail/helpers';
-import { useCreateApplicationAction, useIsDesktop, useRecordView } from '~/pages/scholarshipDetail/hooks';
+import { useCreateApplicationAction, useRecordView } from '~/pages/scholarshipDetail/hooks';
 
-// Trang chi tiết học bổng UI 2.0 (Khuôn B): đầu trang sạch, nội dung 2 cột (trái: tab chi tiết, phải sticky: hạn nộp + nút ứng tuyển + AI + điều kiện),
+// Trang chi tiết học bổng UI 2.0 (Khuôn B): đầu trang sạch, nội dung 2 cột (trái: tab chi tiết kèm
+// "Bạn có đủ điều kiện?" ngay kế bên Tổng quan; phải sticky: hạn nộp + nút ứng tuyển + Hỏi AI),
 // học bổng tương tự cuối trang và thanh hành động dính đáy trên điện thoại (< md).
 export default function ScholarshipDetailPage() {
   const { slug } = useParams();
   const { data: scholarship, isLoading, isError, error, fetchStatus, refetch } = useScholarship(slug);
   const isSlow = useSlowLoading(isLoading);
-  const isDesktop = useIsDesktop();
   const sections = useMemo(() => (scholarship ? buildSections(scholarship) : []), [scholarship]);
   const { handleCreateApplication, isPending: isCreating } = useCreateApplicationAction(scholarship?.id);
   useRecordView(scholarship?.id);
@@ -70,24 +67,20 @@ export default function ScholarshipDetailPage() {
 
   return (
     <div key={scholarship.id} className="pb-20 md:pb-0">
-      <Reveal>
-        <DetailHeader scholarship={scholarship} />
-      </Reveal>
+      <DetailHeader scholarship={scholarship} />
 
-      <Reveal index={1} className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <DetailTabs sections={sections} />
-          {!isDesktop && <EligibilityPanel scholarshipId={scholarship.id} />}
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
+          <DetailTabs sections={sections} scholarshipId={scholarship.id} />
         </div>
 
         <aside
-          aria-label={isDesktop ? ASIDE_LABEL.desktop : ASIDE_LABEL.mobile}
+          aria-label="Hành động ứng tuyển"
           className="order-first flex flex-col gap-4 lg:sticky lg:top-sticky lg:order-none"
         >
           <ActionPanel scholarship={scholarship} />
-          {isDesktop && <EligibilityPanel scholarshipId={scholarship.id} />}
         </aside>
-      </Reveal>
+      </div>
 
       <SimilarScholarships scholarship={scholarship} />
 
