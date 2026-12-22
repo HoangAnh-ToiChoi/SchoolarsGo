@@ -21,6 +21,25 @@ docker compose down                                    # tắt khi không làm (
 
 Migration ở `chatbot/migrations/00N_ten.sql`: chỉ `CREATE ... IF NOT EXISTS`, không `DROP`; lệnh `migrate` chạy lại mọi file trong một giao dịch.
 
+## Grafana (dashboard số đo chat)
+
+Đọc bảng `turn_metrics` (độ trễ từng node, chữ đầu, token, số lần gọi tool, intent, lỗi, 429, A/B theo `variant`) bằng role Postgres chỉ đọc `grafana_reader`. **Chỉ bật khi máy rảnh (8 GB)**: Grafana giới hạn 200 MB, nằm ở file riêng `docker-compose.grafana.yml` + profile `grafana` nên `docker compose up -d` thường không bật nó.
+
+```bash
+# 1. .env: điền GRAFANA_ADMIN_PASSWORD, GRAFANA_DB_PASSWORD (openssl rand -hex 24, tránh ký tự $)
+# 2. tạo role grafana_reader + cột error_code, rate_limited (migration 003, 004); Postgres đang chạy
+uv run --env-file .env python -m chatbot.cli migrate
+# 3. đặt mật khẩu cho role (migration không nhận biến môi trường); chạy lại khi đổi mật khẩu
+set -a; . ./.env; set +a
+echo "ALTER ROLE grafana_reader PASSWORD :'pw';" | docker compose exec -T postgres psql -U chatbot -d chatbot -v pw="$GRAFANA_DB_PASSWORD"
+# 4. bật Grafana rồi mở http://127.0.0.1:3000 (admin / GRAFANA_ADMIN_PASSWORD), thư mục Chatbot
+docker compose -f docker-compose.yml -f docker-compose.grafana.yml --profile grafana up -d grafana
+# tắt (giữ volume grafanaData; Qdrant, Postgres không bị đụng)
+docker compose -f docker-compose.yml -f docker-compose.grafana.yml --profile grafana rm -sf grafana
+```
+
+Datasource và dashboard được provision từ `grafana/provisioning/` và `grafana/dashboards/chatbot.json` (sửa trên giao diện không lưu được: sửa file JSON rồi bật lại Grafana). Panel A/B chỉ hiện khi khoảng thời gian có từ 2 giá trị `CHAT_VARIANT` trở lên. Sau khi kéo code có migration 004 phải chạy `migrate` trước khi khởi động lại `serve`, không thì dòng `turn_metrics` không ghi được (chỉ ghi log, câu trả lời vẫn chạy).
+
 ## Dữ liệu: export → prepare → encode → load
 
 ```bash
@@ -144,3 +163,4 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 33. Đồng ý (quyết định 22/12): người chưa đồng ý dùng AI vẫn chat ở chế độ cơ bản phía Express (không gọi laptop, không gửi hồ sơ / lịch sử); laptop chỉ nhận lượt của người đã đồng ý.
 34. Tunnel (Đợt D): `scripts/tunnel.sh` mở `ngrok http --url=$NGROK_DOMAIN 127.0.0.1:8002`. Người dùng tự lấy authtoken + domain tĩnh ở dashboard.ngrok.com, chạy `ngrok config add-authtoken <token>` một lần, điền `NGROK_DOMAIN` vào `.env`. Express đặt `CHATBOT_URL=https://<NGROK_DOMAIN>`.
 35. Che dữ liệu cá nhân (22/12): `llm/redact.py` thay số điện thoại VN, email, số giấy tờ (CCCD 12 số, CMND 9 số viết liền, hộ chiếu 1 chữ + 7–8 số) bằng `[số điện thoại]`, `[email]`, `[số giấy tờ]` trong câu hỏi và mọi tin lịch sử ở cả prompt `understand` lẫn prompt viết câu trả lời. Chỉ che ở prompt, Express vẫn lưu nguyên văn; log chatbot không ghi nội dung câu hỏi nên không cần che. Mẫu cố ý hẹp (không che GPA, IELTS, năm, ngày, số tiền có dấu chấm hoặc kèm đơn vị tiền, uuid) nên có thể sót.
+36. Grafana (quyết định 21/12: Grafana thật đọc Postgres, không Airflow): `grafana/grafana:13.4.0` (bản OSS; repo `grafana/grafana-oss` ngừng ra tag sau 13.0.2) ở file riêng `docker-compose.grafana.yml` để thiếu biến `GRAFANA_*` không làm hỏng compose chính, cổng `127.0.0.1:3000`, tắt gửi thống kê / hỏi bản mới / plugin cài sẵn. Role `grafana_reader` (migration 003) chỉ có `USAGE` schema + `SELECT turn_metrics`, `default_transaction_read_only`, tối đa 3 kết nối; mật khẩu đặt bằng `ALTER ROLE` ở README. Migration 004 thêm `error_code` (tên lớp lỗi khi lượt hỏng giữa chừng) và `rate_limited` (số lần LLM trả 429 trong lượt); dòng cũ: lượt lỗi nhận ra qua `intent` null. `tool_calls` chỉ có tổng sql + rag: dashboard tách sql / rag theo việc lượt có độ trễ của node đó, không đếm số lần.
