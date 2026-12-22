@@ -1,0 +1,141 @@
+"""Gộp các file giai đoạn thành một dòng điểm mỗi câu, rồi thành bảng tổng hợp (summary.json)."""
+
+from chatbot.evaluation.judge import faithfulness
+from chatbot.evaluation.metrics import (
+    grouped,
+    mean,
+    percentile,
+    ranked_scholarships,
+    retrieval_scores,
+    turn_ms,
+)
+from chatbot.evaluation.stages import context_docs
+from chatbot.evaluation.store import RunStore
+
+CORRECTNESS = {"correct": 1.0, "partial": 0.5, "wrong": 0.0}
+
+
+def retrieval_rows(items: list[dict], store: RunStore, variant: str) -> list[dict]:
+    """Câu có học bổng đúng (kể cả câu bị đi nhầm nhánh không truy xuất: tính trượt). Câu chưa chạy thì bỏ."""
+    understood, retrieved = store.rows("understand"), store.rows("retrieve")
+    reranked, corpus = store.rows("rerank"), store.read_json("corpus.json")
+    rows = []
+    for item in items:
+        if not item["scholarshipIds"] or item["id"] not in retrieved:
+            continue
+        found = retrieved[item["id"]]
+        scores = reranked.get(item["id"], {}).get("scores")
+        docs = context_docs(found, scores if found["candidates"] else [], variant, corpus)
+        ranking = ranked_scholarships(docs, set(item.get("ignoreIds", [])))
+        rows.append(
+            {
+                "id": item["id"],
+                "kind": item["kind"],
+                "intent": understood[item["id"]]["understanding"]["intent"],
+                "usedRag": bool(found["candidates"]),
+                **retrieval_scores(item["scholarshipIds"], ranking),
+            }
+        )
+    return rows
+
+
+def average(rows: list[dict]) -> dict:
+    return {"n": len(rows), **{key: mean([row[key] for row in rows]) for key in ("hit5", "mrr10", "recall5")}}
+
+
+def retrieval_table(rows: list[dict]) -> dict:
+    kinds = grouped(rows, lambda row: row["kind"])
+    return {"all": average(rows), "byKind": {kind: average(group) for kind, group in kinds.items()}}
+
+
+def answer_rows(items: list[dict], store: RunStore) -> list[dict]:
+    understood, generated, judged = store.rows("understand"), store.rows("generate"), store.rows("judge")
+    rows = []
+    for item in items:
+        turn = generated.get(item["id"])
+        if not turn:
+            continue
+        verdict = judged.get(item["id"])
+        intent = understood[item["id"]]["understanding"]["intent"]
+        refused = intent == "outOfScope" if turn["canned"] else (verdict or {}).get("refused")
+        faithful = None
+        correct = None
+        if turn["error"]:
+            # Lượt lỗi không có câu trả lời: 0 điểm, không loại khỏi mẫu số
+            refused, faithful, correct = False, 0.0, 0.0
+        elif turn["canned"]:
+            # Câu mẫu không qua giám khảo: đúng khi câu hỏi đúng là loại nhận câu mẫu đó
+            correct = float(intent == item["intent"])
+        elif verdict:
+            faithful, correct = faithfulness(verdict), CORRECTNESS[verdict["correctness"]]
+        rows.append(
+            {
+                "id": item["id"],
+                "kind": item["kind"],
+                "expectRefusal": item["expectRefusal"],
+                "intentOk": intent in {item["intent"], *item.get("altIntents", [])},
+                "error": turn["error"],
+                "canned": turn["canned"],
+                "refused": refused,
+                "faithfulness": faithful,
+                "correctness": correct,
+            }
+        )
+    return rows
+
+
+def answer_average(rows: list[dict]) -> dict:
+    faithful = [row["faithfulness"] for row in rows if row["faithfulness"] is not None]
+    correct = [row["correctness"] for row in rows if row["correctness"] is not None]
+    waiting = [r for r in rows if not r["canned"] and not r["error"] and r["correctness"] is None]
+    return {
+        "n": len(rows),
+        "errors": sum(bool(row["error"]) for row in rows),
+        "notJudged": len(waiting),
+        "faithfulness": mean(faithful),
+        "faithfulnessN": len(faithful),
+        "correctness": mean(correct),
+        "correctnessN": len(correct),
+        "intentAccuracy": mean([float(row["intentOk"]) for row in rows]),
+    }
+
+
+def refusal_rate(rows: list[dict]) -> dict:
+    decided = [row for row in rows if row["refused"] is not None]
+    return {"n": len(decided), "refused": sum(row["refused"] for row in decided)}
+
+
+def answer_table(rows: list[dict]) -> dict:
+    must, answerable = ([row for row in rows if row["expectRefusal"] is flag] for flag in (True, False))
+    return {
+        "all": answer_average(rows),
+        "byKind": {k: answer_average(v) for k, v in grouped(rows, lambda row: row["kind"]).items()},
+        "refusal": {k: refusal_rate(v) for k, v in grouped(must, lambda row: row["kind"]).items()},
+        "refusalAll": refusal_rate(must),
+        "wrongRefusal": refusal_rate(answerable),
+    }
+
+
+def latency_table(store: RunStore, variant: str) -> dict:
+    """Bỏ lượt dính 429 khỏi phân vị (thời gian chờ gói free), nhưng ghi số lượt bị bỏ."""
+    understood, retrieved, reranked = (store.rows(name) for name in ("understand", "retrieve", "rerank"))
+    parts: dict[str, list[float]] = {"firstToken": [], "total": []}
+    limited = errors = 0
+    for item_id, turn in store.rows("generate").items():
+        if turn["error"]:
+            errors += 1
+            continue
+        if turn["rateLimited"] or understood[item_id]["rateLimited"]:
+            limited += 1
+            continue
+        rerank = 0.0 if variant == "none" else reranked.get(item_id, {}).get("ms", 0.0)
+        first, total = turn_ms(understood[item_id], retrieved[item_id], rerank, turn)
+        branch = "rag" if retrieved[item_id]["candidates"] else ("canned" if turn["canned"] else "sql")
+        for name, value in (("firstToken", first), ("total", total)):
+            parts[name].append(value)
+            parts.setdefault(f"{name}:{branch}", []).append(value)
+    table = {
+        name: {"n": len(values), "p50": percentile(values, 0.5), "p95": percentile(values, 0.95)}
+        for name, values in sorted(parts.items())
+    }
+    return {"parts": table, "excludedRateLimited": limited, "errors": errors}

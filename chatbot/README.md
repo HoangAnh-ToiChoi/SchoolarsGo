@@ -107,6 +107,29 @@ Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", m
 | `HF_TOKEN`, `HF_DATASET_REPO` | | lệnh `hub` |
 | `ENCODE_DEVICE` | tự chọn | `mps` trên M2, `cuda:0` trên Colab |
 
+## Eval (benchmark theo goldset)
+
+Bộ câu `eval/goldset.jsonl` (cách soạn, cách chấm danh sách: `eval/goldset.review.md`). `dev` để tinh chỉnh; `test` chỉ chạy **một lần** sau khi đã chốt cấu hình và commit.
+
+```bash
+# Máy 8 GB: mỗi giai đoạn một lệnh để tiến trình thoát là nhả model (bge-m3, reranker không nạp cùng lúc)
+export CHATBOT_MODE=live
+uv run --env-file .env python -m chatbot.cli eval --name dev --split dev --stages understand
+uv run --env-file .env python -m chatbot.cli eval --name dev --split dev --stages retrieve
+uv run --env-file .env python -m chatbot.cli eval --name dev --split dev --stages rerank
+uv run --env-file .env python -m chatbot.cli eval --name dev --split dev --stages generate judge
+# Không gọi LLM: chỉ đo truy xuất bằng câu gốc, để so có / không reranker
+uv run --env-file .env python -m chatbot.cli eval --name devRaw --split dev --raw --stages understand retrieve
+uv run --env-file .env python -m chatbot.cli eval --name devRaw --split dev --raw --stages rerank
+```
+
+- **Kết quả** ở `eval/results/<name>/`: `config.json` (commit, model + revision, hash goldset / chỉ mục / prompt), `corpus.json` (ảnh chụp chỉ mục), mỗi giai đoạn một `.jsonl` (số thô từng câu), `summary.json`, `report.md`. Chạy lại cùng lệnh thì làm tiếp câu còn thiếu; cấu hình khác lần trước thì dừng.
+- **Hạn mức Groq** (đo 22/12: 100 lượt gọi / ngày / model, 8000 token / phút): hết lượt ngày thì lưu tiến độ, thoát mã 2; `--wait` để chờ hồi (~1 lượt / 14,4 phút); `--reserve N` chừa N lượt cho người đang chat.
+- **hit@5, MRR@10, recall@5** tính theo học bổng, trên đúng thứ tự nguồn đưa vào prompt (SQL trước, RAG sau, tối đa 5 + 5 đoạn). Mẫu số: mọi câu có học bổng đúng, kể cả câu bị đi nhầm nhánh (tính trượt). `ignoreIds` bị rút khỏi danh sách trước khi tính hạng.
+- **Faithfulness**: `qwen/qwen3.8-27b` (temperature 0) tách câu trả lời thành khẳng định và xét từng khẳng định có được nguồn trong prompt ủng hộ không; điểm câu = số được ủng hộ / tổng, rồi lấy trung bình các câu. Câu không có khẳng định nào (từ chối, câu mẫu) không vào mẫu số, `n` ghi kèm; lượt lỗi tính 0.
+- **Từ chối đúng**: câu `expectRefusal` mà chatbot nói không có dữ liệu / ngoài phạm vi. Câu mẫu `outOfScope` tính là từ chối; câu do LLM viết thì giám khảo xét.
+- **Độ trễ** ghép từ thời gian từng bước khi model đã ấm và chạy riêng: không gồm mạng ngrok, hàng đợi, và swap khi hai model cùng nằm trong RAM. Lượt dính 429 bị loại khỏi p50 / p95, số lượt loại ghi trong báo cáo.
+
 ## Test
 
 ```bash

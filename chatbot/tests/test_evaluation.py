@@ -1,0 +1,264 @@
+"""Eval: công thức chấm, chạy tiếp, hết hạn mức. Không mạng, không model, không đọc eval/results/."""
+
+import httpx
+import pytest
+
+from chatbot.evaluation import score
+from chatbot.evaluation.judge import faithfulness, judge_item
+from chatbot.evaluation.metrics import percentile, ranked_scholarships, retrieval_scores, turn_ms
+from chatbot.evaluation.quota import PacedChat, QuotaExhausted, pace_seconds
+from chatbot.evaluation.report import render
+from chatbot.evaluation.runner import available_variants, run_stage
+from chatbot.evaluation.stages import context_docs, generate_item, rag_ids, retrieve_item, understand_item
+from chatbot.evaluation.store import ConfigChanged, RunStore
+from chatbot.llm.client import OpenAICompatibleChat
+from chatbot.llm.mock import MockChat
+from chatbot.schemas.chat import Doc, Understanding
+
+
+def make_item(item_id: str = "g1", **fields) -> dict:
+    base = {
+        "id": item_id, "kind": "single", "intent": "rag", "question": "điều kiện học bổng A", "history": [],
+        "scholarshipIds": ["a"], "answer": "mẫu", "expectRefusal": False, "asOf": "2026-12-22",
+    }  # fmt: skip
+    return {**base, **fields}
+
+
+def make_doc(sid: str) -> Doc:
+    return Doc(
+        id=f"c-{sid}", title=sid, url=f"/{sid}", kind="scholarship", text=f"về {sid}", scholarshipId=sid
+    )
+
+
+CORPUS = {f"c-{sid}": make_doc(sid).model_dump() for sid in "abcdefgh"}
+
+
+class ReadyChat(MockChat):
+    async def ready(self) -> None:
+        return None
+
+
+def test_ignored_scholarships_leave_the_ranking():
+    docs = [make_doc("x"), make_doc("b"), make_doc("b"), make_doc("a")]
+    assert ranked_scholarships(docs, {"x"}) == ["b", "a"]
+
+
+def test_retrieval_scores():
+    ranking = ["b", "a", "c", "d", "e", "f"]
+    assert retrieval_scores(["a", "f"], ranking) == {"hit5": 1.0, "mrr10": 0.5, "recall5": 0.5}
+    # Đúng ở hạng 6: trượt hit@5 nhưng vẫn có điểm MRR@10
+    assert retrieval_scores(["f"], ranking) == {"hit5": 0.0, "mrr10": 1 / 6, "recall5": 0.0}
+    assert retrieval_scores(["z"], []) == {"hit5": 0.0, "mrr10": 0.0, "recall5": 0.0}
+
+
+def test_percentile_is_a_measured_value():
+    assert percentile([], 0.5) is None
+    assert percentile([4, 1, 3, 2], 0.5) == 2
+    assert percentile(list(range(1, 21)), 0.95) == 19
+
+
+def test_turn_time_takes_the_slower_parallel_branch():
+    generated = {"ttftMs": 10, "ms": 50}
+    assert turn_ms({"ms": 100}, {"sqlMs": 20, "ragMs": 30}, 40, generated) == (180, 220)
+
+
+def test_rag_ids_by_variant():
+    candidates = [f"c{i}" for i in range(10)]
+    scores = [0.0] * 9 + [1.0]
+    assert rag_ids(candidates, None, "none") == candidates[:5]
+    assert rag_ids(candidates, scores, "bge")[0] == "c9"
+    # bge8 chỉ xét 8 ứng viên đầu nên không thấy c9
+    assert "c9" not in rag_ids(candidates, scores, "bge8")
+    with pytest.raises(ValueError, match="thiếu điểm rerank"):
+        rag_ids(candidates, None, "bge")
+
+
+def test_store_resumes_and_rejects_changed_config(tmp_path):
+    store = RunStore(tmp_path / "dev")
+    store.open_run({"commit": "1", "llm": "x"})
+    store.open_run({"commit": "2", "llm": "x"})
+    with pytest.raises(ConfigChanged, match="llm"):
+        store.open_run({"commit": "2", "llm": "y"})
+    store.append("generate", {"id": "g1", "error": "ReadTimeout"})
+    store.append("generate", {"id": "g1", "error": None})
+    assert store.rows("generate") == {"g1": {"id": "g1", "error": None}}
+
+
+@pytest.mark.anyio
+async def test_run_stage_skips_done_and_retries_failed(tmp_path):
+    store = RunStore(tmp_path)
+    store.append("generate", {"id": "g1", "error": None})
+    store.append("generate", {"id": "g2", "error": "ReadTimeout"})
+    seen = []
+
+    async def job(item):
+        seen.append(item["id"])
+        return {"id": item["id"], "error": None}
+
+    assert await run_stage([make_item("g1"), make_item("g2"), make_item("g3")], store, "generate", job) == 2
+    assert seen == ["g2", "g3"]
+
+
+@pytest.mark.anyio
+async def test_run_stage_records_error_after_retries(tmp_path):
+    store, calls = RunStore(tmp_path), []
+
+    async def job(item):
+        calls.append(item["id"])
+        raise httpx.ReadTimeout("chậm")
+
+    await run_stage(
+        [make_item()], store, "generate", job, on_error=lambda item, e: {"id": item["id"], "error": e}
+    )
+    assert len(calls) == 3
+    assert store.rows("generate")["g1"]["error"] == "ReadTimeout"
+
+
+@pytest.mark.anyio
+async def test_run_stage_stops_when_daily_quota_is_gone(tmp_path):
+    async def job(item):
+        raise QuotaExhausted(3600)
+
+    store = RunStore(tmp_path)
+    with pytest.raises(QuotaExhausted):
+        await run_stage([make_item()], store, "understand", job)
+    # Câu chưa chạy không để lại dòng nào: lần sau chạy lại từ đúng câu này
+    assert store.rows("understand") == {}
+
+
+def make_paced(handler, reserve: int = 0) -> PacedChat:
+    chat = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(handler))
+    return PacedChat(chat, reserve)
+
+
+@pytest.mark.anyio
+async def test_quota_error_does_not_become_keyword_fallback(monkeypatch):
+    async def no_sleep(seconds):
+        return None
+
+    monkeypatch.setattr("asyncio.sleep", no_sleep)
+    paced = make_paced(lambda request: httpx.Response(429, headers={"retry-after": "864"}))
+    with pytest.raises(QuotaExhausted) as caught:
+        await understand_item(make_item(), paced)
+    assert caught.value.retry_after == 864
+
+
+@pytest.mark.anyio
+async def test_reserve_keeps_requests_for_users():
+    body = {"choices": [{"message": {"content": "{}"}}]}
+    headers = {"x-ratelimit-remaining-requests": "5"}
+    paced = make_paced(lambda request: httpx.Response(200, json=body, headers=headers), reserve=5)
+    await paced.ready()
+    await paced.complete_json([], {})
+    with pytest.raises(QuotaExhausted):
+        await paced.ready()
+
+
+def test_pace_waits_for_missing_tokens():
+    headers = {"x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "1000"}
+    assert pace_seconds(headers) == 30.0
+    assert pace_seconds({**headers, "x-ratelimit-remaining-tokens": "6000"}) == 0.0
+    assert pace_seconds({}) == 0.0
+
+
+@pytest.mark.anyio
+async def test_understand_marks_fallback():
+    class BrokenJson(ReadyChat):
+        async def complete_json(self, messages, schema):
+            raise ValueError("JSON hỏng")
+
+    row = await understand_item(make_item(), BrokenJson())
+    assert row["fallback"] is True
+    assert row["understanding"]["intent"] == "rag"
+
+
+@pytest.mark.anyio
+async def test_retrieve_only_runs_routed_branches():
+    out = Understanding(rewrittenVi="x", queryEn="x", intent="outOfScope")
+    row = await retrieve_item(make_item(), out, encoder=None, qdrant=None, connect=None)
+    assert row["sqlDocs"] == [] and row["candidates"] == []
+
+
+@pytest.mark.anyio
+async def test_generate_canned_and_live():
+    canned = await generate_item(make_item(), "outOfScope", [], ReadyChat())
+    assert canned["canned"] and canned["tokens"] == [0, 0]
+    live = await generate_item(make_item(), "rag", [make_doc("a")], ReadyChat())
+    assert live["answer"] and not live["canned"] and live["error"] is None
+
+
+@pytest.mark.anyio
+async def test_judge_item_counts_claims_and_rejects_bad_verdict():
+    class Judge(ReadyChat):
+        verdict = {
+            "claims": [{"claim": "x", "supported": True}, {"claim": "y", "supported": False}],
+            "correctness": "partial", "refused": False, "reason": "",
+        }  # fmt: skip
+
+        async def complete_json(self, messages, schema):
+            assert "đáp án" in messages[0]["content"] and "về a" in messages[1]["content"]
+            return self.verdict
+
+    judge = Judge()
+    row = await judge_item(make_item(), "trả lời", [make_doc("a")], judge)
+    assert faithfulness(row) == 0.5
+    assert faithfulness({"claims": []}) is None
+    judge.verdict = {**judge.verdict, "refused": None}
+    with pytest.raises(ValueError):
+        await judge_item(make_item(), "trả lời", [make_doc("a")], judge)
+
+
+def fill(store: RunStore, item_id: str, intent: str, candidates: list[str], turn: dict, verdict=None) -> None:
+    understanding = {"rewrittenVi": "x", "queryEn": "x", "intent": intent, "filters": {}}
+    store.append("understand", {"id": item_id, "understanding": understanding, "ms": 100, "rateLimited": 0})
+    found = {"id": item_id, "sqlDocs": [], "candidates": candidates, "sqlMs": 0, "ragMs": 50}
+    store.append("retrieve", found)
+    base = {"answer": "", "canned": False, "error": None, "ttftMs": 10, "ms": 20, "rateLimited": 0}
+    store.append("generate", {"id": item_id, **base, **turn})
+    if verdict:
+        store.append("judge", {"id": item_id, "reason": "", **verdict})
+
+
+def test_errors_and_wrong_routes_stay_in_the_denominator(tmp_path):
+    store = RunStore(tmp_path)
+    store.write_json("corpus.json", CORPUS)
+    items = [
+        make_item("ok"),
+        make_item("lost"),
+        make_item("broken"),
+        make_item("oos", kind="outOfScope", intent="outOfScope", scholarshipIds=[], expectRefusal=True),
+        make_item("made", kind="noData", scholarshipIds=[], expectRefusal=True),
+        make_item("todo"),
+    ]
+    good = {"claims": [{"claim": "x", "supported": True}], "correctness": "correct", "refused": False}
+    fill(store, "ok", "rag", ["c-b", "c-a"], {"answer": "đúng"}, good)
+    # Câu trong phạm vi bị từ chối bằng câu mẫu: truy xuất trượt và là từ chối nhầm
+    fill(store, "lost", "outOfScope", [], {"answer": "mẫu", "canned": True})
+    fill(store, "broken", "rag", ["c-a"], {"error": "ReadTimeout"})
+    fill(store, "oos", "outOfScope", [], {"answer": "mẫu", "canned": True})
+    fill(store, "made", "rag", ["c-b"], {"answer": "bịa"}, {**good, "claims": [], "correctness": "wrong"})
+
+    retrieval = score.retrieval_table(score.retrieval_rows(items, store, "none"))
+    assert retrieval["all"]["n"] == 3
+    assert retrieval["all"]["hit5"] == pytest.approx(2 / 3)
+    answers = score.answer_table(score.answer_rows(items, store))
+    assert answers["all"]["errors"] == 1
+    # ok = 1, broken = 0; câu mẫu và câu không có khẳng định không có điểm faithfulness
+    assert (answers["all"]["faithfulness"], answers["all"]["faithfulnessN"]) == (0.5, 2)
+    # ok = 1, oos = 1 (câu mẫu đúng chỗ); lost, broken, made = 0
+    assert (answers["all"]["correctness"], answers["all"]["correctnessN"]) == (0.4, 5)
+    assert answers["refusalAll"] == {"n": 2, "refused": 1}
+    assert answers["wrongRefusal"] == {"n": 3, "refused": 1}
+    latency = score.latency_table(store, "none")
+    assert latency["errors"] == 1 and latency["parts"]["firstToken"]["n"] == 4
+    assert available_variants(store) == ("none",)
+    summary = {
+        "progress": {"generate": [5, 6]}, "retrieval": {"none": retrieval}, "retrievalRag": {},
+        "answers": answers, "latency": latency,
+    }  # fmt: skip
+    assert "66.7%" in render("dev", summary) and "1/2" in render("dev", summary)
+
+
+def test_context_docs_put_sql_before_rag():
+    found = {"sqlDocs": [make_doc("h").model_dump()], "candidates": ["c-a", "c-b"]}
+    assert [d.scholarshipId for d in context_docs(found, [0.1, 0.9], "bge", CORPUS)] == ["h", "b", "a"]

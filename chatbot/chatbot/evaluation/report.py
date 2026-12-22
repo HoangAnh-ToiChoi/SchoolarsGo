@@ -1,0 +1,63 @@
+"""summary.json → bảng Markdown (report.md). Mỗi số đi kèm số câu của nhóm."""
+
+
+def percent(value: float | None) -> str:
+    return "—" if value is None else f"{value * 100:.1f}%"
+
+
+def number(value: float | None) -> str:
+    return "—" if value is None else f"{value:.3f}"
+
+
+def seconds(value: float | None) -> str:
+    return "—" if value is None else f"{value / 1000:.1f} s"
+
+
+def table(header: list[str], rows: list[list]) -> str:
+    lines = [header, ["---"] * len(header), *rows]
+    return "\n".join("| " + " | ".join(str(cell) for cell in line) + " |" for line in lines)
+
+
+def retrieval_section(tables: dict, note: str = "") -> str:
+    rows = []
+    for variant, data in tables.items():
+        for name, row in [("tất cả", data["all"]), *data["byKind"].items()]:
+            cells = [percent(row["hit5"]), number(row["mrr10"]), percent(row["recall5"])]
+            rows.append([variant, name, row["n"], *cells])
+    return note + table(["Cấu hình", "Loại câu", "Số câu", "hit@5", "MRR@10", "recall@5"], rows)
+
+
+def answer_section(data: dict) -> str:
+    rows = [
+        [
+            name, row["n"], row["errors"], row["notJudged"],
+            f"{percent(row['faithfulness'])} (n={row['faithfulnessN']})",
+            f"{percent(row['correctness'])} (n={row['correctnessN']})",
+            percent(row["intentAccuracy"]),
+        ]
+        for name, row in [("tất cả", data["all"]), *data["byKind"].items()]
+    ]  # fmt: skip
+    head = ["Loại câu", "Số câu", "Lỗi", "Chưa chấm", "Faithfulness", "Độ đúng", "Đúng ý định"]
+    refusal = [[name, f"{row['refused']}/{row['n']}"] for name, row in data["refusal"].items()]
+    total, wrong = data["refusalAll"], data["wrongRefusal"]
+    refusal.append(["**Từ chối đúng, tổng**", f"{total['refused']}/{total['n']}"])
+    refusal.append(["Từ chối nhầm câu có đáp án", f"{wrong['refused']}/{wrong['n']}"])
+    return table(head, rows) + "\n\n" + table(["Từ chối", "Số câu từ chối / đã chấm"], refusal)
+
+
+def latency_section(data: dict) -> str:
+    rows = [[name, r["n"], seconds(r["p50"]), seconds(r["p95"])] for name, r in data["parts"].items()]
+    skipped = f"Không tính {data['excludedRateLimited']} lượt dính 429 và {data['errors']} lượt lỗi."
+    return table(["Độ trễ", "Số lượt", "p50", "p95"], rows) + "\n\n" + skipped
+
+
+def render(name: str, summary: dict) -> str:
+    progress = " · ".join(f"{stage} {done}/{total}" for stage, (done, total) in summary["progress"].items())
+    parts = [f"# Kết quả eval: {name}", f"Tiến độ: {progress}. Cấu hình ở `config.json`."]
+    if summary["retrieval"]:
+        parts += ["## Truy xuất, mọi câu có học bổng đúng", retrieval_section(summary["retrieval"])]
+        parts += ["## Truy xuất, chỉ câu đi qua nhánh RAG", retrieval_section(summary["retrievalRag"])]
+    if summary["answers"]["all"]["n"]:
+        parts += ["## Câu trả lời", answer_section(summary["answers"])]
+        parts += ["## Độ trễ (ghép từ các bước)", latency_section(summary["latency"])]
+    return "\n\n".join(parts) + "\n"
