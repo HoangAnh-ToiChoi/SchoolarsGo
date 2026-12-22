@@ -68,8 +68,12 @@ def search_query(filters: Filters, today: date, limit: int = SEARCH_LIMIT) -> tu
         if value is not None and value != "":
             conditions.append(condition)
             params.append(value)
-    where = " AND ".join(conditions)
-    sql = f"{_select('search_scholarships')} WHERE {where} ORDER BY deadline ASC NULLS LAST, title LIMIT %s"
+    where, order = " AND ".join(conditions), "deadline ASC NULLS LAST, title"
+    if filters.country:
+        # Đúng nước được hỏi lên trước: xếp chung theo hạn thì bản "International" chiếm hết chỗ
+        order = f"(lower(country) = lower(%s)) DESC NULLS LAST, {order}"
+        params.append(filters.country)
+    sql = f"{_select('search_scholarships')} WHERE {where} ORDER BY {order} LIMIT %s"
     return sql, [*params, limit]
 
 
