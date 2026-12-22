@@ -36,6 +36,24 @@ def read(args: argparse.Namespace) -> None:
     print(f"→ {args.out}")
 
 
+def approve_run(args: argparse.Namespace) -> None:
+    from chatbot.enrich.approve import approve, label_score
+
+    results = json.loads(args.input.read_text(encoding="utf-8"))["results"]
+    decisions = json.loads(args.decisions.read_text(encoding="utf-8"))
+    unknown = {item["scholarshipId"] for item in decisions} - {row["scholarshipId"][:8] for row in results}
+    if unknown:
+        raise SystemExit(f"bảng duyệt có học bổng không thuộc lượt trích này: {sorted(unknown)}")
+    notes = json.loads((OUT / "approvalNotes.json").read_text(encoding="utf-8"))
+    records = approve(results, decisions, notes, args.reviewedAt)
+    args.out.write_text(json.dumps(records, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    score = {"run": args.input.stem, "reviewedAt": args.reviewedAt, "labels": label_score(decisions)}
+    args.score.write_text(json.dumps(score, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    for name, row in score["labels"].items():
+        print(f"{name:20} {row}")
+    print(f"{len(records)} học bổng → {args.out}")
+
+
 def register(commands: argparse._SubParsersAction) -> None:
     making = commands.add_parser(
         "reviewSheet",
@@ -47,3 +65,9 @@ def register(commands: argparse._SubParsersAction) -> None:
     for parser in (making, reading):
         parser.add_argument("--in", dest="input", type=Path, required=True)
         parser.add_argument("--out", type=Path, required=True)
+    approving = commands.add_parser("reviewApprove", help="ghép phần đã duyệt vào kết quả trích → dữ liệu v2")
+    approving.add_argument("--in", dest="input", type=Path, required=True)
+    for name in ("--decisions", "--out", "--score"):
+        approving.add_argument(name, type=Path, required=True)
+    approving.add_argument("--reviewedAt", required=True)
+    approving.set_defaults(handler=approve_run)

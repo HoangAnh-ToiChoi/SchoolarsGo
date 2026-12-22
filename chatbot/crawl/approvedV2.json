@@ -1,0 +1,269 @@
+[
+ {
+  "scholarshipId": "062ee683-54f4-41ae-b9a3-b20df86b4ca9",
+  "title": "Marconi International University Scholarships 2027 | USA",
+  "reviewedAt": "2026-12-23",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": []
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/marconi-international-university-scholarships-usa/"
+    ]
+   },
+   "cycle": {
+    "status": "unsure",
+    "value": null,
+    "sources": []
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": null,
+    "sources": []
+   }
+  }
+ },
+ {
+  "scholarshipId": "079c9184-6657-4cb3-94b0-fbfbe406221c",
+  "title": "Australia Research Training Program (RTP) Scholarships",
+  "reviewedAt": "2026-12-23",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "University of Melbourne (Medicine and Health)",
+      "general": false
+     },
+     {
+      "date": "2027-05-15",
+      "appliesTo": "University of Melbourne (Medicine and Health)",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.scholars4dev.com/international-postgraduate-scholarships-at-australian-universities/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.scholars4dev.com/international-postgraduate-scholarships-at-australian-universities/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": null,
+    "sources": []
+   }
+  }
+ },
+ {
+  "scholarshipId": "48a16df1-edbc-48c5-83b0-dc16a20defab",
+  "title": "GREAT Scholarships 2026-27 in UK | Study in UK | 140 Scholarships",
+  "reviewedAt": "2026-12-23",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": []
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://scholarshipscorner.website/great-scholarships/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": null,
+    "sources": []
+   }
+  }
+ },
+ {
+  "scholarshipId": "6fe7a6c5-234c-47fc-8e54-e11909be749f",
+  "title": "UNITAR Green Economic Acceleration Programme 2026 for ASEAN Professionals | Fully Funded Sustainable Green Finance Training in Japan",
+  "reviewedAt": "2026-12-23",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-06-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://unitar.org/about/news-stories/news/call-applications-unitar-green-economic-acceleration-japan-asean-strategic-programme-sustainable"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://unitar.org/about/news-stories/news/call-applications-unitar-green-economic-acceleration-japan-asean-strategic-programme-sustainable"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://forms.cloud.microsoft/e/EWj3gvJFKu",
+    "sources": []
+   }
+  }
+ },
+ {
+  "scholarshipId": "15a3a75d-d7e4-4a3b-95fc-3458b837ef42",
+  "title": "Ton Duc Thang University Scholarships 2027 (Fully Funded)",
+  "reviewedAt": "2026-12-23",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": []
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://grad.tdtu.edu.vn/en/scholarships/international-student-scholarships",
+     "https://scholarshiproar.com/ton-duc-thang-university-scholarships/"
+    ],
+    "note": "Trang của trường ghi học bổng cho người nước ngoài, bài tổng hợp ghi mọi quốc gia. Người duyệt đã được báo và giữ là người Việt nộp được (03:57, 23/12/2026)."
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://scholarshiproar.com/ton-duc-thang-university-scholarships/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "http://gradadmissions.tdtu.edu.vn/",
+    "sources": []
+   }
+  }
+ },
+ {
+  "scholarshipId": "09549ba9-7a20-4853-b648-f8d5b7a9bab1",
+  "title": "Cambridge International Scholarships",
+  "reviewedAt": "2026-12-23",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": []
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.scholars4dev.com/cambridge-international-scholarship-scheme-ciss/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": null,
+    "sources": []
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "http://www.graduate.study.cam.ac.uk/how-do-i-apply",
+    "sources": []
+   }
+  }
+ },
+ {
+  "scholarshipId": "4910f6f1-040b-4f88-9ef3-cfe868565394",
+  "title": "McCain Global Leaders Program 2026 (Fully Funded)",
+  "reviewedAt": "2026-12-23",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-03-15",
+      "appliesTo": "Global Program",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://scholarshipscorner.website/mccain-global-leaders-program/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshipscorner.website/mccain-global-leaders-program/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://scholarshipscorner.website/mccain-global-leaders-program/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://www.mccaininstitute.org/programs/leadership-programs/mccain-global-leaders/",
+    "sources": []
+   }
+  }
+ },
+ {
+  "scholarshipId": "71141364-62c3-4303-9dd6-e1ef891d4a65",
+  "title": "Global Leadership Scholarship 2026/27 at the University of Glasgow (Fully Funded Opportunity for International Students)",
+  "reviewedAt": "2026-12-23",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": []
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/03/26/global-leadership-scholarship-2026-27-at-the-university-of-glasgow-fully-funded-opportunity-for-international-students/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": null,
+    "sources": []
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://www.gateway-to.glasgow.ac.uk/ords/r/sap/sap/access-scholarship-portal?p0_selected_scholarship=5379&session=0",
+    "sources": []
+   }
+  }
+ }
+]
