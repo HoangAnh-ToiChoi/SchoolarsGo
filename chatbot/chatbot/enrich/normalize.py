@@ -1,7 +1,7 @@
 """Chuẩn hóa định dạng một bản ghi học bổng từ mọi nguồn (v1 đã làm giàu, học bổng chính phủ, Erasmus, DAAD…).
 
 Chỉ đổi cách viết, không đổi nghĩa: ngày → ISO, tiền → mã ISO, bậc học → enum, nước → tên tiếng Anh như bảng
-scholarships, link → dạng chuẩn để so trùng. Giá trị không đọc được thì giữ nguyên và ghi vào `issues`, không đoán.
+scholarships, link → dạng chuẩn để so trùng. Không đọc được thì trả None để nơi gọi ghi `issues`, không đoán.
 """
 
 import hashlib
@@ -32,7 +32,8 @@ CURRENCIES = {
 ISO_CODE = re.compile(r"^[A-Z]{3}$")
 # Tên nước theo cột country của bảng scholarships (tiếng Anh)
 COUNTRIES = {
-    "anh": "United Kingdom", "uk": "United Kingdom", "vương quốc anh": "United Kingdom", "england": "United Kingdom",
+    "anh": "United Kingdom", "uk": "United Kingdom", "vương quốc anh": "United Kingdom",
+    "england": "United Kingdom",
     "mỹ": "United States", "hoa kỳ": "United States", "usa": "United States", "us": "United States",
     "united states of america": "United States", "úc": "Australia", "đức": "Germany", "pháp": "France",
     "nhật": "Japan", "nhật bản": "Japan", "hàn quốc": "South Korea", "korea": "South Korea",

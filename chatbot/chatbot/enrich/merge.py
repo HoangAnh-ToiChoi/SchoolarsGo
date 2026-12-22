@@ -26,7 +26,7 @@ EMPTY = (None, "", [])
 
 
 def normalize_record(raw: dict, source_type: str, fetched_at: str | None = None) -> dict:
-    """`source_type`: official (trang của đơn vị cấp) hoặc aggregator. Giá trị không đọc được ghi vào issues."""
+    """`source_type`: official (trang của đơn vị cấp) hoặc aggregator. Không đọc được thì ghi issues."""
     record = {name: raw.get(name) for name in VALUE_FIELDS}
     issues = list(raw.get("issues") or [])
     record["scholarshipId"] = raw.get("scholarshipId")

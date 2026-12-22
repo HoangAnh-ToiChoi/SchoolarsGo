@@ -26,9 +26,8 @@ def run(args: argparse.Namespace) -> None:
     args.out.write_text(json.dumps(merged, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     statuses = Counter(item["reviewStatus"] for item in merged)
     issues = sum(bool(item["issues"]) for item in merged)
-    print(
-        f"{len(records)} bản ghi vào, {len(merged)} học bổng sau gộp, {issues} bản có lỗi định dạng; {dict(statuses)}"
-    )
+    print(f"{len(records)} bản ghi vào, {len(merged)} học bổng sau gộp, {issues} bản có lỗi định dạng")
+    print(f"Trạng thái duyệt: {dict(statuses)}")
 
 
 def register(commands: argparse._SubParsersAction) -> None:
