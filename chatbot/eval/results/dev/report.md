@@ -1,69 +1,83 @@
 # Kết quả eval: dev
 
-Tiến độ: understand 22/47 · retrieve 15/47 · rerank 15/47 · generate 5/47 · judge 4/47. Cấu hình ở `config.json`.
+Tiến độ: understand 47/47 · retrieve 47/47 · rerank 47/47 · generate 47/47 · judge 44/47. Cấu hình ở `config.json`.
 
 ## Truy xuất, mọi câu có học bổng đúng
 
 | Cấu hình | Loại câu | Số câu | hit@5 | MRR@10 | recall@5 |
 | --- | --- | --- | --- | --- | --- |
-| none | tất cả | 12 | 83.3% | 0.833 | 83.3% |
-| none | compare | 1 | 0.0% | 0.000 | 0.0% |
-| none | followUp | 2 | 100.0% | 1.000 | 100.0% |
-| none | hybrid | 1 | 0.0% | 0.000 | 0.0% |
-| none | list | 3 | 100.0% | 1.000 | 100.0% |
-| none | single | 5 | 100.0% | 1.000 | 100.0% |
-| bge | tất cả | 12 | 83.3% | 0.833 | 83.3% |
-| bge | compare | 1 | 0.0% | 0.000 | 0.0% |
-| bge | followUp | 2 | 100.0% | 1.000 | 100.0% |
-| bge | hybrid | 1 | 0.0% | 0.000 | 0.0% |
-| bge | list | 3 | 100.0% | 1.000 | 100.0% |
-| bge | single | 5 | 100.0% | 1.000 | 100.0% |
-| bge8 | tất cả | 12 | 83.3% | 0.833 | 83.3% |
-| bge8 | compare | 1 | 0.0% | 0.000 | 0.0% |
-| bge8 | followUp | 2 | 100.0% | 1.000 | 100.0% |
-| bge8 | hybrid | 1 | 0.0% | 0.000 | 0.0% |
-| bge8 | list | 3 | 100.0% | 1.000 | 100.0% |
-| bge8 | single | 5 | 100.0% | 1.000 | 100.0% |
+| none | tất cả | 42 | 81.0% | 0.756 | 81.0% |
+| none | compare | 5 | 60.0% | 0.633 | 60.0% |
+| none | followUp | 7 | 100.0% | 0.893 | 100.0% |
+| none | hybrid | 5 | 60.0% | 0.483 | 60.0% |
+| none | list | 7 | 57.1% | 0.500 | 57.1% |
+| none | single | 18 | 94.4% | 0.912 | 94.4% |
+| bge | tất cả | 42 | 81.0% | 0.756 | 81.0% |
+| bge | compare | 5 | 60.0% | 0.633 | 60.0% |
+| bge | followUp | 7 | 100.0% | 0.893 | 100.0% |
+| bge | hybrid | 5 | 60.0% | 0.483 | 60.0% |
+| bge | list | 7 | 57.1% | 0.500 | 57.1% |
+| bge | single | 18 | 94.4% | 0.912 | 94.4% |
+| bge8 | tất cả | 42 | 81.0% | 0.756 | 81.0% |
+| bge8 | compare | 5 | 60.0% | 0.633 | 60.0% |
+| bge8 | followUp | 7 | 100.0% | 0.893 | 100.0% |
+| bge8 | hybrid | 5 | 60.0% | 0.483 | 60.0% |
+| bge8 | list | 7 | 57.1% | 0.500 | 57.1% |
+| bge8 | single | 18 | 94.4% | 0.912 | 94.4% |
 
 ## Truy xuất, chỉ câu đi qua nhánh RAG
 
 | Cấu hình | Loại câu | Số câu | hit@5 | MRR@10 | recall@5 |
 | --- | --- | --- | --- | --- | --- |
-| none | tất cả | 7 | 85.7% | 0.857 | 85.7% |
-| none | compare | 1 | 0.0% | 0.000 | 0.0% |
-| none | followUp | 1 | 100.0% | 1.000 | 100.0% |
-| none | single | 5 | 100.0% | 1.000 | 100.0% |
-| bge | tất cả | 7 | 85.7% | 0.857 | 85.7% |
-| bge | compare | 1 | 0.0% | 0.000 | 0.0% |
-| bge | followUp | 1 | 100.0% | 1.000 | 100.0% |
-| bge | single | 5 | 100.0% | 1.000 | 100.0% |
-| bge8 | tất cả | 7 | 85.7% | 0.857 | 85.7% |
-| bge8 | compare | 1 | 0.0% | 0.000 | 0.0% |
-| bge8 | followUp | 1 | 100.0% | 1.000 | 100.0% |
-| bge8 | single | 5 | 100.0% | 1.000 | 100.0% |
+| none | tất cả | 32 | 87.5% | 0.844 | 87.5% |
+| none | compare | 5 | 60.0% | 0.633 | 60.0% |
+| none | followUp | 5 | 100.0% | 1.000 | 100.0% |
+| none | hybrid | 4 | 75.0% | 0.604 | 75.0% |
+| none | single | 18 | 94.4% | 0.912 | 94.4% |
+| bge | tất cả | 32 | 87.5% | 0.844 | 87.5% |
+| bge | compare | 5 | 60.0% | 0.633 | 60.0% |
+| bge | followUp | 5 | 100.0% | 1.000 | 100.0% |
+| bge | hybrid | 4 | 75.0% | 0.604 | 75.0% |
+| bge | single | 18 | 94.4% | 0.912 | 94.4% |
+| bge8 | tất cả | 32 | 87.5% | 0.844 | 87.5% |
+| bge8 | compare | 5 | 60.0% | 0.633 | 60.0% |
+| bge8 | followUp | 5 | 100.0% | 1.000 | 100.0% |
+| bge8 | hybrid | 4 | 75.0% | 0.604 | 75.0% |
+| bge8 | single | 18 | 94.4% | 0.912 | 94.4% |
 
 ## Câu trả lời
 
 | Loại câu | Số câu | Lỗi | Chưa chấm | Thiếu khẳng định | Faithfulness | Độ đúng | Đúng ý định |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| tất cả | 5 | 0 | 1 | 0 | 98.8% (n=4) | 87.5% (n=4) | 80.0% |
-| list | 3 | 0 | 0 | 0 | 98.3% (n=3) | 83.3% (n=3) | 100.0% |
-| single | 2 | 0 | 1 | 0 | 100.0% (n=1) | 100.0% (n=1) | 50.0% |
+| tất cả | 47 | 0 | 0 | 1 | 99.0% (n=37) | 85.1% (n=47) | 76.6% |
+| compare | 5 | 0 | 0 | 0 | 100.0% (n=4) | 80.0% (n=5) | 80.0% |
+| followUp | 7 | 0 | 0 | 0 | 95.2% (n=7) | 92.9% (n=7) | 85.7% |
+| hybrid | 5 | 0 | 0 | 0 | 100.0% (n=4) | 80.0% (n=5) | 80.0% |
+| list | 7 | 0 | 0 | 1 | 98.8% (n=4) | 50.0% (n=7) | 100.0% |
+| noData | 1 | 0 | 0 | 0 | — (n=0) | 100.0% (n=1) | 100.0% |
+| outOfScope | 3 | 0 | 0 | 0 | — (n=0) | 100.0% (n=3) | 100.0% |
+| single | 18 | 0 | 0 | 0 | 100.0% (n=18) | 97.2% (n=18) | 55.6% |
+| stale | 1 | 0 | 0 | 0 | — (n=0) | 50.0% (n=1) | 100.0% |
 
 | Từ chối | Số câu từ chối / đã chấm |
 | --- | --- |
-| **Từ chối đúng, tổng** | 0/0 |
-| Từ chối nhầm câu có đáp án | 0/4 |
+| noData | 1/1 |
+| outOfScope | 3/3 |
+| stale | 1/1 |
+| **Từ chối đúng, tổng** | 5/5 |
+| Từ chối nhầm câu có đáp án | 4/42 |
 
 ## Độ trễ (ghép từ các bước)
 
 | Độ trễ | Số lượt | p50 | p95 |
 | --- | --- | --- | --- |
-| firstToken | 5 | 3.4 s | 13.9 s |
-| firstToken:rag | 2 | 7.7 s | 13.9 s |
-| firstToken:sql | 3 | 2.3 s | 3.4 s |
-| total | 5 | 3.6 s | 13.9 s |
-| total:rag | 2 | 7.7 s | 13.9 s |
-| total:sql | 3 | 2.3 s | 3.6 s |
+| firstToken | 47 | 6.0 s | 20.5 s |
+| firstToken:canned | 3 | 1.0 s | 1.4 s |
+| firstToken:rag | 32 | 7.7 s | 22.6 s |
+| firstToken:sql | 12 | 1.8 s | 3.4 s |
+| total | 47 | 6.1 s | 20.5 s |
+| total:canned | 3 | 1.0 s | 1.4 s |
+| total:rag | 32 | 7.7 s | 22.7 s |
+| total:sql | 12 | 1.9 s | 3.6 s |
 
 Không tính 0 lượt dính 429 và 0 lượt lỗi.
