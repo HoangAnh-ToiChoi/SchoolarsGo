@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
 
+import student3dImg from '~/assets/student3d.png';
 import BrandWordmark from '~/components/common/brandWordmark';
 import BackLink from '~/components/common/backLink';
 import { ROUTES } from '~/utils/routes';
 
-// Khuôn D (Auth UI 2.0): 2 cột trên desktop (cột trái nền tối #111114 + câu nhấn Playfair + slot ảnh 3D,
+const STUDENT_3D_ALT = 'Cậu sinh viên đeo tai nghe, áo khoác đỏ, nhìn vào laptop có logo HA';
+
+// Khuôn D (Auth UI 2.0): 2 cột trên desktop (cột trái nền tối #111114 + câu nhấn Playfair + nhân vật 3D,
 // cột phải form trắng max-w 420px). Điện thoại ẩn cột trái, chỉ giữ logo + câu nhấn + form.
 export default function AuthLayout({
   title,
@@ -13,9 +16,19 @@ export default function AuthLayout({
   headlineAccent = 'có tên bạn.',
   backTo = null,
   backLabel = 'Đăng nhập',
-  illustration = null,
+  illustration,
   children,
 }) {
+  const artwork = illustration === undefined ? (
+    <img
+      src={student3dImg}
+      alt={STUDENT_3D_ALT}
+      loading="eager"
+      decoding="async"
+      className="mx-auto w-full max-w-sm object-contain"
+    />
+  ) : illustration;
+
   return (
     <div className="grid min-h-screen bg-surface text-fg lg:grid-cols-2">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-canvas-dark p-12 text-white lg:flex">
@@ -27,7 +40,7 @@ export default function AuthLayout({
           <BrandWordmark dark className="text-2xl" />
         </Link>
 
-        <div className="my-auto max-w-lg py-10">
+        <div className="my-auto max-w-lg py-8">
           <p className="text-landing-hero font-extrabold tracking-tight text-white">
             {headlineStart}{' '}
             <em className="font-display font-semibold italic text-brand-dark">{headlineAccent}</em>
@@ -35,10 +48,10 @@ export default function AuthLayout({
           <p className="mt-4 text-ui-lg text-white/70">
             Tìm kiếm học bổng thật, đối chiếu điều kiện hồ sơ và theo dõi từng hạn nộp trên cùng một không gian gọn gàng.
           </p>
-          {illustration && (
-            <div className="relative mt-10 flex items-center justify-center">
+          {artwork && (
+            <div className="relative mt-8 flex items-center justify-center">
               <span aria-hidden="true" className="pointer-events-none absolute size-64 rounded-full bg-brand-600/20 blur-3xl" />
-              <div className="relative z-10">{illustration}</div>
+              <div className="relative z-10 w-full">{artwork}</div>
             </div>
           )}
         </div>
