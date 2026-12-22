@@ -191,7 +191,7 @@ def output_of(folder, run: str):
 def run_cli(tmp_path, monkeypatch, vram=100, broken=(), run="r1", model="m") -> list[str]:
     """Chạy lệnh enrich trên hai học bổng A, B với Ollama giả; trả tên các học bổng đã gửi cho model."""
     page = {"url": URL, "kind": "official", "text": PAGE}
-    source, asked = tmp_path / "in.json", []
+    source, asked = tmp_path / "pilotInput.json", []
     source.write_text(
         json.dumps({"items": [{"scholarshipId": t, "title": t, "pages": [page]} for t in "AB"]})
     )
@@ -266,3 +266,20 @@ def test_grade_counts_values():
     table = total([cells])
     assert table["deadlines"]["precision"] == 1 and table["minGpa"]["precision"] is None
     assert years("2026-27") == years("2026/2027")
+
+
+def test_optional_values_neither_help_nor_hurt():
+    answer = {
+        "degrees": ["Master"], "deadlines": [], "deadlineStatus": "announced", "eligibleForVietnam": None,
+        "minIelts": [{"value": 6.5}], "minGpa": [], "amounts": [], "cycle": "2027", "applicationUrl": None,
+        "optional": {
+            "deadlines": ["2027-06-30"], "cycle": ["2027-28"], "applicationUrl": ["https://apply.uni.edu/x/"],
+            "amounts": [{"value": 10000, "unit": "GBP"}], "minIelts": [{"value": 6.5}],
+        },
+    }  # fmt: skip
+    cells = grade(record(), answer)
+    for name in ("deadlines", "applicationUrl", "amounts"):
+        assert cells[name] == {"correct": 0, "wrong": 0, "missed": 0}
+    assert cells["cycle"] == {"correct": 0, "wrong": 0, "missed": 1}
+    # Vừa là đáp án vừa khai không tính thì vẫn là đáp án
+    assert cells["minIelts"]["correct"] == 1

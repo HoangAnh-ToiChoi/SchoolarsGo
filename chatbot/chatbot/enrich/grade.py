@@ -36,11 +36,18 @@ def values_of(name: str, value) -> set:
 
 
 def grade(record: Extracted, answer: dict) -> dict[str, dict[str, int]]:
+    """`skip`: trường không chấm. `optional`: giá trị khai trước là không tính đúng hay sai."""
     data, result = record.model_dump(mode="json"), {}
     for name in GRADED:
         if name in answer.get("skip", []):
             continue
         given, gold = values_of(name, data[name]), values_of(name, answer[name])
+        optional = answer.get("optional", {}).get(name, [])
+        if name in ("cycle", "applicationUrl"):
+            ignored = {item for value in optional for item in values_of(name, value)}
+        else:
+            ignored = values_of(name, optional)
+        given -= ignored - gold
         result[name] = {"correct": len(given & gold), "wrong": len(given - gold), "missed": len(gold - given)}
     return result
 

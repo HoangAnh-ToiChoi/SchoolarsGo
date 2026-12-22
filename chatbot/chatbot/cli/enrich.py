@@ -13,12 +13,14 @@ from chatbot.enrich.extract import MAX_PAGE_CHARS, PROMPT_VERSION, extract_one, 
 from chatbot.enrich.grade import grade, total
 from chatbot.enrich.record import Extracted
 
+# Nhóm học bổng → file đáp án; tên file kết quả bắt đầu bằng tên nhóm
+ANSWER_KEYS = {"pilot": "answerKey.json", "holdout": "holdoutKey.json"}
 OLLAMA = "http://127.0.0.1:11434"
 
 
 def build_input(args: argparse.Namespace) -> None:
     """Gom văn bản các trang của bản thử thành một file. File chứa nội dung bên thứ ba: không commit."""
-    items = json.loads((OUT / "pilot.json").read_text(encoding="utf-8"))
+    items = json.loads((OUT / f"{args.group}.json").read_text(encoding="utf-8"))
     for item in items:
         for page in item["pages"]:
             html = (PAGES / f"{cache_name(page['url'])}.html").read_text(encoding="utf-8", errors="replace")
@@ -26,8 +28,9 @@ def build_input(args: argparse.Namespace) -> None:
             if len(page["text"]) > MAX_PAGE_CHARS:
                 print(f"cảnh báo: {page['url']} dài {len(page['text'])} ký tự, sẽ bị cắt")
     items = [item for item in items if item["pages"]]
-    args.out.write_text(json.dumps({"items": items}, ensure_ascii=False), encoding="utf-8")
-    print(f"{len(items)} học bổng → {args.out}")
+    out = DATA_DIR / f"{args.group}Input.json"
+    out.write_text(json.dumps({"items": items}, ensure_ascii=False), encoding="utf-8")
+    print(f"{len(items)} học bổng → {out}")
 
 
 def finished(path: Path, model: str) -> list[dict]:
@@ -42,7 +45,7 @@ def finished(path: Path, model: str) -> list[dict]:
 
 def run(args: argparse.Namespace) -> None:
     # Mã lượt và phiên bản prompt nằm trong tên file: lượt sau không đè lượt trước
-    out = args.outDir / f"pilotOutput-{args.run}-p{PROMPT_VERSION}.json"
+    out = args.outDir / f"{args.input.stem.replace('Input', 'Output')}-{args.run}-p{PROMPT_VERSION}.json"
     results, failed = finished(out, args.model), []
     done = {row["scholarshipId"] for row in results}
     items = load_input(args.input)
@@ -77,7 +80,8 @@ def show(value: float | None) -> str:
 
 
 def score(args: argparse.Namespace) -> None:
-    answers = json.loads((OUT / "answerKey.json").read_text(encoding="utf-8"))["answers"]
+    key = ANSWER_KEYS[args.input.stem.split("Output")[0]]
+    answers = json.loads((OUT / key).read_text(encoding="utf-8"))["answers"]
     output = json.loads(args.input.read_text(encoding="utf-8"))
     results, tables = output["results"], {}
     missing = answers.keys() - {row["scholarshipId"][:8] for row in results}
@@ -110,7 +114,7 @@ def score(args: argparse.Namespace) -> None:
 
 def register(commands: argparse._SubParsersAction) -> None:
     build = commands.add_parser("enrichInput", help="gom văn bản trang của bản thử thành một file cho Colab")
-    build.add_argument("--out", type=Path, default=DATA_DIR / "pilotInput.json")
+    build.add_argument("--group", choices=ANSWER_KEYS, default="pilot")
     build.set_defaults(handler=build_input)
     parser = commands.add_parser("enrich", help="trích trường học bổng bằng model mở qua Ollama")
     parser.add_argument("--in", dest="input", type=Path, required=True)
