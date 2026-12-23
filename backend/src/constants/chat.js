@@ -73,8 +73,8 @@ const CHAT_AI_HISTORY_CHARS = 1200;
 const CHAT_AI_HISTORY_SOURCES = 10; // khớp MAX_SOURCES_PER_TURN phía laptop
 const CHAT_AI_SOURCE_TITLE_MAX = 200;
 const CHAT_AI_SOURCE_URL_MAX = 2000;
-// Mỗi thẻ nguồn hiện tối đa chừng này mốc hạn nộp
-const CHAT_AI_SOURCE_DEADLINES = 8;
+// Mỗi thẻ nguồn hiện tối đa chừng này mốc hạn nộp, phần còn lại gửi số lượng (`hiddenDeadlines`)
+const CHAT_AI_SOURCE_DEADLINES = 12;
 const CHAT_AI_TITLE_MAX = 80;
 const CHAT_AI_CONVERSATION_LIMIT = 50;
 const CHAT_AI_MESSAGE_LIMIT = 200;
@@ -83,17 +83,19 @@ const CHAT_AI_CONSENT_VERSION = '2026-12-22';
 // ngrok free chỉ 20.000 request/tháng: chỉ hỏi /health khi có người dùng, cache 60 s, không poll
 const CHAT_AI_HEALTH_CACHE_MS = 60 * 1000;
 const CHAT_AI_HEALTH_TIMEOUT_MS = 5000;
-// Laptop phát `mode` ngay khi nhận tin, rồi cứ 2 s một dòng `: ping`: 8 s không có byte nào là laptop đã mất,
-// còn kịp trả lời cơ bản trong 10 s
-const CHAT_AI_SILENCE_MS = 8 * 1000;
-// Còn ping nhưng không có sự kiện mới (vd. LLM treo). Dài hơn lượt đầu phải nạp lại model (p95 18,6 s)
-const CHAT_AI_STALL_MS = 30 * 1000;
+// Laptop phát `mode` ngay khi nhận tin, rồi cứ 2 s một dòng `: ping`. Hạn chờ byte kế tiếp, tính bằng ms (utils/chatDeadline.js):
+// - startMs: chưa quá mốc này từ lúc gửi thì chưa kết luận laptop đã mất;
+// - byte cuối tới trước earlyMs: chỉ chờ thêm earlyGapMs, để kịp về chế độ cơ bản trong 10 s từ lúc gửi;
+// - byte cuối tới sau đó: lượt đã chậm, chờ gapMs để không ngắt nhầm laptop đang nạp lại model;
+// - đã có chữ: không còn về chế độ cơ bản được, chờ textGapMs;
+// - totalMs: còn ping nhưng chưa có chữ (vd. LLM treo). Dài hơn lượt đầu phải nạp lại model (p95 18,6 s).
+const CHAT_AI_WAIT = Object.freeze({ startMs: 8000, earlyMs: 6500, earlyGapMs: 2800, gapMs: 5000, textGapMs: 8000, totalMs: 30_000 });
 // Chỉ chuyển cho FE đúng các sự kiện của hợp đồng (contracts/chat/sse.*.txt)
 const CHAT_AI_EVENTS = Object.freeze(['mode', 'queue', 'step', 'token', 'sources', 'done', 'error']);
 const CHAT_AI_MODES = Object.freeze({ ai: 'ai', basic: 'basic' });
 // Lý do trả lời chế độ cơ bản, gửi FE trong sự kiện `mode` để hiện đúng nhãn (không phải lúc nào cũng là "AI tắt")
 const CHAT_AI_BASIC_REASONS = Object.freeze({ noConsent: 'noConsent', offline: 'offline', busy: 'busy', dailyLimit: 'dailyLimit' });
-// Mỗi người tối đa chừng này câu trả lời AI trong 24 giờ, hết thì về chế độ cơ bản. Laptop có thêm trần cho cả hệ thống
+// Mỗi người tối đa chừng này lượt hỏi AI trong 24 giờ (lượt laptop hỏng không tính), hết thì về chế độ cơ bản. Laptop có thêm trần cho cả hệ thống
 const CHAT_AI_DAILY_LIMIT = 60;
 const CHAT_AI_DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const BASIC_EXAMPLES = 'hãy hỏi kiểu "học bổng Nhật thạc sĩ GPA 3.2" hoặc "học bổng Úc IELTS 6.5".';
@@ -102,7 +104,7 @@ const CHAT_AI_BASIC_GUIDE = Object.freeze({
   noConsent: `Bạn đang ở chế độ cơ bản vì chưa bật trợ lý AI. Bật trợ lý AI để hỏi tự do và nhận câu trả lời kèm nguồn. Ở chế độ này mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
   offline: `Trợ lý AI đang tạm tắt. Mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
   busy: `Trợ lý AI đang bận vì nhiều người hỏi cùng lúc, bạn thử lại sau ít phút nhé. Trong lúc chờ, mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
-  dailyLimit: `Bạn đã dùng hết ${CHAT_AI_DAILY_LIMIT} câu trả lời AI trong 24 giờ qua, bạn quay lại sau nhé. Trong lúc chờ, mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
+  dailyLimit: `Bạn đã dùng hết ${CHAT_AI_DAILY_LIMIT} lượt hỏi AI trong 24 giờ qua, bạn quay lại sau nhé. Trong lúc chờ, mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
 });
 const CHAT_AI_RATE_LIMIT = { max: 10, windowSeconds: 60, message: 'Bạn gửi tin quá nhanh, vui lòng thử lại sau một phút.' };
 
@@ -137,8 +139,7 @@ export {
   CHAT_AI_CONSENT_VERSION,
   CHAT_AI_HEALTH_CACHE_MS,
   CHAT_AI_HEALTH_TIMEOUT_MS,
-  CHAT_AI_SILENCE_MS,
-  CHAT_AI_STALL_MS,
+  CHAT_AI_WAIT,
   CHAT_AI_EVENTS,
   CHAT_AI_MODES,
   CHAT_AI_BASIC_REASONS,

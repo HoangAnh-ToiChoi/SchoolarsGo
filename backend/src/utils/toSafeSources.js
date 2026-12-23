@@ -4,6 +4,8 @@ import {
   CHAT_AI_SOURCE_TITLE_MAX,
   CHAT_AI_SOURCE_URL_MAX,
 } from '~/constants/chat.js';
+import { vnToday } from '~/utils/deadline.js';
+import truncateText from '~/utils/truncateText.js';
 
 const SOURCE_KINDS = new Set(['scholarship', 'handbook', 'programPage']);
 const DEADLINE_STATES = new Set(['open', 'closed', 'reopening', 'unknown']);
@@ -17,7 +19,7 @@ function toDay(value) {
 }
 
 function toText(value) {
-  return typeof value === 'string' ? value.slice(0, CHAT_AI_SOURCE_TITLE_MAX) : '';
+  return typeof value === 'string' ? truncateText(value, CHAT_AI_SOURCE_TITLE_MAX) : '';
 }
 
 // Trang chính thức của học bổng (nút "Trang chính thức" dưới câu trả lời): không có thì bỏ hẳn khóa
@@ -29,12 +31,31 @@ function toOfficialUrl(url) {
 // Mốc hạn nộp chatbot lấy thẳng từ dữ liệu, không qua model. Chatbot bản cũ không gửi thì bỏ hẳn các khóa
 function toDeadlines(item) {
   if (!DEADLINE_STATES.has(item.deadlineState)) return {};
-  const deadlines = (Array.isArray(item.deadlines) ? item.deadlines : [])
+  const entries = (Array.isArray(item.deadlines) ? item.deadlines : [])
     .filter(entry => entry && DEADLINE_KINDS.has(entry.kind))
-    .slice(0, CHAT_AI_SOURCE_DEADLINES)
     .map(entry => ({ date: toDay(entry.date), kind: entry.kind, appliesTo: toText(entry.appliesTo), note: toText(entry.note) }))
     .filter(entry => entry.date || entry.note);
-  return { deadlineState: item.deadlineState, deadlines, checkedAt: toDay(item.checkedAt) };
+  const deadlines = keepUsefulDeadlines(entries);
+  const hiddenDeadlines = entries.length - deadlines.length;
+
+  return {
+    deadlineState: item.deadlineState,
+    deadlines,
+    checkedAt: toDay(item.checkedAt),
+    ...(hiddenDeadlines > 0 && { hiddenDeadlines }),
+  };
+}
+
+// Quá nhiều mốc thì bỏ mốc đã qua trước (cũ nhất trước), rồi tới mốc xa nhất; giữ nguyên thứ tự chatbot gửi
+function keepUsefulDeadlines(entries) {
+  if (entries.length <= CHAT_AI_SOURCE_DEADLINES) return entries;
+  const today = vnToday();
+  const isPast = ({ date }) => Boolean(date) && date < today;
+  const upcoming = entries.filter(entry => !isPast(entry)).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+  const past = entries.filter(isPast).sort((a, b) => b.date.localeCompare(a.date));
+  const kept = new Set([...upcoming, ...past].slice(0, CHAT_AI_SOURCE_DEADLINES));
+
+  return entries.filter(entry => kept.has(entry));
 }
 
 /** Thẻ nguồn chatbot gửi → phần an toàn để lưu và hiện: tối đa 10 nguồn, url chỉ http(s) hoặc đường dẫn nội bộ, kind trong danh sách. */
@@ -45,7 +66,7 @@ function toSafeSources(data) {
     .slice(0, CHAT_AI_HISTORY_SOURCES)
     .map(item => ({
       n: Number.isInteger(item.n) ? item.n : null,
-      title: String(item.title ?? '').slice(0, CHAT_AI_SOURCE_TITLE_MAX),
+      title: truncateText(String(item.title ?? ''), CHAT_AI_SOURCE_TITLE_MAX),
       url: item.url.slice(0, CHAT_AI_SOURCE_URL_MAX),
       updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : null,
       kind: item.kind,

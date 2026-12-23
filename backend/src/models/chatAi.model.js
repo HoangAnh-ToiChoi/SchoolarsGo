@@ -5,7 +5,8 @@ const CONSENT_COLUMNS = 'chat_consent_at, chat_consent_version, chat_share_quest
 const CHAT_PROFILE_COLUMNS =
   'gpa, gpa_scale, certificates, english_level, target_country, target_major, target_degree, target_intake, current_degree, major, nationality';
 const CONVERSATION_COLUMNS = 'id, title, scholarship_id, created_at, updated_at';
-const MESSAGE_COLUMNS = 'id, role, content, sources, mode, incomplete, created_at';
+// client_message_id: FE nhận ra câu hỏi đã lưu khi bấm "Thử lại", không hiện hai lần
+const MESSAGE_COLUMNS = 'id, client_message_id, role, content, sources, mode, incomplete, created_at';
 const HISTORY_COLUMNS = 'id, role, content, sources';
 
 // Mọi truy vấn hội thoại / tin nhắn lọc theo user_id: không phải của mình thì như không tồn tại (404)
