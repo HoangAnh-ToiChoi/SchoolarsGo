@@ -51,7 +51,7 @@ def write_rule_run(items: list[dict], store: RunStore, connect: Callable[[], psy
         for turn in run_rule_chat(rows, items, as_of):
             today = date.fromisoformat(as_of)
             query = by_ids_query(turn["ids"], today)
-            docs = [to_doc(row, "search_scholarships", today) for row in cursor.execute(*query).fetchall()]
+            docs = [to_doc(row, today) for row in cursor.execute(*query).fetchall()]
             write_turn(store, turn, [doc.model_dump() for doc in docs])
 
 
