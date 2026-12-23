@@ -9,6 +9,18 @@ export const BASIC_REASON_LABEL = Object.freeze({
   busy: 'Trợ lý AI đang bận — chế độ cơ bản',
 });
 
+// Tình trạng hạn nộp trên thẻ nguồn, khớp DEADLINE_STATES của backend
+export const DEADLINE_STATE_LABELS = Object.freeze({
+  open: 'Còn nhận hồ sơ',
+  closed: 'Đã hết hạn nộp',
+  reopening: 'Đợt này đã đóng, sẽ mở lại',
+  unknown: 'Chưa rõ hạn nộp, xem trang chính thức',
+});
+export const DEADLINE_KIND_LABELS = Object.freeze({
+  scholarship: 'hạn học bổng',
+  admission: 'hạn nộp đơn vào trường',
+});
+
 // Trang chính thức, đã kiểm mở được (22/12/2026); dẫn trong hộp thoại đồng ý vì câu hỏi được gửi tới Groq
 export const GROQ_PRIVACY_URL = 'https://groq.com/privacy-policy';
 

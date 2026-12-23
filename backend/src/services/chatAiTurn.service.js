@@ -2,45 +2,17 @@ import {
   CHAT_AI_BASIC_GUIDE,
   CHAT_AI_BASIC_REASONS,
   CHAT_AI_EVENTS,
-  CHAT_AI_HISTORY_SOURCES,
   CHAT_AI_MODES,
-  CHAT_AI_SOURCE_TITLE_MAX,
-  CHAT_AI_SOURCE_URL_MAX,
 } from '~/constants/chat.js';
 import { chatAi as chatAiErrors } from '~/constants/errors.js';
 import chatAiModel from '~/models/chatAi.model.js';
 import chatAiService from '~/services/chatAi.service.js';
 import chatService from '~/services/chat.service.js';
 import chatbotClient from '~/services/chatbotClient.service.js';
+import toSafeSources from '~/utils/toSafeSources.js';
 
 const FORWARDED_EVENTS = new Set(CHAT_AI_EVENTS);
 const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.CHATBOT_LLM_LIMITED.code]);
-const SOURCE_KINDS = new Set(['scholarship', 'handbook', 'programPage']);
-const SAFE_URL = /^(https?:\/\/|\/(?!\/))/i;
-const EXTERNAL_URL = /^https?:\/\//i;
-
-// Tối đa 10 nguồn; url chỉ http(s) hoặc đường dẫn nội bộ; kind trong danh sách
-function toSafeSources(data) {
-  if (!Array.isArray(data)) return [];
-  return data
-    .filter(item => item && SOURCE_KINDS.has(item.kind) && typeof item.url === 'string' && SAFE_URL.test(item.url))
-    .slice(0, CHAT_AI_HISTORY_SOURCES)
-    .map(item => ({
-      n: Number.isInteger(item.n) ? item.n : null,
-      title: String(item.title ?? '').slice(0, CHAT_AI_SOURCE_TITLE_MAX),
-      url: item.url.slice(0, CHAT_AI_SOURCE_URL_MAX),
-      updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : null,
-      kind: item.kind,
-      scholarshipId: typeof item.scholarshipId === 'string' ? item.scholarshipId : null,
-      ...toOfficialUrl(item.officialUrl),
-    }));
-}
-
-// Trang chính thức của học bổng (nút "Trang chính thức" dưới câu trả lời): không có thì bỏ hẳn khóa
-function toOfficialUrl(url) {
-  if (typeof url !== 'string' || !EXTERNAL_URL.test(url)) return {};
-  return { officialUrl: url.slice(0, CHAT_AI_SOURCE_URL_MAX) };
-}
 
 /**
  * Trả lời một lượt đã chuẩn bị (chatAi.service.startTurn) qua SSE. `stream` = { send(event, data), signal }.

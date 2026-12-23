@@ -7,7 +7,11 @@ const LONG_TITLE = 'Học bổng toàn phần dành cho nghiên cứu sinh quố
 const [, inApp] = E2E_SCHOLARSHIPS;
 const OUTSIDE_URL = 'https://uni.example/award';
 const SOURCES = [
-  { n: 1, title: inApp.title, url: `/scholarships/${inApp.slug}`, updatedAt: '2026-12-20', kind: 'scholarship', scholarshipId: inApp.id, officialUrl: 'https://official.example/apply' },
+  { n: 1, title: inApp.title, url: `/scholarships/${inApp.slug}`, updatedAt: '2026-12-20', kind: 'scholarship', scholarshipId: inApp.id, officialUrl: 'https://official.example/apply', deadlineState: 'open', checkedAt: '2026-12-23',
+    deadlines: [
+      { date: '2027-01-15', kind: 'admission', appliesTo: 'Thạc sĩ quốc tế, mọi chương trình dạy bằng tiếng Anh', note: '' },
+      { date: '2027-02-01', kind: 'scholarship', appliesTo: '', note: '' },
+    ] },
   { n: 2, title: LONG_TITLE, url: OUTSIDE_URL, updatedAt: null, kind: 'scholarship', scholarshipId: 'outside-1' },
   { n: 3, title: 'Cẩm nang › Bài luận', url: 'https://example.org/handbook', updatedAt: null, kind: 'handbook', scholarshipId: null },
 ];
@@ -30,6 +34,10 @@ for (const width of [360, 768, 1024, 1280]) {
     await first.getByRole('button', { name: 'Lưu học bổng' }).click();
     await expect(first.getByRole('button', { name: 'Đã lưu' })).toBeVisible();
     await expect(first.getByRole('link', { name: /Trang chính thức/ })).toHaveAttribute('href', 'https://official.example/apply');
+
+    // Đủ mốc hạn nộp trên thẻ nguồn để đối chiếu với câu trả lời
+    const deadlines = page.getByRole('list', { name: 'Các mốc hạn nộp' });
+    await expect(deadlines.getByRole('listitem')).toHaveText([/^15\/01\/2027 \(hạn nộp đơn vào trường, Thạc sĩ/, '01/02/2027 (hạn học bổng)']);
 
     // Học bổng chưa có trong ScholarsGo: không hiện nút lưu vì bấm sẽ báo lỗi
     const second = page.getByRole('group', { name: /Việc tiếp theo với Học bổng toàn phần/ });

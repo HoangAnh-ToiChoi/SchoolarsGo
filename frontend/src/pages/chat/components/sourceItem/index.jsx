@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import ExternalLink from '~/components/common/externalLink';
 import SaveButton from '~/components/scholarship/saveButton';
 import { Button } from '~/components/ui/button';
-import { getSourceActions, getSourceLink } from '~/pages/chat/helpers';
+import { getDeadlineView, getSourceActions, getSourceLink } from '~/pages/chat/helpers';
 import { formatDate } from '~/utils/format';
 
 const LINK_CLASS = 'min-w-0 truncate font-semibold text-heading underline-offset-2 hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-control';
@@ -15,6 +15,20 @@ function SourceTitle({ source }) {
   if (link?.to) return <Link to={link.to} className={LINK_CLASS}>{title}</Link>;
   if (link?.href) return <ExternalLink href={link.href} className={LINK_CLASS}>{title}</ExternalLink>;
   return <span className="min-w-0 truncate font-semibold text-heading">{title}</span>;
+}
+
+function SourceDeadlines({ view }) {
+  return (
+    <div className="mt-0.5 flex flex-col text-fg-muted">
+      <span className="font-semibold text-heading">{view.label}</span>
+      {view.lines.length > 0 && (
+        <ul aria-label="Các mốc hạn nộp">
+          {view.lines.map((line) => <li key={line} className="break-words">{line}</li>)}
+        </ul>
+      )}
+      {view.checkedText && <span>{view.checkedText}</span>}
+    </div>
+  );
 }
 
 function SourceActions({ source }) {
@@ -38,6 +52,8 @@ function SourceActions({ source }) {
 
 /** Một thẻ nguồn [n]. `id` để số [n] trong câu trả lời cuộn tới; `withActions` hiện nút Lưu, Trang chính thức. */
 export default function SourceItem({ source, id, withActions = false }) {
+  const deadlineView = getDeadlineView(source);
+
   return (
     // relative: chữ sr-only "(mở trong tab mới)" của link ngoài là absolute, không có khung chứa thì đẩy trang tràn ngang
     <li
@@ -48,7 +64,8 @@ export default function SourceItem({ source, id, withActions = false }) {
       <span className="shrink-0 rounded-pill bg-hover px-1.5 font-semibold text-heading">[{source.n}]</span>
       <span className="flex min-w-0 flex-1 flex-col">
         <SourceTitle source={source} />
-        {source.updatedAt && <span className="text-fg-muted">Cập nhật {formatDate(source.updatedAt)}</span>}
+        {deadlineView && <SourceDeadlines view={deadlineView} />}
+        {!deadlineView?.checkedText && source.updatedAt && <span className="text-fg-muted">Cập nhật {formatDate(source.updatedAt)}</span>}
         {withActions && <SourceActions source={source} />}
       </span>
     </li>
