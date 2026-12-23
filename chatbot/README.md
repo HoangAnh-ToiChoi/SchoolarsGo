@@ -136,7 +136,7 @@ Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", m
 
 Bộ câu `eval/goldset.jsonl` (cách soạn, cách chấm danh sách: `eval/goldset.review.md`). `dev` để tinh chỉnh; `test` chỉ chạy **một lần** sau khi đã chốt cấu hình và commit.
 
-Phiên bản 2 dùng bộ riêng, soạn theo dữ liệu v2: `eval/testV2.jsonl` (150 câu, chạy một lần) và `eval/devV2.jsonl` (50 câu để chỉnh). `eval/checkV2Questions.py` so đáp án với `eval/v2Facts.json`; `eval/factSweep.py` hỏi hạn nộp và tình trạng của cả 386 học bổng rồi bắt ngày sai (cổng 1, cách chạy ở đầu file); `eval/reviewV2Questions.py` tạo trang HTML cho người duyệt và đọc kết quả; `eval/styleCheck.py <lượt>` kiểm văn phong bằng code. Khi dữ liệu v2 đổi: chạy lại `eval/exportFacts.py` rồi `checkV2Questions.py`.
+Phiên bản 2 dùng bộ riêng, soạn theo dữ liệu v2: `eval/testV2.jsonl` (150 câu, chạy một lần) và `eval/devV2.jsonl` (50 câu để chỉnh). `eval/checkV2Questions.py` so đáp án với `eval/v2Facts.json`; `eval/factSweep.py` hỏi hạn nộp và tình trạng của cả 386 học bổng rồi bắt ngày sai (cổng 1, cách chạy ở đầu file); `eval/reviewV2Questions.py` tạo trang HTML cho người duyệt và đọc kết quả; `eval/styleCheck.py <lượt>` kiểm văn phong bằng code. Khi dữ liệu v2 đổi: chạy lại `eval/exportFacts.py` rồi `checkV2Questions.py`. `eval/probeV2.jsonl` là 40 câu tự soạn thêm, không có đáp án: chạy `eval --goldset eval/probeV2.jsonl --split dev` tới bước generate rồi đọc tay, để biết phần sửa theo devV2 có dùng được cho câu khác không. Không lấy bộ này làm số báo cáo.
 
 ```bash
 # Máy 8 GB: mỗi giai đoạn một lệnh để tiến trình thoát là nhả model (bge-m3, reranker không nạp cùng lúc)
