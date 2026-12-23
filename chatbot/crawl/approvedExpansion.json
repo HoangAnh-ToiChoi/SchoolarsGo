@@ -20,6 +20,59 @@
   "texts": {}
  },
  {
+  "scholarshipId": "0045d87c-0761-51e4-bd59-bd60b70482eb",
+  "title": "Erasmus Mundus MISEI: Master International en Sciences de l'Education Inclusive",
+  "provider": null,
+  "country": "Europe",
+  "recurring": true,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://master-misei.com/application-master-misei/"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": "top 20 students"
+     }
+    ],
+    "sources": [
+     "https://master-misei.com"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://master-misei.com"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://master-misei.com/application-master-misei/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://master-misei.com",
+    "sources": [
+     "https://master-misei.com"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "009ad392-6d47-5a69-acd3-fb5697cf8d92",
   "title": "Erasmus Mundus Europubhealth+: Europubhealth+│European Master in Public Health",
   "provider": null,
@@ -484,6 +537,52 @@
    }
   },
   "texts": {}
+ },
+ {
+  "scholarshipId": "03476075-b348-5ac8-8310-c4f7d39b1e1b",
+  "title": "Erasmus Mundus RePIC: Erasmus Mundus Joint Master Redesigning the Post-Industrial City",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://repic-master.eu"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://repic-master.eu"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://repic-master.eu",
+    "sources": [
+     "https://repic-master.eu"
+    ]
+   }
+  },
+  "texts": {
+   "benefits": {
+    "value": [
+     "Có học bổng Erasmus Mundus, xét theo cạnh tranh"
+    ],
+    "quoteVerified": true
+   }
+  }
  },
  {
   "scholarshipId": "036599c7-147f-58d4-aed6-4745eac5c7e6",
@@ -1348,6 +1447,59 @@
   }
  },
  {
+  "scholarshipId": "108ae43a-0ae9-5e07-86a4-53075f8fe2c9",
+  "title": "Erasmus Mundus IMLEX: Erasmus Mundus - Master of Science in Imaging and Light in Extended Reality",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-13",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://imlex.org/how-to-apply/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://imlex.org/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://imlex.org/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://imlex.org/how-to-apply/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://imlex.org/",
+    "sources": [
+     "https://imlex.org/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "11421172-2c3b-527c-ac72-4b12d4556b63",
   "title": "Erasmus Mundus CYBER: Cyberspace, Behaviour, and e-Therapy",
   "provider": null,
@@ -1699,6 +1851,53 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "16da7d64-45dc-54ba-adc0-6e9597ca0704",
+  "title": "Erasmus Mundus ISSF: Erasmus Mundus Joint Master in Insects as Solutions for a Sustainable Future",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-10",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://issf-master.eu/how-to-apply"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://www.kuleuven.be/english/apply/application-instructions/instructions-degree",
+    "sources": [
+     "https://issf-master.eu/how-to-apply"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://issf-master.eu/",
+    "sources": [
+     "https://issf-master.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "1851e6c2-9be8-523f-bab0-2dcce3bd5da9",
@@ -2412,6 +2611,39 @@
   }
  },
  {
+  "scholarshipId": "1fd39fa5-a1f2-52ec-86d0-e157236ba6f4",
+  "title": "Erasmus Mundus EMSHIP: International Master in Advanced Design of Sustainable Ships and Offshore Structures",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://emship.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://emship.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://emship.eu/",
+    "sources": [
+     "https://emship.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "20ba96be-4c90-5001-b0dd-be31a7e5770b",
   "title": "Học bổng Kyoritsu Maintenance",
   "provider": null,
@@ -2778,38 +3010,19 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
-    "value": [
-     {
-      "date": "2027-01-03",
-      "appliesTo": "non-European applicants",
-      "general": false
-     },
-     {
-      "date": "2027-02-07",
-      "appliesTo": "European applicants",
-      "general": false
-     }
-    ],
-    "sources": [
-     "https://www.floodriskmaster.org/"
-    ]
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "amounts": {
+    "status": "pending",
+    "value": null,
+    "sources": []
    },
    "degrees": {
-    "status": "autoApproved",
-    "value": [
-     "Master"
-    ],
-    "sources": [
-     "https://www.floodriskmaster.org/"
-    ]
-   },
-   "eligibleForVietnam": {
-    "status": "autoApproved",
-    "value": true,
-    "sources": [
-     "https://www.floodriskmaster.org/"
-    ]
+    "status": "pending",
+    "value": null,
+    "sources": []
    },
    "cycle": {
     "status": "pending",
@@ -3246,6 +3459,11 @@
   "country": "Europe",
   "recurring": null,
   "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
    "degrees": {
     "status": "autoApproved",
     "value": [
@@ -3256,11 +3474,9 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
-    "value": "2027",
-    "sources": [
-     "https://www.smaccs.eu/"
-    ]
+    "status": "pending",
+    "value": null,
+    "sources": []
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -3643,6 +3859,66 @@
   }
  },
  {
+  "scholarshipId": "304eefc5-fe6e-5bd1-bd7f-b0f458531b87",
+  "title": "Erasmus Mundus EMSEX: European Master's in Sexology",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.emsex.eu/admissions-applications"
+    ]
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.emsex.eu/admissions-applications"
+    ]
+   },
+   "amounts": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.emsex.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.emsex.eu/",
+    "sources": [
+     "https://www.emsex.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "31bb224c-271a-519e-94c9-849130c489fe",
   "title": "Học bổng Hiệp định đi Bun-ga-ri 2026 (Bộ GD&ĐT)",
   "provider": "Chính phủ Bun-ga-ri và Bộ GD&ĐT",
@@ -3740,6 +4016,48 @@
   }
  },
  {
+  "scholarshipId": "32f3b5d6-6641-5077-8bb1-260d5cf7cc05",
+  "title": "Erasmus Mundus NavigAIte EU: Navigating AI Business Transformation in the EU",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://www.haaga-helia.fi/en/master-k/joint-degree-programme-ai-business-transformation-master-business-administration"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.haaga-helia.fi/en/master-k/joint-degree-programme-ai-business-transformation-master-business-administration"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.haaga-helia.fi/en/master-k/joint-degree-programme-ai-business-transformation-master-business-administration",
+    "sources": [
+     "https://www.haaga-helia.fi/en/master-k/joint-degree-programme-ai-business-transformation-master-business-administration"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "3946f193-09e6-506d-9718-ca9e86f18da3",
   "title": "Học bổng Ito Foundation cho du học sinh bậc thạc sĩ",
   "provider": null,
@@ -3808,6 +4126,44 @@
     "value": "https://www.epog.eu/",
     "sources": [
      "https://www.epog.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "3d18b9f1-af1a-5412-aa11-3b4a5c86e1fe",
+  "title": "Erasmus Mundus GLOBED: Education Policies for Global Development",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "amounts": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://globed.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2023/2029",
+    "sources": [
+     "https://globed.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://globed.eu/",
+    "sources": [
+     "https://globed.eu/"
     ]
    }
   },
@@ -4425,12 +4781,80 @@
   }
  },
  {
+  "scholarshipId": "44f43099-c328-5829-a402-89dc3291f96a",
+  "title": "Erasmus Mundus ARCHMAT: ERASMUS MUNDUS JOINT MASTER in ARCHAEOLOGICAl MATERIALS SCIENCE",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-03-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "http://www.erasmusmundus-archmat.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "http://www.erasmusmundus-archmat.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "http://www.erasmusmundus-archmat.eu/",
+    "sources": [
+     "http://www.erasmusmundus-archmat.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "451adcbc-457c-5c08-bd66-2879633e865b",
   "title": "Erasmus Mundus MultiDiverse: Erasmus Mundus Joint Master in Multilingualism and Cultural Diversity",
   "provider": null,
   "country": "Europe",
   "recurring": null,
   "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.multidiverse.eu/applications"
+    ]
+   },
+   "minGpa": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 3.0,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.multidiverse.eu/applications"
+    ]
+   },
    "degrees": {
     "status": "autoApproved",
     "value": [
@@ -4444,7 +4868,14 @@
     "status": "autoApproved",
     "value": "2027/2029",
     "sources": [
-     "https://www.multidiverse.eu/"
+     "https://www.multidiverse.eu/applications"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://zeus.uni-konstanz.de/hioserver/pages/cs/sys/portal/hisinoneStartPage.faces?page=BewerberIn",
+    "sources": [
+     "https://www.multidiverse.eu/applications"
     ]
    },
    "officialUrl": {
@@ -4508,6 +4939,32 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "46dd4a14-8b20-52db-886d-fef358c150e8",
+  "title": "Erasmus Mundus IMSOGLO: International Master in Soils and Global Change",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://imsoglo.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://imsoglo.eu/",
+    "sources": [
+     "https://imsoglo.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "4727ba91-ce56-55ec-8720-c6351b3f86cc",
@@ -4624,10 +5081,16 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
-     "https://www.master-mitra.eu/en/"
+     "https://www.master-mitra.eu/en/candidature-et-admission/translate-to-english-admission-et-selection"
     ]
    },
    "degrees": {
@@ -4646,12 +5109,54 @@
      "https://www.master-mitra.eu/en/"
     ]
    },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://application.master-mitra.eu/",
+    "sources": [
+     "https://www.master-mitra.eu/en/candidature-et-admission/translate-to-english-admission-et-selection"
+    ]
+   },
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.master-mitra.eu/en/",
     "sources": [
      "https://www.master-mitra.eu/en/"
     ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "4a88d4ab-05e3-5022-a8a5-df8f21eae339",
+  "title": "Erasmus Mundus PLANTHEALTH3: PlantHealth - European Master Degree in PLANT HEALTH IN SUSTAINABLE CROPPING SYSTEMS",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "applicationUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
    }
   },
   "texts": {}
@@ -4688,6 +5193,26 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "4b369882-2b90-5699-aa9d-d41f6e8f1591",
+  "title": "Erasmus Mundus MS2: Mechanics of Sustainable Materials and Structures",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "4c1174f5-44e3-5525-b325-35455ee69603",
@@ -5322,6 +5847,39 @@
   "texts": {}
  },
  {
+  "scholarshipId": "54f1bbaa-2fea-5a6d-ad34-6b87064be964",
+  "title": "Erasmus Mundus MemBioMed: From Membrane Biology to Neuroscience and Experimental Medicine",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://life.univ-cotedazur.eu/international/membiomed"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://life.univ-cotedazur.eu/international/membiomed"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://life.univ-cotedazur.eu/international/membiomed",
+    "sources": [
+     "https://life.univ-cotedazur.eu/international/membiomed"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "55682713-965f-55d3-a773-fea130f905ba",
   "title": "VLIR-UOS ICP Connect: Master of Science in Marine and Lacustrine Science and Management",
   "provider": "VLIR-UOS và VUB, Đại học Ghent, Đại học Antwerp",
@@ -5609,6 +6167,65 @@
   }
  },
  {
+  "scholarshipId": "58f4994f-2e2d-5889-bf95-17d5dc5409d5",
+  "title": "Erasmus Mundus ChEMoinformaticsplus: ChEMoinformaticsplus - Artificial Intelligence in Chemistry",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-03-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://masterchemoinfo.u-strasbg.fr/"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": "per recipient"
+     }
+    ],
+    "sources": [
+     "https://masterchemoinfo.u-strasbg.fr/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://masterchemoinfo.u-strasbg.fr/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://masterchemoinfo.u-strasbg.fr/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://masterchemoinfo.u-strasbg.fr/",
+    "sources": [
+     "https://masterchemoinfo.u-strasbg.fr/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "596aff52-7f34-515f-8b42-6f35bb1e97b0",
   "title": "Erasmus Mundus GroundwatCh: Groundwater and Global Change - Impacts and Adaptation",
   "provider": null,
@@ -5633,6 +6250,19 @@
      "https://www.groundwatermaster.eu/"
     ]
    },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.groundwatermaster.eu/scholarships"
+    ]
+   },
    "degrees": {
     "status": "autoApproved",
     "value": [
@@ -5641,11 +6271,6 @@
     "sources": [
      "https://www.groundwatermaster.eu/"
     ]
-   },
-   "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
    },
    "cycle": {
     "status": "autoApproved",
@@ -6252,6 +6877,36 @@
   }
  },
  {
+  "scholarshipId": "60fe1091-4f84-5100-ac75-8a809b801e73",
+  "title": "Erasmus Mundus E-PiCo Plus: Electric vehicle PropulsIon & COntrol Plus",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "61cae9cc-e248-5a6f-8481-d752f06e0ef5",
   "title": "Học bổng Hiệp định đi Cu-ba 2026 (Bộ GD&ĐT)",
   "provider": "Chính phủ Cu-ba và Bộ GD&ĐT",
@@ -6725,6 +7380,59 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "6a3add2f-a01b-56b2-8cc3-4aa7418956bd",
+  "title": "Erasmus Mundus EMSSE: European Master in Sustainable Systems Engineering",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.emsse.eu"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.emsse.eu"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.emsse.eu"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://application.emsse.eu/",
+    "sources": [
+     "https://www.emsse.eu"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.emsse.eu",
+    "sources": [
+     "https://www.emsse.eu"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "6a636c63-e8d5-5b01-8467-3b6633da966f",
@@ -7429,6 +8137,11 @@
   "country": "Europe",
   "recurring": null,
   "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
    "degrees": {
     "status": "autoApproved",
     "value": [
@@ -7442,6 +8155,20 @@
     "status": "pending",
     "value": null,
     "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://mipdal.eu/admission?open=admission-deadline"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://application.mipdal.eu",
+    "sources": [
+     "https://mipdal.eu/admission?open=admission-deadline"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -7526,6 +8253,32 @@
   "country": "Europe",
   "recurring": null,
   "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-06",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.greenanomaster.eu/application-and-selection"
+    ]
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 6.5,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.greenanomaster.eu/application-and-selection"
+    ]
+   },
    "amounts": {
     "status": "autoApproved",
     "value": [
@@ -7549,15 +8302,56 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "autoApproved",
+    "value": "2026",
+    "sources": [
+     "https://www.greenanomaster.eu/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.greenanomaster.eu/",
     "sources": [
      "https://www.greenanomaster.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "7ad1a57b-4489-50a4-b74b-6bd17b98945e",
+  "title": "Erasmus Mundus IMATEC: International Master in Technology and Management for Circular Economy",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://imatec-mundus.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://imatec-mundus.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://imatec-mundus.eu/",
+    "sources": [
+     "https://imatec-mundus.eu/"
     ]
    }
   },
@@ -7668,6 +8462,39 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "7f9047af-3514-59e9-84dd-76fa484a319d",
+  "title": "Erasmus Mundus ARURCOHE: Architectural and Urban Contemporary Heritage",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.arurcohe.com/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2022/2028",
+    "sources": [
+     "https://www.arurcohe.com/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.arurcohe.com/",
+    "sources": [
+     "https://www.arurcohe.com/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "8069ac03-b58b-51cb-9a46-4403bdbed7df",
@@ -8161,6 +8988,46 @@
   "texts": {}
  },
  {
+  "scholarshipId": "859cfe2c-fee4-585c-a2d5-d53dd98b05d1",
+  "title": "Erasmus Mundus WAVES_Plus: Waves, Acoustics, Vibrations, Engineering and Sound+",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://master-waves.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://master-waves.eu/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://application.master-waves.eu/",
+    "sources": [
+     "https://master-waves.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://master-waves.eu/",
+    "sources": [
+     "https://master-waves.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "85deeb6b-ae74-5019-ad2a-80d7df4acc56",
   "title": "Ewha Global Partnership Program (EGPP)",
   "provider": null,
@@ -8257,6 +9124,33 @@
     "status": "pending",
     "value": null,
     "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "87fe7b92-1b44-5afa-8ed3-6429d3c47540",
+  "title": "Erasmus Mundus EMINENT: European Master on Embedded Intelligence Nanosystems Engineering – from Nanoscale Technologies to Ubiquitous Smart Sensors",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "http://eminent-master.eu/",
+    "sources": [
+     "http://eminent-master.eu/"
+    ]
    }
   },
   "texts": {}
@@ -8374,6 +9268,39 @@
   }
  },
  {
+  "scholarshipId": "8a80a01a-a309-5ac4-954c-79c8b1bf664d",
+  "title": "Erasmus Mundus IMAgein: International Master degree on the biology of Ageing",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://life.univ-cotedazur.eu/international/imagein"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://life.univ-cotedazur.eu/international/imagein"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://life.univ-cotedazur.eu/international/imagein",
+    "sources": [
+     "https://life.univ-cotedazur.eu/international/imagein"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "8a8f7119-2b06-5df9-8ee9-f693283b7935",
   "title": "Leeds Masters International Excellence Scholarships 2027",
   "provider": null,
@@ -8486,6 +9413,44 @@
     "value": "https://www.euroculturemaster.eu/",
     "sources": [
      "https://www.euroculturemaster.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "8af3ab47-fe71-5986-b0c4-68e2c12db51d",
+  "title": "Erasmus Mundus BIOPHAM: Bio and Pharmaceutical Materials Science",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.master-biopham.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://www.master-biopham.eu/apply/apply",
+    "sources": [
+     "https://www.master-biopham.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.master-biopham.eu/",
+    "sources": [
+     "https://www.master-biopham.eu/"
     ]
    }
   },
@@ -9082,6 +10047,28 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "979034c4-86e6-5d29-95c7-052f25973f2e",
+  "title": "Erasmus Mundus NOHA: NOHA Erasmus Mundus Joint Master in International Humanitarian Action (NOHA)",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.nohanet.org/masters",
+    "sources": [
+     "https://www.nohanet.org/masters"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "97cac6b4-6737-568e-8fcf-1b654b5786f3",
@@ -9820,20 +10807,47 @@
   "country": "Europe",
   "recurring": null,
   "fields": {
-   "degrees": {
+   "deadlines": {
     "status": "autoApproved",
     "value": [
-     "Master"
+     {
+      "date": "2027-01-18",
+      "appliesTo": "",
+      "general": true
+     }
     ],
     "sources": [
-     "https://eesic.eu/"
+     "https://eesic.eu/sites/eesic.eu/files/documenti/%5Bnid%5D/EESIC_Call%20for%20Applications_2027-29.pdf"
     ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://eesic.eu/sites/eesic.eu/files/documenti/%5Bnid%5D/EESIC_Call%20for%20Applications_2027-29.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "eligibleForVietnam": {
+    "status": "pending",
+    "value": null,
+    "sources": []
    },
    "cycle": {
     "status": "autoApproved",
     "value": "2027/2029",
     "sources": [
-     "https://eesic.eu/"
+     "https://eesic.eu/sites/eesic.eu/files/documenti/%5Bnid%5D/EESIC_Call%20for%20Applications_2027-29.pdf"
     ]
    },
    "applicationUrl": {
@@ -9851,7 +10865,14 @@
     ]
    }
   },
-  "texts": {}
+  "texts": {
+   "requirements": {
+    "value": [
+     "Tiếng Anh tối thiểu B2"
+    ],
+    "quoteVerified": true
+   }
+  }
  },
  {
   "scholarshipId": "a40156a0-798f-529c-ae1d-14809c3535ae",
@@ -10007,6 +11028,98 @@
      "200.000 yên chuẩn bị sang Nhật",
      "Sinh hoạt phí 144.000 đến 160.000 yên mỗi tháng, tùy vùng",
      "Cấp cho tới khi tốt nghiệp đại học"
+    ],
+    "quoteVerified": true
+   }
+  }
+ },
+ {
+  "scholarshipId": "a5c1e9e2-68a1-5a19-92fb-e7051fcc6158",
+  "title": "Erasmus Mundus RELIC: Responsible Leadership in Cultural and Religious Heritage",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.relic-ma.eu/copia-de-degree-policy"
+    ]
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.relic-ma.eu/copia-de-degree-policy"
+    ]
+   },
+   "minGpa": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 75.0,
+      "scale": 100.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.relic-ma.eu/copia-de-degree-policy"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.relic-ma.eu/copia-de-degree-policy"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.relic-ma.eu"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.relic-ma.eu/copia-de-degree-policy"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.relic-ma.eu",
+    "sources": [
+     "https://www.relic-ma.eu"
+    ]
+   }
+  },
+  "texts": {
+   "eligibility": {
+    "value": [
+     "Người xin học bổng phải đã có bằng cử nhân, không nhận sinh viên năm cuối"
     ],
     "quoteVerified": true
    }
@@ -10264,6 +11377,61 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "a99cc84a-d93d-5caf-8e94-47628ecb6025",
+  "title": "Erasmus Mundus DIGICREA: Digital Creativity Art&Science European Master",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://master-digicrea.univ-st-etienne.fr/en/join-digicrea/how-to-apply.html"
+    ]
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 6.0,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://master-digicrea.univ-st-etienne.fr/en/join-digicrea/how-to-apply.html"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://master-digicrea.univ-st-etienne.fr/en/join-digicrea/how-to-apply.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://master-digicrea.univ-st-etienne.fr/",
+    "sources": [
+     "https://master-digicrea.univ-st-etienne.fr/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "ab41d989-fdca-57db-b193-258f6b75cdf8",
@@ -10830,6 +11998,26 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "b6547d5a-d3ba-5c09-aea9-12c185c120c9",
+  "title": "Erasmus Mundus EMJM ACES-STAR: EMJM AQUACULTURE, ENVIRONMENT AND SOCIETY – STAR",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "b67b2781-cb8b-5fb1-b33a-b9258631f0db",
@@ -12976,6 +14164,32 @@
   }
  },
  {
+  "scholarshipId": "cc287321-8335-5b1d-9689-1cee76f83d65",
+  "title": "Erasmus Mundus EMMBIOME: Erasmus Mundus Master in Biomedical Engineering",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "http://www.emmbiome.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "http://www.emmbiome.eu/",
+    "sources": [
+     "http://www.emmbiome.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "cc32d598-a21c-5f39-a0ad-310c457eacc3",
   "title": "JASSO Honors Scholarship cho du học sinh tự túc",
   "provider": null,
@@ -13801,6 +15015,82 @@
   }
  },
  {
+  "scholarshipId": "d3f986f5-c72f-5d4a-835d-49ce797958c8",
+  "title": "Erasmus Mundus MESPOM: Masters degree in Environmental Sciences, Policy and Management",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "financial aid",
+      "general": false
+     },
+     {
+      "date": "2027-04-15",
+      "appliesTo": "self-financing",
+      "general": false
+     },
+     {
+      "date": "2027-07-15",
+      "appliesTo": "self-financing (visa-free Austria)",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mespom.eu/call-applications-2027-2029"
+    ]
+   },
+   "minGpa": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 3.5,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://mespom.eu/call-applications-2027-2029"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://mespom.eu/call-applications-2027-2029"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "autoApproved",
+    "value": true,
+    "sources": [
+     "https://mespom.eu/call-applications-2027-2029"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://mespom.eu/call-applications-2027-2029"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://mespom.eu/",
+    "sources": [
+     "https://mespom.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "d410407b-cacf-58e8-a07a-4af53991724b",
   "title": "Swansea Thrive Bursary",
   "provider": null,
@@ -14073,6 +15363,46 @@
   }
  },
  {
+  "scholarshipId": "d5ffef49-5f1a-5f48-a30f-b6d031a9501e",
+  "title": "Erasmus Mundus JMPMB Community: EU-CONEXUS Joint Master Programme in Marine Biotechnology: Learning Community",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "amounts": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "applicationUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "officialUrl": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "d7cc21a7-c2a2-5e4a-9384-c4e044778b4e",
   "title": "Bath GREAT Scholarship Vietnam 2027",
   "provider": null,
@@ -14130,12 +15460,38 @@
   "country": "Europe",
   "recurring": null,
   "fields": {
-   "degrees": {
+   "deadlines": {
     "status": "pending",
     "value": null,
     "sources": []
    },
-   "eligibleForVietnam": {
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 6.5,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.response-able-futures.eu/application"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": "Erasmus Mundus scholarship"
+     }
+    ],
+    "sources": [
+     "https://www.response-able-futures.eu/application"
+    ]
+   },
+   "degrees": {
     "status": "pending",
     "value": null,
     "sources": []
@@ -14214,6 +15570,26 @@
   "country": "Europe",
   "recurring": null,
   "fields": {
+   "deadlines": {
+    "status": "pending",
+    "value": null,
+    "sources": [
+     "https://filmmemory.eu/application/call-for-applicants"
+    ]
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 6.5,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://filmmemory.eu/application/call-for-applicants"
+    ]
+   },
    "degrees": {
     "status": "autoApproved",
     "value": [
@@ -14512,6 +15888,72 @@
   }
  },
  {
+  "scholarshipId": "dc1670aa-3cfe-5ebf-a454-a8bde13ad27c",
+  "title": "Erasmus Mundus EMerald: EMerald Master in Georesources Engineering",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.emerald.uliege.be/apply-3/apply/"
+    ]
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 6.5,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.emerald.uliege.be/apply-3/apply/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.emerald.uliege.be/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.emerald.uliege.be/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "autoApproved",
+    "value": "https://www.emerald.uliege.be/apply-3/apply/",
+    "sources": [
+     "https://www.emerald.uliege.be/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.emerald.uliege.be/",
+    "sources": [
+     "https://www.emerald.uliege.be/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "ddb445b2-494d-5fbd-bf08-bb7744764077",
   "title": "Học bổng KNB (Chính phủ Indonesia)",
   "provider": "Chính phủ Indonesia",
@@ -14558,6 +16000,65 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "df10a990-bf13-5f82-b785-a9ffd311c269",
+  "title": "Erasmus Mundus MARIHE: Research and Innovation in Higher Education",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2026-09-21",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.marihe.eu/how-to-apply/application-process-and-timetable/"
+    ]
+   },
+   "amounts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "http://www.marihe.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "http://www.marihe.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.marihe.eu/how-to-apply/application-process-and-timetable/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "http://www.marihe.eu/",
+    "sources": [
+     "http://www.marihe.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "dfde109c-d82e-5109-af81-9ffe74b04ef3",
@@ -14614,6 +16115,50 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "e05b16e6-ca7d-52db-981e-c76e0a1effa7",
+  "title": "Erasmus Mundus SUFONAMA: Sustainable Forest and Nature Management",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "Non-EU/EEA/Switzerland",
+      "general": false
+     },
+     {
+      "date": "2027-03-01",
+      "appliesTo": "EU/EEA/Switzerland",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://sufonama-em.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://sufonama-em.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://sufonama-em.eu/",
+    "sources": [
+     "https://sufonama-em.eu/"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "e1a9247a-9e10-5b94-a1c2-2336b29d2f68",
@@ -15335,6 +16880,52 @@
   }
  },
  {
+  "scholarshipId": "eb9f49a8-4072-5834-8007-e3d8ec3ea75f",
+  "title": "Erasmus Mundus SPOT: Social Psychology of Transformation:  Understanding and Mastering Social Change",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://spot-psychology.eu/apply"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://spot-psychology.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://spot-psychology.eu/apply"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://spot-psychology.eu/",
+    "sources": [
+     "https://spot-psychology.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "ebae0437-6602-511e-8ae3-3173e8288806",
   "title": "Học bổng MEXT - Bậc đại học (Đại sứ quán Nhật tiến cử)",
   "provider": "Chính phủ Nhật Bản (MEXT)",
@@ -15591,6 +17182,65 @@
   }
  },
  {
+  "scholarshipId": "ee640253-7df4-5da4-aa0d-bb1d4314fdd0",
+  "title": "Erasmus Mundus EMGS: Erasmus Mundus Master in 'Global Studies'",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://globalstudies-masters.eu/admission/application/application-documents/"
+    ]
+   },
+   "minIelts": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "value": 6.5,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://globalstudies-masters.eu/admission/application/application-documents/"
+    ]
+   },
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://globalstudies-masters.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2028",
+    "sources": [
+     "https://globalstudies-masters.eu/admission/application/application-documents/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://globalstudies-masters.eu/",
+    "sources": [
+     "https://globalstudies-masters.eu/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "ef75aa76-d08a-56dc-9169-7854ded17d71",
   "title": "Yonsei International Companion Scholarship",
   "provider": null,
@@ -15698,6 +17348,32 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "f07e91c3-6cd5-5ed6-9c89-12a831cdc6ff",
+  "title": "Erasmus Mundus BIOVERTE: Applied Biodiversity Management and Resilient Ecosystem Transitions",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "autoApproved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.bioverte.us.edu.pl"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.bioverte.us.edu.pl",
+    "sources": [
+     "https://www.bioverte.us.edu.pl"
+    ]
+   }
+  },
+  "texts": {}
  },
  {
   "scholarshipId": "f1a322a8-12b1-5ca6-bb2a-7a51fbbcfc0b",
@@ -15817,6 +17493,48 @@
   "texts": {}
  },
  {
+  "scholarshipId": "f336a88d-c884-5ede-81aa-3ecc7e2e462c",
+  "title": "Erasmus Mundus CLMCE: Children’s Literature, Media and Cultural Entrepreneurship",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-01-22",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.gla.ac.uk/postgraduate/erasmusmundus/clmce/"
+    ]
+   },
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027",
+    "sources": [
+     "https://www.gla.ac.uk/postgraduate/erasmusmundus/clmce/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://www.gla.ac.uk/postgraduate/erasmusmundus/clmce/",
+    "sources": [
+     "https://www.gla.ac.uk/postgraduate/erasmusmundus/clmce/"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
   "scholarshipId": "f3b9064d-b528-53da-a545-da5cd1797d67",
   "title": "Erasmus Mundus GeoTech: Master of Science in Geospatial Technologies",
   "provider": null,
@@ -15842,6 +17560,35 @@
     "status": "pending",
     "value": null,
     "sources": []
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "f54b0988-b3cf-5508-9cb6-0166aaa9d7e2",
+  "title": "Erasmus Mundus sosMER: sustainable ocean services and Marine EnviRonment",
+  "provider": null,
+  "country": "Europe",
+  "recurring": null,
+  "fields": {
+   "degrees": {
+    "status": "pending",
+    "value": null,
+    "sources": []
+   },
+   "cycle": {
+    "status": "autoApproved",
+    "value": "2027/2029",
+    "sources": [
+     "https://merconsortium.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "autoApproved",
+    "value": "https://merconsortium.eu/",
+    "sources": [
+     "https://merconsortium.eu/"
+    ]
    }
   },
   "texts": {}
