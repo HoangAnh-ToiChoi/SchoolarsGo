@@ -53,8 +53,11 @@ def build_rows(
     flat = [flatten(record, old[record["scholarshipId"]]) for record in approved]
     flat += [flatten(record, record) for record in expansion]
     raw = {item["scholarshipId"]: item for item in flat}
+    # Bỏ trước khi gộp: ẩn một trong hai bản ghi trùng thì bản kia phải còn
+    waiting = [key for key in raw if key in hold]
+    flat = [item for item in flat if item["scholarshipId"] not in hold]
     merged = merge_records([normalize_record(item, item["sourceType"]) for item in flat])
-    rows, waiting = [], []
+    rows = []
     for record in merged:
         key = record["scholarshipId"]
         about = {
@@ -66,7 +69,7 @@ def build_rows(
             "checkedAt": (checked or {}).get(key),
         }
         shown = restore_links(record, raw[key])
-        if key in hold or key not in old and not usable(shown, about, today):
+        if key not in old and not usable(shown, about, today):
             waiting.append(key)
             continue
         rows.append(to_row(shown, old.get(key), about, today))

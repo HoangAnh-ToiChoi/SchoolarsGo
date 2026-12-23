@@ -260,3 +260,24 @@ def test_versions_live_side_by_side_on_real_postgres(pg_connect, sample_rows):
 )
 def test_large_amounts_are_written_in_full(value, shown):
     assert key_lines({"amounts": [{"value": value, "unit": "KRW"}]})["Giá trị"] == shown
+
+
+def test_hiding_one_of_two_duplicates_keeps_the_other():
+    from chatbot.cli.build_v2 import build_rows
+
+    def record(key):
+        link = {"status": "approved", "value": "https://uni.example/a", "sources": ["https://uni.example/a"]}
+        degree = {"status": "approved", "value": ["Master"], "sources": ["https://uni.example/a"]}
+        about = {"scholarshipId": key, "title": "Vela Award", "provider": None, "country": "Japan"}
+        return {
+            **about,
+            "recurring": None,
+            "texts": TEXTS,
+            "fields": {"officialUrl": link, "degrees": degree},
+        }
+
+    pair = [record(OLD_ID), record(NEW_ID)]
+    assert len(build_rows({}, [], pair, {}, TODAY)["rows"]) == 1
+    for hidden, kept in ((OLD_ID, NEW_ID), (NEW_ID, OLD_ID)):
+        built = build_rows({}, [], pair, {}, TODAY, {hidden: "trùng"})
+        assert [row.id for row in built["rows"]] == [kept] and built["waiting"] == [hidden]
