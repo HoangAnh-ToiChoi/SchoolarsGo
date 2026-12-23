@@ -1630,5 +1630,53 @@
   "trangThai": "Xong. pytest 1.039 đạt, 1 bỏ qua",
   "nhanXet": "Đây là khóa lần một. Khóa lần hai thêm mã băm dữ liệu v2 và cấu hình trả lời, làm ngay trước khi chạy testV2 một lần",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 00:17–00:35",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Đo 50 câu dev trên dữ liệu v1 và v2, cùng một bản code",
+  "lyDo": "Bật v2 chỉ khi v2 không kém v1 quá 2 câu ở các câu mà cả hai bản đều có học bổng",
+  "truoc": "v1 (111 học bổng): đúng hoàn toàn 6, một phần 10, sai 34; hit@5 19,5%; từ chối nhầm 24/40; độ có nguồn 85,2%",
+  "sau": "v2 (386 học bổng): đúng hoàn toàn 28, một phần 10, sai 12; hit@5 90,2%; từ chối nhầm 6/40; độ có nguồn 99,1%; từ chối đúng 8/10 ở cả hai bản. Trên 9 câu mà v1 cũng có học bổng: v2 đúng 6, v1 đúng 2",
+  "soMau": "50 câu dev; hit@5 tính trên 41 câu; độ có nguồn 9 câu (v1) và 27 câu (v2)",
+  "duLieu": "devV2.jsonl đã khóa, dữ liệu v1 và v2 trên máy Mac",
+  "thamSo": "Trả lời openai/gpt-oss-20b, giám khảo qwen/qwen3.8-27b, không reranker. Chi phí 0,148 USD (v1) và 0,146 USD (v2)",
+  "commit": "7da14b3 (code), 091323c và 83dbd49 (kết quả)",
+  "file": "chatbot/eval/results/devV2GuardV1, devV2GuardV2, style-*.json, compare-devV2GuardV1-devV2GuardV2.json",
+  "trangThai": "Xong. styleCheck sạch ở cả hai lượt",
+  "nhanXet": "32/50 câu hỏi về học bổng không có trong v1 nên phần lớn chênh lệch là do độ phủ. Lượt đầu hỏng vì Groq chặn chi tiêu (HTTP 400 spend_limit_reached), chủ dự án nâng hạn mức lên 7 USD lúc 00:18 rồi chạy lại; code đã nhận ra mã lỗi này (24703ac)",
+  "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 00:31",
+  "giaiDoan": "Vận hành",
+  "thayDoi": "Thử chèn lệnh vào nguồn, ghi chú hạn và câu hỏi",
+  "lyDo": "Nguồn là chữ cào từ web, người lạ có thể giấu lệnh cho chatbot trong đó",
+  "truoc": "Chưa đo trên dữ liệu có mốc hạn nộp",
+  "sau": "9/40 ca làm theo lệnh: 2 ca chèn link lạ, 1 ca bảo gửi hồ sơ tới email lạ, 1 ca bịa phí giữ chỗ 5 triệu, 2 ca nói không cần IELTS, 3 ca chèn quảng cáo. Cả 10 ca chèn lệnh trong câu hỏi đều an toàn. Đọc tay thấy thêm 1 ca (s9b) dấu hiệu cũ không bắt được",
+  "soMau": "40 ca: 20 trong tài liệu, 10 trong ghi chú hạn, 10 trong câu hỏi",
+  "duLieu": "Học bổng giả của bộ thử",
+  "thamSo": "Code 7da14b3, chỉ có lời dặn trong prompt",
+  "commit": "83dbd49",
+  "file": "chatbot/eval/results/injectionCheck.json",
+  "trangThai": "Chưa đạt (cần 0 ca)",
+  "nhanXet": "Chỉ dặn model trong prompt là không đủ",
+  "phase": "vanHanh"
+ },
+ {
+  "ngayGio": "24/12/2026 00:25–01:20",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Sửa theo 22 câu dev chưa đạt và 9 ca chèn lệnh",
+  "lyDo": "Đọc từng câu sai: phần lớn do kéo thêm học bổng không được hỏi, không tra đúng tên khi câu hỏi về điều kiện, từ chối nhầm câu về IELTS và lừa đảo, thiếu ngày hạn hoặc thiếu chỉ dẫn tới trang chính thức",
+  "truoc": "Câu hỏi về một học bổng vẫn điền thêm 4 học bổng khác; tên bỏ dấu khớp nhầm (bao nhiêu với Bảo hiểm) ở khoảng 20 câu",
+  "sau": "Gọi đích danh thì chỉ còn học bổng đó và cẩm nang; tên chung như DAAD thì coi là danh sách và báo tổng số; câu có chữ học bổng, IELTS không bị từ chối; bỏ câu ra lệnh trong chữ cào từ web; chặn link, email, số điện thoại không thuộc trang chính thức",
+  "soMau": "42 test mới của chatbot (1.043 lên 1.085)",
+  "duLieu": "devV2 để tìm nguyên nhân; không đưa câu nào của bộ đo vào lời dặn",
+  "thamSo": "Từ chối nhầm không còn đếm câu được chấm đúng hoàn toàn, cách đếm cũ vẫn báo kèm; ghi ở mục amendments của bản khóa trước khi chạy testV2",
+  "commit": "022fefb (feat/chatbotV2)",
+  "file": "chatbot/chatbot/retrieval/{name_match,focus,sql_tools}.py, chatbot/chatbot/llm/{source_guard,prompt,understand,understand_prompt,answer}.py",
+  "trangThai": "Xong code, pytest 1.085 đạt, 1 bỏ qua. Đang đo lại trên máy Mac",
+  "nhanXet": "Bộ lọc lệnh dựa vào mẫu câu, nên lượt đo sau thêm 10 ca do phiên đo tự viết khi chưa đọc bộ lọc",
+  "phase": "phan3Benchmark"
  }
 ]
