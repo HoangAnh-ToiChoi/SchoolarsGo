@@ -94,3 +94,18 @@ def test_clean_answers_pass():
         "Erasmus Mundus Global Markets and Local Creativities: hạn nộp 01/02/2027, bạn xem trang chính thức.",
     ):
         assert not any(style.check(answer, question).values())
+
+
+def test_questions_still_match_the_lock(monkeypatch):
+    lock = load("lockQuestions")
+    assert lock.differences() == []
+
+    items = lock.read_items()
+    first, second, *rest = items["test"]
+    changed = [
+        {**first, "question": "câu khác"},
+        {**second, "mustHave": ["ý khác"], "reviewed": False},
+        *rest,
+    ]
+    monkeypatch.setattr(lock, "read_items", lambda: {**items, "test": changed})
+    assert lock.differences() == ["t001: đổi câu hỏi", "t002: đổi đáp án", "t002: chưa duyệt"]

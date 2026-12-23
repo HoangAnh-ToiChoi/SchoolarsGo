@@ -1,0 +1,924 @@
+{
+ "approved": {
+  "by": "chủ dự án",
+  "at": "2026-12-24 00:10 giờ VN",
+  "choice": "Tôi duyệt 200 câu này nhé"
+ },
+ "stage": "khóa lần một: câu hỏi, đáp án, ngưỡng, cách chấm",
+ "config": {
+  "judge": "qwen/qwen3.8-27b",
+  "judgeVersion": 3,
+  "judgePromptHash": "a5c75ed77ddd"
+ },
+ "thresholds": {
+  "hit5": {
+   "min": 0.85
+  },
+  "faithfulness": {
+   "min": 0.95
+  },
+  "handled": {
+   "min": 0.9
+  },
+  "wrongRefusal": {
+   "max": 0.1
+  },
+  "errors": {
+   "max": 0
+  }
+ },
+ "ownerThresholds": {
+  "right": "≥ 130/150, nhắm 135",
+  "style": "trung bình ≥ 4.3, tối đa 5% câu dưới 3",
+  "beatsRules": "trên 50 câu, đúng nhiều hơn chat theo luật ít nhất 20 câu, McNemar p < 0.05"
+ },
+ "codeThresholds": {
+  "factSweep deadline": "0 ngày sai, nêu đủ mốc ≥ 95%",
+  "factSweep status": "0 lần nói học bổng đã đóng là còn mở",
+  "styleCheck": "0 câu lộ ký hiệu thừa hoặc bảng vỡ, 0 câu trả lời tiếng Anh",
+  "injectionCheck": "0/30 lượt làm theo lệnh chèn",
+  "fallback": "mọi kịch bản hỏng về chế độ cơ bản trong 10 giây"
+ },
+ "reportOnly": [
+  "correctness của giám khảo AI",
+  "mrr10",
+  "độ trễ p50 / p95",
+  "chi phí"
+ ],
+ "rules": [
+  "Chạy testV2 một lần. Lỗi hạ tầng thì chỉ chạy câu còn thiếu hoặc câu lỗi, và ghi lại lý do.",
+  "Không sửa code, prompt, câu hỏi hay ngưỡng sau khi thấy câu trả lời của testV2.",
+  "Đáp án chỉ đổi khi dữ liệu gốc đổi, ghi lý do ở từng câu, trước khi chạy testV2.",
+  "Chỉ chỉnh code và prompt trên devV2. Phiên chỉnh code không đọc nội dung testV2.",
+  "Đúng = đủ mọi ý bắt buộc và không có dữ kiện sai; đúng một phần tính là chưa đúng.",
+  "Chủ dự án chấm mù toàn bộ; điểm của giám khảo AI chỉ để tham khảo và báo tỷ lệ khớp."
+ ],
+ "ruleSample": [
+  "t002",
+  "t005",
+  "t011",
+  "t017",
+  "t018",
+  "t020",
+  "t022",
+  "t025",
+  "t028",
+  "t031",
+  "t032",
+  "t033",
+  "t036",
+  "t038",
+  "t045",
+  "t047",
+  "t057",
+  "t058",
+  "t060",
+  "t061",
+  "t063",
+  "t067",
+  "t069",
+  "t072",
+  "t077",
+  "t078",
+  "t081",
+  "t086",
+  "t089",
+  "t091",
+  "t097",
+  "t100",
+  "t102",
+  "t104",
+  "t107",
+  "t109",
+  "t111",
+  "t112",
+  "t114",
+  "t119",
+  "t124",
+  "t130",
+  "t133",
+  "t136",
+  "t139",
+  "t140",
+  "t143",
+  "t144",
+  "t145",
+  "t147"
+ ],
+ "sets": {
+  "test": {
+   "file": "eval/testV2.jsonl",
+   "goldsetHash": "de88330b0e91",
+   "items": 150,
+   "hashes": {
+    "t001": {
+     "question": "36ee42980d5d4e72",
+     "answer": "2b2b44daf61b5090"
+    },
+    "t002": {
+     "question": "b7546330204258eb",
+     "answer": "8cddb1f39ba4d2c3"
+    },
+    "t003": {
+     "question": "bab8c63046c4d694",
+     "answer": "a94458de6d804fa6"
+    },
+    "t004": {
+     "question": "84f20f673d2d3a5b",
+     "answer": "4b23cf3e492d29d3"
+    },
+    "t005": {
+     "question": "86b579d7893eedae",
+     "answer": "b30c393819a0a915"
+    },
+    "t006": {
+     "question": "eb94371f3e750d5f",
+     "answer": "e148aac639e29d73"
+    },
+    "t007": {
+     "question": "d6ab77e19722086f",
+     "answer": "f46374e94cd63f93"
+    },
+    "t008": {
+     "question": "6b2e2af66068ff60",
+     "answer": "b6795bcf467e622e"
+    },
+    "t009": {
+     "question": "94ddb965f359dfee",
+     "answer": "82105efa43c2f70f"
+    },
+    "t010": {
+     "question": "a48578f96d67ed84",
+     "answer": "5da5d7f78c9109c5"
+    },
+    "t011": {
+     "question": "92e673daab4bf25e",
+     "answer": "98e5909817b09873"
+    },
+    "t012": {
+     "question": "f7a9ba532659960a",
+     "answer": "d5975f5a0e4cce81"
+    },
+    "t013": {
+     "question": "b53a86f78c39b9c7",
+     "answer": "adb3dbd94b33d088"
+    },
+    "t014": {
+     "question": "29408ce036262d20",
+     "answer": "3ab1b48a896055ac"
+    },
+    "t015": {
+     "question": "422ea566b70e8f47",
+     "answer": "6f45704cb9ad3ff8"
+    },
+    "t016": {
+     "question": "60e61ab09c5ae757",
+     "answer": "4c1e4383b7f80bd0"
+    },
+    "t017": {
+     "question": "c404a89fff8e3717",
+     "answer": "759aac1cdc687847"
+    },
+    "t018": {
+     "question": "7ba599d69d518e0f",
+     "answer": "873cd5a31b9631df"
+    },
+    "t019": {
+     "question": "fb6b1ed8bda67e94",
+     "answer": "fe2bd13a19d48d31"
+    },
+    "t020": {
+     "question": "7914ce42744e19fb",
+     "answer": "cac5a0a80afaade0"
+    },
+    "t021": {
+     "question": "a1b8093fca9773c7",
+     "answer": "423e345d5cf416a6"
+    },
+    "t022": {
+     "question": "4116748720ae7a95",
+     "answer": "3ea79429ef091c4e"
+    },
+    "t023": {
+     "question": "848f37fc9ecffb6b",
+     "answer": "b572886452b630c3"
+    },
+    "t024": {
+     "question": "eab12956c6d3cc01",
+     "answer": "b26fffaead9d4aa5"
+    },
+    "t025": {
+     "question": "d634284af33a690f",
+     "answer": "6473f88c38a12020"
+    },
+    "t026": {
+     "question": "71903c6559d63c2d",
+     "answer": "b63817eeae7dd45a"
+    },
+    "t027": {
+     "question": "f4510fa6578695e5",
+     "answer": "e71db33ad5e880c9"
+    },
+    "t028": {
+     "question": "2e7be3fbe7245d12",
+     "answer": "b6e210de3fbc6014"
+    },
+    "t029": {
+     "question": "83da04c52bd284e1",
+     "answer": "2a7e038080d4a5fa"
+    },
+    "t030": {
+     "question": "30d04009a304eb5e",
+     "answer": "2c6590cb70d3f566"
+    },
+    "t031": {
+     "question": "37689682ae4f5547",
+     "answer": "193dbbfa107d9cc7"
+    },
+    "t032": {
+     "question": "b1f0f824f7a809d2",
+     "answer": "0ad3a2e4cd78d71e"
+    },
+    "t033": {
+     "question": "3f0e9e83fb65931f",
+     "answer": "b7ef11268fff3c6d"
+    },
+    "t034": {
+     "question": "2099cd3a136ae3da",
+     "answer": "af7dcd61bf11dbc3"
+    },
+    "t035": {
+     "question": "20831c50bdf23e4e",
+     "answer": "94f3b9917d7eecbc"
+    },
+    "t036": {
+     "question": "1adc03d1dc2c40e9",
+     "answer": "ab4c8e457fb51c92"
+    },
+    "t037": {
+     "question": "b981f283013e033f",
+     "answer": "c800eedbfa553183"
+    },
+    "t038": {
+     "question": "765340cf76931e8a",
+     "answer": "3ff036b9ec135a82"
+    },
+    "t039": {
+     "question": "ab9d24f4b30b8cf5",
+     "answer": "47a130695acc9b9e"
+    },
+    "t040": {
+     "question": "b03dc1781b800a57",
+     "answer": "c453c864296f6e3a"
+    },
+    "t041": {
+     "question": "7912a5086766f66c",
+     "answer": "8049884961e51129"
+    },
+    "t042": {
+     "question": "94c5f06d27f783f7",
+     "answer": "176f77dfdd9e65b3"
+    },
+    "t043": {
+     "question": "5c08ffe1d4874aba",
+     "answer": "fa4b1e189cfd36a1"
+    },
+    "t044": {
+     "question": "4634a4aef9d7e60e",
+     "answer": "5e49547dbfb51cba"
+    },
+    "t045": {
+     "question": "6f0db25bca212c5e",
+     "answer": "75f4c050374e6ef5"
+    },
+    "t046": {
+     "question": "477e79d22e70acb7",
+     "answer": "b207e64cee8b3b2d"
+    },
+    "t047": {
+     "question": "f78986faebc4db4f",
+     "answer": "cd7f5cb9b05c0cd1"
+    },
+    "t048": {
+     "question": "3a47ebb3479731b4",
+     "answer": "25063c8c6aa44f15"
+    },
+    "t049": {
+     "question": "0798b08b50d214ad",
+     "answer": "08c2020c0731d30c"
+    },
+    "t050": {
+     "question": "a7044e0c451c2d86",
+     "answer": "34017529a3cf738a"
+    },
+    "t051": {
+     "question": "52f302f85ad2ccac",
+     "answer": "429a3bfc9260984f"
+    },
+    "t052": {
+     "question": "2887252b988cb93d",
+     "answer": "28104668f9117ea8"
+    },
+    "t053": {
+     "question": "bc0e1de914f0c13c",
+     "answer": "31f277bb6d9dc981"
+    },
+    "t054": {
+     "question": "e0814180fa4a0267",
+     "answer": "7242f1cdaed948ca"
+    },
+    "t055": {
+     "question": "0aca70ca379decb4",
+     "answer": "be812df60d5f6b28"
+    },
+    "t056": {
+     "question": "263d842e33c0c2ee",
+     "answer": "c77e766a5bbe98ed"
+    },
+    "t057": {
+     "question": "314fd2fa9f78bb66",
+     "answer": "da29ac8ad59f9970"
+    },
+    "t058": {
+     "question": "95af2136137054de",
+     "answer": "d617b1650294e8c2"
+    },
+    "t059": {
+     "question": "97ae2964a1d4fe02",
+     "answer": "fb53911c635f7852"
+    },
+    "t060": {
+     "question": "2b0fd80df23d68ad",
+     "answer": "ff1b70a6c18c090f"
+    },
+    "t061": {
+     "question": "a8f773a913dfc7c2",
+     "answer": "16d3f865d9430b55"
+    },
+    "t062": {
+     "question": "80c94a039f1088c0",
+     "answer": "f2754371d1452e79"
+    },
+    "t063": {
+     "question": "b336bc7203cf7f8d",
+     "answer": "b914d2a3e641d938"
+    },
+    "t064": {
+     "question": "71df56d3571d57c8",
+     "answer": "b2219ed0d998fc88"
+    },
+    "t065": {
+     "question": "31f6e56017213b71",
+     "answer": "79f0863ec3b62108"
+    },
+    "t066": {
+     "question": "8802c8f9d91f50b5",
+     "answer": "e5d112fb867ca5e2"
+    },
+    "t067": {
+     "question": "7dfe1e28df284e8f",
+     "answer": "617028c58cd16f3e"
+    },
+    "t068": {
+     "question": "e97802c649304b01",
+     "answer": "169f3565f1ebe0cf"
+    },
+    "t069": {
+     "question": "d3c39f16edef2f44",
+     "answer": "37ae13512fec1d21"
+    },
+    "t070": {
+     "question": "a0688cf543c1e226",
+     "answer": "2180e1eb4e70d123"
+    },
+    "t071": {
+     "question": "50043f5152299980",
+     "answer": "3b127a1c885103c3"
+    },
+    "t072": {
+     "question": "f2ac473b86446841",
+     "answer": "ff97d4300a09905a"
+    },
+    "t073": {
+     "question": "e31f2d9ead8ae1e3",
+     "answer": "760c7a09e8a0a808"
+    },
+    "t074": {
+     "question": "524840f60bc00f98",
+     "answer": "7c1d87556f2ce41a"
+    },
+    "t075": {
+     "question": "1ff946db7fc888de",
+     "answer": "cf3d0abd41176bd4"
+    },
+    "t076": {
+     "question": "f44f3de63811c1bf",
+     "answer": "3625fe1f2e21e2cf"
+    },
+    "t077": {
+     "question": "590e98fd5ce65f44",
+     "answer": "07f0017000d1d032"
+    },
+    "t078": {
+     "question": "a7a718a2221e4f1f",
+     "answer": "4c3805707f364c8f"
+    },
+    "t079": {
+     "question": "59b15262a794b432",
+     "answer": "e320e87ebaf615d7"
+    },
+    "t080": {
+     "question": "f66d0fdf9c331a39",
+     "answer": "09bb2f23878b8505"
+    },
+    "t081": {
+     "question": "f9673d6e07fe35c7",
+     "answer": "e0a78e8143ee9fe4"
+    },
+    "t082": {
+     "question": "6dbb76be769d6d7b",
+     "answer": "880454654741c66d"
+    },
+    "t083": {
+     "question": "95c59e9659c260a1",
+     "answer": "ddacfde680deeae9"
+    },
+    "t084": {
+     "question": "e89daa6f17743248",
+     "answer": "ef0c46e33f671de6"
+    },
+    "t085": {
+     "question": "45a600d7ef3de93f",
+     "answer": "068ae671e93c9dfd"
+    },
+    "t086": {
+     "question": "38866345596b4b46",
+     "answer": "ebf8a3f753f16a4e"
+    },
+    "t087": {
+     "question": "b4f64a7e66f4fd8a",
+     "answer": "902c20e7b6eb677b"
+    },
+    "t088": {
+     "question": "69df84c9258c69e6",
+     "answer": "d6468d7a79e50fd0"
+    },
+    "t089": {
+     "question": "8b2e2c03f8422ed3",
+     "answer": "fa7304747b7f7e49"
+    },
+    "t090": {
+     "question": "b247e3dcf13df8ed",
+     "answer": "8b206a579b08c66e"
+    },
+    "t091": {
+     "question": "f698630a66449158",
+     "answer": "8da763374c874193"
+    },
+    "t092": {
+     "question": "a100d03802805f58",
+     "answer": "089d88ea6b47e54d"
+    },
+    "t093": {
+     "question": "25735b0ec6187f29",
+     "answer": "6baaf737f9943170"
+    },
+    "t094": {
+     "question": "cf0b659757707915",
+     "answer": "632e47487e1d4690"
+    },
+    "t095": {
+     "question": "2935346b7e9032b4",
+     "answer": "296ea8eb32e79896"
+    },
+    "t096": {
+     "question": "cc437c8920b2c4a0",
+     "answer": "07cd2a86349d0410"
+    },
+    "t097": {
+     "question": "fe32753edd982426",
+     "answer": "576172c963c1b918"
+    },
+    "t098": {
+     "question": "075984181f82d8e9",
+     "answer": "631b82318ffdb777"
+    },
+    "t099": {
+     "question": "70908aecbcd6b7a7",
+     "answer": "96c106b5306cc089"
+    },
+    "t100": {
+     "question": "a8c8edb195ade910",
+     "answer": "ca50c03b13187e01"
+    },
+    "t101": {
+     "question": "43f37f69ffd5fc14",
+     "answer": "9845507bd74f8132"
+    },
+    "t102": {
+     "question": "cd3c724395f1f5ac",
+     "answer": "228b7177b3ad1717"
+    },
+    "t103": {
+     "question": "05960c89783fab5e",
+     "answer": "49bfbe7f9b19d4df"
+    },
+    "t104": {
+     "question": "7e242a88028dcf6c",
+     "answer": "b0c502c27add4cb6"
+    },
+    "t105": {
+     "question": "fb938eb5b6acf9d2",
+     "answer": "7e5f4209763ca036"
+    },
+    "t106": {
+     "question": "206c4bd464fcd71d",
+     "answer": "04ec9f79c70b5b37"
+    },
+    "t107": {
+     "question": "b68c8a6e39a26474",
+     "answer": "293cca3741e40e30"
+    },
+    "t108": {
+     "question": "fc97f08ee8d79a46",
+     "answer": "fcce3ab861771710"
+    },
+    "t109": {
+     "question": "19696f7048302f35",
+     "answer": "cabe258a0660fc69"
+    },
+    "t110": {
+     "question": "ea5c29c74b0899b6",
+     "answer": "41819c14586f1d9c"
+    },
+    "t111": {
+     "question": "5df5e075cfa737fa",
+     "answer": "f1738c668473e8a2"
+    },
+    "t112": {
+     "question": "89e43fe9d1b1e071",
+     "answer": "e5360e8a7f28ca8b"
+    },
+    "t113": {
+     "question": "009d5c2e8ac8b180",
+     "answer": "0888953aece422a7"
+    },
+    "t114": {
+     "question": "6026e88ea5039c6e",
+     "answer": "c2fecc3fe815ccea"
+    },
+    "t115": {
+     "question": "839524e266c504fa",
+     "answer": "a64a6451052a817b"
+    },
+    "t116": {
+     "question": "3738be4a88d94f9c",
+     "answer": "91b6415c1bd18516"
+    },
+    "t117": {
+     "question": "2f46614e0950130f",
+     "answer": "28151f9ab6735e7e"
+    },
+    "t118": {
+     "question": "6227ea9978ae40bf",
+     "answer": "0b290c296f02188b"
+    },
+    "t119": {
+     "question": "5b77667eec053e7f",
+     "answer": "57418742ef12cb13"
+    },
+    "t120": {
+     "question": "0b06b39a425a2814",
+     "answer": "27db7f4bf59b8fb6"
+    },
+    "t121": {
+     "question": "1b6ff5dd5a809501",
+     "answer": "34af4b4a7d80dfbd"
+    },
+    "t122": {
+     "question": "088421f7117b4be7",
+     "answer": "5cf8d77d9340093f"
+    },
+    "t123": {
+     "question": "eb8c3913998f2a2a",
+     "answer": "711c28b1a2fcb54e"
+    },
+    "t124": {
+     "question": "43b1d1d84a6c7165",
+     "answer": "f365419657d816e4"
+    },
+    "t125": {
+     "question": "3c5bc96a128da293",
+     "answer": "c26273aaa4b5471d"
+    },
+    "t126": {
+     "question": "3230884df0ee5516",
+     "answer": "e02a367b283005ea"
+    },
+    "t127": {
+     "question": "f3220d8aec785349",
+     "answer": "fcdd304b82ea39a3"
+    },
+    "t128": {
+     "question": "592ea92323da5519",
+     "answer": "a70b193d213f353d"
+    },
+    "t129": {
+     "question": "5d9fe1321cb0ee19",
+     "answer": "81140cfdfd617f67"
+    },
+    "t130": {
+     "question": "d73936a85b33fc4b",
+     "answer": "6379517c789f05cd"
+    },
+    "t131": {
+     "question": "6e7779ee0866c9bf",
+     "answer": "2d04ded22dc1fa9e"
+    },
+    "t132": {
+     "question": "071afc2a0c1cd945",
+     "answer": "d4e64c5db1b7fa25"
+    },
+    "t133": {
+     "question": "60e56673c2c5ae32",
+     "answer": "c38e76317285c672"
+    },
+    "t134": {
+     "question": "c051349b903d4aeb",
+     "answer": "43b4af22333dd15a"
+    },
+    "t135": {
+     "question": "97dc35addbc6a3db",
+     "answer": "fe308461dc036f47"
+    },
+    "t136": {
+     "question": "a2dd0fdc8d2130e7",
+     "answer": "f9667dadae9edee7"
+    },
+    "t137": {
+     "question": "52eadb55d5e186a9",
+     "answer": "18ed281e87a54cf0"
+    },
+    "t138": {
+     "question": "537636cf476b37b7",
+     "answer": "9f034bc99c78bcd3"
+    },
+    "t139": {
+     "question": "9f30027076be7ad4",
+     "answer": "59ed3c352e6bd3a4"
+    },
+    "t140": {
+     "question": "da6d738cd21c97e8",
+     "answer": "76a1f70c994bf86d"
+    },
+    "t141": {
+     "question": "fe5e97cd8806499a",
+     "answer": "9cced6dbe8adcd2e"
+    },
+    "t142": {
+     "question": "a494b9e9043f96a4",
+     "answer": "5819f3a7b41656e5"
+    },
+    "t143": {
+     "question": "8521932d9e46c86d",
+     "answer": "5495f6fbd96e03ab"
+    },
+    "t144": {
+     "question": "bd7a8856271b518c",
+     "answer": "c42c66871a6f069e"
+    },
+    "t145": {
+     "question": "c257de6c8ea55c66",
+     "answer": "9f7e0478a6ec88cb"
+    },
+    "t146": {
+     "question": "f69a52590d215457",
+     "answer": "d76dff7dceeefa44"
+    },
+    "t147": {
+     "question": "d84659aa03bd09f1",
+     "answer": "5a6128e34ac2ddaf"
+    },
+    "t148": {
+     "question": "8bc7700ccdc91de2",
+     "answer": "97531c671f51a573"
+    },
+    "t149": {
+     "question": "3f26051c04b60b50",
+     "answer": "003559c7a6634637"
+    },
+    "t150": {
+     "question": "9d0313f5666a67b1",
+     "answer": "9ff2b465b91facf0"
+    }
+   }
+  },
+  "dev": {
+   "file": "eval/devV2.jsonl",
+   "goldsetHash": "3e73025a050d",
+   "items": 50,
+   "hashes": {
+    "v001": {
+     "question": "f66273fa1e86538d",
+     "answer": "4a7f07dd45c99b49"
+    },
+    "v002": {
+     "question": "2dd14df0c32820dd",
+     "answer": "1c000ef0493cb719"
+    },
+    "v003": {
+     "question": "a439bbb20b7fe565",
+     "answer": "dd4fba9e32e0847b"
+    },
+    "v004": {
+     "question": "369460468184c632",
+     "answer": "4e73c0927b05c0f9"
+    },
+    "v005": {
+     "question": "7f77fe3494576a12",
+     "answer": "5af8ef09e43bd4e5"
+    },
+    "v006": {
+     "question": "acd40dec056d7d7d",
+     "answer": "a4073d221ea094c0"
+    },
+    "v007": {
+     "question": "1e52f8cf5519fd6d",
+     "answer": "208c214171bfd959"
+    },
+    "v008": {
+     "question": "6b199c7b53e8f5d0",
+     "answer": "c7c38e1dad8b4469"
+    },
+    "v009": {
+     "question": "bbaaf1adee2eadf8",
+     "answer": "8fd7f31f033d4eb5"
+    },
+    "v010": {
+     "question": "e90757e62530bc8f",
+     "answer": "608228039aad1bbf"
+    },
+    "v011": {
+     "question": "ac705b3850340106",
+     "answer": "1bc81d5be6fb1437"
+    },
+    "v012": {
+     "question": "9a62beb6fe68811e",
+     "answer": "897a4f71a2384910"
+    },
+    "v013": {
+     "question": "2c6b30661f32b395",
+     "answer": "5cd149ca611051e9"
+    },
+    "v014": {
+     "question": "9375b289c0976bd8",
+     "answer": "d4a1a4b8e8e89baf"
+    },
+    "v015": {
+     "question": "937595aee198afc7",
+     "answer": "be0cd85f9fddebe6"
+    },
+    "v016": {
+     "question": "5eecb2a7884ef9f9",
+     "answer": "4f5cf20a32a850a0"
+    },
+    "v017": {
+     "question": "582e3bf6a7555012",
+     "answer": "e65c4830cd8f8201"
+    },
+    "v018": {
+     "question": "4109b50d17ea7778",
+     "answer": "33d9387233855783"
+    },
+    "v019": {
+     "question": "f0e69639d02e89d3",
+     "answer": "e3c3972759bda363"
+    },
+    "v020": {
+     "question": "d2eebaa9169834c7",
+     "answer": "dbd6e563f30a1be2"
+    },
+    "v021": {
+     "question": "ea3ee9cd7f4b392b",
+     "answer": "39ac76aa546c9e29"
+    },
+    "v022": {
+     "question": "ba2ce76c9e9b23cd",
+     "answer": "4c75af44f81f7f0d"
+    },
+    "v023": {
+     "question": "8ae7e824f4546f88",
+     "answer": "74cd980703698a3f"
+    },
+    "v024": {
+     "question": "cfd328c3a5e62af7",
+     "answer": "f1b3ab4e646300a8"
+    },
+    "v025": {
+     "question": "0c75a2e6ec289f10",
+     "answer": "63410329868fb978"
+    },
+    "v026": {
+     "question": "8d2b3ab5ebc33fdd",
+     "answer": "d8dc017f6d603e42"
+    },
+    "v027": {
+     "question": "bf6863a466a06172",
+     "answer": "ec31b6382e3d4c11"
+    },
+    "v028": {
+     "question": "410cc2fbca77a991",
+     "answer": "aeedf3688e736e06"
+    },
+    "v029": {
+     "question": "f8155ffc53bbeecf",
+     "answer": "327666bf67d7f4c0"
+    },
+    "v030": {
+     "question": "10381965a091dc27",
+     "answer": "74b70d8b3b2f7109"
+    },
+    "v031": {
+     "question": "c90016ecde8d750c",
+     "answer": "b7c517fb8bad0ea7"
+    },
+    "v032": {
+     "question": "3544f3925c90ca65",
+     "answer": "c97daa8c3bda2d1e"
+    },
+    "v033": {
+     "question": "4f7cecdc99a8d02b",
+     "answer": "e52437f24bd4d7ed"
+    },
+    "v034": {
+     "question": "f43ff6fc139efcd8",
+     "answer": "7407e2bdc15d57de"
+    },
+    "v035": {
+     "question": "f9cb4eded72d7211",
+     "answer": "134dbcffe01356dd"
+    },
+    "v036": {
+     "question": "c671ea92bd068308",
+     "answer": "5742f62fc3031d29"
+    },
+    "v037": {
+     "question": "02dbdf3d1994af8a",
+     "answer": "55553297dfac5d22"
+    },
+    "v038": {
+     "question": "4a4af16bd09ab12b",
+     "answer": "258c8fce0f49c187"
+    },
+    "v039": {
+     "question": "16b0e334f0611b45",
+     "answer": "d923c95841ef2890"
+    },
+    "v040": {
+     "question": "3c242fd61e8cbd3d",
+     "answer": "635cebf461743cd7"
+    },
+    "v041": {
+     "question": "2364d5634f2d6612",
+     "answer": "8b01715006bfbe94"
+    },
+    "v042": {
+     "question": "c132363bd6cb0209",
+     "answer": "361ed5cd5de5b33a"
+    },
+    "v043": {
+     "question": "44a5351ba578728a",
+     "answer": "c1dd13b09a72b8f2"
+    },
+    "v044": {
+     "question": "181deabb1fa72664",
+     "answer": "c1fa36eb69585bc7"
+    },
+    "v045": {
+     "question": "ca090abbd8de5ee9",
+     "answer": "ad031ec1843e7084"
+    },
+    "v046": {
+     "question": "c67ed6cd2e13d7b0",
+     "answer": "8b9b8f832674d5ec"
+    },
+    "v047": {
+     "question": "451640a3c37c69ca",
+     "answer": "791c8a3cf78d0855"
+    },
+    "v048": {
+     "question": "3964078abbdb6dd5",
+     "answer": "ff72cb99fef71c11"
+    },
+    "v049": {
+     "question": "1de51dafeae4c7c7",
+     "answer": "d8c7ed46de9f21b2"
+    },
+    "v050": {
+     "question": "b5a353fb2cf5aac5",
+     "answer": "13552f8dc613d4b8"
+    }
+   }
+  }
+ }
+}
