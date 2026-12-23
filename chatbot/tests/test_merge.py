@@ -102,6 +102,15 @@ def test_two_funds_listed_on_one_page_stay_apart():
         "Học bổng Alba Tsusho cho du học sinh (JEES)",
     )
     assert len(merged(*((raw(title=name), "official") for name in names))) == 2
+    page = "https://uni.example.edu/scholarships"
+    names = ("Vega School – Scholarship for Bright Minds", "Vega School – Scholarship for Bold Ideas")
+    pair = [raw(title=name, officialUrl=page) for name in names]
+    assert len(merged(*((item, "official") for item in pair))) == 2
+    # Tên chỉ dài hơn tên kia, hoặc trang tổng hợp viết lại tên: vẫn là một học bổng
+    longer = raw(title=f"{names[0]} (MSc)", officialUrl=page)
+    assert len(merged((pair[0], "official"), (longer, "official"))) == 1
+    reworded = raw(title="Vega School Scholarship for Bright Students", officialUrl=page)
+    assert len(merged((pair[0], "official"), (reworded, "aggregator"))) == 1
 
 
 def test_press_source_is_not_ranked_as_official():

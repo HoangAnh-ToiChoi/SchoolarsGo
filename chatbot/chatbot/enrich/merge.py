@@ -9,7 +9,6 @@ import re
 
 from chatbot.enrich import normalize as norm
 from chatbot.enrich.check import years_in
-from chatbot.enrich.expansion import page_name
 
 # Nhiễu trong tiêu đề của trang tổng hợp, bỏ khi so trùng
 TITLE_NOISE = re.compile(
@@ -100,11 +99,11 @@ def same_scholarship(first: dict, second: dict) -> bool:
         return False
     if left == right:
         return True
-    # Chung một trang danh sách nhưng tên quỹ khác nhau là hai học bổng (JEES: Taisei, Toyota Tsusho)
-    if all(item["title"].startswith("Học bổng ") for item in (first, second)):
-        mine, other = (set(page_name(item["title"]).split()) for item in (first, second))
-        if mine - other and other - mine:
-            return False
+    # Trang chính thức liệt kê nhiều suất: mỗi tên có chữ riêng là hai học bổng (Bath: Academic Excellence và
+    # Outstanding Individual). Trang tổng hợp hay viết lại tên nên không áp dụng
+    official = all(item["meta"]["sourceType"] == "official" for item in (first, second))
+    if official and left - right and right - left:
+        return False
     url = first["officialUrl"]
     return (
         bool(url)
