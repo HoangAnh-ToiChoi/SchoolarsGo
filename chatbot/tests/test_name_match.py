@@ -119,4 +119,5 @@ def test_named_expired_scholarship_is_returned_with_its_status(pg_connect, sampl
 
 def test_sql_search_without_a_name_is_unchanged(named):
     connect, target = named
-    assert target not in search(connect, "học bổng ở Thụy Điển", country="Sweden")
+    # Không gọi tên thì xếp theo hạn: học bổng này hạn muộn nhất nên đứng cuối nhóm 7 học bổng Thụy Điển
+    assert search(connect, "học bổng ở Thụy Điển", country="Sweden").index(target) == 6

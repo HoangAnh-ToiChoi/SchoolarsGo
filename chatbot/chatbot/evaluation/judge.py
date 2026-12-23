@@ -4,13 +4,15 @@
 theo RAGAS nhưng tách và chấm khẳng định trong cùng một lần gọi vì hạn mức Groq tính theo số lần gọi.
 """
 
+from datetime import date
+
 from chatbot.llm.client import Message
-from chatbot.llm.prompt import source_block
+from chatbot.llm.prompt import context_text
 from chatbot.nodes.generate import number_docs
 from chatbot.schemas.chat import Doc
 from chatbot.telemetry.metrics import start_turn
 
-JUDGE_VERSION = 3
+JUDGE_VERSION = 4
 JUDGE_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
@@ -49,7 +51,8 @@ không có trong danh sách, hoặc câu hỏi ngoài phạm vi, và không đư
 
 
 def judge_messages(item: dict, answer: str, docs: list[Doc]) -> list[Message]:
-    sources = "\n\n".join(source_block(doc) for doc in number_docs(docs)) or "(không có tài liệu)"
+    # Giám khảo đọc đúng phần model đã đọc, gồm cả tình trạng hạn nộp do code tính
+    sources = context_text(number_docs(docs), date.fromisoformat(item["asOf"]))
     history = "\n".join(f"{turn['role']}: {turn['content']}" for turn in item["history"]) or "(không có)"
     needed = "".join(f"- {point}\n" for point in item.get("mustHave", []))
     needed = f"<y_bat_buoc>\n{needed}</y_bat_buoc>\n" if needed else ""

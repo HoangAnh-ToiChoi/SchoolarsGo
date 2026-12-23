@@ -22,6 +22,20 @@ def test_closing_tag_is_dropped():
     assert rewrite(tokens) == "Ý chính [3]nội dung hết"
 
 
+@pytest.mark.parametrize(
+    ("tokens", "expected"),
+    [
+        (["Hạn 15/01 ", "【", "1", "】", "."], "Hạn 15/01 [1]."),
+        (["Hạn 15/01 【1†L3", "-L5】 nhé"], "Hạn 15/01 [1] nhé"),
+        (["Cả hai [1", ", 2]", " đều mở"], "Cả hai [1][2] đều mở"),
+        (["Xem [trang", " này](https://a.b)"], "Xem [trang này](https://a.b)"),
+        (["Còn [", "3"], "Còn [3"),
+    ],
+)
+def test_other_citation_styles_become_plain_numbers(tokens, expected):
+    assert rewrite(tokens) == expected
+
+
 def test_plain_angle_brackets_are_kept():
     assert rewrite(["GPA ", "<", " 3.0", " và <b>đậm</b>", " <so"]) == "GPA < 3.0 và <b>đậm</b> <so"
 

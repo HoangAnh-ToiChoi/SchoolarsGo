@@ -26,6 +26,8 @@ class TurnMetrics:
     # Số lần LLM trả 429 trong lượt (Groq gói free giới hạn token / phút)
     rate_limited: int = 0
     sources: int = 0
+    # Số ngày trong câu trả lời không có ở nguồn được trích
+    wrong_days: int = 0
     # Đoạn đầu câu trả lời, chỉ giữ trong RAM để phân loại kết quả (outcome.py), không ghi xuống DB
     answer_head: str = ""
 
@@ -71,6 +73,12 @@ def record_rate_limited() -> None:
     metrics = current()
     if metrics:
         metrics.rate_limited += 1
+
+
+def record_wrong_days(count: int) -> None:
+    metrics = current()
+    if metrics:
+        metrics.wrong_days = count
 
 
 def _add_latency(name: str, start: float, tool: bool) -> None:

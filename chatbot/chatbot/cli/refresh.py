@@ -13,11 +13,11 @@ from chatbot.data.refresh import (
     RunSummary,
     chat_is_busy,
     is_full_day,
-    purge_samples,
     record_run,
     refresh_lock,
 )
 from chatbot.data.sync_api import IndexPaths, PostgresStore, pull_changes, refresh_index
+from chatbot.telemetry.samples import purge_samples
 
 LOCK = DATA_DIR / "refresh.lock"
 

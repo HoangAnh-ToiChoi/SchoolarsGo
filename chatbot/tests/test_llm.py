@@ -10,6 +10,7 @@ from chatbot.llm.mock import MockChat
 from chatbot.llm.prompt import answer_messages
 from chatbot.retrieval.encoder import MockEncoder
 from chatbot.schemas.chat import ChatRequest, NumberedDoc
+from tests.conftest import TODAY
 
 pytestmark = pytest.mark.anyio
 
@@ -26,18 +27,18 @@ def test_prompt_wraps_sources_and_keeps_history():
             {"role": "assistant", "content": "Là học bổng"},
         ],
     )
-    messages = answer_messages(request, [doc(1, 'A "<b>"'), doc(2)])
+    messages = answer_messages(request, [doc(1, 'A "<b>"'), doc(2)], TODAY)
     assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
     assert '<source n="1" title="A &quot;&lt;b&gt;&quot;">\nnội dung 1\n</source>' in messages[-1]["content"]
     assert messages[-1]["content"].endswith("Câu hỏi: Hạn nộp?")
 
 
 def test_prompt_without_docs_says_so():
-    assert "(không có tài liệu)" in answer_messages(ChatRequest(message="x"), [])[-1]["content"]
+    assert "(không có tài liệu)" in answer_messages(ChatRequest(message="x"), [], TODAY)[-1]["content"]
 
 
 async def test_mock_chat_counts_sources():
-    messages = answer_messages(ChatRequest(message="x"), [doc(1), doc(1), doc(2)])
+    messages = answer_messages(ChatRequest(message="x"), [doc(1), doc(1), doc(2)], TODAY)
     text = "".join([token async for token in MockChat().stream(messages)])
     assert text == "Đây là câu trả lời mẫu dựa trên 3 đoạn tài liệu [1] [2]."
 

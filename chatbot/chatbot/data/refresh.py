@@ -12,12 +12,9 @@ from pathlib import Path
 
 # Mỗi Chủ nhật kéo trọn để gỡ học bổng đã bị xóa hẳn ở Express (route chỉ báo thay đổi)
 FULL_WEEKDAY = 6
-# Thiết kế mục 6: câu hỏi mẫu đã che PII chỉ giữ đủ để soạn goldset, rồi xóa
-SAMPLE_RETENTION_DAYS = 90
 BUSY_MINUTES = 10
 
 BUSY_SQL = "SELECT count(*) FROM turn_metrics WHERE created_at > now() - make_interval(mins => %s)"
-PURGE_SQL = "DELETE FROM question_samples WHERE created_at < now() - make_interval(days => %s)"
 RUN_SQL = (
     "INSERT INTO index_runs (started_at, full_pull, changed, removed, chunks, encoded, error_code) "
     "VALUES (%s, %s, %s, %s, %s, %s, %s)"
@@ -60,10 +57,6 @@ def refresh_lock(path: Path):
 
 def chat_is_busy(connection, minutes: int = BUSY_MINUTES) -> bool:
     return connection.execute(BUSY_SQL, (minutes,)).fetchone()[0] > 0
-
-
-def purge_samples(connection, days: int = SAMPLE_RETENTION_DAYS) -> int:
-    return connection.execute(PURGE_SQL, (days,)).rowcount
 
 
 def record_run(connection, summary: RunSummary) -> None:

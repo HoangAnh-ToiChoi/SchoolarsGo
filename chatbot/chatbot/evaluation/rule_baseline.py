@@ -49,8 +49,9 @@ def write_rule_run(items: list[dict], store: RunStore, connect: Callable[[], psy
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
         rows = [plain_row(row) for row in cursor.execute(ROWS_SQL).fetchall()]
         for turn in run_rule_chat(rows, items, as_of):
-            query = by_ids_query(turn["ids"], date.fromisoformat(as_of))
-            docs = [to_doc(row, "search_scholarships") for row in cursor.execute(*query).fetchall()]
+            today = date.fromisoformat(as_of)
+            query = by_ids_query(turn["ids"], today)
+            docs = [to_doc(row, "search_scholarships", today) for row in cursor.execute(*query).fetchall()]
             write_turn(store, turn, [doc.model_dump() for doc in docs])
 
 

@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     warm_window_seconds: float = Field(default=1800.0, ge=0)
     # Thiết kế mục 7: tối đa 3 người chờ, đầy thì Express chuyển chế độ cơ bản
     max_waiting: int = 3
+    # Trần thời gian một lượt, tính từ lúc tới lượt chạy (không tính chờ hàng đợi). Lượt thường xong trong 5 s
+    turn_timeout_seconds: float = Field(default=45.0, gt=0)
+    # Trần số lượt gọi LLM trong 24 giờ của cả hệ thống, 0 = không giới hạn. 200 lượt/ngày ≈ 5 USD/tháng
+    max_turns_per_day: int = Field(default=200, ge=0)
     signature_max_skew_seconds: int = 60
     max_body_bytes: int = 64_000
 

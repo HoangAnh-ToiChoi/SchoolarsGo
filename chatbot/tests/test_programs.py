@@ -70,9 +70,10 @@ def test_asks_programs(text, expected):
     assert asks_programs(ask(text)) is expected
 
 
-def test_rag_question_about_programs_also_goes_to_sql():
+def test_rag_question_also_goes_to_sql():
     assert choose_branch({"understanding": ask("học phí ngành luật", "rag")}) == ["sql", "rag"]
-    assert choose_branch({"understanding": ask("cần giấy tờ gì", "rag")}) == "rag"
+    assert choose_branch({"understanding": ask("cần giấy tờ gì", "rag")}) == ["sql", "rag"]
+    assert choose_branch({"understanding": ask("hạn nộp", "sql")}) == "sql"
     assert choose_branch({"understanding": ask("học phí", "outOfScope")}) == "outOfScope"
 
 

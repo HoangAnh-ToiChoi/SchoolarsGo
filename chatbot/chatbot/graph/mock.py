@@ -79,7 +79,8 @@ async def understand(request: ChatRequest) -> Understanding:
 
 
 async def search_sql(understanding: Understanding) -> list[Doc]:
-    return [CHEVENING]
+    # Giống bản live: câu rag chỉ tra SQL để biết học bổng được hỏi đã hết hạn chưa
+    return [] if understanding.intent == "rag" else [CHEVENING]
 
 
 async def search_rag(request: ChatRequest, understanding: Understanding) -> list[Doc]:

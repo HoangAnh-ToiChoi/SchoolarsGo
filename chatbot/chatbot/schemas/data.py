@@ -1,21 +1,10 @@
-from typing import Literal
-
 from pydantic import Field
 
 from chatbot.schemas.base import ContractModel
-from chatbot.schemas.chat import DocKind
+from chatbot.schemas.chat import DeadlineEntry, DocKind
 
 # Học bổng cho nhiều bậc ghi "Bachelor, Master" trong một cột
 DEGREE_SEPARATOR = ", "
-
-
-class DeadlineEntry(ContractModel):
-    """Một mốc hạn. `admission`: hạn nộp đơn vào trường. Chưa rõ ngày thì `date` trống, `note` ghi chữ."""
-
-    date: str | None = None
-    appliesTo: str = ""
-    kind: Literal["scholarship", "admission"] = "scholarship"
-    note: str = ""
 
 
 class ScholarshipRow(ContractModel):

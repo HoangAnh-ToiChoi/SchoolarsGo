@@ -1,32 +1,43 @@
+import logging
 import re
 
 from langgraph.types import StreamWriter
 
+from chatbot.data.open_filter import vn_today
 from chatbot.graph.deps import Deps
 from chatbot.graph.state import ChatState
-from chatbot.schemas.chat import Doc, NumberedDoc
+from chatbot.llm.day_check import wrong_days
+from chatbot.schemas.chat import MAX_SOURCES_PER_TURN, Doc, NumberedDoc
 from chatbot.schemas.events import event
+from chatbot.telemetry.metrics import record_wrong_days
 
+logger = logging.getLogger("scholarsgo.chatbot")
 WORD_WITH_SPACE = re.compile(r"\S+\s*")
+CARD_FIELDS = {"title", "url", "updatedAt", "kind", "scholarshipId"}
 
 
 def number_docs(docs: list[Doc]) -> list[NumberedDoc]:
-    # Nhiều đoạn cùng một trang (SQL + RAG cùng học bổng) dùng chung một số [n] trên thẻ nguồn
-    numbers: dict[str, int] = {}
+    # Nhiều đoạn của cùng một học bổng (SQL + RAG) dùng chung một số [n]. Hai học bổng chung một trang thì
+    # tách số, để thẻ nguồn và phần kiểm ngày biết đang nói về học bổng nào
+    numbers: dict[tuple, int] = {}
     numbered = []
     for doc in docs:
-        n = numbers.setdefault(doc.url, len(numbers) + 1)
-        numbered.append(NumberedDoc(**doc.model_dump(), n=n))
+        n = numbers.setdefault((doc.scholarshipId, doc.url), len(numbers) + 1)
+        if n <= MAX_SOURCES_PER_TURN:
+            # Express giữ tối đa chừng này thẻ: số lớn hơn thì người dùng bấm [n] không tới đâu
+            numbered.append(NumberedDoc(**doc.model_dump(), n=n))
     return numbered
 
 
 def sources_of(docs: list[NumberedDoc]) -> list[dict]:
     seen: dict[int, dict] = {}
     for doc in docs:
-        seen.setdefault(
-            doc.n,
-            {"n": doc.n, **doc.model_dump(include={"title", "url", "updatedAt", "kind", "scholarshipId"})},
-        )
+        card = {"n": doc.n, **doc.model_dump(include=CARD_FIELDS)}
+        if doc.facts:
+            # Thẻ nguồn in mọi mốc thẳng từ dữ liệu: model bỏ sót mốc thì người dùng vẫn thấy
+            facts = doc.facts.model_dump()
+            card |= {"deadlineState": facts.pop("state"), **facts}
+        seen.setdefault(doc.n, card)
     return list(seen.values())
 
 
@@ -38,11 +49,22 @@ def make_generate_node(deps: Deps):
             for token in WORD_WITH_SPACE.findall(reply):
                 writer(event("token", token))
             return {}
+
         docs = number_docs(state.get("sqlDocs", []) + state.get("ragDocs", []))
+        parts = []
         async for token in deps.complete(state["request"], docs):
+            parts.append(token)
             writer(event("token", token))
         if docs:
             writer(event("sources", sources_of(docs)))
+
+        wrong = wrong_days("".join(parts), state["request"].message, docs, vn_today())
+        if wrong:
+            # Chỉ ngày và loại lỗi, không ghi câu hỏi hay câu trả lời
+            logger.warning(
+                "Ngày không khớp nguồn: %s", ", ".join(f"{day.text} ({day.kind})" for day in wrong)
+            )
+        record_wrong_days(len(wrong))
         return {}
 
     return generate_node
