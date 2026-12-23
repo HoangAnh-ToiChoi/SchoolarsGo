@@ -4,11 +4,20 @@ Bốn nhánh, chỉ khác `understanding.rewrittenVi` (và câu dùng để enco
 intent/filters/queryEn lấy từ nhánh "current" (Groq, cách đang dùng), đúng như thiết kế: LoRA chỉ thay
 trường rewrittenVi, ý định và bộ lọc vẫn do bước hiểu câu hỏi trên Groq (mục 4.6).
 
+Báo hai bộ số cho mỗi nhánh:
+- "full": đúng pipeline thật (`retrieve_item`) — message gốc + rewrittenVi + queryEn được fuse RRF với
+  nhau, và câu hỏi loại "sql" chỉ chạy nhánh SQL theo filters chung, không đụng rewrittenVi. Số này sát
+  với chatbot thật nhưng có thể làm mờ phần đóng góp riêng của việc viết lại (góp ý thread benchmark 23/12).
+- "textOnly": chỉ encode đúng `rewrittenVi` của từng nhánh rồi tìm trong Qdrant (bỏ RRF với message/queryEn,
+  bỏ nhánh SQL), để thấy rõ bản thân câu viết lại tốt lên bao nhiêu. Đây là số dùng để kết luận T10; "full"
+  chỉ để tham khảo xem lợi ích đó còn lại bao nhiêu khi chạy trong chatbot thật.
+
     uv run --env-file .env python eval/ablateRewrite.py --split devV2
     uv run --env-file .env python eval/ablateRewrite.py --split testV2 --lock eval/lockTestV2.json
 
-Chỉ chạy trên câu loại followUp (có lịch sử). Cần Qdrant có collection v2 đã nạp (loadV2), bge-m3 + bge
-reranker, Ollama có model Qwen3.5 2B thường và bản LoRA (hai tag riêng), khóa Groq thật trong .env.
+Chỉ chạy trên câu loại followUp (có lịch sử). Cần Qdrant có collection v2 đã nạp (loadV2), bge-m3, Ollama
+có model Qwen3.5 2B thường và bản LoRA (hai tag riêng), khóa Groq thật trong .env. Reranker bge không bật
+cho "textOnly" (đo đúng bản thân truy xuất, không trộn thêm một bước phụ thuộc câu khác).
 Ghi tiến độ vào eval/results/ablateRewrite<Split>/, chạy lại thì bỏ qua câu đã xong từng giai đoạn.
 """
 
@@ -33,6 +42,7 @@ from chatbot.evaluation.store import RunStore  # noqa: E402
 from chatbot.llm.client import OpenAICompatibleChat  # noqa: E402
 from chatbot.llm.understand import make_understand  # noqa: E402
 from chatbot.llm.understand_prompt import understand_messages  # noqa: E402
+from chatbot.retrieval.rag_live import chunk_doc, payload_filters, search_chunks  # noqa: E402
 from chatbot.retrieval.rerank import BgeReranker  # noqa: E402
 from chatbot.schemas.chat import ChatRequest, Doc, Understanding  # noqa: E402
 
@@ -121,6 +131,17 @@ async def run_branch(branch: str, items: list[dict], store: RunStore, settings, 
 
     await run_stage(items, store, f"retrieve{branch}", retrieve_job, wait=True)
 
+    async def text_only_job(item: dict) -> dict:
+        """Chỉ encode rewrittenVi, bỏ RRF với message/queryEn và bỏ nhánh SQL: cô lập phần viết lại."""
+        understanding = Understanding(**understandings[item["id"]]["understanding"])
+        filters = payload_filters(understanding.filters)
+        chunks = await asyncio.to_thread(
+            search_chunks, encoder, qdrant, [understanding.rewrittenVi], filters, 20, settings.collection
+        )
+        return {"id": item["id"], "candidates": [chunk_doc(chunk).id for chunk in chunks]}
+
+    await run_stage(items, store, f"textOnly{branch}", text_only_job, wait=True)
+
     if settings.rerank == "bge":
         reranker = BgeReranker(device=settings.encode_device)
         retrieved = store.rows(f"retrieve{branch}")
@@ -137,13 +158,24 @@ async def run_branch(branch: str, items: list[dict], store: RunStore, settings, 
 
 def score_branch(branch: str, items: list[dict], store: RunStore, rerank_on: bool) -> list[dict]:
     retrieved, scores = store.rows(f"retrieve{branch}"), store.rows(f"rerank{branch}") if rerank_on else {}
+    corpus = store.read_json("corpus.json")
     rows = []
     for item in items:
         row = retrieved[item["id"]]
         candidates, score_list = row["candidates"], scores.get(item["id"], {}).get("scores")
         ids = rag_ids(candidates, score_list, "bge" if rerank_on else "none")
-        corpus = store.read_json("corpus.json")
         docs = [Doc(**corpus[doc_id]) for doc_id in ids]
+        ranked = ranked_scholarships(docs, set(item.get("ignoreIds", [])))
+        rows.append({"id": item["id"], "kind": branch, **retrieval_scores(item["scholarshipIds"], ranked)})
+    return rows
+
+
+def score_text_only(branch: str, items: list[dict], store: RunStore) -> list[dict]:
+    retrieved, corpus = store.rows(f"textOnly{branch}"), store.read_json("corpus.json")
+    rows = []
+    for item in items:
+        candidates = retrieved[item["id"]]["candidates"]
+        docs = [Doc(**corpus[doc_id]) for doc_id in candidates]
         ranked = ranked_scholarships(docs, set(item.get("ignoreIds", [])))
         rows.append({"id": item["id"], "kind": branch, **retrieval_scores(item["scholarshipIds"], ranked)})
     return rows
@@ -180,27 +212,39 @@ async def main_async(args: argparse.Namespace) -> None:
         logger.info("nhánh %s", branch)
         await run_branch(branch, items, store, settings, chats)
 
-    rows_by_branch = {
-        branch: score_branch(branch, items, store, settings.rerank == "bge") for branch in BRANCHES
-    }
-    summary = {branch: table(rows) for branch, rows in rows_by_branch.items()}
-    by_id = {branch: {row["id"]: row["hit5"] for row in rows} for branch, rows in rows_by_branch.items()}
-    comparisons = {
-        "loraVsNone": paired(by_id["qwenLora"], by_id["none"]),
-        "loraVsCurrent": paired(by_id["qwenLora"], by_id["current"]),
-        "loraVsQwenBase": paired(by_id["qwenLora"], by_id["qwenBase"]),
-    }
+    full_rows = {branch: score_branch(branch, items, store, settings.rerank == "bge") for branch in BRANCHES}
+    text_rows = {branch: score_text_only(branch, items, store) for branch in BRANCHES}
+
+    def compare_all(by_id: dict[str, dict[str, float]]) -> dict:
+        return {
+            "loraVsNone": paired(by_id["qwenLora"], by_id["none"]),
+            "loraVsCurrent": paired(by_id["qwenLora"], by_id["current"]),
+            "loraVsQwenBase": paired(by_id["qwenLora"], by_id["qwenBase"]),
+        }
+
+    def hit_by_id(rows_by_branch: dict[str, list[dict]]) -> dict[str, dict[str, float]]:
+        return {branch: {row["id"]: row["hit5"] for row in rows} for branch, rows in rows_by_branch.items()}
+
+    def section(rows_by_branch: dict[str, list[dict]]) -> dict:
+        return {
+            "summary": {branch: table(rows) for branch, rows in rows_by_branch.items()},
+            "hit5Compared": compare_all(hit_by_id(rows_by_branch)),
+        }
+
     report = {
         "split": args.split, "n": len(items), "labels": LABELS,
-        "summary": summary, "hit5Compared": comparisons,
+        "full": section(full_rows), "textOnly": section(text_rows),
     }  # fmt: skip
     store.write_json("report.json", report)
-    for branch in BRANCHES:
-        row = summary[branch]["all"]
-        print(f"{LABELS[branch]:30s} hit5={row['hit5']:.3f} mrr10={row['mrr10']:.3f} (n={row['n']})")
-    for name, result in comparisons.items():
-        if result:
-            print(f"{name}: hiệu hit5 {result['difference']:+.3f}, 95% CI {result['ci95']}, n={result['n']}")
+    for label, rows_by_branch in (("full", full_rows), ("textOnly", text_rows)):
+        print(f"--- {label} ---")
+        for branch in BRANCHES:
+            row = table(rows_by_branch[branch])["all"]
+            print(f"{LABELS[branch]:30s} hit5={row['hit5']:.3f} mrr10={row['mrr10']:.3f} (n={row['n']})")
+        for name, result in compare_all(hit_by_id(rows_by_branch)).items():
+            if result:
+                diff, ci, n = result["difference"], result["ci95"], result["n"]
+                print(f"  {name}: hiệu hit5 {diff:+.3f}, 95% CI {ci}, n={n}")
 
 
 def main() -> None:
