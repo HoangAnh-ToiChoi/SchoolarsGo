@@ -1033,6 +1033,13 @@
    "metric": "factSweep (tình trạng học bổng)",
    "change": "Học bổng có dòng Hạn nộp bắt đầu bằng \"kỳ gần nhất đã đóng\" được chấm như dòng \"kỳ trước đã đóng\": câu trả lời nói đã đóng hay nói chưa có hạn kỳ sau đều tính là đúng dữ liệu. Ngưỡng 0 học bổng đã đóng bị nói là còn mở giữ nguyên.",
    "why": "Bản dữ liệu ghép lúc 04:28 (commit 03ab4bf) thêm cách ghi thứ hai cho học bổng mà trang chính thức nói kỳ này đã đóng nhưng không ghi ngày (Chevening, MIS Malaysia, TH Köln EPOS, Mitsubishi UFJ). Code trả lời đã đọc cả hai cách ghi từ trước; riêng script chấm mới chỉ nhận cách ghi cũ nên sẽ báo lỗi oan cho các học bổng này."
+  },
+  {
+   "at": "2026-12-24 05:11 giờ VN",
+   "before": "testV2 chưa chạy",
+   "metric": "factSweep (bộ đọc ngày và bộ đọc tình trạng)",
+   "change": "dateReader đọc khoảng tháng viết bằng tiếng Anh (\"March-April 2024\", \"March to April 2024\") thành hai tháng cùng năm, như vẫn làm với \"tháng 3-4/2024\". statusReader không còn coi \"chưa kịp nộp\" là nói còn kịp nộp. Ngưỡng giữ nguyên: 0 ngày sai, 0 học bổng đã đóng bị nói là còn mở.",
+   "why": "Lượt quét 382 học bổng trên bản dữ liệu 80e9480 cho hai lỗi của script đo. Câu deadline-4705c10f nói hạn chưa công bố rồi nhắc \"tháng 3-4/2024\" của đoạn tóm tắt: bộ đọc nhận ra tháng 4 và tháng 9 năm 2024 trong chữ của nguồn nhưng báo tháng 3 là ngày lạ, vì chưa đọc được khoảng tháng tiếng Anh. Câu status-e1a9247a nói đúng là đã hết hạn nhưng bị đọc thành còn mở vì có chữ \"chưa kịp nộp\"; kết luận đọc tay không ghi đè được loại này. Sau khi sửa chỉ chạy lại bước check trên chính các câu trả lời đã có, không gọi lại model."
   }
  ],
  "answerChanges": {

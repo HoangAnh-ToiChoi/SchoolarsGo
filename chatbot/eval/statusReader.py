@@ -24,7 +24,7 @@ CLOSED = re.compile(
 OPEN = re.compile(
     r"(?<!không )(?<!chưa )(còn|vẫn|đang) (đủ )?(kịp|hạn(?![^.,;]{0,60} là )|mở|nhận|thời gian|nộp)"
     r"|còn (khoảng |hơn |gần )?\d+ (ngày|tuần|tháng)|hôm nay là (ngày|hạn) (cuối|chót)"
-    r"|chưa (đóng|hết hạn|kết thúc)|(?<!không )(?<!không còn )kịp nộp"
+    r"|chưa (đóng|hết hạn|kết thúc)|(?<!không )(?<!không còn )(?<!chưa )kịp nộp"
     r"|có thể (vẫn )?nộp (hồ sơ |đơn )?(ngay|từ|tới|đến|trước)"
 )
 UNKNOWN = re.compile(
