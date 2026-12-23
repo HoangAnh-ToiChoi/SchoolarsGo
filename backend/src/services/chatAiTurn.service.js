@@ -10,6 +10,7 @@ import chatAiModel from '~/models/chatAi.model.js';
 import chatAiService from '~/services/chatAi.service.js';
 import chatService from '~/services/chat.service.js';
 import chatbotClient from '~/services/chatbotClient.service.js';
+import hasText from '~/utils/hasText.js';
 import RecentTurnCounter from '~/utils/recentTurnCounter.js';
 import toSafeSources from '~/utils/toSafeSources.js';
 
@@ -22,8 +23,8 @@ const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.C
  * Người dùng chưa đồng ý dùng AI (`turn.consented` false) → luôn chế độ cơ bản, lý do `noConsent`;
  * đã hết lượt AI trong 24 giờ (`turn.overDailyLimit`) → lý do `dailyLimit`.
  * Laptop trả lời được → chuyển nguyên sự kiện, Express phát `mode` "ai" khi có sự kiện đầu tiên.
- * Laptop tắt / lỗi kết nối / 8 s không nhận được gì (`offline`) hoặc hàng đợi đầy (`busy`) → chế độ cơ bản (chat.service regex).
- * Laptop hỏng khi chưa có chữ nào (báo lỗi, đứt kết nối, im lặng) → cũng về chế độ cơ bản, dù đã phát `mode` "ai" và vài
+ * Laptop tắt / lỗi kết nối / quá hạn chờ (`offline`, CHAT_AI_WAIT) hoặc hàng đợi đầy (`busy`) → chế độ cơ bản (chat.service regex).
+ * Laptop hỏng khi chưa có chữ nào (báo lỗi, đứt kết nối, im lặng, chỉ gửi khoảng trắng) → cũng về chế độ cơ bản, dù đã phát `mode` "ai" và vài
  * `step`: `busy` khi LLM hết hạn mức, còn lại `offline`. Đã có chữ thì giữ phần đã có và báo lỗi.
  * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn.
  * Luôn kết thúc bằng `done { conversationId, intent, messageId }` sau khi đã lưu câu trả lời.
@@ -54,7 +55,7 @@ class ChatAiTurnService {
   }
 
   // { basicReason } = laptop chưa trả lời được chữ nào: nơi gọi dùng chế độ cơ bản
-  async #askChatbot(turn, stream, { silenceMs }) {
+  async #askChatbot(turn, stream, { limits }) {
     const answer = { mode: CHAT_AI_MODES.ai, content: '', sources: [], intent: null, incomplete: false, done: false };
     const onEvent = (event, data) => this.#onEvent(event, data, answer, stream);
     const result = await chatbotClient.streamChat({
@@ -62,13 +63,16 @@ class ChatAiTurnService {
       payload: this.#payload(turn),
       signal: stream.signal,
       onEvent,
-      silenceMs,
+      limits,
     });
     if (!result.started) return { basicReason: this.#basicReason(result.reason) };
-    aiTurns.add(turn.userId);
-    if (!answer.content) return { basicReason: this.#basicReason(answer.errorCode) };
 
-    if (result.interrupted || !answer.done) this.#markBroken(answer, stream);
+    const isAnswered = hasText(answer.content);
+    // Laptop hỏng không phải lỗi của người dùng nên không trừ lượt. Người dùng tự ngắt thì vẫn trừ, kẻo lách được trần
+    if (isAnswered || stream.signal.aborted) aiTurns.add(turn.userId);
+    if (!isAnswered) return { basicReason: this.#basicReason(answer.errorCode) };
+
+    if (!answer.done) this.#markBroken(answer, stream);
     return answer;
   }
 
@@ -79,7 +83,10 @@ class ChatAiTurnService {
     }
     if (event === 'mode' || !FORWARDED_EVENTS.has(event)) return;
 
-    if (event === 'token' && typeof data === 'string') answer.content += data;
+    if (event === 'token') {
+      this.#onToken(data, answer, stream);
+      return;
+    }
     if (event === 'sources') {
       // Không tin nguyên văn dữ liệu laptop (url có thể đến từ trang cào về): lọc rồi mới lưu / gửi FE
       answer.sources = toSafeSources(data);
@@ -89,7 +96,7 @@ class ChatAiTurnService {
     if (event === 'error') {
       answer.errorCode = data?.code;
       // Chưa có chữ nào thì không báo lỗi ra FE: lượt này sẽ được trả lời bằng chế độ cơ bản
-      if (!answer.content) return;
+      if (!hasText(answer.content)) return;
 
       // Chỉ chuyển mã dạng HẰNG_SỐ, lời nhắn do Express đặt: không đưa chữ từ laptop thẳng tới người dùng
       answer.incomplete = true;
@@ -104,6 +111,14 @@ class ChatAiTurnService {
       return;
     }
     stream.send(event, data);
+  }
+
+  // Giữ khoảng trắng đầu lại tới khi có chữ: chỉ có khoảng trắng thì lượt này về chế độ cơ bản, FE không được thấy
+  #onToken(data, answer, stream) {
+    if (typeof data !== 'string') return;
+    const hadText = hasText(answer.content);
+    answer.content += data;
+    if (hasText(answer.content)) stream.send('token', hadText ? data : answer.content);
   }
 
   // Kết nối tới laptop đứt giữa chừng (hoặc stream hết mà không có done): lưu phần đã có, báo FE
