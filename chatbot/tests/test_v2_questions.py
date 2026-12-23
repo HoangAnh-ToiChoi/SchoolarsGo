@@ -79,12 +79,18 @@ def test_page_escapes_markup(tmp_path, monkeypatch):
     [
         ("Hạn nộp là 01/02/2027【1】.", "leftover"),
         ("| Tên | Hạn |\n|---|---|", "brokenTable"),
+        ("Radboud Scholarship | Hà Lan | 31/01/2027", "brokenTable"),
+        ("Tên | Hạn\n--- | ---\nRadboud Scholarship | 31/01/2027", "brokenTable"),
         ("The deadline for this scholarship is 1 February 2027, apply through the portal.", "englishAnswer"),
+        ("Yes, you can still apply before the deadline.", "englishAnswer"),
+        ("The Simmons Kotzen scholarship requires a minimum GPA of 3.3 out of 4.0 [1].", "englishAnswer"),
+        ("Đại học Quốc gia Hà Nội is still open, you should apply soon.", "englishAnswer"),
         ("Dựa trên thông tin được cung cấp, hạn nộp là 01/02/2027.", "hedgeOpening"),
     ],
 )  # fmt: skip
 def test_style_problems(answer, key):
-    assert style.check(answer, "hạn nộp khi nào")[key]
+    for question in ("hạn nộp khi nào", "han nop khi nao", "deadline hb Seattle University 2027"):
+        assert style.check(answer, question)[key]
 
 
 def test_clean_answers_pass():
@@ -92,8 +98,37 @@ def test_clean_answers_pass():
     for answer in (
         "Hạn nộp là 01/02/2027 [1].",
         "Erasmus Mundus Global Markets and Local Creativities: hạn nộp 01/02/2027, bạn xem trang chính thức.",
+        # Câu thật của lượt devV2FixA, cách đếm cũ coi là tiếng Anh
+        "Điểm trung bình tối thiểu 75/100 mới đủ điều kiện nộp hồ sơ. [1]",
+        "- Lund University Scholarships 2027 | Sweden: hạn nộp 15/01/2027 [1].",
+        "IELTS 6.5 [1].",
+        "Xem https://www.gatescambridge.org/apply/how-to-apply/",
     ):
         assert not any(style.check(answer, question).values())
+    english = "The minimum GPA is 3.3 out of 4.0 [1]."
+    assert not style.check(english, "What is the minimum GPA for Simmons Kotzen?")["englishAnswer"]
+
+
+def test_a_list_of_english_titles_is_still_a_vietnamese_answer():
+    facts = json.loads(Path("eval/v2Facts.json").read_text(encoding="utf-8"))
+    titles = [row["title"] for row in facts["scholarships"]]
+    for start in range(0, len(titles), 12):
+        lines = [f"- {title} [1]" for title in titles[start : start + 12]]
+        answer = "\n".join(["Các học bổng phù hợp:", *lines])
+        assert not style.check(answer, "hb nao con mo")["englishAnswer"]
+
+
+def test_style_report_counts_answers_not_marks(monkeypatch, tmp_path):
+    table = "| Tên | Hạn |\n|---|---|\n| Radboud | 31/01/2027 |"
+    (tmp_path / "results/thu").mkdir(parents=True)
+    turn = json.dumps({"id": "a", "answer": table, "error": None}, ensure_ascii=False)
+    (tmp_path / "results/thu/generate.jsonl").write_text(turn, encoding="utf-8")
+    (tmp_path / "gold.jsonl").write_text('{"id": "a", "question": "hạn nộp"}', encoding="utf-8")
+    monkeypatch.setattr(style, "HERE", tmp_path)
+
+    assert style.main("thu", tmp_path / "gold.jsonl") == 1
+    report = json.loads((tmp_path / "results/style-thu.json").read_text(encoding="utf-8"))
+    assert (report["counts"]["brokenTable"], report["failed"]) == (1, ["brokenTable"])
 
 
 def test_questions_still_match_the_lock(monkeypatch):

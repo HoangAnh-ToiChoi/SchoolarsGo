@@ -956,6 +956,13 @@
    "metric": "factSweep status",
    "change": "đọc mọi câu thay vì dừng ở câu đầu, vừa nói đã đóng vừa nói còn mở là sai; học bổng kỳ trước đã đóng, kỳ sau chưa có hạn thì nói đã đóng cũng đúng; handRead.json chỉ quyết định câu code không đọc rõ; còn câu chưa đọc về học bổng đã đóng thì chưa đạt",
    "why": "cách cũ bỏ lọt câu sau nói vẫn còn kịp nộp, và file đọc tay ghi đè được cả câu code đã đọc rõ là sai"
+  },
+  {
+   "at": "2026-12-24",
+   "before": "chưa chạy testV2 lần nào",
+   "metric": "styleCheck",
+   "change": "bảng không mở đầu bằng dấu | cũng bị bắt; câu tiếng Anh là câu có nhiều chữ của câu tiếng Anh hơn chữ Việt có dấu, hoặc không có chữ Việt nào, không cần dài trên 10 chữ; số báo ra là số câu trả lời, không phải số ký hiệu",
+   "why": "câu 'Yes, you can still apply before the deadline.' lọt vì chữ can trùng chữ cần bỏ dấu, còn câu dev v032 viết hoàn toàn bằng tiếng Việt lại bị tính là tiếng Anh"
   }
  ]
 }
