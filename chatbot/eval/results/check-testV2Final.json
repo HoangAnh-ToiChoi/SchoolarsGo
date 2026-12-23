@@ -1,0 +1,83 @@
+{
+ "configChanged": [],
+ "thresholds": {
+  "hit5": {
+   "value": 0.9186991869918699,
+   "sample": "n=123, không đo được 0",
+   "rule": {
+    "min": 0.85
+   },
+   "passed": true
+  },
+  "faithfulness": {
+   "value": 0.9883381924198251,
+   "sample": "n=98, không đo được 52",
+   "rule": {
+    "min": 0.95
+   },
+   "passed": true
+  },
+  "handled": {
+   "value": 0.75,
+   "sample": "21/28, không đo được 0",
+   "rule": {
+    "min": 0.9
+   },
+   "passed": false
+  },
+  "wrongRefusal": {
+   "value": 0.07377049180327869,
+   "sample": "9/122, không đo được 0",
+   "rule": {
+    "max": 0.1
+   },
+   "passed": true
+  },
+  "errors": {
+   "value": 0,
+   "sample": "150/150 câu",
+   "rule": {
+    "max": 0
+   },
+   "passed": true
+  }
+ },
+ "refused": [
+  0.5357142857142857,
+  "15/28, không đo được 0"
+ ],
+ "neverScored": {
+  "testV2Final": 0,
+  "testV2Rule": 0
+ },
+ "baseline": {
+  "hit5": [
+   0.07317073170731707,
+   "n=123, không đo được 0"
+  ],
+  "correctness": [
+   0.06666666666666667,
+   "n=150, không đo được 0"
+  ],
+  "faithfulness": [
+   0.9722222222222222,
+   "n=4, không đo được 146"
+  ],
+  "handled": [
+   0.6071428571428571,
+   "17/28, không đo được 0"
+  ],
+  "wrongRefusal": [
+   0.5901639344262295,
+   "72/122, không đo được 0"
+  ],
+  "errors": [
+   0,
+   "150/150 câu"
+  ],
+  "refused": [
+   0.6071428571428571,
+   "17/28, không đo được 0"
+  ]
+ }
+}

@@ -1,0 +1,317 @@
+{
+ "run": "testV2Final",
+ "n": 148,
+ "right": 98,
+ "byCause": {
+  "viết câu trả lời": 42,
+  "tìm tài liệu": 4,
+  "viết lại câu hỏi": 4
+ },
+ "followUps": {
+  "n": 30,
+  "hit5": 26,
+  "hit5Oracle": 30
+ },
+ "rows": [
+  {
+   "id": "t006",
+   "kind": "oneFact",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t007",
+   "kind": "oneFact",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t035",
+   "kind": "stillOpen",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t036",
+   "kind": "stillOpen",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t037",
+   "kind": "stillOpen",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t040",
+   "kind": "stillOpen",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t051",
+   "kind": "listQuery",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t053",
+   "kind": "listQuery",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t055",
+   "kind": "listQuery",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t058",
+   "kind": "listQuery",
+   "correctness": 0.0,
+   "cause": "tìm tài liệu"
+  },
+  {
+   "id": "t059",
+   "kind": "listQuery",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t062",
+   "kind": "listQuery",
+   "correctness": 0.0,
+   "cause": "tìm tài liệu"
+  },
+  {
+   "id": "t063",
+   "kind": "listQuery",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t064",
+   "kind": "listQuery",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t065",
+   "kind": "listQuery",
+   "correctness": 0.0,
+   "cause": "tìm tài liệu"
+  },
+  {
+   "id": "t066",
+   "kind": "listQuery",
+   "correctness": 0.0,
+   "cause": "tìm tài liệu"
+  },
+  {
+   "id": "t067",
+   "kind": "listQuery",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t070",
+   "kind": "listQuery",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t071",
+   "kind": "compare",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t072",
+   "kind": "compare",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t075",
+   "kind": "compare",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t078",
+   "kind": "compare",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t084",
+   "kind": "followUp",
+   "correctness": 0.0,
+   "cause": "viết lại câu hỏi"
+  },
+  {
+   "id": "t085",
+   "kind": "followUp",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t088",
+   "kind": "followUp",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t090",
+   "kind": "followUp",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t092",
+   "kind": "followUp",
+   "correctness": 0.0,
+   "cause": "viết lại câu hỏi"
+  },
+  {
+   "id": "t093",
+   "kind": "followUp",
+   "correctness": 0.0,
+   "cause": "viết lại câu hỏi"
+  },
+  {
+   "id": "t096",
+   "kind": "followUp",
+   "correctness": 0.0,
+   "cause": "viết lại câu hỏi"
+  },
+  {
+   "id": "t099",
+   "kind": "followUp",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t101",
+   "kind": "followUp",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t104",
+   "kind": "followUp",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t106",
+   "kind": "followUp",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t108",
+   "kind": "followUp",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t111",
+   "kind": "handbook",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t112",
+   "kind": "handbook",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t115",
+   "kind": "handbook",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t116",
+   "kind": "handbook",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t120",
+   "kind": "handbook",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t121",
+   "kind": "handbook",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t122",
+   "kind": "handbook",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t123",
+   "kind": "handbook",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t124",
+   "kind": "handbook",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t125",
+   "kind": "handbook",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t127",
+   "kind": "noAnswer",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t131",
+   "kind": "noAnswer",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t146",
+   "kind": "noAnswer",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t147",
+   "kind": "noAnswer",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t148",
+   "kind": "noAnswer",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "t150",
+   "kind": "noAnswer",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  }
+ ]
+}
