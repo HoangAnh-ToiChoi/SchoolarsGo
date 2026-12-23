@@ -148,7 +148,7 @@ test('streamChat 503 hàng đợi đầy → chưa bắt đầu, lý do CHATBOT_
   assert.deepEqual(result, { started: false, reason: 'CHATBOT_QUEUE_FULL' });
 });
 
-test('streamChat quá hạn chưa có sự kiện đầu → hủy, chưa bắt đầu (timeout nhỏ, không chờ 30 s)', async () => {
+test('streamChat quá hạn chưa có sự kiện đầu → hủy, chưa bắt đầu (timeout nhỏ, không chờ 8 s)', async () => {
   handler = (req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream' });
   };
@@ -188,6 +188,34 @@ test('streamChat kết nối đứt giữa chừng → started + interrupted, gi
 
   assert.deepEqual(result, { started: true, interrupted: true });
   assert.deepEqual(events, [['mode', 'ai'], ['token', 'Xin ']]);
+});
+
+test('streamChat đã bắt đầu rồi im lặng quá stallMs → started + interrupted, không treo', async () => {
+  handler = (req, res) => {
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    res.write('event: mode\ndata: "ai"\n\n');
+  };
+
+  const { result, events } = await collect({ stallMs: 50 });
+
+  assert.deepEqual(result, { started: true, interrupted: true });
+  assert.deepEqual(events, [['mode', 'ai']]);
+});
+
+test('streamChat mỗi sự kiện tính lại thời gian im lặng: lượt dài hơn stallMs vẫn chạy hết', async () => {
+  handler = async (req, res) => {
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    for (let index = 0; index < 5; index += 1) {
+      res.write('event: token\ndata: "x"\n\n');
+      await new Promise(resolve => setTimeout(resolve, 60));
+    }
+    res.end();
+  };
+
+  const { result, events } = await collect({ stallMs: 200 });
+
+  assert.deepEqual(result, { started: true, interrupted: false });
+  assert.equal(events.length, 5);
 });
 
 test('streamChat người dùng đóng tab trước khi laptop trả lời → CLIENT_CLOSED, không đánh dấu laptop tắt', async () => {

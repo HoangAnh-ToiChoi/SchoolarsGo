@@ -75,7 +75,7 @@ test('chế độ AI: một sự kiện mode, chuyển nguyên sự kiện, lưu
 
 // Chế độ cơ bản theo từng lý do: sự kiện mode mang lý do, câu hướng dẫn (câu hỏi ngoài học bổng) đúng lý do
 for (const { name, result, reason } of [
-  { name: 'laptop tắt / quá 30 s', result: { started: false, reason: 'CHATBOT_OFFLINE' }, reason: 'offline' },
+  { name: 'laptop tắt / quá 8 s', result: { started: false, reason: 'CHATBOT_OFFLINE' }, reason: 'offline' },
   { name: 'hàng đợi đầy (503)', result: { started: false, reason: 'CHATBOT_QUEUE_FULL' }, reason: 'busy' },
   { name: 'người dùng đóng tab trước khi laptop trả lời', result: { started: false, reason: 'CLIENT_CLOSED' }, reason: 'offline' },
 ]) {
@@ -152,6 +152,33 @@ test('laptop báo LLM hết hạn mức trước chữ đầu → chế độ c�
   assert.equal(saved[0].mode, 'basic');
   assert.equal(saved[0].incomplete, false);
 });
+
+// Laptop còn nhận kết nối nhưng hỏng bên trong: người dùng vẫn phải có câu trả lời, không phải một dòng báo lỗi
+for (const { name, events, result } of [
+  { name: 'báo lỗi (sse.error.txt)', events: [['mode', 'ai'], ['step', 'understand'], ['error', { code: 'CHATBOT_INTERNAL', message: 'x' }]] },
+  { name: 'đứt kết nối hoặc im lặng', events: [['mode', 'ai'], ['step', 'understand']], result: { started: true, interrupted: true } },
+  { name: 'xong mà không có chữ', events: [['mode', 'ai'], ['step', 'understand'], ['done', { intent: 'rag' }]] },
+]) {
+  test(`laptop ${name} trước chữ đầu → chế độ cơ bản lý do offline, không phát error`, async () => {
+    const saved = fakeModel();
+    fakeChatbot(events, result);
+    chatRef.current = { chat: async () => 'Danh sách học bổng' };
+    const stream = fakeStream();
+
+    await chatAiTurnService.run(TURN, stream);
+
+    assert.deepEqual(stream.sent, [
+      ['mode', 'ai'],
+      ['step', 'understand'],
+      ['mode', { mode: 'basic', reason: 'offline' }],
+      ['token', 'Danh sách học bổng'],
+      ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
+    ]);
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].mode, 'basic');
+    assert.equal(saved[0].incomplete, false);
+  });
+}
 
 test('LLM hết hạn mức khi đã có chữ → giữ phần đã có, báo error, không trộn câu trả lời cơ bản', async () => {
   const saved = fakeModel();

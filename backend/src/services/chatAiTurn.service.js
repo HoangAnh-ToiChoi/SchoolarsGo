@@ -14,6 +14,7 @@ import chatService from '~/services/chat.service.js';
 import chatbotClient from '~/services/chatbotClient.service.js';
 
 const FORWARDED_EVENTS = new Set(CHAT_AI_EVENTS);
+const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.CHATBOT_LLM_LIMITED.code]);
 const SOURCE_KINDS = new Set(['scholarship', 'handbook', 'programPage']);
 const SAFE_URL = /^(https?:\/\/|\/(?!\/))/i;
 
@@ -37,8 +38,9 @@ function toSafeSources(data) {
  * Trả lời một lượt đã chuẩn bị (chatAi.service.startTurn) qua SSE. `stream` = { send(event, data), signal }.
  * Người dùng chưa đồng ý dùng AI (`turn.consented` false) → luôn chế độ cơ bản, lý do `noConsent`.
  * Laptop trả lời được → chuyển nguyên sự kiện, Express phát `mode` "ai" khi có sự kiện đầu tiên.
- * Laptop tắt / lỗi kết nối / 30 s chưa có sự kiện (`offline`) hoặc hàng đợi đầy (`busy`) → chế độ cơ bản (chat.service regex).
- * Laptop báo LLM hết hạn mức khi chưa có chữ nào → cũng về chế độ cơ bản (`busy`), dù đã phát `mode` "ai" và vài `step`.
+ * Laptop tắt / lỗi kết nối / 8 s chưa có sự kiện (`offline`) hoặc hàng đợi đầy (`busy`) → chế độ cơ bản (chat.service regex).
+ * Laptop hỏng khi chưa có chữ nào (báo lỗi, đứt kết nối, im lặng) → cũng về chế độ cơ bản, dù đã phát `mode` "ai" và vài
+ * `step`: `busy` khi LLM hết hạn mức, còn lại `offline`. Đã có chữ thì giữ phần đã có và báo lỗi.
  * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn.
  * Luôn kết thúc bằng `done { conversationId, intent, messageId }` sau khi đã lưu câu trả lời.
  */
@@ -74,7 +76,7 @@ class ChatAiTurnService {
       firstEventMs,
     });
     if (!result.started) return { basicReason: this.#basicReason(result.reason) };
-    if (answer.llmLimited) return { basicReason: CHAT_AI_BASIC_REASONS.busy };
+    if (!answer.content) return { basicReason: this.#basicReason(answer.errorCode) };
 
     if (result.interrupted || !answer.done) this.#markBroken(answer, stream);
     return answer;
@@ -94,12 +96,11 @@ class ChatAiTurnService {
       stream.send(event, answer.sources);
       return;
     }
-    if (event === 'error' && data?.code === chatAiErrors.CHATBOT_LLM_LIMITED.code && !answer.content) {
-      // Không báo lỗi ra FE: lượt này sẽ được trả lời bằng chế độ cơ bản
-      answer.llmLimited = true;
-      return;
-    }
     if (event === 'error') {
+      answer.errorCode = data?.code;
+      // Chưa có chữ nào thì không báo lỗi ra FE: lượt này sẽ được trả lời bằng chế độ cơ bản
+      if (!answer.content) return;
+
       // Chỉ chuyển mã dạng HẰNG_SỐ, lời nhắn do Express đặt: không đưa chữ từ laptop thẳng tới người dùng
       answer.incomplete = true;
       const code = typeof data?.code === 'string' && /^[A-Z_]{1,40}$/.test(data.code) ? data.code : chatAiErrors.STREAM_FAILED.code;
@@ -122,9 +123,9 @@ class ChatAiTurnService {
     stream.send('error', this.#errorData(chatAiErrors.CHATBOT_OFFLINE));
   }
 
-  // Hàng đợi đầy là laptop vẫn sống; mọi lý do khác (tắt, lỗi, quá giờ) coi như laptop không phản hồi
-  #basicReason(reason) {
-    return reason === chatAiErrors.CHATBOT_QUEUE_FULL.code ? CHAT_AI_BASIC_REASONS.busy : CHAT_AI_BASIC_REASONS.offline;
+  // Hàng đợi đầy, LLM hết hạn mức: laptop vẫn sống, thử lại sau ít phút là được. Mọi lý do khác coi như không phản hồi
+  #basicReason(code) {
+    return BUSY_CODES.has(code) ? CHAT_AI_BASIC_REASONS.busy : CHAT_AI_BASIC_REASONS.offline;
   }
 
   async #answerBasic(turn, stream, reason) {

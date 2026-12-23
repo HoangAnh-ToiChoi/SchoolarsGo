@@ -1,7 +1,7 @@
 import { createHash, createHmac } from 'node:crypto';
 
 import { getChatbotConfig } from '~/configs/chatbot.config.js';
-import { CHAT_AI_FIRST_EVENT_MS, CHAT_AI_HEALTH_CACHE_MS, CHAT_AI_HEALTH_TIMEOUT_MS } from '~/constants/chat.js';
+import { CHAT_AI_FIRST_EVENT_MS, CHAT_AI_HEALTH_CACHE_MS, CHAT_AI_HEALTH_TIMEOUT_MS, CHAT_AI_STALL_MS } from '~/constants/chat.js';
 import { chatAi as chatAiErrors } from '~/constants/errors.js';
 import { readSse } from '~/utils/sse.js';
 
@@ -33,16 +33,17 @@ class ChatbotClient {
   /**
    * Gửi một lượt tới /v1/chat, gọi `onEvent(event, data)` cho từng sự kiện SSE.
    * Trả { started: false, reason } khi chưa có sự kiện nào (nơi gọi dùng chế độ cơ bản),
-   * { started: true, interrupted } khi đã stream; interrupted = kết nối đứt giữa chừng.
+   * { started: true, interrupted } khi đã stream; interrupted = kết nối đứt
+   * giữa chừng hoặc im lặng quá `stallMs`.
    */
-  async streamChat({ userId, payload, signal, onEvent, firstEventMs = CHAT_AI_FIRST_EVENT_MS }) {
+  async streamChat({ userId, payload, signal, onEvent, firstEventMs = CHAT_AI_FIRST_EVENT_MS, stallMs = CHAT_AI_STALL_MS }) {
     const config = getChatbotConfig();
     if (!config.enabled) return { started: false, reason: chatAiErrors.CHATBOT_OFFLINE.code };
 
     const controller = new AbortController();
     const stopOnClose = () => controller.abort();
     signal?.addEventListener('abort', stopOnClose);
-    const timer = setTimeout(() => controller.abort(), firstEventMs);
+    let timer = setTimeout(stopOnClose, firstEventMs);
     let started = false;
 
     // try/catch có chủ ý: lỗi mạng / quá giờ có cách xử lý tiếp là chế độ cơ bản (hoặc lưu phần đã có)
@@ -53,6 +54,7 @@ class ChatbotClient {
       for await (const { event, data } of readSse(response.body)) {
         started = true;
         clearTimeout(timer);
+        timer = setTimeout(stopOnClose, stallMs);
         onEvent(event, data);
       }
       return started ? { started, interrupted: false } : this.#offline('stream rỗng');

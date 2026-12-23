@@ -81,7 +81,10 @@ const CHAT_AI_CONSENT_VERSION = '2026-12-22';
 // ngrok free chỉ 20.000 request/tháng: chỉ hỏi /health khi có người dùng, cache 60 s, không poll
 const CHAT_AI_HEALTH_CACHE_MS = 60 * 1000;
 const CHAT_AI_HEALTH_TIMEOUT_MS = 5000;
-const CHAT_AI_FIRST_EVENT_MS = 30 * 1000;
+// Laptop nhận tin thì phát `mode` ngay: 8 s chưa có gì là không dùng được, còn kịp trả lời cơ bản trong 10 s
+const CHAT_AI_FIRST_EVENT_MS = 8 * 1000;
+// Đã bắt đầu rồi im lặng (laptop ngủ, mất mạng). Dài hơn lượt đầu phải nạp lại model (p95 18,6 s)
+const CHAT_AI_STALL_MS = 30 * 1000;
 // Chỉ chuyển cho FE đúng các sự kiện của hợp đồng (contracts/chat/sse.*.txt)
 const CHAT_AI_EVENTS = Object.freeze(['mode', 'queue', 'step', 'token', 'sources', 'done', 'error']);
 const CHAT_AI_MODES = Object.freeze({ ai: 'ai', basic: 'basic' });
@@ -127,6 +130,7 @@ export {
   CHAT_AI_HEALTH_CACHE_MS,
   CHAT_AI_HEALTH_TIMEOUT_MS,
   CHAT_AI_FIRST_EVENT_MS,
+  CHAT_AI_STALL_MS,
   CHAT_AI_EVENTS,
   CHAT_AI_MODES,
   CHAT_AI_BASIC_REASONS,
