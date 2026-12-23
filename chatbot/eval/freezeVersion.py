@@ -21,10 +21,16 @@ from chatbot.config.settings import get_settings  # noqa: E402
 from chatbot.retrieval.qdrant_store import COLLECTION  # noqa: E402
 
 REGISTRY = HERE.parent / "crawl/versions.json"
+# Migration 007 thêm sau khi đóng băng v1. Còn trống thì không tính là đổi dữ liệu, có giá trị thì vẫn báo
+ADDED_LATER = ("key_info", "public_url")
 
 
 def digest(rows: list) -> str:
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def frozen_shape(row: dict) -> dict:
+    return {name: value for name, value in row.items() if value is not None or name not in ADDED_LATER}
 
 
 def main(name: str) -> None:
@@ -35,7 +41,7 @@ def main(name: str) -> None:
     chunks = sorted((point.payload for point in points), key=lambda chunk: chunk["chunkId"])
     with psycopg.connect(settings.database_url) as connection:
         cursor = connection.execute("SELECT to_jsonb(s) - 'synced_at' FROM scholarships s ORDER BY id")
-        rows = [row[0] for row in cursor]
+        rows = [frozen_shape(row[0]) for row in cursor]
     registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {}
     entry = {
         "scholarships": len(rows),
