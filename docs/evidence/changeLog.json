@@ -1342,5 +1342,21 @@
   "trangThai": "Đã đo",
   "nhanXet": "So file trước và sau: chỉ 7 học bổng này đổi, chỉ ở hạn nộp và link chính thức. RE_PLAY, EMMA, IDOH Next ghi rõ trang không tách riêng hạn học bổng. Chưa chấm lại, chưa bật v2.",
   "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 09:08–09:15",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Đối chiếu các hạn nộp trước 15/02/2027 còn chờ người duyệt",
+  "lyDo": "Các hạn gần nhất cần người duyệt trước, nên kiểm lại nguồn để người duyệt nhanh hơn",
+  "truoc": "40 học bổng có hạn trước 15/02/2027 đang chờ người hoặc chưa trích được hạn",
+  "sau": "36 học bổng đã mở lại trang, ngày trên trang đều khớp bản thu thập. Học bổng Hiệp định Trung Quốc ghi \"trước ngày\" 15/01/2027 nên ngày cuối ghi thành 14/01/2027. 35 học bổng đưa cho chủ dự án duyệt: 24 trang nói rõ hạn học bổng, 11 trang chỉ ghi hạn nộp đơn chung",
+  "soMau": "40",
+  "duLieu": "chatbot/crawl/expansion.json",
+  "thamSo": "Đọc trang bằng công cụ khác với bước trích, phần lớn qua bản lưu ngày 22/12/2026; người kiểm là Claude",
+  "commit": "5288507",
+  "file": "docs/evidence/changeLog.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "5 học bổng để ngoài: Dundee (kỳ nhập học tháng 1/2027), Kyoritsu Maintenance, Kyoritsu International Foundation, Toa (hạn là ngày hồ sơ tới quỹ), ACES-STAR (chưa chắc có tài trợ). Chưa đổi dữ liệu, chờ chủ dự án duyệt.",
+  "phase": "dot3MoRong"
  }
 ]
