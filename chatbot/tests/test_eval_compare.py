@@ -80,6 +80,9 @@ def test_rule_chat_runs_the_real_service():
         row("closed", deadline="2026-12-21T00:00:00"),
         row("off", is_active=False),
         row("phd", degree="PhD"),
+        row("two", degree="Bachelor, Master", deadline="2027-04-01T00:00:00"),
+        row("noMaster", degree="Bachelor, PhD"),
+        row("noDegree", degree=None),
         row("hard", min_ielts=7.5),
     ]
     items = [
@@ -88,6 +91,6 @@ def test_rule_chat_runs_the_real_service():
         {"id": "q3", "question": "học bổng Canada", "history": []},
     ]
     found, guide, missing = run_rule_chat(rows, items, "2026-12-22")
-    assert found["ids"] == ["soon", "later", "noDate"] and "1/2/2027" in found["answer"]
+    assert found["ids"] == ["soon", "later", "two", "noDate"] and "1/2/2027" in found["answer"]
     assert (guide["kind"], guide["ids"]) == ("guide", [])
     assert (missing["kind"], missing["ids"]) == ("notFound", [])

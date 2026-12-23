@@ -2,7 +2,8 @@
 
     uv run --env-file .env python eval/checkRuleBridge.py
 
-Câu SQL ở đây viết độc lập với bộ lọc giả trong ruleChat.mjs, chạy thẳng trên Postgres local.
+Câu SQL ở đây viết độc lập với bộ lọc giả trong ruleChat.mjs, chạy thẳng trên Postgres local. Cột degree có
+thể ghi nhiều bậc ("Bachelor, Master"): khớp khi có bậc được hỏi, xem lý do ở đầu ruleChat.mjs.
 """
 
 import sys
@@ -19,15 +20,16 @@ from chatbot.evaluation.rule_baseline import ROWS_SQL, plain_row, run_rule_chat 
 AS_OF = "2026-12-22"
 GPA = "(min_gpa IS NULL OR min_gpa <= {})"
 IELTS = "(min_ielts IS NULL OR min_ielts <= {})"
-MASTER = "degree IN ('Master', 'Any')"
+DEGREE = "(degree = 'Any' OR '{}' = ANY(string_to_array(degree, ', ')))"
+MASTER = DEGREE.format("Master")
 # Hai câu đầu là ví dụ chính chat cũ gợi ý cho người dùng
 CASES = [
     ("học bổng Nhật thạc sĩ GPA 3.2", f"country ILIKE '%%Japan%%' AND {MASTER} AND {GPA.format(3.2)}"),
     ("học bổng Úc IELTS 6.5", f"country ILIKE '%%Australia%%' AND {IELTS.format(6.5)}"),
     ("học bổng thạc sĩ ở Hà Lan", f"country ILIKE '%%Netherlands%%' AND {MASTER}"),
-    ("tìm học bổng tiến sĩ ở Anh", "country ILIKE '%%United Kingdom%%' AND degree IN ('PhD', 'Any')"),
+    ("tìm học bổng tiến sĩ ở Anh", f"country ILIKE '%%United Kingdom%%' AND {DEGREE.format('PhD')}"),
     ("học bổng Hàn Quốc", "country ILIKE '%%South Korea%%'"),
-    ("học bổng cử nhân New Zealand", "country ILIKE '%%New Zealand%%' AND degree IN ('Bachelor', 'Any')"),
+    ("học bổng cử nhân New Zealand", f"country ILIKE '%%New Zealand%%' AND {DEGREE.format('Bachelor')}"),
 ]
 OPEN = "is_active AND (deadline IS NULL OR deadline::date >= %s)"
 

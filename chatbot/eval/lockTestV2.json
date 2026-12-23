@@ -977,6 +977,13 @@
    "metric": "độ trễ p50 / p95",
    "change": "chỉ tính câu do model viết, câu mẫu (chào hỏi, ngoài phạm vi) báo riêng; phần đo sau khi để yên chờ 35 phút thay vì 5,5 phút và không gọi /health trước câu hỏi",
    "why": "câu mẫu không gọi model viết câu trả lời nên kéo p50 xuống; 5,5 phút vẫn nằm trong 30 phút giữ ấm và /health có ký cũng làm ấm model, nên cách cũ không đo được câu đầu sau khi máy nghỉ"
+  },
+  {
+   "at": "2026-12-24",
+   "before": "chưa chạy testV2 lần nào",
+   "metric": "beatsRules",
+   "change": "chat theo luật được khớp cả học bổng ghi nhiều bậc trong cột degree (53 học bổng, 42 chưa đóng); bản thật của backend so bằng cả chuỗi nên không bao giờ ra các học bổng này",
+   "why": "dữ liệu v2 ghi nhiều bậc trong một cột, giữ cách so cũ thì mốc so sánh thấp giả và chatbot AI thắng dễ hơn thực tế"
   }
  ]
 }
