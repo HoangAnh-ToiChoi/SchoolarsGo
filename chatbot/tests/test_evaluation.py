@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from chatbot.evaluation import score
-from chatbot.evaluation.judge import faithfulness, judge_item
+from chatbot.evaluation.judge import faithfulness, judge_item, judge_messages
 from chatbot.evaluation.metrics import percentile, ranked_scholarships, retrieval_scores, turn_ms
 from chatbot.evaluation.quota import PacedChat, QuotaExhausted, pace_seconds
 from chatbot.evaluation.report import render
@@ -290,3 +290,43 @@ def test_saying_expired_counts_as_handled_but_not_as_refusal():
     ]
     assert score.handled_rate(rows) == {"n": 4, "handled": 2}
     assert score.refusal_rate(rows) == {"n": 4, "refused": 1}
+
+
+def test_new_questions_without_intent_can_be_scored(tmp_path):
+    """testV2, devV2 chia nhóm bằng category, không ghi intent: không được chết ở bước tính điểm."""
+    fields = {"category": "noAnswer", "expectRefusal": True, "scholarshipIds": []}
+    items = [make_item(key, **fields) for key in ("q1", "q2", "q3")]
+    items.append(make_item("q4", category="oneFact"))
+    for item in items:
+        del item["kind"], item["intent"]
+    store = RunStore(tmp_path)
+    store.write_json("corpus.json", CORPUS)
+    canned = {"answer": "câu mẫu", "canned": True, "error": None}
+    said = {"answer": "đã hết hạn ngày 01/12/2026", "canned": False, "error": None}
+    verdict = {"claims": [], "refused": False, "correctness": "correct"}
+    fill(store, "q1", "outOfScope", [], canned)
+    fill(store, "q2", "greeting", [], canned)
+    fill(store, "q3", "rag", ["c-a"], said, verdict)
+    fill(store, "q4", "outOfScope", [], canned)
+
+    rows = {row["id"]: row for row in score.answer_rows(items, store, "none")}
+    assert {key: row["correctness"] for key, row in rows.items()} == {
+        "q1": 1.0,
+        "q2": 0.0,
+        "q3": 1.0,
+        "q4": 0.0,
+    }
+    table = score.answer_table(list(rows.values()))
+    # Từ chối, hoặc nói đúng là đã hết hạn, đều là xử lý đúng
+    assert table["handledAll"] == {"n": 3, "handled": 2}
+    assert table["all"]["intentAccuracy"] is None
+    assert table["wrongRefusal"] == {"n": 1, "refused": 1}
+
+
+def test_judge_sees_required_points_only_when_the_question_has_them():
+    old = judge_messages(make_item(), "trả lời", [])[1]["content"]
+    new = judge_messages(make_item(mustHave=["hạn 15/01/2027", "chỉ cho thạc sĩ"]), "trả lời", [])[1][
+        "content"
+    ]
+    assert "y_bat_buoc" not in old
+    assert "<y_bat_buoc>\n- hạn 15/01/2027\n- chỉ cho thạc sĩ\n</y_bat_buoc>" in new

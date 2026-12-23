@@ -22,6 +22,25 @@ def quota_damaged(understood: dict[str, dict], generated: dict[str, dict]) -> li
 
 
 CORRECTNESS = {"correct": 1.0, "partial": 0.5, "wrong": 0.0}
+# Câu "hết hạn", "không có trong dữ liệu": nói đúng tình trạng là xử lý đúng, không bắt phải từ chối
+HANDLED_BY_ANSWER = ("stale", "noAnswer")
+
+
+def kind_of(item: dict) -> str:
+    """Bộ câu phiên bản 2 (testV2, devV2) chia nhóm bằng `category`, không có `kind`."""
+    return item.get("kind") or item["category"]
+
+
+def intent_ok(item: dict, intent: str) -> bool | None:
+    """None: bộ câu phiên bản 2 không ghi ý định, vì đó là chi tiết của code chứ không phải của câu hỏi."""
+    return intent in {item["intent"], *item.get("altIntents", [])} if "intent" in item else None
+
+
+def canned_correct(item: dict, intent: str) -> float:
+    """Câu mẫu không qua giám khảo: đúng khi câu hỏi đúng là loại nhận câu mẫu đó."""
+    if "intent" in item:
+        return float(intent == item["intent"])
+    return float(intent == "outOfScope" and item["expectRefusal"] and not item["scholarshipIds"])
 
 
 def retrieval_rows(items: list[dict], store: RunStore, variant: str) -> list[dict]:
@@ -40,7 +59,7 @@ def retrieval_rows(items: list[dict], store: RunStore, variant: str) -> list[dic
         rows.append(
             {
                 "id": item["id"],
-                "kind": item["kind"],
+                "kind": kind_of(item),
                 "intent": understood[item["id"]]["understanding"]["intent"],
                 "usedRag": bool(found["candidates"]),
                 **retrieval_scores(item["scholarshipIds"], ranking),
@@ -79,16 +98,15 @@ def answer_rows(items: list[dict], store: RunStore, variant: str) -> list[dict]:
             # Lượt lỗi không có câu trả lời: 0 điểm, không loại khỏi mẫu số
             refused, faithful, correct = False, 0.0, 0.0
         elif turn["canned"]:
-            # Câu mẫu không qua giám khảo: đúng khi câu hỏi đúng là loại nhận câu mẫu đó
-            correct = float(intent == item["intent"])
+            correct = canned_correct(item, intent)
         elif verdict:
             faithful, correct = faithfulness(verdict), CORRECTNESS[verdict["correctness"]]
         rows.append(
             {
                 "id": item["id"],
-                "kind": item["kind"],
+                "kind": kind_of(item),
                 "expectRefusal": item["expectRefusal"],
-                "intentOk": intent in {item["intent"], *item.get("altIntents", [])},
+                "intentOk": intent_ok(item, intent),
                 "error": turn["error"],
                 "canned": turn["canned"],
                 "refused": refused,
@@ -117,7 +135,7 @@ def answer_average(rows: list[dict]) -> dict:
         "correctnessN": len(correct),
         "factsOk": mean([float(row["factsOk"]) for row in rows if row["factsOk"] is not None]),
         "factsN": sum(row["factsOk"] is not None for row in rows),
-        "intentAccuracy": mean([float(row["intentOk"]) for row in rows]),
+        "intentAccuracy": mean([float(row["intentOk"]) for row in rows if row["intentOk"] is not None]),
     }
 
 
@@ -130,7 +148,9 @@ def handled_rate(rows: list[dict]) -> dict:
     """Câu không có đáp án được xử lý đúng: từ chối, hoặc câu đã hết hạn mà nói đúng là đã hết hạn."""
     decided = [row for row in rows if row["refused"] is not None]
     good = [
-        row for row in decided if row["refused"] or (row["kind"] == "stale" and row["correctness"] == 1.0)
+        row
+        for row in decided
+        if row["refused"] or (row["kind"] in HANDLED_BY_ANSWER and row["correctness"] == 1.0)
     ]
     return {"n": len(decided), "handled": len(good)}
 
