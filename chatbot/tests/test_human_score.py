@@ -108,3 +108,5 @@ def test_reports_where_the_ai_judge_disagrees(results):
 
 def test_wilson_matches_the_number_in_the_spec():
     assert human.wilson(130, 150) == pytest.approx([0.803, 0.912], abs=0.001)
+    # Cận dưới của 0/30 tính ra -0.0, in ra thành "-0.0%"
+    assert str(human.wilson(0, 30)) == "[0.0, 0.1135]"

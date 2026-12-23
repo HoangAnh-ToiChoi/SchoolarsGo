@@ -13,13 +13,13 @@ import json
 import random
 import sys
 from collections import defaultdict
-from math import sqrt
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from chatbot.evaluation.compare import mcnemar_p  # noqa: E402
+from chatbot.evaluation.metrics import wilson  # noqa: E402
 
 TEMPLATE = HERE / "gradePage.html"
 SEED = 20261224
@@ -92,13 +92,6 @@ def write_page(items: list[dict], run: str, baseline: str, path: Path) -> None:
     text = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     path.write_text(TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", text), encoding="utf-8")
     print(f"{len(cards)} câu → {path}")
-
-
-def wilson(right: int, total: int, z: float = 1.96) -> list[float]:
-    share, spread = right / total, z * z / total
-    middle = (share + spread / 2) / (1 + spread)
-    half = z * sqrt(share * (1 - share) / total + spread / (4 * total)) / (1 + spread)
-    return [round(middle - half, 4), round(middle + half, 4)]
 
 
 def judge_agreement(run: str, grades: dict[str, bool]) -> dict:
