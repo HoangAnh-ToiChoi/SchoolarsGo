@@ -198,7 +198,7 @@ Mỗi lát chạy được, đo được, quay lui được. Cột **Ngày** the
 
 ## 6. Tiêu chí và cách đo
 
-Chạy trong `chatbot/` nếu không ghi khác. **(mới)** là script viết ở lát 0.
+Chạy trong `chatbot/` nếu không ghi khác. **(mới)** là script viết ở lát 0; tới 11:04 ngày 23/12 đã có `factSweep`, `humanScore`, `styleCheck`, `injectionCheck`, `measureE2e` và `--lock` (092fc5a), chưa chạy với model thật. Còn `userStudy` và `ablateRewrite`.
 
 | Mã | Số trong bản tiêu chí | Tiêu chí | Ngưỡng | Lệnh |
 |---|---|---|---|---|
@@ -297,6 +297,7 @@ Không thuê máy chủ: chi phí vận hành chỉ là Groq. Trần đề xuấ
 | Hạn của chương trình học bị hiểu là hạn học bổng. Đã gặp ở MIDE (HTW Berlin) và EMLE. Đang giữ 9 mục ngoài v2, phần lớn vì trang không chắc kỳ này có học bổng | Lát 1 tách `kind`; thẻ nguồn ghi rõ hạn nào |
 | 152/315 học bổng không có hạn đã kiểm | Nói thẳng "chưa có hạn đã kiểm" kèm link; theo dõi tỷ lệ này mỗi lần cập nhật |
 | Không tìm được hạn tuyển sinh cho nhiều trường | Thẻ ghi "hạn nộp đơn vào trường có thể sớm hơn, xem trang trường" |
+| Trang web bị cào có thể chứa thẻ `</source>` giả để chen lệnh: prompt hiện chỉ làm sạch tên nguồn, chưa làm sạch nội dung | Sửa ngay sau khi khóa bộ câu; `injectionCheck` có 10 ca riêng cho kiểu này |
 | Dữ liệu v2 cũ dần vì chưa có lịch cập nhật tự động | Lát 2 lọc theo ngày lúc hỏi nên học bổng quá hạn tự biến mất; học bổng mới cần chạy lại `buildV2`, `loadV2` |
 | LoRA chạy cùng bge-m3 trên máy 8 GB làm máy swap, chữ đầu chậm | Đo RAM trước khi bật; dùng bản 0.8B; không đạt thì giữ cách đang dùng |
 | Dữ liệu LoRA do máy sinh khác cách sinh viên hỏi thật | Trộn kiểu viết, chủ dự án duyệt mẫu; đo trên câu do người khác soạn |

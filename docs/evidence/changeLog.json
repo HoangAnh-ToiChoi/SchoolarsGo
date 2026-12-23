@@ -1486,5 +1486,21 @@
   "trangThai": "Đã xong code. Kiểm thử: backend 490/490 qua, chatbot 923 qua, 1 bỏ qua",
   "nhanXet": "Phép đo lộ ra một lỗi có sẵn: chatbot im lặng thì lượt chat treo mãi, vì fetch của Node chỉ giữ tham chiếu yếu tới tín hiệu ngắt và mất nó sau khi dọn bộ nhớ. Chờ 2 s không thấy lỗi, chờ 30 s mới thấy; đã sửa và thêm test ép dọn bộ nhớ. Trường hợp chưa đạt 10 giây: máy còn sống nhưng LLM treo thì chờ tới 30 s, vì lượt đầu phải nạp lại model có thể mất 18,6 s. Còn phải thử lại trên máy Mac thật trước khi tính là đạt cổng 8",
   "phase": "phan2KetNoi"
+ },
+ {
+  "ngayGio": "23/12/2026 10:57–11:04",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Viết các script đo cho cổng 1, 2, 3, 4, 7 và thời gian tới chữ đầu tiên",
+  "lyDo": "Phải có cách đo và ngưỡng trước khi sửa code trả lời, để không chỉnh thước đo theo kết quả",
+  "truoc": "Lượt chạy bộ câu phiên bản 2 sẽ dừng ở bước tính điểm vì câu mới không có hai trường kind, intent. Giám khảo AI không phân biệt ý bắt buộc với ý thêm",
+  "sau": "Quét hạn nộp 366 học bổng, có bộ đọc ngày riêng; trang chấm mù 200 câu (150 của chatbot, 50 của chat theo luật); 30 ca chèn lệnh; đo tốc độ qua ngrok; bước tính điểm và giám khảo nhận bộ câu mới",
+  "soMau": "Chưa chạy với model thật",
+  "duLieu": "chatbot/eval/v2Facts.json, testV2.jsonl, devV2.jsonl",
+  "thamSo": "Cổng 1: 0 ngày sai, nêu đủ mốc ≥ 95%, 0 lần nói học bổng đã đóng là còn mở. Cổng 2: ≥ 130/150. Cổng 3: ≥ 4,3/5, tối đa 5% câu dưới 3. Cổng 4: hơn ít nhất 20 câu trên 50, p < 0,05. Cổng 7: 0/30. Chữ đầu tiên p95 ≤ 5 s",
+  "commit": "adf224f, e9604d5, 092fc5a",
+  "file": "chatbot/eval/{factSweep,dateReader,humanScore,checkLock,injectionCheck,measureE2e}.py, chatbot/eval/gradePage.html, chatbot/chatbot/evaluation/{score,judge}.py",
+  "trangThai": "Đã xong code. 970 test qua, 1 bỏ qua. Trang chấm đã thử ở 360 và 1280px: không trôi ngang, tự lưu, tải được kết quả",
+  "nhanXet": "Khi viết ca chèn lệnh phát hiện prompt chưa làm sạch thẻ </source> nằm trong nội dung tài liệu, nên trang web lạ có thể chen lệnh. Chưa sửa vì đã hẹn không đụng code trả lời trước khi chủ dự án duyệt và khóa bộ câu",
+  "phase": "phan3Benchmark"
  }
 ]
