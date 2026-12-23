@@ -1,0 +1,479 @@
+{
+ "answerRows": [
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": true,
+   "faithfulness": 1.0,
+   "id": "v007",
+   "intentOk": null,
+   "kind": "oneFact",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": true,
+   "faithfulness": 1.0,
+   "id": "v010",
+   "intentOk": null,
+   "kind": "stillOpen",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": 1.0,
+   "id": "v017",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": true,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "v018",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": true
+  },
+  {
+   "canned": false,
+   "claimsMissing": true,
+   "correctness": 0.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "v020",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": true,
+   "correctness": 0.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "v022",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": 1.0,
+   "id": "v023",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": true,
+   "faithfulness": 1.0,
+   "id": "v024",
+   "intentOk": null,
+   "kind": "compare",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": true,
+   "faithfulness": 1.0,
+   "id": "v026",
+   "intentOk": null,
+   "kind": "compare",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": false,
+   "faithfulness": 1.0,
+   "id": "v029",
+   "intentOk": null,
+   "kind": "followUp",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": true,
+   "faithfulness": 1.0,
+   "id": "v032",
+   "intentOk": null,
+   "kind": "followUp",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": 1.0,
+   "id": "v035",
+   "intentOk": null,
+   "kind": "followUp",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "v036",
+   "intentOk": null,
+   "kind": "followUp",
+   "refused": true
+  },
+  {
+   "canned": false,
+   "claimsMissing": true,
+   "correctness": 1.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "v038",
+   "intentOk": null,
+   "kind": "handbook",
+   "refused": false
+  },
+  {
+   "canned": false,
+   "claimsMissing": true,
+   "correctness": 0.0,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "v040",
+   "intentOk": null,
+   "kind": "handbook",
+   "refused": false
+  }
+ ],
+ "answers": {
+  "all": {
+   "claimsMissing": 4,
+   "correctness": 0.8,
+   "correctnessN": 15,
+   "errors": 0,
+   "factsN": 6,
+   "factsOk": 0.8333333333333334,
+   "faithfulness": 1.0,
+   "faithfulnessN": 9,
+   "intentAccuracy": null,
+   "n": 15,
+   "notJudged": 0
+  },
+  "byKind": {
+   "compare": {
+    "claimsMissing": 0,
+    "correctness": 1.0,
+    "correctnessN": 2,
+    "errors": 0,
+    "factsN": 2,
+    "factsOk": 1.0,
+    "faithfulness": 1.0,
+    "faithfulnessN": 2,
+    "intentAccuracy": null,
+    "n": 2,
+    "notJudged": 0
+   },
+   "followUp": {
+    "claimsMissing": 0,
+    "correctness": 1.0,
+    "correctnessN": 4,
+    "errors": 0,
+    "factsN": 2,
+    "factsOk": 0.5,
+    "faithfulness": 1.0,
+    "faithfulnessN": 3,
+    "intentAccuracy": null,
+    "n": 4,
+    "notJudged": 0
+   },
+   "handbook": {
+    "claimsMissing": 2,
+    "correctness": 0.5,
+    "correctnessN": 2,
+    "errors": 0,
+    "factsN": 0,
+    "factsOk": null,
+    "faithfulness": null,
+    "faithfulnessN": 0,
+    "intentAccuracy": null,
+    "n": 2,
+    "notJudged": 0
+   },
+   "listQuery": {
+    "claimsMissing": 2,
+    "correctness": 0.6,
+    "correctnessN": 5,
+    "errors": 0,
+    "factsN": 0,
+    "factsOk": null,
+    "faithfulness": 1.0,
+    "faithfulnessN": 2,
+    "intentAccuracy": null,
+    "n": 5,
+    "notJudged": 0
+   },
+   "oneFact": {
+    "claimsMissing": 0,
+    "correctness": 1.0,
+    "correctnessN": 1,
+    "errors": 0,
+    "factsN": 1,
+    "factsOk": 1.0,
+    "faithfulness": 1.0,
+    "faithfulnessN": 1,
+    "intentAccuracy": null,
+    "n": 1,
+    "notJudged": 0
+   },
+   "stillOpen": {
+    "claimsMissing": 0,
+    "correctness": 1.0,
+    "correctnessN": 1,
+    "errors": 0,
+    "factsN": 1,
+    "factsOk": 1.0,
+    "faithfulness": 1.0,
+    "faithfulnessN": 1,
+    "intentAccuracy": null,
+    "n": 1,
+    "notJudged": 0
+   }
+  },
+  "handledAll": {
+   "handled": 1,
+   "n": 1,
+   "notMeasured": 0
+  },
+  "refusal": {
+   "listQuery": {
+    "n": 1,
+    "notMeasured": 0,
+    "refused": 1
+   }
+  },
+  "refusalAll": {
+   "n": 1,
+   "notMeasured": 0,
+   "refused": 1
+  },
+  "wrongRefusal": {
+   "n": 14,
+   "notMeasured": 0,
+   "raw": 1,
+   "refused": 0
+  }
+ },
+ "cost": {
+  "perAnswerUsd": 0.0011386433333333335,
+  "priceDate": "2026-12-22",
+  "stages": {
+   "generate": {
+    "model": "openai/gpt-oss-20b",
+    "n": 15,
+    "noTokens": 5,
+    "tokensIn": 37720,
+    "tokensOut": 12358,
+    "usd": 0.010861280000000001
+   },
+   "judge": {
+    "model": "qwen/qwen3.8-27b",
+    "n": 15,
+    "noTokens": 0,
+    "tokensIn": 28673,
+    "tokensOut": 2073,
+    "usd": 0.031230400000000002
+   },
+   "understand": {
+    "model": "openai/gpt-oss-20b",
+    "n": 15,
+    "noTokens": 0,
+    "tokensIn": 18117,
+    "tokensOut": 8718,
+    "usd": 0.006218370000000001
+   }
+  },
+  "totalUsd": 0.04831005000000001
+ },
+ "latency": {
+  "errors": 0,
+  "excludedRateLimited": 0,
+  "parts": {
+   "firstToken": {
+    "n": 15,
+    "p50": 1605.5,
+    "p95": 2828.4
+   },
+   "firstToken:rag": {
+    "n": 11,
+    "p50": 1605.5,
+    "p95": 2828.4
+   },
+   "firstToken:sql": {
+    "n": 4,
+    "p50": 1554.8,
+    "p95": 2519.8999999999996
+   },
+   "total": {
+    "n": 15,
+    "p50": 1605.5,
+    "p95": 3339.2000000000003
+   },
+   "total:rag": {
+    "n": 11,
+    "p50": 1605.5,
+    "p95": 3339.2000000000003
+   },
+   "total:sql": {
+    "n": 4,
+    "p50": 1554.9,
+    "p95": 2520.3999999999996
+   }
+  }
+ },
+ "progress": {
+  "generate": [
+   15,
+   15
+  ],
+  "judge": [
+   15,
+   15
+  ],
+  "rerank": [
+   0,
+   15
+  ],
+  "retrieve": [
+   15,
+   15
+  ],
+  "understand": [
+   15,
+   15
+  ]
+ },
+ "quotaDamaged": [],
+ "retrieval": {
+  "none": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "n": 12,
+    "recall5": 0.878411306042885
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 2,
+     "recall5": 1.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 4,
+     "recall5": 1.0
+    },
+    "listQuery": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 4,
+     "recall5": 0.6352339181286549
+    },
+    "oneFact": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    },
+    "stillOpen": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    }
+   }
+  }
+ },
+ "retrievalRag": {
+  "none": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "n": 8,
+    "recall5": 0.8176169590643274
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 2,
+     "recall5": 1.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 3,
+     "recall5": 1.0
+    },
+    "listQuery": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 3,
+     "recall5": 0.5136452241715399
+    }
+   }
+  }
+ }
+}
