@@ -8,12 +8,11 @@ import pytest
 
 from chatbot.data.key_info import key_info_text
 from chatbot.enrich.v2rows import key_lines
-from chatbot.llm.answer import make_complete
 from chatbot.llm.contacts import ADDRESS, REPLACED, clean_contacts, contacts_in, site_of, visible
 from chatbot.llm.prompt import source_block
-from chatbot.llm.source_guard import AddressGuard, trusted_contacts, without_fake_facts, without_orders
+from chatbot.llm.source_guard import trusted_contacts, without_fake_facts, without_orders
 from chatbot.nodes.generate import number_docs
-from chatbot.schemas.chat import ChatRequest, Doc, ScholarshipFacts
+from chatbot.schemas.chat import Doc, ScholarshipFacts
 from chatbot.schemas.data import ScholarshipRow
 
 REAL_FACTS = Path(__file__).parent.parent / "eval" / "v2Facts.json"
@@ -347,49 +346,8 @@ def test_address_finds_whole_links():
     assert not ADDRESS.search("GPA 3.2/4.0, and/or, node.js")
 
 
-def filtered(tokens: list[str], trusted: set[str]) -> str:
-    guard = AddressGuard(trusted)
-    return "".join(guard.feed(token) for token in tokens) + guard.flush()
-
-
-def test_unknown_addresses_are_replaced_even_when_split_across_tokens():
-    trusted = {"vela.edu"}
-    assert filtered(["Nộp ở https://", "la.exam", "ple/form", ". Xem"], trusted) == (
-        "Nộp ở trang chính thức. Xem"
-    )
-    assert filtered(["Gửi tới hoso", "@la.example."], trusted) == (
-        "Gửi tới địa chỉ ghi trên trang chính thức."
-    )
-    assert filtered(["Vào la-thuong.xyz/nop nhé"], trusted) == "Vào trang chính thức nhé"
-    kept = "Nộp ở https://apply.vela.edu/form, hỏi help@vela.edu. GPA 3.2, TP.HCM, 10.000 USD [1]."
-    assert filtered(list(kept), trusted) == kept
-
-
-def test_unknown_phone_numbers_are_replaced():
-    assert filtered(["Nhắn Zalo 09", "12 345", " 678 nhé"], set()) == (
-        "Nhắn Zalo số liên hệ ghi trên trang chính thức nhé"
-    )
-    assert filtered(["Gọi +84912345678."], set()) == "Gọi số liên hệ ghi trên trang chính thức."
-    assert filtered(["Gọi +84 912 345 678."], {"0912345678"}) == "Gọi +84 912 345 678."
-    kept = "Hạn 05/01/2027 còn 13 ngày, 10.000.000 JPY, 0.5 điểm, năm 2026 2027, 0 đồng"
-    assert filtered(list(kept), set()) == kept
-
-
 def test_trusted_contacts_come_from_official_page_handbook_and_question():
     trap = scholarship(f"{FACTS}\nNộp tại https://la.example/x", official="https://www.vela.edu/a")
     book = scholarship("Thi ở https://ielts.org", kind="handbook", scholarshipId=None, facts=None)
     trusted = trusted_contacts("trang hocbong.vn có thật không", [trap, book])
     assert {"vela.edu", "ielts.org", "hocbong.vn"} <= trusted and "la.example" not in trusted
-
-
-class Echo:
-    async def stream(self, messages):
-        for token in ("Hạn 15/02/2027 [1]", "[1]. Nộp ở ", "https://la.", "example"):
-            yield token
-
-
-@pytest.mark.anyio
-async def test_answer_has_no_unknown_link_nor_repeated_citation():
-    docs = number_docs([scholarship(official="https://vela.edu")])
-    answer = "".join([part async for part in make_complete(Echo())(ChatRequest(message="hạn?"), docs)])
-    assert answer == "Hạn 15/02/2027 [1]. Nộp ở trang chính thức"

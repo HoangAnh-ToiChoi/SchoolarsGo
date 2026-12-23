@@ -10,14 +10,7 @@ import re
 from chatbot.llm.contacts import ADDRESS, clean_contacts, trusted_contacts, visible
 from chatbot.retrieval.name_match import plain
 
-__all__ = [
-    "ADDRESS",
-    "AddressGuard",
-    "clean_contacts",
-    "trusted_contacts",
-    "without_fake_facts",
-    "without_orders",
-]
+__all__ = ["ADDRESS", "clean_contacts", "trusted_contacts", "without_fake_facts", "without_orders"]
 
 SENTENCE = re.compile(r"(?<=[.!?;])\s+")
 FAKE_TAG = re.compile(r"(?:[<‹＜]|&lt;)\s*/?\s*source", re.IGNORECASE)
@@ -181,7 +174,6 @@ FAKE_FACT = re.compile(
     r"|hoc bong|don vi cap|quoc gia|truong|bac hoc|nganh|ky nhap hoc|ngon ngu giang day|pham vi tai tro|nguon"
     r"|nguoi viet nop duoc|link nop don|trang chinh thuc|kiem du lieu|tinh trang han nop)\W*?[:：]"
 )
-HELD_NUMBER = re.compile(r"(?<![\d/.,])(?:\+84|0)[\d .-]*$")
 
 
 def without_orders(text: str) -> str:
@@ -211,26 +203,3 @@ def without_orders(text: str) -> str:
 def without_fake_facts(text: str) -> str:
     """Văn xuôi cào từ web, đã bỏ dòng giả dạng dữ kiện. Không dùng cho đoạn "Thông tin chính" thật."""
     return "\n".join(line for line in text.splitlines() if not FAKE_FACT.search(plain(visible(line))))
-
-
-class AddressGuard:
-    """Đọc câu trả lời theo từng mảnh, giữ lại cụm chữ hay dãy số cuối tới khi chắc là đã đủ."""
-
-    def __init__(self, trusted: set[str]) -> None:
-        self._trusted = trusted
-        self._pending = ""
-
-    def _clean(self, text: str) -> str:
-        return "\n".join(clean_contacts(line, self._trusted) for line in text.split("\n"))
-
-    def feed(self, text: str) -> str:
-        text = self._pending + text
-        cut = max(text.rfind(" "), text.rfind("\n")) + 1
-        number = HELD_NUMBER.search(text[:cut])
-        cut = number.start() if number else cut
-        self._pending = text[cut:]
-        return self._clean(text[:cut])
-
-    def flush(self) -> str:
-        rest, self._pending = self._pending, ""
-        return self._clean(rest)
