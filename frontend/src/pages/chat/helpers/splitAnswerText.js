@@ -2,8 +2,9 @@ import { getAnswerLink } from './getAnswerLink';
 import { splitBoldText } from './splitBoldText';
 
 const CITATION = /^\[\d{1,2}\]$/;
-// Dấu câu đứng sau link là của câu văn, không thuộc link
-const PIECE = /(\[\d{1,2}\]|https?:\/\/[^\s<>"'()[\]]*[^\s<>"'()[\].,;:!?*])/;
+// Dấu câu đứng sau link là của câu văn, không thuộc link. Ngoặc tròn chỉ thuộc link khi đủ cặp: ".../Award_(UK)" giữ cả,
+// "(xem https://...)" thì ngoặc đóng là của câu
+const PIECE = /(\[\d{1,2}\]|https?:\/\/(?:[^\s<>"'()[\]]|\([^\s<>"'()[\]]*\))*(?:[^\s<>"'()[\].,;:!?*]|\([^\s<>"'()[\]]*\)))/;
 
 /**
  * Câu trả lời → các đoạn `{ text, bold, source, href }`.

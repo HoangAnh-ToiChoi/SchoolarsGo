@@ -307,3 +307,23 @@ test('startTurn: clientMessageId của người khác không được dùng lạ
   assert.equal(created.length, 1);
   assert.equal(inserted.length, 1);
 });
+
+test('startTurn: emoji nằm đúng chỗ cắt tiêu đề (ký tự 80) → bỏ cả emoji, không để lại nửa ký tự', async () => {
+  const { created } = fakeModel();
+
+  await chatAiService.startTurn(USER, { message: `${'a'.repeat(79)}😀 học bổng` });
+
+  assert.equal(created[0].title, 'a'.repeat(79));
+  assert.equal(created[0].title.isWellFormed(), true);
+});
+
+test('startTurn: emoji ở chỗ cắt nội dung lịch sử và tên nguồn cũng không bị cắt đôi', async () => {
+  const content = `${'b'.repeat(CHAT_AI_HISTORY_CHARS - 1)}😀`;
+  const title = `${'c'.repeat(199)}😀`;
+  fakeModel({ recent: [{ id: 'm1', role: 'assistant', content, sources: [{ title, scholarshipId: null }] }] });
+
+  const turn = await chatAiService.startTurn(USER, { conversationId: CONV, message: 'x' });
+
+  assert.equal(turn.history[0].content.isWellFormed(), true);
+  assert.equal(turn.history[0].sources[0].title, 'c'.repeat(199));
+});

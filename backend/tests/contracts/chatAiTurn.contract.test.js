@@ -158,6 +158,9 @@ test('laptop báo LLM hết hạn mức trước chữ đầu → chế độ c�
 for (const { name, events, result } of [
   { name: 'báo lỗi (sse.error.txt)', events: [['mode', 'ai'], ['step', 'understand'], ['error', { code: 'CHATBOT_INTERNAL', message: 'x' }]] },
   { name: 'đứt kết nối hoặc im lặng', events: [['mode', 'ai'], ['step', 'understand']], result: { started: true, interrupted: true } },
+  { name: 'chỉ gửi khoảng trắng', events: [['mode', 'ai'], ['step', 'understand'], ['token', ' '], ['token', '\n '], ['done', { intent: 'rag' }]] },
+  { name: 'chỉ gửi ký tự vô hình', events: [['mode', 'ai'], ['step', 'understand'], ['token', '\u200B\u2060\u00AD\u3164'], ['done', { intent: 'rag' }]] },
+  { name: 'gửi khoảng trắng rồi báo lỗi', events: [['mode', 'ai'], ['step', 'understand'], ['token', '\n'], ['error', { code: 'X' }]] },
   { name: 'xong mà không có chữ', events: [['mode', 'ai'], ['step', 'understand'], ['done', { intent: 'rag' }]] },
 ]) {
   test(`laptop ${name} trước chữ đầu → chế độ cơ bản lý do offline, không phát error`, async () => {
@@ -240,7 +243,7 @@ test('nguồn từ laptop được lọc: bỏ url javascript:, kind lạ; error
   fakeChatbot([['token', 'A'], ['sources', dirty], ['error', { code: '<b>X</b>', message: '<script>' }], ['done', { intent: 'rag' }]]);
   const stream = fakeStream();
 
-  await chatAiTurnService.run(TURN, stream, { silenceMs: 1000 });
+  await chatAiTurnService.run(TURN, stream);
 
   const sources = stream.sent.find(([event]) => event === 'sources')[1];
   assert.deepEqual(sources.map(source => source.n), [1, 4, 5, 6]);
@@ -293,21 +296,59 @@ test('đã hết lượt AI trong 24 giờ → không gọi laptop, chế độ 
 
   assert.equal(calls.length, 0);
   assert.deepEqual(stream.sent[0], ['mode', { mode: 'basic', reason: 'dailyLimit' }]);
-  assert.match(CHAT_AI_BASIC_GUIDE.dailyLimit, /60 câu trả lời AI trong 24 giờ/);
+  assert.match(CHAT_AI_BASIC_GUIDE.dailyLimit, /60 lượt hỏi AI trong 24 giờ/);
 });
 
-test('60 lượt laptop đã nhận trong 24 giờ thì hết lượt, kể cả lượt bị ngắt trước chữ đầu tiên hay hội thoại đã xóa', async () => {
+test('60 lượt laptop đã nhận trong 24 giờ thì hết lượt, kể cả lượt người dùng tự ngắt trước chữ đầu tiên hay hội thoại đã xóa', async () => {
   fakeModel();
   const calls = fakeChatbot([['mode', 'ai'], ['step', 'understand']], { started: true, interrupted: true });
   chatRef.current = { chat: async () => 'Trả lời cơ bản' };
   const turn = { ...TURN, userId: 'u-hay-ngat' };
-  for (let i = 0; i < 60; i += 1) await chatAiTurnService.run(turn, fakeStream());
+  const closed = { ...fakeStream(), signal: AbortSignal.abort() };
+  for (let i = 0; i < 60; i += 1) await chatAiTurnService.run(turn, closed);
   const stream = fakeStream();
 
   await chatAiTurnService.run(turn, stream);
 
   assert.equal(calls.length, 60);
   assert.deepEqual(stream.sent[0], ['mode', { mode: 'basic', reason: 'dailyLimit' }]);
+});
+
+test('lượt laptop hỏng trước chữ đầu tiên không trừ vào 60 lượt của người dùng', async () => {
+  fakeModel();
+  const calls = fakeChatbot([['mode', 'ai'], ['error', { code: 'CHATBOT_INTERNAL', message: 'x' }]]);
+  chatRef.current = { chat: async () => 'Trả lời cơ bản' };
+  const turn = { ...TURN, userId: 'u-laptop-hong' };
+  for (let i = 0; i < 60; i += 1) await chatAiTurnService.run(turn, fakeStream());
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(turn, stream);
+
+  assert.equal(calls.length, 61);
+  assert.deepEqual(stream.sent.at(-3), ['mode', { mode: 'basic', reason: 'offline' }]);
+});
+
+test('khoảng trắng đầu câu trả lời gửi cùng chữ đầu tiên, không mất ký tự nào', async () => {
+  const saved = fakeModel();
+  fakeChatbot([['mode', 'ai'], ['token', '\n'], ['token', 'Chào'], ['token', ' '], ['token', 'bạn'], ['done', { intent: 'greeting' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  const tokens = stream.sent.filter(([event]) => event === 'token').map(([, data]) => data);
+  assert.deepEqual(tokens, ['\nChào', ' ', 'bạn']);
+  assert.equal(saved[0].content, '\nChào bạn');
+});
+
+test('đã có done rồi kết nối mới đứt → câu trả lời đủ, không ghi là dở dang', async () => {
+  const saved = fakeModel();
+  fakeChatbot([['mode', 'ai'], ['token', 'Đủ câu.'], ['done', { intent: 'rag' }]], { started: true, interrupted: true });
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.deepEqual(stream.sent.map(([event]) => event), ['mode', 'token', 'done']);
+  assert.equal(saved[0].incomplete, false);
 });
 
 test('lượt cũ hơn 24 giờ không tính nữa', () => {

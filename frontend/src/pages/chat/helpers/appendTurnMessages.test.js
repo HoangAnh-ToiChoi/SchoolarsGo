@@ -39,3 +39,15 @@ test('thử lại cùng clientMessageId: không thêm lại câu hỏi, chỉ n�
   assert.deepEqual(retried.messages.map((m) => m.role), ['user', 'assistant', 'assistant']);
   assert.equal(retried.messages[0].id, 'local-q-k1');
 });
+
+test('thử lại sau khi hội thoại đã tải lại từ server: nhận ra câu hỏi qua client_message_id', () => {
+  const previous = { id: 'c1', title: 'x', messages: [{ id: 'm1', client_message_id: 'k1', role: 'user', content: 'x' }] };
+  const result = appendTurnMessages(previous, { conversationId: 'c1', question: 'x', clientMessageId: 'k1', draft, now });
+
+  assert.deepEqual(result.messages.map((m) => m.id), ['m1', 'm2']);
+});
+
+test('tiêu đề tạm không cắt đôi emoji ở ký tự 80', () => {
+  const question = `${'a'.repeat(79)}😀 học bổng`;
+  assert.equal(appendTurnMessages(undefined, { conversationId: 'c1', question, draft, now }).title, 'a'.repeat(79));
+});

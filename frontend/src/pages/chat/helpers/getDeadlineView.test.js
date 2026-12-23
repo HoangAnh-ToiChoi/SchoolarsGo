@@ -51,9 +51,22 @@ test('mở lại hội thoại cũ sau hạn → thẻ chuyển sang đã hết 
   assert.deepEqual(later.lines, ['15/01/2027 (hạn học bổng), đã qua']);
 });
 
-test('còn mốc chưa rõ ngày thì không tự kết luận là đã hết hạn', () => {
+test('mốc có ngày đã qua hết mà còn đợt chưa rõ ngày → không ghi còn nhận, cũng không kết luận đã đóng', () => {
   const source = { deadlineState: 'open', deadlines: [scholarship('2026-10-01'), scholarship(null, 'đợt 2 khoảng tháng 3')] };
+  assert.equal(getDeadlineView(source, TODAY).label, 'Đã qua hạn gần nhất, chưa rõ đợt sau');
+  assert.equal(getDeadlineView(source, '2026-10-01').label, 'Còn nhận hồ sơ');
+});
+
+test('chỉ có mốc chưa rõ ngày → giữ tình trạng chatbot gửi', () => {
+  const source = { deadlineState: 'open', deadlines: [scholarship(null, 'quanh năm')] };
   assert.equal(getDeadlineView(source, TODAY).label, 'Còn nhận hồ sơ');
+});
+
+test('backend bớt mốc vì quá nhiều → ghi rõ còn mấy mốc, và không kết luận đã đóng khi các mốc hiện ra đã qua', () => {
+  const source = { deadlineState: 'open', deadlines: [scholarship('2027-01-15')], hiddenDeadlines: 2 };
+  assert.deepEqual(getDeadlineView(source, TODAY).lines, ['15/01/2027 (hạn học bổng)', 'Còn 2 mốc khác, xem trang chính thức']);
+  assert.equal(getDeadlineView(source, TODAY).label, 'Còn nhận hồ sơ');
+  assert.equal(getDeadlineView(source, '2027-01-16').label, 'Đã qua hạn gần nhất, chưa rõ đợt sau');
 });
 
 test('hạn học bổng còn mà hạn trường đã qua hết → có cảnh báo', () => {

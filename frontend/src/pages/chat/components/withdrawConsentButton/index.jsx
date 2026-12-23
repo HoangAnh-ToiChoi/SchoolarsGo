@@ -16,7 +16,7 @@ export default function WithdrawConsentButton({ disabled }) {
 
   return (
     <>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} disabled={disabled}>
+      <Button type="button" variant="ghost" onClick={() => setOpen(true)} disabled={disabled}>
         Rút lại đồng ý
       </Button>
       <Dialog open={open} onOpenChange={(next) => !next && close()} dismissible={!isPending} className="max-w-lg">
