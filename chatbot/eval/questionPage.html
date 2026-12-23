@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Duyệt câu đo chatbot</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #3f3f46; background: #f6f6f8; }
+  header { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid #dcdce3; padding: 10px 16px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; max-width: 860px; margin: auto; }
+  h1 { font-size: 18px; margin: 0; flex: 1 1 180px; }
+  main { max-width: 860px; margin: 16px auto; padding: 0 16px 60px; }
+  button, select { font: inherit; min-height: 40px; border: 1px solid #c9c9d3; background: #fff; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+  button.main { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+  :focus-visible { outline: 3px solid #a5a0f5; outline-offset: 1px; }
+  article { background: #fff; border: 1px solid #dcdce3; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  article.done { border-left: 5px solid #067647; }
+  article.bad { border-left: 5px solid #b42318; }
+  .group { font-size: 19px; margin: 28px 0 0; }
+  .meta { color: #63636e; font-size: 14px; margin: 0 0 4px; }
+  .question { font-size: 18px; font-weight: 600; margin: 0 0 8px; overflow-wrap: anywhere; }
+  .history { border-left: 3px solid #dcdce3; margin: 0 0 8px; padding: 0 0 0 12px; color: #63636e; }
+  .history p { margin: 2px 0; }
+  h3 { font-size: 14px; margin: 10px 0 2px; color: #63636e; font-weight: 600; }
+  ul { margin: 0; padding-left: 20px; }
+  article li, .history p { overflow-wrap: anywhere; }
+  .answer { white-space: pre-line; margin: 0; overflow-wrap: anywhere; }
+  .note { color: #b42318; margin: 8px 0 0; font-size: 14px; }
+  a { color: #4338ca; overflow-wrap: anywhere; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+  .pick button[aria-pressed="true"] { background: #3f3f46; border-color: #3f3f46; color: #fff; }
+  textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #c9c9d3; border-radius: 8px; min-height: 44px; }
+  .warn { color: #b42318; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Duyệt câu đo chatbot</h1>
+  <span id="progress" role="status"></span>
+  <select id="view" aria-label="Lọc câu">
+    <option value="all">Tất cả</option>
+    <option value="open">Chưa duyệt</option>
+    <option value="doubt">Có ghi chú cần xem kỹ</option>
+    <option value="fix">Cần sửa hoặc bỏ</option>
+  </select>
+  <button id="copy">Chép kết quả</button>
+  <button id="save" class="main">Tải kết quả</button>
+</div></header>
+<main>
+  <details open><summary>Cách duyệt</summary><ul id="guide"></ul></details>
+  <div id="list"></div>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const { name, items, guide, verdicts } = JSON.parse(document.getElementById("data").textContent);
+const KEY = `questions:${name}`;
+let saved = {};
+let canStore = true;
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { canStore = false; }
+
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function bullets(lines) {
+  const list = make("ul");
+  list.append(...lines.map((line) => make("li", line)));
+  return list;
+}
+
+const verdictOf = (item) => (saved[item.id] || {}).verdict || "";
+const needsNote = (entry) => entry.verdict === verdicts[1] && !(entry.note || "").trim();
+
+function progress() {
+  const done = items.filter(verdictOf).length;
+  const kept = canStore ? "tự lưu" : "trình duyệt không cho lưu, đừng đóng trang";
+  document.getElementById("progress").textContent = `Đã duyệt ${done}/${items.length} · ${kept}`;
+}
+
+function card(item) {
+  const entry = saved[item.id] || {};
+  const box = make("article");
+  box.append(make("p", `${item.id} · ${item.set}`, "meta"));
+  if (item.history.length) {
+    const talk = make("div", "", "history");
+    talk.append(...item.history.map((turn) => make("p", `${turn.role === "user" ? "Sinh viên" : "Chatbot"}: ${turn.content}`)));
+    box.append(talk);
+  }
+  box.append(make("p", item.question, "question"));
+  if (item.rewritten) box.append(make("h3", "Câu viết lại đầy đủ"), make("p", item.rewritten, "answer"));
+  box.append(make("h3", "Trả lời đúng phải có"), bullets(item.mustHave));
+  if (item.niceToHave.length) box.append(make("h3", "Có thêm thì tốt, thiếu không trừ"), bullets(item.niceToHave));
+  box.append(make("h3", "Câu trả lời mẫu"), make("p", item.answer, "answer"));
+  if (item.sources.length) {
+    const list = make("ul");
+    for (const source of item.sources) {
+      const row = make("li");
+      if (/^https?:\/\//.test(source.url)) {
+        const link = make("a", source.title);
+        link.href = source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+        row.append(link);
+      } else row.append(source.title);
+      list.append(row);
+    }
+    box.append(make("h3", item.more ? `Học bổng liên quan (${item.sources.length} trong ${item.sources.length + item.more})` : "Học bổng liên quan"), list);
+  }
+  if (item.note) box.append(make("p", `Cần xem kỹ: ${item.note}`, "note"));
+
+  const pick = make("div", "", "pick");
+  const note = make("textarea");
+  const warn = make("p", "Ghi chỗ cần sửa vào ô bên trên.", "warn");
+  function paint() {
+    for (const button of pick.children) button.setAttribute("aria-pressed", String(button.textContent === entry.verdict));
+    warn.hidden = !needsNote(entry);
+    box.className = !entry.verdict ? "" : entry.verdict === verdicts[0] ? "done" : "bad";
+    progress();
+  }
+  function store() {
+    saved[item.id] = entry;
+    if (canStore) localStorage.setItem(KEY, JSON.stringify(saved));
+    paint();
+  }
+  for (const verdict of verdicts) {
+    const button = make("button", verdict);
+    button.onclick = () => { entry.verdict = entry.verdict === verdict ? "" : verdict; store(); };
+    pick.append(button);
+  }
+  note.placeholder = "Ghi chú hoặc chỗ cần sửa";
+  note.setAttribute("aria-label", `Ghi chú cho câu ${item.id}`);
+  note.value = entry.note || "";
+  note.oninput = () => { entry.note = note.value; store(); };
+  box.append(pick, note, warn);
+  paint();
+  return box;
+}
+
+const VIEWS = {
+  all: () => true,
+  open: (item) => !verdictOf(item),
+  doubt: (item) => Boolean(item.note),
+  fix: (item) => Boolean(verdictOf(item)) && verdictOf(item) !== verdicts[0],
+};
+
+function draw() {
+  const shown = items.filter(VIEWS[document.getElementById("view").value]);
+  const nodes = [];
+  shown.forEach((item, index) => {
+    if (index === 0 || shown[index - 1].group !== item.group) nodes.push(make("h2", item.group, "group"));
+    nodes.push(card(item));
+  });
+  document.getElementById("list").replaceChildren(...(nodes.length ? nodes : [make("p", "Không có câu nào trong mục này.")]));
+  progress();
+}
+
+const result = () => JSON.stringify(items.map((item) => ({ id: item.id, verdict: "", note: "", ...saved[item.id] })), null, 1);
+document.getElementById("guide").append(...guide.map((line) => make("li", line)));
+document.getElementById("view").onchange = draw;
+document.getElementById("save").onclick = () => {
+  const link = make("a");
+  link.href = URL.createObjectURL(new Blob([result()], { type: "application/json" }));
+  link.download = `${name}-ketQua.json`;
+  link.click();
+};
+document.getElementById("copy").onclick = async (event) => {
+  const button = event.target;
+  try { await navigator.clipboard.writeText(result()); button.textContent = "Đã chép"; }
+  catch { button.textContent = "Không chép được, bấm Tải kết quả"; }
+  setTimeout(() => { button.textContent = "Chép kết quả"; }, 2500);
+};
+draw();
+</script>
+</body>
+</html>

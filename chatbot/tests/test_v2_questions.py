@@ -1,0 +1,96 @@
+"""Bộ câu đo của phiên bản 2: luật kiểm, trang duyệt, kiểm văn phong."""
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+EVAL = Path(__file__).resolve().parents[1] / "eval"
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(name, EVAL / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+checker, reviewer, style = load("checkV2Questions"), load("reviewV2Questions"), load("styleCheck")
+
+ROW = {
+    "title": "Học bổng A", "country": "Japan", "state": "open", "degree": "Any", "deadline": "2027-01-31",
+    "currency": None, "amount": None, "min_ielts": 6.5, "min_gpa": None,
+    "key_info": "Hạn nộp: 15/01/2027 (vòng 1)",
+}  # fmt: skip
+ITEM = {
+    "id": "t001", "split": "test", "category": "oneFact", "question": "hạn nộp A", "history": [],
+    "scholarshipIds": ["a"], "mustHave": ["hạn 15/01/2027"], "niceToHave": [], "answer": "", "note": "",
+    "facts": [{"scholarshipId": "a", "field": "min_ielts", "value": 6.5}], "expectRefusal": False,
+    "asOf": "2026-12-23",
+}  # fmt: skip
+
+
+def test_committed_questions_match_the_facts():
+    assert checker.main() == 0
+
+
+def test_item_errors():
+    assert checker.check_item(ITEM, {"a": ROW}) == []
+    wrong = {**ITEM, "mustHave": ["hạn 16/01/2027"], "facts": [{**ITEM["facts"][0], "value": 7}]}
+    assert len(checker.check_item(wrong, {"a": ROW})) == 2
+    assert "id lạ" in checker.check_item({**ITEM, "scholarshipIds": ["b"]}, {"a": ROW})[0]
+
+
+def test_list_answer_is_recomputed():
+    item = {**ITEM, "category": "listQuery", "facts": [], "filter": {"country": "Japan", "degree": "PhD"}}
+    assert checker.check_item(item, {"a": ROW}) == []
+    assert checker.check_item(item, {"a": ROW, "b": ROW})
+
+
+def test_same_scholarship_or_question_in_both_sets_is_an_error():
+    errors = checker.check_sets([ITEM, {**ITEM, "id": "v001", "split": "dev"}], old=[])
+    assert any("cả hai bộ" in error for error in errors)
+    assert any("gần trùng" in error for error in errors)
+
+
+def test_verdicts_mark_and_drop():
+    items = [{"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}]
+    verdicts = {"a": {"verdict": "Đúng"}, "b": {"verdict": "Bỏ câu này"}, "c": {"verdict": "Cần sửa"}}
+    kept = reviewer.apply_verdicts(items, verdicts)
+    assert [(item["id"], item["reviewed"]) for item in kept] == [("a", True), ("c", False), ("d", False)]
+    with pytest.raises(SystemExit):
+        reviewer.apply_verdicts(items, {"a": {"verdict": "Ừ"}})
+
+
+def test_page_escapes_markup(tmp_path, monkeypatch):
+    row = {**ROW, "fullId": "a", "title": "</script><b>x", "public_url": None, "source_url": "https://a.vn"}
+    (tmp_path / "v2Facts.json").write_text(json.dumps({"scholarships": [row]}), encoding="utf-8")
+    for name in reviewer.SPLITS.values():
+        (tmp_path / name).write_text(json.dumps(ITEM) + "\n", encoding="utf-8")
+    monkeypatch.setattr(reviewer, "HERE", tmp_path)
+    reviewer.write_page(tmp_path / "page.html")
+    page = (tmp_path / "page.html").read_text(encoding="utf-8")
+    assert "</script><b>x" not in page and "\\u003c/script>" in page
+
+
+@pytest.mark.parametrize(
+    ("answer", "key"),
+    [
+        ("Hạn nộp là 01/02/2027【1】.", "leftover"),
+        ("| Tên | Hạn |\n|---|---|", "brokenTable"),
+        ("The deadline for this scholarship is 1 February 2027, apply through the portal.", "englishAnswer"),
+        ("Dựa trên thông tin được cung cấp, hạn nộp là 01/02/2027.", "hedgeOpening"),
+    ],
+)  # fmt: skip
+def test_style_problems(answer, key):
+    assert style.check(answer, "hạn nộp khi nào")[key]
+
+
+def test_clean_answers_pass():
+    question = "han nop khi nao"
+    for answer in (
+        "Hạn nộp là 01/02/2027 [1].",
+        "Erasmus Mundus Global Markets and Local Creativities: hạn nộp 01/02/2027, bạn xem trang chính thức.",
+    ):
+        assert not any(style.check(answer, question).values())
