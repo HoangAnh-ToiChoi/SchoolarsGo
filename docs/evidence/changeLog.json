@@ -1470,5 +1470,21 @@
   "trangThai": "Đã sửa code, chưa dựng lại v2",
   "nhanXet": "Có hiệu lực ở lần dựng v2 kế tiếp, sau khi có kết quả gán nhãn",
   "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 10:46–10:56",
+  "giaiDoan": "Kết nối",
+  "thayDoi": "Cổng 8: chatbot hỏng trước chữ đầu tiên thì trả lời bằng chế độ cơ bản, kèm nhãn báo",
+  "lyDo": "Tiêu chí đã duyệt: máy tắt hoặc hỏng thì về chế độ cơ bản trong tối đa 10 giây",
+  "truoc": "Chờ sự kiện đầu 30 s. Chatbot báo lỗi hoặc đứt kết nối sau khi đã nhận câu hỏi thì người dùng chỉ thấy dòng báo lỗi. /health luôn báo sẵn sàng",
+  "sau": "Thời gian tới câu trả lời cơ bản: tắt chatbot 4 ms; ngrok báo tắt 15 ms; nhận kết nối nhưng không trả lời 8,0 s; chatbot báo lỗi 15 ms; đứt kết nối 0,1 s; im lặng sau khi bắt đầu 8,0 s. /health báo chưa sẵn sàng khi Postgres hoặc Qdrant hỏng, trống",
+  "soMau": "6 kiểu hỏng, mỗi kiểu chạy 1 lần",
+  "duLieu": "Chatbot giả trên cùng máy, database giả; chưa đo trên máy Mac thật qua ngrok",
+  "thamSo": "8 s không nhận byte nào; 30 s không có sự kiện mới; chatbot gửi ping mỗi 2 s; /health kiểm tối đa mỗi 10 s, chờ tối đa 3 s",
+  "commit": "759f6d8, bf383cd, 9245a1a (feat/chatAiFallback); 4c60ca0, 7cfd5e7 (feat/chatbotV2)",
+  "file": "backend/src/services/chatbotClient.service.js, backend/src/services/chatAiTurn.service.js, chatbot/chatbot/api/sse.py, chatbot/chatbot/retrieval/readiness.py",
+  "trangThai": "Đã xong code. Kiểm thử: backend 490/490 qua, chatbot 923 qua, 1 bỏ qua",
+  "nhanXet": "Phép đo lộ ra một lỗi có sẵn: chatbot im lặng thì lượt chat treo mãi, vì fetch của Node chỉ giữ tham chiếu yếu tới tín hiệu ngắt và mất nó sau khi dọn bộ nhớ. Chờ 2 s không thấy lỗi, chờ 30 s mới thấy; đã sửa và thêm test ép dọn bộ nhớ. Trường hợp chưa đạt 10 giây: máy còn sống nhưng LLM treo thì chờ tới 30 s, vì lượt đầu phải nạp lại model có thể mất 18,6 s. Còn phải thử lại trên máy Mac thật trước khi tính là đạt cổng 8",
+  "phase": "phan2KetNoi"
  }
 ]
