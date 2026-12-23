@@ -55,3 +55,19 @@ test('emoji nằm ở chỗ cắt tên nguồn → không để lại nửa ký 
   const { title } = toSource([], { title: `${'a'.repeat(199)}😀` });
   assert.equal(title, 'a'.repeat(199));
 });
+
+test('quá nhiều mốc → hạn học bổng còn nộp được không bị hạn trường hay mốc chưa rõ ngày đẩy ra', () => {
+  const admissions = Array.from({ length: CHAT_AI_SOURCE_DEADLINES }, (_, i) => inDays(i + 1));
+  const undated = Array.from({ length: CHAT_AI_SOURCE_DEADLINES }, (_, i) => ({ ...inDays(0), date: null, note: `đợt ${i}` }));
+  const award = { ...inDays(200), kind: 'scholarship' };
+
+  assert.equal(daysOf(toSource([...admissions, award])).includes(award.date), true);
+  assert.equal(daysOf(toSource([...undated, award])).includes(award.date), true);
+});
+
+test('ngày không có thật (30/02, tháng 13) → coi như không có ngày, giữ ghi chú nếu có', () => {
+  const source = toSource([{ ...inDays(1), date: '2027-02-30', note: 'cuối tháng 2' }, { ...inDays(1), date: '2027-13-01' }], { checkedAt: '2027-02-31' });
+
+  assert.deepEqual(source.deadlines, [{ date: null, kind: 'admission', appliesTo: '', note: 'cuối tháng 2' }]);
+  assert.equal(source.checkedAt, null);
+});

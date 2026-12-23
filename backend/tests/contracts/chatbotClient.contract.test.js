@@ -332,7 +332,15 @@ test('hạn chờ: laptop chậm nhưng còn ping, chữ đầu tiên ở giây 
   assert.deepEqual(events.map(([event]) => event), ['mode', 'token', 'done']);
 });
 
-test('hạn chờ: thời gian xếp hàng không tính vào 30 s', async () => {
+test('hạn chờ: chữ đầu tiên đã tới thì chờ im lặng 8 s, không cắt sớm câu đang viết', async () => {
+  handler = scriptHandler([[6, 'event: token\ndata: "Đang "\n\n'], [12, 'event: token\ndata: "viết"\n\n'], [13, 'event: done\ndata: {}\n\n']]);
+
+  const { result } = await collect({ limits: scaledLimits(SPEED) });
+
+  assert.deepEqual(result, { started: true, interrupted: false });
+});
+
+test('hạn chờ: mỗi lần đổi vị trí trong hàng đợi thì tính lại 30 s', async () => {
   const queue = position => `event: queue\ndata: {"position":${position}}\n\n`;
   const events = [[1, queue(2)], [20, queue(1)], [40, step('understand')], [60, 'event: token\ndata: "x"\n\n'], [61, 'event: done\ndata: {}\n\n']];
   handler = scriptHandler([...pingsUntil(60), ...events].sort(([a], [b]) => a - b));

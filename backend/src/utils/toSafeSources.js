@@ -14,8 +14,12 @@ const SAFE_URL = /^(https?:\/\/|\/(?!\/))/i;
 const EXTERNAL_URL = /^https?:\/\//i;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+// Ngày phải có thật: '2027-02-30' đúng dạng nhưng làm hỏng trang khi định dạng
 function toDay(value) {
-  return typeof value === 'string' && DAY.test(value) ? value : null;
+  if (typeof value !== 'string' || !DAY.test(value)) return null;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  const isReal = !Number.isNaN(time) && new Date(time).toISOString().startsWith(value);
+  return isReal ? value : null;
 }
 
 function toText(value) {
@@ -46,14 +50,21 @@ function toDeadlines(item) {
   };
 }
 
-// Quá nhiều mốc thì bỏ mốc đã qua trước (cũ nhất trước), rồi tới mốc xa nhất; giữ nguyên thứ tự chatbot gửi
+// Quá nhiều mốc thì giữ theo thứ tự: hạn học bổng còn nộp được, hạn trường còn nộp được (gần trước), mốc chưa rõ ngày,
+// mốc đã qua (mới trước). Kết quả vẫn theo thứ tự chatbot gửi
 function keepUsefulDeadlines(entries) {
   if (entries.length <= CHAT_AI_SOURCE_DEADLINES) return entries;
   const today = vnToday();
-  const isPast = ({ date }) => Boolean(date) && date < today;
-  const upcoming = entries.filter(entry => !isPast(entry)).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
-  const past = entries.filter(isPast).sort((a, b) => b.date.localeCompare(a.date));
-  const kept = new Set([...upcoming, ...past].slice(0, CHAT_AI_SOURCE_DEADLINES));
+  const dated = entries.filter(({ date }) => date).sort((a, b) => a.date.localeCompare(b.date));
+  const upcoming = dated.filter(({ date }) => date >= today);
+  const past = dated.filter(({ date }) => date < today).reverse();
+  const ranked = [
+    ...upcoming.filter(({ kind }) => kind === 'scholarship'),
+    ...upcoming.filter(({ kind }) => kind !== 'scholarship'),
+    ...entries.filter(({ date }) => !date),
+    ...past,
+  ];
+  const kept = new Set(ranked.slice(0, CHAT_AI_SOURCE_DEADLINES));
 
   return entries.filter(entry => kept.has(entry));
 }

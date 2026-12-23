@@ -159,6 +159,7 @@ for (const { name, events, result } of [
   { name: 'báo lỗi (sse.error.txt)', events: [['mode', 'ai'], ['step', 'understand'], ['error', { code: 'CHATBOT_INTERNAL', message: 'x' }]] },
   { name: 'đứt kết nối hoặc im lặng', events: [['mode', 'ai'], ['step', 'understand']], result: { started: true, interrupted: true } },
   { name: 'chỉ gửi khoảng trắng', events: [['mode', 'ai'], ['step', 'understand'], ['token', ' '], ['token', '\n '], ['done', { intent: 'rag' }]] },
+  { name: 'chỉ gửi ký tự vô hình', events: [['mode', 'ai'], ['step', 'understand'], ['token', '\u200B\u2060\u00AD\u3164'], ['done', { intent: 'rag' }]] },
   { name: 'gửi khoảng trắng rồi báo lỗi', events: [['mode', 'ai'], ['step', 'understand'], ['token', '\n'], ['error', { code: 'X' }]] },
   { name: 'xong mà không có chữ', events: [['mode', 'ai'], ['step', 'understand'], ['done', { intent: 'rag' }]] },
 ]) {
