@@ -49,6 +49,8 @@ COUNTRIES = {
     "thái lan": "Thailand", "lào": "Laos",
 }  # fmt: skip
 TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|ref|mc_\w+)$", re.IGNORECASE)
+# Như TRACKING nhưng không tính "ref": có trang dùng tham số này để mở đúng nội dung
+PERSONAL = re.compile(r"^(?:utm_\w+|fbclid|gclid|mc_\w+)(?:=|$)", re.IGNORECASE)
 VI_DATE = re.compile(r"\b(\d{1,2})\s*(?:/|-|\.|tháng)\s*(\d{1,2})\s*(?:/|-|\.|năm)\s*(20\d\d)\b")
 
 
@@ -114,6 +116,13 @@ def canonical_url(url: str | None) -> str | None:
     host = parts.netloc.lower().removeprefix("www.")
     query = urlencode([(k, v) for k, v in parse_qsl(parts.query) if not TRACKING.match(k)])
     return urlunsplit(("https", host, parts.path.rstrip("/") or "/", query, ""))
+
+
+def without_tracking(url: str) -> str:
+    """Link cho người bấm: chỉ bỏ tham số theo dõi, phần còn lại giữ nguyên từng chữ."""
+    head, mark, query = url.partition("?")
+    kept = [part for part in query.split("&") if not PERSONAL.match(part)]
+    return f"{head}?{'&'.join(kept)}" if mark and kept else head
 
 
 def gpa_on_four(value: float, scale: float | None) -> float | None:

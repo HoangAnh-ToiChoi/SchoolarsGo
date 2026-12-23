@@ -3,6 +3,7 @@
 import json
 import uuid
 from datetime import date
+from pathlib import Path
 
 import psycopg
 import pytest
@@ -22,6 +23,7 @@ from chatbot.retrieval.sql_tools import run_tool
 from chatbot.schemas.chat import Filters, Understanding
 
 TODAY = date(2026, 12, 23)
+FACTS = Path(__file__).parents[1] / "eval/v2Facts.json"
 OLD_ID, NEW_ID = str(uuid.UUID(int=1)), str(uuid.UUID(int=2))
 OLD = {
     "id": OLD_ID, "slug": "alba", "title": "Alba 2026", "country": "Sweden", "degree": "Master",
@@ -281,3 +283,88 @@ def test_hiding_one_of_two_duplicates_keeps_the_other():
     for hidden, kept in ((OLD_ID, NEW_ID), (NEW_ID, OLD_ID)):
         built = build_rows({}, [], pair, {}, TODAY, {hidden: "trùng"})
         assert [row.id for row in built["rows"]] == [kept] and built["waiting"] == [hidden]
+
+
+def fix(deadlines: list[dict], **more) -> dict:
+    return {"deadlines": deadlines, "sources": ["https://uni.example/a"], "checkedAt": "2026-12-24", **more}
+
+
+def fixed_row(change: dict, record: dict | None = None, old: dict | None = None):
+    """Dựng đúng một học bổng có mục sửa hạn, đi hết đường của buildV2."""
+    from chatbot.cli.build_v2 import build_rows
+
+    link = {"status": "approved", "value": "https://uni.example/a?utm_source=chat&id=7", "sources": []}
+    days = {"status": "approved", "value": [{"date": "2026-10-01", "appliesTo": ""}], "sources": []}
+    record = record or {
+        "scholarshipId": OLD_ID, "title": "Vela Award", "provider": None, "country": "Japan",
+        "recurring": None, "texts": {}, "fields": {"officialUrl": link, "deadlines": days},
+    }  # fmt: skip
+    new = [] if old else [record]
+    built = build_rows({OLD_ID: old} if old else {}, [record] if old else [], new, {}, TODAY,
+                       admissions={OLD_ID: [{"date": "2026-11-01", "appliesTo": "", "note": ""}]},
+                       fixes={OLD_ID: change})  # fmt: skip
+    (row,) = built["rows"]
+    return row
+
+
+def test_a_deadline_fix_replaces_the_approved_dates_and_keeps_both_groups():
+    row = fixed_row(
+        fix([{"date": "2026-12-08", "appliesTo": "khóa A"}, {"date": "2027-01-06", "appliesTo": "khóa B"}])
+    )
+    assert (row.deadline, row.deadline_checked_at) == ("2027-01-06", "2026-12-24")
+    assert "Hạn nộp: 08/12/2026 (khóa A); 06/01/2027 (khóa B)" in row.key_info
+    assert "01/10/2026" not in row.key_info
+    # Người chưa đọc lại phần sửa này nên bản ghi không còn được coi là người duyệt hết
+    assert "Kiểm dữ liệu: máy" in row.key_info
+    assert "Kiểm dữ liệu" not in fixed_row(fix([], decidedBy="owner")).key_info
+    # Link cho người bấm không mang tham số theo dõi, tham số khác giữ nguyên
+    assert row.source_url == "https://uni.example/a?id=7"
+
+
+def test_a_round_closed_without_a_date_is_not_shown_as_open():
+    from chatbot.retrieval.deadlines import facts_of
+
+    row = fixed_row(fix([{"date": None, "note": "Nhận hồ sơ 17/9 tới 17/10"}], closed=True))
+    assert row.deadline is None and "Hạn nộp: kỳ gần nhất đã đóng; chưa có hạn của kỳ sau" in row.key_info
+    columns = row.model_dump() | {"deadline": None, "deadline_checked_at": date(2026, 12, 24)}
+    facts = facts_of(columns, TODAY)
+    assert facts.state == "reopening" and facts.deadlines[-1].note == "Nhận hồ sơ 17/9 tới 17/10"
+
+
+def test_school_dates_and_notes_of_a_fix_do_not_keep_the_award_open():
+    school = {"date": "2027-02-01", "appliesTo": "", "kind": "admission", "note": "Nộp trước"}
+    row = fixed_row(fix([school, {"date": None, "note": "Xét cùng đơn nhập học"}]))
+    assert row.deadline is None and "Hạn nộp: Xét cùng đơn nhập học" in row.key_info
+    kinds = [(entry.date, entry.kind) for entry in row.deadlines]
+    assert kinds == [("2026-11-01", "admission"), ("2027-02-01", "admission"), (None, "scholarship")]
+
+
+def test_a_later_date_on_the_official_page_brings_back_an_award_v1_switched_off():
+    old = {**OLD, "deadline": "2026-11-29", "is_active": False}
+    bare = {"scholarshipId": OLD_ID, "title": "Alba 2026", "fields": {}}
+    row = fixed_row(fix([{"date": "2027-01-13", "appliesTo": "cử nhân"}]), bare, old)
+    assert row.is_active and row.deadline == "2027-01-13" and "Kiểm dữ liệu" not in row.key_info
+    ended = fixed_row(fix([{"date": "2026-12-01", "appliesTo": ""}]), bare, old)
+    assert not ended.is_active and ended.deadline == "2026-12-01"
+
+
+def test_dates_for_europeans_only_never_keep_an_award_open():
+    days = [{"date": "2026-12-01", "appliesTo": "Non-EU"}, {"date": "2027-03-01", "appliesTo": "EU/EEA"}]
+    assert last_deadline({"deadlines": days}) == "2026-12-01"
+    assert last_deadline({"deadlines": days[1:]}) == "2027-03-01"
+
+
+def test_deadline_fixes_file_is_ready_to_build():
+    from chatbot.cli.crawl_pages import OUT
+
+    fixes = json.loads((OUT / "deadlineFixes.json").read_text(encoding="utf-8"))
+    known = {record["fullId"] for record in json.loads(FACTS.read_text(encoding="utf-8"))["scholarships"]}
+    hold = json.loads((OUT / "v2Hold.json").read_text(encoding="utf-8"))
+    assert fixes and fixes.keys() <= known and not fixes.keys() & hold.keys()
+    for item in fixes.values():
+        assert item["why"] and item["checkedAt"] and all(url.startswith("http") for url in item["sources"])
+        assert item["sources"] and (item["deadlines"] or item["closed"])
+        for entry in item["deadlines"]:
+            # Mốc không có ngày phải có câu để nói với sinh viên, và câu đó không bị cắt khi vào prompt
+            assert date.fromisoformat(entry["date"]) if entry["date"] else entry["note"]
+            assert len(entry.get("note", "")) <= 80 and len(entry["appliesTo"]) <= 80

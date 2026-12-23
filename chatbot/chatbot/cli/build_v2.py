@@ -5,6 +5,7 @@ Không lệnh nào đụng bảng và collection đang phục vụ: loadV2 chỉ
 
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -19,11 +20,20 @@ from chatbot.data.prepare import prepare, read_chunks, write_chunks, write_repor
 from chatbot.data.sync_api import read_mirror, write_mirror
 from chatbot.db.versions import create_schema, replace_rows
 from chatbot.enrich.merge import merge_records, normalize_record
-from chatbot.enrich.v2rows import fix_admissions, flatten, restore_links, to_row, usable
+from chatbot.enrich.v2rows import (
+    apply_fix,
+    fix_admissions,
+    fixed_entries,
+    flatten,
+    restore_links,
+    to_row,
+    usable,
+)
 from chatbot.schemas.data import ScholarshipRow
 
 V2 = DATA_DIR / "v2"
 ROWS = "scholarships.jsonl"
+ROUND_OVER = re.compile("kỳ (?:trước|gần nhất) đã đóng")
 
 
 def read(path: Path):
@@ -43,15 +53,18 @@ def build_rows(
     hold: dict[str, str] | None = None,
     admissions: dict[str, list] | None = None,
     checked: dict[str, str] | None = None,
+    fixes: dict[str, dict] | None = None,
 ) -> dict[str, list]:
     """`old`: học bổng v1 đang phục vụ theo id. `hold`: id bị giữ lại kèm lý do, dù là học bổng cũ.
+    `fixes`: hạn sửa tay sau khi đọc lại trang chính thức.
 
     Trả `rows`, cùng id các học bổng phải chờ người.
     """
-    hold = hold or {}
+    hold, fixes = hold or {}, fixes or {}
     extras = {item["scholarshipId"]: item for item in expansion}
     flat = [flatten(record, old[record["scholarshipId"]]) for record in approved]
     flat += [flatten(record, record) for record in expansion]
+    flat = [apply_fix(item, fixes.get(item["scholarshipId"])) for item in flat]
     raw = {item["scholarshipId"]: item for item in flat}
     # Bỏ trước khi gộp: ẩn một trong hai bản ghi trùng thì bản kia phải còn
     waiting = [key for key in raw if key in hold]
@@ -60,22 +73,39 @@ def build_rows(
     rows = []
     for record in merged:
         key = record["scholarshipId"]
+        fix = fixes.get(key, {})
         about = {
             "raw": raw[key],
             "texts": extras.get(key, {}).get("texts", {}),
-            "recurring": extras.get(key, {}).get("recurring"),
+            "recurring": fix.get("recurring", extras.get(key, {}).get("recurring")),
             "collected": collected.get(key, {}).get("deadlines"),
-            "admissions": (admissions or {}).get(key),
-            "checkedAt": (checked or {}).get(key),
+            "admissions": fixed_entries(fix) + (admissions or {}).get(key, []),
+            "checkedAt": fix.get("checkedAt") or (checked or {}).get(key),
+            "closed": fix.get("closed"),
+            "fixed": bool(fix),
         }
         shown = restore_links(record, raw[key])
         if key not in old and not usable(shown, about, today):
             waiting.append(key)
             continue
-        rows.append(to_row(shown, old.get(key), about, today))
+        rows.append(to_row(shown, reopened(old.get(key), fix, today), about, today))
     # Học bổng chưa lấy được trang nào: giữ nguyên dữ liệu v1
     rows += [plain_row(row) for key, row in old.items() if key not in raw and key not in hold]
     return {"rows": rows, "waiting": waiting}
+
+
+def reopened(row: dict | None, fix: dict, today) -> dict | None:
+    """v1 tắt học bổng khi mốc duy nhất nó giữ đã qua; trang chính thức còn mốc tới thì bật lại."""
+    coming = any((item["date"] or "") >= today.isoformat() for item in fix.get("deadlines", []))
+    return {**row, "is_active": True} if row and coming else row
+
+
+def add_old(approved: list, old: dict, version: dict, fixes: dict) -> list:
+    """Học bổng v1 chưa lấy được trang nào mà đã sửa tay: thêm vào phần đã duyệt, chưa có trường nào."""
+    every = {row["id"]: row for row in version["scholarships"]}
+    new = sorted(fixes.keys() & every.keys() - {record["scholarshipId"] for record in approved})
+    old.update({key: every[key] for key in new})
+    return approved + [{"scholarshipId": key, "title": every[key]["title"], "fields": {}} for key in new]
 
 
 def checked_dates(records: list[dict], owner: dict, pages: dict) -> dict[str, str]:
@@ -103,14 +133,18 @@ def build(args: argparse.Namespace) -> None:
     old = {row["id"]: row for row in version["scholarships"] if row["id"] in served}
     approved, expansion = read(args.approved), read(args.expansion)
     collected = {item["scholarshipId"]: item for item in read(args.collected)}
-    hold, admissions, owner = (
-        read(path) if path.exists() else {} for path in (args.hold, args.admissions, args.owner)
+    hold, admissions, owner, deadlines = (
+        read(path) if path.exists() else {}
+        for path in (args.hold, args.admissions, args.owner, args.deadlines)
     )
+    approved = add_old(approved, old, version, deadlines)
+    if unknown := deadlines.keys() - {record["scholarshipId"] for record in approved + expansion}:
+        raise SystemExit(f"{args.deadlines} có học bổng không thuộc bản v2: {sorted(unknown)}")
     admissions = fix_admissions(admissions, read(args.fixes) if args.fixes.exists() else {})
     checked = checked_dates(approved + expansion, owner, read_index(args.pages))
-    built = build_rows(old, approved, expansion, collected, today, hold, admissions, checked)
+    built = build_rows(old, approved, expansion, collected, today, hold, admissions, checked, deadlines)
     # v1 chỉ đưa học bổng còn mở vào index. Học bổng đã hết hạn vẫn phải ở trong bảng để trả lời "đã hết hạn"
-    ended = [plain_row(row) for row in version["scholarships"] if row["id"] not in served]
+    ended = [plain_row(row) for row in version["scholarships"] if row["id"] not in old.keys() | hold.keys()]
     rows = built["rows"] + [row for row in ended if not is_open(row, today)]
     chunks, report = prepare(rows, args.handbook, today)
     write_chunks(args.out / "chunks.parquet", chunks)
@@ -130,7 +164,8 @@ def build(args: argparse.Namespace) -> None:
             row.id in indexed and any(entry.kind == "admission" for entry in row.deadlines or [])
             for row in rows
         ),
-        "reopening": sum("kỳ trước đã đóng" in (row.key_info or "") for row in rows),
+        "reopening": sum(bool(ROUND_OVER.search(row.key_info or "")) for row in rows),
+        "deadlineFixes": len(deadlines),
         "closed": len(report.closedIds),
         "droppedDuplicates": len(report.duplicateIds),
         "chunks": dict(Counter(chunk.kind for chunk in chunks)),
@@ -170,6 +205,9 @@ def register(commands: argparse._SubParsersAction) -> None:
     parser.add_argument("--admissions", type=Path, default=OUT / "admissionDeadlines.json")
     parser.add_argument(
         "--fixes", type=Path, default=OUT / "admissionFixes.json", help="sửa tay mốc đã trích"
+    )
+    parser.add_argument(
+        "--deadlines", type=Path, default=OUT / "deadlineFixes.json", help="hạn sửa theo trang chính thức"
     )
     parser.add_argument("--owner", type=Path, default=OUT / "ownerDecisions.json")
     parser.add_argument("--pages", type=Path, default=PAGES, help="thư mục trang đã tải, lấy ngày tải")

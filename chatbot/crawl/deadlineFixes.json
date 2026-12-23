@@ -1,0 +1,266 @@
+{
+ "023aebcc-142e-5c47-bec1-0d088c3f0fb3": {
+  "deadlines": [
+   {
+    "date": "2026-12-01",
+    "appliesTo": "tân sinh viên mùa thu 2027",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.vanderbilt.edu/scholarships/application/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang nộp đơn ghi hạn 01/12/2026 cho mọi học bổng của tân sinh viên, bản cũ ghi chưa có hạn."
+ },
+ "09549ba9-7a20-4853-b648-f8d5b7a9bab1": {
+  "deadlines": [
+   {
+    "date": "2026-12-08",
+    "appliesTo": "khóa có hạn tháng 12",
+    "kind": "scholarship"
+   },
+   {
+    "date": "2027-01-06",
+    "appliesTo": "khóa có hạn tháng 1",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.cambridgetrust.org/scholarship/cambridge-international-scholarship/",
+   "https://www.gatescambridge.org/apply/timeline/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Không có đơn riêng, xét cùng đơn nhập học theo hạn xin tài trợ của từng khóa; hai mốc này là của toàn trường."
+ },
+ "0ec39bc9-1935-51fe-b698-455269f83e6d": {
+  "deadlines": [
+   {
+    "date": "2026-10-13",
+    "appliesTo": "",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "recurring": true,
+  "sources": [
+   "https://www.iizuka-takeshi-ikuei.or.jp/scholarship/college/foreign.html"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Kỳ 2027 nhận hồ sơ 06/10 tới 13/10/2026; quỹ gửi hướng dẫn cho các trường ở Tochigi hằng năm."
+ },
+ "106d706e-88bb-5cc5-aae0-1875c67dc70b": {
+  "deadlines": [],
+  "closed": true,
+  "recurring": true,
+  "fields": {
+   "amounts": []
+  },
+  "sources": [
+   "https://www.chevening.org/scholarship/vietnam/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang Chevening Việt Nam ghi kỳ 2027-2028 đã đóng, không ghi ngày; không thấy mức 75 GBP trên trang."
+ },
+ "26afb256-6914-5267-b693-f96282a42a4d": {
+  "deadlines": [
+   {
+    "date": "2027-02-01",
+    "appliesTo": "",
+    "kind": "scholarship"
+   },
+   {
+    "date": "2026-12-10",
+    "appliesTo": "khóa thạc sĩ 2027-2028",
+    "kind": "admission",
+    "note": "Phải nộp đủ hồ sơ xin học trước ngày này mới được xin học bổng"
+   }
+  ],
+  "closed": false,
+  "decidedBy": "owner",
+  "sources": [
+   "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang yêu cầu nộp đủ hồ sơ xin học trước 10/12/2026 rồi mới nộp đơn học bổng; chủ dự án chọn thêm mốc này ngày 24/12/2026."
+ },
+ "2e572f8f-2fbe-57fe-a01c-c46371b7c56c": {
+  "deadlines": [
+   {
+    "date": "2027-04-20",
+    "appliesTo": "mở đăng ký từ 17/02/2027",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.nitori-shougakuzaidan.com/application/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Quỹ đăng lịch dự kiến kỳ 2027, có mục dành cho du học sinh đang học tại Nhật."
+ },
+ "31e9f0cf-5618-4d68-9432-bc5ed5872cde": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Theo từng khóa học: hạn tháng 12 hoặc tháng 1, xem trang của khóa"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "officialUrl": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/scholarships"
+  },
+  "sources": [
+   "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/scholarships",
+   "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Ba mốc cũ là của Pakistan, Úc và Mỹ, không dành cho người Việt; Oxford xét học bổng cùng đơn nhập học, hạn theo từng khóa."
+ },
+ "476c6b60-6550-5a3b-9d37-42e046f1d461": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "EPOS nhận hồ sơ 17/9 tới 17/10 cho kỳ mùa đông năm sau"
+   }
+  ],
+  "closed": true,
+  "sources": [
+   "https://www.th-koeln.de/en/spatial-development-and-infrastructure-systems/questions-and-answers-for-incoming-students_115327.php"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang chỉ ghi ngày và tháng, không ghi năm; đợt của năm nay đã qua."
+ },
+ "4cc3be27-6f48-564e-9aed-504e9dc65d51": {
+  "deadlines": [],
+  "closed": true,
+  "sources": [
+   "https://biasiswa.mohe.gov.my/INTER/index.php"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang nộp đơn của Bộ ghi kỳ 2026/2027 đã đóng, chưa có lịch kỳ sau."
+ },
+ "775e7aa9-8181-576b-9bfa-22c5e94d8e51": {
+  "deadlines": [
+   {
+    "date": "2027-10-15",
+    "appliesTo": "DAAD EPOS, nhập học 2028",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "cycle": "2028"
+  },
+  "decidedBy": "owner",
+  "sources": [
+   "https://www.uni-weimar.de/en/civil-and-environmental-engineering/studies/master-degree-programmes/nhre/application/",
+   "http://www.uni-weimar.de/nhre"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "30/09 là hạn của người có bằng cử nhân EU; DAAD EPOS nhận tới 15/10 của năm trước khi nhập học. Chủ dự án chọn sửa ngày 24/12/2026."
+ },
+ "83c5220c-f0a9-451a-b4b8-8d8f48e32783": {
+  "deadlines": [
+   {
+    "date": "2026-11-29",
+    "appliesTo": "thạc sĩ",
+    "kind": "scholarship"
+   },
+   {
+    "date": "2027-01-13",
+    "appliesTo": "cử nhân, học phổ thông ngoài hệ Pháp",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "officialUrl": "https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/"
+  },
+  "sources": [
+   "https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/",
+   "https://www.sciencespo.fr/admissions/en/graduate/international-admissions/deadlines/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Bậc thạc sĩ đã qua đợt cuối, bậc cử nhân còn nhận tới 13/01/2027; trang tổng hợp ghi 17/01 là sai."
+ },
+ "b5829480-2b82-446d-b08b-41c68b751fa0": {
+  "deadlines": [
+   {
+    "date": "2027-01-06",
+    "appliesTo": "trường Pháp nộp hồ sơ cho Campus France",
+    "kind": "scholarship"
+   },
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Sinh viên không tự nộp: trường Pháp chọn và nộp thay, hỏi hạn riêng của trường"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "officialUrl": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program"
+  },
+  "sources": [
+   "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Campus France nhận hồ sơ do trường Pháp gửi tới hết 06/01/2027; bản cũ ghi chưa công bố hạn."
+ },
+ "bd8cbfc3-3a3c-5479-bd8f-d9ce42f15ba8": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Trang ghi hạn 04/11/2025 cho năm học 2026-2027, có thể gõ nhầm năm"
+   }
+  ],
+  "closed": true,
+  "sources": [
+   "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Thông báo đăng cuối tháng 10/2026, hạn nộp đầu tháng 11 nên đã qua dù năm ghi trên trang có thể bị nhầm."
+ },
+ "e2f0d4fb-e3f8-5a1d-a44b-bdd3afaeb918": {
+  "deadlines": [
+   {
+    "date": "2027-04-07",
+    "appliesTo": "nhập học mùa thu 2027, nhận đơn từ 10/03/2027",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang học bổng ghi lịch nộp theo từng kỳ; đây là đợt còn lại cho kỳ mùa thu 2027."
+ },
+ "e8a4415a-64be-55ad-88d9-3c98d21419d8": {
+  "deadlines": [
+   {
+    "date": "2026-10-30",
+    "appliesTo": "nộp qua trường ở Nhật",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "officialUrl": "https://www.fujii-zaidan.or.jp/pdf/guidelines2027_International.pdf"
+  },
+  "sources": [
+   "https://www.fujii-zaidan.or.jp/pdf/guidelines2027_International.pdf"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Hướng dẫn kỳ 2027 của quỹ nhận hồ sơ 01/09 tới 30/10/2026, bản cũ ghi chưa có hạn."
+ }
+}
