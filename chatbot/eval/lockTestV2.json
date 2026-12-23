@@ -108,7 +108,7 @@
  "sets": {
   "test": {
    "file": "eval/testV2.jsonl",
-   "goldsetHash": "de88330b0e91",
+   "goldsetHash": "d2319e15dd5b",
    "items": 150,
    "hashes": {
     "t001": {
@@ -193,7 +193,7 @@
     },
     "t021": {
      "question": "a1b8093fca9773c7",
-     "answer": "423e345d5cf416a6"
+     "answer": "aaf738c9d356dd3c"
     },
     "t022": {
      "question": "4116748720ae7a95",
@@ -209,7 +209,7 @@
     },
     "t025": {
      "question": "d634284af33a690f",
-     "answer": "6473f88c38a12020"
+     "answer": "07ebd290f8750158"
     },
     "t026": {
      "question": "71903c6559d63c2d",
@@ -245,7 +245,7 @@
     },
     "t034": {
      "question": "2099cd3a136ae3da",
-     "answer": "af7dcd61bf11dbc3"
+     "answer": "eaad033b59a4c3b3"
     },
     "t035": {
      "question": "20831c50bdf23e4e",
@@ -313,31 +313,31 @@
     },
     "t051": {
      "question": "52f302f85ad2ccac",
-     "answer": "429a3bfc9260984f"
+     "answer": "fcc7bfa05cee89a5"
     },
     "t052": {
      "question": "2887252b988cb93d",
-     "answer": "28104668f9117ea8"
+     "answer": "e43572421a63e740"
     },
     "t053": {
      "question": "bc0e1de914f0c13c",
-     "answer": "31f277bb6d9dc981"
+     "answer": "b52621926002f31f"
     },
     "t054": {
      "question": "e0814180fa4a0267",
-     "answer": "7242f1cdaed948ca"
+     "answer": "8511b4303d4e65af"
     },
     "t055": {
      "question": "0aca70ca379decb4",
-     "answer": "be812df60d5f6b28"
+     "answer": "a1648b39fec479fe"
     },
     "t056": {
      "question": "263d842e33c0c2ee",
-     "answer": "c77e766a5bbe98ed"
+     "answer": "0c18ccd0edc744eb"
     },
     "t057": {
      "question": "314fd2fa9f78bb66",
-     "answer": "da29ac8ad59f9970"
+     "answer": "222be8e37c4fc612"
     },
     "t058": {
      "question": "95af2136137054de",
@@ -349,19 +349,19 @@
     },
     "t060": {
      "question": "2b0fd80df23d68ad",
-     "answer": "ff1b70a6c18c090f"
+     "answer": "696131b5483ffcea"
     },
     "t061": {
      "question": "a8f773a913dfc7c2",
-     "answer": "16d3f865d9430b55"
+     "answer": "548173cf20fc5e06"
     },
     "t062": {
      "question": "80c94a039f1088c0",
-     "answer": "f2754371d1452e79"
+     "answer": "b3a0a76f13f256fb"
     },
     "t063": {
      "question": "b336bc7203cf7f8d",
-     "answer": "b914d2a3e641d938"
+     "answer": "07666a3089cfc863"
     },
     "t064": {
      "question": "71df56d3571d57c8",
@@ -369,7 +369,7 @@
     },
     "t065": {
      "question": "31f6e56017213b71",
-     "answer": "79f0863ec3b62108"
+     "answer": "516d333b42233714"
     },
     "t066": {
      "question": "8802c8f9d91f50b5",
@@ -377,7 +377,7 @@
     },
     "t067": {
      "question": "7dfe1e28df284e8f",
-     "answer": "617028c58cd16f3e"
+     "answer": "870e5d31d1558d93"
     },
     "t068": {
      "question": "e97802c649304b01",
@@ -389,7 +389,7 @@
     },
     "t070": {
      "question": "a0688cf543c1e226",
-     "answer": "2180e1eb4e70d123"
+     "answer": "b98ee15340a3643d"
     },
     "t071": {
      "question": "50043f5152299980",
@@ -449,7 +449,7 @@
     },
     "t085": {
      "question": "45a600d7ef3de93f",
-     "answer": "068ae671e93c9dfd"
+     "answer": "0a62becc89b79c65"
     },
     "t086": {
      "question": "38866345596b4b46",
@@ -509,7 +509,7 @@
     },
     "t100": {
      "question": "a8c8edb195ade910",
-     "answer": "ca50c03b13187e01"
+     "answer": "195e70a8efbd213b"
     },
     "t101": {
      "question": "43f37f69ffd5fc14",
@@ -637,7 +637,7 @@
     },
     "t132": {
      "question": "071afc2a0c1cd945",
-     "answer": "d4e64c5db1b7fa25"
+     "answer": "08745f6baccfd0c9"
     },
     "t133": {
      "question": "60e56673c2c5ae32",
@@ -649,7 +649,7 @@
     },
     "t135": {
      "question": "97dc35addbc6a3db",
-     "answer": "fe308461dc036f47"
+     "answer": "ad318b033ca596c5"
     },
     "t136": {
      "question": "a2dd0fdc8d2130e7",
@@ -715,7 +715,7 @@
   },
   "dev": {
    "file": "eval/devV2.jsonl",
-   "goldsetHash": "3e73025a050d",
+   "goldsetHash": "baac8e3c5671",
    "items": 50,
    "hashes": {
     "v001": {
@@ -728,7 +728,7 @@
     },
     "v003": {
      "question": "a439bbb20b7fe565",
-     "answer": "dd4fba9e32e0847b"
+     "answer": "af4f35a512b57d9b"
     },
     "v004": {
      "question": "369460468184c632",
@@ -744,7 +744,7 @@
     },
     "v007": {
      "question": "1e52f8cf5519fd6d",
-     "answer": "208c214171bfd959"
+     "answer": "e7a517a970fe9468"
     },
     "v008": {
      "question": "6b199c7b53e8f5d0",
@@ -768,7 +768,7 @@
     },
     "v013": {
      "question": "2c6b30661f32b395",
-     "answer": "5cd149ca611051e9"
+     "answer": "e5e9901a7ad78d5e"
     },
     "v014": {
      "question": "9375b289c0976bd8",
@@ -800,11 +800,11 @@
     },
     "v021": {
      "question": "ea3ee9cd7f4b392b",
-     "answer": "39ac76aa546c9e29"
+     "answer": "a200f42074a5c2f3"
     },
     "v022": {
      "question": "ba2ce76c9e9b23cd",
-     "answer": "4c75af44f81f7f0d"
+     "answer": "5937d9e44ed4bd57"
     },
     "v023": {
      "question": "8ae7e824f4546f88",
@@ -812,7 +812,7 @@
     },
     "v024": {
      "question": "cfd328c3a5e62af7",
-     "answer": "f1b3ab4e646300a8"
+     "answer": "cb0bdf5c5dfae828"
     },
     "v025": {
      "question": "0c75a2e6ec289f10",
@@ -848,7 +848,7 @@
     },
     "v033": {
      "question": "4f7cecdc99a8d02b",
-     "answer": "e52437f24bd4d7ed"
+     "answer": "826332ed51fa96eb"
     },
     "v034": {
      "question": "f43ff6fc139efcd8",
@@ -888,7 +888,7 @@
     },
     "v043": {
      "question": "44a5351ba578728a",
-     "answer": "c1dd13b09a72b8f2"
+     "answer": "6dbdb03fe6acdfa2"
     },
     "v044": {
      "question": "181deabb1fa72664",
@@ -1034,5 +1034,36 @@
    "change": "Học bổng có dòng Hạn nộp bắt đầu bằng \"kỳ gần nhất đã đóng\" được chấm như dòng \"kỳ trước đã đóng\": câu trả lời nói đã đóng hay nói chưa có hạn kỳ sau đều tính là đúng dữ liệu. Ngưỡng 0 học bổng đã đóng bị nói là còn mở giữ nguyên.",
    "why": "Bản dữ liệu ghép lúc 04:28 (commit 03ab4bf) thêm cách ghi thứ hai cho học bổng mà trang chính thức nói kỳ này đã đóng nhưng không ghi ngày (Chevening, MIS Malaysia, TH Köln EPOS, Mitsubishi UFJ). Code trả lời đã đọc cả hai cách ghi từ trước; riêng script chấm mới chỉ nhận cách ghi cũ nên sẽ báo lỗi oan cho các học bổng này."
   }
- ]
+ ],
+ "answerChanges": {
+  "t021": "University of Oregon ICSP có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): 01/02/2027. Bản cũ ghi chưa có hạn đã kiểm.",
+  "t025": "MAIA có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): 19/02/2027 cho người xin học bổng Erasmus Mundus. Bản cũ ghi chưa có hạn đã kiểm.",
+  "t034": "British Council Women in STEM có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): Đại học Stirling hạn 30/04/2027, dự kiến mở từ 16/01/2027. Bản cũ ghi hạn chưa công bố nên đáp án cũ là chưa khẳng định được; nay trả lời được nên expectRefusal đổi sang false.",
+  "t051": "Lọc lại theo dữ liệu mới: 60 thành 74 học bổng; thêm 14 học bổng (14 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t052": "Lọc lại theo dữ liệu mới: 13 thành 14 học bổng; thêm 1 học bổng (1 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t053": "Lọc lại theo dữ liệu mới: 140 thành 162 học bổng; thêm 23 học bổng (23 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)), bớt 1 học bổng (1 bản trùng đã ẩn trong crawl/v2Hold.json). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t054": "Lọc lại theo dữ liệu mới: 74 thành 86 học bổng; thêm 12 học bổng (10 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json); 2 đổi hạn cuối sang mốc của ứng viên ngoài châu Âu). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t055": "Lọc lại theo dữ liệu mới: 22 thành 24 học bổng; thêm 2 học bổng (2 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t056": "Lọc lại theo dữ liệu mới: 10 thành 12 học bổng; thêm 2 học bổng (2 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t057": "Lọc lại theo dữ liệu mới: 9 thành 13 học bổng; thêm 4 học bổng (4 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t060": "Lọc lại theo dữ liệu mới: 9 thành 8 học bổng; bớt 1 học bổng (1 bản trùng đã ẩn trong crawl/v2Hold.json). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t061": "Lọc lại theo dữ liệu mới: 8 thành 9 học bổng; thêm 1 học bổng (1 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t062": "Lọc lại theo dữ liệu mới: 75 thành 89 học bổng; thêm 14 học bổng (14 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t063": "Danh sách giữ nguyên 21 học bổng, nhưng ví dụ trong đáp án có học bổng đổi hạn hoặc tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json), nên thứ tự theo hạn và câu chữ của ví dụ đổi theo.",
+  "t065": "Danh sách giữ nguyên 12 học bổng, nhưng ví dụ trong đáp án có học bổng đổi hạn hoặc tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json), nên thứ tự theo hạn và câu chữ của ví dụ đổi theo.",
+  "t067": "Lọc lại theo dữ liệu mới: 36 thành 30 học bổng; bớt 6 học bổng (6 đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t070": "Lọc lại theo dữ liệu mới: 3 thành 4 học bổng; thêm 1 học bổng (1 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "t085": "DAAD EPOS ở TH Köln (IWRM, NRM, REM) theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): trang chỉ ghi EPOS nhận hồ sơ 17/9 tới 17/10, đợt năm nay đã qua. Dữ liệu đổi từ \"chưa có hạn đã kiểm, còn mở\" sang \"kỳ gần nhất đã đóng; chưa có hạn của kỳ sau\".",
+  "t100": "Iizuka Takeshi có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): kỳ 2027 nhận hồ sơ tới 13/10/2026, quỹ mở lại hằng năm. Dữ liệu đổi từ \"chưa có hạn đã kiểm\" sang \"kỳ trước đã đóng ngày 13/10/2026; còn kỳ sau, chưa công bố hạn mới\".",
+  "t132": "University of Tokyo Fellowship (GSFS) có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): đợt nhận đơn tới 17/11/2026, ghi rõ cho tiến sĩ nhập học 2027 hoặc tháng 4/2028. Dữ liệu nay có kỳ nhập học và học bổng đã hết hạn, nên expectRefusal đổi sang false.",
+  "t135": "University of Oregon Division of Global Engagement có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): 01/02/2027. Bản cũ ghi chưa có hạn đã kiểm. Dữ liệu vẫn chưa có yêu cầu IELTS nên câu vẫn là câu từ chối.",
+  "v003": "Hạn nộp của Oxford đổi theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): ba mốc cũ là của Pakistan, Úc và Mỹ, nay hạn theo từng khóa học. Ý nên có về hạn đổi theo, bỏ mốc 31/01/2027 không có trong dữ liệu.",
+  "v007": "Cột deadline của GroundwatCh nay là mốc của ứng viên ngoài châu Âu 03/01/2027, trước là mốc của người châu Âu 07/02/2027. Chỉ đổi facts; ý bắt buộc và đáp án vốn đã nêu đúng hai mốc.",
+  "v013": "Chevening theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): trang ghi kỳ 2027-2028 đã đóng, không ghi ngày. Dữ liệu đổi từ \"chưa có hạn đã kiểm\" sang \"kỳ gần nhất đã đóng; chưa có hạn của kỳ sau\".",
+  "v021": "Lọc lại theo dữ liệu mới: 2 thành 6 học bổng; thêm 4 học bổng (4 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo. Quá 5 học bổng nên đổi sang khuôn \"nêu ít nhất 3, nói rõ còn nữa\" như các câu danh sách dài khác.",
+  "v022": "Lọc lại theo dữ liệu mới: 19 thành 20 học bổng; thêm 1 học bổng (1 có hạn mới hoặc đổi tình trạng theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json)). Số đếm, danh sách id và ví dụ trong đáp án đổi theo.",
+  "v024": "Cột deadline của SUFONAMA nay là mốc của ứng viên ngoài EU 15/01/2027, trước là mốc EU 01/03/2027. Chỉ đổi facts; ý bắt buộc và đáp án vốn đã nêu đúng mốc 15/01/2027.",
+  "v033": "IPCVai có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): đợt xin học bổng Erasmus Mundus tới 02/02/2027. Bản cũ ghi chưa có hạn đã kiểm.",
+  "v043": "Sophia New Student Scholarship có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): 07/04/2027 cho kỳ mùa thu 2027. Bản cũ ghi chưa có hạn đã kiểm. Dữ liệu vẫn chưa có yêu cầu IELTS nên câu vẫn là câu từ chối."
+ }
 }
