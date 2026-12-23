@@ -13,6 +13,7 @@ from chatbot.llm.client import OpenAICompatibleChat
 from chatbot.llm.understand import make_understand
 from chatbot.retrieval.encoder import Encoder
 from chatbot.retrieval.rag_live import make_search_rag
+from chatbot.retrieval.readiness import ReadyCheck
 from chatbot.retrieval.rerank import Reranker
 from chatbot.retrieval.sql_tools import Connect, make_search_sql
 from chatbot.retrieval.warmer import Warmer
@@ -65,5 +66,6 @@ def build_live_deps(parts: LiveParts) -> Deps:
         complete=make_complete(parts.chat),
         record_turn=make_record_turn(parts.connect, parts.chat.name, parts.variant),
         warmer=warmer,
+        is_ready=ReadyCheck(parts.connect, parts.qdrant, parts.collection),
     )
     return with_metrics(deps)

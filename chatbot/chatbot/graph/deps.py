@@ -21,3 +21,5 @@ class Deps:
     record_turn: Callable[[ChatRequest, TurnMetrics], Awaitable[None]] | None = None
     # Giữ ấm model encode. None: bản mock, eval, hoặc WARM_INTERVAL_SECONDS=0
     warmer: Warmer | None = None
+    # Kho tra cứu có dùng được không, cho /health. None: bản mock, luôn sẵn sàng
+    is_ready: Callable[[], Awaitable[bool]] | None = None

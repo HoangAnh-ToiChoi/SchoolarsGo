@@ -109,7 +109,8 @@ def create_app(
     async def health(request: Request) -> HealthResponse:
         if warmer:
             warm_if_signed(request)
-        return HealthResponse(ok=True, queueLength=len(queue), model=deps.model)
+        ok = await deps.is_ready() if deps.is_ready else True
+        return HealthResponse(ok=ok, queueLength=len(queue), model=deps.model)
 
     @app.post("/v1/chat")
     async def chat(request: Request) -> StreamingResponse:

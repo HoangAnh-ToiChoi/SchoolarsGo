@@ -106,7 +106,7 @@ File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so t�
 
 | Route | Việc |
 |---|---|
-| `GET /health` | `{ ok, queueLength, model }`, không cần chữ ký |
+| `GET /health` | `{ ok, queueLength, model }`, không cần chữ ký. `ok: false` khi Postgres hoặc Qdrant không dùng được hay còn trống (kiểm tối đa mỗi 10 s), Express khi đó báo chế độ cơ bản |
 | `POST /v1/chat` | body `chatRequest.json` → SSE: `mode`, `queue`, `step`, `token`, `sources`, `done`, `error` |
 
 Chữ ký: header `x-timestamp` (giây Unix), `x-user-id`, `x-signature` = hex HMAC-SHA256(`CHATBOT_KEY`, `"{timestamp}.{userId}.{sha256hex(body)}"`). Thiếu, sai hoặc lệch giờ quá 60 s → 401 `UNAUTHORIZED`.
