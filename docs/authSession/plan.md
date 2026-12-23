@@ -66,7 +66,7 @@ Cái giá: mỗi request có đăng nhập tốn thêm 1 query tra theo khóa ch
 ## Cấu trúc thư mục
 
 ```
-backend/src/
+ScholarGo-api/src/
   middlewares/auth.js               ✎ auth, optionalAuth thành async, chỉ gọi sessionService.authenticate(token)
                                        bỏ try/catch/next; optionalAuth: token hỏng hoặc phiên chết thì coi như khách
   services/session.service.js       ✎ + authenticate(token) → { id, sid, role }
@@ -92,11 +92,11 @@ backend/src/
   constants/errors.js               ✎ + WRONG_CURRENT_PASSWORD
   controllers/authCookie.controller.js ✎ dùng SESSION_TTL_MS thay 7 * 86400000
   docs/swagger/auth.paths.js        ✎ + PATCH /auth/password
-backend/tests/contracts/
+ScholarGo-api/tests/contracts/
   session.service.contract.test.js  ✎ authenticate: phiên sống / bị thu hồi / user bị khóa / role vừa đổi / token hỏng
   auth.service.contract.test.js     ✎ changePassword: đúng / sai mật khẩu cũ / không thấy user
 
-frontend/src/
+ScholarGo-ui/src/
   pages/profile/components/changePasswordForm/   ★ form đổi mật khẩu (index.jsx)
   pages/profile/hooks/useChangePassword.js       ★ mutation + toast, đăng ký trong hooks/index.js
   services/auth.service.js          ✎ + changePassword

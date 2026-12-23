@@ -11,7 +11,7 @@
 
 | Environment | URL |
 |-------------|-----|
-| Local backend (with `backend/.env.example`) | `http://localhost:3000/api` |
+| Local backend (with `ScholarGo-api/.env.example`) | `http://localhost:3000/api` |
 | Local frontend | `/api` (Vite proxies to `http://localhost:3000`) |
 | Deployed frontend | `/api` (Vercel proxies to the configured `BACKEND_URL`) |
 
@@ -128,7 +128,7 @@ Wrong passwords for a real email are counted in the `users` table (migration `02
 - A correct login or a password reset sets the counter, level and block back to zero.
 - Emails that do not exist are not counted and always get the plain `INVALID_CREDENTIALS`.
 - Trade-off, chosen on purpose: anyone can type wrong passwords for someone else's email and lock them out. Two ways out: the real owner uses "Forgot password" (the reset link goes to the email, so only the owner can use it), or an admin unlocks it.
-- **Admin unlock:** `POST /api/admin/users/:id/unlockLogin` (admin only) clears the counter, level, temporary lock and block, and returns the user. `GET /api/admin/users` and `GET /api/admin/users/:id` now include `login_lock_level`, `login_locked_until`, `login_blocked_at`. On the admin Users page a user who is locked or blocked shows a badge and a key button to unlock. This is separate from the existing Lock/Unlock button, which switches the whole account on or off (`is_active`).
+- **Admin unlock:** `POST /api/users/:id/unlockLogin` on the admin server clears the counter, level, temporary lock and block, and returns the user. `GET /api/users` there includes `login_lock_level`, `login_locked_until`, `login_blocked_at`. On the admin Users page a user who is locked or blocked shows a badge and a key button to unlock. This is separate from the existing Lock/Unlock button, which switches the whole account on or off (`is_active`).
 
 ---
 
@@ -232,7 +232,7 @@ Xét hồ sơ người đang đăng nhập với 5 điều kiện cứng của h
 - `ielts`: điểm cao nhất từ `certificates` và `english_level`. Chỉ quy đổi tên chứng chỉ khớp chính xác (IELTS / IELTS Academic, TOEFL / TOEFL iBT, TOEIC / TOEIC L&R / TOEIC Listening & Reading); TOEIC Speaking, TOEFL ITP… và TOEFL ≤ 6 (có thể là thang 1–6) không quy đổi.
 - `nationality`: `need` là các mã ISO nối bằng `", "`, `have` là mã ISO; FE tự hiện tên nước.
 - Lỗi: 400 `VALIDATION_ERROR` (id không phải UUID), 401, 404 `SCHOLARSHIP_NOT_FOUND` (không có, đã tắt hoặc đã hết hạn).
-- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`): admin nhập qua `POST` / `PATCH /api/admin/scholarships`; bộ kéo học bổng chỉ điền khi bài ghi rõ bằng nhãn (học bổng thêm từ lượt kéo sau B15), còn lại để trống là "Chưa rõ". Mã quốc tịch phải có trong ISO 3166-1 alpha-2 (`UK` tự đổi thành `GB`), sai → 400. `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
+- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`): admin nhập qua `POST` / `PATCH /api/scholarships` của `admin/be`; bộ kéo học bổng chỉ điền khi bài ghi rõ bằng nhãn (học bổng thêm từ lượt kéo sau B15), còn lại để trống là "Chưa rõ". Mã quốc tịch phải có trong ISO 3166-1 alpha-2 (`UK` tự đổi thành `GB`), sai → 400. `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
 - Thay đổi có chủ ý của phần này: C26–C28 trong `docs/intentionalChanges.md`.
 
 ---
@@ -786,3 +786,21 @@ Get scholarship recommendations based on user profile (auth required).
 | POST | /api/recommend | Chưa implement | — |
 | GET | /api/forYou | ✅ Implemented (22/12/2026) | 10 học bổng hợp nhất theo CV + click, cùng bộ lọc danh sách |
 | POST | /api/interactions/views | ✅ Implemented (22/12/2026) | Ghi lượt mở trang chi tiết |
+
+---
+
+## Admin server (`admin/be`, cổng 3001)
+
+Server riêng, cùng database. Cookie `adminAccessToken` / `adminRefreshToken` (httpOnly), token của web sinh viên không dùng được ở đây. Trừ `/api/auth/*` và `/api/health`, mọi route cần quyền admin: chưa đăng nhập → 401, mất quyền → 403. `/api/admin/*` ở `ScholarGo-api/` đã bỏ.
+
+| Route | Việc |
+|---|---|
+| `POST /api/auth/login`, `/refresh`, `/logout` · `GET /api/auth/me` | Phiên admin. Tài khoản không phải admin nhận đúng lỗi "Email hoặc mật khẩu không đúng" |
+| `GET /api/stats/summary`, `/charts` | 4 ô số · dữ liệu 5 biểu đồ |
+| `GET /api/users` (`role`, `status`, `search`) | Danh sách người dùng, kèm trạng thái khóa đăng nhập |
+| `PATCH /api/users/:id/role`, `/status` · `POST /api/users/:id/unlockLogin` | Đổi quyền, khóa / mở, mở khóa đăng nhập. Không tự sửa mình; không bỏ được admin cuối cùng |
+| `GET` / `POST /api/scholarships` · `GET` / `PATCH` / `DELETE /api/scholarships/:id` · `PATCH …/featured` | Quản lý học bổng; xóa là ẩn |
+| `GET /api/applications`, `/notifications`, `/ingestionRuns`, `/auditLogs` | Chỉ xem |
+| `GET /api/sessions` · `DELETE /api/sessions/:id` | Ai đang đăng nhập · đăng xuất từ xa |
+
+Danh sách nhận `page`, `limit` và trả `meta: { page, limit, total, totalPages }`. Mọi thao tác ghi thêm một dòng vào `admin_audit_logs` trong cùng transaction.

@@ -8,7 +8,7 @@ const branch = git(['branch', '--show-current']) || '(detached)';
 const devRef = ['upstream/dev', 'origin/dev', 'dev'].find((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== '');
 // Hook đọc luật từ chính nhánh đang làm: nhánh cũ thiếu luật mới mà CI (chạy bản đã merge với dev) lại có
 const harnessBehind = devRef ? Number(git(['rev-list', '--count', `HEAD..${devRef}`, '--', '.claude/hooks', '.claude/settings.json']) || 0) : 0;
-const missingDeps = ['backend', 'frontend'].filter((d) => !existsSync(path.join(REPO_ROOT, d, 'node_modules')));
+const missingDeps = ['ScholarGo-api', 'ScholarGo-ui'].filter((d) => !existsSync(path.join(REPO_ROOT, d, 'node_modules')));
 const dirty = git(['status', '--porcelain']).split('\n').filter(Boolean).length;
 
 const notes = [`Nhánh hiện tại: ${branch}${dirty ? ` (${dirty} file chưa commit)` : ''}.`];

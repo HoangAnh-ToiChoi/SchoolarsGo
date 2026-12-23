@@ -26,7 +26,7 @@ Luật máy dò:
 |---|---|
 | BE | `select-star`, `commonjs`, `parent-import`, `async-arrow`, `console-log`, `controller-try`, `controller-raw-json`, `service-db-client`, `app-error-legacy` (phải `new AppError(nhom.MA)`), `process-env` (chỉ trong `configs/`), `export-instance`, `constructor-deps`, `line-limit` |
 | FE | `hex-color`, `tailwind-palette`, `arbitrary-px` (R4), `hardcoded-route` (R6), `empty-catch` (R7), `loose-page-file` (R10), `axios-outside-services`, `page-imports-service`, `xss-inner-html`, `blank-without-rel`, `component-export`, `parent-import` (trong `hooks/ helpers/ constants/` của trang được `'../constants'`…), `line-limit` |
-| Stop | `service-test` (service BE mới phải có test), `helper-test` (R9: hàm mới trong `helpers/` phải có test cùng đường dẫn trong `frontend/tests/`), `test-location` (không để `.test.js` trong `frontend/src/`), `shared-single-use` (R11: file mới trong `frontend/src/utils/` và `hooks/` gốc phải có ≥ 2 nơi import, trừ `utils/demo/` và hạ tầng gốc `utils/sentry.js`) |
+| Stop | `service-test` (service BE mới phải có test), `helper-test` (R9: hàm mới trong `helpers/` phải có test cùng đường dẫn trong `ScholarGo-ui/tests/`), `test-location` (không để `.test.js` trong `ScholarGo-ui/src/`), `shared-single-use` (R11: file mới trong `ScholarGo-ui/src/utils/` và `hooks/` gốc phải có ≥ 2 nơi import, trừ `utils/demo/` và hạ tầng gốc `utils/sentry.js`) |
 
 `components/ui/` (shadcn) và `components/legacy/` được miễn luật màu/kiểu export. Luật cần đọc hiểu (R1, R2, R3, R5, R8, phân quyền, N+1…) để cho agent review.
 
@@ -51,7 +51,7 @@ Bước push vào dev chạy **sau** khi code đã vào dev nên không chặn �
 
 ### Quét định kỳ (`.github/workflows/drift.yml`)
 
-Hook và CI chỉ bắt vi phạm **mới**, nên lỗi cũ còn sót và code lệch dần không ai nhắc. Mỗi thứ Hai 8:00 (giờ VN, hoặc bấm chạy tay) workflow checkout `dev`, chạy `node .claude/hooks/driftReport.mjs` (cùng luật, quét **toàn bộ** `backend/src` + `frontend/src`, service nào cũng phải có test) và gom vào **một** issue `[drift] Lệch quy ước CLAUDE.md trên dev`: còn vi phạm thì mở / cập nhật, hết thì đóng. Không tự sửa code: dọn bằng nhánh `fix/…` nhỏ. Chạy tay ở máy: `node .claude/hooks/driftReport.mjs`.
+Hook và CI chỉ bắt vi phạm **mới**, nên lỗi cũ còn sót và code lệch dần không ai nhắc. Mỗi thứ Hai 8:00 (giờ VN, hoặc bấm chạy tay) workflow checkout `dev`, chạy `node .claude/hooks/driftReport.mjs` (cùng luật, quét **toàn bộ** `ScholarGo-api/src` + `ScholarGo-ui/src`, service nào cũng phải có test) và gom vào **một** issue `[drift] Lệch quy ước CLAUDE.md trên dev`: còn vi phạm thì mở / cập nhật, hết thì đóng. Không tự sửa code: dọn bằng nhánh `fix/…` nhỏ. Chạy tay ở máy: `node .claude/hooks/driftReport.mjs`.
 
 ## Agent (`.claude/agents/`)
 

@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: ScholarGo-api
     steps:
       - uses: actions/checkout@v4
 
@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: ScholarGo-api/package-lock.json
 
       - run: npm ci
       - run: npm run lint
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: ScholarGo-ui
     steps:
       - uses: actions/checkout@v4
 
@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: ScholarGo-ui/package-lock.json
 
       - run: npm ci
       - run: npm run lint
@@ -61,14 +61,12 @@ jobs:
         env:
           VITE_API_BASE_URL: /api
 
-  # Kiểm thử E2E luồng người dùng chính (F13) trên bản production build bằng Playwright (Phương án A: mock /api/**).
-  # Tầng Express + PostgreSQL chạy độc lập trong job Integration phía dưới.
-  e2e:
-    name: E2E (Playwright)
+  admin-be:
+    name: Admin BE (lint + test)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: admin/be
     steps:
       - uses: actions/checkout@v4
 
@@ -76,7 +74,48 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: admin/be/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:contract
+
+  admin-fe:
+    name: Admin FE (lint + test + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin/fe
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: admin/fe/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Kiểm thử E2E luồng người dùng chính (F13) trên bản production build bằng Playwright (Phương án A: mock /api/**).
+  # Tầng Express + PostgreSQL chạy độc lập trong job Integration phía dưới.
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ScholarGo-ui
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ScholarGo-ui/package-lock.json
 
       - run: npm ci
 
@@ -91,7 +130,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: frontend/playwright-report
+          path: ScholarGo-ui/playwright-report
           retention-days: 7
 
   # Dựng DB từ trống bằng migration (000 → mới nhất) trên Supabase local rồi chạy app thật qua HTTP.
@@ -116,7 +155,7 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: ScholarGo-api/package-lock.json
 
       # Cùng bản CLI đã sinh supabase/config.jsonc
       - uses: supabase/setup-cli@v1
@@ -144,17 +183,21 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - run: npm ci
-        working-directory: backend
+        working-directory: ScholarGo-api
+
+      # Test tích hợp tự bật admin/be cùng DB
+      - run: npm ci
+        working-directory: admin/be
 
       - name: Dựng DB bằng migration, chạy 2 lần (lần 2 phải không còn gì để áp)
-        working-directory: backend
+        working-directory: ScholarGo-api
         run: |
           npm run migrate
           npm run migrate | tee migrate2.log
           grep -q ': 0 migration chưa áp' migrate2.log
 
       - run: npm run test:integration
-        working-directory: backend
+        working-directory: ScholarGo-api
 
   harness:
     name: Harness (hook test + quy ước)

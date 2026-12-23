@@ -135,7 +135,7 @@
 | created_at | timestamp | DEFAULT now() | Thời điểm tạo |
 | updated_at | timestamp | DEFAULT now() | Thời điểm cập nhật |
 
-> Ghi chú trong `backend/scripts/migrations/008_profileEligibility.sql` ("NULL = nhận mọi quốc tịch") đã cũ: từ AI gợi ý Phần 2, NULL nghĩa là chưa rõ (`eligibility.service`). Không sửa migration đã chạy; mô tả đúng là bảng trên.
+> Ghi chú trong `ScholarGo-api/scripts/migrations/008_profileEligibility.sql` ("NULL = nhận mọi quốc tịch") đã cũ: từ AI gợi ý Phần 2, NULL nghĩa là chưa rõ (`eligibility.service`). Không sửa migration đã chạy; mô tả đúng là bảng trên.
 
 **Indexes:**
 - `CREATE INDEX idx_scholarships_country ON scholarships(country);`
@@ -281,6 +281,20 @@ Migration `030_scholarshipSearches.sql`. Lượt tìm ở trang Khám phá (`GET
 
 ---
 
+### 11. admin_audit_logs
+
+Nhật ký thao tác admin, migration 031. Chỉ `admin/be` ghi (cùng transaction với thao tác), không có API sửa / xóa. RLS bật, không policy.
+
+| Column | Type | Mô tả |
+|---|---|---|
+| admin_id, admin_email | uuid, varchar | Ai làm. Không khóa ngoại: xóa tài khoản vẫn giữ được nhật ký |
+| action | varchar | Việc đã làm |
+| target_type, target_id, target_label | | Đối tượng: người dùng, học bổng, phiên |
+| details | jsonb | Chi tiết, vd. quyền cũ → mới |
+| ip, created_at | | Từ đâu, lúc nào |
+
+---
+
 ## Phiên bản và múi giờ
 
 PostgreSQL 17 ở cả ba nơi: Supabase local (`supabase/config.jsonc`), CI và Supabase cloud (vùng `ap-south-1`). Múi giờ DB để mặc định **UTC**: cột `TIMESTAMP DEFAULT now()` (vd. `scholarships.created_at`) lưu giờ UTC và code đọc theo giả định đó (`parseUtc`). "Hôm nay", "còn mở", "còn N ngày" luôn tính theo giờ VN trong code / SQL (`AT TIME ZONE 'Asia/Ho_Chi_Minh'`, `utils/deadline.js`), không dựa vào múi giờ của DB. Không đổi múi giờ DB sang giờ VN: dữ liệu cũ và mới sẽ lệch 7 tiếng.
@@ -291,8 +305,8 @@ Migration `011_rlsLockdown.sql` (25/11/2026): **mọi bảng bật RLS, không c
 
 - Vì sao: app dùng auth tự viết (bảng `users` + JWT riêng), không dùng Supabase Auth. Các policy cũ theo `auth.uid()` vô nghĩa (luôn NULL), còn `scholarships_admin_insert` / `_update` (`WITH CHECK (true)`) cho khóa anon công khai thêm / sửa học bổng.
 - Backend không bị ảnh hưởng: supabase-js dùng service role (bỏ qua RLS), pool `pg` đăng nhập bằng chủ bảng.
-- Quyền theo người dùng (`user_id`) do backend kiểm (`backend/CLAUDE.md` 4.7), không dựa vào RLS.
-- Bảng mới: `ENABLE ROW LEVEL SECURITY`, không tạo policy. Kiểm bằng `npm run test:integration` (`backend/tests/integration/rlsLockdown.test.js`) trên Supabase local.
+- Quyền theo người dùng (`user_id`) do backend kiểm (`ScholarGo-api/CLAUDE.md` 4.7), không dựa vào RLS.
+- Bảng mới: `ENABLE ROW LEVEL SECURITY`, không tạo policy. Kiểm bằng `npm run test:integration` (`ScholarGo-api/tests/integration/rlsLockdown.test.js`) trên Supabase local.
 
 ---
 
@@ -300,7 +314,7 @@ Migration `011_rlsLockdown.sql` (25/11/2026): **mọi bảng bật RLS, không c
 
 - Target: 500+ scholarships trước tuần 6 (6/5/2026)
 - Nguồn seed: scholarships4dev.com RSS, web scraping, manual entry
-- Script: `backend/scripts/ingest.js`
+- Script: `ScholarGo-api/scripts/ingest.js`
 - **Trạng thái: ✅ Phase 1 hoàn thành — 53 scholarships đã seed (27/3/2026)**
 
 ### Đã seed phase 1 (27/3/2026): 53 records
@@ -350,8 +364,8 @@ Migration `011_rlsLockdown.sql` (25/11/2026): **mọi bảng bật RLS, không c
 Dự án dùng Supabase Cloud (không còn dùng Docker):
 
 1. Tạo project ở supabase.com.
-2. Điền `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` và các biến `PG_*` vào `backend/.env.local` (xem `backend/.env.example`).
-3. Tạo bảng: trong `backend/` chạy `npm run migrate -- --allow-remote` (chạy `scripts/migrations/000_baseline.sql` → mới nhất, ghi lại vào bảng `schema_migrations`). DB đã dựng tay từ trước thì cứ chạy thường: mọi file chạy lại không lỗi, phần còn thiếu được bù. Xem trước bằng `--dry-run` (không ghi gì).
+2. Điền `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` và các biến `PG_*` vào `ScholarGo-api/.env.local` (xem `ScholarGo-api/.env.example`).
+3. Tạo bảng: trong `ScholarGo-api/` chạy `npm run migrate -- --allow-remote` (chạy `scripts/migrations/000_baseline.sql` → mới nhất, ghi lại vào bảng `schema_migrations`). DB đã dựng tay từ trước thì cứ chạy thường: mọi file chạy lại không lỗi, phần còn thiếu được bù. Xem trước bằng `--dry-run` (không ghi gì).
 
 Dựng DB trên máy (Supabase local) để thử và chạy test tích hợp: `docs/lab.md`.
 4. Xem dữ liệu bằng Supabase Dashboard → Table Editor.
@@ -397,7 +411,7 @@ Supabase client / pg Pool → XModel → XService → XController
 
 **Commits:** `781ebbc` → `6f860c9`
 
-**ScholarshipRepository** — `backend/src/repositories/scholarship.repository.js`
+**ScholarshipRepository** — `ScholarGo-api/src/repositories/scholarship.repository.js`
 
 | Method | Mô tả |
 |--------|--------|
@@ -411,7 +425,7 @@ Supabase client / pg Pool → XModel → XService → XController
 
 **Filters hỗ trợ:** `country`, `degree`, `field`, `language`, `min_gpa`, `min_ielts`, `deadline_from`, `deadline_to`, `amount_min`, `coverage`, `featured`, `search`, `page`, `limit` (max 50)
 
-**ScholarshipService** — `backend/src/services/scholarship.service.js`
+**ScholarshipService** — `ScholarGo-api/src/services/scholarship.service.js`
 
 | Method | Mô tả |
 |--------|--------|
@@ -426,7 +440,7 @@ Supabase client / pg Pool → XModel → XService → XController
 
 **Commits:** `16d0039` → `23fe92f`
 
-**ProfileRepository** — `backend/src/repositories/profile.repository.js`
+**ProfileRepository** — `ScholarGo-api/src/repositories/profile.repository.js`
 
 | Method | Mô tả |
 |--------|--------|
@@ -436,11 +450,11 @@ Supabase client / pg Pool → XModel → XService → XController
 
 **Whitelist fields được phép update:** `bio`, `gpa`, `gpa_scale`, `english_level`, `target_country`, `target_major`, `target_degree`, `target_intake`
 
-**ProfileService** — `backend/src/services/profile.service.js`
+**ProfileService** — `ScholarGo-api/src/services/profile.service.js`
 - Không có SQL, chỉ gọi `profileRepo` methods
 - Nhận `profileRepository` qua constructor
 
-**ProfileController** — `backend/src/controllers/profile.controller.js`
+**ProfileController** — `ScholarGo-api/src/controllers/profile.controller.js`
 - Class + async function expressions
 - Inject `profileService` qua constructor
 - Route tạo controller và bind method
@@ -451,7 +465,7 @@ Supabase client / pg Pool → XModel → XService → XController
 
 **Commit:** `f0aff4e` — 20/4/2026 17:02 (commit mới nhất)
 
-**DocumentRepository** — `backend/src/repositories/document.repository.js`
+**DocumentRepository** — `ScholarGo-api/src/repositories/document.repository.js`
 
 | Method | Mô tả |
 |--------|--------|
@@ -461,7 +475,7 @@ Supabase client / pg Pool → XModel → XService → XController
 | `deleteByIdAndUserId(id, userId)` | Tìm + xóa record, trả về `storagePath` để Service xóa file vật lý |
 | `#extractStoragePath(publicUrl)` | Nội bộ: parse Supabase Storage URL → `documents/uuid/type/file.ext` |
 
-**DocumentService** — `backend/src/services/document.service.js`
+**DocumentService** — `ScholarGo-api/src/services/document.service.js`
 
 | Method | Mô tả |
 |--------|--------|
@@ -477,11 +491,11 @@ Supabase client / pg Pool → XModel → XService → XController
 await deleteFile(uploadResult.storagePath);
 ```
 
-**DocumentController** — `backend/src/controllers/document.controller.js`
+**DocumentController** — `ScholarGo-api/src/controllers/document.controller.js`
 - Class + async function expressions, inject `documentService` qua constructor
 - Route tạo controller và bind method
 
-**Document Routes** — `backend/src/routes/document.routes.js`
+**Document Routes** — `ScholarGo-api/src/routes/document.routes.js`
 
 | Method | Route | Middleware | Handler |
 |--------|-------|------------|---------|
@@ -496,7 +510,7 @@ await deleteFile(uploadResult.storagePath);
 ### Cấu trúc thư mục Backend (sau OOP refactor)
 
 ```
-backend/src/
+ScholarGo-api/src/
 ├── controllers/
 │   ├── document.controller.js
 │   ├── profile.controller.js

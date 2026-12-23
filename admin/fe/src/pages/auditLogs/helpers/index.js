@@ -1,0 +1,1 @@
+export { getDetailText } from './getDetailText';

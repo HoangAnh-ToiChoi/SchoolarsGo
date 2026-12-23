@@ -6,13 +6,13 @@ argument-hint: "<tênMigration> — mô tả"
 
 # Migration mới — ScholarsGo
 
-Chuyển thể từ ECC `database-migrations` + `postgres-patterns`, theo quy ước `backend/scripts/migrations/`.
+Chuyển thể từ ECC `database-migrations` + `postgres-patterns`, theo quy ước `ScholarGo-api/scripts/migrations/`.
 
 ## 1. Đặt tên
 ```bash
-ls backend/scripts/migrations/
+ls ScholarGo-api/scripts/migrations/
 ```
-Số = lớn nhất hiện có + 1, 3 chữ số (`ls backend/scripts/migrations`; `npm run migrate` báo lỗi nếu trùng số). Tên `00N_tenMigration.sql` camelCase.
+Số = lớn nhất hiện có + 1, 3 chữ số (`ls ScholarGo-api/scripts/migrations`; `npm run migrate` báo lỗi nếu trùng số). Tên `00N_tenMigration.sql` camelCase.
 
 **Không sửa migration đã commit** (hook `guardFiles` sẽ hỏi lại): thay đổi tiếp theo luôn là file mới.
 

@@ -1,4 +1,4 @@
-// Sắp lại import theo luật CLAUDE.md mục 2 cho mọi file trong backend/src và frontend/src.
+// Sắp lại import theo luật CLAUDE.md mục 2 cho mọi file trong ScholarGo-api/src và ScholarGo-ui/src.
 // Dùng đúng hàm của hook (.claude/hooks/lib/importOrder.mjs) để kết quả khớp với thứ máy gác kiểm.
 //   node scripts/fixImportOrder.mjs          sửa tại chỗ, in số file đã đổi
 //   node scripts/fixImportOrder.mjs --check  chỉ báo file còn sai, thoát mã 1 nếu có
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { fixImportOrder, importOrderProblems } from '../.claude/hooks/lib/importOrder.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE_DIRS = ['backend/src', 'frontend/src'];
+const SOURCE_DIRS = ['ScholarGo-api/src', 'ScholarGo-ui/src'];
 const SOURCE_FILE = /\.(js|jsx)$/;
 
 function listFiles(dir) {
