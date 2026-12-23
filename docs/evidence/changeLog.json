@@ -1502,5 +1502,21 @@
   "trangThai": "Đã xong code. 970 test qua, 1 bỏ qua. Trang chấm đã thử ở 360 và 1280px: không trôi ngang, tự lưu, tải được kết quả",
   "nhanXet": "Khi viết ca chèn lệnh phát hiện prompt chưa làm sạch thẻ </source> nằm trong nội dung tài liệu, nên trang web lạ có thể chen lệnh. Chưa sửa vì đã hẹn không đụng code trả lời trước khi chủ dự án duyệt và khóa bộ câu",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "23/12/2026 11:05–11:11",
+  "giaiDoan": "Kết nối",
+  "thayDoi": "Thêm nút Lưu, Trang chính thức dưới câu trả lời; số nguồn [n] bấm được",
+  "lyDo": "Mục 11 của tiêu chí: trả lời xong người dùng phải làm tiếp được, không phải tự tìm lại học bổng",
+  "truoc": "Không có nút nào; [n] chỉ là chữ; mọi nguồn hiện ngang nhau kể cả nguồn không được trích",
+  "sau": "Học bổng có trong ScholarsGo có nút Lưu; học bổng chưa có chỉ hiện Trang chính thức; bấm [n] cuộn tới thẻ nguồn; nguồn chỉ đọc mà không trích thì gập lại",
+  "soMau": "4 độ rộng màn hình: 360, 768, 1024, 1280px",
+  "duLieu": "API giả của bộ test giao diện, không đụng database thật",
+  "thamSo": "Nút cao 44px (yêu cầu ít nhất 40px)",
+  "commit": "7bb9b54 (feat/chatActions)",
+  "file": "frontend/src/pages/chat/components/{sourceList,sourceItem,messageText}, frontend/e2e/chatActions.spec.js, backend/src/services/chatAiTurn.service.js",
+  "trangThai": "Đã xong phần giao diện và Express. Test giao diện 9/9, test hàm 344/344, backend 490/490",
+  "nhanXet": "Nút Trang chính thức cho học bổng đã có trong ScholarsGo cần chatbot gửi thêm officialUrl; phần đó nằm trong code truy xuất nên làm sau khi khóa bộ câu. Học bổng chưa có trong ScholarsGo thì dùng được ngay",
+  "phase": "phan2KetNoi"
  }
 ]
