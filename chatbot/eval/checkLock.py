@@ -1,10 +1,11 @@
-"""Đối chiếu một cặp lượt (chatbot, chat cũ) với ngưỡng đã khóa trong lockTest.json. Không gọi LLM.
+"""Đối chiếu một cặp lượt (chatbot, chat cũ) với ngưỡng đã khóa. Không gọi LLM.
 
 uv run python eval/checkLock.py testFinal testRule
+uv run python eval/checkLock.py testV2Final testV2Rule --lock eval/lockTestV2.json
 """
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,8 +36,8 @@ def passed(value: float, rule: dict) -> bool:
     return value >= rule["min"] if "min" in rule else value <= rule["max"]
 
 
-def main(name: str, baseline: str) -> None:
-    lock = read(HERE / "lockTest.json")
+def main(name: str, baseline: str, lock_path: Path) -> None:
+    lock = read(lock_path)
     measured, old = (
         values(
             read(HERE / f"results/{run}/summary.json"), read(HERE / f"results/{run}/config.json")["variant"]
@@ -60,4 +61,9 @@ def main(name: str, baseline: str) -> None:
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    parser = argparse.ArgumentParser(description="đối chiếu một cặp lượt với ngưỡng đã khóa")
+    parser.add_argument("name", help="lượt chatbot trong eval/results")
+    parser.add_argument("baseline", help="lượt chat theo luật")
+    parser.add_argument("--lock", type=Path, default=HERE / "lockTest.json")
+    args = parser.parse_args()
+    main(args.name, args.baseline, args.lock)
