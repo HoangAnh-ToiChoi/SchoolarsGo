@@ -190,6 +190,14 @@ Mỗi lát chạy được, đo được, quay lui được. Cột **Ngày** the
 | **5. LoRA** | 23–25/12 | Mục 4.6. Sinh và duyệt dữ liệu làm song song được với lát 1–4, sau khi `testV2` đã khóa | T10 đạt phần học thuật; bật hay không theo mục 4.6 | Tắt cờ LoRA, về cách đang dùng | Lớn |
 | **6. Chạy `testV2` một lần** | 26–27/12 | Theo bản khóa; chủ dự án chấm 26/12, báo cáo và DOCX 27/12 | Báo cáo đủ mọi tiêu chí, kể cả khi trượt | Không cần | Nhỏ |
 
+**Tiến độ tới 00:20 ngày 24/12** (chi tiết trong `docs/evidence/changeLog.json`):
+
+- Lát 0: **xong.** Chủ dự án duyệt 200 câu lúc 00:10 ngày 24/12, sau khi 31 đáp án được sửa theo nhãn mới. Bản khóa ở `eval/lockTestV2.json` (6797ae1), kiểm bằng `python eval/lockQuestions.py check`.
+- Lát 1: **xong.** Chủ dự án đã gán đủ 20 trang nhãn (688 dòng); v2 đã dựng lại: 386 học bổng, 312 còn mở, 166 có hạn nộp.
+- Lát 2: lớp chặn hạn đã ghép vào `feat/chatbotV2` (313fa1e). Đang so v1 và v2 trên `devV2` bằng model thật; chưa bật `DATA_VERSION=v2`.
+- Lát 3: xóa mẫu quá 90 ngày, trần 45 giây một lượt và 200 lượt cả hệ thống đã ghép; trần 60 câu mỗi người nằm ở `feat/chatActions`. Còn thử cổng 8 trên máy Mac và chạy `injectionCheck`.
+- Lát 4: nút Lưu, Trang chính thức và thẻ nguồn đủ mốc hạn nằm ở `feat/chatActions`.
+
 - **Không bật v2 trước lớp chặn hạn.** Trên 47 câu dev, v2 đúng hoàn toàn ít hơn v1 10 câu (mục 1.1). Ví dụ Uppsala University Scholarship 2027: v1 đang ghi 16/01/2027, v2 ghi hạn học bổng 01/02/2027, còn hạn nộp đơn vào trường là 15/01/2027. Bật v2 sớm có thể làm người dùng trễ mốc đầu.
 - Ghi dữ liệu mới vào database của app là việc riêng, đụng production, đi qua PR của nhóm và chờ chủ dự án duyệt.
 - Mỗi lát: `ruff` + `pytest` cho chatbot, `/verify` cho Express và frontend, rồi `be-reviewer`, `fe-reviewer`; lát 3 và 5 thêm `security-reviewer`.
