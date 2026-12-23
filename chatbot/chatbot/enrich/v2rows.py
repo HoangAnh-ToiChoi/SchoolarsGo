@@ -44,7 +44,8 @@ def _scope(text: str) -> str:
 
 
 def _show_day(item: dict) -> str:
-    return date.fromisoformat(item["date"]).strftime("%d/%m/%Y") + _scope(item["appliesTo"])
+    school = "nộp đơn vào trường: " if item.get("kind") == "admission" else ""
+    return school + date.fromisoformat(item["date"]).strftime("%d/%m/%Y") + _scope(item["appliesTo"])
 
 
 def _show_score(item: dict) -> str:
@@ -90,6 +91,25 @@ def last_deadline(record: dict) -> str | None:
     days = record.get("deadlines") or []
     general = [item["date"] for item in days if not item["appliesTo"]]
     return max(general or [item["date"] for item in days], default=None)
+
+
+def deadline_list(record: dict, admissions: list[dict]) -> list[dict]:
+    """Cột `deadlines`: hạn học bổng đã duyệt và hạn nộp đơn vào trường, mốc sớm trước, chưa rõ ngày sau."""
+    entries = [
+        {
+            "date": item["date"],
+            "appliesTo": item["appliesTo"],
+            "kind": "admission" if item.get("kind") == "admission" else "scholarship",
+            "note": "",
+        }
+        for item in record.get("deadlines") or []
+    ]
+    for item in admissions:
+        entry = {name: item[name] for name in ("date", "appliesTo", "note")} | {"kind": "admission"}
+        # Người duyệt đã ghi ngày này là hạn trường thì không ghi lại lần nữa
+        if not any(e["kind"] == "admission" and e["date"] == entry["date"] for e in entries if e["date"]):
+            entries.append(entry)
+    return sorted(entries, key=lambda e: (e["date"] is None, e["date"] or "", e["kind"]))
 
 
 def reopening_line(record: dict, about: dict, today: date) -> str | None:
@@ -149,7 +169,8 @@ def _columns(record: dict) -> dict:
 
 
 def to_row(record: dict, old: dict | None, about: dict, today: date) -> ScholarshipRow:
-    """`about`: phần ngoài mergeData, gồm `raw` (giá trị đã duyệt), `texts`, `recurring`, `collected`."""
+    """`about`: phần ngoài mergeData, gồm `raw` (giá trị đã duyệt), `texts`, `recurring`, `collected`,
+    `admissions` (mốc nộp đơn vào trường), `checkedAt` (ngày kiểm hạn)."""
     values = {name: value for name, value in (old or {}).items() if name in ScholarshipRow.model_fields}
     # Người đã xác nhận trang không ghi thì xóa giá trị cũ của v1, không giữ lại một con số sai
     raw = about.get("raw") or {}
@@ -173,6 +194,8 @@ def to_row(record: dict, old: dict | None, about: dict, today: date) -> Scholars
         lines["Hạn nộp"] = UNKNOWN_DEADLINE
     if record.get("reviewStatus") == "autoApproved":
         lines["Kiểm dữ liệu"] = MACHINE_CHECKED
+    if entries := deadline_list(record, about.get("admissions") or []):
+        values |= {"deadlines": entries, "deadline_checked_at": about.get("checkedAt")}
     row = ScholarshipRow(**values)
     return row.model_copy(update={"key_info": overlay(key_info_text(row, row.title), lines)})
 

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field
 
 from chatbot.schemas.base import ContractModel
@@ -5,6 +7,15 @@ from chatbot.schemas.chat import DocKind
 
 # Học bổng cho nhiều bậc ghi "Bachelor, Master" trong một cột
 DEGREE_SEPARATOR = ", "
+
+
+class DeadlineEntry(ContractModel):
+    """Một mốc hạn. `admission`: hạn nộp đơn vào trường. Chưa rõ ngày thì `date` trống, `note` ghi chữ."""
+
+    date: str | None = None
+    appliesTo: str = ""
+    kind: Literal["scholarship", "admission"] = "scholarship"
+    note: str = ""
 
 
 class ScholarshipRow(ContractModel):
@@ -39,6 +50,8 @@ class ScholarshipRow(ContractModel):
     # public_url: link thẻ nguồn của học bổng chưa có trang trong app
     key_info: str | None = None
     public_url: str | None = None
+    deadlines: list[DeadlineEntry] | None = None
+    deadline_checked_at: str | None = None
 
 
 class Chunk(ContractModel):

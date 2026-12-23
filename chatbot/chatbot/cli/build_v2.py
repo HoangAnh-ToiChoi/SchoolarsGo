@@ -9,9 +9,10 @@ from collections import Counter
 from pathlib import Path
 
 from chatbot import factory
-from chatbot.cli.crawl_pages import OUT
+from chatbot.cli.crawl_pages import OUT, PAGES
 from chatbot.cli.paths import DATA_DIR
 from chatbot.config.settings import get_settings
+from chatbot.crawl.fetch import read_index
 from chatbot.data.load import load_index
 from chatbot.data.open_filter import is_open, vn_today
 from chatbot.data.prepare import prepare, read_chunks, write_chunks, write_report
@@ -34,7 +35,14 @@ def plain_row(row: dict) -> ScholarshipRow:
 
 
 def build_rows(
-    old: dict, approved: list, expansion: list, collected: dict, today, hold: dict[str, str] | None = None
+    old: dict,
+    approved: list,
+    expansion: list,
+    collected: dict,
+    today,
+    hold: dict[str, str] | None = None,
+    admissions: dict[str, list] | None = None,
+    checked: dict[str, str] | None = None,
 ) -> dict[str, list]:
     """`old`: học bổng v1 đang phục vụ theo id. `hold`: id bị giữ lại kèm lý do, dù là học bổng cũ.
 
@@ -54,6 +62,8 @@ def build_rows(
             "texts": extras.get(key, {}).get("texts", {}),
             "recurring": extras.get(key, {}).get("recurring"),
             "collected": collected.get(key, {}).get("deadlines"),
+            "admissions": (admissions or {}).get(key),
+            "checkedAt": (checked or {}).get(key),
         }
         shown = restore_links(record, raw[key])
         if key in hold or key not in old and not usable(shown, about, today):
@@ -65,15 +75,36 @@ def build_rows(
     return {"rows": rows, "waiting": waiting}
 
 
+def checked_dates(records: list[dict], owner: dict, pages: dict) -> dict[str, str]:
+    """Ngày kiểm hạn: ngày chủ dự án duyệt, không có thì ngày máy tải trang chứng minh (cũ nhất).
+
+    Không biết thì bỏ trống, không lấy ngày dựng dữ liệu.
+    """
+    checked = {}
+    for record in records:
+        sources = (record["fields"].get("deadlines") or {}).get("sources") or []
+        fetched = [
+            pages[url]["fetchedAt"][:10] for url in sources if pages.get(url, {}).get("status") == "ok"
+        ]
+        if fetched:
+            checked[record["scholarshipId"]] = min(fetched)
+    for key, decision in owner.items():
+        if "deadlines" in decision.get("fields", {}) and decision.get("decidedAt"):
+            checked[key] = decision["decidedAt"]
+    return checked
+
+
 def build(args: argparse.Namespace) -> None:
     version, today = read(args.version), vn_today()
     served = {point["payload"]["scholarshipId"] for point in version["points"]}
     old = {row["id"]: row for row in version["scholarships"] if row["id"] in served}
     approved, expansion = read(args.approved), read(args.expansion)
     collected = {item["scholarshipId"]: item for item in read(args.collected)}
-    built = build_rows(
-        old, approved, expansion, collected, today, read(args.hold) if args.hold.exists() else {}
+    hold, admissions, owner = (
+        read(path) if path.exists() else {} for path in (args.hold, args.admissions, args.owner)
     )
+    checked = checked_dates(approved + expansion, owner, read_index(args.pages))
+    built = build_rows(old, approved, expansion, collected, today, hold, admissions, checked)
     # v1 chỉ đưa học bổng còn mở vào index. Học bổng đã hết hạn vẫn phải ở trong bảng để trả lời "đã hết hạn"
     ended = [plain_row(row) for row in version["scholarships"] if row["id"] not in served]
     rows = built["rows"] + [row for row in ended if not is_open(row, today)]
@@ -91,6 +122,10 @@ def build(args: argparse.Namespace) -> None:
         "indexed": len(indexed),
         "indexedNew": len(indexed - old.keys()),
         "indexedWithDeadline": len({chunk.scholarshipId for chunk in chunks if chunk.deadline}),
+        "indexedWithAdmission": sum(
+            row.id in indexed and any(entry.kind == "admission" for entry in row.deadlines or [])
+            for row in rows
+        ),
         "reopening": sum("kỳ trước đã đóng" in (row.key_info or "") for row in rows),
         "closed": len(report.closedIds),
         "droppedDuplicates": len(report.duplicateIds),
@@ -128,6 +163,9 @@ def register(commands: argparse._SubParsersAction) -> None:
     parser.add_argument("--expansion", type=Path, default=OUT / "approvedExpansion.json")
     parser.add_argument("--collected", type=Path, default=OUT / "expansion.json")
     parser.add_argument("--hold", type=Path, default=OUT / "v2Hold.json", help="{id: lý do} giữ ngoài bản v2")
+    parser.add_argument("--admissions", type=Path, default=OUT / "admissionDeadlines.json")
+    parser.add_argument("--owner", type=Path, default=OUT / "ownerDecisions.json")
+    parser.add_argument("--pages", type=Path, default=PAGES, help="thư mục trang đã tải, lấy ngày tải")
     parser.add_argument("--handbook", type=Path, default=Path("handbook"))
     parser.add_argument("--out", type=Path, default=V2)
     parser.set_defaults(handler=build)
