@@ -123,6 +123,11 @@ def test_list_question_tells_how_many_are_left_out():
     assert "Có tất cả" not in status_block(alone, TODAY)
 
 
+def test_no_more_sources_than_express_keeps():
+    docs = number_docs([doc(str(i), url=f"/{i}") for i in range(12)] + [doc("0", "đoạn khác", url="/0")])
+    assert [item.n for item in docs] == [*range(1, 11), 1]
+
+
 def test_two_scholarships_on_one_page_get_their_own_number_and_card():
     first = facts("open", entry("2027-01-15"))
     docs = number_docs([doc("a", facts=first), doc("b", facts=facts("unknown")), doc("a", "khác")])

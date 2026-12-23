@@ -228,7 +228,9 @@ def scholarship_docs(cursor: psycopg.Cursor, understanding: Understanding, today
         if records:
             # Tổng số khớp bộ lọc không nói gì về học bổng được gọi tên
             found = [{**record, "match_total": None} for record in found if record["id"] not in known]
-        records = [*records, *found][: NAMED_LIMIT if records else LIST_LIMIT]
+        # Express giữ tối đa 10 thẻ nguồn mỗi lượt: câu lai còn 5 đoạn RAG nên phần SQL cũng chỉ lấy 5
+        is_list = understanding.intent == "sql" and not records
+        records = [*records, *found][: LIST_LIMIT if is_list else NAMED_LIMIT]
         records = [{**record, "brief": place >= NAMED_LIMIT} for place, record in enumerate(records)]
     else:
         records = cursor.execute(*by_id_query(tool, filters.scholarshipId, today)).fetchall()
