@@ -34,3 +34,13 @@ test('link của trang nguồn → bấm được, dấu câu phía sau ở lạ
     { text: '[1]', bold: false, source: 1, href: null },
   ]);
 });
+
+test('link có ngoặc tròn → giữ đủ cặp ngoặc; ngoặc của câu văn bao quanh link không dính vào link', () => {
+  const sources = [{ n: 1, url: 'https://uni.example' }];
+  const getLinks = (text) => splitAnswerText(text, sources).map((part) => part.href).filter(Boolean);
+
+  assert.deepEqual(getLinks('Xem https://uni.example/Award_(UK).'), ['https://uni.example/Award_(UK)']);
+  assert.deepEqual(getLinks('Xem https://uni.example/a_(b)/c nhé'), ['https://uni.example/a_(b)/c']);
+  assert.deepEqual(getLinks('(xem https://uni.example/a)'), ['https://uni.example/a']);
+  assert.deepEqual(getLinks('(xem https://uni.example/Award_(UK))'), ['https://uni.example/Award_(UK)']);
+});
