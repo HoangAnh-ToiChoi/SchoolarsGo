@@ -18,6 +18,7 @@ from chatbot.enrich.expansion import (
     all_urls,
     approve_record,
     by_urgency,
+    owner_record,
     pack,
     quote_status,
     to_item,
@@ -92,8 +93,10 @@ def approve(args: argparse.Namespace) -> None:
     results = [row for path in args.results for row in read(path)["results"]]
     # Quyết định của người nằm ở file riêng để chạy lại lệnh này không làm mất
     owner = read(args.owner) if args.owner.exists() else {}
-    if unknown := owner.keys() - {result["scholarshipId"] for result in results}:
-        raise SystemExit(f"{args.owner} có học bổng không thuộc lượt trích này: {sorted(unknown)}")
+    if unknown := owner.keys() - collected.keys():
+        raise SystemExit(f"{args.owner} có học bổng không thuộc nguồn mở rộng: {sorted(unknown)}")
+    # Máy không tải được trang nhưng người đã đọc và duyệt: chỉ có phần người duyệt
+    unread = sorted(owner.keys() - {result["scholarshipId"] for result in results})
     records, proofs = [], {}
     for result in sorted(results, key=lambda row: row["scholarshipId"]):
         key = result["scholarshipId"]
@@ -105,6 +108,9 @@ def approve(args: argparse.Namespace) -> None:
             for name, quotes in result[part]["evidence"].items():
                 evidence.setdefault(name, []).extend(quotes)
         proofs[key] = {"evidence": evidence, "sourceUrl": items[key]["sourceUrl"]}
+    for key in unread:
+        records.append(owner_record(collected[key], owner[key]["fields"]))
+        proofs[key] = {"evidence": {}, "sourceUrl": collected[key]["officialUrl"]}
     picked = sample(records)
     if args.sheet:
         rows = batch_rows(records, proofs, picked, {"flags": {}, "duplicates": []}, vn_today())

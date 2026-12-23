@@ -180,5 +180,804 @@
     ]
    }
   }
+ },
+ "dbcc8475-25c9-54f5-8cd7-0beecdf88b3f": {
+  "title": "Erasmus Mundus GLOBE: Erasmus Mundus Joint Master in Global Change Ecology and Biodiversity Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-04",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://globe-master.eu/apply"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://globe-master.eu/",
+    "sources": [
+     "https://globe-master.eu/"
+    ]
+   }
+  }
+ },
+ "b4e8264a-e638-57f1-bb76-ab04977398ce": {
+  "title": "Gates Cambridge Scholarship",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-06",
+      "appliesTo": "tùy khóa học; một số khóa đã đóng ngày 08/12/2026",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.gatescambridge.org/apply/timeline/"
+    ]
+   }
+  }
+ },
+ "002cf336-078f-575e-92cf-e1f6364a8fee": {
+  "title": "Erasmus Mundus IMSISS: International Master in Security, Intelligence and Strategic Studies",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.securityintelligence-erasmusmundus.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.securityintelligence-erasmusmundus.eu/",
+    "sources": [
+     "https://www.securityintelligence-erasmusmundus.eu/"
+    ]
+   }
+  }
+ },
+ "8069ac03-b58b-51cb-9a46-4403bdbed7df": {
+  "title": "Erasmus Mundus EDISS: Erasmus Mundus Joint Master Programme on the Engineering of Data-intensive Intelligent Software Systems",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-12",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/"
+    ]
+   }
+  }
+ },
+ "d067dc62-ecd6-5f6d-b605-a8077deafe4a": {
+  "title": "Newcastle Vice-Chancellor's International Scholarships (đại học)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-13",
+      "appliesTo": "nộp đơn khóa học qua UCAS, tự động xét học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-international/"
+    ]
+   }
+  }
+ },
+ "038605cc-5e1f-5734-9701-8f0387ec020c": {
+  "title": "Erasmus Mundus GLOCAL: Global Markets, Local Creativities",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-14",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://globallocal-erasmusmundus.eu/how-to-apply/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://globallocal-erasmusmundus.eu/",
+    "sources": [
+     "https://globallocal-erasmusmundus.eu/"
+    ]
+   }
+  }
+ },
+ "b38d8367-8b3c-5c24-a287-99da04cb43db": {
+  "title": "KAIST – hỗ trợ toàn phần cho sinh viên quốc tế bậc đại học",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-14",
+      "appliesTo": "đợt thường, 18:00 giờ Hàn Quốc",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://admission.kaist.ac.kr/wz/api/common/files/view/intl-undergraduate/pdf/Admissions_Guide_for_2027_admission.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://admission.kaist.ac.kr/wz/api/common/files/view/intl-undergraduate/pdf/Admissions_Guide_for_2027_admission.pdf",
+    "sources": [
+     "https://admission.kaist.ac.kr/wz/api/common/files/view/intl-undergraduate/pdf/Admissions_Guide_for_2027_admission.pdf"
+    ]
+   }
+  }
+ },
+ "8d06a0cc-f645-55e6-bdc5-7b510f7acad9": {
+  "title": "Học bổng Hiệp định đi Trung Quốc 2027 (Bộ GD&ĐT)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-14",
+      "appliesTo": "Cổng Dịch vụ công và phần mềm tuyển sinh; hệ thống học bổng Trung Quốc tới hết 30/01/2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html",
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html"
+    ]
+   }
+  }
+ },
+ "036599c7-147f-58d4-aed6-4745eac5c7e6": {
+  "title": "Erasmus Mundus TERRA: European Masters in Earthen Architecture and Construction",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "đợt 1, đợt duy nhất có học bổng EU",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://msc-terra.org/applications/"
+    ]
+   }
+  }
+ },
+ "77aa52a5-57e0-5af9-b033-ab710e35693c": {
+  "title": "Erasmus Mundus MIPDaL: MASTER IN INTELLECTUAL PROPERTY AND DATA LAW",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mipdal.eu/admission?open=admission-deadline"
+    ]
+   }
+  }
+ },
+ "c16144b4-64cc-5e39-9bd4-447e4456c104": {
+  "title": "Erasmus Mundus NucPhys: Joint European Master Degree in Nuclear Physics",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.emm-nucphys.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.emm-nucphys.eu/",
+    "sources": [
+     "https://www.emm-nucphys.eu/"
+    ]
+   }
+  }
+ },
+ "f79a66db-999c-5902-a2f9-62a417a7785a": {
+  "title": "AU Emerging Global Leader Scholarship, American University",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://american.edu/admissions/international/au-egls-apply.cfm"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://american.edu/admissions/international/au-egls-apply.cfm",
+    "sources": [
+     "https://american.edu/admissions/international/au-egls-apply.cfm"
+    ]
+   }
+  }
+ },
+ "d83860c7-3d2a-50eb-8dbe-4da10644f1a7": {
+  "title": "Erasmus Mundus ResponseAbleFutures: Response_Able Futures; A European Joint Masters in Design and Care",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.response-able-futures.eu/application"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.response-able-futures.eu/",
+    "sources": [
+     "https://www.response-able-futures.eu/"
+    ]
+   }
+  }
+ },
+ "d9582c92-925b-554b-8cb4-8c8e45d8eb28": {
+  "title": "Erasmus Mundus FilmMemory: FilmMemory - Joint Master of Arts in European Film Heritage, History and Cultures",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://filmmemory.eu/application/call-for-applicants"
+    ]
+   }
+  }
+ },
+ "eca7e6d3-f9c7-50b8-a137-f79aefeeb875": {
+  "title": "Surrey Vietnam Merit Scholarship – kỳ tháng 9/2027",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "vòng 1",
+      "general": false
+     },
+     {
+      "date": "2027-04-15",
+      "appliesTo": "vòng 2, chỉ mở khi còn kinh phí",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
+   }
+  }
+ },
+ "3f4e8bf9-258e-5257-94fd-98951226a5c8": {
+  "title": "Erasmus Mundus CDE: Copernicus Master in Digital Earth",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-22",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-cde.eu/"
+    ]
+   }
+  }
+ },
+ "0458b2dc-ce28-5911-a8fb-2581094f72e6": {
+  "title": "Erasmus Mundus ME3-4S: Erasmus Mundus Joint Master in Management and Engineering of Environment and Energy for a Sustainable Future",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-24",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s/apply-me3-4s"
+    ]
+   }
+  }
+ },
+ "94634725-30a6-598c-b0a3-d56e00692aa8": {
+  "title": "Erasmus Mundus i-MESC: Interdisciplinarity in Materials for Energy Storage and Conversion",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-26",
+      "appliesTo": "ngày dự kiến; trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://i-mesc.eu/"
+    ]
+   }
+  }
+ },
+ "60fe1091-4f84-5100-ac75-8a809b801e73": {
+  "title": "Erasmus Mundus E-PiCo Plus: Electric vehicle PropulsIon & COntrol Plus",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-epico.ec-nantes.fr/english-version/admission/deadlines"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://master-epico.ec-nantes.fr/",
+    "sources": [
+     "https://master-epico.ec-nantes.fr/"
+    ]
+   }
+  }
+ },
+ "a2f455b8-fd26-5d11-8268-b4128a4319ef": {
+  "title": "Erasmus Mundus EU-CORE: EUropean master on COntrol of Renewable Energy systems",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-eu-core.ec-nantes.fr"
+    ]
+   }
+  }
+ },
+ "d5ffef49-5f1a-5f48-a30f-b6d031a9501e": {
+  "title": "Erasmus Mundus JMPMB Community: EU-CONEXUS Joint Master Programme in Marine Biotechnology: Learning Community",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "đợt 1, có học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.eu-conexus.eu/en/marine-biotechnology/",
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
+   }
+  }
+ },
+ "283f101d-0a08-51f8-b17c-f54ce2240133": {
+  "title": "Erasmus Mundus SMACCs: MSc in Smart Cities and Communities",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.smaccs.eu/admissions/deadlines/"
+    ]
+   }
+  }
+ },
+ "2cbdc43a-8351-52b4-80cb-634379a9ac56": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Development Evaluation and Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/"
+    ]
+   }
+  }
+ },
+ "a0407066-7c65-538d-b607-449d675e9c96": {
+  "title": "VLIR-UOS ICP Connect: Master in Governance and Development",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/"
+    ]
+   }
+  }
+ },
+ "c039199a-7169-5a46-b3a9-d7f9166feca4": {
+  "title": "VLIR-UOS ICP Connect: Master in Globalisation and Development",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/"
+    ]
+   }
+  }
+ },
+ "4c1174f5-44e3-5525-b325-35455ee69603": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Sustainable Land Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-sustainable-land-management"
+    ]
+   }
+  }
+ },
+ "55682713-965f-55d3-a773-fea130f905ba": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Marine and Lacustrine Science and Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management"
+    ]
+   }
+  }
+ },
+ "e6576304-c04a-59d9-a785-7eb92be8fd95": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Food Technology",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-food-technology"
+    ]
+   }
+  }
+ },
+ "899ac9d4-a41c-573b-a84b-91202f6e0b64": {
+  "title": "Erasmus Mundus EMAI: Erasmus Mundus Joint Master In Artificial Intelligence",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-02",
+      "appliesTo": "xin miễn học phí",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.upf.edu/web/emai"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.upf.edu/web/emai",
+    "sources": [
+     "https://www.upf.edu/web/emai"
+    ]
+   }
+  }
+ },
+ "87779317-463a-5d69-9fe3-e02679cff2d1": {
+  "title": "Erasmus Mundus SITeS-JM: Sustainable Information Technologies for Societies Joint Masters",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-02",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://aissprogram.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://aissprogram.eu/",
+    "sources": [
+     "https://aissprogram.eu/"
+    ]
+   }
+  }
+ },
+ "3f7672dd-fe25-57d3-87be-d524da8a033a": {
+  "title": "Bath School of Management – Scholarship for Academic Excellence",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-04",
+      "appliesTo": "vòng 1, kỳ tháng 9/2027",
+      "general": false
+     },
+     {
+      "date": "2027-04-08",
+      "appliesTo": "vòng 2, kỳ tháng 9/2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   }
+  }
+ },
+ "7576af7a-96f9-5139-8f03-fb6b94b1543e": {
+  "title": "Bath School of Management – Scholarship for Outstanding Individual",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-04",
+      "appliesTo": "vòng 1, kỳ tháng 9/2027",
+      "general": false
+     },
+     {
+      "date": "2027-04-08",
+      "appliesTo": "vòng 2, kỳ tháng 9/2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   }
+  }
+ },
+ "ac0ef836-0a9f-5b95-9e84-6dfd7f1a1684": {
+  "title": "KAIST KPS (tiến sĩ và thạc sĩ–tiến sĩ tích hợp)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-05",
+      "appliesTo": "nhập học mùa thu 2027; trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+    ]
+   }
+  }
+ },
+ "bc254223-00ae-5307-963f-a373c880801a": {
+  "title": "KAIST KGPS (thạc sĩ và thạc sĩ–tiến sĩ tích hợp)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-05",
+      "appliesTo": "nhập học mùa thu 2027; trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+    ]
+   }
+  }
+ },
+ "32f3b5d6-6641-5077-8bb1-260d5cf7cc05": {
+  "title": "Erasmus Mundus NavigAIte EU: Navigating AI Business Transformation in the EU",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-08",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.haaga-helia.fi/en/master-k/joint-degree-programme-ai-business-transformation-master-business-administration"
+    ]
+   }
+  }
  }
 }

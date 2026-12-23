@@ -190,6 +190,11 @@ def test_commands_end_to_end(tmp_path, monkeypatch):
     main(approving)
     (record,) = json.loads((tmp_path / "crawl" / "approvedExpansion.json").read_text(encoding="utf-8"))
     assert record["fields"]["deadlines"] == {**human, "sources": [APPLY]}
+    # Trang máy không tải được: vẫn có bản ghi, chỉ gồm phần người duyệt
+    facts.write_text(json.dumps({"results": []}), encoding="utf-8")
+    main(approving)
+    (record,) = json.loads((tmp_path / "crawl" / "approvedExpansion.json").read_text(encoding="utf-8"))
+    assert record["fields"] == {"deadlines": {**human, "sources": [APPLY]}} and record["texts"] == {}
     owner.write_text(json.dumps({"idGoNham": {"fields": {}}}))
     with pytest.raises(SystemExit, match="idGoNham"):
         main(approving)

@@ -182,15 +182,18 @@ def cross_check(record: dict, fields: dict[str, dict]) -> dict[str, dict]:
     return {**fields, "deadlines": pending([*field["value"], *known], why, field["sources"])}
 
 
+def owner_record(record: dict, fields: dict[str, dict]) -> dict:
+    """Bản ghi chỉ gồm phần người duyệt: câu viết lại và `recurring` chưa ai so với trang nên bỏ."""
+    about = {name: record.get(name) for name in ("scholarshipId", "title", "provider", "country")}
+    return {**about, "recurring": None, "fields": fields, "texts": {}}
+
+
 def approve_record(record: dict, result: dict, item: dict, today: date) -> dict:
     texts = {page["url"]: page["text"] for page in item["pages"]}
     quotes = quote_status(record, texts)
     recurring = record.get("recurring") if quotes.get("recurring") == "ok" else None
     return {
-        "scholarshipId": record["scholarshipId"],
-        "title": record["title"],
-        "provider": record.get("provider"),
-        "country": record.get("country"),
+        **owner_record(record, {}),
         "recurring": recurring,
         "fields": cross_check(record, decide(result, {**item, "title": item["pageName"]}, today)),
         # Câu tự viết lại: chỉ so được câu trích, chưa qua lượt trích thứ hai nên giữ nhãn chưa kiểm chứng
