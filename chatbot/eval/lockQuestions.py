@@ -2,11 +2,13 @@
 
     uv run python eval/lockQuestions.py lock "Tôi duyệt 200 câu này nhé" "2026-12-24 00:10 giờ VN"
     uv run python eval/lockQuestions.py check
+    uv run python eval/lockQuestions.py answers eval/answerChanges.json
     uv run python eval/lockQuestions.py final devV2Final
 
 `lock` là khóa lần một: câu hỏi, đáp án, ngưỡng, cách chấm, prompt giám khảo. `final` là khóa lần hai, ngay
 trước khi chạy testV2: chép mã băm dữ liệu, code, prompt của lượt dev cuối, lượt test phải trùng. Đáp án chỉ
-được đổi khi dữ liệu gốc đổi: `check` in ra từng câu khác bản khóa.
+được đổi khi dữ liệu gốc đổi: `check` in ra từng câu khác bản khóa, `answers` nhận các đáp án mới khi mỗi câu
+có lý do ({"v017": "hạn của học bổng đổi từ ... sang ..., theo trang ..."}).
 """
 
 import argparse
@@ -114,6 +116,30 @@ def write_lock(words: str, at: str) -> None:
     print({split: values["items"] for split, values in sets.items()}, "→", LOCK.name)
 
 
+def accept_answers(reasons: Path) -> None:
+    """Nhận đáp án mới vì dữ liệu gốc đổi. Câu hỏi thì không được đổi, câu nào đổi đáp án phải có lý do."""
+    lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    if "finalRun" in lock:
+        raise SystemExit("Đã khóa lần hai, không đổi đáp án nữa")
+    given = json.loads(reasons.read_text(encoding="utf-8"))
+    changed = {}
+    for split, items in read_items().items():
+        locked = lock["sets"][split]["hashes"]
+        changed |= {
+            item["id"]: (split, item_hashes(item)["answer"])
+            for item in items
+            if locked[item["id"]]["answer"] != item_hashes(item)["answer"]
+        }
+    if odd := sorted(given.keys() ^ changed.keys()) or [key for key, why in given.items() if not why.strip()]:
+        raise SystemExit(f"Câu đổi đáp án và câu có lý do không khớp nhau: {odd}")
+    for key, (split, answer) in changed.items():
+        lock["sets"][split]["hashes"][key]["answer"] = answer
+    for split, name in SPLITS.items():
+        lock["sets"][split]["goldsetHash"] = digest((HERE / name).read_text(encoding="utf-8"))
+    lock["answerChanges"] = lock.get("answerChanges", {}) | given
+    LOCK.write_text(json.dumps(lock, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def write_final(run: str, versions: Path = HERE.parent / "crawl/versions.json") -> None:
     """Lượt test phải cùng code, prompt, dữ liệu với lượt dev cuối: checkLock so từng mục trong `config`."""
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
@@ -153,9 +179,12 @@ def differences() -> list[str]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="khóa bộ câu đo của phiên bản 2")
-    parser.add_argument("action", choices=("lock", "check", "final"))
+    parser.add_argument("action", choices=("lock", "check", "answers", "final"))
     parser.add_argument(
-        "words", nargs="?", default="", help="lock: lời duyệt của chủ dự án · final: tên lượt dev cuối"
+        "words",
+        nargs="?",
+        default="",
+        help="lock: lời duyệt của chủ dự án · answers: file lý do · final: tên lượt dev cuối",
     )
     parser.add_argument("at", nargs="?", default="", help="lúc duyệt")
     args = parser.parse_args()
@@ -163,6 +192,8 @@ if __name__ == "__main__":
         if not (args.words and args.at):
             raise SystemExit("Khóa cần lời duyệt và giờ duyệt của chủ dự án")
         write_lock(args.words, args.at)
+    if args.action == "answers":
+        accept_answers(Path(args.words))
     errors = differences()
     if args.action == "final" and not errors:
         write_final(args.words)

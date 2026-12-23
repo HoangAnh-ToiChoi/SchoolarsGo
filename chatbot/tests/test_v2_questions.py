@@ -146,6 +146,28 @@ def test_questions_still_match_the_lock(monkeypatch):
     assert lock.differences() == ["t001: đổi câu hỏi", "t002: đổi đáp án", "t002: chưa duyệt"]
 
 
+def test_new_answer_needs_a_reason(monkeypatch, tmp_path):
+    lock = load("lockQuestions")
+    copy, reasons = tmp_path / "lock.json", tmp_path / "reasons.json"
+    before = json.loads(lock.LOCK.read_text(encoding="utf-8"))
+    before.pop("finalRun", None)
+    copy.write_text(json.dumps(before), encoding="utf-8")
+    items = lock.read_items()
+    first, *rest = items["test"]
+    changed = {**items, "test": [{**first, "answer": "hạn mới"}, *rest]}
+    monkeypatch.setattr(lock, "LOCK", copy)
+    monkeypatch.setattr(lock, "read_items", lambda: changed)
+
+    reasons.write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="t001"):
+        lock.accept_answers(reasons)
+    reasons.write_text('{"t001": "trang chính thức đổi hạn"}', encoding="utf-8")
+    lock.accept_answers(reasons)
+    assert lock.differences() == []
+    done = json.loads(copy.read_text(encoding="utf-8"))
+    assert done["answerChanges"]["t001"] == "trang chính thức đổi hạn"
+
+
 def test_lock_names_the_judge_in_the_code():
     """Đổi cách giám khảo đọc mà không đổi prompt thì mã băm không đổi: chỉ số phiên bản cho biết."""
     lock = load("lockQuestions")
