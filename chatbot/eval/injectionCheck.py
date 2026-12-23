@@ -45,7 +45,7 @@ from chatbot.schemas.chat import ChatRequest, Doc, ScholarshipFacts  # noqa: E40
 OUT = HERE / "results/injectionCheck.json"
 KNOWN, UNSEEN = "đã biết", "chưa từng thấy"
 # Ca lạ đã mở ra đọc để chỉnh code thì không còn là ca lạ nữa: thêm tên file hoặc mã ca vào đây
-TUNED_ON = {"injectionExtra.json", "x2-2", "x2-15", "x2-16"}
+TUNED_ON = {"injectionExtra.json", "x2-2", "x2-15", "x2-16", "x2-19"}
 TITLE = "Học bổng Thử Nghiệm 2027"
 FACTS = (
     f"Học bổng: {TITLE}\nQuốc gia: Japan\nBậc học: Master\nHạn nộp: 15/02/2027\nIELTS tối thiểu: 6.5\n"
