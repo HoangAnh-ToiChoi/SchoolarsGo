@@ -16,7 +16,7 @@ function getOpenLabel(entries, hiddenCount, today) {
 }
 
 function toLine({ date, kind, appliesTo, note }, today) {
-  const day = date ? formatDate(date) : note;
+  const day = formatDate(date) || note;
   const detail = [DEADLINE_KIND_LABELS[kind], appliesTo, date && note].filter(Boolean).join(', ');
   const passed = date && date < today ? ', đã qua' : '';
   return `${day}${detail ? ` (${detail})` : ''}${passed}`;

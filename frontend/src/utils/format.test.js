@@ -11,6 +11,11 @@ describe('formatDate', () => {
     assert.equal(formatDate(undefined), '');
   });
 
+  it('ngày không có thật trả chuỗi rỗng, không ném lỗi', () => {
+    assert.equal(formatDate('2027-02-30'), '');
+    assert.equal(formatDate('2027-13-01'), '');
+  });
+
   it('ngày lịch yyyy-MM-dd giữ nguyên ngày ở mọi múi giờ', () => {
     const { TZ } = process.env;
     try {
