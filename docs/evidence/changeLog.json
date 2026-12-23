@@ -2302,5 +2302,37 @@
   "trangThai": "Đạt",
   "nhanXet": "Giờ ghi là giờ commit kết quả. 83 câu của nhóm đã đóng chạy trước, 299 câu còn lại chạy sau khi chủ dự án nâng hạn mức Groq lên 8 USD",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 05:25–05:38",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Chạy 150 câu testV2 đúng một lần trên bản khóa, kèm chat theo luật trên cùng câu",
+  "lyDo": "Lát 6 của SPEC: số đo cuối của chatbot v2 trên bộ câu chưa dùng để chỉnh",
+  "truoc": "Bộ dev (lượt devV2Final2): đúng 44/50, tìm đúng tài liệu 41/41, xử lý câu không có đáp án 9/10",
+  "sau": "Đạt 4/5 ngưỡng máy đo: tìm đúng tài liệu 91,9% (113/123), bám nguồn 98,8% (98 câu đo được), từ chối oan 9/122 (7,4%), 0 lỗi trên 150 câu. Trượt ngưỡng xử lý câu không có đáp án: 21/28 (75%, ngưỡng 90%). Giám khảo AI: đúng 99, đúng một phần 25, sai 26. Chat theo luật trên cùng 150 câu: đúng 8, một phần 4, sai 138; trên 50 câu lấy mẫu chatbot đúng 39, chat theo luật đúng 4 (McNemar p dưới 0,001). Kiểm văn phong bằng code: 0 câu lộ ký hiệu, 0 bảng vỡ, 0 câu tiếng Anh. Chữ đầu p50 1,5 giây, p95 2,4 giây",
+  "soMau": "150 câu test và 50 câu lấy mẫu của chat theo luật; 50 câu chưa đúng trong 148 câu xét được: 42 ở khâu viết câu trả lời, 4 ở khâu tìm tài liệu, 4 ở khâu viết lại câu hỏi; câu nối tiếp tìm đúng tài liệu 26/30, dùng câu viết lại chuẩn thì 30/30",
+  "duLieu": "Bản v2 dựng lúc 05:14, bộ testV2 của bản khóa (đáp án ở commit bfdc254)",
+  "thamSo": "Cấu hình trùng bản khóa, checkLock không báo mục nào khác; 0,473 USD cho chatbot, 0,189 USD chấm chat theo luật, 0,013 USD cho lượt câu viết lại chuẩn",
+  "commit": "49f7974 (bản khóa), cba8909 (kết quả)",
+  "file": "chatbot/eval/results/{testV2Final,testV2Rule,testV2Oracle}/, check-testV2Final.json, style-testV2Final.json, causes-testV2Final.json, chamTestV2.html",
+  "trangThai": "Chưa đạt tiêu chí 6; tiêu chí 2, 3, 4 chờ chủ dự án chấm",
+  "nhanXet": "Theo nhóm câu (đúng / một phần / sai): một dữ kiện 23/2/0, còn nộp được không 20/4/1, so sánh 6/4/0, không có đáp án 19/2/4, nối tiếp 18/4/8, tìm danh sách 8/5/7, cẩm nang 5/4/6. Phiên chỉnh code không mở câu hỏi hay câu trả lời của bộ test",
+  "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 05:34",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Sửa một dòng ở bộ chạy chat theo luật giữa lượt testV2 rồi chạy tiếp phần còn thiếu",
+  "lyDo": "evalRule dừng vì chỗ gọi hàm to_doc còn truyền tham số tên công cụ đã bỏ từ trước; không có lượt chat theo luật thì không tính được tiêu chí 4",
+  "truoc": "Lượt testV2Final của chatbot đã xong đủ bốn bước; lượt chat theo luật dừng vì lỗi",
+  "sau": "Gọi to_doc(row, today). Chạy lại đúng lệnh runTestV2.sh: script bỏ qua phần đã xong, chỉ chạy chat theo luật, chấm, checkLock và styleCheck. Cấu hình testV2Final trùng bản khóa",
+  "soMau": "1 dòng code; 1.674 test đạt ở bản cba8909",
+  "duLieu": "Không đổi",
+  "thamSo": "Không đổi câu hỏi, đáp án, ngưỡng, prompt hay code trả lời",
+  "commit": "ceb1a92 (sửa), f0470c2 (mục 18 của bản khóa)",
+  "file": "chatbot/chatbot/evaluation/rule_baseline.py, chatbot/eval/lockTestV2.json",
+  "trangThai": "Xong, ghi ở mục sửa thước đo 18",
+  "nhanXet": "Đây là thay đổi code duy nhất sau khi khóa. File này không thuộc các thư mục của mã băm pipeline. Mục 18 là mục duy nhất ghi sau khi bộ test đã bắt đầu",
+  "phase": "phan3Benchmark"
  }
 ]

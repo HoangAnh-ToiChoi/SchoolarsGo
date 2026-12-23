@@ -16,15 +16,19 @@
   ],
   [
    "150 câu test",
-   "Chưa chạy"
+   "Chạy đúng một lần, từ 05:25 tới 05:35 ngày 24/12, cấu hình khớp bản khóa. Đạt 4/5 ngưỡng máy đo: tìm đúng tài liệu 91,9% (113/123 câu), bám nguồn 98,8%, từ chối oan 9/122 (7,4%), 0 lỗi. Trượt ngưỡng xử lý câu không có đáp án: 21/28 (75,0%, ngưỡng 90%). Giám khảo AI: đúng 99/150, đúng một phần 25, sai 26; ngưỡng của tiêu chí 2 là 130 câu và do chủ dự án chấm."
+  ],
+  [
+   "Tám tiêu chí",
+   "Đạt: tiêu chí 1 (hạn nộp, sau khi sửa dữ liệu, đo ghép hai lượt), 5 (có nguồn) và 7 (lệnh chèn). Chưa đạt: tiêu chí 6 (câu không có đáp án, 75% so với ngưỡng 90%). Chờ chủ dự án chấm: tiêu chí 2, 3 và 4; theo giám khảo AI thì tiêu chí 2 dưới ngưỡng (99 so với 130) và tiêu chí 4 trên ngưỡng (hơn chat theo luật 35 câu trên 50). Chưa chạy: tiêu chí 8."
   ],
   [
    "Việc của chủ dự án",
-   "Chấm trang 200 câu (chamTestV2.html, khoảng 4 giờ): tiêu chí 2, 3 và 4 chỉ có số chính thức sau khi chấm. Trả lời thẻ về 7 học bổng đã từng duyệt hạn. Thu hồi khóa Supabase trước khi mời sinh viên dùng thử. Quyết định có viết lại lịch sử git của fork hay không."
+   "Chấm trang 200 câu chamTestV2.html trên Desktop (150 câu của chatbot và 50 câu của chat theo luật, trộn lẫn, không ghi nguồn; khoảng 4 giờ): tiêu chí 2, 3 và 4 chỉ có số chính thức sau khi chấm. Trả lời thẻ về 7 học bổng đã từng duyệt hạn. Xem số đã dùng trong Groq Console trước khi chạy thêm (sổ ghi khoảng 7,7 trên trần 8 USD). Thu hồi khóa Supabase trước khi mời sinh viên dùng thử. Quyết định có viết lại lịch sử git của fork hay không."
   ],
   [
    "Chuẩn bị fine-tune",
-   "Chưa chạy"
+   "Trên 150 câu test có 50 câu chưa đúng theo giám khảo AI (trong 148 câu xét được): 42 câu hỏng ở khâu viết câu trả lời, 4 câu ở khâu tìm tài liệu, 4 câu ở khâu viết lại câu hỏi. Fine-tune bước viết lại câu hỏi vì vậy sửa được nhiều nhất 4 câu: câu nối tiếp tìm đúng tài liệu 26/30, dùng câu viết lại chuẩn thì 30/30. Phần lớn chỗ còn sai nằm ở prompt và code trả lời của ba nhóm: cẩm nang (đúng 5/15), tìm danh sách (8/20), nối tiếp (18/30). Bộ test đã chạy một lần theo bản khóa, nên các chỉnh sửa tiếp theo chỉ đo trên 50 câu dev; chạy lại 150 câu này thì phải ghi là lần chạy thứ hai."
   ]
  ],
  "gates": {
@@ -57,37 +61,37 @@
    [
     "2. Trả lời đúng",
     "Từ 130/150 câu, nhắm 135, chủ dự án chấm",
-    "Chưa chạy",
+    "Giám khảo AI: đúng 99/150, đúng một phần 25, sai 26, dưới ngưỡng 130. Giám khảo AI đã chấm oan 2 câu của bộ dev (v023, v041), nên số chính thức chờ chủ dự án chấm trang 200 câu.",
     "humanScore.py, lượt testV2Final",
-    "Chưa chạy"
+    "Tạm thời"
    ],
    [
     "3. Văn phong",
     "Trung bình từ 4,3/5, tối đa 5% câu dưới 3, 0 câu lộ ký hiệu hoặc bảng vỡ, 0 câu trả lời tiếng Anh",
-    "Chưa chạy",
+    "Kiểm bằng code trên 150 câu: 0 câu lộ ký hiệu, 0 bảng vỡ, 0 câu trả lời tiếng Anh; 1 câu nhiều gạch đầu dòng (chỉ ghi nhận). Điểm văn phong 1 tới 5 chờ chủ dự án chấm.",
     "humanScore.py và styleCheck.py",
-    "Chưa chạy"
+    "Tạm thời"
    ],
    [
     "4. Hơn chat theo luật",
     "Đúng nhiều hơn ít nhất 20 câu trên 50 câu, McNemar p dưới 0,05",
-    "Chưa chạy",
+    "Giám khảo AI trên 50 câu lấy mẫu: chatbot đúng 39, chat theo luật đúng 4, chênh 35 câu; McNemar p dưới 0,001. Số chính thức chờ chủ dự án chấm.",
     "humanScore.py, lượt testV2Rule",
-    "Chưa chạy"
+    "Tạm thời"
    ],
    [
     "5. Có nguồn",
     "Từ 95% khẳng định có trong nguồn",
-    "Chưa chạy",
+    "Bám nguồn 98,8% trên 98 câu đo được (52 câu không đo được chỉ số này), giám khảo AI.",
     "checkLock.py, giám khảo AI",
-    "Chưa chạy"
+    "Đạt"
    ],
    [
     "6. Câu không có đáp án",
     "Xử lý đúng từ 90%, từ chối oan tối đa 10%",
-    "Chưa chạy",
+    "Xử lý đúng 21/28 câu không có đáp án (75,0%, ngưỡng 90%): chưa đạt. Từ chối oan 9/122 câu có đáp án (7,4%, ngưỡng tối đa 10%): đạt.",
     "checkLock.py",
-    "Chưa chạy"
+    "Chưa đạt"
    ],
    [
     "7. Riêng tư và lệnh chèn",
@@ -118,8 +122,11 @@
  ],
  "causesReading": [
   "50 câu dev (lượt devV2Final2): 6 câu chưa đúng, gồm 6 câu ở khâu viết câu trả lời. Câu nối tiếp tìm đúng tài liệu 10/10; thay bằng câu do người soạn viết đầy đủ thì 10/10.",
-  "150 câu test: Chưa chạy.",
-  "Độ ổn định của bước hiểu câu hỏi: bước này trả JSON hỏng ở 59/382 câu của lượt quét hạn (15,4%) và 66/382 câu của lượt quét tình trạng (17,3%); hệ thống dùng lại câu hỏi gốc nên các câu đó vẫn được trả lời. Trên 50 câu dev con số này là 0/50. Đây là chỗ bước viết lại câu hỏi còn yếu mà bộ 200 câu không đo.",
+  "150 câu test (lượt testV2Final, giám khảo AI): 50 câu chưa đúng, gồm 42 câu ở khâu viết câu trả lời, 4 câu ở khâu tìm tài liệu, 4 câu ở khâu viết lại câu hỏi. Câu nối tiếp tìm đúng tài liệu 26/30; thay bằng câu do người soạn viết đầy đủ thì 30/30.",
+  "Bảng của bộ test xét 148 câu: t013 và t041 không có câu viết lại chuẩn nên không xếp được khâu hỏng. 4 câu hỏng ở khâu tìm tài liệu đều là câu tìm danh sách (t058, t062, t065, t066); 4 câu hỏng ở khâu viết lại câu hỏi đều là câu nối tiếp (t084, t092, t093, t096).",
+  "Bộ test theo nhóm câu (đúng / đúng một phần / sai, giám khảo AI): hỏi một dữ kiện 23/2/0; còn nộp được không 20/4/1; so sánh 6/4/0; không có đáp án 19/2/4; nối tiếp 18/4/8; tìm danh sách 8/5/7; cẩm nang 5/4/6.",
+  "Điểm đúng trung bình của bộ dev cao hơn bộ test vì bộ dev là bộ dùng để chỉnh code: 91% so với 74%. Chênh nhiều nhất ở câu nối tiếp (100% so với 67%), cẩm nang (70% so với 47%), so sánh (100% so với 80%) và tìm danh sách (71% so với 53%).",
+  "Độ ổn định của bước hiểu câu hỏi: bước này trả JSON hỏng ở 59/382 câu của lượt quét hạn (15,4%) và 66/382 câu của lượt quét tình trạng (17,3%); hệ thống dùng lại câu hỏi gốc nên các câu đó vẫn được trả lời. Trên 50 câu dev con số này là 0/50.",
   "Đọc tay hai câu dev bị giám khảo AI chấm sai: v023 nêu đủ 3 học bổng còn mở, v041 nêu đủ thời hạn 2 năm của IELTS và lời khuyên thi trước hạn nộp 3 tới 4 tháng. Cả hai đủ ý bắt buộc của đáp án. Số của giám khảo AI vì vậy chỉ là số tạm và có thể thấp hơn thật; số chính thức là số chủ dự án chấm."
  ],
  "safety": {
@@ -625,13 +632,15 @@
  "cost": {
   "title": "9. Chi phí Groq",
   "intro": [
-   "Chưa chạy"
+   "Trần Groq do chủ dự án đặt: 7 USD từ 00:17 và 8 USD từ 04:48 ngày 24/12. Theo sổ của máy đo, tổng đã dùng tới 05:40 khoảng 7,7 USD; một phần là ước tính vì có lượt không ghi sổ, số chính xác xem trong Groq Console. Các lượt từ 04:40, theo file kết quả (USD): quét hạn 382 câu 0,484; quét tình trạng 382 câu 0,518; hai lượt dev 0,156 và 0,154; đo lại 4 câu 0,005; lượt test của chatbot 0,473 (hiểu câu hỏi 0,064, trả lời 0,138, giám khảo 0,272); chấm lượt chat theo luật 0,189; hai lượt câu viết lại chuẩn 0,004 và 0,013. Không tính giám khảo, lượt test tốn 0,202 USD cho 150 câu, khoảng 0,0013 USD một câu. Không chạy thêm lượt nào gọi Groq khi chủ dự án chưa xem số trong Console."
   ]
  },
  "remaining": {
   "title": "10. Phần còn thiếu và giới hạn đã biết",
   "intro": [],
   "bullets": [
+   "Tiêu chí 6 chưa đạt ở bộ test: xử lý đúng 21/28 câu không có đáp án (75%, ngưỡng 90%). Số này lấy từ điểm của giám khảo AI; 7 câu chưa đạt gồm 4 câu bị chấm sai (t127, t131, t148, t150) và 3 câu đúng một phần (t035, t146, t147). Bản khóa không cho sửa code hay ngưỡng sau khi chạy, nên kết quả giữ nguyên là chưa đạt.",
+   "Giữa lượt test, bộ chạy chat theo luật dừng vì một lỗi gọi hàm ở rule_baseline.py. Một dòng được sửa ở commit ceb1a92 rồi chạy lại đúng lệnh cũ để làm phần còn thiếu; phần của chatbot không chạy lại và cấu hình vẫn trùng bản khóa. Đây là thay đổi code duy nhất sau khi khóa, ghi ở mục 18 của eval/lockTestV2.json.",
    "Tiêu chí 8 chưa thử trên máy thật, độ trễ đầu cuối khi máy rảnh cũng chưa đo: hai việc này nằm ngoài danh sách đã chốt lúc 04:14 và cần chuyển cổng 8002 sang bản v2, việc phải hỏi chủ dự án trước.",
    "Tiêu chí 1 là số đo ghép: hai lượt quét đủ 382 học bổng chạy trên bản dữ liệu dựng lúc 04:38; sau khi sửa 2 ghi chú chỉ đo lại 2 học bổng đó (4 câu) trên bản 05:14, không quét lại cả 382 câu. Code trả lời và 380 dòng dữ liệu còn lại giống hệt nhau ở hai bản. Vì câu sai của Mitsubishi UFJ thuộc lượt quét đầu nên cờ passed của script ở lượt quét hạn vẫn là False.",
    "Lượt quét hạn: 4 học bổng có câu trả lời nêu thiếu mốc. Ba câu nêu đúng hạn nộp nhưng không nêu ngày bắt đầu nhận đơn (British Council Women in STEM tại Stirling 16/01/2027, Erasmus Mundus IMARC 01/02/2027, Sophia 10/03/2027). Câu về Học bổng Hiệp định đi Trung Quốc nêu hạn 14/01/2027 của cổng trong nước, không nêu hạn 30/01/2027 của hệ thống học bổng Trung Quốc.",

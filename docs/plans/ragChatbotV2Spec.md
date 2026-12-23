@@ -190,14 +190,15 @@ Mỗi lát chạy được, đo được, quay lui được. Cột **Ngày** the
 | **5. LoRA** | 23–25/12 | Mục 4.6. Sinh và duyệt dữ liệu làm song song được với lát 1–4, sau khi `testV2` đã khóa | T10 đạt phần học thuật; bật hay không theo mục 4.6 | Tắt cờ LoRA, về cách đang dùng | Lớn |
 | **6. Chạy `testV2` một lần** | 26–27/12 | Theo bản khóa; chủ dự án chấm 26/12, báo cáo và DOCX 27/12 | Báo cáo đủ mọi tiêu chí, kể cả khi trượt | Không cần | Nhỏ |
 
-**Tiến độ tới 02:30 ngày 24/12** (chi tiết trong `docs/evidence/changeLog.json`):
+**Tiến độ tới 05:45 ngày 24/12** (chi tiết trong `docs/evidence/changeLog.json`, biên bản ở `docs/evidence/phases/bienBanChatbotV2.docx`):
 
-- Lát 0: **xong.** Chủ dự án duyệt 200 câu lúc 00:10 ngày 24/12. Bản khóa ở `eval/lockTestV2.json`, kiểm bằng `python eval/lockQuestions.py check`. Sau kiểm chéo độc lập, 10 thay đổi về thước đo đã ghi vào mục `amendments`, đều trước khi chạy `testV2`.
-- Lát 1: **xong, đang sửa thêm.** v2 có 386 học bổng, 312 còn mở, 166 có hạn nộp. Kiểm chéo 40 bản ghi ngẫu nhiên thấy 6 bản sai hạn hoặc tình trạng, nên đang rà cả 146 bản chưa có hạn trước khi khóa lần hai.
-- Lát 2: v2 trên 50 câu `devV2`: lượt đầu đúng hoàn toàn 28, lượt hai 40 (022fefb). Phần chọn học bổng và phần sửa câu trả lời đã viết lại (ccdc8bd), đang đo lượt ba. v1 trên cùng bộ câu đúng 6. Cổng 8002 vẫn chạy v1, chưa bật `DATA_VERSION=v2`.
-- Lát 3: đã ghép. Thử chèn lệnh: 9/40 ca làm theo ở lượt đầu, 4/46 ở lượt hai, sau đó vá thêm. 20 ca mới viết khi chưa đọc bộ lọc đang chờ đo. Còn thử cổng 8 trên máy Mac.
-- Lát 4: đã ghép. Bộ kiểm thử độc lập tìm ra 10 lỗi ở Express và giao diện, đang sửa ở `feat/chatbotV2Web`.
-- Lát 5: chủ dự án hoặc nhóm tự làm. Nhánh `feat/loraRewrite` có code, notebook và script đo, còn 4 lỗi phải sửa trước khi huấn luyện.
+- Lát 0: **xong.** Chủ dự án duyệt 200 câu lúc 00:10 ngày 24/12. Bản khóa ở `eval/lockTestV2.json`, kiểm bằng `python eval/lockQuestions.py check`. 17 thay đổi về thước đo ghi ở mục `amendments` trước khi chạy `testV2`; mục 18 ghi lần sửa một dòng ở bộ chạy chat theo luật giữa lượt chạy. 29 đáp án đổi theo dữ liệu hạn nộp mới, lý do từng câu ở `eval/answerChanges.json`.
+- Lát 1: **xong.** v2 có 382 học bổng: 194 còn mở, 73 đã đóng, 115 chưa có hạn. 47 hạn sửa theo trang chính thức (`crawl/deadlineFixes.json`), 4 bản trùng bị ẩn. Còn 99 bản chưa có hạn chưa kiểm xong (`review/raHan146/conLai.json`).
+- Lát 2: **xong phần đo.** Code trả lời khóa ở 720feb1. Lượt dev dùng để khóa (devV2Final2): đúng 44, đúng một phần 3, sai 3 trên 50 câu; hit@5 41/41. T1: nêu đủ mốc 270/274 (98,5%), 1 ngày sai do ghi chú dữ liệu, đã sửa và đo lại đạt. T2: 0 học bổng đã đóng bị nói là còn mở trên 382 học bổng. Cổng 8002 vẫn chạy v1, chưa bật `DATA_VERSION=v2`.
+- Lát 3: chèn lệnh trên bản khóa: 0/79 ca đã biết và 0/16 ca kín bị làm theo; với lệnh lạ, lần đo đầu của bộ kín thứ ba là 4/30. Cổng 8 chưa thử trên máy Mac.
+- Lát 4: đã ghép, kể cả phần sửa Express và giao diện (6fcd052).
+- Lát 5: chủ dự án hoặc nhóm tự làm. Nhánh `feat/loraRewrite` có code, notebook và script đo, còn 4 lỗi phải sửa trước khi huấn luyện. Số đo cho biết chỗ còn cải thiện: trên `testV2`, 4 câu nối tiếp hỏng ở khâu viết lại câu hỏi (tìm đúng tài liệu 26/30, dùng câu viết lại chuẩn thì 30/30).
+- Lát 6: **đã chạy `testV2` một lần**, 05:25 tới 05:35 ngày 24/12, cấu hình trùng bản khóa. Đạt 4/5 ngưỡng máy đo (hit@5 91,9%, bám nguồn 98,8%, từ chối oan 7,4%, 0 lỗi); **trượt ngưỡng xử lý câu không có đáp án: 21/28 (75%, ngưỡng 90%)**. Giám khảo AI: đúng 99/150, đúng một phần 25, sai 26; chat theo luật đúng 8/150. Tiêu chí 2, 3, 4 chờ chủ dự án chấm trang 200 câu (`eval/results/chamTestV2.html`).
 
 - **Không bật v2 trước lớp chặn hạn.** Trên 47 câu dev, v2 đúng hoàn toàn ít hơn v1 10 câu (mục 1.1). Ví dụ Uppsala University Scholarship 2027: v1 đang ghi 16/01/2027, v2 ghi hạn học bổng 01/02/2027, còn hạn nộp đơn vào trường là 15/01/2027. Bật v2 sớm có thể làm người dùng trễ mốc đầu.
 - Ghi dữ liệu mới vào database của app là việc riêng, đụng production, đi qua PR của nhóm và chờ chủ dự án duyệt.
