@@ -18,7 +18,8 @@ RATE_LIMIT_RETRIES = 2
 # Tổng thời gian chờ hạn mức của một lần gọi. Dài hơn (hết lượt ngày: retry-after hàng phút) thì báo ngay
 RATE_LIMIT_MAX_WAIT_S = 10.0
 # https://console.groq.com/docs/spend-limits
-SPEND_BLOCKED_CODE = "blocked_api_access"
+# Groq trả một trong hai mã khi chạm trần chi tiêu: mã sau gặp thật ngày 24/12/2026
+SPEND_BLOCKED_CODES = ("blocked_api_access", "spend_limit_reached")
 
 
 class LlmLimited(Exception):
@@ -46,7 +47,7 @@ async def raise_if_blocked(response: httpx.Response) -> None:
         code = response.json()["error"]["code"]
     except (ValueError, KeyError, TypeError):
         return
-    if code == SPEND_BLOCKED_CODE:
+    if code in SPEND_BLOCKED_CODES:
         raise LlmBlocked()
 
 

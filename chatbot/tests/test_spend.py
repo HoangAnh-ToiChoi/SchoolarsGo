@@ -1,4 +1,4 @@
-"""Trần chi tiêu Groq (HTTP 400 blocked_api_access) và chi phí tính từ token."""
+"""Trần chi tiêu Groq (HTTP 400 blocked_api_access, spend_limit_reached) và chi phí tính từ token."""
 
 import httpx
 import pytest
@@ -33,8 +33,9 @@ def chat_returning(status: int, body) -> tuple[OpenAICompatibleChat, list]:
     return OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(handler)), hits
 
 
-async def test_spend_block_counts_as_limited_and_is_not_retried():
-    chat, hits = chat_returning(400, BLOCKED)
+@pytest.mark.parametrize("code", ["blocked_api_access", "spend_limit_reached"])
+async def test_spend_block_counts_as_limited_and_is_not_retried(code):
+    chat, hits = chat_returning(400, {"error": {**BLOCKED["error"], "code": code}})
     with pytest.raises(LlmBlocked) as caught:
         await chat.complete_json(HI, {"type": "object"})
     assert isinstance(caught.value, LlmLimited) and len(hits) == 1
