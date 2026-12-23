@@ -109,3 +109,38 @@ def test_questions_still_match_the_lock(monkeypatch):
     ]
     monkeypatch.setattr(lock, "read_items", lambda: {**items, "test": changed})
     assert lock.differences() == ["t001: đổi câu hỏi", "t002: đổi đáp án", "t002: chưa duyệt"]
+
+
+def test_final_lock_copies_the_last_dev_run(monkeypatch, tmp_path):
+    lock = load("lockQuestions")
+    first = json.loads(lock.LOCK.read_text(encoding="utf-8"))
+    first = {key: value for key, value in first.items() if key != "finalRun"}
+    judge = {key: first["config"][key] for key in ("judge", "judgeVersion", "judgePromptHash")}
+    copy, versions = tmp_path / "lock.json", tmp_path / "versions.json"
+    copy.write_text(json.dumps({**first, "config": judge}), encoding="utf-8")
+    versions.write_text(json.dumps({"v2": {"chunks": 738}}), encoding="utf-8")
+    run = tmp_path / "results/devX"
+    run.mkdir(parents=True)
+    config = {
+        **judge,
+        "dataVersion": "v1",
+        "commit": "x",
+        "split": "dev",
+        "goldsetHash": "dev",
+        "promptHash": "p",
+    }
+    monkeypatch.setattr(lock, "LOCK", copy)
+    monkeypatch.setattr(lock, "HERE", tmp_path)
+
+    (run / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    with pytest.raises(SystemExit, match="v1"):
+        lock.write_final("devX", versions)
+
+    (run / "config.json").write_text(json.dumps({**config, "dataVersion": "v2"}), encoding="utf-8")
+    lock.write_final("devX", versions)
+    done = json.loads(copy.read_text(encoding="utf-8"))
+    assert done["config"]["promptHash"] == "p" and done["data"] == {"chunks": 738}
+    assert done["config"]["goldsetHash"] == first["sets"]["test"]["goldsetHash"]
+    assert "commit" not in done["config"] and "split" not in done["config"]
+    with pytest.raises(SystemExit, match="không khóa đè"):
+        lock.write_final("devX", versions)

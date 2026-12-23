@@ -57,7 +57,7 @@ def run_compare(args: argparse.Namespace) -> None:
     args.split = split
     items = load_items(args)
     left, right = metric_values(items, first), metric_values(items, second)
-    kinds = grouped(items, lambda item: item["kind"])
+    kinds = grouped(items, score.kind_of)
     result = {}
     for name in METRICS:
         result[name] = {"all": paired(left[name], right[name])}

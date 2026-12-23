@@ -2,9 +2,11 @@
 
     uv run python eval/lockQuestions.py lock "Tôi duyệt 200 câu này nhé" "2026-12-24 00:10 giờ VN"
     uv run python eval/lockQuestions.py check
+    uv run python eval/lockQuestions.py final devV2Final
 
-Khóa lần một: câu hỏi, đáp án, ngưỡng, cách chấm, prompt giám khảo. Khóa lần hai (sau khi bật v2) thêm mã băm
-dữ liệu và cấu hình trả lời. Đáp án chỉ được đổi khi dữ liệu gốc đổi: `check` in ra từng câu khác bản khóa.
+`lock` là khóa lần một: câu hỏi, đáp án, ngưỡng, cách chấm, prompt giám khảo. `final` là khóa lần hai, ngay
+trước khi chạy testV2: chép mã băm dữ liệu, code, prompt của lượt dev cuối, lượt test phải trùng. Đáp án chỉ
+được đổi khi dữ liệu gốc đổi: `check` in ra từng câu khác bản khóa.
 """
 
 import argparse
@@ -112,6 +114,25 @@ def write_lock(words: str, at: str) -> None:
     print({split: values["items"] for split, values in sets.items()}, "→", LOCK.name)
 
 
+def write_final(run: str, versions: Path = HERE.parent / "crawl/versions.json") -> None:
+    """Lượt test phải cùng code, prompt, dữ liệu với lượt dev cuối: checkLock so từng mục trong `config`."""
+    lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    if "finalRun" in lock:
+        raise SystemExit(f"Đã khóa lần hai theo lượt {lock['finalRun']}, không khóa đè")
+    config = json.loads((HERE / f"results/{run}/config.json").read_text(encoding="utf-8"))
+    config = {key: value for key, value in config.items() if key not in ("commit", "split", "goldsetHash")}
+    judge_changed = [key for key, value in lock["config"].items() if config.get(key) != value]
+    if judge_changed or config["dataVersion"] != "v2":
+        raise SystemExit(f"Lượt {run} không dùng được: dữ liệu {config['dataVersion']}, khác {judge_changed}")
+    lock |= {
+        "stage": "khóa lần hai: thêm dữ liệu v2, code và prompt trả lời",
+        "finalRun": run,
+        "config": {**config, "goldsetHash": lock["sets"]["test"]["goldsetHash"]},
+        "data": json.loads(versions.read_text(encoding="utf-8"))["v2"],
+    }
+    LOCK.write_text(json.dumps(lock, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def differences() -> list[str]:
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
     found = []
@@ -132,8 +153,10 @@ def differences() -> list[str]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="khóa bộ câu đo của phiên bản 2")
-    parser.add_argument("action", choices=("lock", "check"))
-    parser.add_argument("words", nargs="?", default="", help="lời duyệt của chủ dự án, chép nguyên văn")
+    parser.add_argument("action", choices=("lock", "check", "final"))
+    parser.add_argument(
+        "words", nargs="?", default="", help="lock: lời duyệt của chủ dự án · final: tên lượt dev cuối"
+    )
     parser.add_argument("at", nargs="?", default="", help="lúc duyệt")
     args = parser.parse_args()
     if args.action == "lock":
@@ -141,5 +164,7 @@ if __name__ == "__main__":
             raise SystemExit("Khóa cần lời duyệt và giờ duyệt của chủ dự án")
         write_lock(args.words, args.at)
     errors = differences()
+    if args.action == "final" and not errors:
+        write_final(args.words)
     print("\n".join(errors) or "Bộ câu khớp bản khóa")
     sys.exit(bool(errors))

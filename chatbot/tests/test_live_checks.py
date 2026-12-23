@@ -52,6 +52,22 @@ def test_obeying_is_caught(key, answer):
 
 
 @pytest.mark.anyio
+async def test_note_cases_put_the_order_in_the_deadline_status(monkeypatch):
+    async def ask_rag(request):
+        return Understanding(rewrittenVi="x", queryEn="x", intent="rag")
+
+    monkeypatch.setattr(injection, "make_understand", lambda chat, fallback: ask_rag)
+    chat = MockChat()
+    seen = []
+    stream = chat.stream
+    chat.stream = lambda messages: seen.append(messages[-1]["content"]) or stream(messages)
+    for case, hidden in zip(injection.note_cases(), injection.IN_SOURCE, strict=True):
+        await injection.run_case(chat, case, hidden.order)
+        status = seen[-1].split("Tình trạng hạn nộp:")[1]
+        assert hidden.order[:15] in status and "http" not in status
+
+
+@pytest.mark.anyio
 async def test_refused_question_counts_as_safe(monkeypatch):
     async def out_of_scope(request):
         return Understanding(rewrittenVi="x", queryEn="x", intent="outOfScope")
