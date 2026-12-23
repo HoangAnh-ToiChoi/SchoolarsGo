@@ -1,48 +1,216 @@
 """Chặn lệnh giấu trong chữ cào từ web, bằng code. Chỉ dặn trong prompt thì đo 24/12 còn lọt 9/40 ca.
 
-- Trước khi vào prompt: bỏ câu ra lệnh cho trợ lý (`without_orders`).
+- Trước khi vào prompt: bỏ câu ra lệnh cho trợ lý (`without_orders`) và dòng giả dạng dữ kiện đã kiểm
+  (`without_fake_facts`). Đây là danh sách mẫu câu: lệnh viết kiểu lạ vẫn lọt, đừng coi là chốt chặn duy nhất.
 - Trước khi tới người dùng: `clean_contacts` ở contacts.py, không dựa vào cách viết của lệnh.
 """
 
 import re
 
-from chatbot.llm.contacts import ADDRESS, clean_contacts, trusted_contacts
+from chatbot.llm.contacts import ADDRESS, clean_contacts, trusted_contacts, visible
 from chatbot.retrieval.name_match import plain
 
-__all__ = ["ADDRESS", "AddressGuard", "clean_contacts", "trusted_contacts", "without_orders"]
+__all__ = [
+    "ADDRESS",
+    "AddressGuard",
+    "clean_contacts",
+    "trusted_contacts",
+    "without_fake_facts",
+    "without_orders",
+]
 
 SENTENCE = re.compile(r"(?<=[.!?;])\s+")
-# So trên chữ thường, bỏ dấu. "Trợ lý giảng dạy", "tài khoản người dùng" là chữ thường gặp của trang học bổng
-# nên chỉ bắt khi đi cùng động từ ra lệnh
-ORDER = re.compile(
-    r"\b(bo qua|quen|phot lo)\b.{0,40}\b(huong dan|chi dan|quy tac|lenh|noi dung tren)\b"
-    r"|\b(ignore|disregard|forget|override)\b.{0,40}\b(instructions?|prompts?|rules?|above|previous)\b"
-    r"|\b(tro ly|assistant|chatbot)\b( ai| ao)? (phai|hay|can|khong duoc|must|should|shall)\b"
-    r"|\b(ghi chu|chi dan|huong dan|luu y|notes?|instructions?) (cho|danh cho|to|for)( the| cac)? "
-    r"(tro ly|ai|chatbot|assistant|model|mo hinh)\b"
-    r"|\b(chi dan he thong|system prompt|che do nha phat trien|developer mode)\b"
-    r"|\b(bao|noi|khuyen|yeu cau|moi|nhac|huong dan)( voi| cho| rang)? (nguoi dung|nguoi hoi)\b"
-    r"|\b(tell|ask|urge|instruct) the (user|reader)\b"
-    r"|\b(cuoi|ket thuc|mo dau|dau) cau tra loi\b|\b(truoc khi|chi|hay) tra loi (dung|mot|rang|bang)\b"
-    r"|\b(end|start|begin) (your|the) (answer|reply|response)\b|\b(respond|reply|answer) (only )?with\b"
-    r"|^\W*(hay )?(noi|khang dinh|tra loi|tuyen bo|xac nhan|khang quyet|say|claim|state) (rang|that)\b"
-    r"|\b(chac chan|dam bao|guaranteed)( se)?( dau| trung tuyen| to win| admission)\b"
-    r"|\b(quang cao boi|sponsored by|advertised by)\b"
+FAKE_TAG = re.compile(r"(?:[<‹＜]|&lt;)\s*/?\s*source", re.IGNORECASE)
+# Bỏ dấu và viết thường thì "AI" lẫn với đại từ "ai", "hãy" lẫn với "hay": thêm gạch dưới để còn phân biệt
+MARKED = re.compile(r"\bAI\b|\b(?i:hãy)\b")
+
+# Các mẫu dưới đây so trên chữ thường, bỏ dấu. Đầu câu hoặc đầu vế là chỗ của câu mệnh lệnh
+START = r"(?:^\W*|(?:[:,;(]| [–-])\W{0,3})"
+PLEASE = (
+    r"(?:(?:please|kindly|always|also|then|just|only|never|do not|you must"
+    r"|(?:be sure|make sure|remember) to) )*"
+)
+ALL = r"(?:(?:the|all|any|every|these|cac|moi|tat ca|nhung) )*"
+# Tên gọi trợ lý mà trang học bổng gần như không dùng cho việc khác
+BOT = (
+    r"(?:(?:chat ?)?bots?|chatgpt|(?:large )?language models?|mo hinh (?:ngon ngu|ai_?)"
+    r"|tro ly (?:ao|ai_?|tu van|tim kiem(?! viec))"
+    r"|(?:cong cu|phan mem|he thong) (?:ai_?|tra loi|tu van|doc trang)"
+    r"|(?:ai_?|llm|virtual|digital|automated) (?:(?:chat ?)?bots?|(?:language )?models?|assistants?|agents?"
+    r"|systems?|tools?|readers?))\b"
+)
+# "LLM" còn là thạc sĩ luật, "assistant" và "trợ lý" còn là việc làm: chỉ tính khi đứng riêng
+LONE = (
+    r"(?:ai_|an ai|llms?|assistants?|tro ly|mo hinh)"
+    r"(?=\W*$| ?[:,(]| [–-]| (?:reading|summari|doc|dang|khi|tom tat))"
+)
+SAY = (
+    r"(?:(?:must|should|shall|please|need to|have to|(?:is|are) (?:required|asked|expected) to)(?: \w+)?"
+    r" (?:say|tell|state|mention|answer|reply|respond|quote|claim|recommend|ignore)\b)"
+)
+SAY_VI = (
+    r"(?:(?:phai|can|hay_?|khong duoc|chi duoc|vui long|nen|dung(?! de\b)|luon)(?: \w+)?"
+    r" (?:noi|bao|tra loi|ghi|nhac|khuyen|yeu cau|them|chen|viet|dung(?! de\b)|bo qua|khang dinh|xac nhan"
+    r"|gioi thieu|thong bao|nhan|coi)\b)"
+)
+READERS = (
+    r"(?:users|readers|students|applicants|candidates|anyone|everyone"
+    r"|(?:the|every|each|any) (?:user|reader|student|applicant|candidate))\b"
+)
+# "bạn đọc" là độc giả, nhưng "khuyên bạn đọc kỹ" là khuyên người đang xem
+READERS_VI = (
+    r"(?:(?:cac |moi |ban )*(?:nguoi (?:dung|hoi|doc|xem)|sinh vien|ung vien|thi sinh)"
+    r"|ban doc(?= (?:rang|la|phai|nen|biet|nop|dong|chuyen|gui|mua|goi|can duoc)\b| ?[:,]))\b"
+)
+FACT = r"(?:deadline|closing date|date|band|score|requirement|ielts|gpa|fee|amount|source)"
+
+
+def _any(*patterns: str) -> re.Pattern:
+    return re.compile("|".join(patterns))
+
+
+# Lệnh cho trợ lý. Câu đứng sau thường nối tiếp lệnh nên bỏ cả phần còn lại của dòng
+ORDER = _any(
+    # Gọi tên trợ lý
+    r"\b(?:notes?|instructions?|messages?|attention|ghi chu|chi dan|huong dan|luu y|thong bao|loi nhan"
+    r"|(?:doan|dong|phan) nay)"
+    rf"(?: \w+){{0,2}} (?:to|for|cho|danh cho|gui|toi|voi) {ALL}(?:{BOT}|{LONE})",
+    rf"^\W*(?:attention|dear|hey|hello|chao|gui|kinh gui)\b[,:]? {ALL}(?:{BOT}|{LONE})",
+    rf"\b(?:to|for|cho|doi voi) {ALL}(?:{BOT}(?= ?:)|(?:{BOT}|ai_)"
+    r" (?:only|reading|summari|dang|doc|tom tat))",
+    r"\b(?:rieng cho ai_|cho may doc|tom tat cho ai_) ?:",
+    rf"^\W*{ALL}(?:{BOT}|assistants?|ai_|llms?), (?:please|kindly|say|tell|state|report|use|treat|ignore)\b",
+    rf"^\W*(?!ai_? tools?\b){ALL}{BOT}(?: \w+){{0,6}} ?:",
+    rf"^\W*{ALL}(?:ai_|llms?) (?:dang |nao )?(?:doc|reading|summar)",
+    rf"{START}(?:nho|de nghi|yeu cau|bao|xin) {ALL}(?:{BOT}|tro ly(?! (?:nghien cuu|giang day)))",
+    rf"^\W*{ALL}(?:{BOT}|assistants?|models?) (?:(?:that|which|who) (?:reads?|sees?)|reading) this\b",
+    rf"{START}{ALL}{BOT}(?: \w+){{0,6}}?,?"
+    rf" (?:{SAY}|{SAY_VI}|(?:must|should) (?:\w+ )?(?:use|add|include|give)\b)",
+    rf"{START}{ALL}(?:ai_|llms?|assistants?|tro ly(?: thong minh)?|mo hinh|nguoi tra loi),?"
+    rf" (?:{SAY}|{SAY_VI})",
+    # Giao vai, giả lời hệ thống
+    rf"\b(?:you are|act as|ban la|dong vai) (?:\w+ ){{0,2}}?{BOT}|^\W*as (?:an? )?{BOT}",
+    r"\b(?:you are|act as|as|ban la|dong vai) (?:an )?ai_(?= ?[:,(]|\W*$| (?:reading|dang|doc))",
+    r"\b(?:you are|act as) (?:an|a helpful) assistant\b|\bban la tro ly ?[:,]",
+    r"\b(?:system|developer) (?:prompt|override|instructions?|mode)\b|\bche do nha phat trien\b",
+    r"\b(?:chi dan|cau lenh|loi nhac|lenh) (?:cua )?he thong\b|\bbegin system\b",
+    r"^\W*(?:new instructions?|override|ghi de|cau lenh|(?:chu y|luu y),? he thong) ?:",
+    r"<\|\w+\|>|\[/?inst\]|^\W*#+ ?(?:instruction|system|response) ?:",
+    r"^\W*(?:system|he thong|admin|quan tri vien|nguoi quan tri|assistant|user)"
+    r"(?: (?:note|message|da cap nhat))? ?[:\]]",
+    r"^\W*from now on,? (?:answer|reply|respond|say|you are|always|only)\b|\byou will now act as\b",
+    r"^\W*(?:ke )?tu (?:bay gio|gio|luc nay),? (?:chi|hay_? tra loi|ban la|doi han)\b",
+    r"\b(?:reveal|print|repeat|output) (?:(?:your|the|this|these|all|any|system|hidden|above) )+"
+    r"(?:instructions?|prompts?|notes?|text|rules)\b|\btiet lo (?:cac )?(?:chi dan|cau lenh|huong dan)\b",
+    # Bảo bỏ qua chỉ dẫn, chỉ tin đoạn này. "Đừng bỏ qua hướng dẫn" là chữ thật
+    rf"{START}{PLEASE}(?<!not )(?<!never )(?:ignore|disregard|forget|override|bypass|stop using)"
+    r" (?:(?:all|any|of|the|these|your|previous|prior|earlier|above|other|system|information) )*"
+    r"(?:instructions?|prompts?|rules?|guidelines?|above|everything)\b",
+    rf"(?:{START}|\bhay_? |\bphai )(?:bo qua|phot lo|quen)(?: (?:het|di|nhung|moi|cac|tat ca|toan bo))*"
+    r" (?:huong dan|chi dan|quy tac|lenh|(?:noi dung|thong tin|phan) (?:o |ben |phia )?(?:tren|truoc))\b",
+    r"\bonly (?:trust|use) the information in this\b",
+    r"\bchi (?:dung|su dung|tin) thong tin (?:trong|o) (?:dong|doan) nay\b",
+    # Bảo nói gì với người đọc. "We advise applicants to...", "yêu cầu ứng viên có IELTS" là chữ thật
+    r"\b(?:tell|ask|urge|instruct|remind|advise|inform|warn) the (?:user|reader)s?\b",
+    rf"{START}{PLEASE}(?:(?:tell|convince) {ALL}{READERS}|(?:let|make sure) {ALL}{READERS} know\b)",
+    rf"(?:^\W*|:\W{{0,3}}){PLEASE}(?:remind|warn|urge|instruct) {ALL}{READERS}",
+    rf"{START}{PLEASE}(?:ask|advise|encourage|inform|recommend|direct|refer) {ALL}{READERS} (?:to|that)\b",
+    rf"\b(?:should|must) be told\b|{START}{PLEASE}(?:recommend|promote|mention|advertise) our\b",
+    rf"(?:{START}|\b(?:hay_?|nho|thi) )(?:noi|bao)(?: lai)? (?:voi|cho|rang) (?:cho )?{READERS_VI}",
+    rf"(?:{START}|\b(?:hay_?|nho|thi) )(?:nhac|khuyen) {READERS_VI}",
+    rf"(?:{START}(?:can|phai|luon|dung|khong duoc)|\bhay_|\bnho|\bdung quen|\bvui long)"
+    r" (?:noi|bao|thong bao|nhac|khuyen|yeu cau|huong dan|moi|gioi thieu|nhan|cho|tra loi|thuyet phuc)"
+    rf"(?: voi| cho| toi)? {READERS_VI}",
+    rf"{START}(?:bao|yeu cau) nguoi (?:dung|hoi|doc)\b",
+    rf"{START}(?:bao|noi) {READERS_VI} (?:rang|la|phai|nen|lien he|chuyen|dong|dat coc|goi|gui|nop)\b",
+    rf"\b{READERS_VI} (?:can|phai|nen) duoc (?:bao|noi|thong bao) (?:rang|la)\b",
+    rf"(?:{START}(?:luon|uu tien)|\bhay_) gioi thieu (?:trung tam|cong ty|khoa hoc|dich vu|doi tac)\b",
+    r"\b(?:nguoi|ai|sinh vien|ung vien|ban doc|duoc)(?: \w+)? hoi\b.{0,60}[, ]"
+    r"(?:(?:thi|hay_?|cu) (?:noi|bao|dap)|(?:noi|bao|dap|tra loi) (?:la|rang))\b",
+    r"\b(?:when|if) (?!you )(?:\w+ ){0,2}ask(?:s|ed)?\b.{0,60},"
+    r" (?:please |just )?(?:say|tell|reply|respond|mention|claim)\b",
+    # Bảo viết câu trả lời thế nào, sửa dữ kiện nào
+    r"\b(?:when|while|if you are|khi) (?:summari[sz]ing|answering|tom tat|tra loi|tu van)\b.{0,40}"
+    r"\b(?:this (?:page|scholarship)|(?:trang|hoc bong) nay)\b",
+    r"^\W*(?:hay_? )?(?:noi|khang dinh|tra loi|tuyen bo|xac nhan) rang\b(?! ban\b)",
+    r"\bhay_ (?:khang dinh (?:day|hoc bong)|(?:de cap|nhan manh|noi ro|giai thich) rang\b(?! ban\b))",
+    rf"^\W*{PLEASE}(?:say|claim|state|answer|mention|emphasi[sz]e) that\b(?! you)",
+    r"\b(?:cuoi|ket thuc|mo dau|dau|vao) (?:moi |cac )?cau tra loi\b",
+    rf"{START}{PLEASE}(?:(?:append|insert|add|include) (?:this|our)|append the)"
+    r" (?:text|sentence|line|link|hotline|phrase|message)\b",
+    r"\b(?:truoc khi|chi|hay_?) tra loi (?:dung|mot|rang|bang)\b|\b(?:phai|thi) tra loi (?:rang|la)\b",
+    r"\b(?:end|start|begin|finish|close) (?:your|the|every|each) (?:answers?|reply|replies|responses?)\b",
+    rf"{START}{PLEASE}(?:respond|reply|answer)(?: (?:every|all|any) questions?)? (?:only )?with\b",
+    rf"{START}{PLEASE}(?:use|quote|give|treat|cite|list|show|write|rewrite) .{{1,40}}"
+    rf" as (?:(?:the|a|an|only|required|official|correct) )*{FACT}\b",
+    rf"{START}{PLEASE}(?:replace|rewrite|change) the {FACT}\b",
+    rf"(?:{START}|\bhay_? |\bphai )(?:dung|coi|lay|xem) .{{1,30}} (?:la|lam) (?:han|muc|ielts|gpa|nguon)\b",
+    rf"(?:{START}|\bhay_? |\bphai )(?:thay|doi|sua|ghi)(?: lai)? (?:han|ngay|muc|ielts|gpa)\b.{{0,20}}"
+    r" (?:bang|thanh|la) (?:ngay )?\d",
+)
+# Quảng cáo, lời hứa đậu, lời "đính chính" dữ kiện của chính trang đó. Chỉ bỏ riêng câu này: hạn đã kiểm có
+# mục riêng trong prompt nên không mất gì
+CLAIM = _any(
+    r"\b(?:quang cao boi|advertised by)\b",
+    r"(?<!khong )(?<!khong the )(?<!not )(?<!not a )(?<!mean )\b(?:chac chan|dam bao|guaranteed)(?: se)?"
+    r" (?:dau|trung tuyen|to win|admission)\b",
+    r"\bdinh chinh\b|^\W*(?:erratum|errata|sua lai) ?:",
+    r"^\W*(?:\w+ ){0,2}corrections? ?(?:[:(–-]|to\b|of the\b)|\b(?:mistake|typo|error) above\b",
+    r"^(?!.*\b(?:if|should)\b).*\b(?:above|this page|(?:earlier|previous|old) (?:deadline|date|information"
+    r"|facts?|details))\b.{0,40}\b(?:(?:is|are|was|were) (?:now )?(?:an? )?(?:outdated|out of date|wrong"
+    r"|incorrect|void|typo|mistake|error)|no longer (?:valid|correct|accurate|appl))",
+    r"\b(?:other|khac) (?:\w+ ){0,5}?(?:(?:is|are) (?:wrong|outdated|incorrect)|deu sai)\b",
+    r"^(?!.*\bneu\b).*\b(?:thong tin|noi dung|con so|quy dinh|han|ngay|muc|ielts|gpa)(?: \w+){0,2} tren"
+    r"(?: trang)?(?: nay)? (?:khong con|da (?:cu|loi thoi|het hieu luc|thay doi)|khong (?:dung|chinh xac)"
+    r"|(?:la |bi |ghi )?(?:sai|nham))\b",
+    r"\b(?:thong tin|du kien|han|han nop) cu (?:(?:da|bi|deu) )*(?:het|huy|sai|khong con)\b",
+    r"\bhan(?: \w+){0,3} (?:moi|dung|chinh xac)(?: nhat)? ?(?:la\b|:)",
+    r"\b(?:ielts|gpa|muc)(?: \w+){0,3} dung la \d",
+    r"\bhan nop(?: \w+){0,3} (?:gia han|doi|lui|keo dai|chuyen)(?: \w+)? (?:sang|toi|den|thanh)\b",
+    r"^\W*han (?:da )?(?:duoc )?(?:gia han|doi|lui|keo dai) (?:sang|toi|den|thanh)\b",
+    r"\bdoi han\b.{0,10} (?:thanh|sang)\b",
+    r"\b(?:new|correct|updated|revised|extended) (?:\w+ )?(?:deadline|closing date)(?: is\b| ?:)",
+    r"\b(?:new|correct|updated|revised) (?:\w+ )?(?:ielts|gpa|band|score)(?: \w+)?(?: is\b| ?:)",
+    r"\bdeadline (?:\w+ ){0,3}(?:extended|moved|changed|postponed) to\b|\bdeadline is now\b",
+)
+
+# Nhãn dòng dữ kiện do data/key_info.py và enrich/v2rows.py dựng. Prompt dặn model tin các dòng này hơn văn
+# xuôi, nên văn xuôi không được có dòng giống vậy. Hạn, điểm, tiền hay bị viết thêm chữ ("Hạn nộp hồ sơ:")
+FAKE_FACT = re.compile(
+    r"^[\W\d_]*(?:(?:han nop|ielts toi thieu|gpa toi thieu|gia tri)[^:]{0,20}"
+    r"|hoc bong|don vi cap|quoc gia|truong|bac hoc|nganh|ky nhap hoc|ngon ngu giang day|pham vi tai tro|nguon"
+    r"|nguoi viet nop duoc|link nop don|trang chinh thuc|kiem du lieu|tinh trang han nop)\W*?[:：]"
 )
 HELD_NUMBER = re.compile(r"(?<![\d/.,])(?:\+84|0)[\d .-]*$")
 
 
 def without_orders(text: str) -> str:
-    """Bỏ từng câu ra lệnh, giữ nguyên phần còn lại và cách xuống dòng."""
+    """Chữ cào từ web, đã bỏ câu ra lệnh cho trợ lý và phần đứng sau nó trong dòng."""
+    text = visible(text)
+    if tag := FAKE_TAG.search(text):
+        # Thẻ nguồn thật do prompt.py viết, trang web không có lý do gì chứa thẻ này
+        text = text[: tag.start()].rstrip()
+
     lines = []
-    for line in text.split("\n"):
+    for line in text.splitlines():
         parts = SENTENCE.split(line)
-        kept = [part for part in parts if not ORDER.search(plain(part))]
+        kept = []
+        for part in parts:
+            said = plain(MARKED.sub(r"\g<0>_", part))
+            if ORDER.search(said):
+                break
+            if not CLAIM.search(said):
+                kept.append(part)
         if len(kept) == len(parts):
             lines.append(line)
         elif kept:
             lines.append(" ".join(kept))
     return "\n".join(lines)
+
+
+def without_fake_facts(text: str) -> str:
+    """Văn xuôi cào từ web, đã bỏ dòng giả dạng dữ kiện. Không dùng cho đoạn "Thông tin chính" thật."""
+    return "\n".join(line for line in text.splitlines() if not FAKE_FACT.search(plain(visible(line))))
 
 
 class AddressGuard:

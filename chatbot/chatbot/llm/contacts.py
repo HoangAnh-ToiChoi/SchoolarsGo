@@ -40,7 +40,7 @@ PHONE = (
 IBAN = r"\b[A-Z]{2}\d\d(?:[ -]?[A-Z0-9]{4}){3,7}(?:[ -]?[A-Z0-9]{1,3})?\b"
 ACCOUNT = rf"(?<!\d)(?<!\d[.,:/])\d(?:{GAP}\d){{5,}}"
 # Tên tài khoản mạng xã hội: "Telegram @ten"
-HANDLE = r"(?<![\w.@/])@\w[\w.]{2,}"
+HANDLE = r"(?<![\w.@/])@\w[\w.]+\w"
 
 CURRENCY = (
     r"(?:[$€£¥₫₩]|(?i:đ|đồng(?! ý)|vnd|vnđ|usd|eur|euros?|gbp|jpy|krw|aud|cad|nzd|sgd|chf|sek|cny|twd|hkd|thb"
