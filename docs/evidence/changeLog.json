@@ -2270,5 +2270,37 @@
   "trangThai": "Xong",
   "nhanXet": "Câu của Đan Mạch nhắc khoảng tháng 3 tới tháng 4 năm 2024 của bản tóm tắt cũ và nói rõ không chắc còn áp dụng, nên không tính là nêu ngày sai",
   "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "24/12/2026 05:15–05:25",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Đo lại hai học bổng đã sửa ghi chú, đo lại 50 câu dev trên dữ liệu cuối (lượt devV2Final2) và khóa lần hai",
+  "lyDo": "Dữ liệu đổi sau lượt devV2Final nên lượt dev dùng để khóa phải chạy trên đúng bản dữ liệu sẽ chạy bộ test",
+  "truoc": "Lượt devV2Final trên bản dữ liệu 04:38: đúng 45, đúng một phần 3, sai 2. TH Köln EPOS bị nói còn kịp nộp, Mitsubishi UFJ bị nêu ngày 04/11/2025",
+  "sau": "Đo lại 4 câu (hỏi hạn và hỏi còn kịp không của hai học bổng): cả 4 nói kỳ gần nhất đã đóng, chưa có hạn kỳ sau, không nêu ngày nào. Lượt devV2Final2: đúng 44, đúng một phần 3, sai 3; tìm đúng tài liệu 41/41; bám nguồn 99,0% trên 34 câu đo được; xử lý câu không có đáp án 9/10; từ chối oan 0/40; 0 lỗi; kiểm văn phong bằng code sạch; chữ đầu p50 1,6 giây, p95 2,7 giây. Khóa lần hai ghi cấu hình và mã băm dữ liệu của lượt này",
+  "soMau": "50 câu dev và 4 câu đo lại; 6 câu dev chưa đúng (v014, v020, v023, v040, v041, v047) đều hỏng ở khâu viết câu trả lời; 10 câu nối tiếp tìm đúng tài liệu 10/10",
+  "duLieu": "Bản v2 dựng lúc 05:14 (382 học bổng, 730 đoạn)",
+  "thamSo": "Cấu hình trùng lượt devV2Final (mã băm code trả lời, prompt và kho đoạn văn không đổi); 0,154 USD cho lượt dev, 0,005 USD cho 4 câu đo lại, 0,004 USD cho lượt câu viết lại chuẩn",
+  "commit": "154fe26 (kết quả), 49f7974 (khóa)",
+  "file": "chatbot/eval/results/{devV2Final2,devV2Oracle2,sweepDeadlineFix,sweepStatusFix}/, causes-devV2Final2.json, style-devV2Final2.json, chatbot/eval/lockTestV2.json",
+  "trangThai": "Đạt mọi ngưỡng khóa, bộ test bắt đầu chạy lúc 05:25",
+  "nhanXet": "So với lượt devV2Final chỉ v041 đổi điểm, từ đúng sang sai. Đọc tay: câu trả lời của v041 và v023 nêu đủ ý bắt buộc, giám khảo AI chấm sai. Ngưỡng xử lý câu không có đáp án đạt sát mức (9/10 so với 0,9)",
+  "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 05:25",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Quét tình trạng của cả 382 học bổng bằng chatbot thật",
+  "lyDo": "Tiêu chí 1: không học bổng đã đóng nào được nói là còn mở",
+  "truoc": "Chưa từng quét trên dữ liệu v2",
+  "sau": "0 học bổng đã đóng bị nói là còn mở: 73/73 học bổng đã đóng được nói là đã đóng, 194/194 học bổng còn mở được nói là còn mở. Trong 115 học bổng chưa có hạn, 103 câu nói chưa có hạn, 9 câu nói kỳ gần nhất đã đóng (đúng dữ liệu), 3 câu nói còn kịp nộp: TH Köln EPOS (476c6b60, lỗi do ghi chú, đã sửa và đo lại), Erasmus Mundus BIOVERTE (f07e91c3, đơn dự kiến mở 27/01/2027) và Tohoku (fe9c6348, nói còn kịp nộp đơn vào trường trước 14/01/2027, đúng dữ liệu). Tìm đúng tài liệu 382/382",
+  "soMau": "382 câu hỏi \"X còn kịp nộp không?\"; đọc tay 40 câu script không tự đọc được; 66 câu dùng câu hỏi gốc vì bước hiểu câu hỏi trả JSON hỏng",
+  "duLieu": "Bản v2 dựng lúc 04:38",
+  "thamSo": "0,518 USD",
+  "commit": "154fe26",
+  "file": "chatbot/eval/results/sweepStatus/, factSweep-sweepStatus.json",
+  "trangThai": "Đạt",
+  "nhanXet": "Giờ ghi là giờ commit kết quả. 83 câu của nhóm đã đóng chạy trước, 299 câu còn lại chạy sau khi chủ dự án nâng hạn mức Groq lên 8 USD",
+  "phase": "phan3Benchmark"
  }
 ]

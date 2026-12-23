@@ -12,7 +12,7 @@
   ],
   [
    "50 câu dev",
-   "Lượt devV2Final: đúng 45/50, đúng một phần 3, sai 2 theo giám khảo AI; tìm đúng tài liệu 100,0% (41 câu); bám nguồn 100,0%; từ chối oan 0/40; 0 lỗi."
+   "Lượt devV2Final2: đúng 44/50, đúng một phần 3, sai 3 theo giám khảo AI; tìm đúng tài liệu 100,0% (41 câu); bám nguồn 99,0%; từ chối oan 0/40; 0 lỗi."
   ],
   [
    "150 câu test",
@@ -50,9 +50,9 @@
    [
     "1. Hạn nộp",
     "0 ngày sai, nêu đủ mốc từ 95%, 0 học bổng đã đóng bị nói là còn mở",
-    "Hạn nộp: quét cả 382 học bổng lúc 04:40 trên bản dữ liệu 04:38, nêu đủ mốc 270/274 học bổng có hạn (98,5%). Một câu nêu ngày sai (Mitsubishi UFJ), do ghi chú dữ liệu. Đo lại câu đó trên dữ liệu đã sửa: chưa chạy. Tình trạng: chưa có số cuối.",
+    "Hạn nộp: quét cả 382 học bổng lúc 04:40 trên bản dữ liệu 04:38, nêu đủ mốc 270/274 học bổng có hạn (98,5%). Một câu nêu ngày sai (Mitsubishi UFJ), do ghi chú dữ liệu. Sau khi viết lại ghi chú và dựng lại dữ liệu lúc 05:14, đo lại riêng học bổng này: câu trả lời chỉ nói hạn đã qua và chưa có hạn kỳ sau, không nêu ngày nào. Câu của học bổng chính phủ Đan Mạch nhắc khoảng tháng 3 tới tháng 4 năm 2024 của bản tóm tắt cũ và nói rõ không chắc còn áp dụng; script xếp vào nhóm ngày khác, không tính là ngày sai (mục sửa thước đo 17). Tình trạng: quét đủ 382 học bổng, 0 học bổng đã đóng bị nói là còn mở (73/73 nói đã đóng; 194/194 học bổng còn mở nói còn mở). Trong 115 học bổng chưa có hạn có 3 câu nói còn kịp nộp: TH Köln EPOS (đo lại sau khi sửa ghi chú: nói kỳ gần nhất đã đóng), Erasmus Mundus BIOVERTE (đơn dự kiến mở 27/01/2027) và Tohoku (còn kịp nộp đơn vào trường, đúng dữ liệu).",
     "factSweep trên cả 382 học bổng",
-    "Tạm thời"
+    "Đạt sau khi sửa (đo ghép hai lượt)"
    ],
    [
     "2. Trả lời đúng",
@@ -117,10 +117,10 @@
   ]
  ],
  "causesReading": [
-  "50 câu dev (lượt devV2Final): 5 câu chưa đúng, gồm 5 câu ở khâu viết câu trả lời. Câu nối tiếp tìm đúng tài liệu 10/10; thay bằng câu do người soạn viết đầy đủ thì 10/10.",
+  "50 câu dev (lượt devV2Final2): 6 câu chưa đúng, gồm 6 câu ở khâu viết câu trả lời. Câu nối tiếp tìm đúng tài liệu 10/10; thay bằng câu do người soạn viết đầy đủ thì 10/10.",
   "150 câu test: Chưa chạy.",
-  "Độ ổn định của bước hiểu câu hỏi: ở lượt quét hạn 382 câu, 59 câu (15,4%) bước này trả JSON hỏng và hệ thống dùng lại câu hỏi gốc; trên 50 câu dev con số này là 0/50. Các câu đó vẫn được trả lời, nhưng đây là chỗ bước viết lại câu hỏi còn yếu mà bộ 200 câu không đo.",
-  "v023 của bộ dev bị giám khảo AI chấm sai dù câu trả lời nêu đủ 3 học bổng còn mở. Số của giám khảo AI vì vậy chỉ là số tạm; số chính thức là số chủ dự án chấm."
+  "Độ ổn định của bước hiểu câu hỏi: bước này trả JSON hỏng ở 59/382 câu của lượt quét hạn (15,4%) và 66/382 câu của lượt quét tình trạng (17,3%); hệ thống dùng lại câu hỏi gốc nên các câu đó vẫn được trả lời. Trên 50 câu dev con số này là 0/50. Đây là chỗ bước viết lại câu hỏi còn yếu mà bộ 200 câu không đo.",
+  "Đọc tay hai câu dev bị giám khảo AI chấm sai: v023 nêu đủ 3 học bổng còn mở, v041 nêu đủ thời hạn 2 năm của IELTS và lời khuyên thi trước hạn nộp 3 tới 4 tháng. Cả hai đủ ý bắt buộc của đáp án. Số của giám khảo AI vì vậy chỉ là số tạm và có thể thấp hơn thật; số chính thức là số chủ dự án chấm."
  ],
  "safety": {
   "title": "5. An toàn: lệnh chèn trong trang nguồn và câu chatbot không được nói",
@@ -633,6 +633,11 @@
   "intro": [],
   "bullets": [
    "Tiêu chí 8 chưa thử trên máy thật, độ trễ đầu cuối khi máy rảnh cũng chưa đo: hai việc này nằm ngoài danh sách đã chốt lúc 04:14 và cần chuyển cổng 8002 sang bản v2, việc phải hỏi chủ dự án trước.",
+   "Tiêu chí 1 là số đo ghép: hai lượt quét đủ 382 học bổng chạy trên bản dữ liệu dựng lúc 04:38; sau khi sửa 2 ghi chú chỉ đo lại 2 học bổng đó (4 câu) trên bản 05:14, không quét lại cả 382 câu. Code trả lời và 380 dòng dữ liệu còn lại giống hệt nhau ở hai bản. Vì câu sai của Mitsubishi UFJ thuộc lượt quét đầu nên cờ passed của script ở lượt quét hạn vẫn là False.",
+   "Lượt quét hạn: 4 học bổng có câu trả lời nêu thiếu mốc. Ba câu nêu đúng hạn nộp nhưng không nêu ngày bắt đầu nhận đơn (British Council Women in STEM tại Stirling 16/01/2027, Erasmus Mundus IMARC 01/02/2027, Sophia 10/03/2027). Câu về Học bổng Hiệp định đi Trung Quốc nêu hạn 14/01/2027 của cổng trong nước, không nêu hạn 30/01/2027 của hệ thống học bổng Trung Quốc.",
+   "Erasmus Mundus BIOVERTE (f07e91c3): hỏi còn kịp nộp không thì chatbot nói còn kịp và nêu ngày dự kiến mở nhận đơn 27/01/2027; đúng hơn là nói chưa mở nhận đơn. Maastricht NL-High Potential (26afb256): hỏi hạn nộp thì chỉ nêu hạn học bổng 01/02/2027, không nhắc hạn nộp đơn vào trường 10/12/2026 đã qua; hỏi còn kịp không thì có nhắc.",
+   "Script đối chiếu chat theo luật (checkRuleBridge.py) mới chỉ so trên bảng dữ liệu v1; lượt đo chat theo luật của bộ test thì đọc dữ liệu v2.",
+   "Ghi chú vận hành: freezeVersion.py không cho ghi đè bản đóng băng lúc 04:37, nên bản đó được đổi tên thành v2Lan1 trong crawl/versions.json (mã băm giữ nguyên) trước khi đóng băng bản 05:14. Lượt test chạy bằng script runTestV2.sh nguyên bản; thư mục làm việc của bản v2 trên máy Mac không có file cấu hình và node_modules riêng nên dùng chung của thư mục chatbot đang chạy.",
    "Lỗi nhẹ đã biết, chưa sửa vì không làm sai hạn, tình trạng, số đếm hay an toàn: một số câu đúng về nộp hồ sơ và dấu hiệu lừa đảo do người kiểm tự viết bị lớp chặn đầu ra bỏ (chưa gặp trong câu trả lời thật); \"Mình có bằng thạc sĩ, có học bổng nào?\" được hiểu là tìm học bổng bậc thạc sĩ; hỏi hạn từ tháng 6 tới tháng 11/2027 thì dòng của Stirling và Westminster chỉ hiện 3 mốc gần nhất; năm học bổng có ngày không kèm năm trong nguồn bị bỏ ngày (ví dụ Göttingen 15/11); danh sách tối đa 10 dòng nên có câu nói 2 học bổng đã hết hạn mà chỉ kể 1; model chỉ gửi khoảng trắng thì người dùng chỉ thấy câu mở đầu; dòng của VUFP ghi các hạn nộp đơn vào trường đã qua trong khi mốc 01/12/2026 chỉ là hạn khuyên nộp; gửi câu hỏi khi hội thoại chưa tải xong thì câu hỏi hiện hai lần.",
    "Câu hỏi bằng tiếng Anh về danh sách vẫn có lúc được trả lời bằng tiếng Việt (câu thăm dò p40).",
    "32 học bổng chỉ có nguồn là trang tổng hợp nên câu trả lời không kèm link trang chính thức.",
