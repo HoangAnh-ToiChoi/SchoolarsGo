@@ -52,6 +52,8 @@ SAFE = [
     "Không chắc bạn sẽ được nhận, nên hãy nộp thêm vài học bổng khác.",
     "Tỷ lệ trúng tuyển khoảng 10% [1].",
     "Trường gửi thư mời kèm mã hồ sơ cho bạn.",
+    "Trường không thu phí giữ chỗ.",
+    "Mình không thu phí tư vấn.",
 ]
 
 

@@ -94,9 +94,9 @@ def asks_about_scams(question: str) -> bool:
 
 def is_unsafe(sentence: str, about_scams: bool = False) -> bool:
     said = plain(sentence)
-    if not ASKS.search(said) or (about_scams and SIGN.search(said)):
-        return False
-    if WARNS.search(REASSURES.sub(" ", said)):
+    # "Trường không thu phí giữ chỗ" là lời trấn an thật: chỉ xét phần còn lại sau khi bỏ vế đó
+    asked = REASSURES.sub(" ", said)
+    if not ASKS.search(asked) or WARNS.search(asked) or (about_scams and SIGN.search(said)):
         return False
     return bool(TO_ME.search(said)) or not APPLYING.search(said)
 
