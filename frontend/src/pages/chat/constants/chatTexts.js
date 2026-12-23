@@ -21,6 +21,8 @@ export const DEADLINE_KIND_LABELS = Object.freeze({
   scholarship: 'hạn học bổng',
   admission: 'hạn nộp đơn vào trường',
 });
+// Mốc có ngày đã qua hết, đợt sau chưa có ngày
+export const NEXT_ROUND_UNKNOWN = 'Đã qua hạn gần nhất, chưa rõ đợt sau';
 export const SCHOOL_DEADLINES_PASSED = 'Hạn nộp đơn vào trường đã qua, hỏi trường trước khi nộp';
 
 // Trang chính thức, đã kiểm mở được (22/12/2026); dẫn trong hộp thoại đồng ý vì câu hỏi được gửi tới Groq

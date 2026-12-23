@@ -22,7 +22,7 @@ function ListBody({ query, activeId, onSelect, onDelete, disabled }) {
     return (
       <div role="alert" className="flex flex-col items-start gap-1 px-1 text-ui text-fg-muted">
         Không tải được danh sách hội thoại.
-        <Button variant="link" className="h-auto p-0" onClick={() => refetch()}>
+        <Button variant="link" className="px-0" onClick={() => refetch()}>
           Thử lại
         </Button>
       </div>

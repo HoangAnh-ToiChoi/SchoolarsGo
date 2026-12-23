@@ -5,6 +5,7 @@ const PLAIN_COLUMNS = [...SCHOLARSHIP_TEXT_COLUMNS, ...SCHOLARSHIP_NUMBER_COLUMN
 
 // Giống scripts/exportScholarships.js: deadline là NGÀY lịch giờ VN ('YYYY-MM-DD'), thời điểm ISO UTC.
 // cursor_at giữ tới micro giây để con trỏ trang (updated_at, id) không bỏ sót bản ghi cùng giây.
+// ORDER BY phải ghi rõ tên bảng: viết trần thì Postgres hiểu là cột kết quả cùng tên (chữ, cắt tới giây), lệch với con trỏ
 // Lấy cả học bổng đã tắt (is_active = false) để chatbot gỡ khỏi chỉ mục. Index: idx_scholarships_updated_id (027)
 const CHANGES_SQL = `
   SELECT ${PLAIN_COLUMNS}, is_active,
@@ -16,7 +17,7 @@ const CHANGES_SQL = `
   WHERE $1::timestamptz IS NULL
      OR updated_at > ($1::timestamptz AT TIME ZONE 'UTC')
      OR (updated_at = ($1::timestamptz AT TIME ZONE 'UTC') AND id > $2::uuid)
-  ORDER BY updated_at, id
+  ORDER BY scholarships.updated_at, scholarships.id
   LIMIT $3
 `;
 

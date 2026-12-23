@@ -1,8 +1,10 @@
 import { createHash, createHmac } from 'node:crypto';
 
 import { getChatbotConfig } from '~/configs/chatbot.config.js';
-import { CHAT_AI_HEALTH_CACHE_MS, CHAT_AI_HEALTH_TIMEOUT_MS, CHAT_AI_SILENCE_MS, CHAT_AI_STALL_MS } from '~/constants/chat.js';
+import { CHAT_AI_HEALTH_CACHE_MS, CHAT_AI_HEALTH_TIMEOUT_MS } from '~/constants/chat.js';
 import { chatAi as chatAiErrors } from '~/constants/errors.js';
+import createChatDeadline from '~/utils/chatDeadline.js';
+import hasText from '~/utils/hasText.js';
 import { readSse } from '~/utils/sse.js';
 
 const OFFLINE = Object.freeze({ online: false, queueLength: 0 });
@@ -10,6 +12,8 @@ const HTTP_QUEUE_FULL = 503;
 const CLIENT_CLOSED = 'CLIENT_CLOSED';
 // Định danh khi ký /health: laptop chỉ cần biết là Express gọi, không cần biết người dùng nào
 const HEALTH_CALLER = 'express-health';
+// Sau hai sự kiện này laptop không gửi gì nữa (contracts/chat/)
+const LAST_EVENTS = new Set(['done', 'error']);
 
 /**
  * Chỗ duy nhất BE gọi chatbot trên laptop (contracts/chat/). Không ném lỗi mạng: laptop tắt, quá giờ, hàng đợi đầy
@@ -33,18 +37,16 @@ class ChatbotClient {
   /**
    * Gửi một lượt tới /v1/chat, gọi `onEvent(event, data)` cho từng sự kiện SSE.
    * Trả { started: false, reason } khi chưa có sự kiện nào (nơi gọi dùng chế độ cơ bản),
-   * { started: true, interrupted } khi đã stream; interrupted = kết nối đứt, `silenceMs` không nhận byte nào,
-   * hoặc `stallMs` không có sự kiện mới.
+   * { started: true, interrupted } khi đã stream; interrupted = kết nối đứt hoặc quá hạn chờ (utils/chatDeadline.js).
    */
-  async streamChat({ userId, payload, signal, onEvent, silenceMs = CHAT_AI_SILENCE_MS, stallMs = CHAT_AI_STALL_MS }) {
+  async streamChat({ userId, payload, signal, onEvent, limits }) {
     const config = getChatbotConfig();
     if (!config.enabled) return { started: false, reason: chatAiErrors.CHATBOT_OFFLINE.code };
 
     const controller = new AbortController();
     const stop = () => controller.abort();
     signal?.addEventListener('abort', stop);
-    const silence = setTimeout(stop, silenceMs);
-    const stall = setTimeout(stop, stallMs);
+    const deadline = createChatDeadline(stop, limits);
     let started = false;
 
     // try/catch có chủ ý: lỗi mạng / quá giờ có cách xử lý tiếp là chế độ cơ bản (hoặc lưu phần đã có)
@@ -52,10 +54,12 @@ class ChatbotClient {
       const response = await this.#post(config, userId, payload, controller.signal);
       if (!response.ok) return this.#refused(response.status);
 
-      for await (const { event, data } of readSse(this.#watchedBody(response.body, controller.signal, silence))) {
+      for await (const { event, data } of readSse(this.#watchedBody(response.body, controller.signal, deadline))) {
         started = true;
-        stall.refresh();
+        deadline.onEvent(event, event === 'token' && hasText(data));
         onEvent(event, data);
+        // Không chờ laptop đóng kết nối: câu trả lời đã đủ mà kết nối đứt sau đó thì không phải dở dang
+        if (LAST_EVENTS.has(event)) break;
       }
       return started ? { started, interrupted: false } : this.#offline('stream rỗng');
     } catch (err) {
@@ -64,18 +68,17 @@ class ChatbotClient {
       if (signal?.aborted) return { started, reason: CLIENT_CLOSED };
       return this.#offline(err.name);
     } finally {
-      clearTimeout(silence);
-      clearTimeout(stall);
+      deadline.clear();
       signal?.removeEventListener('abort', stop);
     }
   }
 
   // Mỗi chunk (kể cả dòng `: ping`) tính lại hạn im lặng. Nối lại signal ở đây vì fetch chỉ giữ tham chiếu yếu tới nó:
   // sau một lượt dọn bộ nhớ, abort không còn ngắt được body và lượt chat treo mãi
-  #watchedBody(body, signal, silence) {
+  #watchedBody(body, signal, deadline) {
     const watch = new TransformStream({
       transform(chunk, stream) {
-        silence.refresh();
+        deadline.onByte();
         stream.enqueue(chunk);
       },
     });

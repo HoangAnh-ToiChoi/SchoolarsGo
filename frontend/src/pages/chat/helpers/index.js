@@ -9,5 +9,7 @@ export { getSendErrorMessage } from './getSendErrorMessage';
 export { getSourceActions } from './getSourceActions';
 export { getSourceLink } from './getSourceLink';
 export { getTurnProgressLabel } from './getTurnProgressLabel';
+export { getVietnamToday } from './getVietnamToday';
 export { groupSources } from './groupSources';
+export { getLocalQuestionId, hasQuestion } from './hasQuestion';
 export { splitAnswerText } from './splitAnswerText';

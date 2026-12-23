@@ -13,14 +13,15 @@ import {
 import { AppError, chatAi as chatAiErrors, scholarship as scholarshipErrors } from '~/constants/errors.js';
 import chatAiModel from '~/models/chatAi.model.js';
 import chatbotClient from '~/services/chatbotClient.service.js';
+import truncateText from '~/utils/truncateText.js';
 
 const PROFILE_TEXT_FIELDS = [
   'gpa_scale', 'english_level', 'target_country', 'target_major', 'target_degree',
   'target_intake', 'current_degree', 'major', 'nationality',
 ];
-const GPA_MAX = 4;
+const GPA_MAX = 4; // profiles.gpa đã quy về thang 4; laptop chỉ nhận 0–4
 // Mỗi người một lượt đang chạy: nhiều kết nối song song của một tài khoản không chiếm hết hàng đợi laptop
-const activeTurns = new Set(); // profiles.gpa đã quy về thang 4; laptop chỉ nhận 0–4
+const activeTurns = new Set();
 
 // Hội thoại, đồng ý và chuẩn bị một lượt hỏi của /chatAi. Phần stream câu trả lời ở chatAiTurn.service.js
 class ChatAiService {
@@ -138,17 +139,17 @@ class ChatAiService {
       if (!exists) throw new AppError(scholarshipErrors.NOT_EXISTS);
     }
 
-    const title = message.slice(0, CHAT_AI_TITLE_MAX);
+    const title = truncateText(message, CHAT_AI_TITLE_MAX);
     return chatAiModel.createConversation({ userId, title, scholarshipId });
   }
 
   // Lượt trợ lý kèm nguồn (title + scholarshipId) để câu nối tiếp ("cái đó cần IELTS bao nhiêu") lọc đúng học bổng
   #toTurn({ role, content, sources }) {
-    const turn = { role, content: content.slice(0, CHAT_AI_HISTORY_CHARS) };
+    const turn = { role, content: truncateText(content, CHAT_AI_HISTORY_CHARS) };
     if (role !== 'assistant' || !Array.isArray(sources) || sources.length === 0) return turn;
 
     const refs = sources.slice(0, CHAT_AI_HISTORY_SOURCES).map(source => ({
-      title: String(source.title ?? '').slice(0, CHAT_AI_SOURCE_TITLE_MAX),
+      title: truncateText(String(source.title ?? ''), CHAT_AI_SOURCE_TITLE_MAX),
       scholarshipId: source.scholarshipId ?? null,
     }));
     return { ...turn, sources: refs };
@@ -182,8 +183,7 @@ class ChatAiService {
   }
 
   #toText(value) {
-    if (value === null || value === undefined) return null;
-    return String(value);
+    return value === null || value === undefined ? null : String(value);
   }
 
   #toConsent(row) {

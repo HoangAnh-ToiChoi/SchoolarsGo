@@ -12,6 +12,7 @@ const { default: chatbotClient } = await import('~/services/chatbotClient.servic
 
 const CONTRACT = new URL('../../../contracts/chat/', import.meta.url);
 const readContract = name => fs.readFileSync(new URL(name, CONTRACT), 'utf8');
+const { CHAT_AI_WAIT } = await import('~/constants/chat.js');
 const KEY = 'test-chatbot-key';
 const USER = '11111111-1111-4111-8111-111111111111';
 
@@ -66,6 +67,13 @@ function sseHandler(text, { chunkSize = 7 } = {}) {
     res.end();
   };
 }
+
+// Đúng tỉ lệ hạn chờ thật (CHAT_AI_WAIT) nhưng nhanh gấp `speed` lần, để test chạy trong vài trăm ms
+function scaledLimits(speed) {
+  return Object.fromEntries(Object.entries(CHAT_AI_WAIT).map(([name, ms]) => [name, ms / speed]));
+}
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function collect(options = {}) {
   const events = [];
@@ -155,7 +163,7 @@ test('streamChat quá hạn chưa có sự kiện đầu → hủy, chưa bắt 
     res.writeHead(200, { 'content-type': 'text/event-stream' });
   };
 
-  const { result } = await collect({ silenceMs: 50 });
+  const { result } = await collect({ limits: { ...CHAT_AI_WAIT, startMs: 50 } });
 
   assert.deepEqual(result, { started: false, reason: 'CHATBOT_OFFLINE' });
 });
@@ -192,13 +200,13 @@ test('streamChat kết nối đứt giữa chừng → started + interrupted, gi
   assert.deepEqual(events, [['mode', 'ai'], ['token', 'Xin ']]);
 });
 
-test('streamChat đã bắt đầu rồi không nhận thêm byte nào quá silenceMs → started + interrupted, không treo', async () => {
+test('streamChat đã bắt đầu rồi không nhận thêm byte nào quá hạn im lặng → started + interrupted, không treo', async () => {
   handler = (req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     res.write('event: mode\ndata: "ai"\n\n');
   };
 
-  const { result, events } = await collect({ silenceMs: 50 });
+  const { result, events } = await collect({ limits: scaledLimits(100) });
 
   assert.deepEqual(result, { started: true, interrupted: true });
   assert.deepEqual(events, [['mode', 'ai']]);
@@ -215,7 +223,7 @@ test('streamChat im lặng và bộ nhớ được dọn giữa chừng → vẫ
     setTimeout(collectGarbage, 150);
   };
 
-  const { result } = await collect({ silenceMs: 300 });
+  const { result } = await collect({ limits: scaledLimits(25) });
 
   assert.deepEqual(result, { started: true, interrupted: true });
 });
@@ -236,21 +244,21 @@ function pingHandler({ pings, ending }) {
 test('streamChat laptop còn ping → chờ tiếp, ping không thành sự kiện', async () => {
   handler = pingHandler({ pings: 8, ending: 'event: token\ndata: "x"\n\n' });
 
-  const { result, events } = await collect({ silenceMs: 200 });
+  const { result, events } = await collect({ limits: scaledLimits(25) });
 
   assert.deepEqual(result, { started: true, interrupted: false });
   assert.deepEqual(events, [['mode', 'ai'], ['token', 'x']]);
 });
 
-test('streamChat còn ping nhưng quá stallMs không có sự kiện mới → started + interrupted', async () => {
+test('streamChat còn ping nhưng quá hạn mà chưa có chữ nào → started + interrupted', async () => {
   handler = pingHandler({ pings: 20, ending: '' });
 
-  const { result } = await collect({ silenceMs: 1000, stallMs: 200 });
+  const { result } = await collect({ limits: { ...CHAT_AI_WAIT, totalMs: 200 } });
 
   assert.deepEqual(result, { started: true, interrupted: true });
 });
 
-test('streamChat mỗi sự kiện tính lại hai hạn chờ: lượt dài hơn vẫn chạy hết', async () => {
+test('streamChat đã có chữ thì mỗi sự kiện tính lại hạn chờ: câu trả lời dài vẫn chạy hết', async () => {
   handler = async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     for (let index = 0; index < 5; index += 1) {
@@ -260,7 +268,7 @@ test('streamChat mỗi sự kiện tính lại hai hạn chờ: lượt dài hơ
     res.end();
   };
 
-  const { result, events } = await collect({ silenceMs: 200, stallMs: 200 });
+  const { result, events } = await collect({ limits: { ...CHAT_AI_WAIT, totalMs: 200 } });
 
   assert.deepEqual(result, { started: true, interrupted: false });
   assert.equal(events.length, 5);
@@ -276,4 +284,81 @@ test('streamChat người dùng đóng tab trước khi laptop trả lời → C
   const { result } = await collect({ signal: controller.signal });
 
   assert.deepEqual(result, { started: false, reason: 'CLIENT_CLOSED' });
+});
+
+// Các kịch bản đo được 13,2 s, 14,2 s và 36,2 s ở bản b874fb3, chạy nhanh gấp 20 lần. `script` = [mốc giây, chuỗi gửi]
+const SPEED = 20;
+const pingsUntil = seconds => Array.from({ length: Math.floor(seconds / 2) }, (_, i) => [(i + 1) * 2, ': ping\n\n']);
+const step = name => `event: step\ndata: "${name}"\n\n`;
+
+function scriptHandler(script) {
+  return async (req, res) => {
+    const startedAt = performance.now();
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    res.write('event: mode\ndata: "ai"\n\n');
+    for (const [seconds, text] of script) {
+      await sleep((seconds * 1000) / SPEED - (performance.now() - startedAt));
+      if (res.destroyed) return;
+      res.write(text);
+    }
+  };
+}
+
+for (const { name, script, from, to } of [
+  { name: 'chết ngay sau sự kiện đầu', script: [], from: 7.5, to: 9.6 },
+  { name: 'có bước ở giây 5 rồi chết', script: [...pingsUntil(4), [5, step('generate')]], from: 7.5, to: 9.6 },
+  { name: 'ping tới giây 6 rồi chết', script: pingsUntil(7), from: 8.3, to: 9.8 },
+  { name: 'còn ping mà LLM treo', script: pingsUntil(60), from: 29, to: 32 },
+  { name: 'mỗi 7 giây một bước, có ping', script: [...pingsUntil(60), [7, step('understand')], [14, step('retrieve')], [21, step('rerank')], [28, step('generate')]].sort(([a], [b]) => a - b), from: 29, to: 32 },
+]) {
+  test(`hạn chờ: laptop ${name} → bỏ cuộc trong ${from}–${to} s kể từ lúc gửi`, async () => {
+    handler = scriptHandler(script);
+    const startedAt = performance.now();
+
+    const { result } = await collect({ limits: scaledLimits(SPEED) });
+
+    const seconds = ((performance.now() - startedAt) * SPEED) / 1000;
+    assert.deepEqual(result, { started: true, interrupted: true });
+    assert.ok(seconds >= from && seconds <= to, `bỏ cuộc sau ${seconds.toFixed(1)} s`);
+  });
+}
+
+test('hạn chờ: laptop chậm nhưng còn ping, chữ đầu tiên ở giây 26 → vẫn nhận đủ câu trả lời', async () => {
+  handler = scriptHandler([...pingsUntil(25), [26, 'event: token\ndata: "Đủ câu."\n\n'], [27, 'event: done\ndata: {"intent":"rag"}\n\n']]);
+
+  const { result, events } = await collect({ limits: scaledLimits(SPEED) });
+
+  assert.deepEqual(result, { started: true, interrupted: false });
+  assert.deepEqual(events.map(([event]) => event), ['mode', 'token', 'done']);
+});
+
+test('hạn chờ: chữ đầu tiên đã tới thì chờ im lặng 8 s, không cắt sớm câu đang viết', async () => {
+  handler = scriptHandler([[6, 'event: token\ndata: "Đang "\n\n'], [12, 'event: token\ndata: "viết"\n\n'], [13, 'event: done\ndata: {}\n\n']]);
+
+  const { result } = await collect({ limits: scaledLimits(SPEED) });
+
+  assert.deepEqual(result, { started: true, interrupted: false });
+});
+
+test('hạn chờ: mỗi lần đổi vị trí trong hàng đợi thì tính lại 30 s', async () => {
+  const queue = position => `event: queue\ndata: {"position":${position}}\n\n`;
+  const events = [[1, queue(2)], [20, queue(1)], [40, step('understand')], [60, 'event: token\ndata: "x"\n\n'], [61, 'event: done\ndata: {}\n\n']];
+  handler = scriptHandler([...pingsUntil(60), ...events].sort(([a], [b]) => a - b));
+
+  const { result } = await collect({ limits: scaledLimits(SPEED) });
+
+  assert.deepEqual(result, { started: true, interrupted: false });
+});
+
+test('streamChat nhận done mà laptop chưa đóng kết nối → xong ngay, không chờ hết hạn im lặng', async () => {
+  handler = (req, res) => {
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    res.write('event: token\ndata: "x"\n\nevent: done\ndata: {"intent":"rag"}\n\n');
+  };
+  const startedAt = performance.now();
+
+  const { result } = await collect();
+
+  assert.deepEqual(result, { started: true, interrupted: false });
+  assert.ok(performance.now() - startedAt < 1000);
 });

@@ -7,7 +7,8 @@ import { Button } from '~/components/ui/button';
 import { getDeadlineView, getSourceActions, getSourceLink } from '~/pages/chat/helpers';
 import { formatDate } from '~/utils/format';
 
-const LINK_CLASS = 'min-w-0 truncate font-semibold text-heading underline-offset-2 hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-control';
+// relative: chữ sr-only của link ngoài nằm sau tiêu đề không xuống dòng, phải bị cắt cùng tiêu đề, không thì khung tin nhắn cuộn ngang
+const LINK_CLASS = 'relative min-w-0 truncate font-semibold text-heading underline-offset-2 hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-control';
 
 function SourceTitle({ source }) {
   const link = getSourceLink(source);
