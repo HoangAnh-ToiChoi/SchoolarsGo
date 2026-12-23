@@ -40,6 +40,10 @@ def grades(ai_wrong: set[str], rule_right: set[str], style: int = 5) -> list[dic
     return rows
 
 
+def page_data(page: Path) -> dict:
+    return json.loads(page.read_text("utf-8").split('type="application/json">')[1].split("</script>")[0])
+
+
 def test_sample_keeps_the_mix_and_never_changes():
     sample = human.pick_sample(ITEMS)
     assert len(set(sample)) == 50 and sample == human.pick_sample(list(reversed(ITEMS)))
@@ -59,13 +63,54 @@ def test_page_hides_which_system_answered(results, tmp_path):
     results("rule", [{"id": item["id"], **turn} for item in ITEMS])
     page = tmp_path / "cham.html"
     human.write_page(ITEMS, "ai", "rule", page)
-    text = page.read_text("utf-8")
-    data = json.loads(text.split('type="application/json">')[1].split("</script>")[0])
+    text, data = page.read_text("utf-8"), page_data(page)
     assert len(data["items"]) == 200
     assert set(data["items"][0]) == {"id", "question", "history", "mustHave", "sample", "reply"}
     assert "</script><b>" not in text
     with pytest.raises(SystemExit):
         human.write_page(ITEMS, "ai", "rule", page)
+
+
+def test_second_page_has_fifteen_graded_answers_without_the_old_grades(results, tmp_path):
+    turn = {"error": None, "answer": "trả lời"}
+    for run in ("ai", "rule"):
+        results(run, [{"id": item["id"], **turn} for item in ITEMS])
+    first = grades(set(), set())
+    # Câu chưa chấm xong ở lần một thì không có gì để so
+    for row in first[20:]:
+        row["style"] = 0
+    human.write_page(ITEMS, "ai", "rule", tmp_path / "cham.html")
+    human.write_page(ITEMS, "ai", "rule", tmp_path / "chamLai.html", first)
+
+    data = page_data(tmp_path / "chamLai.html")
+    codes = [card["id"] for card in data["items"]]
+    assert len(set(codes)) == 15 and set(codes) <= {row["id"] for row in first[:20]}
+    assert codes == human.pick_again(list(reversed(first)))
+    assert set(data["items"][0]) == {"id", "question", "history", "mustHave", "sample", "reply"}
+    # Trang tự lưu theo tên: khác tên thì điểm lần một không hiện lại
+    (tmp_path / "lan2").mkdir()
+    human.write_page(ITEMS, "ai", "rule", tmp_path / "lan2/cham.html", first)
+    assert page_data(tmp_path / "lan2/cham.html")["name"] != page_data(tmp_path / "cham.html")["name"]
+    with pytest.raises(SystemExit, match="mới chấm 14 câu"):
+        human.pick_again(first[:14])
+
+
+def test_agreement_between_the_two_gradings():
+    order, first = human.blind_order(ITEMS, "ai", "rule"), grades(set(), set())
+    codes = human.pick_again(first)
+    second = [{**row, "style": 4} for row in first if row["id"] in codes]
+    second[0] |= {"verdict": "Sai" if second[0]["verdict"] == "Đúng" else "Đúng", "style": 2}
+    result = human.self_agreement(order, first, second)
+    assert (result["n"], result["sameVerdict"], result["sameStyle"], result["styleWithin1"]) == (
+        15,
+        14,
+        0,
+        14,
+    )
+    assert result["ci95"] == human.wilson(14, 15)
+    assert [change["answer"] for change in result["changed"]] == [order[second[0]["id"]]]
+    unfinished = human.self_agreement(order, first, second[1:])
+    assert unfinished == {"waiting": [second[0]["id"]]}
 
 
 def test_page_needs_every_answer(results, tmp_path):
