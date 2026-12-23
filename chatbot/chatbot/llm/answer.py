@@ -16,9 +16,11 @@ from chatbot.llm.answer_notes import notes
 from chatbot.llm.citations import REPEATED, CitationRewriter
 from chatbot.llm.client import ChatModel
 from chatbot.llm.day_check import known_days, without_unknown_days
+from chatbot.llm.list_lines import list_answer
 from chatbot.llm.list_opening import opening
 from chatbot.llm.prompt import answer_messages
 from chatbot.llm.source_guard import clean_contacts, trusted_contacts
+from chatbot.llm.unsafe_lines import without_unsafe
 from chatbot.schemas.chat import ChatRequest, NumberedDoc
 
 logger = logging.getLogger("scholarsgo.chatbot")
@@ -64,14 +66,21 @@ def make_complete(
     chat: ChatModel, today: Callable[[], date] = vn_today
 ) -> Callable[[ChatRequest, list[NumberedDoc]], AsyncIterator[str]]:
     async def complete(request: ChatRequest, docs: list[NumberedDoc]) -> AsyncIterator[str]:
+        # Câu do code viết đều bằng tiếng Việt: hỏi tiếng Anh thì để model viết cả câu trả lời
+        speaks_vietnamese = asks_in_vietnamese(request.message)
+        if speaks_vietnamese and (ready := list_answer(request.message, docs, today())):
+            for word in WORDS.findall(ready):
+                yield word
+            return
+
         trusted = trusted_contacts(request.message, docs)
         days = known_days(request, docs, today())
 
         def cleaned(line: str) -> str:
-            line = clean_contacts(REPEATED.sub(r"\1", line), trusted)
+            line = clean_contacts(without_unsafe(REPEATED.sub(r"\1", line)), trusted)
             return fix_line(without_unknown_days(line, days), docs)
 
-        lead = opening(docs)
+        lead = opening(docs) if speaks_vietnamese else ""
         answer = f"{lead}\n\n" if lead else ""
         for word in WORDS.findall(answer):
             yield word
@@ -92,7 +101,8 @@ def make_complete(
 
         # Model không kể học bổng nào thì chữ của nó là cả câu trả lời
         rest = skipped if is_leading else ""
-        rest += clean_contacts(notes(request.message, answer + rest, docs, today()), trusted)
+        if speaks_vietnamese:
+            rest += clean_contacts(notes(request.message, answer + rest, docs, today()), trusted)
         for word in WORDS.findall(rest):
             yield word
 

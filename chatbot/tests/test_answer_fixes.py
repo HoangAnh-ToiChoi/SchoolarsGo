@@ -57,6 +57,7 @@ def test_citations_point_at_real_sources(line, expected):
         ("> - Hạn 15/01 [2]", "- Hạn 15/01 [2]"),
         ("Alba: chưa rõ hạn nộp – chưa rõ hạn nộp [2]", "Alba: chưa rõ hạn nộp [2]"),
         ("Xem trang chính thức để biết hạn: trang chính thức. [2]", "Xem trang chính thức để biết hạn. [2]"),
+        ("Bạn xem trang chính thức tại trang chính thức [2].", "Bạn xem trang chính thức [2]."),
         # Hai vế khác nhau thì giữ
         ("Hạn 15/01/2027 – hạn 15/02/2027 [2]", "Hạn 15/01/2027 – hạn 15/02/2027 [2]"),
     ],
@@ -122,12 +123,16 @@ LEAD = "Mình tìm thấy 3 học bổng khớp với câu hỏi: 2 còn hạn n
 @pytest.mark.anyio
 async def test_list_answer_starts_with_the_line_made_by_code():
     items = "- **Fund1 Award** [1]\n- **Fund2 Award** [2]\n- **Fund3 Award** [3]"
+    ask = "Học bổng nào phù hợp với mình?"
     # Model viết thêm câu mở đầu của nó thì bỏ
     for said in (items, f"Dữ liệu chưa ghi.\n\n{items}"):
-        assert "".join(await answer(said, docs=LISTED, message="Có học bổng nào?")) == f"{LEAD}\n\n{items}"
+        assert "".join(await answer(said, docs=LISTED, message=ask)) == f"{LEAD}\n\n{items}"
     # Trả lời bằng một câu, không kể dòng nào: giữ nguyên chữ của model
-    plain = "".join(await answer("Có, bạn nộp được.", docs=LISTED, message="Có học bổng nào?"))
+    plain = "".join(await answer("Có, bạn nộp được.", docs=LISTED, message=ask))
     assert plain == f"{LEAD}\n\nCó, bạn nộp được."
+    # Hỏi tiếng Anh thì không chen câu tiếng Việt do code viết
+    english = "Which scholarships are the best for me?"
+    assert "".join(await answer("Fund1 Award [1].", docs=LISTED, message=english)) == "Fund1 Award [1]."
 
 
 def test_hints_name_what_no_document_mentions():

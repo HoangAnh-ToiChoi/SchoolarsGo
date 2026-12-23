@@ -149,7 +149,9 @@ def test_list_answer_opens_with_the_counts_made_by_code():
     )
     # Code đếm phần còn lại theo số học bổng câu trả lời đã kể, không để model tự đếm
     three = "- A [1]\n- B [2]\n- C [3]"
-    assert "Trên đây là 3 trong số 29 học bổng đó." in rest_note(f"{lead}\n\n{three}", listed)
+    assert "Mình mới kể 3 trong số 29 học bổng đó, còn 26 học bổng nữa." in rest_note(
+        f"{lead}\n\n{three}", listed
+    )
     assert rest_note("Hạn 15/01/2027 [1].", listed) == ""
     whole = [item.model_copy(update={"totals": ListTotals(open=3)}) for item in listed[:3]]
     assert rest_note(three, whole) == ""
@@ -205,16 +207,32 @@ def test_missed_milestones_are_added_when_the_question_is_about_the_deadline():
     docs = number_docs([first])
     ask, answer = "Học bổng a hạn khi nào?", "Hạn nộp là 01/02/2027 [1]."
     added = deadline_note(ask, answer, docs, TODAY)
-    assert added == "Học bổng này còn mốc khác: hạn nộp đơn vào trường 15/01/2027 (LTU) [1]."
-    assert deadline_note(ask, "Hạn 15/01 và 01/02/2027 [1].", docs, TODAY) == ""
+    # Trang chính thức có cả hạn dài hơn cho người châu Âu: nói ra để người đọc không lấy nhầm
+    not_ours = (
+        "Hạn 01/03/2027 của học bổng này chỉ dành cho ứng viên châu Âu, không áp dụng cho người Việt [1]."
+    )
+    school_day = "Học bổng này còn mốc khác: hạn nộp đơn vào trường 15/01/2027 (LTU) [1]."
+    assert added == f"{school_day}\n{not_ours}"
+    assert deadline_note(ask, "Hạn 15/01 và 01/02/2027, châu Âu 01/03/2027 [1].", docs, TODAY) == ""
     every = "hạn nộp học bổng 01/02/2027; hạn nộp đơn vào trường 15/01/2027 (LTU) [1]."
-    assert deadline_note(ask, "Xem trang chính thức [1].", docs, TODAY) == f"Các mốc cần nhớ: {every}"
+    told = f"Các mốc cần nhớ: {every}\n{not_ours}"
+    assert deadline_note(ask, "Xem trang chính thức [1].", docs, TODAY) == told
     # Không hỏi về hạn thì không chen thêm
     assert deadline_note("Học bổng a ở Hàn Quốc muốn nộp cần gì?", answer, docs, TODAY) == ""
     # Hai học bổng cùng được gọi tên: chỉ bổ sung cho học bổng mà câu trả lời đã nói tới hạn
     two = number_docs([first, doc("b", url="/b", facts=facts("open", entry("2027-05-01")), named=True)])
     both = deadline_note(ask, "a hạn 01/02/2027 [1], b thì chưa rõ [2].", two, TODAY)
     assert "15/01/2027" in both and "[2]" not in both
+
+
+def test_deadline_of_a_far_intake_says_which_intake():
+    far = doc("a", "Kỳ nhập học: 2028/2030", facts=facts("open", entry("2027-12-01")), named=True)
+    near = doc("a", "Kỳ nhập học: 2027/2029", facts=facts("open", entry("2027-02-01")), named=True)
+    ask = "Học bổng a nộp bây giờ được không?"
+    added = deadline_note(ask, "Còn hạn tới 01/12/2027 [1].", number_docs([far]), TODAY)
+    assert added == "Đợt này dành cho kỳ nhập học 2028/2030 [1]."
+    assert deadline_note(ask, "Hạn 01/12/2027 cho kỳ 2028 [1].", number_docs([far]), TODAY) == ""
+    assert deadline_note(ask, "Còn hạn tới 01/02/2027 [1].", number_docs([near]), TODAY) == ""
 
 
 def test_deadline_for_europeans_does_not_keep_it_open_for_vietnamese():

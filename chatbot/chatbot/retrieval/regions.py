@@ -34,6 +34,17 @@ VAGUE_PLACES = {
     "International": "Nước học: tài liệu ghi là học bổng quốc tế, chưa ghi nước cụ thể",
 }
 
+# Tên nước trong câu trả lời do code viết
+VIETNAMESE_NAMES = {
+    "Europe": "châu Âu", "International": "nhiều nước", "Australia": "Úc", "Austria": "Áo", "Belgium": "Bỉ",
+    "China": "Trung Quốc", "Czech Republic": "Séc", "Denmark": "Đan Mạch", "Finland": "Phần Lan",
+    "France": "Pháp", "Germany": "Đức", "Greece": "Hy Lạp", "Hong Kong": "Hồng Kông", "India": "Ấn Độ",
+    "Italy": "Ý", "Japan": "Nhật Bản", "Netherlands": "Hà Lan", "Norway": "Na Uy", "Poland": "Ba Lan",
+    "Portugal": "Bồ Đào Nha", "South Korea": "Hàn Quốc", "Spain": "Tây Ban Nha", "Sweden": "Thụy Điển",
+    "Switzerland": "Thụy Sĩ", "Taiwan": "Đài Loan", "Thailand": "Thái Lan", "Turkey": "Thổ Nhĩ Kỳ",
+    "United Kingdom": "Anh", "United States": "Mỹ", "Vietnam": "Việt Nam",
+}  # fmt: skip
+
 # Cách gọi nước viết liền một chữ: "học bổng UK" là hỏi theo nước, không phải tên học bổng
 SHORT_NAMES = frozenset(name for name in NAMES if " " not in name)
 PLACE_NAMES = SHORT_NAMES | frozenset((*EUROPE, *ASIA))

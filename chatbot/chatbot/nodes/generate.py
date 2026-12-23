@@ -34,7 +34,11 @@ def number_docs(docs: list[Doc]) -> list[NumberedDoc]:
 
 def docs_behind(answer: str, docs: list[NumberedDoc]) -> list[NumberedDoc]:
     """Không trích [n] nào thường là câu "chưa có dữ liệu": đưa thẻ học bổng khác ra thì thành nguồn giả."""
-    return docs if CITED.search(answer) else [doc for doc in docs if doc.named]
+    cited = {int(n) for n in CITED.findall(answer)}
+    if not cited:
+        return [doc for doc in docs if doc.named]
+    # Danh sách thì thẻ nguồn đúng bằng các học bổng đã kể
+    return [doc for doc in docs if doc.n in cited] if any(doc.totals for doc in docs) else docs
 
 
 def sources_of(docs: list[NumberedDoc]) -> list[dict]:

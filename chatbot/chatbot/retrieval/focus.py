@@ -10,4 +10,7 @@ def focus(sql_docs: list[Doc], rag_docs: list[Doc]) -> list[Doc]:
     if named:
         rag_docs = [doc for doc in rag_docs if doc.kind == "handbook" or doc.scholarshipId in named]
         return [*sql_docs, *rag_docs]
+    if any(doc.totals for doc in sql_docs):
+        # Tìm danh sách theo bộ lọc: đoạn RAG chỉ thêm học bổng không khớp điều kiện được hỏi
+        return sql_docs
     return [*sql_docs, *whole_section(rag_docs)]

@@ -25,6 +25,8 @@ LACKING = re.compile(
     r"(?:thong tin|du lieu|ghi|neu|ro|cong bo|de cap|xac nhan)\b"
 )
 MAX_LINKS = 2
+# Dòng do data/key_info.py dựng: "Kỳ nhập học: 2028/2030"
+INTAKE = re.compile(r"^Kỳ nhập học: ((20\d\d)[\d/]*)$", re.MULTILINE)
 
 
 def rest_note(answer: str, docs: list[NumberedDoc]) -> str:
@@ -34,8 +36,9 @@ def rest_note(answer: str, docs: list[NumberedDoc]) -> str:
     listed = [n for n in Counter(map(int, CITED.findall(items))) if n in matched]
     if len(listed) < MIN_LISTED or matched[listed[0]].found <= len(listed):
         return ""
+    total = matched[listed[0]].found
     return (
-        f"Trên đây là {len(listed)} trong số {matched[listed[0]].found} học bổng đó. "
+        f"Mình mới kể {len(listed)} trong số {total} học bổng đó, còn {total - len(listed)} học bổng nữa. "
         "Bạn cho mình biết thêm nước, bậc học hoặc ngành để lọc tiếp nhé."
     )
 
@@ -54,12 +57,31 @@ def closed_note(answer: str, docs: list[NumberedDoc]) -> str:
     return "\n".join(lines)
 
 
-def _coming(doc: NumberedDoc, today: date) -> list[DeadlineEntry]:
-    return [
-        entry
-        for entry in doc.facts.deadlines
-        if entry.date and entry.date >= today.isoformat() and not only_europeans(entry.appliesTo)
-    ]
+def _not_ours(doc: NumberedDoc, name: str, days: list[DeadlineEntry], answer: str) -> str:
+    """Trang chính thức để hạn dài hơn cho người châu Âu ngay cạnh: không nói ra thì người đọc lấy nhầm."""
+    left = [f"{date.fromisoformat(entry.date):%d/%m/%Y}" for entry in days if not _told(entry, answer)]
+    if not left:
+        return ""
+    who = "chỉ dành cho ứng viên châu Âu, không áp dụng cho người Việt"
+    return f"Hạn {', '.join(left)} của {name} {who} [{doc.n}]."
+
+
+def _intake(doc: NumberedDoc, answer: str, today: date) -> str:
+    """Hạn của một kỳ còn xa: người hỏi "nộp bây giờ hay chờ kỳ sau" cần biết là kỳ nào."""
+    found = INTAKE.search(doc.text)
+    if not found or int(found[2]) <= today.year + 1 or found[2] in answer:
+        return ""
+    return f"Đợt này dành cho kỳ nhập học {found[1]} [{doc.n}]."
+
+
+def _missing(doc: NumberedDoc, name: str, coming: list[DeadlineEntry], answer: str) -> str:
+    left = [entry for entry in coming if not _told(entry, answer)]
+    if not left:
+        return ""
+    lead = f"{name[0].upper()}{name[1:]} còn mốc khác" if len(left) < len(coming) else "Các mốc cần nhớ"
+    days = {kind: ", ".join(_shown(e) for e in left if e.kind == kind) for kind in KIND_NAMES}
+    shown = "; ".join(f"{KIND_NAMES[kind]} {text}" for kind, text in days.items() if text)
+    return f"{lead}: {shown} [{doc.n}]."
 
 
 def deadline_note(question: str, answer: str, docs: list[NumberedDoc], today: date) -> str:
@@ -70,17 +92,17 @@ def deadline_note(question: str, answer: str, docs: list[NumberedDoc], today: da
 
     lines = []
     for n, doc in named.items():
-        coming = _coming(doc, today)
-        left = [entry for entry in coming if not _told(entry, answer)]
+        days = [e for e in doc.facts.deadlines if e.date and e.date >= today.isoformat()]
+        coming = [entry for entry in days if not only_europeans(entry.appliesTo)]
         # Nhiều học bổng cùng được gọi tên thì chỉ bổ sung cho học bổng mà câu trả lời đã nói tới hạn
-        if not left or f"[{n}]" not in answer or (len(named) > 1 and len(left) == len(coming)):
+        is_told = any(_told(entry, answer) for entry in coming)
+        if f"[{n}]" not in answer or (len(named) > 1 and not is_told):
             continue
-        name = "Học bổng này" if len(named) == 1 else doc.title
-        lead = f"{name} còn mốc khác" if len(left) < len(coming) else "Các mốc cần nhớ"
-        days = {kind: ", ".join(_shown(e) for e in left if e.kind == kind) for kind in KIND_NAMES}
-        shown = "; ".join(f"{KIND_NAMES[kind]} {text}" for kind, text in days.items() if text)
-        lines.append(f"{lead}: {shown} [{n}].")
-    return "\n".join(lines)
+        name = "học bổng này" if len(named) == 1 else doc.title
+        others = [entry for entry in days if entry not in coming]
+        lines += [_missing(doc, name, coming, answer), _not_ours(doc, name, others, answer)]
+        lines += [_intake(doc, answer, today) if coming else ""]
+    return "\n".join(line for line in lines if line)
 
 
 def _told(entry: DeadlineEntry, answer: str) -> bool:

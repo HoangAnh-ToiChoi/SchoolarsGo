@@ -16,7 +16,9 @@ JSON_OBJECT = re.compile(r"\{\s*\"[^{}]*\}\s*")
 QUOTE_MARK = re.compile(r"^\s*(?:>\s*)+")
 OFFICIAL_PAGE = re.compile(r"\b(?:trang(?: web)?|website) chính thức\b", re.IGNORECASE)
 # clean_contacts thay link lạ bằng chữ "trang chính thức": "xem trang chính thức: trang chính thức"
-PAGE_AGAIN = re.compile(r"\s*[:(–-]\s*trang chính thức\)?(?=[\s.]*(?:\[\d+\])?[\s.]*$)", re.IGNORECASE)
+PAGE_AGAIN = re.compile(
+    r"\s*(?:[:(–-]|\btại\b|\bở\b)\s*trang chính thức\)?(?=[\s.]*(?:\[\d+\])?[\s.]*$)", re.IGNORECASE
+)
 # "chưa rõ hạn nộp – chưa rõ hạn nộp"
 SAID_TWICE = re.compile(r"(\b[^\W\d][^–,;|\n]{10,60}?)(\s*[–,;|-]\s*)\1(?=\W|$)", re.IGNORECASE)
 # Cả dòng chỉ là một đường link, có hoặc không kèm nhãn

@@ -20,7 +20,7 @@ from chatbot.retrieval.question_kind import (
     has_topic,
     only_filters,
 )
-from chatbot.retrieval.regions import PLACE_NAMES, countries_of, nearby
+from chatbot.retrieval.regions import PLACE_NAMES, VIETNAMESE_NAMES, countries_of, nearby
 from chatbot.retrieval.sql_docs import LONG_CHARS, MAX_LONG_RECORDS, NAMED_CHARS, to_doc
 from chatbot.retrieval.sql_queries import (
     LIST_LIMIT,
@@ -164,9 +164,8 @@ def scholarship_docs(cursor: psycopg.Cursor, understanding: Understanding, today
     if records:
         # Tổng số khớp bộ lọc không nói gì về học bổng được gọi tên
         found = [{**row, "totals": None} for row in found]
-    # Express giữ tối đa 10 thẻ nguồn mỗi lượt: câu lai còn 5 đoạn RAG nên phần SQL cũng chỉ lấy 5
-    is_mixed = by_topic or understanding.intent != "sql"
-    limit = NAMED_LIMIT if records or is_mixed else LIST_LIMIT
+    # Express giữ tối đa 10 thẻ nguồn mỗi lượt: còn 5 đoạn RAG đi kèm (focus.py) thì phần SQL cũng chỉ lấy 5
+    limit = NAMED_LIMIT if records or by_topic else LIST_LIMIT
     return [
         to_doc({**record, "brief": place >= NAMED_LIMIT}, today)
         for place, record in enumerate([*records, *found][:limit])
@@ -197,7 +196,8 @@ def list_records(
             return [{**row, "totals": ListTotals(missed="deadline")} for row in near[:NAMED_LIMIT]]
     if places:
         near = _search(cursor, search._replace(places=nearby(filters.country)), today)
-        return [{**row, "totals": ListTotals(missed="country")} for row in near[:NAMED_LIMIT]]
+        nothing = ListTotals(missed="country", place=VIETNAMESE_NAMES.get(filters.country, filters.country))
+        return [{**row, "totals": nothing} for row in near[:NAMED_LIMIT]]
     return []
 
 

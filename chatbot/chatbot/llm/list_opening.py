@@ -7,7 +7,7 @@ from chatbot.schemas.chat import ListTotals, NumberedDoc
 
 NOTHING_FOUND = {
     "country": (
-        "Mình chưa thấy học bổng nào ghi rõ là học ở nước bạn hỏi. Mấy học bổng dưới đây chỉ ghi khu vực "
+        "Mình chưa thấy học bổng nào ghi rõ là học ở {place}. Mấy học bổng dưới đây chỉ ghi khu vực "
         "hoặc học ở nhiều nước, bạn xem trang chính thức để biết có nước đó không nhé."
     ),
     "deadline": (
@@ -38,7 +38,7 @@ def opening(docs: list[NumberedDoc]) -> str:
     if not totals:
         return ""
     if not totals.found:
-        return NOTHING_FOUND[totals.missed]
+        return NOTHING_FOUND[totals.missed].format(place=totals.place or "nước bạn hỏi")
     if not totals.open:
         return (
             "Hiện không còn học bổng nào khớp với câu hỏi mà đang nhận hồ sơ, "

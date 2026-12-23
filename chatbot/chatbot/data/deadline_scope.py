@@ -11,6 +11,10 @@ EUROPEANS = re.compile(
 )
 
 
+# Cùng luật cho câu SQL lọc theo khoảng hạn nộp (retrieval/sql_queries.py)
+EUROPEANS_SQL = f"^(?:{EUROPEANS.pattern})$"
+
+
 def only_europeans(applies_to: str) -> bool:
     """ "European applicants", "EU/EEA/Switzerland". "Non-EU" và "đợt có học bổng EU" thì không phải."""
     return bool(EUROPEANS.fullmatch(applies_to.strip()))

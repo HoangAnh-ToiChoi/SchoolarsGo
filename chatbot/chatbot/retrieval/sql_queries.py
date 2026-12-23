@@ -3,6 +3,7 @@
 from datetime import date
 from typing import NamedTuple
 
+from chatbot.data.deadline_scope import EUROPEANS_SQL
 from chatbot.data.open_filter import EXPIRED_SQL, OPEN_SQL
 from chatbot.schemas.chat import Filters
 from chatbot.schemas.data import DEGREE_SEPARATOR
@@ -20,10 +21,12 @@ TEXT_COLUMNS = ("summary", "eligibility", "requirements", "benefits")
 COLUMNS = ", ".join(KEY_COLUMNS + TEXT_COLUMNS)
 SELECT = f"SELECT {COLUMNS} FROM scholarships"
 # Mọi mốc hạn của học bổng. Cột `deadline` chỉ giữ mốc muộn nhất: hỏi "hết hạn trong tháng 1" mà nhìn một mình
-# nó thì sót học bổng nhiều đợt. Bản v1 không có cột deadlines, còn lại đúng một mốc
+# nó thì sót học bổng nhiều đợt. Bản v1 không có cột deadlines, còn lại đúng một mốc. Mốc chỉ dành cho người
+# châu Âu không tính: hỏi hạn tháng 2 mà đưa học bổng đã đóng với người Việt từ tháng 1 thì hại người hỏi
+OURS = f"entry->>'kind' = 'scholarship' AND btrim(entry->>'appliesTo') !~* '{EUROPEANS_SQL}'"
 DAYS = (
     "(SELECT deadline::date AS day UNION SELECT (entry->>'date')::date"
-    " FROM jsonb_array_elements(deadlines) AS entry WHERE entry->>'kind' = 'scholarship') AS days"
+    f" FROM jsonb_array_elements(deadlines) AS entry WHERE {OURS}) AS days"
 )
 NEXT_DAY = f"(SELECT min(day) FROM {DAYS} WHERE day >= %s)"
 # Bậc "Any" là mọi bậc nên luôn khớp. Học bổng không ghi điểm tối thiểu vẫn giữ lại, nhưng xếp sau và không

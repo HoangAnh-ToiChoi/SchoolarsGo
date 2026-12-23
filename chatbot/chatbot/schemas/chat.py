@@ -114,6 +114,8 @@ class ListTotals(ContractModel):
     closed: int = 0
     # Không có học bổng nào khớp thì đây là điều kiện đã phải bỏ để có bản gần giống
     missed: Literal["", "country", "deadline"] = ""
+    # Tên nước được hỏi mà không học bổng nào ghi, để câu trả lời nói đúng tên
+    place: str = ""
 
     @property
     def found(self) -> int:
