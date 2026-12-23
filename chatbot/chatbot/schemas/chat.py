@@ -14,6 +14,8 @@ MAX_SOURCES_PER_TURN = 10
 
 Intent = Literal["greeting", "outOfScope", "sql", "rag", "hybrid"]
 DocKind = Literal["scholarship", "handbook", "programPage"]
+# reopening: kỳ trước đã đóng, trang chính thức nói còn kỳ sau. unknown: chưa có hạn học bổng nào đã kiểm
+DeadlineState = Literal["open", "closed", "reopening", "unknown"]
 
 
 class SourceRef(ContractModel):
@@ -71,6 +73,7 @@ class Filters(ContractModel):
     country: str | None = None
     degree: str | None = None
     deadlineAfter: date | None = None
+    deadlineBefore: date | None = None
     # Điểm của người dùng: tìm học bổng yêu cầu tối thiểu không quá mức này
     maxIelts: float | None = Field(default=None, ge=0, le=9)
     maxGpa: float | None = Field(default=None, ge=0, le=4)
@@ -84,6 +87,24 @@ class Understanding(ContractModel):
     filters: Filters = Field(default_factory=Filters)
 
 
+class DeadlineEntry(ContractModel):
+    """Một mốc hạn. `admission`: hạn nộp đơn vào trường. Chưa rõ ngày thì `date` trống, `note` ghi chữ."""
+
+    date: str | None = None
+    appliesTo: str = ""
+    kind: Literal["scholarship", "admission"] = "scholarship"
+    note: str = ""
+
+
+class ScholarshipFacts(ContractModel):
+    """Phần code tính từ Postgres theo ngày của lượt chat (retrieval/deadlines.py), không qua model."""
+
+    state: DeadlineState
+    deadlines: list[DeadlineEntry] = Field(default_factory=list)
+    checkedAt: str | None = None
+    officialUrl: str | None = None
+
+
 class Doc(ContractModel):
     id: str
     title: str
@@ -92,6 +113,10 @@ class Doc(ContractModel):
     kind: DocKind
     text: str
     scholarshipId: str | None = None
+    # None: cẩm nang, trang chương trình học, hoặc học bổng không còn dòng trong Postgres
+    facts: ScholarshipFacts | None = None
+    # Câu tìm danh sách: tổng số học bổng khớp bộ lọc, kể cả phần không đưa vào ngữ cảnh
+    matchTotal: int | None = None
 
 
 class NumberedDoc(Doc):

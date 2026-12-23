@@ -10,6 +10,7 @@ from typing import Protocol
 
 from qdrant_client import QdrantClient
 
+from chatbot.data.open_filter import vn_today
 from chatbot.llm.client import Message
 from chatbot.llm.prompt import answer_messages
 from chatbot.nodes.generate import number_docs
@@ -122,7 +123,7 @@ async def run_turn(
     searched_at = clock()
     docs = number_docs([chunk_doc(chunk) for chunk in chunks])
     request = ChatRequest(message=question, history=history_for(offset))
-    generation = await measure_generation(chat.chunks(answer_messages(request, docs)), clock)
+    generation = await measure_generation(chat.chunks(answer_messages(request, docs, vn_today())), clock)
     return TurnResult(
         model=chat.name,
         round=round_number,

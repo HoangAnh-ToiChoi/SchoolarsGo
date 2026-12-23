@@ -1,4 +1,4 @@
-"""Ghi một dòng turn_metrics mỗi lượt live (migration 002, 004, 005) và câu hỏi trượt nếu được đồng ý.
+"""Ghi một dòng turn_metrics mỗi lượt live (migration 002, 004, 005, 010) và câu hỏi trượt nếu được đồng ý.
 
 Lỗi ghi không được làm hỏng câu trả lời.
 """
@@ -20,8 +20,8 @@ from chatbot.telemetry.pricing import cost_usd
 logger = logging.getLogger("scholarsgo.chatbot")
 INSERT_SQL = (
     "INSERT INTO turn_metrics (conversation_hash, variant, intent, latency_ms, tokens_in, tokens_out, "
-    "tool_calls, model, error_code, rate_limited, outcome, cost_usd) "
-    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+    "tool_calls, model, error_code, rate_limited, outcome, cost_usd, wrong_days) "
+    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
 )
 SAMPLE_SQL = "INSERT INTO question_samples (text_masked, outcome, intent) VALUES (%s, %s, %s)"
 
@@ -45,6 +45,7 @@ def turn_params(request: ChatRequest, metrics: TurnMetrics, model: str, variant:
         metrics.rate_limited,
         classify(metrics),
         cost_usd(model, metrics.tokens_in, metrics.tokens_out),
+        metrics.wrong_days,
     )
 
 

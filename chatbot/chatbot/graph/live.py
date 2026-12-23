@@ -6,11 +6,13 @@ from dataclasses import dataclass
 from qdrant_client import QdrantClient
 
 from chatbot.config.settings import COLLECTION
+from chatbot.data.open_filter import vn_today
 from chatbot.graph import mock
 from chatbot.graph.deps import Deps
 from chatbot.llm.answer import make_complete
 from chatbot.llm.client import OpenAICompatibleChat
 from chatbot.llm.understand import make_understand
+from chatbot.retrieval.deadlines import make_lookup_facts
 from chatbot.retrieval.encoder import Encoder
 from chatbot.retrieval.rag_live import make_search_rag
 from chatbot.retrieval.readiness import ReadyCheck
@@ -61,7 +63,12 @@ def build_live_deps(parts: LiveParts) -> Deps:
         model=parts.chat.name,
         understand=make_understand(parts.chat, fallback=mock.understand),
         search_sql=make_search_sql(parts.connect),
-        search_rag=make_search_rag(parts.encoder, parts.qdrant, collection=parts.collection),
+        search_rag=make_search_rag(
+            parts.encoder,
+            parts.qdrant,
+            make_lookup_facts(parts.connect, vn_today),
+            collection=parts.collection,
+        ),
         rerank=rerank,
         complete=make_complete(parts.chat),
         record_turn=make_record_turn(parts.connect, parts.chat.name, parts.variant),

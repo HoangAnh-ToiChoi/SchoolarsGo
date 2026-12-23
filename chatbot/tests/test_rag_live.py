@@ -44,10 +44,14 @@ def test_payload_filters_include_any_and_international():
     assert payload_filters(Filters()) == {}
 
 
+def no_facts(ids: list[str]) -> dict:
+    return {}
+
+
 @pytest.mark.anyio
 async def test_search_rag_encodes_one_batch_and_finds_scholarship(loaded):
     encoder = CountingEncoder()
-    search_rag = make_search_rag(encoder, loaded)
+    search_rag = make_search_rag(encoder, loaded, no_facts)
     found = understanding("học bổng chính phủ Nhật Bản sinh hoạt phí", "chính phủ Nhật Bản scholarship")
     docs = await search_rag(ChatRequest(message="học bổng Nhật Bản sinh hoạt phí"), found)
     assert len(encoder.batches) == 1 and len(encoder.batches[0]) == 3
@@ -58,7 +62,7 @@ async def test_search_rag_encodes_one_batch_and_finds_scholarship(loaded):
 
 @pytest.mark.anyio
 async def test_scholarship_filter_keeps_only_that_scholarship(loaded):
-    search_rag = make_search_rag(MockEncoder(), loaded)
+    search_rag = make_search_rag(MockEncoder(), loaded, no_facts)
     focused = understanding("điều kiện", scholarshipId=fixture_id("14"))
     docs = await search_rag(ChatRequest(message="điều kiện"), focused)
     assert docs and {doc.id.split("#")[0] for doc in docs} == {f"scholarship:{fixture_id('14')}"}

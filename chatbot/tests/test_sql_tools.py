@@ -29,20 +29,20 @@ def test_search_query_uses_placeholders_only():
     sql, params = search_query(filters, TODAY)
     assert INJECTION not in sql and "Master" not in sql
     assert sql.count("%s") == len(params)
-    assert params == [TODAY, [INJECTION.lower()], "Master", after, 6.5, 3.2, [INJECTION.lower()], 5]
+    assert params == [TODAY, [INJECTION.lower()], "Master", after, 6.5, 3.2, [INJECTION.lower()], 10]
     assert OPEN_SQL in sql and "SELECT *" not in sql and sql.endswith("LIMIT %s")
 
 
 def test_search_query_without_filters_only_open_rule():
     sql, params = search_query(Filters(), TODAY)
-    assert params == [TODAY, 5]
+    assert params == [TODAY, 10]
     assert "country" not in sql.split("WHERE")[1]
 
 
 def test_asked_country_comes_before_international():
     sql, params = search_query(Filters(country="South Korea"), TODAY)
     assert sql.index("lower(country) = ANY(%s)) DESC") < sql.index("deadline ASC")
-    assert params == [TODAY, ["south korea"], ["south korea"], 5]
+    assert params == [TODAY, ["south korea"], ["south korea"], 10]
     assert search_query(Filters(degree="PhD"), TODAY)[0].endswith(
         "ORDER BY deadline ASC NULLS LAST, title LIMIT %s"
     )
@@ -80,9 +80,9 @@ def test_record_becomes_doc_like_key_info():
         "currency": "GBP", "coverage": "Full", "deadline": datetime(2027, 11, 5), "intake": None,
         "language": None, "min_gpa": None, "min_ielts": Decimal("6.5"), "source_url": None, "is_active": True,
         "updated_at": datetime(2026, 12, 1, 3, 0), "benefits": "Toàn bộ học phí",
-        "key_info": None, "public_url": None,
+        "key_info": None, "public_url": None, "deadlines": None, "deadline_checked_at": None,
     }  # fmt: skip
-    doc = to_doc(record, "amount_of")
+    doc = to_doc(record, "amount_of", TODAY)
     assert (doc.url, doc.kind, doc.id) == ("/scholarships/chevening", "scholarship", "sql:a1#amount_of")
     assert "Hạn nộp: 05/11/2027" in doc.text and "Giá trị: 18,000 GBP" in doc.text
     assert doc.text.endswith("Quyền lợi: Toàn bộ học phí")
@@ -108,7 +108,7 @@ def test_search_on_real_postgres_respects_filters(synced, sample_rows):
     expected = [
         r for r in sample_rows if is_open(r, TODAY) and r.country in ("United Kingdom", "International")
     ]
-    assert docs and len(docs) <= 5
+    assert docs and len(docs) <= 10
     assert {d.id.split(":")[1].split("#")[0] for d in docs} <= {r.id for r in expected}
 
 

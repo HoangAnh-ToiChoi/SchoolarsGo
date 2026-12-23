@@ -6,6 +6,7 @@ from chatbot.llm.prompt import answer_messages
 from chatbot.llm.redact import EMAIL_MASK, ID_MASK, PHONE_MASK, redact_pii
 from chatbot.llm.understand_prompt import understand_messages
 from chatbot.schemas.chat import ChatRequest
+from tests.conftest import TODAY
 
 
 @pytest.mark.parametrize(
@@ -89,6 +90,6 @@ def test_answer_prompt_masks_question_and_history():
             "history": [{"role": "user", "content": "mail a@b.com"}],
         }
     )
-    messages = answer_messages(request, [])
+    messages = answer_messages(request, [], TODAY)
     assert messages[1]["content"] == f"mail {EMAIL_MASK}"
     assert PHONE_MASK in messages[-1]["content"] and "GPA 3,6/4" in messages[-1]["content"]
