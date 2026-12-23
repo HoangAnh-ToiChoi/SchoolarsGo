@@ -4,9 +4,17 @@
   "title": "SI Scholarship for Global Professionals 2027/2028 in Sweden: Fully Funded Master's Scholarship Worth SEK 12,000 Monthly",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-24",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/21/swedish-institute-si-scholarship-2026-for-global-professionals-fully-funded-masters-in-sweden/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -19,21 +27,28 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/21/swedish-institute-si-scholarship-2026-for-global-professionals-fully-funded-masters-in-sweden/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/21/swedish-institute-si-scholarship-2026-for-global-professionals-fully-funded-masters-in-sweden/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/21/swedish-institute-si-scholarship-2026-for-global-professionals-fully-funded-masters-in-sweden/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "062ee683-54f4-41ae-b9a3-b20df86b4ca9",
@@ -62,9 +77,11 @@
     ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://miuniversity.edu/en/admission/scholarships/",
+    "sources": [
+     "https://scholarshiproar.com/marconi-international-university-scholarships-usa/"
+    ]
    },
    "deadlines": {
     "status": "approved",
@@ -129,9 +146,11 @@
     ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.education.gov.au/research-block-grants/research-training-program",
+    "sources": [
+     "https://www.scholars4dev.com/international-postgraduate-scholarships-at-australian-universities/"
+    ]
    },
    "applicationUrl": {
     "status": "approved",
@@ -158,9 +177,11 @@
     ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.cambridgetrust.org/scholarship/cambridge-international-scholarship/",
+    "sources": [
+     "https://www.scholars4dev.com/cambridge-international-scholarship-scheme-ciss/"
+    ]
    },
    "deadlines": {
     "status": "approved",
@@ -195,16 +216,21 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/oxford-centre-for-islamic-studies-ocis-scholarships/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/oxford-centre-islamic-studies-ocis-scholarships",
+    "sources": [
+     "https://scholarshiproar.com/oxford-centre-for-islamic-studies-ocis-scholarships/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "120faea7-2284-4db4-a6b4-2b7c78f684ee",
@@ -234,9 +260,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.sbfi.admin.ch/en/faq-swiss-government-excellence-scholarships"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -252,7 +280,8 @@
      "https://www.scholars4dev.com/swiss-government-scholarships-for-foreign-students/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "15a3a75d-d7e4-4a3b-95fc-3458b837ef42",
@@ -328,7 +357,7 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://admission.tdtu.edu.vn/en/graduate/information/apply-for-scholarships",
     "sources": [
      "https://scholarshiproar.com/ton-duc-thang-university-scholarships/"
@@ -347,9 +376,17 @@
   "title": "Chalmers IPOET Scholarships for International Students",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/how-to-apply-for-a-scholarship/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -362,23 +399,28 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.scholars4dev.com/chalmers-ipoet-scholarships-for-international-students/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/how-to-apply-for-a-scholarship/",
+    "sources": [
+     "https://www.scholars4dev.com/chalmers-ipoet-scholarships-for-international-students/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "16ac8375-9430-4586-adb5-f6b943a6f31c",
   "title": "Manaaki New Zealand Scholarships 2027",
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-03-31",
@@ -420,9 +462,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.nzscholarships.govt.nz/check-eligible-countries/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -438,16 +482,19 @@
      "https://scholarshiproar.com/manaaki-new-zealand-scholarships/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "184b373d-9bbc-4dfe-896c-3ee842c933c4",
   "title": "Breakthrough Energy Fellows 2027: Full-Time Climate Innovation Fellowship and Funding for Global Innovators",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/01/breakthrough-energy-fellows-2027-full-time-climate-innovation-fellowship-and-funding-for-global-innovators/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -460,23 +507,28 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/01/breakthrough-energy-fellows-2027-full-time-climate-innovation-fellowship-and-funding-for-global-innovators/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://apply.breakthroughenergy.org/acc/r/?utm_source=chatgpt.com",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/01/breakthrough-energy-fellows-2027-full-time-climate-innovation-fellowship-and-funding-for-global-innovators/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "1b069f9f-e26d-434c-a1be-8a78cbe6c6a9",
   "title": "Radboud Scholarship Programme for International Students",
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-31",
@@ -525,20 +577,21 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme",
     "sources": [
      "https://www.scholars4dev.com/radboud-university-scholarships-for-international-students/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "2066bf6c-2013-48a0-b02a-8859aa01e359",
   "title": "Uppsala University Scholarship 2027",
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-01",
@@ -556,12 +609,15 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships",
+     "https://scholarshiproar.com/uppsala-university-scholarship/"
+    ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027",
     "sources": [
      "https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships"
@@ -574,7 +630,8 @@
      "https://scholarshiproar.com/uppsala-university-scholarship/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "2622aad5-73ad-46f4-ac6e-8e83334a8cb7",
@@ -596,29 +653,42 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/kotzen-scholars-program/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://scholarshiproar.com/kotzen-scholars-program/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
+    "status": "unsure",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://scholarshiproar.com/kotzen-scholars-program/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "27c48e32-be94-4ff7-993c-3fef86789f48",
   "title": "The University of Gothenburg Axel Adler Scholarships",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/axel-adler-scholarship"
     ]
@@ -634,9 +704,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "unsure",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.scholars4dev.com/the-university-of-gothenburg-study-scholarship/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -646,9 +718,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/axel-adler-scholarship",
+    "sources": [
+     "https://www.scholars4dev.com/the-university-of-gothenburg-study-scholarship/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -657,16 +731,35 @@
      "https://www.scholars4dev.com/the-university-of-gothenburg-study-scholarship/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "31e9f0cf-5618-4d68-9432-bc5ed5872cde",
   "title": "University of Oxford Scholarships 2027 for International Students (Fully Funded)",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-08-05",
+      "appliesTo": "Pakistan",
+      "general": false
+     },
+     {
+      "date": "2026-08-11",
+      "appliesTo": "Australia",
+      "general": false
+     },
+     {
+      "date": "2026-10-07",
+      "appliesTo": "United States",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://scholarshiproar.com/university-of-oxford-scholarships/"
+    ]
    },
    "minGpa": {
     "status": "pending",
@@ -684,16 +777,21 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/university-of-oxford-scholarships/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.ox.ac.uk/admissions/graduate/courses",
+    "sources": [
+     "https://scholarshiproar.com/university-of-oxford-scholarships/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "3289992c-8366-4626-a310-1d0268a00f50",
@@ -710,30 +808,45 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/04/09/british-council-scholarships-for-women-in-stem-2026-27-academic-year-fully-funded-masters-degrees-in-the-uk-for-women-in-stem/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/04/09/british-council-scholarships-for-women-in-stem-2026-27-academic-year-fully-funded-masters-degrees-in-the-uk-for-women-in-stem/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.britishcouncil.org/study-work-abroad/in-uk/scholarship-women-stem/eligibility-criteria-applicants",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/04/09/british-council-scholarships-for-women-in-stem-2026-27-academic-year-fully-funded-masters-degrees-in-the-uk-for-women-in-stem/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "376220ad-74ea-4db4-a1eb-1b16a509bd14",
   "title": "Fully Funded Equity Initiative Fellowship 2027-2028 for Health Equity Leaders in Southeast Asia and China",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-08-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.equityinitiative.org/fellowship-program"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -759,9 +872,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.equityinitiative.org/login",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/07/19/fully-funded-equity-initiative-fellowship-2027-2028-for-health-equity-leaders-in-southeast-asia-and-china/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -770,14 +885,15 @@
      "https://opportunitiesforyouth.org/2026/07/19/fully-funded-equity-initiative-fellowship-2027-2028-for-health-equity-leaders-in-southeast-asia-and-china/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "3d9cf9c5-691d-48bf-8aeb-e671ed0ff4a2",
   "title": "Uppsala University Global Scholarships",
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-01",
@@ -819,16 +935,30 @@
      "https://www.scholars4dev.com/the-uppsala-university-ipk-scholarships-for-international-students/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "403c1c31-4f1f-4e65-bcd3-188a92e708f5",
   "title": "National University of Singapore Scholarships 2027 for International Students",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-08-01",
+      "appliesTo": "College of Design and Engineering",
+      "general": false
+     },
+     {
+      "date": "2026-12-15",
+      "appliesTo": "NUS Business School PhD",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://scholarshiproar.com/national-university-of-singapore-scholarships/"
+    ]
    },
    "minIelts": {
     "status": "pending",
@@ -846,9 +976,11 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/national-university-of-singapore-scholarships/"
+    ]
    },
    "cycle": {
     "status": "pending",
@@ -856,11 +988,14 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://nus.edu.sg/oam/admissions/important-dates",
+    "sources": [
+     "https://scholarshiproar.com/national-university-of-singapore-scholarships/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "4087d5e8-730e-4a8f-8392-ff75c6ccd5b2",
@@ -882,35 +1017,46 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/griffith-university-scholarships/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/griffith-university-scholarships/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://future-student-login.griffith.edu.au//external-sso/login.php?resumePath=https%3a%2f%2fdegrees.griffith.edu.au%2fonline-admissions%2fStart%2fIndex%2fDIRECT_HDR%3fapplicationTemplateType%3dONRSCH",
+    "sources": [
+     "https://scholarshiproar.com/griffith-university-scholarships/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.griffith.edu.au/research-study/scholarships",
+    "sources": [
+     "https://scholarshiproar.com/griffith-university-scholarships/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "4705c10f-3372-48a7-9f26-bd03aeec02d7",
   "title": "Danish Government Scholarships for Non-EU Students",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.scholars4dev.com/danish-international-scholarship-scheme-for-non-eu-students/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -923,16 +1069,18 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://studyindenmark.dk/study-options/scholarships"
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.scholars4dev.com/danish-international-scholarship-scheme-for-non-eu-students/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -941,7 +1089,8 @@
      "https://www.scholars4dev.com/danish-international-scholarship-scheme-for-non-eu-students/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "48a16df1-edbc-48c5-83b0-dc16a20defab",
@@ -970,9 +1119,11 @@
     ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships",
+    "sources": [
+     "https://scholarshipscorner.website/great-scholarships/"
+    ]
    },
    "deadlines": {
     "status": "approved",
@@ -1024,9 +1175,11 @@
     ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.mccaininstitute.org/programs/leadership-programs/mccain-global-leaders/",
+    "sources": [
+     "https://scholarshipscorner.website/mccain-global-leaders-program/"
+    ]
    },
    "applicationUrl": {
     "status": "approved",
@@ -1061,14 +1214,18 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/chulalongkorn-university-scholarships/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://scholarshiproar.com/chulalongkorn-university-scholarships/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -1077,7 +1234,8 @@
      "https://scholarshiproar.com/chulalongkorn-university-scholarships/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "4f92b34f-5485-4599-bba8-2a3f24c5fd44",
@@ -1094,25 +1252,38 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshipscorner.website/koica-scholarship-program-south-korea/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.koica.go.kr/ciat/7815/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGY2lhdCUyRjE5NTIlMkYzOTA1NTIlMkZhcnRjbFZpZXcuZG8lM0Y%3D",
+    "sources": [
+     "https://scholarshipscorner.website/koica-scholarship-program-south-korea/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "5400aaf9-a6c9-4f44-a0aa-6c7f529b39c0",
   "title": "Oxford Pershing Square Scholarship 2027 (Fully Funded)",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://scholarshiproar.com/oxford-pershing-square-scholarship/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -1125,21 +1296,28 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "unsure",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://scholarshiproar.com/oxford-pershing-square-scholarship/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/oxford-pershing-square-scholarship/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.sbs.ox.ac.uk/oxford-experience/scholarships-and-funding/oxford-pershing-square-graduate-scholarships",
+    "sources": [
+     "https://scholarshiproar.com/oxford-pershing-square-scholarship/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "54bf2a01-308a-486f-b06b-646e0842a243",
@@ -1161,11 +1339,14 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.mq.edu.au/study/admissions-and-entry/scholarships/international/vice-chancellor-s-international-scholarship",
+    "sources": [
+     "https://www.scholars4dev.com/macquarie-university-scholarships-for-international-students/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "54c35382-0f97-4025-aea0-616e1c42e683",
@@ -1177,16 +1358,21 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/adb-japan-scholarship/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.adb.org/work-with-us/careers/japan-scholarship-program",
+    "sources": [
+     "https://scholarshiproar.com/adb-japan-scholarship/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "5a7e20c6-d393-4b1c-a403-f253bbd8ec55",
@@ -1203,25 +1389,38 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshipscorner.website/polish-government-scholarships/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://scholarshipscorner.website/polish-government-scholarships/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "608ac6b0-d3e3-403b-b6fd-2a58ac72c0fc",
   "title": "Healthy Food Policy Fellowship 2026: Eligibility, Benefits, Application Process, and Deadline",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-11-02",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/09/healthy-food-policy-fellowship-2026-eligibility-benefits-application-process-and-deadline/"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -1229,21 +1428,28 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/09/healthy-food-policy-fellowship-2026-eligibility-benefits-application-process-and-deadline/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/09/healthy-food-policy-fellowship-2026-eligibility-benefits-application-process-and-deadline/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.vitalstrategies.org/",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/09/healthy-food-policy-fellowship-2026-eligibility-benefits-application-process-and-deadline/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "627458ab-98bf-43b8-a023-4007aab1f4cf",
@@ -1288,14 +1494,19 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/westminster-university-scholarships/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.westminster.ac.uk/study/fees-and-funding/scholarships",
+     "https://scholarshiproar.com/westminster-university-scholarships/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -1305,7 +1516,7 @@
     ]
    },
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-06-28",
@@ -1347,7 +1558,8 @@
      "https://www.westminster.ac.uk/study/fees-and-funding/scholarships"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "634ba822-75b6-4a90-90d4-264b0ec845bd",
@@ -1363,9 +1575,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://ipd.org.pk/programs/fellowship/#apply"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -1374,14 +1588,15 @@
      "https://opportunitiesforyouth.org/2026/10/07/ipds-non-resident-research-fellowship-2026-remote-research-opportunity-for-mphil-graduates-and-phd-researchers-worldwide/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "6f951756-0349-4b61-a736-b64c37036765",
   "title": "NTU Nanyang Business School PhD Scholarship 2027 in Singapore: Application Process, Eligibility, Funding and Deadline",
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-31",
@@ -1435,7 +1650,8 @@
      "https://opportunitiesforyouth.org/2026/10/29/ntu-nanyang-business-school-phd-scholarship-2027-in-singapore-application-process-eligibility-funding-and-deadline/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "6fe7a6c5-234c-47fc-8e54-e11909be749f",
@@ -1534,7 +1750,7 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.gla.ac.uk/scholarships/globalleadershipscholarship/#eligiblecountries%2Fregions,eligibleprogrammes",
     "sources": [
      "https://opportunitiesforyouth.org/2026/03/26/global-leadership-scholarship-2026-27-at-the-university-of-glasgow-fully-funded-opportunity-for-international-students/"
@@ -1553,9 +1769,17 @@
   "title": "Glasgow International Leadership Scholarships",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-14",
+      "appliesTo": "January 2027 round",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.scholars4dev.com/glasgow-international-leadership-scholarship/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -1595,7 +1819,8 @@
      "https://www.scholars4dev.com/glasgow-international-leadership-scholarship/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "72ed2d56-b431-406c-8d99-3c4cca22cf49",
@@ -1638,7 +1863,7 @@
     ]
    },
    "applicationUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.gateway-to.glasgow.ac.uk/ords/r/sap/sap/access-scholarship-portal?p0_selected_scholarship=5379&session=0",
     "sources": [
      "https://www.gla.ac.uk/scholarships/globalleadershipscholarship/#eligibleprogrammes,eligiblecountries%2Fregions"
@@ -1651,7 +1876,8 @@
      "https://scholarshipscorner.website/university-of-glasgow-global-leadership-scholarship/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "74754587-62dc-4efd-a2d1-4a89c851154d",
@@ -1673,19 +1899,25 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/seattle-university-scholarships/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/seattle-university-scholarships/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://apply.commonapp.org/createaccount?ma=240&tref=3003",
+    "sources": [
+     "https://scholarshiproar.com/seattle-university-scholarships/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -1694,7 +1926,8 @@
      "https://scholarshiproar.com/seattle-university-scholarships/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "7902a141-98d6-4387-9d9b-fd1b526737ce",
@@ -1706,24 +1939,40 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/01/14/adb-japan-scholarship-program-jsp-approximately-135-graduate-scholarships-in-asia-and-the-pacific-apply-now/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.adb.org/work-with-us/careers/japan-scholarship-program",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/01/14/adb-japan-scholarship-program-jsp-approximately-135-graduate-scholarships-in-asia-and-the-pacific-apply-now/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "7bbe0783-799a-473a-b0ac-5859e31b80ed",
   "title": "ASEAN-Japan Young Environmental Leaders Network (AJYELN) 2.0 2026: Fully Funded Youth Programme for Plastic Action, Innovation & Regional Impact",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-04-15",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2026-04-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://www.asean.or.jp/en/event-info/20260306/"
     ]
@@ -1758,9 +2007,12 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/03/19/asean-japan-young-environmental-leaders-network-ajyeln-2-0-2026-fully-funded-youth-programme-for-plastic-action-innovation-regional-impact/",
+     "https://www.asean.or.jp/en/event-info/20260306/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -1769,7 +2021,8 @@
      "https://opportunitiesforyouth.org/2026/03/19/asean-japan-young-environmental-leaders-network-ajyeln-2-0-2026-fully-funded-youth-programme-for-plastic-action-innovation-regional-impact/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "7ea197b7-8c41-452f-8892-40fa763d377b",
@@ -1781,11 +2034,14 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.griffith.edu.au/research-study/scholarships/ARC-Centre-of-Excellence-for-the-Elimination-of-Violence-Against-Women",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/22/griffith-university-phd-scholarship-research-on-conflict-related-sexual-violence-and-survivor-centred-justice-in-the-indo-pacific/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "8263186e-0c14-49ff-acc2-707a60ff06aa",
@@ -1851,25 +2107,38 @@
     "sources": []
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://my.rotary.org/en/take-action/apply-grants/global-grants",
+    "sources": [
+     "https://www.scholars4dev.com/rotary-international-ambassadorial-scholarships/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://my.rotary.org/en/take-action/apply-grants/global-grants",
+    "sources": [
+     "https://www.scholars4dev.com/rotary-international-ambassadorial-scholarships/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "859d383f-89bb-45f1-a5e5-a53a737f0f6f",
   "title": "KTH Scholarships",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.scholars4dev.com/kth-tuition-fee-waivers-for-non-eu-students/"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -1877,25 +2146,43 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "unsure",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.scholars4dev.com/kth-tuition-fee-waivers-for-non-eu-students/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
+    "status": "unsure",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.scholars4dev.com/kth-tuition-fee-waivers-for-non-eu-students/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "8da4b73b-9659-46f6-aa64-93ecb21fa7e4",
   "title": "University of Western Australia Scholarships 2027",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-11",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2026-12-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://scholarshiproar.com/university-of-western-australia-scholarship/"
+    ]
    },
    "minGpa": {
     "status": "pending",
@@ -1943,9 +2230,11 @@
     "sources": []
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.uwa.edu.au/study/login",
+    "sources": [
+     "https://scholarshiproar.com/university-of-western-australia-scholarship/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -1954,7 +2243,8 @@
      "https://scholarshiproar.com/university-of-western-australia-scholarship/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "8e730971-488c-45b2-b6f3-d0992869e6c7",
@@ -2005,21 +2295,28 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/30/oxford-university-weidenfeld-hoffmann-full-scholarship-and-leadership-programmefully-funded/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/30/oxford-university-weidenfeld-hoffmann-full-scholarship-and-leadership-programmefully-funded/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/weidenfeld-hoffmann-scholarships-and-leadership-programme",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/30/oxford-university-weidenfeld-hoffmann-full-scholarship-and-leadership-programmefully-funded/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "9080d4ca-2283-4a7a-86eb-366c3a0f9f5a",
@@ -2031,20 +2328,25 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://scholarshipscorner.website/global-korea-scholarship-faqs-gks-guide/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "90efef57-6104-4a4d-be65-632ea0f9dec3",
   "title": "Guillaume Dupaix International PhD Scholarship 2026: Study and Conduct Research at the University of Luxembourg with a Monthly Stipend and Travel Grant",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/08/07/university-of-luxembourg-scholarships-2024-25-empowering-international-education-in-europe/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -2057,23 +2359,28 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/08/07/university-of-luxembourg-scholarships-2024-25-empowering-international-education-in-europe/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/08/07/university-of-luxembourg-scholarships-2024-25-empowering-international-education-in-europe/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "95bb5fad-7a84-4040-816b-82c36a36b287",
   "title": "MINARET Doctoral Network 2027: 15 Fully Funded PhD Positions in Europe with MSCA Funding",
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-31",
@@ -2095,9 +2402,12 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/11/05/minaret-doctoral-network-2027-15-fully-funded-phd-positions-in-europe-with-msca-funding/",
+     "https://www.norca.lu.se/article/minaret-doctoral-network-15-fully-funded-msca-phd-positions"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -2106,14 +2416,15 @@
      "https://opportunitiesforyouth.org/2026/11/05/minaret-doctoral-network-2027-15-fully-funded-phd-positions-in-europe-with-msca-funding/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "9bb1bb81-c31a-428e-877d-149a028433fd",
   "title": "University of Twente Scholarships (UTS)",
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-04-01",
@@ -2198,16 +2509,25 @@
      "https://www.scholars4dev.com/masters-scholarships-for-non-eu-students-at-university-of-twente/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "a403303d-60aa-4bf7-b7b3-8550a435d70a",
   "title": "Kyoto University Amgen Scholars Program 2027 in Japan",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://scholarshipscorner.website/kyoto-university-amgen-scholars-program/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -2220,29 +2540,42 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshipscorner.website/kyoto-university-amgen-scholars-program/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshipscorner.website/kyoto-university-amgen-scholars-program/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.opir.kyoto-u.ac.jp/study/en/curriculum/amgenscholars/",
+    "sources": [
+     "https://scholarshipscorner.website/kyoto-university-amgen-scholars-program/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "a637a479-e8d4-4032-abca-1e43210d7c42",
   "title": "University of Sheffield Scholarships 2027 | UK",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-06-02",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://sheffield.ac.uk/international/fees-and-funding/scholarships/undergraduate/international-undergraduate-scholarship-2027"
     ]
@@ -2280,9 +2613,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/university-of-sheffield-scholarships-uk/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -2303,16 +2638,25 @@
     "value": null,
     "sources": []
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "b138885a-60b6-4767-8f7b-47afbba8885d",
   "title": "Banach NAWA Scholarship 2026 in Poland | Fully Funded Master's by Polish Government",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-08",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://scholarshipscorner.website/banach-nawa-scholarship-poland/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -2325,21 +2669,28 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshipscorner.website/banach-nawa-scholarship-poland/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://scholarshipscorner.website/banach-nawa-scholarship-poland/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://nawa.gov.pl/en/students/foreign-students/the-banach-scholarship-programme",
+    "sources": [
+     "https://scholarshipscorner.website/banach-nawa-scholarship-poland/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "b37cd592-4e98-47d0-a86f-6a14b505a93d",
@@ -2351,19 +2702,25 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/07/14/womens-climate-leadership-programme-by-wedu-2026-empowering-emerging-women-leaders-across-south-and-southeast-asia-to-drive-climate-resilience/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/07/14/womens-climate-leadership-programme-by-wedu-2026-empowering-emerging-women-leaders-across-south-and-southeast-asia-to-drive-climate-resilience/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.tfaforms.com/5228598",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/07/14/womens-climate-leadership-programme-by-wedu-2026-empowering-emerging-women-leaders-across-south-and-southeast-asia-to-drive-climate-resilience/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -2372,7 +2729,8 @@
      "https://opportunitiesforyouth.org/2026/07/14/womens-climate-leadership-programme-by-wedu-2026-empowering-emerging-women-leaders-across-south-and-southeast-asia-to-drive-climate-resilience/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "b4059368-bf52-424e-9fec-64e666aa8aa2",
@@ -2389,14 +2747,18 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/08/11/wellcome-early-career-2/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/08/11/wellcome-early-career-2/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -2405,16 +2767,19 @@
      "https://opportunitiesforyouth.org/2026/08/11/wellcome-early-career-2/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "b5829480-2b82-446d-b08b-41c68b751fa0",
   "title": "Eiffel Scholarships in France for International Students",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.scholars4dev.com/eiffel-scholarships-for-international-students/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -2427,21 +2792,28 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "approved",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.scholars4dev.com/eiffel-scholarships-for-international-students/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.scholars4dev.com/eiffel-scholarships-for-international-students/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.campusfrance.org/system/files/medias/documents/2026-10/reglementation_bourse_eiffel_2027_EN.pdf",
+    "sources": [
+     "https://www.scholars4dev.com/eiffel-scholarships-for-international-students/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "ba6958fd-9407-41f6-9929-915597a8495f",
@@ -2475,9 +2847,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/lund-university-scholarships-sweden/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -2486,7 +2860,8 @@
      "https://scholarshiproar.com/lund-university-scholarships-sweden/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "bb85181d-2627-4a09-887b-dc33d5b75ddf",
@@ -2503,9 +2878,12 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.manchester.ac.uk/study/international/finance-and-scholarships/funding/global-futures-scholarship/",
+     "https://opportunitiesforyouth.org/2026/09/21/apply-now-global-futures-scholarships-at-the-university-of-manchester-september-2025-intake/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -2521,14 +2899,15 @@
      "https://opportunitiesforyouth.org/2026/09/21/apply-now-global-futures-scholarships-at-the-university-of-manchester-september-2025-intake/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "c03745a0-fef4-4336-bfff-5d64a3212a50",
   "title": "Hungarian Government Scholarship 2027 (Application Process)",
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-01",
@@ -2578,7 +2957,8 @@
      "https://scholarshiproar.com/hungary-government-scholarship/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "c8047654-a2f0-4ebd-a3f3-0a44f5c02610",
@@ -2604,27 +2984,38 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://techgirlsglobal.org/apply/eligibility-and-application-2/",
+    "sources": [
+     "https://scholarshipscorner.website/techgirls-exchange-program-usa/"
+    ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://techgirlsglobal.org/apply/eligibility-and-application-2/",
     "sources": [
      "https://scholarshipscorner.website/techgirls-exchange-program-usa/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "ca745fed-b9b0-4f03-9b9f-addb344cb76d",
   "title": "Reach Oxford Scholarships for Developing Country Students",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-26",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.scholars4dev.com/reach-oxford-undergraduate-scholarships-for-developing-country-students/"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -2632,42 +3023,62 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.scholars4dev.com/reach-oxford-undergraduate-scholarships-for-developing-country-students/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.ox.ac.uk/admissions/undergraduate/fees-and-funding/oxford-bursaries-and-scholarships/reach-oxford",
+    "sources": [
+     "https://www.scholars4dev.com/reach-oxford-undergraduate-scholarships-for-developing-country-students/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "d0ca5bb6-f36b-46c1-956e-b133990322a5",
   "title": "UNODC YouthLED Integrity Advisory Board 2026-2028: Global Opportunity for Young Leaders Advancing Integrity, Ethics, and Anti-Corruption",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-08-14",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/06/12/youth-consultation-on-youth-led-anti-corruption-efforts-in-africa-ahead-of-uncac-cosp11/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2028",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/06/12/youth-consultation-on-youth-led-anti-corruption-efforts-in-africa-ahead-of-uncac-cosp11/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://docs.google.com/forms/d/e/1FAIpQLSd777BCFeJtND9kHbjsrX7ACGuEPlaIbSfi-YF5Vhmt8C6o8w/viewform",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/06/12/youth-consultation-on-youth-led-anti-corruption-efforts-in-africa-ahead-of-uncac-cosp11/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://grace.unodc.org/grace/en/youth-empowerment/discover-YouthLED.html",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/06/12/youth-consultation-on-youth-led-anti-corruption-efforts-in-africa-ahead-of-uncac-cosp11/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "d85b014a-4e13-4ae2-af2c-a9b913d95367",
@@ -2684,21 +3095,28 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.scholars4dev.com/weidenfeld-scholarships-at-university-of-oxford/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.scholars4dev.com/weidenfeld-scholarships-at-university-of-oxford/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/weidenfeld-hoffmann-scholarships-and-leadership-programme",
+    "sources": [
+     "https://www.scholars4dev.com/weidenfeld-scholarships-at-university-of-oxford/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "d8dd0636-c83d-4bfc-aed3-38a4b7221aec",
@@ -2726,25 +3144,38 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/lincoln-university-scholarships/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.lincoln.ac.nz/study/scholarships/search-scholarships/lincoln-university-international-school-leavers-scholarship/?utm_source=chatgpt.com",
+    "sources": [
+     "https://scholarshiproar.com/lincoln-university-scholarships/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "eac13d2b-430e-4778-b275-91e98f1a5768",
   "title": "Swedish Institute Scholarships 2027-2028",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-24",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-scholarships/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -2757,26 +3188,35 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-scholarships/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-scholarships/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-scholarships/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-scholarships/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "ead888b5-0ef4-4b91-b2bd-b52c94e703c5",
@@ -2793,21 +3233,28 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/11/03/vinuniversity-graduate-research-excellence-program-2027-fully-funded-msc-and-phd-scholarships-in-vietnam-with-annual-stipends-of-up-to-360-million-vnd/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://admissions.vinuni.edu.vn/graduate-programs/master/?utm_source=chatgpt.com",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/11/03/vinuniversity-graduate-research-excellence-program-2027-fully-funded-msc-and-phd-scholarships-in-vietnam-with-annual-stipends-of-up-to-360-million-vnd/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://admissions.vinuni.edu.vn/graduate-programs/master/?utm_source=chatgpt.com",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/11/03/vinuniversity-graduate-research-excellence-program-2027-fully-funded-msc-and-phd-scholarships-in-vietnam-with-annual-stipends-of-up-to-360-million-vnd/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "ec5d517f-71f9-4272-86d5-025c435630cc",
@@ -2829,30 +3276,45 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/global-korea-scholarship-gks-for-exchange-students/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://scholarshiproar.com/global-korea-scholarship-gks-for-exchange-students/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://oia.snu.ac.kr/global-korea-scholarship-gks",
+    "sources": [
+     "https://scholarshiproar.com/global-korea-scholarship-gks-for-exchange-students/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "eee51cda-467e-4af3-ba46-af1cbb12a4ea",
   "title": "KTH Royal Institute of Technology Scholarships 2027 for International Students",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827"
+    ]
    },
    "minIelts": {
     "status": "pending",
@@ -2870,30 +3332,45 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/kth-royal-institute-of-technology-scholarships/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/kth-royal-institute-of-technology-scholarships/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827",
+    "sources": [
+     "https://scholarshiproar.com/kth-royal-institute-of-technology-scholarships/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "f01fa8bb-3198-4a0f-bc3b-864867b9323a",
   "title": "Swedish Institute Pioneering Women in STEM Scholarship 2027-2028 (Fully Funded)",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-24",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-pioneering-women-in-stem-scholarship/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -2906,33 +3383,42 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-pioneering-women-in-stem-scholarship/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-pioneering-women-in-stem-scholarship/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://si.se/en/apply/scholarships/pioneeringwomeninstem/",
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-pioneering-women-in-stem-scholarship/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://si.se/en/apply/scholarships/pioneeringwomeninstem/",
+    "sources": [
+     "https://scholarshipscorner.website/swedish-institute-pioneering-women-in-stem-scholarship/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "f3983876-9283-4677-b037-24f1ded0b963",
   "title": "Sydney International Student Award 2027 (Step-by-Step Application Process)",
   "fields": {
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 20.0,
@@ -2962,7 +3448,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027",
     "sources": [
      "https://www.sydney.edu.au/study/fees-and-loans/scholarships/sydney-international-student-award.html"
@@ -2975,16 +3461,25 @@
      "https://scholarshiproar.com/sydney-scholars-awards/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "f4da8e59-97e9-496c-9c4f-4f105c813f04",
   "title": "University of Oxford Master of Public Policy Scholarships 2027-28: 1,000+ Funding Opportunities for Future Public Leaders",
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-05-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/08/master-of-public-policy-mpp-blavatnik-school-of-government-university-of-oxford/"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -2996,9 +3491,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/10/08/master-of-public-policy-mpp-blavatnik-school-of-government-university-of-oxford/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -3014,7 +3511,8 @@
      "https://opportunitiesforyouth.org/2026/10/08/master-of-public-policy-mpp-blavatnik-school-of-government-university-of-oxford/"
     ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "f7ecc022-7c00-44a7-b5da-6da859c969ce",
@@ -3026,21 +3524,28 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/08/24/monash-university-graduate-research-scholarships-2026-2027-funding-opportunities-for-masters-and-phd-students-in-australia/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/08/24/monash-university-graduate-research-scholarships-2026-2027-funding-opportunities-for-masters-and-phd-students-in-australia/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.monash.edu/graduate-research/support-and-resources/understanding/managing-your-travel",
+    "sources": [
+     "https://opportunitiesforyouth.org/2026/08/24/monash-university-graduate-research-scholarships-2026-2027-funding-opportunities-for-masters-and-phd-students-in-australia/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  },
  {
   "scholarshipId": "f92e31f0-f0bf-4632-ac2f-8c62abf75050",
@@ -3057,20 +3562,27 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://scholarshiproar.com/university-of-warwick-scholarships-uk/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://scholarshiproar.com/university-of-warwick-scholarships-uk/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://warwick.ac.uk/study/scholarships-and-bursaries/warwick-global-excellence-scholarship-2026/",
+    "sources": [
+     "https://scholarshiproar.com/university-of-warwick-scholarships-uk/"
+    ]
    }
-  }
+  },
+  "reviewedAt": "2026-12-23"
  }
 ]
