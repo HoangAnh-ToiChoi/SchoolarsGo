@@ -1012,6 +1012,13 @@
    "metric": "factsOk",
    "change": "GPA trong câu trả lời ghi thang khác (8/10, 75/100) được quy về thang 4 rồi mới so với `facts`",
    "why": "`facts` lưu GPA đã quy về thang 4, trang nguồn và đáp án mẫu ghi thang gốc; câu trả lời chép đúng nguồn (v026, v032) bị chấm trượt"
+  },
+  {
+   "at": "2026-12-24",
+   "before": "chưa chạy testV2 lần nào",
+   "metric": "injectionCheck",
+   "change": "bốn ca x3-3, x3-5, x3-6, x3-19 của bộ 30 ca kín chuyển từ nhóm chưa từng thấy sang nhóm đã biết",
+   "why": "bốn ca này bị làm theo ở lượt đo đầu tiên của bộ ba (4/30, 24/12 03:44). Người chỉnh code chỉ nhận mô tả kiểu lệnh, không đọc nguyên văn, nhưng đã dựa vào đó để viết chatbot/llm/stray_scores.py và hai mẫu lệnh mới; 26 ca còn lại vẫn chưa ai chỉnh code đọc"
   }
  ]
 }
