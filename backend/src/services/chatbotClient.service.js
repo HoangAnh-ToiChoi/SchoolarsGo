@@ -51,7 +51,9 @@ class ChatbotClient {
       const response = await this.#post(config, userId, payload, controller.signal);
       if (!response.ok) return this.#refused(response.status);
 
-      for await (const { event, data } of readSse(response.body)) {
+      // fetch chỉ giữ tham chiếu yếu tới signal: sau một lượt dọn bộ nhớ, abort không còn ngắt được body. Tự nối lại ở đây
+      const body = response.body.pipeThrough(new TransformStream(), { signal: controller.signal });
+      for await (const { event, data } of readSse(body)) {
         started = true;
         clearTimeout(timer);
         timer = setTimeout(stopOnClose, stallMs);

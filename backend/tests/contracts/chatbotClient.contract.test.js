@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash, createHmac } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 
 // chatbotClient gọi laptop qua fetch: dựng server HTTP giả của laptop ngay trong test (không mạng ngoài, không chờ thật).
 // Hợp đồng: contracts/chat/ (bản chép từ chatbot/, giữ nguyên từng byte)
@@ -200,6 +202,22 @@ test('streamChat đã bắt đầu rồi im lặng quá stallMs → started + in
 
   assert.deepEqual(result, { started: true, interrupted: true });
   assert.deepEqual(events, [['mode', 'ai']]);
+});
+
+// Lượt chờ 30 s thật bị treo mãi vì bộ nhớ được dọn giữa chừng, lượt chờ 50 ms thì không: phải ép dọn mới bắt được lỗi
+test('streamChat im lặng và bộ nhớ được dọn giữa chừng → vẫn ngắt đúng giờ', { timeout: 5000 }, async () => {
+  setFlagsFromString('--expose-gc');
+  const collectGarbage = runInNewContext('gc');
+  handler = (req, res) => {
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    res.write('event: mode\ndata: "ai"\n\n');
+    setTimeout(collectGarbage, 50);
+    setTimeout(collectGarbage, 150);
+  };
+
+  const { result } = await collect({ stallMs: 300 });
+
+  assert.deepEqual(result, { started: true, interrupted: true });
 });
 
 test('streamChat mỗi sự kiện tính lại thời gian im lặng: lượt dài hơn stallMs vẫn chạy hết', async () => {
