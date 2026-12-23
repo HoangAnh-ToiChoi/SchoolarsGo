@@ -16,9 +16,12 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
   const abortRef = useRef(null);
   const createdIdRef = useRef(null);
 
-  // Đổi sang hội thoại khác thì bỏ lượt đang chạy; riêng hội thoại vừa được chính lượt này tạo thì giữ nguyên
+  // Đổi sang hội thoại khác thì bỏ lượt đang chạy; riêng hội thoại vừa được chính lượt này tạo thì giữ nguyên. Chỉ giữ một
+  // lần: sau này quay lại hội thoại đó từ hội thoại khác thì lượt và lỗi đang có là của hội thoại kia
   useEffect(() => {
-    if (conversationId && conversationId === createdIdRef.current) return;
+    const createdId = createdIdRef.current;
+    createdIdRef.current = null;
+    if (conversationId && conversationId === createdId) return;
     abortRef.current?.abort();
     setTurn(null);
     setFailure(null);
@@ -41,7 +44,7 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
   }
 
   function fail(question, clientMessageId, draft, message) {
-    setTurn({ question, draft, streaming: false });
+    setTurn({ question, clientMessageId, draft, streaming: false });
     setFailure({ question, clientMessageId, message });
   }
 
@@ -55,12 +58,12 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
     abortRef.current = controller;
     let draft = createDraft();
     setFailure(null);
-    setTurn({ question, draft, streaming: true });
+    setTurn({ question, clientMessageId, draft, streaming: true });
 
     const body = { conversationId, scholarshipId: conversationId ? null : scholarshipId, message: question, clientMessageId };
     const onEvent = (event, data) => {
       draft = applyChatEvent(draft, event, data);
-      setTurn({ question, draft, streaming: true });
+      setTurn({ question, clientMessageId, draft, streaming: true });
     };
 
     try {
