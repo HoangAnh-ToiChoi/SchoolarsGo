@@ -77,5 +77,6 @@ def to_doc(record: dict, today: date) -> Doc:
         scholarshipId=row.id,
         facts=facts_of(record, today),
         totals=record.get("totals"),
+        stated=record.get("stated", True),
         named=bool(record.get("named")),
     )

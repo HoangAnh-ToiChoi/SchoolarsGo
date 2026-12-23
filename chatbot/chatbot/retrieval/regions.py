@@ -1,5 +1,7 @@
 """Tên nước trong câu hỏi và tên nước trong dữ liệu: hỏi theo vùng ("châu Âu"), cách gọi khác ("UK")."""
 
+import re
+
 EUROPE = (
     "Austria", "Belgium", "Bulgaria", "Croatia", "Czech Republic", "Denmark", "Estonia", "Finland", "France",
     "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg",
@@ -13,6 +15,7 @@ ASIA = (
     "Brunei", "China", *HONG_KONG, "India", "Indonesia", "Japan", "Malaysia", "Philippines", "Singapore",
     "South Korea", "Taiwan", "Thailand",
 )  # fmt: skip
+ELSEWHERE = ("Australia", "Canada", "New Zealand", "United States")
 NAMES = {
     # Erasmus Mundus học ở nhiều nước châu Âu nên cột nước ghi thẳng "Europe"
     "europe": ("Europe", *EUROPE),
@@ -57,8 +60,34 @@ PEOPLE_OF = frozenset(
 )
 
 
+# Tên vùng gọi khác với cột nước của dữ liệu
+REGION_NAMES = {
+    "asia": "châu Á", "southeast asia": "Đông Nam Á", "north america": "Bắc Mỹ",
+    **dict.fromkeys(("eu", "european union"), "Liên minh châu Âu"),
+    **dict.fromkeys(("nordic", "scandinavia"), "Bắc Âu"),
+}  # fmt: skip
+
+
+def _pattern(name: str) -> re.Pattern:
+    # "us" viết thường là đại từ, "US" mới là nước
+    is_code = len(name) <= 3
+    return re.compile(rf"\b{name.upper() if is_code else name}\b", 0 if is_code else re.IGNORECASE)
+
+
+# Tên dài đứng trước, để "South Korea" không bị đọc thành "Korea"
+COUNTRY_NAMES = tuple(
+    (name, _pattern(name)) for name in sorted({*NAMES, *EUROPE, *ASIA, *ELSEWHERE}, key=len, reverse=True)
+)
+
+
 def countries_of(asked: str) -> list[str]:
     return list(NAMES.get(asked.strip().lower(), (asked.strip(),)))
+
+
+def place_name(asked: str) -> str:
+    """Tên tiếng Việt của nước hoặc vùng được hỏi."""
+    country = countries_of(asked)[0]
+    return REGION_NAMES.get(asked.strip().lower()) or VIETNAMESE_NAMES.get(country, country)
 
 
 def nearby(asked: str) -> list[str]:

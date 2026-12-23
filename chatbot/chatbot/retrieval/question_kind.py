@@ -7,9 +7,10 @@ import re
 from collections.abc import Collection
 from datetime import date
 
+from chatbot.retrieval.list_words import DEGREES
 from chatbot.retrieval.name_text import plain, words
 from chatbot.retrieval.name_words import GENERIC
-from chatbot.retrieval.regions import PEOPLE_OF, SHORT_NAMES
+from chatbot.retrieval.regions import PEOPLE_OF, SHORT_NAMES, place_name
 from chatbot.schemas.chat import Filters, Understanding
 
 LIST = re.compile(
@@ -28,6 +29,21 @@ OPEN = re.compile(
     r"|\b(nop|ung tuyen|apply|dang ky)( ho so)? (duoc|kip|ngay)\b|\bco the (nop|ung tuyen|apply|dang ky)\b"
     r"|\bsap (het han|dong|toi han|den han)\b|\bhop voi (toi|minh|em)\b"
     r"|\b(still|currently) (open|available|accepting)\b|\bopen (now|for applications?)\b"
+)
+# Điều phải đọc tài liệu mới trả lời được: danh sách hạn nộp do code viết thì không đủ
+MORE = re.compile(
+    r"\b(?:dieu kien(?! (?:ielts|gpa))|yeu cau(?! (?:toi thieu )?(?:ielts|gpa|toefl|tieng anh))|tieu chi"
+    r"|can (?:gi|nhung gi)|doi hoi|bac nao|mat phi|ho so|giay to|cach|lam sao|the nao|quy trinh|cac buoc"
+    r"|phong van|nen|phu hop|hop voi|tot nhat|tot hon|cao nhat|de (?:nhat|xin|dau)|vi sao|tai sao|so sanh"
+    r"|khac (?:nhau|gi)|uu tien|chuan bi|link|website|trang web|nop o dau|quyen loi|ho tro gi|duoc gi"
+    r"|bao gom|nganh|linh vuc|bao lau"
+    r"|requirements?|eligib\w*|criteria|documents?|how|why|best|compare|covers?|benefits?)\b"
+)
+# "Đã đóng học phí" là chuyện khác
+CLOSED = re.compile(r"\b(da|vua) (het han|qua han|dong(?! (hoc )?(phi|tien)))\b")
+SOONEST = re.compile(
+    r"\bsap (het|toi|den) han\b|\bsap dong\b|\bhan (nop )?(ho so )?(gan|som) nhat\b"
+    r"|\b(nearest|earliest|soonest) (application )?deadlines?\b|\b(closing|expiring) soon\b"
 )
 PLACES = SHORT_NAMES | PEOPLE_OF
 # Câu chỉ gồm chừng này chữ, tên nước và bậc học là câu tìm danh sách: "Canada scholarships for Vietnamese"
@@ -73,13 +89,28 @@ def asks_open(understanding: Understanding) -> bool:
     return bool(filters.deadlineAfter or filters.deadlineBefore or OPEN.search(_text(understanding)))
 
 
+def asks_more(question: str) -> bool:
+    return bool(MORE.search(plain(question)))
+
+
+def asks_closed(understanding: Understanding) -> bool:
+    return bool(CLOSED.search(plain(understanding.rewrittenVi)))
+
+
+def asks_soonest(understanding: Understanding) -> bool:
+    return bool(SOONEST.search(_text(understanding)))
+
+
 def asks_full(understanding: Understanding) -> bool:
     return bool(FULL.search(_text(understanding)))
 
 
 def _words_beyond(understanding: Understanding, known: frozenset[str]) -> set[str]:
-    place = set(words(plain(understanding.filters.country or "")))
-    return {word for word in words(plain(understanding.queryEn)) if not word.isdigit()} - known - place
+    filters = understanding.filters
+    # Model có lần để nguyên chữ Việt không dấu trong câu tiếng Anh: "Phap scholarship thac si"
+    country = f"{filters.country} {place_name(filters.country)}" if filters.country else ""
+    kept = words(plain(f"{country} {DEGREES.get(filters.degree or '', '')}"))
+    return {word for word in words(plain(understanding.queryEn)) if not word.isdigit()} - known - set(kept)
 
 
 def has_topic(understanding: Understanding, named: Collection[str] = ()) -> bool:

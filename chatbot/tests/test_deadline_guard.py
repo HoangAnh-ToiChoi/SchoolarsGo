@@ -140,13 +140,13 @@ def test_status_keeps_the_coming_milestones_when_there_are_too_many():
 
 
 def test_list_answer_opens_with_the_counts_made_by_code():
-    totals = ListTotals(open=27, undated=20, closed=2)
+    totals = ListTotals(open=27, undated=20, closed=2, asked="bậc thạc sĩ ở Đức")
     listed = number_docs([doc(str(i), url=f"/{i}", facts=facts(), totals=totals) for i in range(10)])
     lead = opening(listed)
     counted = "7 còn hạn nộp, 20 chưa rõ hạn nộp và 2 đã hết hạn kỳ này"
-    assert lead == f"Mình tìm thấy 29 học bổng khớp với câu hỏi: {counted}." and f'"{lead}"' in status_block(
-        listed, TODAY
-    )
+    # Nói lại điều kiện đã lọc: bước hiểu câu hỏi có sót điều kiện thì người đọc nhận ra được
+    assert lead == f"Mình tìm thấy 29 học bổng bậc thạc sĩ ở Đức: {counted}."
+    assert f'"{lead}"' in status_block(listed, TODAY)
     # Code đếm phần còn lại theo số học bổng câu trả lời đã kể, không để model tự đếm
     three = "- A [1]\n- B [2]\n- C [3]"
     assert "Mình mới kể 3 trong số 29 học bổng đó, còn 26 học bổng nữa." in rest_note(
@@ -155,7 +155,7 @@ def test_list_answer_opens_with_the_counts_made_by_code():
     assert rest_note("Hạn 15/01/2027 [1].", listed) == ""
     whole = [item.model_copy(update={"totals": ListTotals(open=3)}) for item in listed[:3]]
     assert rest_note(three, whole) == ""
-    assert opening(whole) == "Mình tìm thấy 3 học bổng khớp với câu hỏi, đều còn hạn nộp."
+    assert opening(whole) == "Mình có 3 học bổng trong dữ liệu, đều còn hạn nộp."
     # Không phải câu tìm danh sách
     assert opening(number_docs([doc("a", facts=facts(), named=True)])) == ""
 
@@ -163,11 +163,10 @@ def test_list_answer_opens_with_the_counts_made_by_code():
 @pytest.mark.parametrize(
     ("totals", "expected"),
     [
-        (ListTotals(missed="country"), "chưa thấy học bổng nào ghi rõ là học ở nước bạn hỏi"),
-        (ListTotals(missed="deadline"), "không thấy học bổng nào tới hạn trong khoảng thời gian bạn hỏi"),
-        (ListTotals(), "chưa thấy học bổng nào ghi điều kiện đúng như bạn hỏi"),
-        (ListTotals(closed=1), "không còn học bổng nào khớp với câu hỏi mà đang nhận hồ sơ, 1 học bổng"),
-        (ListTotals(open=1), "Mình tìm thấy 1 học bổng khớp với câu hỏi, còn hạn nộp."),
+        (ListTotals(missed="Mình chưa thấy học bổng nào."), "Mình chưa thấy học bổng nào."),
+        (ListTotals(closed=1, asked="ở Ý"), "không còn học bổng nào ở Ý mà đang nhận hồ sơ, 1 học bổng"),
+        (ListTotals(open=1, asked="ở Ý"), "Mình tìm thấy 1 học bổng ở Ý, còn hạn nộp."),
+        (ListTotals(open=40, soonest=True), "Trong 40 học bổng còn hạn nộp, những học bổng có hạn gần nhất"),
     ],
 )
 def test_list_answer_says_when_nothing_matches_or_nothing_is_open(totals, expected):
@@ -385,7 +384,7 @@ def test_deadline_before_and_total_count(stored):
     connect, ids = stored
     soon = run_tool(connect, ask("sắp hết hạn", "sql", country="Sweden", deadlineBefore="2027-03-23"), TODAY)
     assert [item.scholarshipId for item in soon] == [ids["Vela Research Award"]]
-    assert soon[0].totals == ListTotals(open=1)
+    assert (soon[0].totals.open, soon[0].totals.closed) == (1, 0)
     every = run_tool(connect, ask("ở Thụy Điển", "sql", country="Sweden"), TODAY)
     totals = every[0].totals
     assert totals.open + totals.closed == len(every)

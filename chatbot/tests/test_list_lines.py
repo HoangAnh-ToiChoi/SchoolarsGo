@@ -20,7 +20,7 @@ def fund(name: str, *days: DeadlineEntry, state: str = "open", country: str = "S
     lines = [f"Học bổng: {name}", f"Quốc gia: {country}", *(f"{k}: {v}" for k, v in fields.items())]
     return Doc(
         id=name, title=name, url=f"/{name}", kind="scholarship", text="\n".join(lines), scholarshipId=name,
-        facts=ScholarshipFacts(state=state, deadlines=list(days)), totals=ListTotals(open=2),
+        facts=ScholarshipFacts(state=state, deadlines=list(days)), totals=ListTotals(open=2, asked="ở Ý"),
     )  # fmt: skip
 
 
@@ -35,7 +35,7 @@ VELA = fund("Vela Award", state="unknown")
 def test_every_matching_scholarship_gets_its_own_line():
     said = answer("Có học bổng nào ở Thụy Điển không?", ALBA, VELA)
     assert said == (
-        "Mình tìm thấy 2 học bổng khớp với câu hỏi, đều còn hạn nộp.\n\n"
+        "Mình tìm thấy 2 học bổng ở Ý, đều còn hạn nộp.\n\n"
         "- **Alba Award**: hạn nộp 15/01/2027, còn 23 ngày [1]\n"
         "- **Vela Award**: chưa rõ hạn nộp [2]\n\n"
         "Học bổng nào chưa rõ hạn thì bạn mở thẻ nguồn để xem trang của đơn vị cấp."
@@ -46,6 +46,22 @@ def test_line_shows_the_score_that_was_asked_on_both_scales():
     said = answer("gpa 3.0 thì nộp được học bổng nào", ALBA)
     assert "GPA tối thiểu 7.5/10, tức khoảng 3.0/4.0 [1]" in said and "IELTS" not in said
     assert "IELTS tối thiểu 6.5 [1]" in answer("ielts 6.5 nộp được học bổng nào", ALBA)
+
+
+def test_scholarship_without_the_asked_score_is_listed_apart():
+    totals = ListTotals(closed=1, asked="yêu cầu GPA không quá 3.0/4.0", unstated=9, needs="yêu cầu GPA")
+    ended = ALBA.model_copy(
+        update={"totals": totals, "facts": VELA.facts.model_copy(update={"state": "closed"})}
+    )
+    unsure = VELA.model_copy(update={"totals": totals, "stated": False})
+    said = answer("gpa 3.0 thì nộp được học bổng nào", unsure, ended)
+    assert "Còn 9 học bổng đang nhận hồ sơ mà không ghi yêu cầu GPA, bạn nên hỏi lại đơn vị cấp:" in said
+    assert said.index("**Alba Award**") < said.index("Còn 9 học bổng") < said.index("**Vela Award**")
+
+
+def test_follow_up_about_conditions_is_left_to_the_model():
+    more = ALBA.model_copy(update={"totals": ListTotals(open=1, asked="ở Hàn Quốc", asksMore=True)})
+    assert answer("thế còn Hàn Quốc?", more) == ""
 
 
 def test_place_is_shown_only_when_the_list_has_several():

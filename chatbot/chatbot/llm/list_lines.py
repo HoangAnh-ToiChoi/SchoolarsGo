@@ -16,17 +16,11 @@ from chatbot.llm.list_opening import opening
 from chatbot.llm.source_guard import without_orders
 from chatbot.retrieval.deadlines import short
 from chatbot.retrieval.name_text import plain
+from chatbot.retrieval.question_kind import asks_more
 from chatbot.retrieval.regions import VIETNAMESE_NAMES
 from chatbot.schemas.chat import DeadlineEntry, NumberedDoc, ScholarshipFacts
 
 # So trên chữ thường, bỏ dấu
-ASKS_MORE = re.compile(
-    r"\b(?:dieu kien(?! (?:ielts|gpa))|yeu cau(?! (?:toi thieu )?(?:ielts|gpa|toefl|tieng anh))|tieu chi"
-    r"|ho so|giay to|cach|lam sao|the nao|quy trinh|cac buoc|phong van|nen|phu hop|hop voi|tot nhat|tot hon"
-    r"|cao nhat|de (?:nhat|xin|dau)|vi sao|tai sao|so sanh|khac (?:nhau|gi)|uu tien|chuan bi|link|website"
-    r"|trang web|nop o dau|quyen loi|ho tro gi|duoc gi|bao gom|nganh|linh vuc|bao lau"
-    r"|requirements?|eligib\w*|criteria|documents?|how|why|best|compare|covers?|benefits?)\b"
-)
 ASKED = {
     "IELTS tối thiểu": re.compile(r"\b(?:ielts|toefl|tieng anh|english)\b"),
     "GPA tối thiểu": re.compile(r"\b(?:gpa|diem trung binh|hoc luc)\b"),
@@ -104,13 +98,22 @@ def list_answer(question: str, docs: list[NumberedDoc], today: date) -> str:
     """Cả câu trả lời. Rỗng khi câu hỏi không phải tìm danh sách, hoặc phải để model đọc tài liệu."""
     found = list({doc.n: doc for doc in docs if doc.totals and doc.facts}.values())
     asked = plain(question)
-    if not found or ASKS_MORE.search(asked):
+    if not found or found[0].totals.asksMore or asks_more(question):
         return ""
 
     labels = [label for label, about in ASKED.items() if about.search(asked)]
     has_places = len({field(doc, "Quốc gia") for doc in found}) > 1 or not found[0].totals.found
-    lines = "\n".join(_line(doc, labels, has_places, today) for doc in found)
+    totals = found[0].totals
+    # Trang không ghi điểm thì chưa chắc nộp được: kể riêng, để người hỏi biết là còn chúng
+    unsure = [] if not totals.found else [doc for doc in found if not doc.stated]
+    lines = "\n".join(_line(doc, labels, has_places, today) for doc in found if doc not in unsure)
+    if unsure:
+        lead = f"Còn {totals.unstated} học bổng đang nhận hồ sơ mà không ghi {totals.needs}, bạn nên hỏi lại"
+        others = "\n".join(_line(doc, [], has_places, today) for doc in unsure)
+        lines = "\n\n".join(part for part in (lines, f"{lead} đơn vị cấp:\n\n{others}") if part)
     notes = []
+    if totals.found and totals.unstated and not unsure:
+        notes.append(f"Ngoài ra còn {totals.unstated} học bổng đang nhận hồ sơ mà không ghi {totals.needs}.")
     if any(doc.facts.state == "unknown" for doc in found):
         notes.append("Học bổng nào chưa rõ hạn thì bạn mở thẻ nguồn để xem trang của đơn vị cấp.")
     notes.append(rest_note(lines, docs))

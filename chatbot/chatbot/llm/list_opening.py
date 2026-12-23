@@ -5,20 +5,6 @@
 
 from chatbot.schemas.chat import ListTotals, NumberedDoc
 
-NOTHING_FOUND = {
-    "country": (
-        "Mình chưa thấy học bổng nào ghi rõ là học ở {place}. Mấy học bổng dưới đây chỉ ghi khu vực "
-        "hoặc học ở nhiều nước, bạn xem trang chính thức để biết có nước đó không nhé."
-    ),
-    "deadline": (
-        "Mình không thấy học bổng nào tới hạn trong khoảng thời gian bạn hỏi. Những hạn gần nhất là:"
-    ),
-    "": (
-        "Mình chưa thấy học bổng nào ghi điều kiện đúng như bạn hỏi. Mấy học bổng dưới đây không ghi rõ điều "
-        "kiện đó, bạn nên hỏi lại đơn vị cấp."
-    ),
-}
-
 
 def _joined(parts: list[str]) -> str:
     return " và ".join(part for part in (", ".join(parts[:-1]), parts[-1]) if part)
@@ -33,19 +19,21 @@ def _states(totals: ListTotals) -> dict[str, int]:
 
 
 def opening(docs: list[NumberedDoc]) -> str:
-    """Câu đầu của câu trả lời dạng danh sách: số học bổng khớp do SQL đếm, model hay quên hoặc đếm sai."""
+    """Câu đầu của câu trả lời dạng danh sách: nêu lại điều kiện đã lọc và số học bổng khớp do SQL đếm."""
     totals = next((doc.totals for doc in docs if doc.totals), None)
     if not totals:
         return ""
     if not totals.found:
-        return NOTHING_FOUND[totals.missed].format(place=totals.place or "nước bạn hỏi")
+        return totals.missed
+    asked = f" {totals.asked}" if totals.asked else ""
+    if totals.soonest:
+        return f"Trong {totals.open} học bổng{asked} còn hạn nộp, những học bổng có hạn gần nhất là:"
     if not totals.open:
-        return (
-            "Hiện không còn học bổng nào khớp với câu hỏi mà đang nhận hồ sơ, "
-            f"{totals.closed} học bổng đã hết hạn kỳ này."
-        )
+        return f"Hiện không còn học bổng nào{asked} mà đang nhận hồ sơ, {totals.closed} học bổng đã hết hạn."
     counts = {state: count for state, count in _states(totals).items() if count}
-    found = f"Mình tìm thấy {totals.found} học bổng khớp với câu hỏi"
+    found = f"Mình tìm thấy {totals.found} học bổng{asked}"
+    if not asked:
+        found = f"Mình có {totals.found} học bổng trong dữ liệu"
     if len(counts) == 1:
         return f"{found}, {'đều ' if totals.found > 1 else ''}{next(iter(counts))}."
     return f"{found}: {_joined([f'{count} {state}' for state, count in counts.items()])}."

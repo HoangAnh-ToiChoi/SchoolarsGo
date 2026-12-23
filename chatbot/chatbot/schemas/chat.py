@@ -112,10 +112,17 @@ class ListTotals(ContractModel):
     # Trong số còn mở, bao nhiêu học bổng chưa rõ hạn nộp
     undated: int = 0
     closed: int = 0
-    # Không có học bổng nào khớp thì đây là điều kiện đã phải bỏ để có bản gần giống
-    missed: Literal["", "country", "deadline"] = ""
-    # Tên nước được hỏi mà không học bổng nào ghi, để câu trả lời nói đúng tên
-    place: str = ""
+    # Các điều kiện đã lọc, viết thành lời: "bậc thạc sĩ ở Đức". Câu trả lời nói ra để người đọc tự đối chiếu
+    asked: str = ""
+    # Học bổng còn mở mà không ghi điều được hỏi ("yêu cầu GPA"): kể riêng, không tính là khớp
+    unstated: int = 0
+    needs: str = ""
+    # Hỏi hạn gần nhất: chỉ đếm học bổng còn hạn nộp, không nói là "khớp"
+    soonest: bool = False
+    # Câu đã viết lại đòi thêm điều phải đọc tài liệu: "thế còn Hàn Quốc?" sau câu hỏi về điều kiện
+    asksMore: bool = False
+    # Không có học bổng nào khớp: câu nói vì sao, và các học bổng đi kèm là gì
+    missed: str = ""
 
     @property
     def found(self) -> int:
@@ -134,6 +141,8 @@ class Doc(ContractModel):
     facts: ScholarshipFacts | None = None
     # Chỉ có ở kết quả của câu tìm danh sách. Mọi số bằng 0: không có học bổng nào khớp, đây là bản gần giống
     totals: ListTotals | None = None
+    # Bản ghi có ghi điều được hỏi (điểm tối thiểu, toàn phần) hay không
+    stated: bool = True
     # Học bổng được gọi đích danh trong câu hỏi: ngữ cảnh chỉ giữ học bổng này và cẩm nang
     named: bool = False
 

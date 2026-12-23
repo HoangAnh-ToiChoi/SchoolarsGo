@@ -57,6 +57,7 @@ def test_a_name_that_only_describes_the_asker_does_not_empty_the_list(ask):
     found = ask("Mình học FPT, GPA 3.2, có học bổng nào ở Thụy Điển không?", english, country="Sweden")
     assert set(titles(found)) == {row[0] for row in ROWS[:3]}
     assert (found[0].totals.open, found[0].totals.undated) == (3, 1)
+    assert found[0].totals.asked == "ở Thụy Điển, yêu cầu GPA không quá 3.2/4.0"
 
 
 def test_question_with_only_a_place_is_a_list_even_when_read_as_rag(ask):
@@ -78,15 +79,63 @@ def test_empty_date_range_returns_the_nearest_deadlines(ask):
     asked = ("Học bổng nào hết hạn trước 05/01/2027?", "scholarships closing before 5 January 2027")
     found = ask(*asked, deadlineBefore="2027-01-05")
     assert titles(found)[:2] == ["Alba Merit Scholarship", "Northfield Global Scholarship"]
-    assert {doc.totals.missed for doc in found} == {"deadline"} and not found[0].totals.found
+    assert not found[0].totals.found
+    assert "không thấy học bổng nào có hạn nộp từ 21/12/2026 tới 05/01/2027" in found[0].totals.missed
 
 
 def test_country_without_scholarships_returns_the_wider_area(ask):
     found = ask("Có học bổng nào ở Tây Ban Nha không?", "Any scholarships in Spain?", country="Spain")
-    assert titles(found) == ["Loremia Prize"] and found[0].totals.missed == "country"
+    assert titles(found) == ["Loremia Prize"]
+    assert "chưa thấy học bổng nào ghi rõ là học ở Tây Ban Nha" in found[0].totals.missed
 
 
 def test_country_with_only_closed_scholarships_is_not_a_strange_name(ask):
     found = ask("Học bổng Canada", "Canada scholarships", country="Canada")
     assert titles(found) == ["Dolor Scholarship"]
     assert (found[0].totals.open, found[0].totals.closed) == (0, 1)
+
+
+@pytest.mark.parametrize(
+    ("vietnamese", "english", "filters"),
+    [
+        ("Học bổng nào có trợ cấp hằng tháng?", "Which scholarships offer a monthly stipend?", {}),
+        ("Học bổng nào yêu cầu IELTS?", "Which scholarships require IELTS?", {}),
+        ("Có những học bổng MBA nào?", "What MBA scholarships are available?", {"degree": "Master"}),
+        ("Có những học bổng nào nhập học năm 2028?", "What scholarships are for 2028 admission?", {}),
+        ("Có học bổng nào ở Nhật và Thụy Điển?", "scholarships in Japan and Sweden", {"country": "Japan"}),
+        ("Có học bổng cử nhân, thạc sĩ nào?", "bachelor and master scholarships", {"degree": "Master"}),
+        ("Học bổng nào có hạn nộp muộn nhất?", "Which scholarships have the latest deadline?", {}),
+    ],
+)
+def test_condition_the_filters_cannot_hold_leaves_the_list_to_rag(ask, vietnamese, english, filters):
+    assert ask(vietnamese, english, **filters) == []
+
+
+def test_conditions_the_model_dropped_are_read_back_from_the_question(ask):
+    found = ask("Học bổng thạc sĩ ở châu Âu hạn tháng 2?", "European master's scholarships February deadline")
+    assert titles(found) == ["Alba Merit Scholarship"]
+    totals = found[0].totals
+    assert totals.asked == "bậc thạc sĩ ở châu Âu, có hạn nộp từ 01/02/2027 tới 28/02/2027"
+    assert titles(ask("Có học bổng nào ở Nhật?", "What scholarships are in Japan?")) == ["Ipsum Fellowship"]
+
+
+def test_scholarships_of_the_country_are_not_denied_when_only_the_degree_is_missing(ask):
+    asked = ("Có học bổng tiến sĩ nào ở Thụy Điển không?", "PhD scholarships in Sweden")
+    found = ask(*asked, country="Sweden", degree="PhD")
+    assert "Trong 3 học bổng ở Thụy Điển, mình chưa thấy cái nào ghi bậc tiến sĩ" in found[0].totals.missed
+    # Có học bổng khớp nhưng đã đóng hết thì nói là đã đóng
+    closed = ask("Canada còn học bổng nào mở không?", "Canada scholarships still open", country="Canada")
+    assert titles(closed) == ["Dolor Scholarship"] and closed[0].totals.closed == 1
+
+
+def test_a_past_period_lists_what_closed_in_it(ask):
+    english = "Which scholarships closed in March 2026?"
+    limits = {"deadlineAfter": "2026-03-01", "deadlineBefore": "2026-03-31"}
+    found = ask("Học bổng nào đã hết hạn trong tháng 3/2026?", english, **limits)
+    assert titles(found) == ["Dolor Scholarship"] and found[0].totals.closed == 1
+
+
+def test_english_text_that_kept_vietnamese_words_still_lists(ask):
+    found = ask("Học bổng ở Thụy Điển cho thạc sĩ", "Thuy Dien scholarship thac si", "rag", country="Sweden",
+                degree="Master")  # fmt: skip
+    assert len(found) == 3 and found[0].totals.found == 3

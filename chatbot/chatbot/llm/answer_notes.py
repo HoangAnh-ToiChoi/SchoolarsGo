@@ -31,12 +31,14 @@ INTAKE = re.compile(r"^Kỳ nhập học: ((20\d\d)[\d/]*)$", re.MULTILINE)
 
 def rest_note(answer: str, docs: list[NumberedDoc]) -> str:
     """Danh sách mới kể một phần số học bổng khớp thì nói ra và gợi ý cách lọc tiếp."""
-    matched = {doc.n: doc.totals for doc in docs if doc.totals and doc.facts}
+    matched = {doc.n: doc.totals for doc in docs if doc.totals and doc.facts and doc.stated}
     items = "\n".join(line for line in answer.split("\n") if is_item(line))
     listed = [n for n in Counter(map(int, CITED.findall(items))) if n in matched]
-    if len(listed) < MIN_LISTED or matched[listed[0]].found <= len(listed):
+    if len(listed) < MIN_LISTED:
         return ""
     total = matched[listed[0]].found
+    if total <= len(listed):
+        return ""
     return (
         f"Mình mới kể {len(listed)} trong số {total} học bổng đó, còn {total - len(listed)} học bổng nữa. "
         "Bạn cho mình biết thêm nước, bậc học hoặc ngành để lọc tiếp nhé."

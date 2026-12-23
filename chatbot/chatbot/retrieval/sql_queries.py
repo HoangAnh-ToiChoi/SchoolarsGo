@@ -21,12 +21,15 @@ TEXT_COLUMNS = ("summary", "eligibility", "requirements", "benefits")
 COLUMNS = ", ".join(KEY_COLUMNS + TEXT_COLUMNS)
 SELECT = f"SELECT {COLUMNS} FROM scholarships"
 # Mọi mốc hạn của học bổng. Cột `deadline` chỉ giữ mốc muộn nhất: hỏi "hết hạn trong tháng 1" mà nhìn một mình
-# nó thì sót học bổng nhiều đợt. Bản v1 không có cột deadlines, còn lại đúng một mốc. Mốc chỉ dành cho người
-# châu Âu không tính: hỏi hạn tháng 2 mà đưa học bổng đã đóng với người Việt từ tháng 1 thì hại người hỏi
-OURS = f"entry->>'kind' = 'scholarship' AND btrim(entry->>'appliesTo') !~* '{EUROPEANS_SQL}'"
+# nó thì sót học bổng nhiều đợt, nên chỉ dùng khi cột deadlines chưa có mốc nào (bản v1). Mốc chỉ dành cho
+# người châu Âu không tính: hỏi hạn tháng 2 mà đưa học bổng đã đóng với người Việt từ tháng 1 là sai
+ENTRIES = (
+    "jsonb_array_elements(deadlines) AS entry WHERE entry->>'kind' = 'scholarship' AND entry->>'date' <> ''"
+)
+OURS = f"btrim(entry->>'appliesTo') !~* '{EUROPEANS_SQL}'"
 DAYS = (
-    "(SELECT deadline::date AS day UNION SELECT (entry->>'date')::date"
-    f" FROM jsonb_array_elements(deadlines) AS entry WHERE {OURS}) AS days"
+    f"(SELECT (entry->>'date')::date AS day FROM {ENTRIES} AND {OURS}"
+    f" UNION SELECT deadline::date WHERE NOT EXISTS (SELECT 1 FROM {ENTRIES})) AS days"
 )
 NEXT_DAY = f"(SELECT min(day) FROM {DAYS} WHERE day >= %s)"
 # Bậc "Any" là mọi bậc nên luôn khớp. Học bổng không ghi điểm tối thiểu vẫn giữ lại, nhưng xếp sau và không
@@ -41,12 +44,17 @@ SCORE_COLUMNS = {"maxIelts": "min_ielts", "maxGpa": "min_gpa"}
 
 class Search(NamedTuple):
     """`places`: các nước được hỏi. `within`: chỉ tìm trong các id này (học bổng cùng một tên chung).
-    `full`: hỏi học bổng toàn phần, thứ mà bộ lọc của LLM không có trường riêng."""
+    `full`: hỏi học bổng toàn phần, thứ mà bộ lọc của LLM không có trường riêng. `dated`: chỉ bản có hạn."""
 
     filters: Filters
     places: list[str] | None = None
     within: list[str] | None = None
     full: bool = False
+    dated: bool = False
+
+    def is_past(self, today: date) -> bool:
+        """Hỏi một khoảng đã qua hẳn, như "đã hết hạn trong tháng 11"."""
+        return bool(self.filters.deadlineBefore and self.filters.deadlineBefore < today)
 
     def conditions(self, today: date) -> tuple[list[str], list]:
         conditions, params = [], []
@@ -63,11 +71,15 @@ class Search(NamedTuple):
                 params.append(value)
         if self.full:
             conditions.append("(coverage IS NULL OR coverage = 'Full')")
+        if self.dated:
+            conditions.append("deadline IS NOT NULL")
         after, before = self.filters.deadlineAfter, self.filters.deadlineBefore
         if after or before:
-            # Có ít nhất một mốc trong khoảng được hỏi. Mốc đã qua không tính: người hỏi định nộp
+            # Có ít nhất một mốc trong khoảng được hỏi. Mốc đã qua không tính (người hỏi định nộp), trừ khi
+            # cả khoảng đã qua
+            start = after or date.min if self.is_past(today) else max(after or today, today)
             conditions.append(f"EXISTS (SELECT 1 FROM {DAYS} WHERE day BETWEEN %s AND %s)")
-            params += [max(after or today, today), before or date.max]
+            params += [start, before or date.max]
         return conditions, params
 
     def stated(self) -> str:
@@ -85,7 +97,7 @@ def search_query(search: Search, today: date, closed: bool = False, limit: int =
     stated = search.stated()
     # OVER () đếm trước LIMIT: biết còn bao nhiêu học bổng khớp mà không phải truy vấn lần hai
     counts = (
-        f"{stated} AS stated, count(*) FILTER (WHERE {stated}) OVER () AS total, "
+        f"{stated} AS stated, count(*) OVER () AS every, count(*) FILTER (WHERE {stated}) OVER () AS total, "
         f"count(*) FILTER (WHERE {stated} AND deadline IS NULL) OVER () AS undated"
     )
     order = "deadline DESC" if closed else f"{NEXT_DAY} ASC NULLS LAST"

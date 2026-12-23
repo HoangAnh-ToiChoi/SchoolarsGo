@@ -9,34 +9,31 @@ import psycopg
 from psycopg.rows import dict_row
 
 from chatbot.data.open_filter import vn_today
+from chatbot.retrieval.list_search import NAMED_LIMIT, list_records
 from chatbot.retrieval.name_match import Names, find_names, official_names
 from chatbot.retrieval.programs import asks_programs, programs_of
 from chatbot.retrieval.question_kind import (
-    asks_full,
     asks_list,
-    asks_open,
+    asks_more,
     has_filters,
     has_limits,
     has_topic,
     only_filters,
 )
-from chatbot.retrieval.regions import PLACE_NAMES, VIETNAMESE_NAMES, countries_of, nearby
+from chatbot.retrieval.regions import PLACE_NAMES
 from chatbot.retrieval.sql_docs import LONG_CHARS, MAX_LONG_RECORDS, NAMED_CHARS, to_doc
 from chatbot.retrieval.sql_queries import (
     LIST_LIMIT,
-    Search,
     by_ids_query,
     expired_query,
     expired_titles_query,
     open_query,
-    search_query,
     titles_query,
 )
-from chatbot.schemas.chat import Doc, Filters, ListTotals, Understanding
+from chatbot.retrieval.unfiltered import unfiltered, with_lost_filters
+from chatbot.schemas.chat import Doc, Understanding
 
 Connect = Callable[[], psycopg.Connection]
-# Câu tìm danh sách trả nhiều hơn câu gọi tên. Từ bản ghi thứ sáu chỉ kèm "Thông tin chính" cho prompt gọn
-NAMED_LIMIT = 5
 
 
 class Asked(NamedTuple):
@@ -152,15 +149,21 @@ def scholarship_docs(cursor: psycopg.Cursor, understanding: Understanding, today
     if records and not (asks_list(understanding) and has_filters(filters)):
         # Điền thêm học bổng không được hỏi thì model kể cả chúng vào câu trả lời
         return [to_doc(record, today) for record in as_named(records)]
+    understanding = with_lost_filters(understanding, today)
+    filters = understanding.filters
     if is_unknown or not (records or family or asks_list(understanding) or has_filters(filters)):
         # Danh sách cùng nước hay sắp hết hạn không liên quan gì tới cái tên được hỏi
         return []
     known = {record["id"] for record in records}
     found = [row for row in list_records(cursor, understanding, today, family) if row["id"] not in known]
-    by_topic = has_topic(understanding, known_words)
+    by_topic = has_topic(understanding, known_words) or bool(
+        unfiltered(understanding, today.year) - known_words
+    )
     if by_topic and any(row["totals"] and row["totals"].found for row in found):
         # Danh sách chỉ lọc theo nước, theo bậc thì lạc khỏi ngành hay chủ đề được hỏi: để RAG tìm
         found = [{**row, "totals": None} for row in found] if has_limits(filters, today) or family else []
+    asks = {"asksMore": asks_more(understanding.rewrittenVi)}
+    found = [{**row, "totals": row["totals"] and row["totals"].model_copy(update=asks)} for row in found]
     if records:
         # Tổng số khớp bộ lọc không nói gì về học bổng được gọi tên
         found = [{**row, "totals": None} for row in found]
@@ -170,49 +173,6 @@ def scholarship_docs(cursor: psycopg.Cursor, understanding: Understanding, today
         to_doc({**record, "brief": place >= NAMED_LIMIT}, today)
         for place, record in enumerate([*records, *found][:limit])
     ]
-
-
-def list_records(
-    cursor: psycopg.Cursor, understanding: Understanding, today: date, family: list[str]
-) -> list[dict]:
-    """Bản còn mở trước, rồi bản đã hết hạn kỳ này nếu câu hỏi không chỉ hỏi bản còn nộp được."""
-    filters = understanding.filters
-    places = countries_of(filters.country) if filters.country else None
-    search = Search(filters, places, family or None, asks_full(understanding))
-    rows = _search(cursor, search, today, with_closed=not asks_open(understanding))
-    if rows:
-        return rows
-    if family:
-        # Bộ lọc LLM đoán sai không được che mất học bổng người dùng đã nhắc tên
-        return _search(cursor, Search(Filters(), within=family), today)
-
-    # Không có học bổng nào khớp: đưa bản gần nhất, ghi rõ điều kiện nào không khớp để câu trả lời nói ra
-    after, before = filters.deadlineAfter, filters.deadlineBefore
-    if before:
-        later = filters.model_copy(
-            update={"deadlineAfter": max(after or today, today), "deadlineBefore": None}
-        )
-        if near := _search(cursor, search._replace(filters=later), today):
-            return [{**row, "totals": ListTotals(missed="deadline")} for row in near[:NAMED_LIMIT]]
-    if places:
-        near = _search(cursor, search._replace(places=nearby(filters.country)), today)
-        nothing = ListTotals(missed="country", place=VIETNAMESE_NAMES.get(filters.country, filters.country))
-        return [{**row, "totals": nothing} for row in near[:NAMED_LIMIT]]
-    return []
-
-
-def _search(cursor: psycopg.Cursor, search: Search, today: date, with_closed: bool = False) -> list[dict]:
-    found = cursor.execute(*search_query(search, today)).fetchall()
-    closed = cursor.execute(*search_query(search, today, closed=True)).fetchall() if with_closed else []
-    totals = ListTotals(
-        open=found[0]["total"] if found else 0,
-        undated=found[0]["undated"] if found else 0,
-        closed=closed[0]["total"] if closed else 0,
-    )
-    rows = [*found, *({**row, "expired": True} for row in closed)]
-    # Học bổng không ghi điểm tối thiểu chỉ kể thêm, không tính là khớp
-    has_match = totals.open or totals.closed
-    return [{**row, "totals": totals if row["stated"] or not has_match else None} for row in rows]
 
 
 def make_search_sql(connect: Connect, today: Callable[[], date] = vn_today):
