@@ -1,8 +1,9 @@
 """Kiểm văn phong câu trả lời bằng code (cổng 3 của bản tiêu chí). Không gọi LLM.
 
-    uv run python eval/styleCheck.py testV2Final
+    uv run python eval/styleCheck.py devV2FixB --goldset eval/devV2.jsonl
 
-Đọc eval/results/<tên>/generate.jsonl và goldset tương ứng, in số câu vi phạm rồi ghi
+Phải ghi --goldset: bộ test chỉ được mở một lần nên không file nào được làm mặc định.
+Đọc eval/results/<tên>/generate.jsonl và goldset đó, in số câu vi phạm rồi ghi
 eval/results/style-<tên>.json. Thoát mã 1 khi còn lỗi chặn: ký hiệu thừa, bảng vỡ, trả lời tiếng Anh.
 Điểm văn phong 1-5 do chủ dự án chấm, không tính ở đây.
 """
@@ -125,9 +126,13 @@ def main(name: str, goldset: Path) -> int:
     return 1 if failed else 0
 
 
-if __name__ == "__main__":
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="kiểm văn phong câu trả lời của một lượt chạy")
     parser.add_argument("name", help="tên lượt chạy trong eval/results")
-    parser.add_argument("--goldset", type=Path, default=HERE / "testV2.jsonl")
-    args = parser.parse_args()
+    parser.add_argument("--goldset", type=Path, required=True, help="bộ câu của đúng lượt đó, .jsonl")
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    args = parse_args()
     sys.exit(main(args.name, args.goldset))

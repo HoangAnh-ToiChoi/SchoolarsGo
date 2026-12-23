@@ -29,5 +29,5 @@ done
 say "testV2Rule: judge"
 cli eval --name testV2Rule $SET --system rule --stages judge > /dev/null || exit $?
 uv run --no-sync python eval/checkLock.py testV2Final testV2Rule --lock eval/lockTestV2.json
-uv run --no-sync python eval/styleCheck.py testV2Final
+uv run --no-sync python eval/styleCheck.py testV2Final --goldset eval/testV2.jsonl
 say "xong"

@@ -192,3 +192,11 @@ def test_final_lock_copies_the_last_dev_run(monkeypatch, tmp_path):
     assert "commit" not in done["config"] and "split" not in done["config"]
     with pytest.raises(SystemExit, match="không khóa đè"):
         lock.write_final("devX", versions)
+
+
+def test_style_check_needs_an_explicit_goldset(capsys):
+    with pytest.raises(SystemExit):
+        style.parse_args(["devV2FixB"])
+    assert "--goldset" in capsys.readouterr().err
+    args = style.parse_args(["devV2FixB", "--goldset", "eval/devV2.jsonl"])
+    assert args.goldset == Path("eval/devV2.jsonl")
