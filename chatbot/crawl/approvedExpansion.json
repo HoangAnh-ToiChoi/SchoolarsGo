@@ -3010,9 +3010,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-03",
+      "appliesTo": "ứng viên ngoài châu Âu xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.floodriskmaster.org/scholarships"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -3100,9 +3108,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-08",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.replaymasters.eu/"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -3110,9 +3126,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.replaymasters.eu/",
+    "sources": [
+     "https://www.replaymasters.eu/"
+    ]
    }
   },
   "texts": {}
@@ -3277,14 +3295,24 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.infectious-diseases-one-health.eu/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.infectious-diseases-one-health.eu/",
+    "sources": [
+     "https://www.infectious-diseases-one-health.eu/"
+    ]
    }
   },
   "texts": {}
@@ -5134,9 +5162,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-31",
+      "appliesTo": "đợt 1, có học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -5154,9 +5190,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.planthealth.upv.es/web/",
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
    }
   },
   "texts": {}
@@ -5402,9 +5440,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://humanresponse.eu/applications1/"
+    ]
    },
    "minIelts": {
     "status": "pending",
@@ -5427,9 +5473,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://humanresponse.eu/",
+    "sources": [
+     "https://humanresponse.eu/"
+    ]
    }
   },
   "texts": {
@@ -12933,9 +12981,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-10",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mundusjournalism.com/"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -12948,9 +13004,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://mundusjournalism.com/",
+    "sources": [
+     "https://mundusjournalism.com/"
+    ]
    }
   },
   "texts": {}
@@ -17542,9 +17600,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mastergeotech.info/how-to-apply/dates-and-deadlines/"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -17557,9 +17623,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://mastergeotech.info/",
+    "sources": [
+     "https://mastergeotech.info/"
+    ]
    }
   },
   "texts": {}

@@ -17,8 +17,9 @@
    "pending": 68
   },
   "deadlines": {
-   "pending": 79,
-   "autoApproved": 118
+   "pending": 72,
+   "autoApproved": 118,
+   "approved": 7
   },
   "degrees": {
    "pending": 72,
@@ -37,8 +38,9 @@
    "pending": 4
   },
   "officialUrl": {
-   "pending": 70,
-   "autoApproved": 277
+   "pending": 64,
+   "autoApproved": 277,
+   "approved": 6
   }
  }
 }
