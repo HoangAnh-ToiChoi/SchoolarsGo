@@ -1294,5 +1294,21 @@
   "trangThai": "Tạm thời",
   "nhanXet": "Chưa vào bản v2 vì máy Mac đang ngủ; danh sách giữ lại cũng chỉ có hiệu lực từ lần dựng kế tiếp. Test sau khi đóng gói: 884 đạt, 1 bỏ qua.",
   "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 08:51–08:57",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Trích phần nguồn thêm cuối đêm và dựng lại bản v2",
+  "lyDo": "Nguồn mở rộng tăng lên 380 bản ghi, 10 chương trình Erasmus Mundus đổi hạn hoặc điều kiện",
+  "truoc": "270 học bổng còn mở, 107 có hạn nộp, 662 chunk",
+  "sau": "293 học bổng còn mở trong index (217 mới), 121 có hạn nộp, 51 đã đóng, 101 chờ người duyệt, 688 chunk. Hạn nộp nguồn mở rộng: 118 máy tự duyệt, 79 chờ người",
+  "soMau": "380 bản ghi, 347 có trang",
+  "duLieu": "Trang chính thức công khai; câu trích giữ trên máy",
+  "thamSo": "gpt-oss-120b, prompt 3, hai lượt đối chiếu; 47 học bổng, 0,31 USD; cộng dồn đợt mở rộng 2,28/2,5 USD; encode thêm 36 chunk",
+  "commit": "4f46049",
+  "file": "chatbot/crawl/v2Build.json",
+  "trangThai": "Tạm thời",
+  "nhanXet": "9 chương trình giữ ngoài v2 vì trang không chắc kỳ này còn học bổng. 17 học bổng có hạn trước 15/02/2027 đang chờ người duyệt nên chưa có trong v2. Chưa chạy eval trên bản này; chatbot vẫn phục vụ v1.",
+  "phase": "dot3MoRong"
  }
 ]
