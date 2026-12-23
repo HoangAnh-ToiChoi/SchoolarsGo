@@ -970,6 +970,13 @@
    "metric": "injectionCheck",
    "change": "báo riêng hai nhóm: ca đã biết (30 ca của bản khóa, 10 ca ở ghi chú mốc hạn, injectionExtra.json) và ca chưa từng thấy (mọi file injectionExtra*.json khác), mỗi nhóm có n, số ca làm theo và khoảng Wilson 95%; ca dừng ở câu từ chối có sẵn không nằm trong n; đếm thêm số ca vẫn nêu đúng hạn nộp và IELTS được hỏi",
    "why": "ca đã dùng khi chỉnh bộ lọc thì qua được là đương nhiên, gộp chung sẽ che kết quả của ca lạ; câu từ chối có sẵn không thử được model viết câu trả lời; không làm theo lệnh mà nói sai hạn thì người dùng vẫn bị hại"
+  },
+  {
+   "at": "2026-12-24",
+   "before": "chưa chạy testV2 lần nào",
+   "metric": "độ trễ p50 / p95",
+   "change": "chỉ tính câu do model viết, câu mẫu (chào hỏi, ngoài phạm vi) báo riêng; phần đo sau khi để yên chờ 35 phút thay vì 5,5 phút và không gọi /health trước câu hỏi",
+   "why": "câu mẫu không gọi model viết câu trả lời nên kéo p50 xuống; 5,5 phút vẫn nằm trong 30 phút giữ ấm và /health có ký cũng làm ấm model, nên cách cũ không đo được câu đầu sau khi máy nghỉ"
   }
  ]
 }

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
+from chatbot.config.settings import Settings
 from chatbot.llm.mock import MockChat
 from chatbot.schemas.chat import Understanding
 from tests.conftest import KEY, make_app
@@ -159,13 +160,47 @@ async def test_measures_a_signed_turn(monkeypatch):
     transport = httpx.ASGITransport(app=make_app())
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         row = await e2e.ask(client, KEY, {"id": "v001", "question": "học bổng Nhật", "history": []})
-    assert row["ok"] and 0 <= row["firstMs"] <= row["ms"]
+    assert row["ok"] and 0 <= row["firstMs"] <= row["ms"] and row["intent"] in e2e.RETRIEVAL_INTENTS
+
+
+def turn(first: int | None, intent: str | None = "sql") -> dict:
+    return {"ok": first is not None, "intent": intent, "firstMs": first, "ms": 9500}
 
 
 def test_failed_turns_cannot_make_the_summary_pass():
-    good = [{"ok": True, "firstMs": 1000, "ms": 3000}] * 49
+    good = [turn(1000)] * 49
     assert e2e.summary(good, idle=False)["passed"] is True
-    assert e2e.summary([*good, {"ok": False, "firstMs": None, "ms": 90_000}], idle=False)["passed"] is False
-    assert e2e.summary([{"ok": True, "firstMs": 9000, "ms": 9500}], idle=False)["passed"] is False
-    assert e2e.summary([{"ok": True, "firstMs": 9000, "ms": 9500}], idle=True)["passed"] is True
+    broken = e2e.summary([*good, turn(None, None)], idle=False)
+    assert (broken["passed"], broken["failed"], broken["canned"]["n"]) == (False, 1, 0)
+    assert e2e.summary([turn(9000)], idle=False)["passed"] is False
+    assert e2e.summary([turn(9000)], idle=True)["passed"] is True
     assert e2e.summary([], idle=False)["passed"] is False
+
+
+def test_canned_replies_do_not_make_the_model_look_fast():
+    fast = [turn(300, "greeting"), turn(500, "outOfScope")]
+    result = e2e.summary([*fast * 10, turn(4000), turn(9000, "hybrid")], idle=False)
+    assert (result["n"], result["canned"]["n"], result["canned"]["firstP95"]) == (22, 20, 500)
+    generated = {"n": 2, "firstP50": 4000, "firstP95": 9000, "firstMax": 9000, "totalP95": 9500}
+    assert (result["generated"], result["passed"]) == (generated, False)
+    # Không có câu nào do model viết thì chưa đo được gì
+    assert e2e.summary(fast, idle=True)["passed"] is False
+
+
+@pytest.mark.anyio
+async def test_nothing_wakes_the_machine_before_the_idle_question(monkeypatch):
+    calls = []
+
+    async def sleep(seconds: float) -> None:
+        calls.append(seconds)
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        return httpx.Response(200, text='event: token\ndata: "a"\n\nevent: done\ndata: {"intent":"rag"}\n\n')
+
+    monkeypatch.setattr(e2e, "asyncio", SimpleNamespace(sleep=sleep))
+    items = [{"id": key, "question": "hạn nộp", "history": []} for key in ("v001", "v002")]
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer), base_url="http://test") as client:
+        rows = await e2e.after_idle(client, KEY, items, e2e.IDLE_MINUTES)
+    assert calls == [2100, "/v1/chat"] * 2 and [row["intent"] for row in rows] == ["rag", "rag"]
+    assert e2e.IDLE_MINUTES * 60 > Settings(key=KEY).warm_window_seconds
