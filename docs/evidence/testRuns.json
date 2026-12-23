@@ -376,5 +376,23 @@
   "commit": "2c50299",
   "ketQua": "887 đạt, 1 bỏ qua",
   "ghiChu": "So mọi cặp bản ghi trước và sau khi sửa: chỉ các cặp gộp nhầm được tách"
+ },
+ {
+  "phase": "phan2KetNoi",
+  "ngayGio": "24/12/2026 02:32",
+  "kiemThu": "Backend: lint, test:contract; frontend: lint, test, build, test:e2e",
+  "moiTruong": "Cloud, Chromium, API giả",
+  "commit": "b2b3c53",
+  "ketQua": "Backend 524/524, frontend 366/366, trình duyệt 25/25, lint 0 lỗi",
+  "ghiChu": "Quét quy ước không có vi phạm mới so với b874fb3. Chưa chạy test:integration vì cần Supabase local"
+ },
+ {
+  "phase": "phan2KetNoi",
+  "ngayGio": "24/12/2026 02:31",
+  "kiemThu": "Agent độc lập kiểm lại 11 lỗi chính và nhóm nhẹ",
+  "moiTruong": "Cloud, Postgres 16, Chromium",
+  "commit": "8806714",
+  "ketQua": "10/11 lỗi chính đạt, B3 đạt một phần; nhóm nhẹ đạt",
+  "ghiChu": "Tìm thêm 10 điểm. Đã sửa ở 9b2942e, b2b3c53 các điểm về hạn chờ sau chữ đầu, ngày không có thật, trang dùng chung, ký tự vô hình, thứ tự giữ mốc hạn. Hai commit này mới qua test tự động, chưa được agent độc lập kiểm lại"
  }
 ]

@@ -1790,5 +1790,37 @@
   "trangThai": "Xong code. Đang đo lại 50 câu dev trên máy Mac (devV2FixB)",
   "nhanXet": "Hai bài cẩm nang đã duyệt ghi lịch chuẩn bị hồ sơ khác nhau (câu dev v040), giữ nguyên và ghi là hạn chế đã biết",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 02:18–02:32",
+  "giaiDoan": "Kết nối",
+  "thayDoi": "Laptop chết giữa chừng thì về chế độ cơ bản sớm hơn; chữ trắng, đồng bộ sót dòng, mốc hạn bị cắt",
+  "lyDo": "Kiểm thử độc lập bản b874fb3 tìm ra lỗi A6, B3, B4, B7, B10",
+  "truoc": "Có bước ở giây 5 rồi chết: 13,2 giây. Ping 7 giây rồi chết: 14,2 giây. Các bước chậm: 36,2 giây. Đồng bộ 600 dòng, trang 200 dòng: mất 154 dòng. Stirling mất 1/9 mốc hạn",
+  "sau": "Lần lượt 8,2 giây, 9,0 giây, và 30,2 giây (đo riêng ca LLM treo mà còn ping). Đồng bộ 400, 600, 1.200 dòng: mất 0, trùng 0. Stirling đủ 9/9 mốc",
+  "soMau": "31 kịch bản laptop hỏng; 10 lượt đồng bộ trên Postgres thật",
+  "duLieu": "Laptop, LLM và API giả; Postgres 16 local. Không dùng Supabase thật",
+  "thamSo": "Trước chữ đầu tiên: kiểm lần đầu ở 8 giây; byte cuối trước 6,5 giây thì chờ thêm 2,8 giây, sau đó 5 giây; tổng tối đa 30 giây. Đã có chữ: 8 giây im lặng",
+  "commit": "fb7adb6, 9454ef3, ef5bc48, 9b2942e",
+  "file": "backend/src/utils/{chatDeadline,toSafeSources,truncateText,hasText}.js, backend/src/services/chat*.js, backend/src/models/scholarshipChanges.model.js",
+  "trangThai": "Đã đo",
+  "nhanXet": "Giới hạn: byte cuối tới sau 6,5 giây thì về chế độ cơ bản sau byte cuối 5 giây, có thể quá 10 giây (chết ở giây 7: 12,1 giây; giây 9,9: 15,0 giây). Rút ngắn nữa thì dễ cắt nhầm laptop đang chậm. Laptop ngừng gửi 2,8 giây trong khoảng 8 giây đầu có thể bị cắt nhầm; chưa đo trên Mac và ngrok thật",
+  "phase": "phan2KetNoi"
+ },
+ {
+  "ngayGio": "24/12/2026 02:23–02:32",
+  "giaiDoan": "Kết nối",
+  "thayDoi": "Sửa giao diện chat: lượt lẫn hội thoại, câu hỏi hiện hai lần, múi giờ, cuộn ngang, link trang dùng chung, nút thấp",
+  "lyDo": "Kiểm thử độc lập bản b874fb3 tìm ra lỗi A5, B5, B6, B8, B9, B11 và nhóm nhẹ",
+  "truoc": "16 ca trình duyệt mới chạy trên bản cũ: 14 trượt, 2 đạt. Nút cao 36 px. Máy ở Los Angeles thấy hạn 15/01 thành 14/01",
+  "sau": "16/16 đạt. Nút cao 44 px. Hạn đúng ngày ở Los Angeles, London, Việt Nam và đổi đúng nửa đêm giờ Việt Nam. Khung tin nhắn không cuộn ngang ở 360, 768, 1024, 1280 px",
+  "soMau": "16 ca trình duyệt mới",
+  "duLieu": "Laptop, LLM và API giả; Postgres 16 local. Không dùng Supabase thật",
+  "thamSo": "Chromium; tiêu đề nguồn dài tới 204 ký tự",
+  "commit": "39ce0ea, 6d7d6c7, 8806714, b2b3c53",
+  "file": "frontend/src/pages/chat/, frontend/src/utils/format.js, frontend/e2e/chatTurns.spec.js",
+  "trangThai": "Đã đo",
+  "nhanXet": "Còn lại: nếu trả lời xong trước khi hội thoại cũ tải về thì câu vừa hỏi biến mất tới khi tải lại trang (lỗi có từ trước, chưa sửa)",
+  "phase": "phan2KetNoi"
  }
 ]
