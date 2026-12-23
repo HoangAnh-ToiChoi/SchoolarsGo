@@ -12,9 +12,24 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.securityintelligence-erasmusmundus.eu/",
+    "sources": [
+     "https://www.securityintelligence-erasmusmundus.eu/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.securityintelligence-erasmusmundus.eu/"
+    ]
    }
   },
   "texts": {}
@@ -592,9 +607,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "đợt 1, đợt duy nhất có học bổng EU",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://msc-terra.org/applications/"
+    ]
    },
    "minIelts": {
     "status": "autoApproved",
@@ -675,9 +698,24 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://globallocal-erasmusmundus.eu/",
+    "sources": [
+     "https://globallocal-erasmusmundus.eu/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-14",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://globallocal-erasmusmundus.eu/how-to-apply/"
+    ]
    }
   },
   "texts": {}
@@ -717,6 +755,19 @@
     "value": "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s",
     "sources": [
      "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-24",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s/apply-me3-4s"
     ]
    }
   },
@@ -3488,9 +3539,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.smaccs.eu/admissions/deadlines/"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -3707,9 +3766,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -4051,8 +4118,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-08",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.haaga-helia.fi/en/master-k/joint-degree-programme-ai-business-transformation-master-business-administration"
     ]
@@ -4383,6 +4456,19 @@
     "sources": [
      "https://master-cde.eu/"
     ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-22",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-cde.eu/"
+    ]
    }
   },
   "texts": {}
@@ -4395,8 +4481,19 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-04",
+      "appliesTo": "vòng 1, kỳ tháng 9/2027",
+      "general": false
+     },
+     {
+      "date": "2027-04-08",
+      "appliesTo": "vòng 2, kỳ tháng 9/2027",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
     ]
@@ -5284,6 +5381,19 @@
     "sources": [
      "https://www.vliruos.be/get-funded/master-science-sustainable-land-management"
     ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-sustainable-land-management"
+    ]
    }
   },
   "texts": {
@@ -5956,6 +6066,19 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management",
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management"
     ]
@@ -6932,9 +7055,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-epico.ec-nantes.fr/english-version/admission/deadlines"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -6947,9 +7078,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://master-epico.ec-nantes.fr/",
+    "sources": [
+     "https://master-epico.ec-nantes.fr/"
+    ]
    }
   },
   "texts": {}
@@ -7973,8 +8106,19 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-04",
+      "appliesTo": "vòng 1, kỳ tháng 9/2027",
+      "general": false
+     },
+     {
+      "date": "2027-04-08",
+      "appliesTo": "vòng 2, kỳ tháng 9/2027",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
     ]
@@ -8186,9 +8330,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mipdal.eu/admission?open=admission-deadline"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -8552,9 +8704,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-12",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -9154,9 +9314,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-02",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://aissprogram.eu/"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -9169,9 +9337,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://aissprogram.eu/",
+    "sources": [
+     "https://aissprogram.eu/"
+    ]
    }
   },
   "texts": {}
@@ -9216,9 +9386,24 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.upf.edu/web/emai",
+    "sources": [
+     "https://www.upf.edu/web/emai"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-02",
+      "appliesTo": "xin miễn học phí",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.upf.edu/web/emai"
+    ]
    }
   },
   "texts": {}
@@ -9697,9 +9882,24 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html",
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-14",
+      "appliesTo": "Cổng Dịch vụ công và phần mềm tuyển sinh; hệ thống học bổng Trung Quốc tới hết 30/01/2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html"
+    ]
    }
   },
   "texts": {
@@ -9932,6 +10132,19 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://i-mesc.eu/",
+    "sources": [
+     "https://i-mesc.eu/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-26",
+      "appliesTo": "ngày dự kiến; trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
     "sources": [
      "https://i-mesc.eu/"
     ]
@@ -10530,9 +10743,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -10841,6 +11062,19 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://master-eu-core.ec-nantes.fr",
+    "sources": [
+     "https://master-eu-core.ec-nantes.fr"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
     "sources": [
      "https://master-eu-core.ec-nantes.fr"
     ]
@@ -11591,9 +11825,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-05",
+      "appliesTo": "nhập học mùa thu 2027; trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+    ]
    },
    "amounts": {
     "status": "autoApproved",
@@ -11975,8 +12217,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-06",
+      "appliesTo": "tùy khóa học; một số khóa đã đóng ngày 08/12/2026",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.gatescambridge.org/apply/timeline/"
     ]
@@ -12620,8 +12868,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-05",
+      "appliesTo": "nhập học mùa thu 2027; trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
     "sources": [
      "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
     ]
@@ -13272,9 +13526,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -13324,9 +13586,24 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.emm-nucphys.eu/",
+    "sources": [
+     "https://www.emm-nucphys.eu/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.emm-nucphys.eu/"
+    ]
    }
   },
   "texts": {}
@@ -14728,8 +15005,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-13",
+      "appliesTo": "nộp đơn khóa học qua UCAS, tự động xét học bổng",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-international/"
     ]
@@ -15428,9 +15711,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "đợt 1, có học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -15453,9 +15744,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.eu-conexus.eu/en/marine-biotechnology/",
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
    }
   },
   "texts": {}
@@ -15519,9 +15812,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.response-able-futures.eu/application"
+    ]
    },
    "minIelts": {
     "status": "autoApproved",
@@ -15560,9 +15861,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.response-able-futures.eu/",
+    "sources": [
+     "https://www.response-able-futures.eu/"
+    ]
    }
   },
   "texts": {}
@@ -15629,8 +15932,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
     "sources": [
      "https://filmmemory.eu/application/call-for-applicants"
     ]
@@ -15931,9 +16240,24 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://globe-master.eu/",
+    "sources": [
+     "https://globe-master.eu/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-04",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://globe-master.eu/apply"
+    ]
    }
   },
   "texts": {
@@ -16506,6 +16830,19 @@
     "sources": [
      "https://www.vliruos.be/get-funded/master-science-food-technology"
     ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-food-technology"
+    ]
    }
   },
   "texts": {
@@ -17058,8 +17395,19 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "vòng 1",
+      "general": false
+     },
+     {
+      "date": "2027-04-15",
+      "appliesTo": "vòng 2, chỉ mở khi còn kinh phí",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
     ]
@@ -18276,5 +18624,65 @@
     "quoteVerified": true
    }
   }
+ },
+ {
+  "scholarshipId": "b38d8367-8b3c-5c24-a287-99da04cb43db",
+  "title": "KAIST – hỗ trợ toàn phần cho sinh viên quốc tế bậc đại học",
+  "provider": null,
+  "country": "South Korea",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-14",
+      "appliesTo": "đợt thường, 18:00 giờ Hàn Quốc",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://admission.kaist.ac.kr/wz/api/common/files/view/intl-undergraduate/pdf/Admissions_Guide_for_2027_admission.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://admission.kaist.ac.kr/wz/api/common/files/view/intl-undergraduate/pdf/Admissions_Guide_for_2027_admission.pdf",
+    "sources": [
+     "https://admission.kaist.ac.kr/wz/api/common/files/view/intl-undergraduate/pdf/Admissions_Guide_for_2027_admission.pdf"
+    ]
+   }
+  },
+  "texts": {}
+ },
+ {
+  "scholarshipId": "f79a66db-999c-5902-a2f9-62a417a7785a",
+  "title": "AU Emerging Global Leader Scholarship, American University",
+  "provider": null,
+  "country": "United States",
+  "recurring": null,
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://american.edu/admissions/international/au-egls-apply.cfm"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://american.edu/admissions/international/au-egls-apply.cfm",
+    "sources": [
+     "https://american.edu/admissions/international/au-egls-apply.cfm"
+    ]
+   }
+  },
+  "texts": {}
  }
 ]

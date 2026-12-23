@@ -1,6 +1,6 @@
 {
  "date": "2026-12-23",
- "records": 347,
+ "records": 349,
  "sampleSeed": 20261223,
  "sample": 112,
  "fields": {
@@ -17,9 +17,9 @@
    "pending": 68
   },
   "deadlines": {
-   "pending": 72,
-   "autoApproved": 118,
-   "approved": 7
+   "approved": 42,
+   "pending": 52,
+   "autoApproved": 118
   },
   "degrees": {
    "pending": 72,
@@ -38,9 +38,9 @@
    "pending": 4
   },
   "officialUrl": {
-   "pending": 64,
+   "approved": 18,
    "autoApproved": 277,
-   "approved": 6
+   "pending": 54
   }
  }
 }
