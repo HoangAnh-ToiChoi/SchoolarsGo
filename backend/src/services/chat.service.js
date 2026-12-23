@@ -31,8 +31,9 @@ class ChatService {
     return answer;
   }
 
-  async chat(messages, { userId } = {}) {
-    if (!this.#isScholarshipQuery(messages)) return CHAT_REPLY.guide;
+  /** `guide` = câu trả lời khi câu hỏi không về học bổng (/chatAi truyền câu theo lý do dùng chế độ cơ bản). */
+  async chat(messages, { userId, guide = CHAT_REPLY.guide } = {}) {
+    if (!this.#isScholarshipQuery(messages)) return guide;
 
     const profile = userId ? await chatModel.findProfile(userId) : null;
     const filters = this.#mergeProfileFilters(this.#extractFilters(messages), profile);

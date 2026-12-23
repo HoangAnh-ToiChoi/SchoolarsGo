@@ -1,10 +1,12 @@
-import { ArrowTopRightOnSquareIcon, DocumentPlusIcon } from '@heroicons/react/16/solid';
+import { Link } from 'react-router-dom';
+import { ArrowTopRightOnSquareIcon, ChatBubbleLeftRightIcon, DocumentPlusIcon } from '@heroicons/react/16/solid';
 
 import ExternalLink from '~/components/common/externalLink';
 import SaveButton from '~/components/scholarship/saveButton';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { cn } from '~/utils/cn';
+import { ROUTES } from '~/utils/routes';
 import DeadlineCountdown from '~/pages/scholarshipDetail/components/deadlineCountdown';
 import { getPrimaryLink } from '~/pages/scholarshipDetail/helpers';
 import { useCreateApplicationAction } from '~/pages/scholarshipDetail/hooks';
@@ -41,6 +43,16 @@ export default function ActionPanel({ scholarship }) {
           </Button>
           <SaveButton scholarshipId={scholarship?.id} withLabel className="h-10 flex-1" />
         </div>
+
+        {/* Mở hội thoại mới với trợ lý AI, gắn học bổng này làm bộ lọc mặc định */}
+        {scholarship?.id && (
+          <Button asChild variant="ghost" className="mt-2 h-10 w-full gap-1.5 text-sm">
+            <Link to={ROUTES.chatAboutScholarship(scholarship.id)}>
+              <ChatBubbleLeftRightIcon aria-hidden="true" />
+              Hỏi về học bổng này
+            </Link>
+          </Button>
+        )}
       </Card>
 
       {(scholarship?.source || showSourceLink) && (

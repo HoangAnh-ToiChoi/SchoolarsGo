@@ -1,44 +1,19 @@
-import ChatHeader from '~/pages/chat/components/chatHeader';
-import ChatInput from '~/pages/chat/components/chatInput';
-import ChatSidebar from '~/pages/chat/components/chatSidebar';
-import MessageList from '~/pages/chat/components/messageList';
-import QuickReplyChips from '~/pages/chat/components/quickReplyChips';
-import WelcomeScreen from '~/pages/chat/components/welcomeScreen';
-import { useChatConversation } from '~/pages/chat/hooks';
+import SlowLoading from '~/components/common/slowLoading';
+import ChatSkeleton from '~/pages/chat/components/chatSkeleton';
+import ChatStatusError from '~/pages/chat/components/chatStatusError';
+import ChatWorkspace from '~/pages/chat/components/chatWorkspace';
+import { useSlowLoading } from '~/hooks/useSlowLoading';
+import { useChatAiStatus } from '~/pages/chat/hooks';
 
+// Trợ lý AI (/chat): hỏi trạng thái + đồng ý trước; chưa đồng ý (hoặc đồng ý bản cũ) vẫn chat ở chế độ cơ bản
 export default function ChatPage() {
-  const chat = useChatConversation();
+  const status = useChatAiStatus();
+  const isSlow = useSlowLoading(status.isLoading);
 
-  return (
-    <div className="flex h-[calc(100vh-4rem)] bg-ink-950 overflow-hidden">
-      <ChatSidebar />
+  if (status.isLoading) return <ChatSkeleton notice={isSlow && <SlowLoading />} />;
+  if (status.isError) {
+    return <ChatStatusError message={status.error?.message} onRetry={() => status.refetch()} isRetrying={status.isFetching} />;
+  }
 
-      <div className="flex flex-col flex-1 min-w-0">
-        <ChatHeader isLoading={chat.isLoading} />
-
-        <div className="flex-1 overflow-y-auto">
-          {chat.isEmptyChat ? (
-            <WelcomeScreen onQuickReply={chat.sendMessage} />
-          ) : (
-            <MessageList
-              messages={chat.messages}
-              hasHistory={chat.hasHistory}
-              isLoading={chat.isLoading}
-              bottomRef={chat.bottomRef}
-            />
-          )}
-        </div>
-
-        {chat.showQuickChips && <QuickReplyChips onSelect={chat.sendMessage} />}
-
-        <ChatInput
-          input={chat.input}
-          setInput={chat.setInput}
-          onSend={chat.sendMessage}
-          isLoading={chat.isLoading}
-          inputRef={chat.inputRef}
-        />
-      </div>
-    </div>
-  );
+  return <ChatWorkspace status={status.data} />;
 }

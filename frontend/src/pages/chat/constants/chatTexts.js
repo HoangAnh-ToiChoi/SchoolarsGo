@@ -1,12 +1,46 @@
-import { CHAT_MAX_LENGTH } from './chatLimits';
+// Thiết kế ragChatbot.md mục 7: laptop tắt / hàng đợi đầy → Express trả lời bằng chế độ cơ bản
+export const BASIC_MODE_LABEL = 'Trợ lý AI đang tắt — chế độ cơ bản';
+// Nhãn câu trả lời chế độ cơ bản (laptop tắt hoặc người dùng chưa đồng ý dùng AI) và trạng thái khi chưa đồng ý
+export const BASIC_LABEL = 'Chế độ cơ bản';
+// Nhãn câu trả lời chế độ cơ bản theo lý do Express gửi trong sự kiện `mode` (backend CHAT_AI_BASIC_REASONS)
+export const BASIC_REASON_LABEL = Object.freeze({
+  noConsent: 'Chế độ cơ bản — bạn chưa bật trợ lý AI',
+  offline: BASIC_MODE_LABEL,
+  busy: 'Trợ lý AI đang bận — chế độ cơ bản',
+  dailyLimit: 'Bạn đã hết lượt hỏi AI trong 24 giờ — chế độ cơ bản',
+});
 
-export const WELCOME_MESSAGE = {
-  role: 'assistant',
-  content: `Xin chào! Mình là **ScholarsBot** 👋\n\nMình có thể giúp bạn:\n• 🎓 Tìm học bổng phù hợp với profile của bạn\n• 📋 Tư vấn điều kiện & quy trình ứng tuyển\n• 📝 Hướng dẫn chuẩn bị hồ sơ (SOP, CV học thuật)\n• 🌍 Thông tin du học theo quốc gia\n\nBạn đang tìm học bổng cho bậc học nào? 😊`,
-};
+// Tình trạng hạn nộp trên thẻ nguồn, khớp DEADLINE_STATES của backend
+export const DEADLINE_STATE_LABELS = Object.freeze({
+  open: 'Còn nhận hồ sơ',
+  closed: 'Đã hết hạn nộp',
+  reopening: 'Đợt này đã đóng, sẽ mở lại',
+  unknown: 'Chưa rõ hạn nộp, xem trang chính thức',
+});
+export const DEADLINE_KIND_LABELS = Object.freeze({
+  scholarship: 'hạn học bổng',
+  admission: 'hạn nộp đơn vào trường',
+});
+export const SCHOOL_DEADLINES_PASSED = 'Hạn nộp đơn vào trường đã qua, hỏi trường trước khi nộp';
 
-export const MESSAGE_TOO_LONG = `Tin nhắn quá dài. Vui lòng giới hạn dưới ${CHAT_MAX_LENGTH} ký tự.`;
-export const FALLBACK_REPLY = 'Mình gặp sự cố, bạn thử lại nhé.';
+// Trang chính thức, đã kiểm mở được (22/12/2026); dẫn trong hộp thoại đồng ý vì câu hỏi được gửi tới Groq
+export const GROQ_PRIVACY_URL = 'https://groq.com/privacy-policy';
 
-// Thẻ HTML được giữ lại khi hiển thị nội dung tin nhắn
-export const CHAT_ALLOWED_TAGS = ['strong', 'br'];
+export const CHAT_MESSAGE_MAX = 2000; // khớp CHAT_AI_MESSAGE_MAX của backend
+export const CHAT_TITLE_MAX = 80; // backend đặt tên hội thoại = 80 ký tự đầu của câu hỏi đầu tiên
+
+export const STREAM_BROKEN_MESSAGE = 'Mất kết nối khi đang nhận câu trả lời. Bạn thử gửi lại nhé.';
+export const TURN_IN_PROGRESS_MESSAGE = 'Câu hỏi trước vẫn đang được trả lời (có thể ở một tab khác). Chờ xong rồi gửi lại nhé.';
+export const SEND_FAILED_MESSAGE = 'Không gửi được câu hỏi, vui lòng thử lại.';
+
+export const SUGGESTED_QUESTIONS = Object.freeze([
+  'Học bổng thạc sĩ ở Nhật cần GPA bao nhiêu?',
+  'Học bổng nào ở Úc còn hạn nộp trong 3 tháng tới?',
+  'Viết bài luận xin học bổng cần chuẩn bị gì?',
+]);
+
+export const SCHOLARSHIP_QUESTIONS = Object.freeze([
+  'Học bổng này cần những giấy tờ gì?',
+  'Hạn nộp và giá trị học bổng là bao nhiêu?',
+  'Mình có đủ điều kiện IELTS và GPA không?',
+]);

@@ -189,6 +189,21 @@ const admin = Object.freeze({
   CREATE_SCHOLARSHIP_FAILED: { statusCode: 500, code: 'CREATE_SCHOLARSHIP_FAILED', message: 'Không thể tạo học bổng' },
 });
 
+// Chatbot RAG (/chatAi) và route nội bộ cho laptop
+const chatAi = Object.freeze({
+  TURN_IN_PROGRESS: { statusCode: 429, code: 'CHAT_TURN_IN_PROGRESS', message: 'Câu hỏi trước của bạn chưa trả lời xong.' },
+  CONVERSATION_NOT_FOUND: { statusCode: 404, code: 'CONVERSATION_NOT_FOUND', message: 'Không tìm thấy hội thoại.' },
+  // Không trả thành response: là lý do chuyển chế độ cơ bản (ghi log) và mã của sự kiện SSE `error` khi laptop mất giữa chừng
+  CHATBOT_OFFLINE: { statusCode: 503, code: 'CHATBOT_OFFLINE', message: 'Trợ lý AI đang tắt.' },
+  CHATBOT_QUEUE_FULL: { statusCode: 503, code: 'CHATBOT_QUEUE_FULL', message: 'Trợ lý AI đang bận, hàng đợi đã đầy.' },
+  CHATBOT_LLM_LIMITED: { statusCode: 503, code: 'CHATBOT_LLM_LIMITED', message: 'Trợ lý AI tạm hết hạn mức.' },
+  STREAM_FAILED: { statusCode: 500, code: 'CHAT_STREAM_FAILED', message: 'Lỗi khi lưu hoặc gửi câu trả lời.' },
+});
+
+const internal = Object.freeze({
+  KEY_INVALID: { statusCode: 401, code: 'INTERNAL_KEY_INVALID', message: 'Thiếu hoặc sai khóa nội bộ.' },
+});
+
 /**
  * AppError — lỗi nghiệp vụ của ứng dụng (isOperational = true), được `appError` ở errorHandle.controller đổi thành response.
  * Chỉ một cách tạo: truyền định nghĩa dựng sẵn ở file này, không tự gõ chữ hay mã ở nơi ném lỗi.
@@ -209,4 +224,4 @@ class AppError extends Error {
 }
 
 // AppError cần `new` ở mọi nơi nên xuất theo tên (ngoại lệ của quy ước "chỉ export default bản dùng chung")
-export { authorization, common, postgres, multer, cv, application, scholarship, saved, notification, channel, alert, document, upload, health, profile, recommend, admin, AppError };
+export { authorization, common, postgres, multer, cv, application, scholarship, saved, notification, channel, alert, document, upload, health, profile, recommend, admin, chatAi, internal, AppError };

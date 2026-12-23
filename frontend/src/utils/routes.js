@@ -25,6 +25,8 @@ export const ROUTES = Object.freeze({
   deadlines: '/deadlines',
   recommend: '/recommend',
   chat: '/chat',
+  // Hội thoại mới gắn một học bổng ("Hỏi về học bổng này" ở trang chi tiết); id là UUID
+  chatAboutScholarship: (scholarshipId) => `/chat?scholarshipId=${encodeURIComponent(scholarshipId)}`,
   scholarships: '/scholarships',
   scholarshipDetail: (itemOrSlug) => {
     if (!itemOrSlug) return '/scholarships';

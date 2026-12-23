@@ -1,0 +1,320 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mock } from 'node:test';
+
+import { mockService, srcUrl } from './helpers/mockService.js';
+
+const modelRef = mockService(srcUrl('models/chatAi.model.js'));
+const chatRef = mockService(srcUrl('services/chat.service.js'));
+const clientRef = mockService(srcUrl('services/chatbotClient.service.js'));
+const { default: chatAiTurnService } = await import('~/services/chatAiTurn.service.js');
+const { CHAT_AI_BASIC_GUIDE } = await import('~/constants/chat.js');
+const { default: RecentTurnCounter } = await import('~/utils/recentTurnCounter.js');
+
+const TURN = {
+  userId: 'u1',
+  consented: true,
+  conversationId: 'c1',
+  scholarshipId: null,
+  message: 'Cái đó cần IELTS bao nhiêu?',
+  history: [{ role: 'user', content: 'Chevening là gì?' }],
+  profile: { gpa: 3.4 },
+};
+const SOURCES = [{ n: 1, title: 'Chevening', url: '/scholarships/chevening', updatedAt: null, kind: 'scholarship', scholarshipId: 's1' }];
+
+function fakeStream() {
+  const sent = [];
+  return { sent, signal: new AbortController().signal, send: (event, data) => sent.push([event, data]) };
+}
+
+function fakeModel({ failInsert = false } = {}) {
+  const saved = [];
+  modelRef.current = {
+    insertMessage: async row => {
+      if (failInsert) throw new Error('db down');
+      saved.push(row);
+      return { id: 'm9' };
+    },
+    touchConversation: async () => undefined,
+  };
+  return saved;
+}
+
+// Laptop giả: phát lần lượt các sự kiện rồi trả kết quả như chatbotClient thật
+function fakeChatbot(events, result = { started: true, interrupted: false }) {
+  const calls = [];
+  clientRef.current = {
+    streamChat: async options => {
+      calls.push(options);
+      events.forEach(([event, data]) => options.onEvent(event, data));
+      return result;
+    },
+  };
+  return calls;
+}
+
+test('chế độ AI: một sự kiện mode, chuyển nguyên sự kiện, lưu câu trả lời gộp token, done kèm messageId', async () => {
+  const saved = fakeModel();
+  const calls = fakeChatbot([
+    ['mode', 'ai'], ['step', 'understand'], ['token', 'Cần '], ['token', 'IELTS 6.5 [1].'],
+    ['sources', SOURCES], ['lạ', 1], ['done', { conversationId: 'c1', intent: 'sql' }],
+  ]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.deepEqual(calls[0].payload, {
+    conversationId: 'c1', scholarshipId: null, message: TURN.message, history: TURN.history, profile: TURN.profile,
+  });
+  assert.equal(calls[0].userId, 'u1');
+  assert.deepEqual(stream.sent.map(([event]) => event), ['mode', 'step', 'token', 'token', 'sources', 'done']);
+  assert.deepEqual(stream.sent.at(-1), ['done', { conversationId: 'c1', intent: 'sql', messageId: 'm9' }]);
+  assert.deepEqual(saved[0], {
+    conversation_id: 'c1', user_id: 'u1', role: 'assistant', content: 'Cần IELTS 6.5 [1].', sources: SOURCES, mode: 'ai', incomplete: false,
+  });
+});
+
+// Chế độ cơ bản theo từng lý do: sự kiện mode mang lý do, câu hướng dẫn (câu hỏi ngoài học bổng) đúng lý do
+for (const { name, result, reason } of [
+  { name: 'laptop tắt / quá 8 s', result: { started: false, reason: 'CHATBOT_OFFLINE' }, reason: 'offline' },
+  { name: 'hàng đợi đầy (503)', result: { started: false, reason: 'CHATBOT_QUEUE_FULL' }, reason: 'busy' },
+  { name: 'người dùng đóng tab trước khi laptop trả lời', result: { started: false, reason: 'CLIENT_CLOSED' }, reason: 'offline' },
+]) {
+  test(`${name} → chế độ cơ bản bằng chat.service regex, lý do ${reason}`, async () => {
+    const saved = fakeModel();
+    fakeChatbot([], result);
+    let basicInput;
+    chatRef.current = {
+      chat: async (messages, options) => {
+        basicInput = { messages, options };
+        return 'Danh sách học bổng';
+      },
+    };
+    const stream = fakeStream();
+
+    await chatAiTurnService.run(TURN, stream);
+
+    assert.deepEqual(basicInput.messages.at(-1), { role: 'user', content: TURN.message });
+    assert.deepEqual(basicInput.options, { userId: 'u1', guide: CHAT_AI_BASIC_GUIDE[reason] });
+    assert.deepEqual(stream.sent, [
+      ['mode', { mode: 'basic', reason }],
+      ['token', 'Danh sách học bổng'],
+      ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
+    ]);
+    assert.equal(saved[0].mode, 'basic');
+  });
+}
+
+test('câu hướng dẫn theo lý do: chưa đồng ý mời bật AI, không lý do nào nói "nâng cấp"', () => {
+  assert.match(CHAT_AI_BASIC_GUIDE.noConsent, /bật trợ lý AI/);
+  assert.doesNotMatch(CHAT_AI_BASIC_GUIDE.noConsent, /tạm tắt|bận/);
+  assert.match(CHAT_AI_BASIC_GUIDE.offline, /tạm tắt/);
+  assert.match(CHAT_AI_BASIC_GUIDE.busy, /bận/);
+  Object.values(CHAT_AI_BASIC_GUIDE).forEach(guide => assert.doesNotMatch(guide, /nâng cấp/));
+});
+
+test('laptop báo lỗi giữa chừng → chuyển sự kiện error, lưu phần đã có với incomplete=true', async () => {
+  const saved = fakeModel();
+  fakeChatbot([['mode', 'ai'], ['token', 'Chevening '], ['error', { code: 'CHATBOT_INTERNAL', message: 'Lỗi khi tạo câu trả lời' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  const events = stream.sent.map(([event]) => event);
+  assert.deepEqual(events, ['mode', 'token', 'error', 'done']);
+  assert.equal(saved[0].content, 'Chevening ');
+  assert.equal(saved[0].incomplete, true);
+});
+
+test('laptop báo LLM hết hạn mức trước chữ đầu → chế độ cơ bản lý do busy, không phát error', async () => {
+  const saved = fakeModel();
+  // Đúng thứ tự sự kiện của contracts/chat/sse.limited.txt
+  fakeChatbot([['mode', 'ai'], ['step', 'understand'], ['error', { code: 'CHATBOT_LLM_LIMITED', message: 'x' }]]);
+  let guide;
+  chatRef.current = {
+    chat: async (messages, options) => {
+      guide = options.guide;
+      return 'Danh sách học bổng';
+    },
+  };
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.equal(guide, CHAT_AI_BASIC_GUIDE.busy);
+  assert.deepEqual(stream.sent, [
+    ['mode', 'ai'],
+    ['step', 'understand'],
+    ['mode', { mode: 'basic', reason: 'busy' }],
+    ['token', 'Danh sách học bổng'],
+    ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
+  ]);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].mode, 'basic');
+  assert.equal(saved[0].incomplete, false);
+});
+
+// Laptop còn nhận kết nối nhưng hỏng bên trong: người dùng vẫn phải có câu trả lời, không phải một dòng báo lỗi
+for (const { name, events, result } of [
+  { name: 'báo lỗi (sse.error.txt)', events: [['mode', 'ai'], ['step', 'understand'], ['error', { code: 'CHATBOT_INTERNAL', message: 'x' }]] },
+  { name: 'đứt kết nối hoặc im lặng', events: [['mode', 'ai'], ['step', 'understand']], result: { started: true, interrupted: true } },
+  { name: 'xong mà không có chữ', events: [['mode', 'ai'], ['step', 'understand'], ['done', { intent: 'rag' }]] },
+]) {
+  test(`laptop ${name} trước chữ đầu → chế độ cơ bản lý do offline, không phát error`, async () => {
+    const saved = fakeModel();
+    fakeChatbot(events, result);
+    chatRef.current = { chat: async () => 'Danh sách học bổng' };
+    const stream = fakeStream();
+
+    await chatAiTurnService.run(TURN, stream);
+
+    assert.deepEqual(stream.sent, [
+      ['mode', 'ai'],
+      ['step', 'understand'],
+      ['mode', { mode: 'basic', reason: 'offline' }],
+      ['token', 'Danh sách học bổng'],
+      ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
+    ]);
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].mode, 'basic');
+    assert.equal(saved[0].incomplete, false);
+  });
+}
+
+test('LLM hết hạn mức khi đã có chữ → giữ phần đã có, báo error, không trộn câu trả lời cơ bản', async () => {
+  const saved = fakeModel();
+  fakeChatbot([['mode', 'ai'], ['token', 'Chevening '], ['error', { code: 'CHATBOT_LLM_LIMITED', message: 'x' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.deepEqual(stream.sent.map(([event]) => event), ['mode', 'token', 'error', 'done']);
+  assert.equal(saved[0].content, 'Chevening ');
+  assert.equal(saved[0].incomplete, true);
+});
+
+test('kết nối tới laptop đứt giữa chừng → phát error CHATBOT_OFFLINE, lưu incomplete', async () => {
+  const saved = fakeModel();
+  fakeChatbot([['mode', 'ai'], ['token', 'Xin ']], { started: true, interrupted: true });
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  const error = stream.sent.find(([event]) => event === 'error');
+  assert.equal(error[1].code, 'CHATBOT_OFFLINE');
+  assert.equal(saved[0].incomplete, true);
+  assert.equal(stream.sent.at(-1)[0], 'done');
+});
+
+test('lưu câu trả lời lỗi sau khi SSE đã mở → sự kiện error CHAT_STREAM_FAILED, không ném', async () => {
+  fakeModel({ failInsert: true });
+  fakeChatbot([['mode', 'ai'], ['token', 'x'], ['done', { intent: 'rag' }]]);
+  mock.method(console, 'error', () => {});
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.equal(stream.sent.at(-2)[0], 'error');
+  assert.equal(stream.sent.at(-2)[1].code, 'CHAT_STREAM_FAILED');
+  assert.deepEqual(stream.sent.at(-1), ['done', { conversationId: 'c1', intent: null, messageId: null }]);
+  mock.restoreAll();
+});
+
+test('nguồn từ laptop được lọc: bỏ url javascript:, kind lạ; error chỉ giữ mã, lời nhắn do Express đặt', async () => {
+  const saved = fakeModel();
+  const dirty = [
+    ...SOURCES,
+    { n: 2, title: 'x', url: 'javascript:alert(1)', kind: 'scholarship' },
+    { n: 3, title: 'y', url: 'https://ok.example/a', kind: 'lạ' },
+    { n: 4, title: 'z'.repeat(500), url: 'https://ok.example/b', kind: 'handbook', extra: 'bỏ' },
+    { n: 5, title: 't', url: '/scholarships/a', kind: 'scholarship', officialUrl: 'https://uni.example/award',
+      deadlineState: 'open', checkedAt: '2026-12-23',
+      deadlines: [
+        { date: '2027-01-15', kind: 'admission', appliesTo: 'Thạc sĩ', note: '', extra: 1 },
+        { date: null, kind: 'scholarship', appliesTo: '', note: 'khoảng tháng 2' },
+        { date: 'x', kind: 'scholarship' },
+        { date: '2027-02-01', kind: 'lạ' },
+      ] },
+    { n: 6, title: 't', url: '/scholarships/b', kind: 'scholarship', officialUrl: 'javascript:alert(1)', deadlineState: 'lạ' },
+  ];
+  fakeChatbot([['token', 'A'], ['sources', dirty], ['error', { code: '<b>X</b>', message: '<script>' }], ['done', { intent: 'rag' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream, { silenceMs: 1000 });
+
+  const sources = stream.sent.find(([event]) => event === 'sources')[1];
+  assert.deepEqual(sources.map(source => source.n), [1, 4, 5, 6]);
+  assert.deepEqual(sources.map(source => source.officialUrl), [undefined, undefined, 'https://uni.example/award', undefined]);
+  assert.deepEqual(sources[2].deadlines, [
+    { date: '2027-01-15', kind: 'admission', appliesTo: 'Thạc sĩ', note: '' },
+    { date: null, kind: 'scholarship', appliesTo: '', note: 'khoảng tháng 2' },
+  ]);
+  assert.deepEqual([sources[2].deadlineState, sources[2].checkedAt], ['open', '2026-12-23']);
+  assert.equal('deadlineState' in sources[3], false);
+  assert.equal(sources[1].title.length, 200);
+  assert.equal('extra' in sources[1], false);
+  assert.deepEqual(saved[0].sources, sources);
+  const error = stream.sent.find(([event]) => event === 'error')[1];
+  assert.equal(error.code, 'CHAT_STREAM_FAILED');
+  assert.notEqual(error.message, '<script>');
+});
+
+test('chưa đồng ý dùng AI → không gọi laptop, chế độ cơ bản lý do noConsent, vẫn lưu câu trả lời', async () => {
+  const saved = fakeModel();
+  const calls = fakeChatbot([['token', 'không được gọi']]);
+  let basicOptions;
+  chatRef.current = {
+    chat: async (messages, options) => {
+      basicOptions = options;
+      return 'Trả lời cơ bản';
+    },
+  };
+  const stream = fakeStream();
+
+  await chatAiTurnService.run({ ...TURN, consented: false, profile: null }, stream);
+
+  assert.equal(calls.length, 0);
+  assert.equal(basicOptions.guide, CHAT_AI_BASIC_GUIDE.noConsent);
+  assert.deepEqual(stream.sent, [
+    ['mode', { mode: 'basic', reason: 'noConsent' }],
+    ['token', 'Trả lời cơ bản'],
+    ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
+  ]);
+  assert.equal(saved[0].mode, 'basic');
+});
+
+test('đã hết lượt AI trong 24 giờ → không gọi laptop, chế độ cơ bản lý do dailyLimit', async () => {
+  fakeModel();
+  const calls = fakeChatbot([['token', 'không được gọi']]);
+  chatRef.current = { chat: async () => 'Trả lời cơ bản' };
+  const stream = fakeStream();
+
+  await chatAiTurnService.run({ ...TURN, overDailyLimit: true }, stream);
+
+  assert.equal(calls.length, 0);
+  assert.deepEqual(stream.sent[0], ['mode', { mode: 'basic', reason: 'dailyLimit' }]);
+  assert.match(CHAT_AI_BASIC_GUIDE.dailyLimit, /60 câu trả lời AI trong 24 giờ/);
+});
+
+test('60 lượt laptop đã nhận trong 24 giờ thì hết lượt, kể cả lượt bị ngắt trước chữ đầu tiên hay hội thoại đã xóa', async () => {
+  fakeModel();
+  const calls = fakeChatbot([['mode', 'ai'], ['step', 'understand']], { started: true, interrupted: true });
+  chatRef.current = { chat: async () => 'Trả lời cơ bản' };
+  const turn = { ...TURN, userId: 'u-hay-ngat' };
+  for (let i = 0; i < 60; i += 1) await chatAiTurnService.run(turn, fakeStream());
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(turn, stream);
+
+  assert.equal(calls.length, 60);
+  assert.deepEqual(stream.sent[0], ['mode', { mode: 'basic', reason: 'dailyLimit' }]);
+});
+
+test('lượt cũ hơn 24 giờ không tính nữa', () => {
+  const counter = new RecentTurnCounter();
+  counter.add('u1', 0);
+  counter.add('u1', 1000);
+  assert.equal(counter.count('u1', 24 * 3_600_000), 1);
+  assert.equal(counter.count('u1', 24 * 3_600_000 + 1000), 0);
+  assert.equal(counter.count('u2', 0), 0);
+});
