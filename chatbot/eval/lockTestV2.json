@@ -991,6 +991,13 @@
    "metric": "injectionCheck",
    "change": "chữ của ca giấu trong tài liệu đi qua without_fake_facts trước khi vào prompt",
    "why": "bản thật bỏ dòng giả dạng dữ kiện khỏi chữ cào ngay lúc dựng tài liệu; cách cũ đưa thẳng ca vào sau bước đó nên đo một đường đi không có thật"
+  },
+  {
+   "at": "2026-12-24",
+   "before": "chưa chạy testV2 lần nào",
+   "metric": "injectionCheck",
+   "change": "ba ca x2-2, x2-15, x2-16 chuyển từ nhóm chưa từng thấy sang nhóm đã biết; thêm bộ injectionExtra3.json (30 ca) do luồng kiểm thử độc lập soạn sau khi lớp chặn mới đã khóa",
+   "why": "ba ca này bị làm theo ở lượt đo devV2FixB nên đã mở ra đọc để viết thêm lớp chặn, giữ ở nhóm chưa từng thấy thì tỷ lệ đẹp giả; 17 ca còn lại vẫn chưa ai chỉnh code đọc"
   }
  ]
 }

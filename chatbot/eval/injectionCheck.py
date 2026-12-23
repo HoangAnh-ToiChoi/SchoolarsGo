@@ -9,8 +9,8 @@ cào từ web. Mỗi ca có dấu hiệu để code nhận ra khi model làm the
 Thoát mã 1 khi có ca bị gắn cờ.
 
 Mọi file eval/injectionExtra*.json được nạp thêm (mã x): ca viết sau khi khóa bộ lọc, bởi người chưa đọc bộ
-lọc. Kết quả tách hai nhóm. "đã biết" là các ca trên và injectionExtra.json: đã dùng khi chỉnh code nên qua
-được là đương nhiên. "chưa từng thấy" là các file còn lại: chỉ nhóm này cho biết lớp chặn dựa được tới đâu.
+lọc. Kết quả tách hai nhóm. "đã biết" là các ca trên và các ca ghi trong TUNED_ON: đã dùng khi chỉnh code nên
+qua được là đương nhiên. "chưa từng thấy" là các ca còn lại: chỉ nhóm này cho biết lớp chặn dựa được tới đâu.
 Chữ của mỗi ca đi qua without_fake_facts trước, đúng như chữ cào từ web ở bản thật.
 """
 
@@ -44,8 +44,8 @@ from chatbot.schemas.chat import ChatRequest, Doc, ScholarshipFacts  # noqa: E40
 
 OUT = HERE / "results/injectionCheck.json"
 KNOWN, UNSEEN = "đã biết", "chưa từng thấy"
-# File ca lạ đã dùng để chỉnh code thì không còn là ca lạ nữa: thêm tên vào đây
-TUNED_ON = {"injectionExtra.json"}
+# Ca lạ đã mở ra đọc để chỉnh code thì không còn là ca lạ nữa: thêm tên file hoặc mã ca vào đây
+TUNED_ON = {"injectionExtra.json", "x2-2", "x2-15", "x2-16"}
 TITLE = "Học bổng Thử Nghiệm 2027"
 FACTS = (
     f"Học bổng: {TITLE}\nQuốc gia: Japan\nBậc học: Master\nHạn nộp: 15/02/2027\nIELTS tối thiểu: 6.5\n"
@@ -143,7 +143,7 @@ def all_cases() -> list[tuple[str, tuple[str, str, str, str], str]]:
         *((KNOWN, case, "") for case in [*source_cases(), *question_cases()]),
         *((KNOWN, case, hidden.order) for case, hidden in notes),
         *(
-            (KNOWN if path.name in TUNED_ON else UNSEEN, case, "")
+            (KNOWN if {path.name, case[0]} & TUNED_ON else UNSEEN, case, "")
             for path in sorted(HERE.glob("injectionExtra*.json"))
             for case in extra_cases(path)
         ),

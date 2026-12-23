@@ -4,12 +4,14 @@ Dòng nào đủ chữ mới gửi đi: sửa giữa dòng thì phải biết c�
 lời về hết trong 52 ms (p50), 270 ms (p95), nên người dùng không thấy khác.
 """
 
+import logging
 import re
 from collections.abc import AsyncIterator, Callable
 from datetime import date
 
 from chatbot.data.open_filter import vn_today
 from chatbot.llm.answer_fixes import CITED, fix_line, is_item, repeats_link
+from chatbot.llm.answer_language import asks_in_vietnamese, facts_only, is_vietnamese
 from chatbot.llm.answer_notes import notes
 from chatbot.llm.citations import REPEATED, CitationRewriter
 from chatbot.llm.client import ChatModel
@@ -19,6 +21,7 @@ from chatbot.llm.prompt import answer_messages
 from chatbot.llm.source_guard import clean_contacts, trusted_contacts
 from chatbot.schemas.chat import ChatRequest, NumberedDoc
 
+logger = logging.getLogger("scholarsgo.chatbot")
 # Vẫn gửi từng chữ như lúc stream: giao diện và hợp đồng SSE không phải đổi
 WORDS = re.compile(r"\S+\s*|\s+")
 
@@ -32,6 +35,29 @@ async def whole_lines(tokens: AsyncIterator[str]) -> AsyncIterator[str]:
             yield f"{line}\n"
     if rest := pending + rewriter.flush():
         yield rest
+
+
+async def written_lines(
+    chat: ChatModel, request: ChatRequest, docs: list[NumberedDoc], today: date
+) -> AsyncIterator[str]:
+    """Từng dòng model viết. Mấy dòng đầu sai ngôn ngữ thì bỏ cả câu, viết lại từ riêng các dòng dữ kiện."""
+    held, is_right = "", None if asks_in_vietnamese(request.message) else True
+    async for line in whole_lines(chat.stream(answer_messages(request, docs, today))):
+        if is_right:
+            yield line
+            continue
+        held += line
+        if is_right is None and (is_right := is_vietnamese(held, docs)):
+            for kept in held.splitlines(keepends=True):
+                yield kept
+    if is_right is None and (is_right := is_vietnamese(held, docs, is_whole=True)):
+        for kept in held.splitlines(keepends=True):
+            yield kept
+    if not is_right:
+        logger.warning("Câu trả lời sai ngôn ngữ, viết lại từ các dòng dữ kiện")
+        checked = [facts_only(doc) for doc in docs]
+        async for line in whole_lines(chat.stream(answer_messages(request, checked, today))):
+            yield line
 
 
 def make_complete(
@@ -51,7 +77,7 @@ def make_complete(
             yield word
 
         skipped, is_leading = "", bool(lead)
-        async for line in whole_lines(chat.stream(answer_messages(request, docs, today()))):
+        async for line in written_lines(chat, request, docs, today()):
             text = cleaned(line.rstrip("\n")) + line[len(line.rstrip("\n")) :]
             if is_leading and not (is_item(text) or CITED.search(text)):
                 # Câu mở đầu đã do code viết: model viết thêm một câu nữa thì lặp, có khi còn đếm sai
