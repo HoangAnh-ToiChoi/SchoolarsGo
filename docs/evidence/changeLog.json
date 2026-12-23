@@ -1456,7 +1456,7 @@
   "phase": "phan3Benchmark"
  },
  {
-  "ngayGio": "23/12/2026 10:42–10:48",
+  "ngayGio": "23/12/2026 10:44",
   "giaiDoan": "Tiền xử lý",
   "thayDoi": "Sửa cách in số tiền lớn trong dòng Thông tin chính",
   "lyDo": "Người soạn câu đo thấy 1.000.000 KRW bị in thành 1e+06 KRW",
