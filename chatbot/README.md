@@ -118,7 +118,7 @@ Chữ ký: header `x-timestamp` (giây Unix), `x-user-id`, `x-signature` = hex H
 | 413 `PAYLOAD_TOO_LARGE` | body > 64 KB |
 | 503 `CHATBOT_QUEUE_FULL` | 1 đang chạy + 3 đang chờ: Express chuyển chế độ cơ bản |
 
-Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", message }` (`sse.error.txt`). LLM hết hạn mức trước chữ đầu tiên: `{ code: "CHATBOT_LLM_LIMITED" }` (`sse.limited.txt`), Express bỏ lượt AI đó và trả lời bằng chế độ cơ bản. `sse.basic.txt` là mẫu Express tự phát ở chế độ cơ bản, chatbot không phát.
+Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", message }` (`sse.error.txt`). LLM hết hạn mức trước chữ đầu tiên: `{ code: "CHATBOT_LLM_LIMITED" }` (`sse.limited.txt`), Express bỏ lượt AI đó và trả lời bằng chế độ cơ bản. `sse.basic.txt` là mẫu Express tự phát ở chế độ cơ bản, chatbot không phát. Đang làm mà chưa có sự kiện mới thì cứ 2 s chatbot gửi một dòng chú thích `: ping` (chuẩn SSE, bên đọc bỏ qua): Express coi 8 s không nhận được gì là laptop đã mất, nên bản chatbot có ping phải chạy trước bản Express này.
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|

@@ -10,7 +10,7 @@ from starlette.background import BackgroundTask
 
 from chatbot.api.auth import check_signature_headers, verify_signature
 from chatbot.api.errors import ApiError, register_errors
-from chatbot.api.sse import format_sse
+from chatbot.api.sse import format_sse, with_pings
 from chatbot.config.settings import Settings, get_settings, require
 from chatbot.factory import make_chat_deps
 from chatbot.graph.build import build_graph, stream_events
@@ -122,7 +122,7 @@ def create_app(
         logger.info("chat queue=%d", len(queue))
         # Trả vé cả ở tác vụ nền: client ngắt trước khi stream bắt đầu thì finally của chat_stream không chạy
         return StreamingResponse(
-            chat_stream(body, ticket),
+            with_pings(chat_stream(body, ticket)),
             media_type="text/event-stream",
             headers=SSE_HEADERS,
             background=BackgroundTask(queue.leave, ticket),
