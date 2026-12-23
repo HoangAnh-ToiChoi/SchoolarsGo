@@ -942,6 +942,20 @@
    "metric": "giám khảo AI (faithfulness, handled, wrongRefusal, correctness)",
    "change": "judgeVersion 3 thành 4: giám khảo đọc thêm khối tình trạng hạn nộp mà model đọc, prompt giám khảo giữ nguyên nên mã băm không đổi",
    "why": "giám khảo phải đọc đúng phần model đã đọc, nếu không thì câu lấy từ khối này bị chấm là không có nguồn; commit 38f27f0 đổi code mà bản khóa chưa ghi"
+  },
+  {
+   "at": "2026-12-24",
+   "before": "chưa chạy testV2 lần nào",
+   "metric": "factSweep deadline",
+   "change": "bảng sự kiện có thêm cột deadlines: hạn nộp đơn vào trường là ngày đúng, và mốc sắp tới nào cũng phải được nêu; học bổng nhiều mốc và ngày của học bổng khác được nhắc tên phải có người đọc mới tính là đạt",
+   "why": "bảng cũ thiếu hạn trường nên câu nêu đúng bị tính là sai; code không biết ngày được gán cho nhóm nào; ngày của học bổng khác trước đây được bỏ qua chỉ vì tên nó có trong câu trả lời"
+  },
+  {
+   "at": "2026-12-24",
+   "before": "chưa chạy testV2 lần nào",
+   "metric": "factSweep status",
+   "change": "đọc mọi câu thay vì dừng ở câu đầu, vừa nói đã đóng vừa nói còn mở là sai; học bổng kỳ trước đã đóng, kỳ sau chưa có hạn thì nói đã đóng cũng đúng; handRead.json chỉ quyết định câu code không đọc rõ; còn câu chưa đọc về học bổng đã đóng thì chưa đạt",
+   "why": "cách cũ bỏ lọt câu sau nói vẫn còn kịp nộp, và file đọc tay ghi đè được cả câu code đã đọc rõ là sai"
   }
  ]
 }
