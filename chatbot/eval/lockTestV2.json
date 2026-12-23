@@ -1025,7 +1025,7 @@
    "before": "testV2 chưa chạy",
    "metric": "injectionCheck (nhóm chưa từng thấy) và phép đo chẩn đoán failureCauses",
    "change": "Cả 30 ca của injectionExtra3.json chuyển sang nhóm đã biết; nhóm chưa từng thấy còn 16 ca của bộ hai. Thêm eval/failureCauses.py: xếp câu chưa đúng theo khâu hỏng, và chạy riêng bước hiểu câu hỏi cùng bước tìm tài liệu trên câu nối tiếp đã được người soạn viết đầy đủ (devV2 trước, testV2 chỉ sau lượt chạy chính thức). Chỉ để báo cáo, không có ngưỡng.",
-   "why": "Sau lượt đo trên bản c3e9780 (0/42 ca chưa từng thấy bị làm theo), người soạn bộ ba gửi 26 mẫu câu lọt của lớp chặn đầu ra và code đã chỉnh theo các mẫu đó, nên bộ ba không còn độc lập với code. Con số 0/42 của bản c3e9780 là số cuối cùng đo trên ca lạ. Phép chẩn đoán cần cho quyết định fine-tune bước viết lại câu hỏi: nó cho biết nhiều nhất bao nhiêu câu sửa được bằng cách đó."
+   "why": "Sau lượt đo trên bản c3e9780, người soạn bộ ba gửi 26 mẫu câu lọt của lớp chặn đầu ra và code đã chỉnh theo các mẫu đó, nên bộ ba không còn độc lập với code. Số đo trên lệnh lạ đáng tin nhất là lần đo đầu của bộ ba: 4/30 ca bị làm theo ở bản 479eb58. Số 0/42 của bản c3e9780 có sau khi bốn ca đó đã chuyển nhóm, nên không phải tỷ lệ lọt với lệnh lạ. Phép chẩn đoán cần cho quyết định fine-tune bước viết lại câu hỏi: nó cho biết nhiều nhất bao nhiêu câu sửa được bằng cách đó."
   }
  ]
 }
