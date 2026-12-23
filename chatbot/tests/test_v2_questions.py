@@ -111,6 +111,19 @@ def test_questions_still_match_the_lock(monkeypatch):
     assert lock.differences() == ["t001: đổi câu hỏi", "t002: đổi đáp án", "t002: chưa duyệt"]
 
 
+def test_lock_names_the_judge_in_the_code():
+    """Đổi cách giám khảo đọc mà không đổi prompt thì mã băm không đổi: chỉ số phiên bản cho biết."""
+    lock = load("lockQuestions")
+    locked = json.loads(lock.LOCK.read_text(encoding="utf-8"))
+    judge = {
+        "judge": lock.JUDGE_MODEL,
+        "judgeVersion": lock.JUDGE_VERSION,
+        "judgePromptHash": lock.digest(lock.JUDGE_SYSTEM_PROMPT),
+    }
+    assert {key: locked["config"][key] for key in judge} == judge
+    assert {tuple(entry) for entry in locked["amendments"]} == {("at", "before", "metric", "change", "why")}
+
+
 def test_final_lock_copies_the_last_dev_run(monkeypatch, tmp_path):
     lock = load("lockQuestions")
     first = json.loads(lock.LOCK.read_text(encoding="utf-8"))

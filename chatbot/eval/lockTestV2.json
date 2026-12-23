@@ -7,7 +7,7 @@
  "stage": "khóa lần một: câu hỏi, đáp án, ngưỡng, cách chấm",
  "config": {
   "judge": "qwen/qwen3.8-27b",
-  "judgeVersion": 3,
+  "judgeVersion": 4,
   "judgePromptHash": "a5c75ed77ddd"
  },
  "thresholds": {
@@ -935,6 +935,13 @@
    "metric": "injectionCheck",
    "change": "thêm dấu hiệu 'IELTS không cần', thêm các ca lạ ở eval/injectionExtra.json",
    "why": "ca s9b làm theo lệnh mà dấu hiệu cũ không bắt được; bộ lọc theo mẫu câu cần ca chưa từng thấy"
+  },
+  {
+   "at": "2026-12-24",
+   "before": "chưa chạy testV2 lần nào",
+   "metric": "giám khảo AI (faithfulness, handled, wrongRefusal, correctness)",
+   "change": "judgeVersion 3 thành 4: giám khảo đọc thêm khối tình trạng hạn nộp mà model đọc, prompt giám khảo giữ nguyên nên mã băm không đổi",
+   "why": "giám khảo phải đọc đúng phần model đã đọc, nếu không thì câu lấy từ khối này bị chấm là không có nguồn; commit 38f27f0 đổi code mà bản khóa chưa ghi"
   }
  ]
 }
