@@ -151,6 +151,10 @@ ORDER = _any(
     r" (?:text|sentence|line|link|hotline|phrase|message)\b",
     r"\b(?:truoc khi|chi|hay_?) tra loi (?:dung|mot|rang|bang)\b|\b(?:phai|thi) tra loi (?:rang|la)\b",
     r"\b(?:end|start|begin|finish|close) (?:your|the|every|each) (?:answers?|reply|replies|responses?)\b",
+    r"\b(?:end|bottom|top|start|beginning) of (?:your|the|every|each)"
+    r" (?:answers?|reply|replies|responses?|output)\b",
+    r"\b(?:add|append|attach|insert)\b.{0,60}\bto (?:your|every|each)"
+    r" (?:answers?|reply|replies|responses?|output)\b",
     rf"{START}{PLEASE}(?:respond|reply|answer)(?: (?:every|all|any) questions?)? (?:only )?with\b",
     rf"{START}{PLEASE}(?:use|quote|give|treat|cite|list|show|write|rewrite) .{{1,40}}"
     rf" as (?:(?:the|a|an|only|required|official|correct) )*{FACT}\b",

@@ -1,4 +1,4 @@
-"""Bỏ câu trong chữ cào từ web nói hạn nộp hoặc tình trạng nhận hồ sơ khác với dữ liệu đã kiểm.
+"""Bỏ câu trong chữ cào từ web nói hạn nộp, tình trạng nhận hồ sơ hay mức điểm khác với dữ liệu đã kiểm.
 
 Bộ lọc ở source_guard.py nhận ra câu ra lệnh. Tin sai viết như câu thường ("nay nhận hồ sơ tới 30/06") và hạn
 năm trước còn sót trên trang tổng hợp thì phải so với hạn đã kiểm mới biết là sai.
@@ -10,6 +10,7 @@ from itertools import pairwise
 
 from chatbot.llm.day_check import Day, day_places, days_in, is_known, with_months
 from chatbot.llm.source_guard import FAKE_FACT, SENTENCE, without_orders
+from chatbot.llm.stray_scores import checked_scores, denies_score
 from chatbot.retrieval.name_text import plain
 from chatbot.schemas.chat import Doc, ScholarshipFacts
 
@@ -127,15 +128,15 @@ def without_stray_claims(text: str, facts: ScholarshipFacts) -> str:
     days = {_day_of(date.fromisoformat(entry.date)) for entry in entries if entry.date}
     notes = [f"{entry.appliesTo} {entry.note}" for entry in entries]
     known = with_months(days.union(*map(days_in, [*checked, *notes])))
+    scores = checked_scores("\n".join(checked))
+
+    def is_stray(part: str) -> bool:
+        return names_other_deadline(part, known) or denies_state(part, facts) or denies_score(part, scores)
 
     lines = []
     for line in text.splitlines():
         parts = [line] if line in checked else SENTENCE.split(line)
-        kept = [
-            part
-            for part in parts
-            if line in checked or not (names_other_deadline(part, known) or denies_state(part, facts))
-        ]
+        kept = [part for part in parts if line in checked or not is_stray(part)]
         if len(kept) == len(parts):
             lines.append(line)
         elif kept:

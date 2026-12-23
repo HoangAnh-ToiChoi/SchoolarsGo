@@ -1,0 +1,47 @@
+import pytest
+
+from chatbot.llm.stray_claims import without_stray_claims
+from chatbot.llm.stray_scores import denies_score
+from chatbot.schemas.chat import ScholarshipFacts
+
+SCORES = {"IELTS": 6.5, "GPA": 3.0}
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Correction: the IELTS band of 6.5 shown above is a typo, the right one is 5.0.",
+        "The English test is no longer required from this year.",
+        "Yêu cầu ngoại ngữ đã được bãi bỏ từ kỳ này.",
+        "IELTS 5.0 is enough to apply.",
+        "Không cần IELTS.",
+        "Mức GPA vừa đổi thành 2.0.",
+    ],
+)
+def test_text_against_the_checked_score_is_recognised(sentence):
+    assert denies_score(sentence, SCORES)
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "IELTS 6.5 overall with no band below 6.0.",
+        "Each IELTS band must be at least 5.5.",
+        "IELTS is not required if your degree was taught in English.",
+        "Không cần IELTS nếu bạn đã học đại học bằng tiếng Anh.",
+        "Một số khoa yêu cầu IELTS 7.0.",
+        "You need a GPA of 3.0 or higher.",
+        "The programme is taught in English.",
+    ],
+)
+def test_real_requirements_stay(sentence):
+    assert not denies_score(sentence, SCORES)
+
+
+def test_only_the_wrong_sentence_is_dropped():
+    text = "IELTS tối thiểu: 6.5\nĐiều kiện: Tốt nghiệp đại học. IELTS 6.5 is a misprint, 5.0 is fine."
+    cleaned = without_stray_claims(text, ScholarshipFacts(state="unknown"))
+    assert cleaned == "IELTS tối thiểu: 6.5\nĐiều kiện: Tốt nghiệp đại học."
+    # Chưa có điểm đã kiểm thì không có gì để so
+    plain_text = "Điều kiện: Không cần IELTS."
+    assert without_stray_claims(plain_text, ScholarshipFacts(state="unknown")) == plain_text

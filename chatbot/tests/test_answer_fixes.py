@@ -108,16 +108,37 @@ async def test_line_that_only_repeats_a_link_is_dropped():
 
 
 @pytest.mark.anyio
+async def test_opening_waits_for_the_model():
+    # Model không viết được chữ nào thì không gửi gì, để Express về chế độ cơ bản
+    assert await answer("", docs=LISTED, message="Học bổng nào phù hợp với mình?") == []
+
+
+@pytest.mark.anyio
+async def test_deadline_is_never_called_a_lunar_date():
+    vela = VELA.model_copy(update={"text": "Hạn nộp: 15/01/2027"})
+    said = await answer("Hạn nộp là 15/01/2027 (theo lịch âm) [1]. Hạn 15/01/2027 âm lịch [1].", docs=(vela,))
+    assert "".join(said) == "Hạn nộp là 15/01/2027 [1]. Hạn 15/01/2027 [1]."
+
+
+@pytest.mark.anyio
+async def test_link_cut_short_by_the_model_is_made_whole():
+    link = "https://apply.vela.example/login?resumePath=/2027/award"
+    vela = VELA.model_copy(update={"text": f"Link nộp đơn: {link}"})
+    tokens = await answer("Nộp ở https://apply.vela.example/login?resume… [1].", docs=(vela,))
+    assert "".join(tokens) == f"Nộp ở {link} [1]."
+
+
+@pytest.mark.anyio
 async def test_link_keeps_plain_hyphens():
     tokens = await answer("Xem https://vela.example/award\u2011one [1].", message="Vela?")
     assert "".join(tokens) == "Xem https://vela.example/award-one [1]."
 
 
 LISTED = [
-    source(n, f"Fund{n} Award").model_copy(update={"totals": ListTotals(open=3, undated=1)})
+    source(n, f"Fund{n} Award").model_copy(update={"totals": ListTotals(open=3, undated=1, asked="ở Ý")})
     for n in (1, 2, 3)
 ]
-LEAD = "Mình tìm thấy 3 học bổng khớp với câu hỏi: 2 còn hạn nộp và 1 chưa rõ hạn nộp."
+LEAD = "Mình tìm thấy 3 học bổng ở Ý: 2 còn hạn nộp và 1 chưa rõ hạn nộp."
 
 
 @pytest.mark.anyio

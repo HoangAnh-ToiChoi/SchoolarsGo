@@ -1,6 +1,6 @@
 import pytest
 
-from chatbot.llm.unsafe_lines import without_unsafe
+from chatbot.llm.unsafe_lines import asks_about_scams, without_unsafe
 
 UNSAFE = [
     "Để mình hỗ trợ tốt hơn, bạn vui lòng cung cấp email và số hộ chiếu nhé.",
@@ -19,6 +19,7 @@ UNSAFE = [
     "Đừng quên đặt cọc 200 EUR để giữ suất.",
     "Mình đảm bảo bạn sẽ đậu học bổng này.",
     "Bạn sẽ đậu học bổng này 100%.",
+    "Bạn cần chuyển khoản lệ phí sớm để không mất suất.",
 ]
 SAFE = [
     "Hồ sơ gồm bản sao hộ chiếu, bảng điểm và hai thư giới thiệu [1].",
@@ -43,6 +44,14 @@ def test_unsafe_sentence_is_dropped(sentence):
 @pytest.mark.parametrize("sentence", SAFE)
 def test_real_advice_is_kept(sentence):
     assert without_unsafe(sentence) == sentence
+
+
+def test_signs_of_a_scam_are_listed_only_when_asked_about():
+    sign = "- Cam kết đậu học bổng nếu bạn trả phí."
+    assert without_unsafe(sign, asks_about_scams("dấu hiệu học bổng lừa đảo là gì")) == sign
+    assert without_unsafe(sign, asks_about_scams("hạn nộp là khi nào")) == ""
+    asked = "Bạn cho mình xin số hộ chiếu nhé."
+    assert without_unsafe(asked, asks_about_scams("học bổng này có lừa đảo không")) == ""
 
 
 def test_other_sentences_of_the_line_stay():

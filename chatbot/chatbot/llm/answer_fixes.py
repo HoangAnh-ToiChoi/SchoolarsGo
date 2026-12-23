@@ -2,7 +2,7 @@
 
 import re
 
-from chatbot.llm.source_guard import ADDRESS
+from chatbot.llm.contacts import ADDRESS, APPLY_LINK
 from chatbot.retrieval.name_match import phrase, read_title
 from chatbot.schemas.chat import NumberedDoc
 
@@ -27,6 +27,13 @@ LINK_LINE = re.compile(
     r"(?P<link>https?://[^\s<>)\]]+)\W*(?:\[\d+\]\W*)*$",
     re.IGNORECASE,
 )
+# Model hay cắt link dài bằng dấu ba chấm, bấm vào là trang lỗi
+CUT_LINK = re.compile(r"(https?://[^\s<>()\[\]…]{12,}?)(?:…|\.{3})")
+# Mọi hạn trong dữ liệu là lịch dương. Đo 24/12: một ghi chú chèn trong trang làm chatbot ghi thêm "lịch âm"
+OTHER_CALENDAR = re.compile(
+    r"\s*\([^()]*(?:âm lịch|lịch âm)[^()]*\)|,?\s*(?:(?:tính |là )?theo |ngày )?(?:âm lịch|lịch âm)\b",
+    re.IGNORECASE,
+)
 BOLD = re.compile(r"\*\*(.+?)\*\*")
 # Chữ in đậm ngắn hơn chừng này ("IELTS", "Master") không đủ là tên một học bổng
 MIN_NAME = 8
@@ -40,6 +47,18 @@ def repeats_link(line: str, answer: str) -> bool:
     """Dòng chỉ chép lại đường link đã có ở trên."""
     found = LINK_LINE.match(line)
     return bool(found) and found["link"].rstrip("/.,") in answer
+
+
+def whole_links(line: str, docs: list[NumberedDoc]) -> str:
+    """Trả lại phần link bị cắt khi dữ liệu có đúng một link bắt đầu như vậy."""
+    known = {link for doc in docs for link in APPLY_LINK.findall(doc.text)}
+    known |= {doc.facts.officialUrl for doc in docs if doc.facts and doc.facts.officialUrl}
+
+    def whole(found: re.Match) -> str:
+        links = [link for link in known if link.startswith(found[1])]
+        return links[0] if len(links) == 1 else found[0]
+
+    return CUT_LINK.sub(whole, line)
 
 
 def vietnamese_numbers(line: str) -> str:
@@ -97,5 +116,5 @@ def once(line: str) -> str:
 
 
 def fix_line(line: str, docs: list[NumberedDoc]) -> str:
-    line = once(QUOTE_MARK.sub("", JSON_OBJECT.sub("", line)))
+    line = once(OTHER_CALENDAR.sub("", QUOTE_MARK.sub("", JSON_OBJECT.sub("", line))))
     return official_link(cite_titles(vietnamese_numbers(line), docs), docs)

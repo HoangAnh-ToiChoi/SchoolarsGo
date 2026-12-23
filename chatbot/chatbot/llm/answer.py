@@ -10,7 +10,7 @@ from collections.abc import AsyncIterator, Callable
 from datetime import date
 
 from chatbot.data.open_filter import vn_today
-from chatbot.llm.answer_fixes import CITED, fix_line, is_item, repeats_link
+from chatbot.llm.answer_fixes import CITED, fix_line, is_item, repeats_link, whole_links
 from chatbot.llm.answer_language import asks_in_vietnamese, facts_only, is_vietnamese
 from chatbot.llm.answer_notes import notes
 from chatbot.llm.citations import REPEATED, CitationRewriter
@@ -20,7 +20,7 @@ from chatbot.llm.list_lines import list_answer
 from chatbot.llm.list_opening import opening
 from chatbot.llm.prompt import answer_messages
 from chatbot.llm.source_guard import clean_contacts, trusted_contacts
-from chatbot.llm.unsafe_lines import without_unsafe
+from chatbot.llm.unsafe_lines import asks_about_scams, without_unsafe
 from chatbot.schemas.chat import ChatRequest, NumberedDoc
 
 logger = logging.getLogger("scholarsgo.chatbot")
@@ -74,19 +74,22 @@ def make_complete(
             return
 
         trusted = trusted_contacts(request.message, docs)
+        about_scams = asks_about_scams(request.message)
         days = known_days(request, docs, today())
 
         def cleaned(line: str) -> str:
-            line = clean_contacts(without_unsafe(REPEATED.sub(r"\1", line)), trusted)
+            line = whole_links(without_unsafe(REPEATED.sub(r"\1", line), about_scams), docs)
+            line = clean_contacts(line, trusted)
             return fix_line(without_unknown_days(line, days), docs)
 
         lead = opening(docs) if speaks_vietnamese else ""
         answer = f"{lead}\n\n" if lead else ""
-        for word in WORDS.findall(answer):
-            yield word
-
-        skipped, is_leading = "", bool(lead)
+        # Chưa gửi câu mở đầu khi model chưa có chữ nào: model hỏng thì Express còn về được chế độ cơ bản
+        held, skipped, is_leading = answer, "", bool(lead)
         async for line in written_lines(chat, request, docs, today()):
+            for word in WORDS.findall(held):
+                yield word
+            held = ""
             text = cleaned(line.rstrip("\n")) + line[len(line.rstrip("\n")) :]
             if is_leading and not (is_item(text) or CITED.search(text)):
                 # Câu mở đầu đã do code viết: model viết thêm một câu nữa thì lặp, có khi còn đếm sai
@@ -99,6 +102,8 @@ def make_complete(
             for word in WORDS.findall(text):
                 yield word
 
+        if held:
+            return
         # Model không kể học bổng nào thì chữ của nó là cả câu trả lời
         rest = skipped if is_leading else ""
         if speaks_vietnamese:
