@@ -15,7 +15,7 @@ from chatbot.data.prepare import prepare
 from chatbot.data.sync_db import sync_rows
 from chatbot.data.vectors import encode_chunks
 from chatbot.db.versions import create_schema, replace_rows
-from chatbot.enrich.v2rows import flatten, last_deadline, restore_links, to_row, usable
+from chatbot.enrich.v2rows import flatten, key_lines, last_deadline, restore_links, to_row, usable
 from chatbot.retrieval.encoder import MockEncoder
 from chatbot.retrieval.qdrant_store import hybrid_search
 from chatbot.retrieval.sql_tools import run_tool
@@ -253,3 +253,10 @@ def test_versions_live_side_by_side_on_real_postgres(pg_connect, sample_rows):
     finally:
         with pg_connect() as connection:
             connection.execute(f"DROP SCHEMA IF EXISTS {version} CASCADE")
+
+
+@pytest.mark.parametrize(
+    ("value", "shown"), [(1_000_000, "1,000,000 KRW"), (3_200_000.0, "3,200,000 KRW"), (992.5, "992.5 KRW")]
+)
+def test_large_amounts_are_written_in_full(value, shown):
+    assert key_lines({"amounts": [{"value": value, "unit": "KRW"}]})["Giá trị"] == shown

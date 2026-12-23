@@ -54,7 +54,8 @@ def _show_score(item: dict) -> str:
 
 def _show_amount(item: dict) -> str:
     unit = "%" if item["unit"] == "%" else f" {item['unit']}"
-    return f"{item['value']:,g}{unit}{_scope(item.get('appliesTo', ''))}"
+    # ":,g" chỉ giữ 6 chữ số nên 1.000.000 bị in thành 1e+06
+    return f"{item['value']:,.12g}{unit}{_scope(item.get('appliesTo', ''))}"
 
 
 def key_lines(record: dict) -> dict[str, str]:
