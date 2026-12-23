@@ -230,7 +230,7 @@ test('nguồn từ laptop được lọc: bỏ url javascript:, kind lạ; error
   fakeChatbot([['token', 'A'], ['sources', dirty], ['error', { code: '<b>X</b>', message: '<script>' }], ['done', { intent: 'rag' }]]);
   const stream = fakeStream();
 
-  await chatAiTurnService.run(TURN, stream, { firstEventMs: 1000 });
+  await chatAiTurnService.run(TURN, stream, { silenceMs: 1000 });
 
   const sources = stream.sent.find(([event]) => event === 'sources')[1];
   assert.deepEqual(sources.map(source => source.n), [1, 4]);

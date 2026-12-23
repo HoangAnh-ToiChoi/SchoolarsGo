@@ -155,7 +155,7 @@ test('streamChat quá hạn chưa có sự kiện đầu → hủy, chưa bắt 
     res.writeHead(200, { 'content-type': 'text/event-stream' });
   };
 
-  const { result } = await collect({ firstEventMs: 50 });
+  const { result } = await collect({ silenceMs: 50 });
 
   assert.deepEqual(result, { started: false, reason: 'CHATBOT_OFFLINE' });
 });
@@ -192,19 +192,19 @@ test('streamChat kết nối đứt giữa chừng → started + interrupted, gi
   assert.deepEqual(events, [['mode', 'ai'], ['token', 'Xin ']]);
 });
 
-test('streamChat đã bắt đầu rồi im lặng quá stallMs → started + interrupted, không treo', async () => {
+test('streamChat đã bắt đầu rồi không nhận thêm byte nào quá silenceMs → started + interrupted, không treo', async () => {
   handler = (req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     res.write('event: mode\ndata: "ai"\n\n');
   };
 
-  const { result, events } = await collect({ stallMs: 50 });
+  const { result, events } = await collect({ silenceMs: 50 });
 
   assert.deepEqual(result, { started: true, interrupted: true });
   assert.deepEqual(events, [['mode', 'ai']]);
 });
 
-// Lượt chờ 30 s thật bị treo mãi vì bộ nhớ được dọn giữa chừng, lượt chờ 50 ms thì không: phải ép dọn mới bắt được lỗi
+// Đo với hạn chờ 30 s thật thì treo mãi vì bộ nhớ được dọn giữa chừng, 50 ms thì không: phải ép dọn mới bắt được lỗi
 test('streamChat im lặng và bộ nhớ được dọn giữa chừng → vẫn ngắt đúng giờ', { timeout: 5000 }, async () => {
   setFlagsFromString('--expose-gc');
   const collectGarbage = runInNewContext('gc');
@@ -215,12 +215,42 @@ test('streamChat im lặng và bộ nhớ được dọn giữa chừng → vẫ
     setTimeout(collectGarbage, 150);
   };
 
-  const { result } = await collect({ stallMs: 300 });
+  const { result } = await collect({ silenceMs: 300 });
 
   assert.deepEqual(result, { started: true, interrupted: true });
 });
 
-test('streamChat mỗi sự kiện tính lại thời gian im lặng: lượt dài hơn stallMs vẫn chạy hết', async () => {
+// Laptop đang nạp lại model hoặc chờ LLM: chưa có sự kiện mới nhưng vẫn gửi dòng chú thích `: ping`
+function pingHandler({ pings, ending }) {
+  return async (req, res) => {
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    res.write('event: mode\ndata: "ai"\n\n');
+    for (let index = 0; index < pings; index += 1) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      res.write(': ping\n\n');
+    }
+    res.end(ending);
+  };
+}
+
+test('streamChat laptop còn ping → chờ tiếp, ping không thành sự kiện', async () => {
+  handler = pingHandler({ pings: 8, ending: 'event: token\ndata: "x"\n\n' });
+
+  const { result, events } = await collect({ silenceMs: 200 });
+
+  assert.deepEqual(result, { started: true, interrupted: false });
+  assert.deepEqual(events, [['mode', 'ai'], ['token', 'x']]);
+});
+
+test('streamChat còn ping nhưng quá stallMs không có sự kiện mới → started + interrupted', async () => {
+  handler = pingHandler({ pings: 20, ending: '' });
+
+  const { result } = await collect({ silenceMs: 1000, stallMs: 200 });
+
+  assert.deepEqual(result, { started: true, interrupted: true });
+});
+
+test('streamChat mỗi sự kiện tính lại hai hạn chờ: lượt dài hơn vẫn chạy hết', async () => {
   handler = async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     for (let index = 0; index < 5; index += 1) {
@@ -230,7 +260,7 @@ test('streamChat mỗi sự kiện tính lại thời gian im lặng: lượt d�
     res.end();
   };
 
-  const { result, events } = await collect({ stallMs: 200 });
+  const { result, events } = await collect({ silenceMs: 200, stallMs: 200 });
 
   assert.deepEqual(result, { started: true, interrupted: false });
   assert.equal(events.length, 5);

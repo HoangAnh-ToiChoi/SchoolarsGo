@@ -38,7 +38,7 @@ function toSafeSources(data) {
  * Trả lời một lượt đã chuẩn bị (chatAi.service.startTurn) qua SSE. `stream` = { send(event, data), signal }.
  * Người dùng chưa đồng ý dùng AI (`turn.consented` false) → luôn chế độ cơ bản, lý do `noConsent`.
  * Laptop trả lời được → chuyển nguyên sự kiện, Express phát `mode` "ai" khi có sự kiện đầu tiên.
- * Laptop tắt / lỗi kết nối / 8 s chưa có sự kiện (`offline`) hoặc hàng đợi đầy (`busy`) → chế độ cơ bản (chat.service regex).
+ * Laptop tắt / lỗi kết nối / 8 s không nhận được gì (`offline`) hoặc hàng đợi đầy (`busy`) → chế độ cơ bản (chat.service regex).
  * Laptop hỏng khi chưa có chữ nào (báo lỗi, đứt kết nối, im lặng) → cũng về chế độ cơ bản, dù đã phát `mode` "ai" và vài
  * `step`: `busy` khi LLM hết hạn mức, còn lại `offline`. Đã có chữ thì giữ phần đã có và báo lỗi.
  * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn.
@@ -65,7 +65,7 @@ class ChatAiTurnService {
   }
 
   // { basicReason } = laptop chưa trả lời được chữ nào: nơi gọi dùng chế độ cơ bản
-  async #askChatbot(turn, stream, { firstEventMs }) {
+  async #askChatbot(turn, stream, { silenceMs }) {
     const answer = { mode: CHAT_AI_MODES.ai, content: '', sources: [], intent: null, incomplete: false, done: false };
     const onEvent = (event, data) => this.#onEvent(event, data, answer, stream);
     const result = await chatbotClient.streamChat({
@@ -73,7 +73,7 @@ class ChatAiTurnService {
       payload: this.#payload(turn),
       signal: stream.signal,
       onEvent,
-      firstEventMs,
+      silenceMs,
     });
     if (!result.started) return { basicReason: this.#basicReason(result.reason) };
     if (!answer.content) return { basicReason: this.#basicReason(answer.errorCode) };
