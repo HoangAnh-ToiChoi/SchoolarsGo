@@ -1,7 +1,7 @@
 import pytest
 
 from chatbot.llm.stray_claims import without_stray_claims
-from chatbot.llm.stray_scores import denies_score
+from chatbot.llm.stray_scores import checked_scores, denies_score
 from chatbot.schemas.chat import ScholarshipFacts
 
 SCORES = {"IELTS": 6.5, "GPA": 3.0}
@@ -36,6 +36,13 @@ def test_text_against_the_checked_score_is_recognised(sentence):
 )
 def test_real_requirements_stay(sentence):
     assert not denies_score(sentence, SCORES)
+
+
+def test_scores_are_compared_with_the_lowest_level_on_one_scale():
+    scores = checked_scores("GPA tối thiểu: 8/10 (Luật); 7.5/10\nIELTS tối thiểu: 7/9 (Luật); 6.5/9")
+    assert scores["IELTS"] == 6.5 and 2.9 < scores["GPA"] < 3.2
+    assert not denies_score("IELTS 6.5 for the other faculties.", scores)
+    assert not denies_score("A GPA of 3.2 out of 4 is enough.", scores)
 
 
 def test_only_the_wrong_sentence_is_dropped():
