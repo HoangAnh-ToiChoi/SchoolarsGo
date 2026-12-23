@@ -23,7 +23,7 @@ Nguồn: issue #58 (phần Realtime) · `docs/websocket/` · migration `010_real
 
 ## Hiện trạng
 
-- FE nối Supabase Realtime bằng anon key (`frontend/src/utils/realtime.js`), nghe kênh `user:<users.realtime_topic>`.
+- FE nối Supabase Realtime bằng anon key (`ScholarGo-ui/src/utils/realtime.js`), nghe kênh `user:<users.realtime_topic>`.
 - Tên kênh lấy qua `GET /notifications/channel` (`notification.service.getChannel`).
 - Trigger phát bằng `realtime.send(..., false)`, tức kênh public. Kênh `scholarships` cũng public.
 - PR 2 (auth) đã xong: `auth` kiểm phiên mỗi request, nên route cấp vé chỉ cần gắn `auth`, **không cần** `requireActive` riêng.
@@ -32,7 +32,7 @@ Nguồn: issue #58 (phần Realtime) · `docs/websocket/` · migration `010_real
 
 BE phát cho FE một **vé** `{ topic, token, expires_at }` qua một endpoint duy nhất. FE chỉ truyền vé vào hook, còn `setAuth`, `private: true` và xin vé mới đều giấu bên trong.
 
-`backend/src/channels/` là **khối tự chứa** (như `ingestion/`): mọi thứ về kênh nằm ở đây, BE chính chỉ gọi qua `channels/index.js`. Bên trong vẫn giữ 3 lớp.
+`ScholarGo-api/src/channels/` là **khối tự chứa** (như `ingestion/`): mọi thứ về kênh nằm ở đây, BE chính chỉ gọi qua `channels/index.js`. Bên trong vẫn giữ 3 lớp.
 
 ```
 Lan mở app → FE xin vé: GET /channels/user (cookie, auth kiểm phiên)
@@ -60,7 +60,7 @@ Quy tắc ranh giới: BE chính gọi `channels/index.js` thì được; `chann
 ## Cấu trúc thư mục
 
 ```
-backend/src/
+ScholarGo-api/src/
   channels/                          ★ khối tự chứa, đọc index.js trước
     index.js                         ★ cửa duy nhất: issueTicket(userId)
     services/ticket.service.js       ★ issue(userId) → { topic, token, expires_at }; tự ký ES256 (không nhờ token.service của BE chính)
@@ -76,11 +76,11 @@ backend/src/
   configs/supabase.js                ✎ + getRealtimeSigningKey() → { privateKey, keyId } hoặc null (thiếu thì không throw)
   constants/errors.js                ✎ nhóm channel: CHANNEL_NOT_FOUND (chuyển từ notification)
   docs/swagger/channels.paths.js     ★
-docs/realtimeChannels/022_realtimePrivateChannels.sql        ★ chưa nằm trong backend/scripts/migrations/ (xem "Thứ tự triển khai")
-backend/tests/contracts/channel.service.contract.test.js     ★
-backend/.env.local.example, .env.production.example          ✎ + REALTIME_SIGNING_PRIVATE_KEY (PEM, xuống dòng viết \n), REALTIME_SIGNING_KEY_ID
+docs/realtimeChannels/022_realtimePrivateChannels.sql        ★ chưa nằm trong ScholarGo-api/scripts/migrations/ (xem "Thứ tự triển khai")
+ScholarGo-api/tests/contracts/channel.service.contract.test.js     ★
+ScholarGo-api/.env.local.example, .env.production.example          ✎ + REALTIME_SIGNING_PRIVATE_KEY (PEM, xuống dòng viết \n), REALTIME_SIGNING_KEY_ID
 
-frontend/src/
+ScholarGo-ui/src/
   services/channel.service.js        ★ getUser: () => api.get('/channels/user')
   hooks/useUserChannel.js            ★ query vé, refetchInterval = expires_at − khoảng an toàn
   hooks/useRealtimeSignal.js         ✎ nhận ticket { topic, token? } thay vì topic
@@ -114,7 +114,7 @@ Trạng thái (03/12/2026): bước 1 và 2 đã làm trên máy (chưa commit),
 
 1. ✅ BE: `/channels/user`, khối `channels/`, `aud` riêng; **đã gỡ** `/notifications/channel`.
 2. ✅ FE: `useUserChannel`, `useRealtimeSignal` nhận vé; đã bỏ `getChannel`.
-3. ⏳ Migration 022: file nằm ở `docs/realtimeChannels/022_realtimePrivateChannels.sql`, **cố ý ngoài** `backend/scripts/migrations/` vì railway tự chạy migration trước mỗi lần deploy (`--if-auto`). Chỉ chuyển vào thư mục migration (PR riêng) sau khi BE có khóa ký, khóa công khai đã nhập vào Supabase và FE mới đã lên. Bật kênh private trước thì FE cũ, chỉ có anon key, sẽ mất tín hiệu.
+3. ⏳ Migration 022: file nằm ở `docs/realtimeChannels/022_realtimePrivateChannels.sql`, **cố ý ngoài** `ScholarGo-api/scripts/migrations/` vì railway tự chạy migration trước mỗi lần deploy (`--if-auto`). Chỉ chuyển vào thư mục migration (PR riêng) sau khi BE có khóa ký, khóa công khai đã nhập vào Supabase và FE mới đã lên. Bật kênh private trước thì FE cũ, chỉ có anon key, sẽ mất tín hiệu.
 4. ✅ Kiểm RLS (vé có `role: authenticated` gọi được PostgREST/Storage), đã kiểm 03/12/2026: mọi bảng `public` có `auth_select = false` (Data API đã tắt, RLS bật, chưa có policy); bucket `documents` riêng tư, 0 policy. Khóa riêng ký được mọi claim nên vẫn giữ trong secret store, không commit.
 
 ## Xong khi

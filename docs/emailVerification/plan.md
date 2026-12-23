@@ -20,12 +20,12 @@ Nguồn: issue #58, mục #4 và #7. Hai mục này đi chung: muốn đăng ký
 ## Cấu trúc thư mục
 
 ```
-backend/scripts/migrations/0NN_emailVerification.sql   ★ số kế tiếp sau PR 1 (nếu có)
+ScholarGo-api/scripts/migrations/0NN_emailVerification.sql   ★ số kế tiếp sau PR 1 (nếu có)
     users + email_verified_at TIMESTAMPTZ, verify_token VARCHAR(64), verify_token_expires TIMESTAMPTZ
     index một phần trên verify_token (WHERE verify_token IS NOT NULL), giống reset_token ở 002
     tài khoản cũ: UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL
 
-backend/src/
+ScholarGo-api/src/
   services/auth.service.js          ✎ register: không báo USER_EXISTS, không mở phiên; email có rồi thì gửi mail "đã có tài khoản"
                                        + verifyEmail(token), + resendVerification(email)
                                        login: chưa xác minh → EMAIL_NOT_VERIFIED
@@ -41,10 +41,10 @@ backend/src/
   constants/auth.js                 ✎ + VERIFY_TOKEN_TTL_MS
   constants/errors.js               ✎ + EMAIL_NOT_VERIFIED, INVALID_VERIFY_TOKEN, EXPIRED_VERIFY_TOKEN
   docs/swagger/auth.paths.js        ✎ các route mới, register đổi response
-backend/tests/contracts/auth.service.contract.test.js   ✎ register (mới / đã tồn tại → cùng kết quả), verifyEmail
+ScholarGo-api/tests/contracts/auth.service.contract.test.js   ✎ register (mới / đã tồn tại → cùng kết quả), verifyEmail
                                                            (đúng / sai / hết hạn), login chưa xác minh
 
-frontend/src/
+ScholarGo-ui/src/
   pages/verifyEmail/                ★ trang mới: index.jsx + components/ hooks/ (đọc ?token=, gọi API, báo kết quả)
   pageLoaders.js, App.jsx, utils/routes.js   ✎ đăng ký route /verifyEmail
   pages/register/                   ✎ đăng ký xong hiện màn "Kiểm tra hộp thư", không chuyển vào app

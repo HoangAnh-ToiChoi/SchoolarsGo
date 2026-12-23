@@ -1,6 +1,6 @@
 # Kiến trúc module kéo học bổng
 
-Mã nguồn: `backend/src/ingestion/`. Tiêu chí lọc xem [filterCriteria.md](./filterCriteria.md), nguồn xem [sources.md](./sources.md).
+Mã nguồn: `ScholarGo-api/src/ingestion/`. Tiêu chí lọc xem [filterCriteria.md](./filterCriteria.md), nguồn xem [sources.md](./sources.md).
 
 ## Luồng chạy
 

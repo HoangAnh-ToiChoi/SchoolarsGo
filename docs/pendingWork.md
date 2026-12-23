@@ -48,7 +48,7 @@ Chưa làm theo quyết định ngày 25/11/2026 ("về vấn đề thu hồi kh
 
 Trạng thái 27/11/2026: **#48–#53, #55, #56 đã merge vào `dev`**; #54 (file này), #57, #59 còn mở. `main` chưa nhận các PR này (sau `dev` 46 commit).
 
-**Chạy migration trên production theo thứ tự 009 → 010 → 011, trước khi đưa `dev` sang `main`.** 011 chạy được ngay và nên chạy ngay vì khóa anon đã lộ. Trong `backend/`, trên `dev` mới nhất, `.env.production` trỏ tới DB production:
+**Chạy migration trên production theo thứ tự 009 → 010 → 011, trước khi đưa `dev` sang `main`.** 011 chạy được ngay và nên chạy ngay vì khóa anon đã lộ. Trong `ScholarGo-api/`, trên `dev` mới nhất, `.env.production` trỏ tới DB production:
 
 ```bash
 node scripts/applyMigration.js --file=009_searchIndexes.sql --env=.env.production --allow-remote
@@ -56,9 +56,9 @@ node scripts/applyMigration.js --file=010_realtimeSignals.sql --env=.env.product
 node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.production --allow-remote
 ```
 
-**Đợt 3** (sau Đợt 2): BE xếp chồng `fix/recommendRules` → `refactor/backendConventions` → `fix/aiSafety` (trên `fix/backendHardening`); FE `fix/frontendResilience` (trên `fix/dependencies`). Không có migration. `fix/aiSafety`: `npm ci` trong `backend/` (đổi SDK sang `@google/genai`).
+**Đợt 3** (sau Đợt 2): BE xếp chồng `fix/recommendRules` → `refactor/backendConventions` → `fix/aiSafety` (trên `fix/backendHardening`); FE `fix/frontendResilience` (trên `fix/dependencies`). Không có migration. `fix/aiSafety`: `npm ci` trong `ScholarGo-api/` (đổi SDK sang `@google/genai`).
 
-**Sau khi merge các nhánh Đợt 2** (thứ tự merge: #59 → `fix/schemaBaseline` → `fix/feHelperTests` → `fix/dependencies` → `fix/uploadSafety` / `fix/ingestionGuard` / `fix/backendHardening`), trên production, trong `backend/`:
+**Sau khi merge các nhánh Đợt 2** (thứ tự merge: #59 → `fix/schemaBaseline` → `fix/feHelperTests` → `fix/dependencies` → `fix/uploadSafety` / `fix/ingestionGuard` / `fix/backendHardening`), trên production, trong `ScholarGo-api/`:
 
 1. Kiểm dữ liệu trước (chỉ đọc): `SELECT gpa_scale, count(*) FROM profiles GROUP BY 1` (giá trị khác 4 / 5 / 10 thì PUT /profile có gửi `gpa_scale` sẽ bị 400); `SELECT lower(email), count(*) FROM users GROUP BY 1 HAVING count(*) > 1` (cặp trùng phải gộp tay).
 2. `npm run migrate -- --env=.env.production --allow-remote --dry-run` rồi bỏ `--dry-run`: 013 (bucket `documents` private; báo thiếu quyền `storage.buckets` thì tắt Public trong Dashboard), 014 (khóa học bổng admin đã ẩn), 015 (email chữ thường). **Deploy backend ngay sau đó**: code mới đọc `storage_path`, code cũ mất link tải khi bucket đã private.
@@ -68,7 +68,7 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.production 
 
 | PR | Việc phải làm sau merge |
 |---|---|
-| #48 chat / gợi ý không LLM | `npm install` trong `backend/`. Railway: xóa `GROQ_API_KEY`, `OPENAI_API_KEY`, `ZHIPU_API_KEY` nếu có |
+| #48 chat / gợi ý không LLM | `npm install` trong `ScholarGo-api/`. Railway: xóa `GROQ_API_KEY`, `OPENAI_API_KEY`, `ZHIPU_API_KEY` nếu có |
 | #50 xóa cache khi đổi người dùng | **Thử bằng trình duyệt:** đăng nhập A → `/applications` → đăng xuất → đăng nhập B → không thấy đơn của A. Hết phiên trên bản GitHub Pages phải về `/SchoolarsGo/login` |
 | #51 truy vấn backend | Migration 009 |
 | #52 bundle FE | `npm run build:pages && npx vite preview --mode pages`: menu tài khoản demo hiện ngay, không bị chuyển sang `/login` |
@@ -85,13 +85,13 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.production 
 | Auth | Access token còn dùng được 15 phút sau đăng xuất, khóa tài khoản, hạ quyền (R14) | ✅ đã đổi: `auth` kiểm phiên mỗi request (`feat/authSessionCheck`), đăng xuất, khóa, hạ quyền có hiệu lực ngay | Ghi chú cũ (28/11/2026, giữ độ trễ 15 phút): access token không kiểm DB; refresh kiểm phiên + `is_active` + đọc lại `role`. 3 test tích hợp ghi đúng hành vi này (`fix/aiSafety`). Muốn chặn tức thì thì phải kiểm phiên trong DB mỗi request | — |
 | Auth | Rate limit trong RAM, 4 route auth dùng chung bộ đếm theo IP (R15) | 🟡 chờ merge `fix/backendHardening` | Đã tách bộ đếm từng route, đăng nhập khóa theo IP + email. Còn: store dùng chung khi chạy nhiều instance | 2 |
 | Auth | Email khác chữ hoa thành 2 tài khoản; link reset ghi ra log khi thiếu SMTP (R16) | 🟡 chờ merge `fix/backendHardening` | Email chuẩn hóa ở đầu vào + migration 015; production không log link | 2 |
-| Auth | `scripts/seedAdmin.js` gõ cứng email/mật khẩu admin (repo public), tự nạp `backend/.env`, không chặn host ngoài localhost: chạy nhầm lên production là tạo/nâng quyền admin với mật khẩu ai cũng biết | 🟡 chờ merge `fix/backendHardening` | Đã đọc từ env + rào `--allow-remote`. **Còn: kiểm production không có tài khoản dùng mật khẩu mặc định cũ** (người giữ Supabase) | 2 |
+| Auth | `scripts/seedAdmin.js` gõ cứng email/mật khẩu admin (repo public), tự nạp `ScholarGo-api/.env`, không chặn host ngoài localhost: chạy nhầm lên production là tạo/nâng quyền admin với mật khẩu ai cũng biết | 🟡 chờ merge `fix/backendHardening` | Đã đọc từ env + rào `--allow-remote`. **Còn: kiểm production không có tài khoản dùng mật khẩu mặc định cũ** (người giữ Supabase) | 2 |
 | Dữ liệu | Ràng buộc `role IN ('user','admin')` cho `users` | ❌ | Bỏ khỏi 007 vì `NOT VALID` vẫn kiểm mọi UPDATE. Chạy `SELECT DISTINCT role FROM users` trên production trước, rồi thêm ở migration mới | 2 |
 | Backend | Model bỏ qua `error` của supabase-js: lỗi DB hiện thành 401/404 (R27) | 🟡 chờ merge `fix/backendHardening` (+ document.model ở `fix/uploadSafety`) | 14 chỗ `const { data } = await …` không kiểm `error` (auth.model 5, saved 3, application 2, scholarship 2, document 1, profile 1) | 2 |
 | Backend | Admin: bộ lọc `?status` vô hiệu, thống kê theo trạng thái cũ, tạo học bổng thiếu trường trả 500 (R26) | 🟡 chờ merge `fix/backendHardening` | `admin.validation.js` không có `status` | 2 |
 | Backend | Giới hạn đầu vào (R28) | 🟡 chờ merge `fix/backendHardening` | `notes` max 5000 đã có. Còn: `checklist` không giới hạn số mục/độ dài, `documents_used` không kiểm thuộc người dùng, ứng tuyển học bổng đã tắt | 2 |
 | Backend | Health check không kiểm DB; tắt server chưa trọn (R34) | 🟡 chờ merge `fix/backendHardening` | `app.js` luôn trả ok | 2 |
-| Backend | `process.env` đọc ngoài `configs/` (trái `backend/CLAUDE.md` 4.6) | 🟡 chờ merge `refactor/backendConventions` | `configs/app.config.js`. Còn: `services/storage.service.js` (đã bỏ ở `fix/uploadSafety`, kiểm lại sau khi gộp) | 3 |
+| Backend | `process.env` đọc ngoài `configs/` (trái `ScholarGo-api/CLAUDE.md` 4.6) | 🟡 chờ merge `refactor/backendConventions` | `configs/app.config.js`. Còn: `services/storage.service.js` (đã bỏ ở `fix/uploadSafety`, kiểm lại sau khi gộp) | 3 |
 | Backend / FE | File vượt ngưỡng dòng | 🟡 chờ merge `fix/recommendRules`, `refactor/backendConventions`, `refactor/backendModules`, `refactor/frontendPages` | BE: tách `recommend.service`, `errorHandle.controller`, `swagger.js` 878 dòng → `src/docs/swagger/`, `ingestion/wordpress.js` + `save.js`. FE: `chat` 496→44, `dashboard` 357→33, `admin/scholarships` 304→66, `admin/users` 257→56; khung dùng chung `components/admin/` | 3 |
 | Dữ liệu | Cột thời gian không múi giờ; hạn ISO `Z` lúc 0h VN lệch một ngày (R25, M6) | 🟡 chờ merge `fix/recommendRules` | Admin ghi hạn đổi về ngày VN (`toVnDate`), đếm ngày theo VN. Còn: cột vẫn không `TIMESTAMPTZ`; dữ liệu hạn 2099 cũ: kiểm `count(*) where deadline >= '2090-01-01'` | 1–2 |
 | Dữ liệu | `country` là chuỗi tự do (R22) | ❌ | ISO mới dùng cho `nationality`, `eligible_nationalities` | 3 |
@@ -103,7 +103,7 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.production 
 | FE | ErrorBoundary không gửi Sentry; trang thiếu trạng thái lỗi có nút thử lại (R32) | 🟡 chờ merge `fix/frontendResilience` | Boundary gửi Sentry (che email / SĐT trong message), tự reset khi đổi trang, lỗi tải chunk thì tải lại trang. Còn: trạng thái lỗi + nút thử lại cho trang legacy (recommend, compare, news, dashboard, chat, admin/*); boundary gốc quanh `<Routes>` (lỗi ở header / sidebar hiện trang trắng) | 4 |
 | FE | a11y label của `Input` (R31) | 🟡 | `legacy/Input.jsx` đã gắn `htmlFor` theo `id \|\| name`; chưa kiểm bằng axe; modal admin tự viết | 3 |
 | FE | 16 hàm trong `helpers/` chưa có test (R9 frontendRules); `helpers/` import `../../../utils` vì `node --test` không hiểu `~/` | 🟡 chờ merge | Nhánh `fix/feHelperTests` (loader `testRegister.js`, 50 test mới) | 1 |
-| FE | `frontend/vite.config.js` có 3 lỗi `no-undef` nhưng `npm run lint` chỉ quét `src/` | 🟡 chờ merge `fix/frontendResilience` | Lint quét cả file cấu hình | 3 |
+| FE | `ScholarGo-ui/vite.config.js` có 3 lỗi `no-undef` nhưng `npm run lint` chỉ quét `src/` | 🟡 chờ merge `fix/frontendResilience` | Lint quét cả file cấu hình | 3 |
 | Harness | LAB dựng lại được (`supabase/config.toml`, seed dữ liệu giả, `docs/lab.md`); quy trình release `dev → main` (checklist, tag, smoke test); migration có bảng theo dõi | ❌ | | 1–2 |
 
 **Đã xong sau đợt review 24/11** (không cần làm lại): R02 chat/gợi ý không còn gọi model đã tắt (#48) · R04 trong repo (#56) · R05 (#50) · R10 tìm kiếm có dấu phẩy · R12 chat giới hạn tin nhắn · R13 Sentry không gửi cookie (#49) · R21 lọc GPA/IELTS giữ học bổng không yêu cầu · R23 danh sách quốc gia · R24 không nhắc hạn học bổng đã tắt · M2 một hệ auth · M4 cookie · sentinel 2099 trong code · regex ẩn email trong CV chạy O(n²) (#59).
@@ -145,7 +145,7 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.production 
 - Xét điều kiện (AI gợi ý Phần 2): `scholarships.eligible_nationalities`, `max_age` chỉ admin nhập tay; bộ kéo học bổng không điền nên học bổng kéo về luôn "Chưa rõ" ở hai tiêu chí này (`overall` hiếm khi là `eligible`). Muốn tự điền thì thêm bước trích xuất ở ingestion (chưa làm).
 - Form admin học bổng chưa có ô `min_gpa` / `min_ielts` dù `admin.validation` đã nhận hai trường này.
 - `extractIeltsScore` chỉ nhận "TOEFL iBT 100" / "TOEFL IBT 100": regex bắt buộc chữ `B` nên "TOEFL 100" trả `null`.
-- Danh sách mã ISO 3166-1 nằm ở hai nơi (`backend/src/constants/country.js`, `frontend/src/utils/constants.js`): sửa một bên thì sửa cả bên kia.
+- Danh sách mã ISO 3166-1 nằm ở hai nơi (`ScholarGo-api/src/constants/country.js`, `ScholarGo-ui/src/utils/constants.js`): sửa một bên thì sửa cả bên kia.
 - % hồ sơ hoàn thiện ở FE (7 trường) và độ đầy đủ hồ sơ của gợi ý ở BE (`recommend.service`, ngưỡng 30%) là hai luật khác nhau; chưa thống nhất.
 - Bản demo tính xét điều kiện bằng bản rút gọn ở FE (`utils/demo/evaluateDemoEligibility.js`): đổi luật hoặc chữ ở `eligibility.service` thì sửa cả đây.
 - Đợt B9–B15 (`docs/plans/beRemainingTasks.md`), rà bảo mật: 5 việc còn sót đã làm 2026-12-04 (migration 025):

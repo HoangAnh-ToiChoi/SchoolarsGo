@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Môi trường: mọi file env đều có thể chứa khóa, chỉ commit file mẫu
+.env
+.env.*
+!.env*.example
+
+# Cấu hình riêng của máy và file khóa
+*.local
+*.secret.json
+client_secret_*.json
+*.pem
+*.key
+.railway/
+
+# Build
+dist/
+build/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Test
+coverage/
+
+# Misc
+*.bak
+*.swp

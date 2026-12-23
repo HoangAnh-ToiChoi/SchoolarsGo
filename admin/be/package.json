@@ -1,0 +1,35 @@
+{
+  "name": "scholarsgo-admin-be",
+  "version": "0.1.0",
+  "description": "ScholarsGo Admin API: server riêng của trang quản trị",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon --import ./register.js src/server.js dotenv_config_path=.env.local",
+    "start": "node --import ./register.js src/server.js dotenv_config_path=.env.local",
+    "test:contract": "node --import ./register.js --import ./tests/setupEnv.js --experimental-test-module-mocks --test tests/contracts/*.test.js",
+    "lint": "eslint src/"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@sentry/node": "^10.53.1",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.1.5",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "pg": "^8.20.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "eslint": "^8.56.0",
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

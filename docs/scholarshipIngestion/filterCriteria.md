@@ -12,12 +12,12 @@ Chạy theo hai giai đoạn, chỉ dùng luật chữ (không gọi AI) để t
 - **Giai đoạn 1** (chỉ cần tiêu đề, link, chuyên mục): R5, R6, R1. Chạy trước khi trích xuất thông tin.
 - **Giai đoạn 2** (cần hạn nộp và nội dung đã trích xuất): R2, R3, R4.
 
-Mã nguồn: `backend/src/ingestion/filter.js` (luật và từ khoá nằm cùng file).
+Mã nguồn: `ScholarGo-api/src/ingestion/filter.js` (luật và từ khoá nằm cùng file).
 
 | Mã | Điều kiện loại | Cách kiểm tra |
 |---|---|---|
 | R1 | Không phải học bổng cho sinh viên | (a) Chuyên mục là `jobs`, `internships`, `conferences`, `competitions`, `events`... (b) Tiêu đề chứa `job`, `vacancy`, `hiring`, `conference`, `internship`, `contest`... trừ khi tiêu đề cũng có `scholarship`/`fellowship`/`funded`. (c) **Bài hướng dẫn, danh sách**: "How to apply...", "Top 10...", "8 Asian Countries With...". (d) **Tài trợ cho tổ chức/dự án**: `challenge`, `call for proposals`, `research grant`, `fund for`, `grants for NGOs/startups...`. Nhóm (c) và (d) không có ngoại lệ "scholarship" |
-| R2 | Đã hết hạn | Ngày hạn nộp trước hôm nay giờ VN (hạn là hôm nay vẫn nhận; luật chung ở `backend/src/utils/deadline.js`) |
+| R2 | Đã hết hạn | Ngày hạn nộp trước hôm nay giờ VN (hạn là hôm nay vẫn nhận; luật chung ở `ScholarGo-api/src/utils/deadline.js`) |
 | R3 | Bài cũ, không rõ hạn | Không có hạn nộp và bài đăng cách đây hơn 12 tháng |
 | R4 | Loại trừ người Việt | Nội dung nêu chỉ dành cho khu vực khác: `Africans only`, `EU/EEA citizens`, `US citizens`, `UK residents`, `Commonwealth citizens only` |
 | R5 | Thiếu link bài | Không có `link` dạng `https://...` hợp lệ |
@@ -39,7 +39,7 @@ Danh sách từ khoá của R1, R4, R6 để thành hằng số trong một file
 | Chuyên mục chỉ gồm vùng khác (không có Việt Nam, ĐNÁ, châu Á) | −20 |
 
 Tối đa lý thuyết 90 nên điểm không chạm trần. Bài nhắc đích danh Việt Nam + Đông Nam Á + còn hạn + đủ thông tin ≈ 85;
-bài chung chung cho sinh viên quốc tế ≈ 15–30. Trọng số nằm ở `POINTS` trong `backend/src/ingestion/score.js`.
+bài chung chung cho sinh viên quốc tế ≈ 15–30. Trọng số nằm ở `POINTS` trong `ScholarGo-api/src/ingestion/score.js`.
 
 Học bổng "mở cho mọi quốc tịch" được giữ lại nhưng điểm thấp (quyết định ngày 2026-11-08).
 
@@ -93,5 +93,5 @@ Bảng `ingestion_runs` ghi mỗi lượt kéo: số bài lấy về, số bài 
 ## 7. Việc cần theo dõi
 
 - Phân bố điểm sau khi giảm trọng số (119 bài): 80–100: 1 · 60–79: 16 · 40–59: 38 · 20–39: 48 · 0–19: 16.
-- Một nửa học bổng chưa rõ hạn nộp vì bài đăng không ghi ngày theo mẫu thông thường. Gemini được thiết kế để điền bớt: tự bật khi có `GEMINI_API_KEY` trong `backend/.env`.
+- Một nửa học bổng chưa rõ hạn nộp vì bài đăng không ghi ngày theo mẫu thông thường. Gemini được thiết kế để điền bớt: tự bật khi có `GEMINI_API_KEY` trong `ScholarGo-api/.env`.
 - Chạy `--dry-run --verbose` định kỳ và đọc tay vài chục bài để kiểm tra R4 (loại nhầm hay sót).

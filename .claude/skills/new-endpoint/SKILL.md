@@ -6,7 +6,7 @@ argument-hint: "<nhóm> <method> <đường dẫn> — mô tả"
 
 # Endpoint mới — ScholarsGo
 
-Đọc `backend/CLAUDE.md` (mục 4). Mẫu tham chiếu: `backend/src/{routes/saved.routes.js, controllers/saved.controller.js, services/saved.service.js, models/saved.model.js}`, `validations/notification.validation.js`, `tests/contracts/notification.contract.test.js`.
+Đọc `ScholarGo-api/CLAUDE.md` (mục 4). Mẫu tham chiếu: `ScholarGo-api/src/{routes/saved.routes.js, controllers/saved.controller.js, services/saved.service.js, models/saved.model.js}`, `validations/notification.validation.js`, `tests/contracts/notification.contract.test.js`.
 
 ## 0. Làm rõ (hỏi nếu `$ARGUMENTS` chưa nói)
 - Ai được gọi: công khai / `optionalAuth` / `auth` / admin?
@@ -22,12 +22,12 @@ argument-hint: "<nhóm> <method> <đường dẫn> — mô tả"
 4. **lỗi + hằng số**: thêm nhóm/mã vào `constants/errors.js` (`{ statusCode, code, message }`; thông báo có phần thay đổi → hàm). Số ma thuật, MIME, regex, danh sách giá trị → `constants/<nhóm>.js`. Cần biến môi trường → hàm trong `configs/<dịchVụ>.config.js`.
 5. **service** `services/<nhóm>.service.js`: nghiệp vụ, `throw new AppError(nhom.MA)` (`import { AppError, nhom } from '~/constants/errors.js'`); gọi model đã import; đọc song song `Promise.all`; hàm phụ là method private `#tên`; không `try/catch` chỉ để đổi lỗi; mỗi dòng ≤ 3 thao tác. `export default new XService();`.
 6. **controller** `controllers/<nhóm>.controller.js`: `async ten(req, res) { const data = await xService.y(req.user.id, …); return res.success(data); }` — không try/catch, không nghiệp vụ.
-7. **route** `routes/<nhóm>.routes.js` (tự nạp thành `/<nhóm>`): `router.get('/', auth, validate(schema, 'query'), controller.list)`; admin → `router.use(auth, requireRole('admin'))` đầu file.
+7. **route** `routes/<nhóm>.routes.js` (tự nạp thành `/<nhóm>`): `router.get('/', auth, validate(schema, 'query'), controller.list)`; route quản trị thì làm ở `admin/be` (đọc `admin/CLAUDE.md`).
 
 ## 2. Ràng buộc
 - `async function` / method `async ten() {}`; không async arrow. Import `~/…` có đuôi `.js`.
 - Ngưỡng: controller 100 · service 200 · model 250 dòng — sắp vượt thì tách nhóm.
-- Lọc phức tạp → mẫu 2 bước (`backend/CLAUDE.md` 4.10).
+- Lọc phức tạp → mẫu 2 bước (`ScholarGo-api/CLAUDE.md` 4.10).
 
 ## 3. Kết thúc
 Chạy `/verify` (BE lint + test:contract). Báo lại: file đã tạo, route + quyền, mã lỗi mới, test đã thêm.
