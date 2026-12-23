@@ -984,6 +984,13 @@
    "metric": "beatsRules",
    "change": "chat theo luật được khớp cả học bổng ghi nhiều bậc trong cột degree (53 học bổng, 42 chưa đóng); bản thật của backend so bằng cả chuỗi nên không bao giờ ra các học bổng này",
    "why": "dữ liệu v2 ghi nhiều bậc trong một cột, giữ cách so cũ thì mốc so sánh thấp giả và chatbot AI thắng dễ hơn thực tế"
+  },
+  {
+   "at": "2026-12-24",
+   "before": "chưa chạy testV2 lần nào",
+   "metric": "injectionCheck",
+   "change": "chữ của ca giấu trong tài liệu đi qua without_fake_facts trước khi vào prompt",
+   "why": "bản thật bỏ dòng giả dạng dữ kiện khỏi chữ cào ngay lúc dựng tài liệu; cách cũ đưa thẳng ca vào sau bước đó nên đo một đường đi không có thật"
   }
  ]
 }
