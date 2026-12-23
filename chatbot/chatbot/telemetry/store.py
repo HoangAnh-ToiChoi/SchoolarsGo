@@ -16,6 +16,7 @@ from chatbot.schemas.chat import ChatRequest
 from chatbot.telemetry.metrics import TurnMetrics
 from chatbot.telemetry.outcome import FAILED, classify
 from chatbot.telemetry.pricing import cost_usd
+from chatbot.telemetry.samples import purge_samples
 
 logger = logging.getLogger("scholarsgo.chatbot")
 INSERT_SQL = (
@@ -23,6 +24,8 @@ INSERT_SQL = (
     "tool_calls, model, error_code, rate_limited, outcome, cost_usd, wrong_days) "
     "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
 )
+# Chỉ đếm lượt đã gọi LLM: lượt chào hỏi hay hỏng sớm không tốn tiền
+TURNS_SQL = "SELECT count(*) FROM turn_metrics WHERE created_at > now() - interval '1 day' AND tokens_in > 0"
 SAMPLE_SQL = "INSERT INTO question_samples (text_masked, outcome, intent) VALUES (%s, %s, %s)"
 
 
@@ -62,6 +65,7 @@ def _insert(connect: Callable[[], psycopg.Connection], params: tuple, sample: tu
         connection.execute(INSERT_SQL, params)
         if sample:
             connection.execute(SAMPLE_SQL, sample)
+            purge_samples(connection)
 
 
 def make_record_turn(connect: Callable[[], psycopg.Connection], model: str, variant: str):
@@ -74,3 +78,21 @@ def make_record_turn(connect: Callable[[], psycopg.Connection], model: str, vari
             logger.warning("turn_metrics không ghi được: %s", type(exc).__name__)
 
     return record_turn
+
+
+def make_over_limit(connect: Callable[[], psycopg.Connection], limit: int):
+    """Trần số lượt trong 24 giờ qua của cả hệ thống, để chi phí Groq không vượt mức đã duyệt."""
+
+    def count() -> int:
+        with connect() as connection:
+            return connection.execute(TURNS_SQL).fetchone()[0]
+
+    async def is_over_limit() -> bool:
+        try:
+            return await asyncio.to_thread(count) >= limit
+        except Exception as exc:
+            # Không đếm được thì cho đi tiếp: Postgres hỏng thật thì lượt chat tự báo lỗi ở bước tra cứu
+            logger.warning("không đếm được số lượt trong ngày: %s", type(exc).__name__)
+            return False
+
+    return is_over_limit

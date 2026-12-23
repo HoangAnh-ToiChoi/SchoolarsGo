@@ -21,7 +21,8 @@ from chatbot.retrieval.sql_tools import Connect, make_search_sql
 from chatbot.retrieval.warmer import Warmer
 from chatbot.schemas.chat import Doc, Understanding
 from chatbot.telemetry.metrics import timed, timed_stream
-from chatbot.telemetry.store import make_record_turn
+from chatbot.telemetry.samples import make_purge
+from chatbot.telemetry.store import make_over_limit, make_record_turn
 
 # Postgres local tắt thì báo lỗi nhanh, không treo lượt chat
 CONNECT_TIMEOUT = 5
@@ -38,6 +39,7 @@ class LiveParts:
     variant: str = "baseline"
     warm_interval: float = 0.0
     warm_window: float = 0.0
+    max_turns_per_day: int = 0
 
 
 def with_metrics(deps: Deps) -> Deps:
@@ -74,5 +76,9 @@ def build_live_deps(parts: LiveParts) -> Deps:
         record_turn=make_record_turn(parts.connect, parts.chat.name, parts.variant),
         warmer=warmer,
         is_ready=ReadyCheck(parts.connect, parts.qdrant, parts.collection),
+        is_over_limit=(
+            make_over_limit(parts.connect, parts.max_turns_per_day) if parts.max_turns_per_day else None
+        ),
+        on_start=make_purge(parts.connect),
     )
     return with_metrics(deps)

@@ -10,7 +10,6 @@ from chatbot.data.refresh import (
     RunSummary,
     chat_is_busy,
     is_full_day,
-    purge_samples,
     record_run,
     refresh_lock,
 )
@@ -18,6 +17,7 @@ from chatbot.schemas.chat import ChatRequest
 from chatbot.telemetry.metrics import TurnMetrics
 from chatbot.telemetry.outcome import classify
 from chatbot.telemetry.pricing import cost_usd
+from chatbot.telemetry.samples import purge_samples
 from chatbot.telemetry.store import failed_question, make_record_turn
 
 pytestmark = pytest.mark.anyio

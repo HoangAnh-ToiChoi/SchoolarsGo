@@ -23,3 +23,7 @@ class Deps:
     warmer: Warmer | None = None
     # Kho tra cứu có dùng được không, cho /health. None: bản mock, luôn sẵn sàng
     is_ready: Callable[[], Awaitable[bool]] | None = None
+    # Đã chạm trần số lượt mỗi ngày. None: bản mock hoặc MAX_TURNS_PER_DAY=0
+    is_over_limit: Callable[[], Awaitable[bool]] | None = None
+    # Việc dọn dẹp lúc khởi động (xóa câu hỏi mẫu quá hạn lưu)
+    on_start: Callable[[], Awaitable[None]] | None = None

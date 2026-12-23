@@ -35,6 +35,7 @@ def make_chat_deps(settings: Settings) -> Deps:
         variant=settings.chat_variant,
         warm_interval=settings.warm_interval_seconds,
         warm_window=settings.warm_window_seconds,
+        max_turns_per_day=settings.max_turns_per_day,
     )
     return build_live_deps(parts)
 
