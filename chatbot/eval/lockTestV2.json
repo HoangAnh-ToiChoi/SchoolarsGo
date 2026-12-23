@@ -4,11 +4,26 @@
   "at": "2026-12-24 00:10 giờ VN",
   "choice": "Tôi duyệt 200 câu này nhé"
  },
- "stage": "khóa lần một: câu hỏi, đáp án, ngưỡng, cách chấm",
+ "stage": "khóa lần hai: thêm dữ liệu v2, code và prompt trả lời",
  "config": {
+  "corpusChunks": 730,
+  "corpusHash": "2b8600d9438d",
+  "dataVersion": "v2",
+  "encoderRevision": "5617a9f61b028005a4858fdac845db406aefb181",
   "judge": "qwen/qwen3.8-27b",
+  "judgePromptHash": "a5c75ed77ddd",
   "judgeVersion": 4,
-  "judgePromptHash": "a5c75ed77ddd"
+  "llm": "openai/gpt-oss-20b",
+  "maxTokens": 0,
+  "pipelineHash": "dfc0d340410f",
+  "promptHash": "4981190e4d75",
+  "raw": false,
+  "reasoningEffort": "mặc định",
+  "rerankerRevision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "system": "rag",
+  "temperature": 0.3,
+  "variant": "none",
+  "goldsetHash": "d2319e15dd5b"
  },
  "thresholds": {
   "hit5": {
@@ -1072,5 +1087,15 @@
   "v024": "Cột deadline của SUFONAMA nay là mốc của ứng viên ngoài EU 15/01/2027, trước là mốc EU 01/03/2027. Chỉ đổi facts; ý bắt buộc và đáp án vốn đã nêu đúng mốc 15/01/2027.",
   "v033": "IPCVai có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): đợt xin học bổng Erasmus Mundus tới 02/02/2027. Bản cũ ghi chưa có hạn đã kiểm.",
   "v043": "Sophia New Student Scholarship có hạn mới theo trang chính thức đọc lại ngày 24/12/2026 (crawl/deadlineFixes.json): 07/04/2027 cho kỳ mùa thu 2027. Bản cũ ghi chưa có hạn đã kiểm. Dữ liệu vẫn chưa có yêu cầu IELTS nên câu vẫn là câu từ chối."
+ },
+ "finalRun": "devV2Final2",
+ "data": {
+  "frozenAt": "2026-12-23T22:14:51+00:00",
+  "scholarships": 382,
+  "scholarshipsSha256": "545b4079d429a07d6129379ee1a08cb86921dbf46257e2647bdf6c6be1b6cd00",
+  "chunks": 730,
+  "indexedScholarships": 309,
+  "chunksSha256": "6e6586dfad99d05c2f08e9d81864656e31df016d0d23bc0d8687d30b582f38c2",
+  "collection": "scholarsgo_v2"
  }
 }
