@@ -6,8 +6,8 @@
  "fields": {
   "amounts": {
    "autoApproved": 89,
-   "approved": 11,
-   "pending": 27
+   "approved": 25,
+   "pending": 17
   },
   "applicationUrl": {
    "autoApproved": 36,
@@ -15,33 +15,34 @@
   },
   "cycle": {
    "autoApproved": 149,
-   "approved": 76,
-   "pending": 8
+   "approved": 82,
+   "pending": 6
   },
   "deadlines": {
-   "approved": 201,
-   "pending": 2,
-   "autoApproved": 6,
-   "unsure": 3
+   "approved": 207,
+   "pending": 1,
+   "autoApproved": 7,
+   "unsure": 2
   },
   "degrees": {
-   "pending": 72,
+   "pending": 67,
    "autoApproved": 182,
-   "approved": 14
+   "approved": 50
   },
   "eligibleForVietnam": {
+   "approved": 82,
    "autoApproved": 79,
-   "approved": 48,
    "unsure": 3,
    "pending": 1
   },
   "minGpa": {
    "autoApproved": 17,
-   "pending": 9
+   "approved": 2,
+   "pending": 7
   },
   "minIelts": {
    "autoApproved": 23,
-   "approved": 2,
+   "approved": 3,
    "pending": 4
   },
   "officialUrl": {

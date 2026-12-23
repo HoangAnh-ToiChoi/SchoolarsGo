@@ -166,6 +166,23 @@
     "sources": [
      "https://www.iwatani-foundation.or.jp"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
    }
   },
   "texts": {
@@ -977,9 +994,17 @@
   "recurring": true,
   "fields": {
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "http://www.takasesf.or.jp/english/scholarship"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -989,6 +1014,13 @@
    "officialUrl": {
     "status": "approved",
     "value": "http://www.takasesf.or.jp/english/scholarship",
+    "sources": [
+     "http://www.takasesf.or.jp/english/scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "http://www.takasesf.or.jp/english/scholarship"
     ]
@@ -2074,6 +2106,19 @@
     "sources": [
      "https://www.hisf.or.jp/en/scholarship/foreigner/"
     ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf"
+    ]
    }
   },
   "texts": {
@@ -2302,14 +2347,30 @@
     ]
    },
    "minGpa": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 3.0,
+      "scale": 4.0,
+      "appliesTo": "điểm tích lũy"
+     }
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 800.0,
+      "unit": "USD",
+      "appliesTo": "mỗi suất"
+     }
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
    },
    "cycle": {
     "status": "approved",
@@ -2328,6 +2389,22 @@
    "officialUrl": {
     "status": "approved",
     "value": "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028",
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
     "sources": [
      "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
     ]
@@ -2628,13 +2705,37 @@
   "recurring": null,
   "fields": {
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "NonDegree"
+    ],
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
    },
    "officialUrl": {
     "status": "approved",
     "value": "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf",
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
     "sources": [
      "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
     ]
@@ -2846,18 +2947,45 @@
     ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 70000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    },
    "officialUrl": {
     "status": "approved",
     "value": "https://kif-org.com/scholarship/application.html",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://kif-org.com/scholarship/outline.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "NonDegree"
+    ],
     "sources": [
      "https://kif-org.com/scholarship/application.html"
     ]
@@ -2896,6 +3024,26 @@
     "value": "https://www.jda.or.jp/en/fellowship.html",
     "sources": [
      "https://www.jda.or.jp/en/fellowship.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf"
     ]
    }
   },
@@ -3632,6 +3780,17 @@
     "sources": [
      "https://www.jees.or.jp/foundation/jees-scholarship-pc/"
     ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-pc/"
+    ]
    }
   },
   "texts": {
@@ -3792,6 +3951,16 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
     ]
@@ -4382,6 +4551,22 @@
     "sources": [
      "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人"
+    ]
    }
   },
   "texts": {
@@ -4897,6 +5082,22 @@
     "sources": [
      "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
    }
   },
   "texts": {
@@ -4949,6 +5150,13 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html",
+    "sources": [
+     "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html"
     ]
@@ -5537,6 +5745,13 @@
     "sources": [
      "https://fief.or.jp/lifeguide/student/foster-parent/"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://fief.or.jp/lifeguide/student/foster-parent/"
+    ]
    }
   },
   "texts": {
@@ -5845,6 +6060,26 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/",
+    "sources": [
+     "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-11-11",
+      "appliesTo": "nộp tại Trường Quốc tế, ĐHQGHN",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/"
     ]
@@ -6523,6 +6758,23 @@
     "sources": [
      "https://www.u-tokyo.ac.jp/content/400303519.pdf"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
    }
   },
   "texts": {
@@ -6560,6 +6812,60 @@
     "value": "http://www.okazakizaidan.or.jp/",
     "sources": [
      "http://www.okazakizaidan.or.jp/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-04-24",
+      "appliesTo": "hồ sơ phải tới quỹ",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 130000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, khi học thạc sĩ"
+     },
+     {
+      "value": 110000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, năm học tiếng Nhật"
+     }
+    ],
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
     ]
    }
   },
@@ -6755,6 +7061,17 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/"
     ]
@@ -8012,6 +8329,22 @@
     "sources": [
      "https://www.aisf.or.jp/index.php"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "PhD"
+    ],
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
+    ]
    }
   },
   "texts": {
@@ -8046,6 +8379,19 @@
    "officialUrl": {
     "status": "approved",
     "value": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
     "sources": [
      "https://www.jees.or.jp/sc-scholarship/forinternational/"
     ]
@@ -8109,9 +8455,17 @@
   "recurring": null,
   "fields": {
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -8189,9 +8543,14 @@
   "recurring": null,
   "fields": {
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf"
+    ]
    },
    "eligibleForVietnam": {
     "status": "approved",
@@ -8205,6 +8564,31 @@
     "value": "https://www.ysf.or.jp/englishpage/studyInJapan.html",
     "sources": [
      "https://www.ysf.or.jp/englishpage/studyInJapan.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 230000.0,
+      "unit": "JPY",
+      "appliesTo": "sinh hoạt phí mỗi tháng"
+     },
+     {
+      "value": 2500000.0,
+      "unit": "JPY",
+      "appliesTo": "học phí tối đa, tổng cộng"
+     }
+    ],
+    "sources": [
+     "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf"
     ]
    }
   },
@@ -8486,9 +8870,17 @@
     ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 120000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/pdf/scholarship_outline.pdf"
+    ]
    },
    "cycle": {
     "status": "approved",
@@ -8502,6 +8894,17 @@
     "value": "https://www.ngk.co.jp/philanthropy/scholarship.html",
     "sources": [
      "https://www.ngk.co.jp/philanthropy/scholarship.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/pdf/scholarship_outline.pdf"
     ]
    }
   },
@@ -8741,6 +9144,24 @@
    "officialUrl": {
     "status": "approved",
     "value": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
     ]
@@ -9174,8 +9595,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "unsure",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-04-07",
+      "appliesTo": "nhập học tháng 9/2027",
+      "general": false
+     }
+    ],
     "sources": [
      "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
     ]
@@ -9245,6 +9672,23 @@
    "officialUrl": {
     "status": "approved",
     "value": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.nomurafoundation.or.jp/scholar/guideline.html"
     ]
@@ -9448,6 +9892,23 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
     ]
@@ -9836,6 +10297,24 @@
     "sources": [
      "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
    }
   },
   "texts": {
@@ -10208,6 +10687,13 @@
     "sources": [
      "https://www.jpss.jp/en/my/scholarship/application/"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.jpss.jp/en/my/scholarship/application/"
+    ]
    }
   },
   "texts": {
@@ -10555,6 +11041,24 @@
     "sources": [
      "https://itf.or.jp/scholarship"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://itf.or.jp/scholarship"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://itf.or.jp/scholarship"
+    ]
    }
   },
   "texts": {
@@ -10595,14 +11099,33 @@
     ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 180000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, đại học"
+     },
+     {
+      "value": 200000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, cao học"
+     }
+    ],
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
+    ]
    },
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
+    ]
    },
    "cycle": {
     "status": "approved",
@@ -10614,6 +11137,13 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
     ]
@@ -11090,6 +11620,17 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-ss/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.jees.or.jp/foundation/jees-scholarship-ss/"
     ]
@@ -11677,6 +12218,28 @@
     "value": "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html",
     "sources": [
      "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html"
+    ]
+   },
+   "minIelts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf"
     ]
    }
   },
@@ -12329,9 +12892,17 @@
     ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 110000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    },
    "cycle": {
     "status": "approved",
@@ -12343,6 +12914,24 @@
    "officialUrl": {
     "status": "approved",
     "value": "https://kif-org.com/scholarship/application.html",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://kif-org.com/scholarship/application.html"
     ]
@@ -12378,13 +12967,49 @@
   "recurring": null,
   "fields": {
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, tiến sĩ"
+     },
+     {
+      "value": 120000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, thạc sĩ"
+     },
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, đại học"
+     }
+    ],
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
    },
    "officialUrl": {
     "status": "approved",
     "value": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
     ]
@@ -13077,6 +13702,16 @@
     "sources": [
      "https://www.jees.or.jp/sc-scholarship/forinternational/"
     ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/doc-announcement/2026-06/jees_ishibashi_2026_2nd_eng.pdf"
+    ]
    }
   },
   "texts": {
@@ -13277,6 +13912,13 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.otsukafoundation.org/guide/index.html",
+    "sources": [
+     "https://www.otsukafoundation.org/guide/index.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://www.otsukafoundation.org/guide/index.html"
     ]
@@ -13592,9 +14234,17 @@
   "recurring": null,
   "fields": {
    "minGpa": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 8.5,
+      "scale": 10.0,
+      "appliesTo": "năm học 2025–2026"
+     }
+    ],
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
    },
    "cycle": {
     "status": "approved",
@@ -13606,6 +14256,22 @@
    "officialUrl": {
     "status": "approved",
     "value": "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027",
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
     "sources": [
      "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
     ]
@@ -13855,6 +14521,13 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/",
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/"
     ]
@@ -14128,6 +14801,24 @@
     "sources": [
      "https://sakata-agriculture.or.jp/scholarship/"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
+    ]
    }
   },
   "texts": {
@@ -14306,6 +14997,15 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+    "sources": [
+     "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
     "sources": [
      "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/"
     ]
@@ -14749,9 +15449,17 @@
   "recurring": null,
   "fields": {
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -15177,9 +15885,15 @@
     ]
    },
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.kicc.jp/en/aboutus/shien"
+    ]
    },
    "eligibleForVietnam": {
     "status": "approved",
@@ -15567,9 +16281,22 @@
     ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, bậc đại học"
+     },
+     {
+      "value": 140000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, thạc sĩ và tiến sĩ"
+     }
+    ],
+    "sources": [
+     "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -15594,6 +16321,13 @@
     "value": "https://www.rotary-yoneyama.or.jp/english/overseas",
     "sources": [
      "https://www.rotary-yoneyama.or.jp/english/overseas"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf"
     ]
    }
   },
@@ -15861,6 +16595,22 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://lsh-foundation.or.jp/guidance-2/",
+    "sources": [
+     "https://lsh-foundation.or.jp/guidance-2/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://lsh-foundation.or.jp/guidance-2/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "NonDegree"
+    ],
     "sources": [
      "https://lsh-foundation.or.jp/guidance-2/"
     ]
@@ -16632,6 +17382,13 @@
     "sources": [
      "https://www.rmf.or.jp/jp/recruitment/scholarship/"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.rmf.or.jp/jp/recruitment/scholarship/"
+    ]
    }
   },
   "texts": {
@@ -17276,9 +18033,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
    },
    "applicationUrl": {
     "status": "autoApproved",
@@ -17290,6 +18049,22 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/",
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
     "sources": [
      "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
     ]
@@ -17545,6 +18320,17 @@
     "sources": [
      "https://www.kochi-u.ac.jp/international/topics/2026071400035"
     ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.kochi-u.ac.jp/international/topics/2026071400035"
+    ]
    }
   },
   "texts": {
@@ -17585,9 +18371,13 @@
     ]
    },
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html"
+    ]
    },
    "eligibleForVietnam": {
     "status": "autoApproved",
@@ -17644,8 +18434,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-08-31",
+      "appliesTo": "đã nộp đơn học hoặc có thư mời nhập học trước ngày này, học bổng xét tự động",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.york.ac.uk/study/postgraduate-taught/funding/international/york-international-masters-scholarship/"
     ]
@@ -18708,6 +19504,22 @@
     "sources": [
      "https://www.is.vnu.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.is.vnu.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://uet.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
+    ]
    }
   },
   "texts": {
@@ -18761,6 +19573,24 @@
     "value": "https://www.mgc.co.jp/foundation/activities/",
     "sources": [
      "https://www.mgc.co.jp/foundation/activities/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.mgc.co.jp/foundation/activities/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.mgc.co.jp/foundation/pdf/2026autumn-bosyu.pdf"
     ]
    }
   },
@@ -18894,6 +19724,22 @@
     "sources": [
      "https://form.sgh-foundation.or.jp/app_master/"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_master/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_master/"
+    ]
    }
   },
   "texts": {
@@ -18954,6 +19800,33 @@
     "value": "https://www.pref.aichi.jp/soshiki/kokusai/aichi-scholarship-program.html",
     "sources": [
      "https://www.pref.aichi.jp/soshiki/kokusai/aichi-scholarship-program.html"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-15",
+      "appliesTo": "hồ sơ do trường tiến cử gửi tới tỉnh Aichi",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf"
     ]
    }
   },
