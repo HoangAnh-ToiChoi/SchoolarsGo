@@ -1,0 +1,184 @@
+{
+ "4a88d4ab-05e3-5022-a8a5-df8f21eae339": {
+  "title": "Erasmus Mundus PLANTHEALTH3: PlantHealth - European Master Degree in PLANT HEALTH IN SUSTAINABLE CROPPING SYSTEMS",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 7\" trên thẻ sau khi Claude mở lại trang chính thức",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-31",
+      "appliesTo": "đợt 1, có học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.planthealth.upv.es/web/",
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
+   }
+  }
+ },
+ "22e2dba6-6d8f-50e2-85f8-801aeca24c9c": {
+  "title": "Erasmus Mundus FLOODRisk: Flood Risk Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 7\" trên thẻ sau khi Claude mở lại trang chính thức",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-03",
+      "appliesTo": "ứng viên ngoài châu Âu xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.floodriskmaster.org/scholarships"
+    ]
+   }
+  }
+ },
+ "f3b9064d-b528-53da-a545-da5cd1797d67": {
+  "title": "Erasmus Mundus GeoTech: Master of Science in Geospatial Technologies",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 7\" trên thẻ sau khi Claude mở lại trang chính thức",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mastergeotech.info/how-to-apply/dates-and-deadlines/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://mastergeotech.info/",
+    "sources": [
+     "https://mastergeotech.info/"
+    ]
+   }
+  }
+ },
+ "4e376803-70b4-57ab-967c-75fcb2639c89": {
+  "title": "Erasmus Mundus HumanResponse: Coordinated Humanitarian Response, Health and Displacement",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 7\" trên thẻ sau khi Claude mở lại trang chính thức",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://humanresponse.eu/applications1/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://humanresponse.eu/",
+    "sources": [
+     "https://humanresponse.eu/"
+    ]
+   }
+  }
+ },
+ "255f26a2-2655-52b8-90a2-d70d0fa53d81": {
+  "title": "Erasmus Mundus RE_PLAY: RE_PLAY: EUROPEAN JOINT MASTERS IN GAMES",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 7\" trên thẻ sau khi Claude mở lại trang chính thức",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-08",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.replaymasters.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.replaymasters.eu/",
+    "sources": [
+     "https://www.replaymasters.eu/"
+    ]
+   }
+  }
+ },
+ "bdbf2101-d366-54c5-ac21-ff8543806746": {
+  "title": "Erasmus Mundus EMMA: Erasmus Mundus Masters in Journalism, Media and Globalisation (Mundus Journalism)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 7\" trên thẻ sau khi Claude mở lại trang chính thức",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-10",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mundusjournalism.com/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://mundusjournalism.com/",
+    "sources": [
+     "https://mundusjournalism.com/"
+    ]
+   }
+  }
+ },
+ "276f31c4-0a1c-52bb-8d42-db2d7f1b9946": {
+  "title": "Erasmus Mundus IDOH Next: Master in Infectious Diseases and One Health-IDOHNext",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 7\" trên thẻ sau khi Claude mở lại trang chính thức",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.infectious-diseases-one-health.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.infectious-diseases-one-health.eu/",
+    "sources": [
+     "https://www.infectious-diseases-one-health.eu/"
+    ]
+   }
+  }
+ }
+}

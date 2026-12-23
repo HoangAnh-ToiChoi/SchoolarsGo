@@ -13,7 +13,7 @@ from chatbot.cli.paths import DATA_DIR
 from chatbot.crawl.fetch import cache_name, fetch_all, make_client
 from chatbot.crawl.text import page_text, pdf_text
 from chatbot.data.open_filter import vn_today
-from chatbot.enrich.auto import SAMPLE_SEED, sample
+from chatbot.enrich.auto import SAMPLE_SEED, keep_human, sample
 from chatbot.enrich.expansion import (
     all_urls,
     approve_record,
@@ -90,10 +90,16 @@ def approve(args: argparse.Namespace) -> None:
     collected = {record["scholarshipId"]: record for path in args.input for record in read_records(path)}
     items = {item["scholarshipId"]: item for item in read(INPUT)["items"]}
     results = [row for path in args.results for row in read(path)["results"]]
+    # Quyết định của người nằm ở file riêng để chạy lại lệnh này không làm mất
+    owner = read(args.owner) if args.owner.exists() else {}
+    if unknown := owner.keys() - {result["scholarshipId"] for result in results}:
+        raise SystemExit(f"{args.owner} có học bổng không thuộc lượt trích này: {sorted(unknown)}")
     records, proofs = [], {}
     for result in sorted(results, key=lambda row: row["scholarshipId"]):
         key = result["scholarshipId"]
-        records.append(approve_record(collected[key], result, items[key], vn_today()))
+        record = approve_record(collected[key], result, items[key], vn_today())
+        record["fields"] = keep_human(record["fields"], owner.get(key, {}).get("fields", {}))
+        records.append(record)
         evidence: dict[str, list] = {}
         for part in ("kept", "raw", "second"):
             for name, quotes in result[part]["evidence"].items():
@@ -128,5 +134,6 @@ def register(commands: argparse._SubParsersAction) -> None:
     second = commands.add_parser("expandApprove", help="máy tự duyệt nguồn mở rộng sau enrichFacts")
     second.add_argument("--in", dest="input", type=Path, nargs="+", default=[OUT / "expansion.json"])
     second.add_argument("--results", type=Path, nargs="+", required=True, help="kết quả enrichFacts")
+    second.add_argument("--owner", type=Path, default=OUT / "ownerDecisions.json", help="phần người đã duyệt")
     second.add_argument("--sheet", type=Path, help="bảng duyệt .html, đặt tên mới mỗi lần")
     second.set_defaults(handler=approve)

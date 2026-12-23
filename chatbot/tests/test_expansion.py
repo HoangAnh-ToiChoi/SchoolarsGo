@@ -3,6 +3,8 @@
 import json
 from datetime import date
 
+import pytest
+
 from chatbot.cli import expand
 from chatbot.cli.main import main
 from chatbot.crawl.fetch import cache_name
@@ -179,5 +181,17 @@ def test_commands_end_to_end(tmp_path, monkeypatch):
     main(["expandApprove", "--in", str(packed), "--results", str(facts), "--sheet", str(sheet)])
     (record,) = json.loads((tmp_path / "crawl" / "approvedExpansion.json").read_text(encoding="utf-8"))
     assert record["fields"]["deadlines"]["value"][0]["date"] == "2027-01-12" and sheet.exists()
+    # Người đã duyệt thì thắng máy, kể cả khi chạy lại lệnh
+    owner = tmp_path / "ownerDecisions.json"
+    human = {"status": "approved", "value": [{"date": "2027-01-15", "appliesTo": "", "general": True}]}
+    key = record["scholarshipId"]
+    owner.write_text(json.dumps({key: {"fields": {"deadlines": {**human, "sources": [APPLY]}}}}))
+    approving = ["expandApprove", "--in", str(packed), "--results", str(facts), "--owner", str(owner)]
+    main(approving)
+    (record,) = json.loads((tmp_path / "crawl" / "approvedExpansion.json").read_text(encoding="utf-8"))
+    assert record["fields"]["deadlines"] == {**human, "sources": [APPLY]}
+    owner.write_text(json.dumps({"idGoNham": {"fields": {}}}))
+    with pytest.raises(SystemExit, match="idGoNham"):
+        main(approving)
     # Văn bản trang bên thứ ba không được lọt vào thư mục commit
     assert "Students from all countries" not in (tmp_path / "crawl" / "expansionScan.json").read_text()
