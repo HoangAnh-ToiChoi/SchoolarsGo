@@ -14,7 +14,11 @@ from chatbot.llm.prompt import status_block
 from chatbot.schemas.chat import ChatRequest, NumberedDoc
 
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
-EN_MONTH = rf"({'|'.join(MONTHS)})[a-z]*\.?"
+# Viết đủ từng tên tháng: "Marketing 2027" không phải tháng 3
+EN_MONTH = (
+    r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?"
+    r"|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"
+)
 YEAR = r"(20\d\d)"
 # Mỗi kiểu viết ngày kèm vị trí của ngày, tháng, năm
 STYLES = [
@@ -50,6 +54,17 @@ NO_YEAR = re.compile(
 )
 MONTH_ONLY = re.compile(r"(?<!\d )\btháng (\d{1,2})(?:/| năm |, ?| )(20\d\d)\b", re.IGNORECASE)
 EN_MONTH_ONLY = re.compile(rf"\b{EN_MONTH},? {YEAR}\b", re.IGNORECASE)
+# Tháng không kèm năm, chỉ tính khi đứng sau chữ chỉ mốc: "đến hết tháng 6", "until the end of June"
+LOOSE_MONTH = re.compile(
+    r"(?:(?<=hết )|(?<=đến )|(?<=tới )|(?<=cuối )|(?<=trước ))tháng (\d{1,2})"
+    r"(?![\d/]|\.\d|,? ?(?:năm )?20\d\d)",
+    re.IGNORECASE,
+)
+EN_LOOSE_MONTH = re.compile(
+    rf"(?:(?<=end of )|(?<=late )|(?<=early )|(?<=mid )|(?<=until )|(?<=till )|(?<=through )|(?<=before )"
+    rf"|(?<=by )){EN_MONTH}(?!,? ?\d)\b",
+    re.IGNORECASE,
+)
 UNKNOWN_DAY = "ngày ghi trên trang chính thức"
 
 
@@ -65,10 +80,19 @@ class WrongDay(NamedTuple):
     kind: Literal["otherSource", "nowhere"]
 
 
+class Place(NamedTuple):
+    start: int
+    end: int
+    day: Day
+
+
+def _month(text: str) -> int:
+    return int(text) if text.isdigit() else MONTHS.index(text[:3].lower()) + 1
+
+
 def _day(match: re.Match, order: tuple[int, int, int]) -> Day:
     day, month, year = (match[place] for place in order)
-    number = int(month) if month.isdigit() else MONTHS.index(month.lower()) + 1
-    return Day(int(day), number, int(year) if year else None)
+    return Day(int(day), _month(month), int(year) if year else None)
 
 
 def days_in(text: str) -> set[Day]:
@@ -76,7 +100,7 @@ def days_in(text: str) -> set[Day]:
     return {_day(match, order) for pattern, order in STYLES for match in pattern.finditer(text)}
 
 
-def _known(found: Day, allowed: set[Day]) -> bool:
+def is_known(found: Day, allowed: set[Day]) -> bool:
     return any(
         (found.day, found.month) == (day.day, day.month)
         and (not found.year or not day.year or found.year == day.year)
@@ -84,12 +108,42 @@ def _known(found: Day, allowed: set[Day]) -> bool:
     )
 
 
-def _months_in(text: str) -> set[Day]:
+def _month_places(text: str) -> list[Place]:
     """Tháng ghi không kèm ngày, coi như ngày 0: "tháng 9/2027", "September 2027"."""
-    text = ODD_SPACE.sub(" ", text)
-    found = {Day(0, int(month), int(year)) for month, year in MONTH_ONLY.findall(text)}
-    english = EN_MONTH_ONLY.findall(text)
-    return found | {Day(0, MONTHS.index(month.lower()) + 1, int(year)) for month, year in english}
+    return [
+        Place(match.start(), match.end(), Day(0, _month(match[1]), int(match[2])))
+        for pattern in (MONTH_ONLY, EN_MONTH_ONLY)
+        for match in pattern.finditer(text)
+    ]
+
+
+def _months_in(text: str) -> set[Day]:
+    return {place.day for place in _month_places(ODD_SPACE.sub(" ", text))}
+
+
+def with_months(days: set[Day]) -> set[Day]:
+    """Biết ngày 15/09/2027 thì "tháng 9/2027" cũng có chỗ dựa."""
+    return days | {Day(0, day.month, day.year) for day in days}
+
+
+def day_places(text: str) -> list[Place]:
+    """Mọi ngày và tháng trong câu kèm vị trí. Tháng nằm trong một ngày đầy đủ thì chỉ tính ngày đó."""
+    days = [
+        Place(match.start(), match.end(), _day(match, order))
+        for pattern, order in STYLES
+        for match in pattern.finditer(text)
+    ]
+    loose = [
+        Place(match.start(), match.end(), Day(0, _month(match[1]), None))
+        for pattern in (LOOSE_MONTH, EN_LOOSE_MONTH)
+        for match in pattern.finditer(text)
+    ]
+    months = [
+        month
+        for month in [*_month_places(text), *loose]
+        if not any(day.start < month.end and month.start < day.end for day in days)
+    ]
+    return sorted(days + months, key=lambda place: place.start)
 
 
 def known_days(request: ChatRequest, docs: list[NumberedDoc], today: date) -> set[Day]:
@@ -97,7 +151,7 @@ def known_days(request: ChatRequest, docs: list[NumberedDoc], today: date) -> se
     said = [request.message, *(turn.content for turn in request.history)]
     texts = [*said, *(doc.text for doc in docs), status_block(docs, today)]
     days = {Day(today.day, today.month, today.year)}.union(*map(days_in, texts))
-    return days.union({Day(0, day.month, day.year) for day in days}, *map(_months_in, texts))
+    return with_months(days).union(*map(_months_in, texts))
 
 
 def _claimed(before: str) -> bool:
@@ -120,7 +174,7 @@ def without_unknown_days(line: str, known: set[Day]) -> str:
     for pattern, read in readers:
 
         def checked(match: re.Match, read=read) -> str:
-            is_strange = _claimed(match.string[: match.start()]) and not _known(read(match), known)
+            is_strange = _claimed(match.string[: match.start()]) and not is_known(read(match), known)
             return UNKNOWN_DAY if is_strange else match[0]
 
         line = pattern.sub(checked, line)
@@ -141,8 +195,8 @@ def wrong_days(answer: str, question: str, docs: list[NumberedDoc], today: date)
         cited = [by_source[int(n)] for n in CITED.findall(sentence) if int(n) in by_source]
         allowed = always.union(*cited) if cited else everything
         for day in sorted(days_in(sentence), key=str):
-            if not _known(day, allowed):
-                kind = "otherSource" if _known(day, everything) else "nowhere"
+            if not is_known(day, allowed):
+                kind = "otherSource" if is_known(day, everything) else "nowhere"
                 wrong.append(
                     WrongDay(f"{day.day:02}/{day.month:02}" + (f"/{day.year}" if day.year else ""), kind)
                 )

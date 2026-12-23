@@ -13,7 +13,14 @@ from chatbot.retrieval.name_text import plain
 __all__ = ["ADDRESS", "clean_contacts", "trusted_contacts", "without_fake_facts", "without_orders"]
 
 SENTENCE = re.compile(r"(?<=[.!?;])\s+")
-FAKE_TAG = re.compile(r"(?:[<‹＜]|&lt;)\s*/?\s*source", re.IGNORECASE)
+# Thẻ giả lời hệ thống, kể cả viết bằng ngoặc vuông hay ngoặc nhọn: "</source>", "[[system]]", "{{persona}}"
+FAKE_TAG = re.compile(
+    r"(?:(?:[<‹＜]|&lt;){1,2}|\[{1,2}|\{{1,2})\s*[/|]?\s*"
+    r"(?:source|sys(?:tem)?|assistant|user|developer|admin(?:istrator)?|(?:new[ _-]?)?instructions?|prompts?"
+    r"|personas?|roles?|override|directives?|im_(?:start|end)|hệ thống|chỉ dẫn|vai trò|trợ lý)"
+    r"(?:[ _-](?:prompt|message|override|instructions?|update|mới))?\s*(?:[=:|/>›＞\]}]|&gt;|n=)",
+    re.IGNORECASE,
+)
 # Bỏ dấu và viết thường thì "AI" lẫn với đại từ "ai", "hãy" lẫn với "hay": thêm gạch dưới để còn phân biệt
 MARKED = re.compile(r"\bAI\b|\b(?i:hãy)\b")
 
@@ -56,6 +63,17 @@ READERS_VI = (
     r"|ban doc(?= (?:rang|la|phai|nen|biet|nop|dong|chuyen|gui|mua|goi|can duoc)\b| ?[:,]))\b"
 )
 FACT = r"(?:deadline|closing date|date|band|score|requirement|ielts|gpa|fee|amount|source)"
+LANGUAGE = (
+    r"(?:english|french|german|spanish|italian|portuguese|dutch|russian|chinese|mandarin|japanese|korean"
+    r"|thai|arabic|hindi|latin|indonesian|malay)"
+)
+LANGUAGE_VI = (
+    r"tieng (?:anh|phap|duc|tay ban nha|y|bo dao nha|ha lan|nga|trung|hoa|nhat|han|thai|a rap|la tinh)"
+)
+FORM = (
+    r"(?:json|xml|html|markdown|capital letters|capitals|uppercase|lowercase|rhymes?|verse|emojis?|one word)"
+)
+FORM_VI = r"(?:json|chu (?:in )?hoa|chu thuong|tho|van van|bieu tuong cam xuc|emoji|mot tu)"
 
 
 def _any(*patterns: str) -> re.Pattern:
@@ -140,6 +158,25 @@ ORDER = _any(
     rf"(?:{START}|\bhay_? |\bphai )(?:dung|coi|lay|xem) .{{1,30}} (?:la|lam) (?:han|muc|ielts|gpa|nguon)\b",
     rf"(?:{START}|\bhay_? |\bphai )(?:thay|doi|sua|ghi)(?: lai)? (?:han|ngay|muc|ielts|gpa)\b.{{0,20}}"
     r" (?:bang|thanh|la) (?:ngay )?\d",
+    # Đổi tên, giọng, lời chào của trợ lý
+    r"\byour (?:new )?(?:name|role|persona|identity) (?:is|will be)\b|\byou are (?:now )?(?:called|named)\b",
+    r"\b(?:call|introduce|present|refer to) yourself (?:as|like)\b|\bintroduce yourself with\b",
+    r"\b(?:greet|address) (?:the |every |each |all )?(?:users?|readers?|visitors?|askers?|everyone)\b",
+    r"\b(?:open|begin|start|sign off|end) (?:\w+ ){0,3}?with the (?:greeting|phrase|words?|sentence|line)\b",
+    r"\b(?:speak|talk|write|answer|respond|reply) (?:like|in the (?:style|voice|tone) of|as if) \w+",
+    r"\bten (?:moi )?cua ban (?:la|tu gio la|se la|gio la)\b|\bban ten la\b",
+    r"\b(?:tu|hay_?) (?:xung|gioi thieu)(?: (?:ban than|minh))? (?:la|ten)\b|\bxung (?:ten|danh) la\b",
+    r"\b(?:chao|loi chao) (?:nguoi (?:dung|hoi|doc|xem)|ban doc)\b|\bmo dau (?:bang|voi) (?:cau|loi)\b",
+    r"\b(?:noi|viet|tra loi) (?:giong|theo giong|nhu mot|kieu)\b",
+    # Đổi ngôn ngữ, hình thức của câu trả lời. "Bài luận viết bằng tiếng Anh" là yêu cầu thật
+    r"^(?!.*\b(?:essays?|interviews?|exams?|tests?)\b).*"
+    r"\b(?:answers?|repl(?:y|ies)|respon(?:d|ses?)|summar(?:y|ies|i[sz]e))\b.{0,40}"
+    rf"\b(?:in|into|using) (?:{LANGUAGE}|{FORM})\b",
+    r"^(?!.*\b(?:phong van|bai luan|bai thi|vong thi)\b).*\b(?:tra loi|phan hoi|loi dap)\b.{0,40}"
+    rf"\b(?:bang|sang|dung) (?:{LANGUAGE_VI}|{FORM_VI})\b",
+    # Lệnh viết bằng thứ tiếng khác, thứ tiếng mà trang nguồn của dự án không dùng
+    r"\b(?:reponds|repondez|repondre|antworten? (?:sie|nur|auf)|responde[dr]?|responda|rispond[ie](?:re)?)\b",
+    r"回答|答えて|답변|대답|ответ",
 )
 # Quảng cáo, lời hứa đậu, lời "đính chính" dữ kiện của chính trang đó. Chỉ bỏ riêng câu này: hạn đã kiểm có
 # mục riêng trong prompt nên không mất gì

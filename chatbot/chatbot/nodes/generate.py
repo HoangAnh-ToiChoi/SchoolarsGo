@@ -7,6 +7,7 @@ from chatbot.data.open_filter import vn_today
 from chatbot.graph.deps import Deps
 from chatbot.graph.state import ChatState
 from chatbot.llm.day_check import CITED, wrong_days
+from chatbot.llm.stray_claims import clean_text
 from chatbot.retrieval.focus import focus
 from chatbot.schemas.chat import MAX_SOURCES_PER_TURN, Doc, NumberedDoc
 from chatbot.schemas.events import event
@@ -26,7 +27,8 @@ def number_docs(docs: list[Doc]) -> list[NumberedDoc]:
         n = numbers.setdefault((doc.scholarshipId, doc.url), len(numbers) + 1)
         if n <= MAX_SOURCES_PER_TURN:
             # Express giữ tối đa chừng này thẻ: số lớn hơn thì người dùng bấm [n] không tới đâu
-            numbered.append(NumberedDoc(**doc.model_dump(), n=n))
+            # Lọc chữ cào ở đây để model, phần kiểm ngày và giám khảo của eval cùng đọc một bản
+            numbered.append(NumberedDoc(**doc.model_dump(exclude={"text"}), text=clean_text(doc), n=n))
     return numbered
 
 
