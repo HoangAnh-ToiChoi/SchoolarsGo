@@ -281,3 +281,16 @@ test('chưa đồng ý dùng AI → không gọi laptop, chế độ cơ bản l
   ]);
   assert.equal(saved[0].mode, 'basic');
 });
+
+test('đã hết lượt AI trong 24 giờ → không gọi laptop, chế độ cơ bản lý do dailyLimit', async () => {
+  fakeModel();
+  const calls = fakeChatbot([['token', 'không được gọi']]);
+  chatRef.current = { chat: async () => 'Trả lời cơ bản' };
+  const stream = fakeStream();
+
+  await chatAiTurnService.run({ ...TURN, overDailyLimit: true }, stream);
+
+  assert.equal(calls.length, 0);
+  assert.deepEqual(stream.sent[0], ['mode', { mode: 'basic', reason: 'dailyLimit' }]);
+  assert.match(CHAT_AI_BASIC_GUIDE.dailyLimit, /60 câu trả lời AI trong 24 giờ/);
+});

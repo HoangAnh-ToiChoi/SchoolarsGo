@@ -92,13 +92,17 @@ const CHAT_AI_STALL_MS = 30 * 1000;
 const CHAT_AI_EVENTS = Object.freeze(['mode', 'queue', 'step', 'token', 'sources', 'done', 'error']);
 const CHAT_AI_MODES = Object.freeze({ ai: 'ai', basic: 'basic' });
 // Lý do trả lời chế độ cơ bản, gửi FE trong sự kiện `mode` để hiện đúng nhãn (không phải lúc nào cũng là "AI tắt")
-const CHAT_AI_BASIC_REASONS = Object.freeze({ noConsent: 'noConsent', offline: 'offline', busy: 'busy' });
+const CHAT_AI_BASIC_REASONS = Object.freeze({ noConsent: 'noConsent', offline: 'offline', busy: 'busy', dailyLimit: 'dailyLimit' });
+// Mỗi người tối đa chừng này câu trả lời AI trong 24 giờ, hết thì về chế độ cơ bản. Laptop có thêm trần cho cả hệ thống
+const CHAT_AI_DAILY_LIMIT = 60;
+const CHAT_AI_DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const BASIC_EXAMPLES = 'hãy hỏi kiểu "học bổng Nhật thạc sĩ GPA 3.2" hoặc "học bổng Úc IELTS 6.5".';
 // Câu hướng dẫn chế độ cơ bản khi câu hỏi không về học bổng, theo lý do
 const CHAT_AI_BASIC_GUIDE = Object.freeze({
   noConsent: `Bạn đang ở chế độ cơ bản vì chưa bật trợ lý AI. Bật trợ lý AI để hỏi tự do và nhận câu trả lời kèm nguồn. Ở chế độ này mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
   offline: `Trợ lý AI đang tạm tắt. Mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
   busy: `Trợ lý AI đang bận vì nhiều người hỏi cùng lúc, bạn thử lại sau ít phút nhé. Trong lúc chờ, mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
+  dailyLimit: `Bạn đã dùng hết ${CHAT_AI_DAILY_LIMIT} câu trả lời AI trong 24 giờ qua, mai bạn hỏi tiếp nhé. Trong lúc chờ, mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
 });
 const CHAT_AI_RATE_LIMIT = { max: 10, windowSeconds: 60, message: 'Bạn gửi tin quá nhanh, vui lòng thử lại sau một phút.' };
 
@@ -138,6 +142,8 @@ export {
   CHAT_AI_EVENTS,
   CHAT_AI_MODES,
   CHAT_AI_BASIC_REASONS,
+  CHAT_AI_DAILY_LIMIT,
+  CHAT_AI_DAILY_WINDOW_MS,
   CHAT_AI_BASIC_GUIDE,
   CHAT_AI_RATE_LIMIT,
 };

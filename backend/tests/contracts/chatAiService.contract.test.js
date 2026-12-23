@@ -25,7 +25,7 @@ afterEach(() => {
 const rejectsWith = (promise, error) => assert.rejects(promise, { statusCode: error.statusCode, code: error.code });
 
 // Model giả có trạng thái: hội thoại thuộc về USER, tin nhắn lưu lại để kiểm
-function fakeModel({ consent = CONSENTED, conversations = [{ id: CONV, user_id: USER, title: 't', scholarship_id: null }], recent = [], profile = null, scholarships = [SCH], saved = [] } = {}) {
+function fakeModel({ consent = CONSENTED, conversations = [{ id: CONV, user_id: USER, title: 't', scholarship_id: null }], recent = [], profile = null, scholarships = [SCH], saved = [], aiAnswers = 0 } = {}) {
   const inserted = [];
   const created = [];
   const own = (id, userId) => conversations.find(c => c.id === id && c.user_id === userId) ?? null;
@@ -33,6 +33,7 @@ function fakeModel({ consent = CONSENTED, conversations = [{ id: CONV, user_id: 
     findConsent: async () => consent,
     saveConsent: async (userId, fields) => ({ ...fields }),
     findChatProfile: async () => profile,
+    countAiAnswers: async () => aiAnswers,
     scholarshipExists: async id => scholarships.includes(id),
     findConversations: async userId => conversations.filter(c => c.user_id === userId),
     findConversation: async (id, userId) => own(id, userId),
@@ -131,6 +132,22 @@ test('startTurn: chưa đồng ý vẫn hỏi được (chế độ cơ bản): 
   assert.equal(turn.profile, null);
   assert.equal(profileRead, false);
   assert.equal(inserted.length, 1);
+});
+
+test('startTurn: đủ 60 câu trả lời AI trong 24 giờ thì đánh dấu hết lượt, đếm đúng người và đúng khoảng thời gian', async () => {
+  fakeModel({ aiAnswers: 59 });
+  assert.equal((await chatAiService.startTurn(USER, { message: 'hi' })).overDailyLimit, false);
+  chatAiService.endTurn(USER);
+
+  fakeModel();
+  let counted;
+  modelRef.current.countAiAnswers = async (userId, since) => {
+    counted = { userId, hours: (Date.now() - Date.parse(since)) / 3_600_000 };
+    return 60;
+  };
+  assert.equal((await chatAiService.startTurn(USER, { message: 'hi' })).overDailyLimit, true);
+  assert.equal(counted.userId, USER);
+  assert.equal(Math.round(counted.hours), 24);
 });
 
 test('startTurn: đã đồng ý → consented true, có hồ sơ rút gọn', async () => {

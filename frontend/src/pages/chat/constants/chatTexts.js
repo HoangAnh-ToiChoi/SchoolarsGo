@@ -7,6 +7,7 @@ export const BASIC_REASON_LABEL = Object.freeze({
   noConsent: 'Chế độ cơ bản — bạn chưa bật trợ lý AI',
   offline: BASIC_MODE_LABEL,
   busy: 'Trợ lý AI đang bận — chế độ cơ bản',
+  dailyLimit: 'Bạn đã hết lượt hỏi AI trong 24 giờ — chế độ cơ bản',
 });
 
 // Tình trạng hạn nộp trên thẻ nguồn, khớp DEADLINE_STATES của backend

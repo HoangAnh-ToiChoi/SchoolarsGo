@@ -1,6 +1,8 @@
 import {
   CHAT_AI_CONSENT_VERSION,
   CHAT_AI_CONVERSATION_LIMIT,
+  CHAT_AI_DAILY_LIMIT,
+  CHAT_AI_DAILY_WINDOW_MS,
   CHAT_AI_HISTORY_CHARS,
   CHAT_AI_HISTORY_MESSAGES,
   CHAT_AI_HISTORY_SOURCES,
@@ -89,9 +91,11 @@ class ChatAiService {
     const conversation = ownId
       ? await this.#ownConversation(userId, ownId)
       : await this.#newConversation(userId, scholarshipId, message);
-    const [recent, profile] = await Promise.all([
+    const since = new Date(Date.now() - CHAT_AI_DAILY_WINDOW_MS).toISOString();
+    const [recent, profile, aiAnswers] = await Promise.all([
       chatAiModel.findRecentMessages(conversation.id, userId, CHAT_AI_HISTORY_MESSAGES + (retried ? 2 : 0)),
       consented ? chatAiModel.findChatProfile(userId) : null,
+      consented ? chatAiModel.countAiAnswers(userId, since) : 0,
     ]);
     if (!retried) {
       await chatAiModel.insertMessage({
@@ -106,6 +110,7 @@ class ChatAiService {
     return {
       userId,
       consented,
+      overDailyLimit: aiAnswers >= CHAT_AI_DAILY_LIMIT,
       conversationId: conversation.id,
       scholarshipId: conversation.scholarship_id,
       message,

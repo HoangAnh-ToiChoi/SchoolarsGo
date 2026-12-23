@@ -16,7 +16,8 @@ const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.C
 
 /**
  * Trả lời một lượt đã chuẩn bị (chatAi.service.startTurn) qua SSE. `stream` = { send(event, data), signal }.
- * Người dùng chưa đồng ý dùng AI (`turn.consented` false) → luôn chế độ cơ bản, lý do `noConsent`.
+ * Người dùng chưa đồng ý dùng AI (`turn.consented` false) → luôn chế độ cơ bản, lý do `noConsent`;
+ * đã hết lượt AI trong 24 giờ (`turn.overDailyLimit`) → lý do `dailyLimit`.
  * Laptop trả lời được → chuyển nguyên sự kiện, Express phát `mode` "ai" khi có sự kiện đầu tiên.
  * Laptop tắt / lỗi kết nối / 8 s không nhận được gì (`offline`) hoặc hàng đợi đầy (`busy`) → chế độ cơ bản (chat.service regex).
  * Laptop hỏng khi chưa có chữ nào (báo lỗi, đứt kết nối, im lặng) → cũng về chế độ cơ bản, dù đã phát `mode` "ai" và vài
@@ -28,10 +29,9 @@ class ChatAiTurnService {
   async run(turn, stream, options = {}) {
     // try/catch có chủ ý: SSE đã mở nên lỗi (vd. lưu DB) không thành response lỗi được, phải thành sự kiện `error`
     try {
-      // Chưa đồng ý dùng AI: chỉ chế độ cơ bản, không gọi laptop
-      const reply = turn.consented
-        ? await this.#askChatbot(turn, stream, options)
-        : { basicReason: CHAT_AI_BASIC_REASONS.noConsent };
+      // Chưa đồng ý dùng AI hoặc hết lượt trong ngày: chỉ chế độ cơ bản, không gọi laptop
+      const blocked = this.#blockedReason(turn);
+      const reply = blocked ? { basicReason: blocked } : await this.#askChatbot(turn, stream, options);
       const answer = reply.basicReason ? await this.#answerBasic(turn, stream, reply.basicReason) : reply;
       await this.#finish(turn, answer, stream);
     } catch (err) {
@@ -42,6 +42,11 @@ class ChatAiTurnService {
     } finally {
       chatAiService.endTurn(turn.userId);
     }
+  }
+
+  #blockedReason(turn) {
+    if (!turn.consented) return CHAT_AI_BASIC_REASONS.noConsent;
+    return turn.overDailyLimit ? CHAT_AI_BASIC_REASONS.dailyLimit : null;
   }
 
   // { basicReason } = laptop chưa trả lời được chữ nào: nơi gọi dùng chế độ cơ bản

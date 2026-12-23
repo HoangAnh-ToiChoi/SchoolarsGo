@@ -8,6 +8,7 @@ test('mỗi lý do một nhãn riêng: chưa đồng ý không nói AI tắt', (
   assert.doesNotMatch(getBasicModeLabel('noConsent'), /đang tắt|bận|nâng cấp/);
   assert.match(getBasicModeLabel('offline'), /đang tắt/);
   assert.match(getBasicModeLabel('busy'), /bận/);
+  assert.match(getBasicModeLabel('dailyLimit'), /hết lượt hỏi AI/);
 });
 
 test('không có lý do (tin đã lưu) hoặc lý do lạ → nhãn chung', () => {

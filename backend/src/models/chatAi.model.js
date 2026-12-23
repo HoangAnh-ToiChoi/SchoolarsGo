@@ -122,6 +122,19 @@ class ChatAiModel {
     return data;
   }
 
+  /** Số câu trả lời của trợ lý AI (không tính chế độ cơ bản) từ mốc `since`. */
+  async countAiAnswers(userId, since) {
+    const { error, count } = await getSupabase()
+      .from('chat_ai_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('role', 'assistant')
+      .eq('mode', 'ai')
+      .gte('created_at', since);
+    if (error) throw error;
+    return count ?? 0;
+  }
+
   async insertMessage(row) {
     const { data, error } = await getSupabase().from('chat_ai_messages').insert(row).select('id').single();
     if (error) throw error;
