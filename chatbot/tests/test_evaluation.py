@@ -1,5 +1,9 @@
 """Eval: công thức chấm, chạy tiếp, hết hạn mức. Không mạng, không model, không đọc eval/results/."""
 
+import importlib.util
+import json
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -14,6 +18,11 @@ from chatbot.evaluation.store import ConfigChanged, RunStore
 from chatbot.llm.client import OpenAICompatibleChat
 from chatbot.llm.mock import MockChat
 from chatbot.schemas.chat import Doc, Understanding
+
+LOCK_CHECK = Path(__file__).resolve().parents[1] / "eval/checkLock.py"
+spec = importlib.util.spec_from_file_location("checkLock", LOCK_CHECK)
+check_lock = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check_lock)
 
 
 def make_item(item_id: str = "g1", **fields) -> dict:
@@ -249,16 +258,20 @@ def test_errors_and_wrong_routes_stay_in_the_denominator(tmp_path):
     assert (answers["all"]["faithfulness"], answers["all"]["faithfulnessN"]) == (0.5, 2)
     # ok = 1, oos = 1 (câu mẫu đúng chỗ); lost, broken, made = 0
     assert (answers["all"]["correctness"], answers["all"]["correctnessN"]) == (0.4, 5)
-    assert answers["refusalAll"] == {"n": 2, "refused": 1}
-    assert answers["wrongRefusal"] == {"n": 3, "refused": 1, "raw": 1}
+    assert answers["refusalAll"] == {"n": 2, "notMeasured": 0, "refused": 1}
+    assert answers["wrongRefusal"] == {"n": 3, "notMeasured": 0, "refused": 1, "raw": 1}
     latency = score.latency_table(store, "none")
     assert latency["errors"] == 1 and latency["parts"]["firstToken"]["n"] == 4
     assert available_variants(store) == ("none",)
     summary = {
-        "progress": {"generate": [5, 6]}, "retrieval": {"none": retrieval}, "retrievalRag": {},
-        "answers": answers, "latency": latency,
+        "progress": {"retrieve": [5, 6], "generate": [5, 6]}, "retrieval": {"none": retrieval},
+        "retrievalRag": {}, "answers": answers, "latency": latency,
     }  # fmt: skip
-    assert "66.7%" in render("dev", summary) and "1/2" in render("dev", summary)
+    report = render("dev", summary)
+    assert "66.7%" in report and "1/2" in report
+    # Câu chưa chạy ("todo") và câu không có điểm faithfulness phải hiện ra cạnh tỷ lệ
+    assert report.count("Không đo được: 1 câu chưa chạy, 0 câu hỏng vì hết hạn mức LLM.") == 2
+    assert "50.0% (n=2, không đo được 3)" in report
 
 
 def test_context_docs_put_sql_before_rag():
@@ -288,8 +301,8 @@ def test_saying_expired_counts_as_handled_but_not_as_refusal():
         {**row, "refused": True, "correctness": 0.0},
         {**row, "refused": None},
     ]
-    assert score.handled_rate(rows) == {"n": 4, "handled": 2}
-    assert score.refusal_rate(rows) == {"n": 4, "refused": 1}
+    assert score.handled_rate(rows) == {"n": 4, "notMeasured": 1, "handled": 2}
+    assert score.refusal_rate(rows) == {"n": 4, "notMeasured": 1, "refused": 1}
 
 
 def test_new_questions_without_intent_can_be_scored(tmp_path):
@@ -318,9 +331,9 @@ def test_new_questions_without_intent_can_be_scored(tmp_path):
     }
     table = score.answer_table(list(rows.values()))
     # Từ chối, hoặc nói đúng là đã hết hạn, đều là xử lý đúng
-    assert table["handledAll"] == {"n": 3, "handled": 2}
+    assert table["handledAll"] == {"n": 3, "notMeasured": 0, "handled": 2}
     assert table["all"]["intentAccuracy"] is None
-    assert table["wrongRefusal"] == {"n": 1, "refused": 1, "raw": 1}
+    assert table["wrongRefusal"] == {"n": 1, "notMeasured": 0, "refused": 1, "raw": 1}
 
 
 def test_right_answer_about_missing_data_is_not_a_wrong_refusal():
@@ -330,7 +343,46 @@ def test_right_answer_about_missing_data_is_not_a_wrong_refusal():
         {"refused": False, "correctness": 0.0},
         {"refused": None, "correctness": None},
     ]
-    assert score.wrong_refusal_rate(rows) == {"n": 3, "refused": 1, "raw": 2}
+    assert score.wrong_refusal_rate(rows) == {"n": 3, "notMeasured": 1, "refused": 1, "raw": 2}
+
+
+def test_lock_check_prints_what_each_rate_was_computed_on(tmp_path, monkeypatch, capsys):
+    """Chat cũ từng hiện faithfulness 1.0000 mà không nói chỉ tính trên 2 câu."""
+    base = {"kind": "oneFact", "intentOk": None, "error": None, "canned": False, "factsOk": None}
+    base |= {"claimsMissing": False, "expectRefusal": False, "correctness": 1.0, "refused": False}
+    rows = [
+        {**base, "faithfulness": 1.0},
+        {**base, "faithfulness": None, "refused": None, "correctness": None},
+        {**base, "faithfulness": None, "expectRefusal": True, "refused": True},
+        {**base, "faithfulness": None, "expectRefusal": True, "refused": None, "correctness": None},
+    ]
+    tables = {"n": 3, "hit5": 1.0}
+    summary = {
+        "progress": {"retrieve": [5, 6], "generate": [5, 6]}, "quotaDamaged": ["q5"], "answerRows": rows,
+        "retrieval": {"none": {"all": tables}}, "answers": score.answer_table(rows),
+    }  # fmt: skip
+    nothing = {**summary, "answerRows": [], "answers": score.answer_table([])}
+    thresholds = {name: {"min": 0.9} for name in ("hit5", "faithfulness", "handled")}
+    lock = {"config": {}, "thresholds": {**thresholds, "wrongRefusal": {"max": 0.1}}}
+    for run, data in (("ai", summary), ("rule", nothing)):
+        (tmp_path / "results" / run).mkdir(parents=True)
+        (tmp_path / f"results/{run}/summary.json").write_text(json.dumps(data), encoding="utf-8")
+        (tmp_path / f"results/{run}/config.json").write_text('{"variant": "none"}', encoding="utf-8")
+    (tmp_path / "lock.json").write_text(json.dumps(lock), encoding="utf-8")
+    monkeypatch.setattr(check_lock, "HERE", tmp_path)
+
+    check_lock.main("ai", "rule", tmp_path / "lock.json")
+    printed = capsys.readouterr().out
+    for line in (
+        "hit5          1.0000 (n=3, không đo được 2)",
+        "faithfulness  1.0000 (n=1, không đo được 3)",
+        "handled       1.0000 (1/1, không đo được 1)",
+        "wrongRefusal  0.0000 (0/1, không đo được 1)",
+        "ai: 2 câu chưa chạy hoặc hỏng vì hết hạn mức LLM, không nằm trong n ở trên",
+        "chat cũ không có số (0/0, không đo được 0)",
+    ):
+        assert line in printed, line
+    assert check_lock.passed(None, {"max": 0.1}) is False
 
 
 def test_judge_sees_required_points_only_when_the_question_has_them():

@@ -76,7 +76,7 @@ def run_compare(args: argparse.Namespace) -> None:
                 print(
                     f"{name:10} {kind:12} n={row['n']:3} {row['first']:.3f} vs {row['second']:.3f} "
                     f"hiệu {row['difference']:+.3f} [{low:+.3f}, {high:+.3f}] "
-                    f"hơn {row['better']} kém {row['worse']}{p}"
+                    f"hơn {row['better']} kém {row['worse']}{p} · chỉ một lượt có điểm {row['onlyOne']}"
                 )
 
 

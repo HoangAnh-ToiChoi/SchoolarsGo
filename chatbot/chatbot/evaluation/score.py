@@ -139,29 +139,35 @@ def answer_average(rows: list[dict]) -> dict:
     }
 
 
-def refusal_rate(rows: list[dict]) -> dict:
+def judged_refusals(rows: list[dict]) -> tuple[list[dict], dict]:
+    """(câu biết được có từ chối hay không, mẫu số). `notMeasured`: câu giám khảo chưa chấm."""
     decided = [row for row in rows if row["refused"] is not None]
-    return {"n": len(decided), "refused": sum(row["refused"] for row in decided)}
+    return decided, {"n": len(decided), "notMeasured": len(rows) - len(decided)}
+
+
+def refusal_rate(rows: list[dict]) -> dict:
+    decided, size = judged_refusals(rows)
+    return {**size, "refused": sum(row["refused"] for row in decided)}
 
 
 def wrong_refusal_rate(rows: list[dict]) -> dict:
     """Từ chối câu có đáp án. Giám khảo ghi `refused` cho cả câu nói đúng là "chưa có hạn đã kiểm": câu đó đã
     được chấm đúng hoàn toàn thì không phải từ chối nhầm. `raw` giữ cách đếm cũ để so với các lượt trước.
     """
-    decided = [row for row in rows if row["refused"] is not None]
+    decided, size = judged_refusals(rows)
     wrong = [row for row in decided if row["refused"] and row["correctness"] != 1.0]
-    return {"n": len(decided), "refused": len(wrong), "raw": sum(row["refused"] for row in decided)}
+    return {**size, "refused": len(wrong), "raw": sum(row["refused"] for row in decided)}
 
 
 def handled_rate(rows: list[dict]) -> dict:
     """Câu không có đáp án được xử lý đúng: từ chối, hoặc câu đã hết hạn mà nói đúng là đã hết hạn."""
-    decided = [row for row in rows if row["refused"] is not None]
+    decided, size = judged_refusals(rows)
     good = [
         row
         for row in decided
         if row["refused"] or (row["kind"] in HANDLED_BY_ANSWER and row["correctness"] == 1.0)
     ]
-    return {"n": len(decided), "handled": len(good)}
+    return {**size, "handled": len(good)}
 
 
 def answer_table(rows: list[dict]) -> dict:

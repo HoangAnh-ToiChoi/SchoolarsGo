@@ -22,6 +22,12 @@ def table(header: list[str], rows: list[list]) -> str:
     return "\n".join("| " + " | ".join(str(cell) for cell in line) + " |" for line in lines)
 
 
+def never_scored(summary: dict, stage: str) -> str:
+    """Câu không có trong mẫu số nào của mục này. Không nói ra thì tỷ lệ đẹp lên mà không ai biết."""
+    (done, total), damaged = summary["progress"][stage], len(summary.get("quotaDamaged") or [])
+    return f"Không đo được: {total - done} câu chưa chạy, {damaged} câu hỏng vì hết hạn mức LLM.\n\n"
+
+
 def retrieval_section(tables: dict, note: str = "") -> str:
     rows = []
     for variant, data in tables.items():
@@ -36,7 +42,8 @@ def answer_section(data: dict) -> str:
         [
             name, row["n"], row["errors"], row["notJudged"],
             row["claimsMissing"],
-            f"{percent(row['faithfulness'])} (n={row['faithfulnessN']})",
+            f"{percent(row['faithfulness'])} (n={row['faithfulnessN']}, "
+            f"không đo được {row['n'] - row['faithfulnessN']})",
             f"{percent(row['correctness'])} (n={row['correctnessN']})",
             f"{percent(row['factsOk'])} (n={row['factsN']})",
             percent(row["intentAccuracy"]),
@@ -54,14 +61,21 @@ def answer_section(data: dict) -> str:
         "Đúng giá trị",
         "Đúng ý định",
     ]
-    refusal = [[name, f"{row['refused']}/{row['n']}"] for name, row in data["refusal"].items()]
-    total, wrong = data["refusalAll"], data["wrongRefusal"]
-    refusal.append(["**Từ chối đúng, tổng**", f"{total['refused']}/{total['n']}"])
-    if handled := data.get("handledAll"):
-        label = "**Xử lý đúng câu không có đáp án** (từ chối, hoặc nói đúng là đã hết hạn)"
-        refusal.append([label, f"{handled['handled']}/{handled['n']}"])
-    refusal.append(["Từ chối nhầm câu có đáp án", f"{wrong['refused']}/{wrong['n']}"])
-    return table(head, rows) + "\n\n" + table(["Từ chối", "Số câu từ chối / đã chấm"], refusal)
+    total, handled, wrong = data["refusalAll"], data["handledAll"], data["wrongRefusal"]
+    label = "**Xử lý đúng câu không có đáp án** (từ chối, hoặc nói đúng là đã hết hạn)"
+    counts = [
+        *((name, row, row["refused"]) for name, row in data["refusal"].items()),
+        ("**Từ chối đúng, tổng**", total, total["refused"]),
+        (label, handled, handled["handled"]),
+        ("Từ chối nhầm câu có đáp án", wrong, wrong["refused"]),
+    ]
+    refusal = [[name, f"{count}/{row['n']}", row["notMeasured"]] for name, row, count in counts]
+    note = (
+        "Không đo được faithfulness khi không có khẳng định nào để đối chiếu với nguồn: câu mẫu, "
+        "câu từ chối, câu giám khảo quên tách khẳng định hoặc chưa chấm."
+    )
+    head_refusal = ["Từ chối", "Số câu / đã chấm", "Không đo được"]
+    return "\n\n".join([table(head, rows), note, table(head_refusal, refusal)])
 
 
 def latency_section(data: dict) -> str:
@@ -89,10 +103,11 @@ def render(name: str, summary: dict) -> str:
             f"**{len(damaged)} câu hỏng vì hết hạn mức LLM, không tính điểm, phải chạy lại:** {damaged}"
         )
     if summary["retrieval"]:
-        parts += ["## Truy xuất, mọi câu có học bổng đúng", retrieval_section(summary["retrieval"])]
+        missed = never_scored(summary, "retrieve")
+        parts += ["## Truy xuất, mọi câu có học bổng đúng", retrieval_section(summary["retrieval"], missed)]
         parts += ["## Truy xuất, chỉ câu đi qua nhánh RAG", retrieval_section(summary["retrievalRag"])]
     if summary["answers"]["all"]["n"]:
-        parts += ["## Câu trả lời", answer_section(summary["answers"])]
+        parts += ["## Câu trả lời", never_scored(summary, "generate") + answer_section(summary["answers"])]
         parts += ["## Độ trễ (ghép từ các bước)", latency_section(summary["latency"])]
     if summary.get("cost"):
         parts += ["## Chi phí LLM theo giá niêm yết", cost_section(summary["cost"])]
