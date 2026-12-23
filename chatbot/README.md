@@ -38,7 +38,7 @@ docker compose -f docker-compose.yml -f docker-compose.grafana.yml --profile gra
 docker compose -f docker-compose.yml -f docker-compose.grafana.yml --profile grafana rm -sf grafana
 ```
 
-Datasource và dashboard được provision từ `grafana/provisioning/` và `grafana/dashboards/chatbot.json` (sửa trên giao diện không lưu được: sửa file JSON rồi bật lại Grafana). Panel A/B chỉ hiện khi khoảng thời gian có từ 2 giá trị `CHAT_VARIANT` trở lên. Sau khi kéo code có migration 004 phải chạy `migrate` trước khi khởi động lại `serve`, không thì dòng `turn_metrics` không ghi được (chỉ ghi log, câu trả lời vẫn chạy).
+Datasource và dashboard được provision từ `grafana/provisioning/` và `grafana/dashboards/chatbot.json` (sửa trên giao diện không lưu được: sửa file JSON rồi bật lại Grafana). Panel A/B chỉ hiện khi khoảng thời gian có từ 2 giá trị `CHAT_VARIANT` trở lên. Sau khi kéo code có migration mới phải chạy `migrate` trước khi khởi động lại `serve`: thiếu cột trong `turn_metrics` thì `/health` báo chưa sẵn sàng và app chuyển sang chế độ cơ bản, vì không ghi được số đo thì trần số lượt mỗi ngày cũng không chạy.
 
 ## Dữ liệu: export → prepare → encode → load
 

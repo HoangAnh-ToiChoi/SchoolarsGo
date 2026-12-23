@@ -18,6 +18,9 @@ STATE_TEXTS = {
     "reopening": "kỳ trước đã đóng, còn kỳ sau nhưng chưa công bố hạn mới, hiện chưa nộp được",
     "unknown": "chưa có hạn nộp học bổng đã kiểm, không kết luận được còn kịp hay không",
 }
+# Phạm vi và ghi chú của mốc hạn là chữ trích từ trang web: cắt ngắn, bỏ link để khó chen chỉ dẫn vào prompt
+QUOTED_MAX = 80
+LINK = re.compile(r"(?:https?://|www\.)\S+", re.I)
 OFFICIAL_LINE = re.compile(r"^Trang chính thức: (https?://\S+)$", re.M)
 
 LookupFacts = Callable[[list[str]], dict[str, ScholarshipFacts]]
@@ -35,13 +38,19 @@ def facts_of(record: dict, today: date) -> ScholarshipFacts:
         # Bản v1 chỉ có một cột hạn
         entries = [DeadlineEntry(date=last.isoformat())]
 
+    days = _dated(entries, "scholarship")
+    undated = any(entry.kind == "scholarship" and not entry.date for entry in entries)
+    passed = bool(days) and days[-1] < today and not undated
     if not record["is_active"] or (last and last < today):
         state = "closed"
-    elif not (days := _dated(entries, "scholarship")):
+    elif not days:
         state = "unknown"
+    elif passed:
+        # Bản v2 cố ý để trống cột deadline khi trang nói còn kỳ sau. Cột còn ngày thì đó là hạn trường:
+        # học bổng đã đóng
+        state = "reopening" if last is None else "closed"
     else:
-        # Hạn cũ đã qua mà cột deadline trống: bản v2 cố ý xóa cột này khi trang nói còn kỳ sau
-        state = "reopening" if last is None and days[-1] < today else "open"
+        state = "open"
 
     checked = record["deadline_checked_at"]
     official = OFFICIAL_LINE.search(record["key_info"] or "")
@@ -53,11 +62,17 @@ def facts_of(record: dict, today: date) -> ScholarshipFacts:
     )
 
 
+def quoted(text: str) -> str:
+    clean = " ".join(LINK.sub("", text).replace('"', "'").split())
+    return f'"{clean[:QUOTED_MAX].rstrip()}{"…" if len(clean) > QUOTED_MAX else ""}"' if clean else ""
+
+
 def entry_text(entry: DeadlineEntry, today: date) -> str:
-    name = KIND_NAMES[entry.kind] + (f" ({entry.appliesTo})" if entry.appliesTo else "")
-    note = f" ({entry.note})" if entry.note and entry.date else ""
+    scope, extra = quoted(entry.appliesTo), quoted(entry.note)
+    name = KIND_NAMES[entry.kind] + (f" ({scope})" if scope else "")
+    note = f" ({extra})" if extra and entry.date else ""
     if not entry.date:
-        return f"{name}: {entry.note or 'chưa công bố'}"
+        return f"{name}: {extra or 'chưa công bố'}"
 
     day = date.fromisoformat(entry.date)
     left = (day - today).days
@@ -66,7 +81,10 @@ def entry_text(entry: DeadlineEntry, today: date) -> str:
 
 
 def status_text(facts: ScholarshipFacts, today: date) -> str:
-    parts = [STATE_TEXTS[facts.state], *(entry_text(entry, today) for entry in facts.deadlines[:MAX_ENTRIES])]
+    # Quá nhiều mốc thì bỏ mốc đã qua trước, giữ các mốc còn nộp được
+    kept = sorted(facts.deadlines, key=lambda entry: bool(entry.date) and entry.date < today.isoformat())
+    shown = [entry for entry in facts.deadlines if entry in kept[:MAX_ENTRIES]]
+    parts = [STATE_TEXTS[facts.state], *(entry_text(entry, today) for entry in shown)]
     if len(facts.deadlines) > MAX_ENTRIES:
         parts.append(f"còn {len(facts.deadlines) - MAX_ENTRIES} mốc khác trên trang chính thức")
     if facts.state in ("open", "unknown"):

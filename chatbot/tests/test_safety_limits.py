@@ -45,6 +45,13 @@ async def test_old_samples_are_deleted_when_a_new_one_is_saved(pg_connect):
     assert sample_texts(pg_connect) == ["câu còn hạn", "thời tiết hôm nay"]
 
 
+async def test_old_samples_are_deleted_even_when_the_turn_saves_none(pg_connect):
+    with pg_connect() as connection:
+        connection.execute(OLD_SAMPLE)
+    await make_record_turn(pg_connect, "m", "baseline")(ChatRequest(message="x"), TurnMetrics(intent="sql"))
+    assert sample_texts(pg_connect) == ["câu còn hạn"]
+
+
 async def test_startup_survives_a_dead_database(caplog):
     await make_purge(broken_connect)()
     assert "chưa xóa được câu hỏi mẫu quá hạn: OSError" in caplog.text
@@ -61,7 +68,7 @@ async def test_startup_runs_cleanup():
         assert ran == [True]
 
 
-async def test_daily_limit_counts_only_turns_that_called_the_llm(pg_connect):
+async def test_daily_limit_counts_every_turn_even_when_it_was_cut_short(pg_connect):
     record_turn = make_record_turn(pg_connect, "m", "baseline")
     for tokens in (120, 80, 0):
         await record_turn(ChatRequest(message="x"), TurnMetrics(intent="sql", tokens_in=tokens))
@@ -70,8 +77,8 @@ async def test_daily_limit_counts_only_turns_that_called_the_llm(pg_connect):
             "INSERT INTO turn_metrics (variant, model, latency_ms, tokens_in, created_at) "
             "VALUES ('baseline', 'm', '{}', 9, now() - interval '2 days')"
         )
-    assert not await make_over_limit(pg_connect, 3)()
-    assert await make_over_limit(pg_connect, 2)()
+    assert not await make_over_limit(pg_connect, 4)()
+    assert await make_over_limit(pg_connect, 3)()
 
 
 async def test_daily_limit_check_lets_turns_through_when_it_cannot_count():

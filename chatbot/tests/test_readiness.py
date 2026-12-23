@@ -5,6 +5,7 @@ import threading
 
 import httpx
 import pytest
+from psycopg.errors import UndefinedColumn
 from qdrant_client.models import Distance, PointStruct, VectorParams
 
 from chatbot.retrieval.readiness import CACHE_SECONDS, ReadyCheck
@@ -41,6 +42,15 @@ def broken_connect():
     raise OSError("Postgres tắt")
 
 
+class OldSchemaConnection(FakeConnection):
+    """Postgres chưa chạy migration mới nhất: bảng số đo thiếu cột."""
+
+    def execute(self, query):
+        if "turn_metrics" in query:
+            raise UndefinedColumn("wrong_days")
+        return self
+
+
 async def health(check: ReadyCheck) -> dict:
     transport = httpx.ASGITransport(app=make_app(is_ready=check))
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as http:
@@ -61,8 +71,9 @@ async def test_ready_when_both_stores_have_data(indexed):
         (broken_connect, COLLECTION),
         (lambda: FakeConnection(False), COLLECTION),
         (lambda: FakeConnection(True), "chuaDung"),
+        (lambda: OldSchemaConnection(True), COLLECTION),
     ],
-    ids=["Postgres tắt", "bảng trống", "chưa có collection"],
+    ids=["Postgres tắt", "bảng trống", "chưa có collection", "chưa chạy migration"],
 )
 async def test_not_ready_when_a_store_is_down_or_empty(indexed, connect, collection):
     assert (await health(ReadyCheck(connect, indexed, collection)))["ok"] is False

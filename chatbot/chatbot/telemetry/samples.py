@@ -1,6 +1,6 @@
 """Câu hỏi mẫu (đã che thông tin cá nhân) chỉ giữ 90 ngày.
 
-Xóa lúc chatbot khởi động và mỗi lần ghi mẫu mới, không chờ `refresh`: lệnh đó không chạy với bản dữ liệu v2.
+Xóa lúc chatbot khởi động và sau mỗi lượt chat, không chờ `refresh`: lệnh đó không chạy với bản dữ liệu v2.
 """
 
 import asyncio

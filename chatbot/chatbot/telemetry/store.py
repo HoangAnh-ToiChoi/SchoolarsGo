@@ -24,8 +24,8 @@ INSERT_SQL = (
     "tool_calls, model, error_code, rate_limited, outcome, cost_usd, wrong_days) "
     "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
 )
-# Chỉ đếm lượt đã gọi LLM: lượt chào hỏi hay hỏng sớm không tốn tiền
-TURNS_SQL = "SELECT count(*) FROM turn_metrics WHERE created_at > now() - interval '1 day' AND tokens_in > 0"
+# Đếm mọi lượt, kể cả lượt bị ngắt sớm (chưa ghi được token nhưng Groq có thể đã tính tiền)
+TURNS_SQL = "SELECT count(*) FROM turn_metrics WHERE created_at > now() - interval '1 day'"
 SAMPLE_SQL = "INSERT INTO question_samples (text_masked, outcome, intent) VALUES (%s, %s, %s)"
 
 
@@ -65,7 +65,7 @@ def _insert(connect: Callable[[], psycopg.Connection], params: tuple, sample: tu
         connection.execute(INSERT_SQL, params)
         if sample:
             connection.execute(SAMPLE_SQL, sample)
-            purge_samples(connection)
+        purge_samples(connection)
 
 
 def make_record_turn(connect: Callable[[], psycopg.Connection], model: str, variant: str):

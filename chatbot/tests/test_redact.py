@@ -21,6 +21,11 @@ from tests.conftest import TODAY
         "liên hệ 84912345678",
         "bàn 028 3829 1234",
         "số em 0912345678.",
+        "liên hệ (+84) 912 345 678",
+        "liên hệ (84) 912345678",
+        "liên hệ +84 (0) 912 345 678",
+        "liên hệ (+84)0912345678",
+        "bàn (028) 3829 1234",
     ],
 )
 def test_masks_vietnamese_phone_numbers(text):
@@ -37,7 +42,13 @@ def test_masks_email(text):
 
 @pytest.mark.parametrize(
     "text",
-    ["CCCD 079123456789", "CMND của em là 123456789", "hộ chiếu C1234567", "passport B12345678"],
+    [
+        "CCCD 079123456789",
+        "CMND của em là 123456789",
+        "hộ chiếu C1234567",
+        "passport B12345678",
+        "CCCD 001 203 012 345",
+    ],
 )
 def test_masks_id_numbers(text):
     assert ID_MASK in redact_pii(text)
@@ -60,6 +71,9 @@ def test_masks_id_numbers(text):
         "học bổng 840.000.000 đồng",
         "id 550e8400-e29b-41d4-a716-446655440000",
         "id 01234567-0912-3456-7890-123456789012",
+        "kỳ (2026) 2027 2028",
+        "khoảng (84) suất, 900 USD",
+        "học phí 100 000 000 000 VND",
         "xem /scholarships/hoc-bong-chevening-2027",
     ],
 )
