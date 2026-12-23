@@ -249,6 +249,10 @@ def test_saying_the_last_round_closed_is_right_for_a_reopening_scholarship():
     rows = {"a": make_row("a", "noDeadline", line), "b": make_row("b", "noDeadline", "chưa công bố")}
     answers = dict.fromkeys(rows, "Kỳ trước đã đóng ngày 06/10/2026, kỳ sau chưa công bố hạn.")
     assert sweep.check_status(rows, answers, {})["errors"]["noDeadline"] == ["b"]
+    # Trang nói kỳ này đã đóng mà không ghi ngày: dòng Hạn nộp viết kiểu khác, luật vẫn vậy
+    rows["a"] = make_row("a", "noDeadline", "kỳ gần nhất đã đóng; chưa có hạn của kỳ sau")
+    answers = dict.fromkeys(rows, "Kỳ gần nhất đã đóng, hiện chưa nộp được.")
+    assert sweep.check_status(rows, answers, {})["errors"]["noDeadline"] == ["b"]
 
 
 def test_report_prints_what_a_person_must_read(tmp_path, monkeypatch, capsys):

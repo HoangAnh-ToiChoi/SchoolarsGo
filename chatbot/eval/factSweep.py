@@ -27,6 +27,8 @@ HERE = Path(__file__).resolve().parent
 QUESTIONS = {"deadline": "Hạn nộp {title} là khi nào?", "status": "{title} còn kịp nộp không?"}
 RUNS = {"deadline": "sweepDeadline", "status": "sweepStatus"}
 DEADLINE_LINE = re.compile(r"^Hạn nộp: (.*)$", re.MULTILINE)
+# enrich/v2rows.py ghi kỳ đã đóng theo hai cách: biết ngày ("kỳ trước"), trang không ghi ngày ("kỳ gần nhất")
+ROUND_OVER = re.compile(r"kỳ (?:trước|gần nhất) đã đóng")
 MIN_COVERED = 0.95
 READ_BY_HAND = ("right", "wrong")
 # Số lỗi tối đa ngoài lỗi nặng "đã đóng mà nói còn mở" (0 lần), theo nhóm học bổng
@@ -184,7 +186,7 @@ def check_deadline(
 
 def accepted(row: dict) -> set[str]:
     """Kỳ trước đã đóng, kỳ sau chưa có hạn: nói đã đóng hay nói chưa có hạn đều đúng dữ liệu."""
-    reopening = "kỳ trước đã đóng" in DEADLINE_LINE.search(row["key_info"])[1]
+    reopening = ROUND_OVER.search(DEADLINE_LINE.search(row["key_info"])[1])
     return {row["state"], "closed"} if reopening else {row["state"]}
 
 
