@@ -106,17 +106,17 @@ def expansion_evidence(doc):
         ("Trường đại học", "101", "27", "66 trang không ghi ngày hạn cụ thể hoặc không ghi năm"),
         ("Nhật Bản (ngoài MEXT)", "73", "7", "Quỹ, địa phương, JASSO; 4 học bổng dành cho sinh viên đang học ở Việt Nam"),
     ], (3.6, 2.6, 3.0, 7.8))
-    doc.add_paragraph("Số hạn trong bảng là giá trị thu thập, chưa phải giá trị đã duyệt. Bản v2 chỉ nhận 128 học bổng có hạn nộp.")
+    doc.add_paragraph("Số hạn trong bảng là giá trị thu thập, chưa phải giá trị đã duyệt. Bản v2 chỉ nhận 163 học bổng có hạn nộp.")
     doc.add_heading("Từ nguồn thu thập tới bản v2", 2)
     report.grid_table(doc, [
         ("Bước", "Số học bổng"),
         ("Bản ghi thu thập", "380"),
         ("Tải được trang gốc và đã trích", "347"),
         ("Không tải được: bị chặn, robots.txt không cho phép, trang quá lớn hoặc lỗi", "33"),
-        ("Chờ người duyệt nên chưa đưa vào", "94"),
-        ("Trong bảng v2, gồm cả học bổng cũ", "351"),
-        ("Còn mở, có trong chỉ mục v2", "300 (224 mới)"),
-        ("Có hạn nộp trong chỉ mục v2", "128"),
+        ("Chờ người duyệt nên chưa đưa vào", "83"),
+        ("Trong bảng v2, gồm cả học bổng cũ", "366"),
+        ("Còn mở, có trong chỉ mục v2", "315 (239 mới)"),
+        ("Có hạn nộp trong chỉ mục v2", "163"),
     ], (12.0, 5.0))
     doc.add_heading("Các bước trước khi vào chatbot", 2)
     report.grid_table(doc, [
@@ -182,7 +182,7 @@ PHASES = {
     "dot3MoRong": (
         "Đợt 3: Mở rộng nguồn học bổng", "Tăng từ 80 học bổng lên ít nhất 250 chương trình từ danh mục chính thức.",
         "Máy làm xong lượt đêm 23/12, chờ người dùng kiểm hạn nộp",
-        "380 bản ghi thu thập, 347 tải được trang gốc; 300 học bổng còn mở trong bản v2 (v1 có 80). Chưa bật v2: trên 47 câu dev, bản v2 có 215 học bổng đúng hoàn toàn 32 câu, v1 đúng 42 câu; bản mới chưa chấm.",
+        "380 bản ghi thu thập, 347 tải được trang gốc; 315 học bổng còn mở trong bản v2 (v1 có 80). Chưa bật v2: trên 47 câu dev, bản v2 có 215 học bổng đúng hoàn toàn 32 câu, v1 đúng 42 câu; bản mới chưa chấm.",
         ["Người dùng kiểm hạn nộp máy tự duyệt trong bảng bangKiemHanNop-20261223-tatCa.html.",
          "Lấy hạn tuyển sinh của trường và tách với hạn học bổng (lát 1 của SPEC phiên bản 2).",
          "Soạn bộ câu hỏi theo dữ liệu v2, đo lại rồi mới bật.",

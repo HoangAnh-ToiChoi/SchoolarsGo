@@ -1358,5 +1358,37 @@
   "trangThai": "Đã đo",
   "nhanXet": "5 học bổng để ngoài: Dundee (kỳ nhập học tháng 1/2027), Kyoritsu Maintenance, Kyoritsu International Foundation, Toa (hạn là ngày hồ sơ tới quỹ), ACES-STAR (chưa chắc có tài trợ). Chưa đổi dữ liệu, chờ chủ dự án duyệt.",
   "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 09:40–09:45",
+  "giaiDoan": "Gán nhãn",
+  "thayDoi": "Chủ dự án duyệt hạn nộp của 35 học bổng có hạn trước 15/02/2027, dựng lại bản v2",
+  "lyDo": "Các hạn gần nhất cần vào v2 trước",
+  "truoc": "300 học bổng còn mở trong index, 128 có hạn nộp, 94 chờ người, 696 chunk. Hạn nộp nguồn mở rộng: 7 người duyệt, 118 máy tự duyệt, 72 chờ",
+  "sau": "313 học bổng còn mở trong index, 162 có hạn nộp, 83 chờ người, 712 chunk. Hạn nộp nguồn mở rộng: 42 người duyệt, 118 máy tự duyệt, 52 chờ",
+  "soMau": "35",
+  "duLieu": "chatbot/crawl/ownerDecisions.json",
+  "thamSo": "Thêm bản ghi cho 2 học bổng máy chưa tải được trang (KAIST bậc đại học, AU Emerging Global Leader), chỉ gồm phần người duyệt; không gọi model, chi phí 0",
+  "commit": "b039710",
+  "file": "chatbot/crawl/approvedExpansion.json, chatbot/crawl/v2Build.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "34/35 học bổng vào được v2. Thiếu Bath Outstanding Individual vì luật gộp trùng gộp nhầm vào Bath Academic Excellence.",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 09:45–09:48",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Sửa luật gộp trùng: hai tên có chữ riêng trên cùng trang chính thức là hai học bổng",
+  "lyDo": "Bath Outstanding Individual và KDI School IBK bị gộp nhầm vì tên giống nhau từ 50% số chữ",
+  "truoc": "313 học bổng còn mở trong index, 162 có hạn nộp, 712 chunk; 2 học bổng bị gộp nhầm",
+  "sau": "315 học bổng còn mở trong index (239 mới), 163 có hạn nộp, 83 chờ người, 717 chunk; đủ 42 học bổng chủ dự án đã duyệt hạn",
+  "soMau": "424 bản ghi",
+  "duLieu": "chatbot/crawl/approvedV2.json, chatbot/crawl/approvedExpansion.json",
+  "thamSo": "enrich/merge.py, chỉ áp dụng khi cả hai bản đều từ trang chính thức",
+  "commit": "2c50299, 34ae2a2",
+  "file": "chatbot/chatbot/enrich/merge.py, chatbot/crawl/v2Build.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Hai cặp trùng thật (Uppsala, Helmut-Schmidt Passau) vẫn được gộp. Chưa chấm lại, chưa bật v2.",
+  "phase": "dot3MoRong"
  }
 ]

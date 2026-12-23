@@ -349,5 +349,32 @@
   "commit": "5ac96fc",
   "ketQua": "Script báo khác; dữ liệu không đổi",
   "ghiChu": "Báo khác vì migration 007 thêm hai cột còn trống ở cả 102 dòng; bỏ hai cột này thì mã băm học bổng và chunk trùng bản đóng băng. Đã sửa script ở 5288507, toàn bộ test 887 đạt, 1 bỏ qua; chưa chạy lại script đã sửa trên máy Mac"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 09:42",
+  "kiemThu": "Test tự động toàn chatbot/ sau khi nhận quyết định cho học bổng máy chưa tải được trang",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "dfd159e",
+  "ketQua": "887 đạt, 1 bỏ qua",
+  "ghiChu": "Lượt đầu 21 lỗi vì Postgres thử nghiệm đã tắt; bật lại rồi chạy lại 21 test đó thì đều đạt"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 09:45",
+  "kiemThu": "So dữ liệu v1 với bản đóng băng, script đã sửa",
+  "moiTruong": "Máy Mac, Postgres 5433 và Qdrant",
+  "commit": "b039710",
+  "ketQua": "Trùng khớp",
+  "ghiChu": "102 học bổng, 136 chunk, mã băm không đổi"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 09:46",
+  "kiemThu": "Test tự động toàn chatbot/ sau khi sửa luật gộp trùng",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "2c50299",
+  "ketQua": "887 đạt, 1 bỏ qua",
+  "ghiChu": "So mọi cặp bản ghi trước và sau khi sửa: chỉ các cặp gộp nhầm được tách"
  }
 ]
