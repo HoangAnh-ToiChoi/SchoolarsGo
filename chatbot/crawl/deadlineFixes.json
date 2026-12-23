@@ -507,6 +507,24 @@
   "checkedAt": "2026-12-24",
   "why": "Khóa 2027-2029 có một đợt chung cho mọi ứng viên, không giới hạn quốc tịch."
  },
+ "8af3ab47-fe71-5986-b0c4-68e2c12db51d": {
+  "deadlines": [
+   {
+    "date": "2027-02-01",
+    "appliesTo": "khóa 2027-2029, nhận đơn từ 01/11/2026",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "cycle": "2027/2029"
+  },
+  "sources": [
+   "https://www.master-biopham.eu/how-to-apply/application-procedure/2/selection-procedure-1-1-1-1"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang ghi một đợt duy nhất cho cả người xin học bổng và người tự túc."
+ },
  "8b94cae1-574e-5b3e-98a1-3a5f028b78f6": {
   "deadlines": [
    {
