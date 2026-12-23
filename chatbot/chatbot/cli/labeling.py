@@ -18,6 +18,7 @@ CONTEXT = DATA_DIR / "labelContext.json"
 GUIDE = (
     "Bấm link để mở trang gốc, so với dòng Máy gợi ý rồi chọn Đúng, Sai hoặc Không chắc. Giá trị thừa thì "
     "bấm Bỏ giá trị này. Trang tự lưu trên trình duyệt; xong thì bấm Tải kết quả.",
+    "Mục có chữ Nghi (đã đóng, trùng, không nhận người Việt): chọn Đúng nghĩa là ẩn học bổng khỏi chatbot.",
 )
 # Thứ tự làm: sai hạn gây hại nhất, rồi tới học bổng chưa vào được chatbot, rồi phần còn lại
 TASKS = {
@@ -99,7 +100,7 @@ def make(args: argparse.Namespace) -> None:
 
 
 def apply(args: argparse.Namespace) -> None:
-    from chatbot.enrich.labeling import apply_review
+    from chatbot.enrich.labeling import apply_review, split_hold
     from chatbot.enrich.review import read_review
 
     decisions, problems = [], []
@@ -127,13 +128,18 @@ def apply(args: argparse.Namespace) -> None:
         entry = owner.setdefault(key, {"title": kinds[key]["title"], "fields": {}})
         entry |= {"decidedAt": args.decidedAt, "how": "Chủ dự án duyệt trên trang gán nhãn"}
         entry["fields"] = entry["fields"] | fields
+    # So với toàn bộ hạn đã duyệt, kể cả hạn duyệt ở lượt trước
+    current = {key: (by_id.get(key) or owner.get(key) or {"fields": {}})["fields"] for key in done["hold"]}
+    held = split_hold({"hold": done["hold"], "fields": current}, vn_today())
     counts = Counter(kinds[key]["kind"] for key in done["fields"])
-    print(f"học bổng đổi: {dict(counts)} · giữ ngoài v2 thêm {len(done['hold'])}")
+    print(f"học bổng đổi: {dict(counts)} · ẩn thêm {len(held['keep'])} · đã hết hạn {len(held['ended'])}")
+    for key in held["conflicts"]:
+        print(f"  tạm ẩn, cần hỏi lại (hạn còn tới mà nghi vấn cũng Đúng): {kinds[key]['title']}")
     if args.dryRun:
         return
     write(OUT / "ownerDecisions.json", owner)
     write(OUT / "approvedV2.json", approved)
-    write(OUT / "v2Hold.json", {**hold, **done["hold"]})
+    write(OUT / "v2Hold.json", {**hold, **held["keep"]})
     print("Đã ghi. Tiếp theo: expandApprove → buildV2 → encode → loadV2")
 
 

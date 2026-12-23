@@ -124,6 +124,21 @@ def settle(name: str, field: dict, verdicts: dict[str, dict]) -> dict | None:
     }
 
 
+def split_hold(done: dict, today: date) -> dict:
+    """Chia mục người duyệt xác nhận nghi vấn: `ended` có hạn đã qua nên luật "còn mở" tự lo (vẫn trả lời được
+    "đã hết hạn"), `conflicts` lại có hạn còn tới do chính người duyệt xác nhận, còn lại thì ẩn."""
+    keep, ended, conflicts = {}, [], []
+    for key, reason in done["hold"].items():
+        days = [item["date"] for item in done["fields"].get(key, {}).get("deadlines", {}).get("value") or []]
+        if LABELS["closed"] in reason and days and max(days) < today.isoformat():
+            ended.append(key)
+            continue
+        keep[key] = reason
+        if LABELS["duplicate"] not in reason and days and max(days) >= today.isoformat():
+            conflicts.append(key)
+    return {"keep": keep, "ended": ended, "conflicts": conflicts}
+
+
 def apply_review(decisions: list[dict], context: dict) -> dict:
     """Trả `fields[id][trường]`, `hold[id]`, `waiting` (chưa duyệt đủ), `problems` (phải sửa rồi mới ghi)."""
     groups: dict[tuple[str, str], dict[str, dict]] = {}
