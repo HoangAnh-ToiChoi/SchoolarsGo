@@ -1,0 +1,21 @@
+{
+ "run": "devV2GuardV2",
+ "answers": 50,
+ "counts": {
+  "leftover": 0,
+  "brokenTable": 0,
+  "englishAnswer": 0,
+  "hedgeOpening": 0,
+  "tooLong": 0,
+  "tooManyBullets": 0
+ },
+ "ids": {
+  "leftover": [],
+  "brokenTable": [],
+  "englishAnswer": [],
+  "hedgeOpening": [],
+  "tooLong": [],
+  "tooManyBullets": []
+ },
+ "failed": []
+}
