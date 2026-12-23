@@ -1,0 +1,174 @@
+{
+ "answerRows": [],
+ "answers": {
+  "all": {
+   "claimsMissing": 0,
+   "correctness": null,
+   "correctnessN": 0,
+   "errors": 0,
+   "factsN": 0,
+   "factsOk": null,
+   "faithfulness": null,
+   "faithfulnessN": 0,
+   "intentAccuracy": null,
+   "n": 0,
+   "notJudged": 0
+  },
+  "byKind": {},
+  "handledAll": {
+   "handled": 0,
+   "n": 0,
+   "notMeasured": 0
+  },
+  "refusal": {},
+  "refusalAll": {
+   "n": 0,
+   "notMeasured": 0,
+   "refused": 0
+  },
+  "wrongRefusal": {
+   "n": 0,
+   "notMeasured": 0,
+   "raw": 0,
+   "refused": 0
+  }
+ },
+ "cost": {
+  "perAnswerUsd": null,
+  "priceDate": "2026-12-22",
+  "stages": {
+   "understand": {
+    "model": "openai/gpt-oss-20b",
+    "n": 40,
+    "noTokens": 0,
+    "tokensIn": 47757,
+    "tokensOut": 21164,
+    "usd": 0.01573773
+   }
+  },
+  "totalUsd": 0.01573773
+ },
+ "latency": {
+  "errors": 0,
+  "excludedRateLimited": 0,
+  "parts": {
+   "firstToken": {
+    "n": 0,
+    "p50": null,
+    "p95": null
+   },
+   "total": {
+    "n": 0,
+    "p50": null,
+    "p95": null
+   }
+  }
+ },
+ "progress": {
+  "generate": [
+   0,
+   40
+  ],
+  "judge": [
+   0,
+   40
+  ],
+  "rerank": [
+   0,
+   40
+  ],
+  "retrieve": [
+   40,
+   40
+  ],
+  "understand": [
+   40,
+   40
+  ]
+ },
+ "quotaDamaged": [],
+ "retrieval": {
+  "none": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 0.9710144927536233,
+    "n": 23,
+    "recall5": 1.0
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 3,
+     "recall5": 1.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 4,
+     "recall5": 1.0
+    },
+    "noAnswer": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 3,
+     "recall5": 1.0
+    },
+    "oneFact": {
+     "hit5": 1.0,
+     "mrr10": 0.9047619047619049,
+     "n": 7,
+     "recall5": 1.0
+    },
+    "stillOpen": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 6,
+     "recall5": 1.0
+    }
+   }
+  }
+ },
+ "retrievalRag": {
+  "none": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 0.9583333333333333,
+    "n": 16,
+    "recall5": 1.0
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 3,
+     "recall5": 1.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 4,
+     "recall5": 1.0
+    },
+    "noAnswer": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 3,
+     "recall5": 1.0
+    },
+    "oneFact": {
+     "hit5": 1.0,
+     "mrr10": 0.8666666666666666,
+     "n": 5,
+     "recall5": 1.0
+    },
+    "stillOpen": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    }
+   }
+  }
+ }
+}
