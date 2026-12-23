@@ -9,6 +9,7 @@ const chatRef = mockService(srcUrl('services/chat.service.js'));
 const clientRef = mockService(srcUrl('services/chatbotClient.service.js'));
 const { default: chatAiTurnService } = await import('~/services/chatAiTurn.service.js');
 const { CHAT_AI_BASIC_GUIDE } = await import('~/constants/chat.js');
+const { default: RecentTurnCounter } = await import('~/utils/recentTurnCounter.js');
 
 const TURN = {
   userId: 'u1',
@@ -293,4 +294,27 @@ test('đã hết lượt AI trong 24 giờ → không gọi laptop, chế độ 
   assert.equal(calls.length, 0);
   assert.deepEqual(stream.sent[0], ['mode', { mode: 'basic', reason: 'dailyLimit' }]);
   assert.match(CHAT_AI_BASIC_GUIDE.dailyLimit, /60 câu trả lời AI trong 24 giờ/);
+});
+
+test('60 lượt laptop đã nhận trong 24 giờ thì hết lượt, kể cả lượt bị ngắt trước chữ đầu tiên hay hội thoại đã xóa', async () => {
+  fakeModel();
+  const calls = fakeChatbot([['mode', 'ai'], ['step', 'understand']], { started: true, interrupted: true });
+  chatRef.current = { chat: async () => 'Trả lời cơ bản' };
+  const turn = { ...TURN, userId: 'u-hay-ngat' };
+  for (let i = 0; i < 60; i += 1) await chatAiTurnService.run(turn, fakeStream());
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(turn, stream);
+
+  assert.equal(calls.length, 60);
+  assert.deepEqual(stream.sent[0], ['mode', { mode: 'basic', reason: 'dailyLimit' }]);
+});
+
+test('lượt cũ hơn 24 giờ không tính nữa', () => {
+  const counter = new RecentTurnCounter();
+  counter.add('u1', 0);
+  counter.add('u1', 1000);
+  assert.equal(counter.count('u1', 24 * 3_600_000), 1);
+  assert.equal(counter.count('u1', 24 * 3_600_000 + 1000), 0);
+  assert.equal(counter.count('u2', 0), 0);
 });

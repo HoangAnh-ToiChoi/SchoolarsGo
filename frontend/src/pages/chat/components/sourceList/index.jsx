@@ -6,7 +6,7 @@ import { groupSources } from '~/pages/chat/helpers';
 const LIST_CLASS = 'mt-1.5 flex flex-col gap-3';
 
 // Nguồn được trích [n] hiện đủ kèm nút; nguồn chỉ đọc mà không trích thì gập lại cho gọn
-export default function SourceList({ sources, content, getSourceId }) {
+export default function SourceList({ sources, content, today, getSourceId }) {
   const { cited, others } = groupSources(sources, content);
   if (cited.length === 0) return null;
 
@@ -15,7 +15,7 @@ export default function SourceList({ sources, content, getSourceId }) {
       <p className="text-label font-semibold text-fg-muted">Nguồn</p>
       <ol className={LIST_CLASS}>
         {cited.map((source) => (
-          <SourceItem key={source.n} source={source} id={getSourceId(source.n)} withActions />
+          <SourceItem key={source.n} source={source} today={today} id={getSourceId(source.n)} withActions />
         ))}
       </ol>
       {others.length > 0 && (
@@ -26,7 +26,7 @@ export default function SourceList({ sources, content, getSourceId }) {
           </summary>
           <ol className={LIST_CLASS}>
             {others.map((source) => (
-              <SourceItem key={source.n} source={source} />
+              <SourceItem key={source.n} source={source} today={today} />
             ))}
           </ol>
         </details>

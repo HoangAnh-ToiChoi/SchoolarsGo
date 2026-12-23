@@ -102,7 +102,7 @@ const CHAT_AI_BASIC_GUIDE = Object.freeze({
   noConsent: `Bạn đang ở chế độ cơ bản vì chưa bật trợ lý AI. Bật trợ lý AI để hỏi tự do và nhận câu trả lời kèm nguồn. Ở chế độ này mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
   offline: `Trợ lý AI đang tạm tắt. Mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
   busy: `Trợ lý AI đang bận vì nhiều người hỏi cùng lúc, bạn thử lại sau ít phút nhé. Trong lúc chờ, mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
-  dailyLimit: `Bạn đã dùng hết ${CHAT_AI_DAILY_LIMIT} câu trả lời AI trong 24 giờ qua, mai bạn hỏi tiếp nhé. Trong lúc chờ, mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
+  dailyLimit: `Bạn đã dùng hết ${CHAT_AI_DAILY_LIMIT} câu trả lời AI trong 24 giờ qua, bạn quay lại sau nhé. Trong lúc chờ, mình vẫn tìm được học bổng trong hệ thống: ${BASIC_EXAMPLES}`,
 });
 const CHAT_AI_RATE_LIMIT = { max: 10, windowSeconds: 60, message: 'Bạn gửi tin quá nhanh, vui lòng thử lại sau một phút.' };
 

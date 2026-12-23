@@ -15,8 +15,8 @@ function BasicModeLabel({ reason }) {
   );
 }
 
-/** Một tin nhắn. `progress` (lượt đang chạy) hiện dưới chữ đang nối dần. */
-export default function MessageBubble({ message, progress }) {
+/** Một tin nhắn. `progress` (lượt đang chạy) hiện dưới chữ đang nối dần; `today` để thẻ nguồn so hạn nộp. */
+export default function MessageBubble({ message, today, progress }) {
   const isUser = message.role === 'user';
   const baseId = useId();
   const getSourceId = (number) => `${baseId}-source-${number}`;
@@ -28,7 +28,7 @@ export default function MessageBubble({ message, progress }) {
   };
 
   return (
-    <li className={cn('flex min-w-0', isUser ? 'justify-end' : 'justify-start')}>
+    <li data-role={message.role} className={cn('flex min-w-0', isUser ? 'justify-end' : 'justify-start')}>
       <div
         className={cn(
           'min-w-0 max-w-bubble rounded-tile px-4 py-3',
@@ -42,7 +42,7 @@ export default function MessageBubble({ message, progress }) {
         {message.incomplete && (
           <p className="mt-2 text-label text-soon-fg">Câu trả lời bị ngắt giữa chừng, có thể chưa đầy đủ.</p>
         )}
-        {!isUser && <SourceList sources={message.sources} content={message.content} getSourceId={getSourceId} />}
+        {!isUser && <SourceList sources={message.sources} content={message.content} today={today} getSourceId={getSourceId} />}
       </div>
     </li>
   );

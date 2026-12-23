@@ -21,6 +21,7 @@ export const DEADLINE_KIND_LABELS = Object.freeze({
   scholarship: 'hạn học bổng',
   admission: 'hạn nộp đơn vào trường',
 });
+export const SCHOOL_DEADLINES_PASSED = 'Hạn nộp đơn vào trường đã qua, hỏi trường trước khi nộp';
 
 // Trang chính thức, đã kiểm mở được (22/12/2026); dẫn trong hộp thoại đồng ý vì câu hỏi được gửi tới Groq
 export const GROQ_PRIVACY_URL = 'https://groq.com/privacy-policy';

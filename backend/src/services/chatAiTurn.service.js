@@ -1,6 +1,7 @@
 import {
   CHAT_AI_BASIC_GUIDE,
   CHAT_AI_BASIC_REASONS,
+  CHAT_AI_DAILY_LIMIT,
   CHAT_AI_EVENTS,
   CHAT_AI_MODES,
 } from '~/constants/chat.js';
@@ -9,9 +10,11 @@ import chatAiModel from '~/models/chatAi.model.js';
 import chatAiService from '~/services/chatAi.service.js';
 import chatService from '~/services/chat.service.js';
 import chatbotClient from '~/services/chatbotClient.service.js';
+import RecentTurnCounter from '~/utils/recentTurnCounter.js';
 import toSafeSources from '~/utils/toSafeSources.js';
 
 const FORWARDED_EVENTS = new Set(CHAT_AI_EVENTS);
+const aiTurns = new RecentTurnCounter();
 const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.CHATBOT_LLM_LIMITED.code]);
 
 /**
@@ -46,7 +49,8 @@ class ChatAiTurnService {
 
   #blockedReason(turn) {
     if (!turn.consented) return CHAT_AI_BASIC_REASONS.noConsent;
-    return turn.overDailyLimit ? CHAT_AI_BASIC_REASONS.dailyLimit : null;
+    const isOver = turn.overDailyLimit || aiTurns.count(turn.userId) >= CHAT_AI_DAILY_LIMIT;
+    return isOver ? CHAT_AI_BASIC_REASONS.dailyLimit : null;
   }
 
   // { basicReason } = laptop chưa trả lời được chữ nào: nơi gọi dùng chế độ cơ bản
@@ -61,6 +65,7 @@ class ChatAiTurnService {
       silenceMs,
     });
     if (!result.started) return { basicReason: this.#basicReason(result.reason) };
+    aiTurns.add(turn.userId);
     if (!answer.content) return { basicReason: this.#basicReason(answer.errorCode) };
 
     if (result.interrupted || !answer.done) this.#markBroken(answer, stream);

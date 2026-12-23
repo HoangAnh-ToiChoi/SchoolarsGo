@@ -26,6 +26,7 @@ function SourceDeadlines({ view }) {
           {view.lines.map((line) => <li key={line} className="break-words">{line}</li>)}
         </ul>
       )}
+      {view.warning && <span className="text-heading">{view.warning}</span>}
       {view.checkedText && <span>{view.checkedText}</span>}
     </div>
   );
@@ -39,10 +40,11 @@ function SourceActions({ source }) {
     <div role="group" aria-label={`Việc tiếp theo với ${source.title || 'nguồn này'}`} className="mt-2 flex flex-wrap gap-2">
       {saveId && <SaveButton scholarshipId={saveId} withLabel />}
       {officialUrl && (
-        <Button asChild variant="outline" className="px-4 text-ui">
+        <Button asChild variant="outline" className="px-4">
           <ExternalLink href={officialUrl}>
             <ArrowTopRightOnSquareIcon aria-hidden="true" />
-            Trang chính thức
+            {/* Cỡ chữ đặt ở đây: để trên Button thì tailwind-merge bỏ mất màu chữ của nút */}
+            <span className="text-ui">Trang chính thức</span>
           </ExternalLink>
         </Button>
       )}
@@ -50,9 +52,9 @@ function SourceActions({ source }) {
   );
 }
 
-/** Một thẻ nguồn [n]. `id` để số [n] trong câu trả lời cuộn tới; `withActions` hiện nút Lưu, Trang chính thức. */
-export default function SourceItem({ source, id, withActions = false }) {
-  const deadlineView = getDeadlineView(source);
+/** Một thẻ nguồn [n]. `id` để số [n] trong câu trả lời cuộn tới; `withActions` hiện nút Lưu, Trang chính thức. `today` dạng 'yyyy-MM-dd'. */
+export default function SourceItem({ source, today, id, withActions = false }) {
+  const deadlineView = getDeadlineView(source, today);
 
   return (
     // relative: chữ sr-only "(mở trong tab mới)" của link ngoài là absolute, không có khung chứa thì đẩy trang tràn ngang

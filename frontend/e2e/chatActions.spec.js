@@ -22,12 +22,17 @@ for (const width of [360, 768, 1024, 1280]) {
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
     await page.setViewportSize({ width, height: 800 });
+    // Thẻ nguồn so hạn nộp với hôm nay: cố định ngày để test không hỏng khi hạn trong dữ liệu giả đã qua
+    await page.clock.setFixedTime(new Date('2026-12-23T03:00:00Z'));
     await installMockApi(page, { authenticated: true });
     await installMockChatApi(page, { answer: ANSWER, sources: SOURCES });
 
     await page.goto('/chat');
     await page.getByRole('textbox').last().fill('Học bổng nào còn mở?');
     await page.keyboard.press('Enter');
+
+    // Câu trả lời dài kèm thẻ nguồn: khung dừng ở câu hỏi, không cuộn mất phần đầu câu trả lời
+    await expect(page.locator('[data-role="user"]')).toBeInViewport();
 
     // Học bổng có trong ScholarsGo: lưu được, bấm lại thì bỏ lưu
     const first = page.getByRole('group', { name: `Việc tiếp theo với ${inApp.title}` });

@@ -2,4 +2,4 @@ export { useChatAiStatus, useSaveConsent } from './useChatAiStatus';
 export { useChatSelection } from './useChatSelection';
 export { useChatTurn } from './useChatTurn';
 export { useConversation, useConversations, useDeleteConversation } from './useConversations';
-export { useStickToBottom } from './useStickToBottom';
+export { useFollowTurn } from './useFollowTurn';
