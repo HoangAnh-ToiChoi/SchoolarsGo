@@ -198,10 +198,12 @@ def expired_match(cursor: psycopg.Cursor, texts, titles: dict, places: set, toda
     closed = {row["id"]: row["title"] for row in cursor.execute(*expired_titles_query(today)).fetchall()}
     # Bản đang mở đứng trước trong dict: khớp ngang nhau thì bản đang mở được chọn
     names = find_names(texts, {**titles, **closed}, places)
-    if names.family or not names.ids or names.ids[0] not in closed:
+    if names.family:
         return []
-    found = cursor.execute(*expired_query(names.ids[0], today)).fetchall()
-    return [{**row, "expired": True} for row in found]
+    # Câu so sánh có thể nhắc trọn tên một bản đã đóng ở vế sau
+    asked = [key for key in names.ids if key in closed and (key == names.ids[0] or key in names.quoted)]
+    rows = [row for key in asked for row in cursor.execute(*expired_query(key, today)).fetchall()]
+    return [{**row, "expired": True} for row in rows]
 
 
 def run_tool(connect: Connect, understanding: Understanding, today: date) -> list[Doc]:

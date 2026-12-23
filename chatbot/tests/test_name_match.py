@@ -58,6 +58,22 @@ def test_shared_name_of_many_scholarships_is_a_family():
     assert not asked.family and asked.ids[0] == "Botany"
 
 
+def test_title_quoted_in_full_beats_similar_titles():
+    titles = {
+        "all": "Loremia University Scholarships 2027 (Fully Funded)",
+        "law": "Loremia Law Scholarship",
+        "art": "Loremia Art Scholarship",
+        "master": "Loremia Masters Scholarship",
+        "bachelor": "Loremia Undergraduate Scholarship",
+        **{f"more{i}": f"Loremia Prize number{i}" for i in range(4)},
+    }
+    for key in ("all", "master", "bachelor"):
+        found = find_names([f"Hạn nộp {titles[key]} là khi nào?"], titles)
+        assert found.ids == [key] and not found.family, key
+    both = match_names(["so sánh Loremia Masters Scholarship với Loremia Law Scholarship"], titles)
+    assert set(both) == {"master", "law"}
+
+
 def test_country_in_a_name_counts_and_acronyms_start_the_title():
     titles = {f"g{i}": f"Global Award number{i}" for i in range(4)} | {
         "korea": "Global Korea Scholarship",
@@ -175,6 +191,8 @@ def test_named_expired_scholarship_is_returned_with_its_status(pg_connect, sampl
     assert [doc.scholarshipId for doc in found][:2] == ids[:2]
     assert "ĐÃ HẾT HẠN" in found[0].text and "31/01/2020" in found[0].text
     assert "HẾT HẠN" not in found[1].text
+    both = docs("so sánh Alba Scholarships for Everyone và Alba Chancellor Scholarship")
+    assert {doc.scholarshipId: doc.facts.state for doc in both} == {ids[0]: "closed", ids[1]: "unknown"}
     # Tên chung cho cả hai bản: chỉ đưa bản đang mở
     assert [doc.scholarshipId for doc in docs("học bổng Alba")] == [ids[1]]
     # Bị tắt nhưng chưa qua hạn: không được nói là hết hạn
