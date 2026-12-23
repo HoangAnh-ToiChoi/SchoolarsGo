@@ -15,7 +15,7 @@ const SOURCES = [
   { n: 2, title: LONG_TITLE, url: OUTSIDE_URL, updatedAt: null, kind: 'scholarship', scholarshipId: 'outside-1' },
   { n: 3, title: 'Cẩm nang › Bài luận', url: 'https://example.org/handbook', updatedAt: null, kind: 'handbook', scholarshipId: null },
 ];
-const ANSWER = `Bạn còn kịp nộp **${inApp.title}** [1]. ${'Hồ sơ gồm CV, bài luận, thư giới thiệu và bảng điểm.\n'.repeat(12)}Ngoài ra có một học bổng khác [2].`;
+const ANSWER = `Bạn còn kịp nộp **${inApp.title}** [1]. ${'Hồ sơ gồm CV, bài luận, thư giới thiệu và bảng điểm.\n'.repeat(12)}Ngoài ra có một học bổng khác [2]. Xem https://official.example/apply, đừng vào https://other.example/x.`;
 
 for (const width of [360, 768, 1024, 1280]) {
   test(`chat ${width}px: lưu học bổng, mở trang chính thức, bấm [n] tới nguồn, không trôi ngang`, async ({ page }) => {
@@ -39,6 +39,11 @@ for (const width of [360, 768, 1024, 1280]) {
     await first.getByRole('button', { name: 'Lưu học bổng' }).click();
     await expect(first.getByRole('button', { name: 'Đã lưu' })).toBeVisible();
     await expect(first.getByRole('link', { name: /Trang chính thức/ })).toHaveAttribute('href', 'https://official.example/apply');
+
+    // Link trong câu trả lời: chỉ link của trang nguồn bấm được
+    await expect(page.getByRole('link', { name: /^official\.example/ })).toHaveAttribute('href', 'https://official.example/apply');
+    await expect(page.getByText('https://other.example/x')).toBeVisible();
+    await expect(page.getByRole('link', { name: /other\.example/ })).toHaveCount(0);
 
     // Đủ mốc hạn nộp trên thẻ nguồn để đối chiếu với câu trả lời
     const deadlines = page.getByRole('list', { name: 'Các mốc hạn nộp' });

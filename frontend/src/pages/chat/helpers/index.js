@@ -1,6 +1,7 @@
 export { appendTurnMessages } from './appendTurnMessages';
 export { applyChatEvent, createDraft } from './applyChatEvent';
 export { canLoadConversation } from './canLoadConversation';
+export { getAnswerLink } from './getAnswerLink';
 export { getBasicModeLabel } from './getBasicModeLabel';
 export { getConversationView } from './getConversationView';
 export { getDeadlineView } from './getDeadlineView';

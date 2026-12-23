@@ -1,21 +1,26 @@
+import { getAnswerLink } from './getAnswerLink';
 import { splitBoldText } from './splitBoldText';
 
-const CITATION = /(\[\d{1,2}\])/;
+const CITATION = /^\[\d{1,2}\]$/;
+// Dấu câu đứng sau link là của câu văn, không thuộc link
+const PIECE = /(\[\d{1,2}\]|https?:\/\/[^\s<>"'()[\]]*[^\s<>"'()[\].,;:!?*])/;
 
 /**
- * Câu trả lời → các đoạn `{ text, bold, source }`. `source` là số của nguồn khi đoạn là "[n]" và có nguồn số đó
- * (bấm được để tới thẻ nguồn); số không có nguồn thì vẫn là chữ thường.
+ * Câu trả lời → các đoạn `{ text, bold, source, href }`.
+ * - source: số của nguồn khi đoạn là "[n]" và có nguồn số đó (bấm được để tới thẻ nguồn), không thì null;
+ * - href: link trang chính thức của một nguồn (mở tab mới), không thì null và link vẫn là chữ thường.
  */
 export function splitAnswerText(text, sources = []) {
   const known = new Set(sources.map((source) => source.n));
 
   return splitBoldText(text).flatMap(({ text: part, bold }) =>
     part
-      .split(CITATION)
+      .split(PIECE)
       .filter(Boolean)
       .map((piece) => {
         const number = CITATION.test(piece) ? Number(piece.slice(1, -1)) : null;
-        return { text: piece, bold, source: known.has(number) ? number : null };
+        const link = PIECE.test(piece) ? getAnswerLink(piece, sources) : null;
+        return { text: link?.text ?? piece, bold, source: known.has(number) ? number : null, href: link?.href ?? null };
       })
   );
 }
