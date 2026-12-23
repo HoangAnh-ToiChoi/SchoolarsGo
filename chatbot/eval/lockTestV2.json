@@ -954,7 +954,7 @@
    "at": "2026-12-24",
    "before": "chưa chạy testV2 lần nào",
    "metric": "factSweep status",
-   "change": "đọc mọi câu thay vì dừng ở câu đầu, vừa nói đã đóng vừa nói còn mở là sai; học bổng kỳ trước đã đóng, kỳ sau chưa có hạn thì nói đã đóng cũng đúng; handRead.json chỉ quyết định câu code không đọc rõ; còn câu chưa đọc về học bổng đã đóng thì chưa đạt",
+   "change": "đọc mọi câu thay vì dừng ở câu đầu, vừa nói đã đóng vừa nói còn mở là sai, riêng câu trả lời có gợi ý học bổng khác thì phải có người đọc; học bổng kỳ trước đã đóng, kỳ sau chưa có hạn thì nói đã đóng cũng đúng; handRead.json chỉ quyết định câu code không đọc rõ; còn câu chưa đọc về học bổng đã đóng thì chưa đạt",
    "why": "cách cũ bỏ lọt câu sau nói vẫn còn kịp nộp, và file đọc tay ghi đè được cả câu code đã đọc rõ là sai"
   },
   {

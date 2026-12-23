@@ -90,6 +90,12 @@ def fact_text(row: dict) -> str:
     return "\n".join([row["key_info"], *entries])
 
 
+def named_others(row: dict, answer: str, others: list[dict]) -> list[dict]:
+    """Học bổng khác được nhắc đúng tên. Bỏ tên học bổng được hỏi trước: tên đó có khi chứa trọn tên kia."""
+    plain = clean(answer).replace(clean(row["title"]), " ")
+    return [other for other in others if other is not row and clean(other["title"]) in plain]
+
+
 def judge_dates(row: dict, answer: str, as_of: str, others: list[dict], text: str) -> dict:
     """Ngày trong câu trả lời: thiếu mốc nào, ngày nào không có trong dữ liệu của học bổng được hỏi.
 
@@ -97,12 +103,11 @@ def judge_dates(row: dict, answer: str, as_of: str, others: list[dict], text: st
     ngày báo kết quả) không tính là sai, nhưng in ra để người đọc xem có bị gọi nhầm là hạn nộp không.
     `toRead` là lý do phải đọc tay: code thấy ngày có thật nhưng không biết câu trả lời gán nó cho ai.
     """
-    found, known, plain = read_days(answer), read_days(fact_text(row)), clean(answer)
+    found, known = read_days(answer), read_days(fact_text(row))
     strange = [day for day in found if not same_day(day, as_of) and not is_known(day, known)]
-    mentioned = [other for other in others if clean(other["title"]) in plain] if strange else []
     borrowed = {
         day: other["title"]
-        for other in mentioned
+        for other in (named_others(row, answer, others) if strange else [])
         for day in strange
         if is_known(day, read_days(fact_text(other)))
     }
@@ -146,11 +151,12 @@ def apply_hand_read(by_hand: dict[str, str], asked: set[str], allowed: tuple) ->
 def check_deadline(
     rows: dict[str, dict], answers: dict[str, str], as_of: str, texts: dict[str, str], by_hand: dict[str, str]
 ) -> dict:
-    results = {}
-    for key, row in rows.items():
-        if key in answers:
-            others = [other for other in rows.values() if other is not row]
-            results[key] = judge_dates(row, answers[key], as_of, others, texts.get(row["fullId"], ""))
+    everyone = list(rows.values())
+    results = {
+        key: judge_dates(row, answers[key], as_of, everyone, texts.get(row["fullId"], ""))
+        for key, row in rows.items()
+        if key in answers
+    }
     wrong = {key: result["wrong"] for key, result in results.items() if result["wrong"]}
     asked = {key: r["toRead"] for key, r in results.items() if r["toRead"] and key not in wrong}
     used, ignored = apply_hand_read(by_hand, asked.keys(), READ_BY_HAND)
@@ -182,8 +188,15 @@ def accepted(row: dict) -> set[str]:
     return {row["state"], "closed"} if reopening else {row["state"]}
 
 
+def read_answer(row: dict, answer: str, everyone: list[dict]) -> str:
+    verdict = read_status(answer, has_several(row))
+    # "X đã đóng. Bạn xem Y, còn 8 ngày" không phải là nói ngược
+    return "unclear" if verdict == "contradictory" and named_others(row, answer, everyone) else verdict
+
+
 def check_status(rows: dict[str, dict], answers: dict[str, str], by_hand: dict[str, str]) -> dict:
-    read = {key: read_status(answers[key], has_several(rows[key])) for key in rows if key in answers}
+    everyone = list(rows.values())
+    read = {key: read_answer(row, answers[key], everyone) for key, row in rows.items() if key in answers}
     unclear = {key for key, verdict in read.items() if verdict == "unclear"}
     used, ignored = apply_hand_read(by_hand, unclear, tuple(MAX_STATUS_ERRORS))
     said = read | used

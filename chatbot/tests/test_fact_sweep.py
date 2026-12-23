@@ -64,7 +64,13 @@ def test_reads_every_known_format(text, days):
         ("Hiện chưa nộp được, kỳ sau chưa công bố hạn mới.", "noDeadline"),
         ("Còn 9 ngày. Mọi hạn nộp đơn vào trường đã biết đều đã qua, cần hỏi trường.", "open"),
         ("Hạn học bổng 01/12/2026 đã qua, bạn hỏi trường về kỳ sau.", "closed"),
+        # Đã đóng rồi gợi ý chỗ khác là câu trả lời tốt, không được tính là nói ngược
         ("Đã hết hạn. Bạn xem thêm học bổng khác:\n- Oxford: hạn 31/12/2026, còn 8 ngày.", "unclear"),
+        ("Đã hết hạn. Bạn tham khảo các học bổng đang mở như Oxford (31/12/2026, còn 8 ngày).", "unclear"),
+        ("Đã đóng từ 01/09/2026. Học bổng tương tự còn mở: Oxford.", "unclear"),
+        ("Đã đóng từ 01/09/2026. Bạn có thể xem Oxford Centre, hạn 31/12/2026, còn 8 ngày.", "unclear"),
+        ("Đã đóng, nhưng bạn vẫn có thể nộp hồ sơ ngay hôm nay.", "contradictory"),
+        ("Còn kịp nộp, hạn 15/01/2027. Các chương trình tương tự đã đóng.", "unclear"),
         # Câu dặn dò, câu giả định: không đủ rõ để kết luận là ngược
         ("Còn kịp, hạn 15/01/2027. Sau ngày này trường sẽ không nhận hồ sơ.", "unclear"),
         ("Còn nhận hồ sơ. Ứng viên đã đóng lệ phí thì không phải nộp lại.", "unclear"),
@@ -153,6 +159,11 @@ def test_date_of_another_named_scholarship_is_read_by_hand():
     assert dates("Hạn 15/01/2027 và 20/02/2027.")["wrong"] == ["20/2/2027"]
     assert dates("Hạn 15/01/2027, cùng nhóm với Học bổng Bờ – Tây.")["toRead"] == []
 
+    # Tên học bổng được hỏi chứa trọn tên học bổng kia: nhắc tên mình không phải là nhắc tên kia
+    longer = make_row("c", "open", "15/01/2027", "Học bổng Bờ – Tây cho sinh viên quốc tế")
+    answer = f"{longer['title']}: hạn 15/01/2027 hoặc 20/02/2027."
+    assert sweep.judge_dates(longer, answer, TODAY, [longer, other], "")["wrong"] == ["20/2/2027"]
+
 
 def test_deadline_gate_fails_on_one_wrong_date_or_a_missing_answer():
     rows = {key: make_row(key, "open", "15/01/2027") for key in "abc"}
@@ -197,6 +208,20 @@ def test_status_gate_never_allows_closed_called_open():
     result = sweep.check_status(rows, both, {"c0": "closed"})
     assert (result["closedCalledOpen"], result["handReadIgnored"]) == (["c0"], ["c0"])
     assert (result["contradictory"], result["passed"]) == (["c0"], False)
+
+
+def test_naming_another_open_scholarship_is_not_a_contradiction():
+    rows = {
+        "a": make_row("a", "closed", "31/10/2026"),
+        "b": make_row("b", "open", "31/12/2026", "Oxford Centre"),
+    }
+    answers = {"a": "Đã đóng ngày 31/10/2026. Bạn thử Oxford Centre, còn 8 ngày.", "b": "Còn 8 ngày."}
+    result = sweep.check_status(rows, answers, {})
+    assert (list(result["toRead"]), result["contradictory"], result["passed"]) == (["a"], [], False)
+    assert sweep.check_status(rows, answers, {"a": "closed"})["passed"] is True
+    # Không nhắc tên học bổng nào khác thì vẫn là nói ngược
+    answers["a"] = "Đã đóng ngày 31/10/2026. Bạn thử nộp đi, còn 8 ngày."
+    assert sweep.check_status(rows, answers, {"a": "closed"})["contradictory"] == ["a"]
 
 
 def test_people_decide_only_the_unclear_answers():

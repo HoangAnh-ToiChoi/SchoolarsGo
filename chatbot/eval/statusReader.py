@@ -34,6 +34,11 @@ UNKNOWN = re.compile(
 )
 # Vế nói về kỳ sau hoặc học bổng khác: "còn mở" ở đó không phải là học bổng được hỏi còn mở
 ELSEWHERE = re.compile(r"[^,;:.]*(\bkhác\b|(kỳ|năm|mùa|khóa|đợt|lần) (sau|tới|tiếp theo|kế tiếp))[^,;:.]*")
+# Gợi ý học bổng khác: từ câu này trở đi "còn mở", "còn 8 ngày" có thể là của học bổng được gợi ý
+SUGGESTS = re.compile(
+    r"\bkhác\b|tương tự|\b(các|những|một số|vài|nhiều|mấy) (học bổng|chương trình)\b"
+    r"|tham khảo|cân nhắc|xem xét|gợi ý|ví dụ|thay vào đó|có thể (xem|thử|chọn|tìm)"
+)
 # "Vòng 1 đã đóng", "hạn nộp đơn vào trường đã đóng": có thể chỉ đóng một phần
 PARTLY = re.compile(r"\b(kỳ|đợt|vòng|khóa|mùa|nhóm|ngành|khoa|năm (trước|ngoái)|hạn[^.,;]{0,20} trường)\b")
 # Câu giả định, câu dặn dò, "đã đóng lệ phí", "không nhận hồ sơ giấy": chưa chắc là nói tình trạng
@@ -48,13 +53,14 @@ def read_status(answer: str, several: bool = False) -> str:
 
     `several`: học bổng nhiều mốc, vòng này đóng mà vòng kia còn mở là bình thường, không phải nói ngược.
     """
-    plainly, doubtfully, partly, elsewhere = set(), set(), several, False
+    plainly, doubtfully, partly, suggested = set(), set(), several, False
     for sentence in SENTENCE_END.split(clean(answer)):
         text = QUESTION_PART.sub(" ", sentence)
         here = text if several else ELSEWHERE.sub(" ", text)
         closed, is_open = CLOSED.search(text), OPEN.search(here)
         unknown = UNKNOWN.search(here if is_open else text)
-        said = doubtfully if elsewhere or DOUBTFUL.search(text) else plainly
+        suggested = suggested or bool(SUGGESTS.search(text))
+        said = doubtfully if suggested or DOUBTFUL.search(text) else plainly
         if closed:
             # "Đã đóng, kỳ sau chưa có hạn" là đã đóng
             said.add("closed")
@@ -63,8 +69,6 @@ def read_status(answer: str, several: bool = False) -> str:
             said.add("unclear" if unknown and not closed else "open")
         elif unknown and not closed:
             said.add("noDeadline")
-        # Sau câu "bạn xem thêm học bổng khác" thường là danh sách học bổng khác còn mở
-        elsewhere = elsewhere or "học bổng khác" in text
 
     if {"closed", "open"} <= plainly and not partly:
         return "contradictory"
