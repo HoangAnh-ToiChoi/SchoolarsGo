@@ -78,6 +78,19 @@ class Question:
         self.vietnamese = accented - {"học", "bổng"}
 
 
+# Tên quen gọi khác hẳn tên trong dữ liệu
+ALIASES = {
+    re.compile(r"\bstipendium hungaricum\b", re.IGNORECASE): "Hungarian Government Scholarship",
+    re.compile(r"\bholland scholarships?\b", re.IGNORECASE): "NL Scholarship",
+}
+
+
+def official_names(text: str) -> str:
+    for alias, name in ALIASES.items():
+        text = alias.sub(name, text)
+    return text
+
+
 def phrase(text: str) -> str:
     """Chữ thường không dấu, cách nhau một dấu cách, để tìm tiêu đề nguyên văn trong câu hỏi."""
     return f" {' '.join(words(plain(text)))} "
@@ -192,6 +205,10 @@ class Names(NamedTuple):
     family: bool = False
     # Tiêu đề được chép nguyên văn vào câu hỏi
     quoted: frozenset[str] = frozenset()
+    # Mọi chữ riêng của tiêu đề đều có trong câu hỏi: "Oxford" với "University of Oxford Scholarships"
+    covered: frozenset[str] = frozenset()
+    # Chữ viết hoa có ở mọi bản viết của câu hỏi mà không có ở tiêu đề nào ("Yenching")
+    unknown: frozenset[str] = frozenset()
 
 
 def find_names(texts: Iterable[str], titles: dict[str, str], places: Iterable[str] = ()) -> Names:
@@ -224,11 +241,14 @@ def find_names(texts: Iterable[str], titles: dict[str, str], places: Iterable[st
         explained |= {term for key in group for term in found[key].weights}
     # Mỗi tên được nhắc có một đại diện trước, bản gần giống xếp sau
     ids = list(dict.fromkeys(key for place in zip_longest(*groups) for key in place if key))
+    covered = frozenset(key for key in ids if found[key].coverage == 1)
     if quoted or len(ids) <= MAX_MATCHES:
-        return Names(ids[:MAX_MATCHES], quoted=frozenset(quoted))
+        return Names(
+            ids[:MAX_MATCHES], quoted=frozenset(quoted), covered=covered, unknown=frozenset(question.unknown)
+        )
     points = sorted((found[key].evidence for key in groups[0]), reverse=True)
     clear = len(points) == 1 or points[0] - points[1] >= CLEAR_LEAD
-    return Names(ids[:MAX_MATCHES]) if clear else Names(ids, family=True)
+    return Names(ids[:MAX_MATCHES] if clear else ids, family=not clear, covered=covered)
 
 
 def match_names(texts: Iterable[str], titles: dict[str, str], places: Iterable[str] = ()) -> list[str]:

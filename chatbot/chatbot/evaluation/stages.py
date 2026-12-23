@@ -74,7 +74,7 @@ async def retrieve_item(
         start = time.perf_counter()
         docs = await make_search_sql(connect, lambda: today)(understanding)
         row["sqlDocs"], row["sqlMs"] = [doc.model_dump() for doc in docs], elapsed_ms(start)
-    if understanding.intent in ("rag", "hybrid"):
+    if understanding.intent in ("rag", "hybrid") or (understanding.intent == "sql" and not row["sqlDocs"]):
         start = time.perf_counter()
         lookup = make_lookup_facts(connect, lambda: today)
         docs = await make_search_rag(encoder, qdrant, lookup, collection=collection)(

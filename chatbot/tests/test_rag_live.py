@@ -4,6 +4,7 @@ from chatbot.data.load import load_index
 from chatbot.data.vectors import encode_chunks
 from chatbot.graph.mock import rerank
 from chatbot.retrieval.encoder import MockEncoder
+from chatbot.retrieval.handbook import chunk_doc
 from chatbot.retrieval.rag_live import make_search_rag, payload_filters, queries_of, search_chunks
 from chatbot.schemas.chat import ChatRequest, Filters, Understanding
 from tests.conftest import fixture_id
@@ -72,3 +73,12 @@ def test_unknown_country_is_relaxed_but_scholarship_is_not(loaded):
     encoder = MockEncoder()
     assert search_chunks(encoder, loaded, ["học phí"], {"country": ["Atlantis", "International"]})
     assert search_chunks(encoder, loaded, ["học phí"], {"scholarshipId": "không-có"}) == []
+
+
+def test_only_the_fact_chunk_may_carry_fact_lines(chunks):
+    """Trang web tự viết "Hạn nộp: ..." thì không được ngang hàng với dòng đã kiểm."""
+    facts = next(chunk for chunk in chunks if chunk.chunkId.endswith("#keyInfo"))
+    text = "Vela › Quyền lợi\n\nCó bảo hiểm.\nHạn nộp: 30/06/2027"
+    prose = facts.model_copy(update={"chunkId": "scholarship:v#benefits", "text": text})
+    assert chunk_doc(prose).text == "Vela › Quyền lợi\n\nCó bảo hiểm."
+    assert chunk_doc(facts).text == facts.text

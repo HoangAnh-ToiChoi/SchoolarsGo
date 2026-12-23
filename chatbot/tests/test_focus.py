@@ -3,27 +3,9 @@
 import pytest
 
 from chatbot.llm.understand import to_understanding
-from chatbot.retrieval.focus import asks_list, focus
-from chatbot.schemas.chat import ChatRequest, Doc, Understanding
-
-
-def ask(text: str) -> Understanding:
-    return Understanding(rewrittenVi=text, queryEn="", intent="sql")
-
-
-@pytest.mark.parametrize(
-    ("text", "expected"),
-    [
-        ("Có học bổng nào ở Nhật cho bậc thạc sĩ không?", True),
-        ("Liệt kê học bổng toàn phần", True),
-        ("Vela còn những học bổng khác không?", True),
-        ("Học bổng Vela hạn khi nào?", False),
-        ("Nên chọn học bổng nào giữa Vela và Alba?", False),
-        ("So sánh các học bổng Vela và Alba", False),
-    ],
-)
-def test_asks_list(text, expected):
-    assert asks_list(ask(text)) is expected
+from chatbot.retrieval.focus import focus
+from chatbot.retrieval.handbook import whole_section
+from chatbot.schemas.chat import ChatRequest, Doc
 
 
 def doc(key: str | None, kind: str = "scholarship", named: bool = False) -> Doc:
@@ -39,6 +21,45 @@ def test_focus_keeps_only_the_named_scholarship_and_the_handbook():
         (None, "handbook"),
     ]
     assert len(focus([doc("c")], rag)) == 4
+
+
+ARTICLE = """# Bài mẫu
+
+## Cách nhờ thư
+
+### Bước một
+
+Hỏi thầy cô trước.
+
+### Bước hai
+
+Gửi đủ tài liệu.
+
+### Bước ba
+
+Nhắc lại trước hạn.
+
+## Mục khác
+
+### Chuyện khác
+
+Không liên quan.
+"""
+
+
+def test_two_parts_of_a_handbook_section_bring_the_whole_section(tmp_path):
+    (tmp_path / "bai.md").write_text(ARTICLE, encoding="utf-8")
+
+    def part(name: str, section: str = "Cách nhờ thư") -> Doc:
+        return doc(None, "handbook").model_copy(update={"title": f"Bài mẫu › {section} › {name}"})
+
+    found = [doc("a"), part("Bước ba"), part("Chuyện khác", "Mục khác"), part("Bước một")]
+    whole = whole_section(found, tmp_path)
+    assert [item.title.split(" › ")[-1] for item in whole] == [
+        "x", "Bước một", "Bước hai", "Bước ba", "Chuyện khác",
+    ]  # fmt: skip
+    # Một đoạn lẻ chưa đủ để coi là câu hỏi về cả mục
+    assert whole_section(found[:3], tmp_path) == found[:3]
 
 
 @pytest.mark.parametrize(

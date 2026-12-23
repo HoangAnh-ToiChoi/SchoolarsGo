@@ -7,6 +7,7 @@ from datetime import date
 import psycopg
 from psycopg.rows import dict_row
 
+from chatbot.data.deadline_scope import only_europeans
 from chatbot.llm.source_guard import without_orders
 from chatbot.schemas.chat import DeadlineEntry, Doc, ScholarshipFacts
 
@@ -16,13 +17,15 @@ KIND_NAMES = {"scholarship": "hạn nộp học bổng", "admission": "hạn n�
 STATE_TEXTS = {
     "open": "còn nhận hồ sơ",
     "closed": "ĐÃ HẾT HẠN, không còn nhận hồ sơ",
-    "reopening": "kỳ trước đã đóng, còn kỳ sau nhưng chưa công bố hạn mới, hiện chưa nộp được",
+    "reopening": "kỳ gần nhất đã đóng, hiện chưa nộp được; chưa có hạn của kỳ sau",
     "unknown": "chưa có hạn nộp học bổng đã kiểm, không kết luận được còn kịp hay không",
 }
 # Phạm vi và ghi chú của mốc hạn là chữ trích từ trang web: cắt ngắn, bỏ link để khó chen chỉ dẫn vào prompt
 QUOTED_MAX = 80
 LINK = re.compile(r"(?:https?://|www\.)\S+", re.I)
 OFFICIAL_LINE = re.compile(r"^Trang chính thức: (https?://\S+)$", re.M)
+# Dòng do enrich/v2rows.py ghi khi trang nói kỳ này đã đóng, có khi không kèm ngày nào
+ROUND_CLOSED = re.compile(r"^Hạn nộp: kỳ (?:trước|gần nhất) đã đóng", re.M)
 
 LookupFacts = Callable[[list[str]], dict[str, ScholarshipFacts]]
 
@@ -47,16 +50,20 @@ def facts_of(record: dict, today: date) -> ScholarshipFacts:
         # Bản v1 chỉ có một cột hạn
         entries = [DeadlineEntry(date=last.isoformat())]
 
-    days = _dated(entries, "scholarship")
-    undated = any(entry.kind == "scholarship" and not entry.date for entry in entries)
-    passed = bool(days) and days[-1] < today and not undated
+    ours = [e for e in entries if e.kind == "scholarship" and not only_europeans(e.appliesTo)]
+    days = _dated(ours or entries, "scholarship")
     if not record["is_active"] or (last and last < today):
         state = "closed"
+    elif ROUND_CLOSED.search(record["key_info"] or ""):
+        state = "reopening"
     elif not days:
         state = "unknown"
-    elif passed:
-        # Bản v2 cố ý để trống cột deadline khi trang nói còn kỳ sau. Cột còn ngày thì đó là hạn trường:
-        # học bổng đã đóng
+    elif days[-1] < today and any(not entry.date for entry in ours):
+        # Đợt này đã qua, còn một đợt chưa công bố ngày
+        state = "unknown"
+    elif days[-1] < today:
+        # Bản v2 cố ý để trống cột deadline khi trang nói còn kỳ sau. Cột còn ngày thì đó là hạn trường hoặc
+        # hạn của người châu Âu: với sinh viên Việt Nam học bổng đã đóng
         state = "reopening" if last is None else "closed"
     else:
         state = "open"
@@ -78,7 +85,8 @@ def quoted(text: str) -> str:
 
 def entry_text(entry: DeadlineEntry, today: date) -> str:
     scope, extra = quoted(entry.appliesTo), quoted(entry.note)
-    name = KIND_NAMES[entry.kind] + (f" ({scope})" if scope else "")
+    who = ", không áp dụng cho người Việt" if only_europeans(entry.appliesTo) else ""
+    name = KIND_NAMES[entry.kind] + (f" ({scope}{who})" if scope else "")
     note = f" ({extra})" if extra and entry.date else ""
     if not entry.date:
         return f"{name}: {extra or 'chưa công bố'}"

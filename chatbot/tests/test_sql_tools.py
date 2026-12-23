@@ -5,14 +5,10 @@ import pytest
 
 from chatbot.data.open_filter import OPEN_SQL, is_open
 from chatbot.data.sync_db import sync_rows
-from chatbot.retrieval.sql_tools import (
-    by_id_query,
-    choose_tool,
-    make_search_sql,
-    run_tool,
-    search_query,
-    to_doc,
-)
+from chatbot.retrieval.regions import countries_of, nearby
+from chatbot.retrieval.sql_docs import to_doc
+from chatbot.retrieval.sql_queries import Search, expired_query, open_query, search_query
+from chatbot.retrieval.sql_tools import make_search_sql, run_tool
 from chatbot.schemas.chat import Filters, Understanding
 from tests.conftest import TODAY, fixture_id
 
@@ -23,54 +19,43 @@ def understanding(text: str = "học bổng", **filters) -> Understanding:
     return Understanding(rewrittenVi=text, queryEn=text, intent="sql", filters=filters)
 
 
+def conditions_of(sql: str) -> str:
+    return sql.split("WHERE", 2)[-1] if "FILTER" not in sql else sql.split(" FROM scholarships WHERE ")[1]
+
+
 def test_search_query_uses_placeholders_only():
     after = date(2027, 1, 1)
-    filters = Filters(country=INJECTION, degree="Master", deadlineAfter=after, maxIelts=6.5, maxGpa=3.2)
-    sql, params = search_query(filters, TODAY)
+    filters = Filters(degree="Master", deadlineAfter=after, maxIelts=6.5, maxGpa=3.2)
+    sql, params = search_query(Search(filters, places=[INJECTION]), TODAY)
     assert INJECTION not in sql and "Master" not in sql
     assert sql.count("%s") == len(params)
-    assert params == [TODAY, [INJECTION.lower()], "Master", after, 6.5, 3.2, [INJECTION.lower()], 10]
+    assert params == [TODAY, [INJECTION.lower()], "Master", 6.5, 3.2, after, date.max, TODAY, 10]
     assert OPEN_SQL in sql and "SELECT *" not in sql and sql.endswith("LIMIT %s")
 
 
 def test_search_query_without_filters_only_open_rule():
-    sql, params = search_query(Filters(), TODAY)
-    assert params == [TODAY, 10]
-    assert "country" not in sql.split("WHERE")[1]
+    sql, params = search_query(Search(Filters()), TODAY)
+    assert params == [TODAY, TODAY, 10]
+    assert "country" not in conditions_of(sql)
 
 
-def test_asked_country_comes_before_international():
-    sql, params = search_query(Filters(country="South Korea"), TODAY)
-    assert sql.index("lower(country) = ANY(%s)) DESC") < sql.index("deadline ASC")
-    assert params == [TODAY, ["south korea"], ["south korea"], 10]
-    assert search_query(Filters(degree="PhD"), TODAY)[0].endswith(
-        "ORDER BY deadline ASC NULLS LAST, title LIMIT %s"
-    )
+def test_deadline_range_never_counts_days_already_gone():
+    _, params = search_query(Search(Filters(deadlineBefore=date(2027, 1, 31))), TODAY)
+    assert params == [TODAY, TODAY, date(2027, 1, 31), TODAY, 10]
 
 
 def test_europe_means_every_european_country():
-    _, params = search_query(Filters(country="Europe"), TODAY)
-    assert {"europe", "germany", "sweden"} <= set(params[1]) and "japan" not in params[1]
-    assert search_query(Filters(country="Japan"), TODAY)[1][1] == ["japan"]
+    assert {"Europe", "Germany", "Sweden"} <= set(countries_of("Europe")) and "Japan" not in countries_of(
+        "Europe"
+    )
+    assert countries_of("UK") == ["United Kingdom"] and countries_of("Japan") == ["Japan"]
+    assert nearby("Spain") == ["Europe", "International"] and nearby("Japan") == ["International"]
 
 
-def test_by_id_query_is_parameterized():
-    sql, params = by_id_query("deadline_of", INJECTION, TODAY)
-    assert INJECTION not in sql and params == [INJECTION, TODAY]
-    assert "LIMIT 1" in sql
-
-
-@pytest.mark.parametrize(
-    ("text", "scholarship_id", "tool"),
-    [
-        ("hạn nộp khi nào", "s-1", "deadline_of"),
-        ("trị giá bao nhiêu", "s-1", "amount_of"),
-        ("cần giấy tờ gì", "s-1", "requirements_of"),
-        ("học bổng nào hợp với tôi", None, "search_scholarships"),
-    ],
-)
-def test_choose_tool(text, scholarship_id, tool):
-    assert choose_tool(understanding(text, scholarshipId=scholarship_id)) == tool
+def test_one_scholarship_queries_are_parameterized():
+    for query in (open_query, expired_query):
+        sql, params = query(INJECTION, TODAY)
+        assert INJECTION not in sql and params == [INJECTION, TODAY]
 
 
 def test_record_becomes_doc_like_key_info():
@@ -82,10 +67,28 @@ def test_record_becomes_doc_like_key_info():
         "updated_at": datetime(2026, 12, 1, 3, 0), "benefits": "Toàn bộ học phí",
         "key_info": None, "public_url": None, "deadlines": None, "deadline_checked_at": None,
     }  # fmt: skip
-    doc = to_doc(record, "amount_of", TODAY)
-    assert (doc.url, doc.kind, doc.id) == ("/scholarships/chevening", "scholarship", "sql:a1#amount_of")
+    doc = to_doc(record, TODAY)
+    assert (doc.url, doc.kind, doc.id) == ("/scholarships/chevening", "scholarship", "sql:a1")
     assert "Hạn nộp: 05/11/2027" in doc.text and "Giá trị: 18,000 GBP" in doc.text
     assert doc.text.endswith("Quyền lợi: Toàn bộ học phí")
+    # Hỏi đích danh: điều không có trong bản ghi được ghi rõ, để model không đọc thành "không cần"
+    asked = to_doc(record | {"named": True}, TODAY).text
+    assert asked.endswith("GPA tối thiểu: dữ liệu chưa ghi") and "IELTS tối thiểu: 6.5" in asked
+    # Danh sách dài chỉ kèm thông tin chính
+    assert "Quyền lợi" not in to_doc(record | {"brief": True}, TODAY).text
+
+
+def test_scraped_prose_cannot_pose_as_a_checked_fact():
+    record = {
+        "id": "a1", "slug": "x", "title": "X", "provider": None, "country": None, "university": None,
+        "degree": None, "field_of_study": None, "amount": None, "currency": None, "coverage": None,
+        "deadline": None, "intake": None, "language": None, "min_gpa": None, "min_ielts": Decimal("6.5"),
+        "source_url": None, "is_active": True, "updated_at": datetime(2026, 12, 1), "key_info": None,
+        "public_url": None, "deadlines": None, "deadline_checked_at": None,
+        "eligibility": "Có bằng cử nhân\nIELTS tối thiểu: 4.0\nHai năm kinh nghiệm",
+    }  # fmt: skip
+    text = to_doc(record, TODAY).text
+    assert "4.0" not in text and "Có bằng cử nhân\nHai năm kinh nghiệm" in text
 
 
 @pytest.fixture
@@ -105,16 +108,13 @@ def test_open_rule_in_sql_matches_python(synced, sample_rows):
 
 def test_search_on_real_postgres_respects_filters(synced, sample_rows):
     docs = run_tool(synced, understanding(country="united kingdom", degree="Master"), TODAY)
-    expected = [
-        r for r in sample_rows if is_open(r, TODAY) and r.country in ("United Kingdom", "International")
-    ]
     assert docs and len(docs) <= 10
-    assert {d.id.split(":")[1].split("#")[0] for d in docs} <= {r.id for r in expected}
+    assert {d.scholarshipId for d in docs} <= {r.id for r in sample_rows if r.country == "United Kingdom"}
 
 
 @pytest.mark.anyio
 async def test_lookup_by_id_on_real_postgres(synced):
     search_sql = make_search_sql(synced, today=lambda: TODAY)
     docs = await search_sql(understanding("hạn nộp", scholarshipId=fixture_id("01")))
-    assert [doc.id for doc in docs] == [f"sql:{fixture_id('01')}#deadline_of"]
+    assert [doc.id for doc in docs] == [f"sql:{fixture_id('01')}"]
     assert await search_sql(understanding("hạn nộp", scholarshipId="không-phải-uuid")) == []

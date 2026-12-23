@@ -5,13 +5,20 @@ from datetime import date, datetime
 import pytest
 
 from chatbot.data.sync_db import sync_rows
-from chatbot.llm.answer import rest_note
-from chatbot.llm.day_check import Day, days_in, wrong_days
+from chatbot.llm.answer import closed_note, rest_note
+from chatbot.llm.day_check import UNKNOWN_DAY, Day, days_in, known_days, without_unknown_days, wrong_days
 from chatbot.llm.prompt import answer_messages, neutral, status_block
 from chatbot.nodes.generate import number_docs, sources_of
 from chatbot.retrieval.deadlines import facts_of, make_lookup_facts, status_text, with_facts
 from chatbot.retrieval.sql_tools import run_tool
-from chatbot.schemas.chat import ChatRequest, DeadlineEntry, Doc, ScholarshipFacts, Understanding
+from chatbot.schemas.chat import (
+    ChatRequest,
+    DeadlineEntry,
+    Doc,
+    ListTotals,
+    ScholarshipFacts,
+    Understanding,
+)
 
 TODAY = date(2026, 12, 23)
 
@@ -55,8 +62,8 @@ def facts(state: str = "open", *entries: dict) -> ScholarshipFacts:
         (record("2027-02-01", [entry("2027-01-15", "admission"), entry("2027-02-01")]), "open"),
         # Cột deadline giữ hạn muộn hơn của trường: hạn học bổng đã qua thì vẫn là đã đóng
         (record("2027-02-01", [entry("2026-12-01"), entry("2027-02-01", "admission")]), "closed"),
-        # Còn một đợt chưa công bố ngày thì chưa được kết luận là đã đóng
-        (record("2027-02-01", [entry("2026-12-01"), entry(None, note="đợt 2 tháng 3")]), "open"),
+        # Còn một đợt chưa công bố ngày thì chưa được kết luận là đã đóng, cũng chưa được nói là còn nhận
+        (record("2027-02-01", [entry("2026-12-01"), entry(None, note="đợt 2 tháng 3")]), "unknown"),
     ],
 )
 def test_state_follows_the_open_rule(row, state):
@@ -109,7 +116,8 @@ def test_status_sits_outside_the_sources_and_forged_tags_are_neutralised():
     docs = number_docs([doc("a", forged, facts=facts("open", entry("2027-01-15")))])
     prompt = answer_messages(ChatRequest(message="Hạn?"), docs, TODAY)[-1]["content"]
     assert prompt.count("</source>") == 1 and prompt.count("<source") == 1
-    assert prompt.index("hạn là 31/12/2030") < prompt.index("</source>") < prompt.index("Tình trạng hạn nộp:")
+    assert "31/12/2030" not in prompt
+    assert prompt.index("</source>") < prompt.index("Tình trạng hạn nộp:")
     assert "[1] còn nhận hồ sơ; hạn nộp học bổng 15/01/2027, còn 23 ngày" in prompt
     assert "Hôm nay: 23/12/2026" in prompt and prompt.endswith("Câu hỏi: Hạn?")
     assert neutral("điểm < 3.0 và <b>") == "điểm < 3.0 và <b>"
@@ -131,15 +139,58 @@ def test_status_keeps_the_coming_milestones_when_there_are_too_many():
 
 
 def test_list_question_tells_how_many_are_left_out():
-    listed = number_docs([doc(str(i), url=f"/{i}", facts=facts(), matchTotal=27) for i in range(10)])
-    assert "Có tất cả 27 học bổng" in status_block(listed, TODAY)
+    totals = ListTotals(open=27, undated=20, closed=2)
+    listed = number_docs([doc(str(i), url=f"/{i}", facts=facts(), totals=totals) for i in range(10)])
+    counted = "7 học bổng còn hạn nộp, 20 học bổng chưa có hạn nộp đã kiểm, 2 học bổng đã hết hạn kỳ này"
+    assert f"Khớp điều kiện: {counted}. Ở trên có 10." in status_block(listed, TODAY)
     # Code đếm phần còn lại theo số học bổng câu trả lời đã kể, không để model tự đếm
-    assert "Còn 24 học bổng khác" in rest_note("- A [1]\n- B [2]\n- C [3]", listed)
+    three = "- A [1]\n- B [2]\n- C [3]"
+    assert f"còn 4 học bổng còn hạn nộp, {counted.split(', ', 1)[1]} cũng khớp" in rest_note(three, listed)
     assert rest_note("Hạn 15/01/2027 [1].", listed) == ""
-    whole = [item.model_copy(update={"matchTotal": 3}) for item in listed[:3]]
-    assert rest_note("- A [1]\n- B [2]\n- C [3]", whole) == ""
-    alone = number_docs([doc("a", facts=facts(), matchTotal=1)])
-    assert "Có tất cả" not in status_block(alone, TODAY)
+    whole = [item.model_copy(update={"totals": ListTotals(open=3)}) for item in listed[:3]]
+    assert rest_note(three, whole) == "" and "Ở trên có" not in status_block(whole, TODAY)
+
+
+def test_list_question_says_when_nothing_matches_or_nothing_is_open():
+    near = number_docs([doc("a", facts=facts(), totals=ListTotals())])
+    assert "Không có học bổng nào ghi đúng điều kiện" in status_block(near, TODAY)
+    ended = number_docs([doc("a", facts=facts("closed"), totals=ListTotals(closed=1))])
+    assert "không còn học bổng nào đang nhận hồ sơ" in status_block(ended, TODAY)
+
+
+def test_answer_always_shows_when_the_asked_scholarship_closed():
+    ended = facts("closed", entry("2026-08-11"), entry("2026-10-07"))
+    docs = number_docs([doc("a", facts=ended, named=True)])
+    assert "đã hết hạn nộp kỳ này từ ngày 07/10/2026 [1]" in closed_note("Học bổng cho 30.000 JPY [1].", docs)
+    assert closed_note("Đã hết hạn ngày 07/10/2026 [1].", docs) == ""
+    assert closed_note("Chưa có dữ liệu.", docs) == ""
+
+
+def test_deadline_for_europeans_does_not_keep_it_open_for_vietnamese():
+    ours, theirs = entry("2026-12-01", scope="non-European applicants"), entry("2027-02-07", scope="EU/EEA")
+    row = record("2026-12-01", [ours, theirs])
+    assert facts_of(row, TODAY).state == "closed"
+    text = status_text(facts("open", theirs), TODAY)
+    assert '("EU/EEA", không áp dụng cho người Việt) 07/02/2027' in text
+
+
+def test_round_closed_without_a_date_is_not_open():
+    row = record(None, key_info="Hạn nộp: kỳ gần nhất đã đóng; chưa có hạn của kỳ sau")
+    assert facts_of(row, TODAY).state == "reopening"
+
+
+def test_deadline_found_nowhere_is_not_shown():
+    docs = number_docs([doc("a", "Hạn nộp: 15/01/2027", facts=facts("open", entry("2027-01-15")))])
+    known = known_days(ChatRequest(message="Mình thi IELTS 05/01/2027"), docs, TODAY)
+    for right in ("Hạn nộp là 15/01/2027 [1].", "Bạn thi ngày 05/01/2027, còn hạn 15 tháng 1."):
+        assert without_unknown_days(right, known) == right
+    assert without_unknown_days("Hạn nộp là ngày 09/09/2027.", known) == f"Hạn nộp là {UNKNOWN_DAY}."
+    assert (
+        without_unknown_days("The deadline is 9 September 2027.", known) == f"The deadline is {UNKNOWN_DAY}."
+    )
+    # Ngày model tính lùi để lập kế hoạch, hoặc lấy làm ví dụ, không phải hạn nộp
+    for plan in ("Hạn 15/01/2027 nên bắt đầu từ 01/10/2026.", "Ví dụ hạn nộp là 30/10/2027 thì sao?"):
+        assert without_unknown_days(plan, known) == plan
 
 
 def test_no_more_sources_than_express_keeps():
@@ -232,9 +283,14 @@ def test_deadline_before_and_total_count(stored):
     connect, ids = stored
     soon = run_tool(connect, ask("sắp hết hạn", "sql", country="Sweden", deadlineBefore="2027-03-23"), TODAY)
     assert [item.scholarshipId for item in soon] == [ids["Vela Research Award"]]
-    assert soon[0].matchTotal == 1
+    assert soon[0].totals == ListTotals(open=1)
     every = run_tool(connect, ask("ở Thụy Điển", "sql", country="Sweden"), TODAY)
-    assert {item.matchTotal for item in every} == {len(every)}
+    totals = every[0].totals
+    assert totals.open + totals.closed == len(every)
+    # Bản còn mở đứng trước, bản đã hết hạn chỉ có khi câu hỏi không đòi bản còn nộp được
+    assert [item.facts.state == "closed" for item in every] == [False] * totals.open + [True] * totals.closed
+    still = run_tool(connect, ask("học bổng nào còn nộp được", "sql", country="Sweden"), TODAY)
+    assert {item.facts.state for item in still}.isdisjoint({"closed"})
 
 
 def test_lookup_reads_the_same_facts_for_rag(stored):

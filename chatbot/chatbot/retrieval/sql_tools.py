@@ -1,8 +1,4 @@
-"""Nhánh SQL: hàm tra cố định trên bản chép scholarships ở Postgres local. LLM chỉ đưa tham số (filters).
-
-Luật "còn mở" dùng OPEN_SQL của data/open_filter.py; văn bản kết quả dựng bằng key_info_text như chunk
-"Thông tin chính", để câu trả lời từ SQL và từ RAG đọc giống nhau.
-"""
+"""Nhánh SQL: chọn học bổng trên bản chép ở Postgres local, bằng các câu SQL cố định (`sql_queries.py`)."""
 
 import asyncio
 from collections.abc import Callable
@@ -12,171 +8,43 @@ from typing import NamedTuple
 import psycopg
 from psycopg.rows import dict_row
 
-from chatbot.data.chunk import card_url
-from chatbot.data.key_info import key_info_text
-from chatbot.data.open_filter import EXPIRED_SQL, OPEN_SQL, vn_today
-from chatbot.retrieval.deadlines import facts_of
-from chatbot.retrieval.focus import asks_list, has_filters
-from chatbot.retrieval.name_match import find_names
+from chatbot.data.open_filter import vn_today
+from chatbot.retrieval.name_match import Names, find_names, official_names
 from chatbot.retrieval.programs import asks_programs, programs_of
-from chatbot.retrieval.regions import countries_of
-from chatbot.schemas.chat import Doc, Filters, Understanding
-from chatbot.schemas.data import DEGREE_SEPARATOR, ScholarshipRow
+from chatbot.retrieval.question_kind import (
+    asks_full,
+    asks_list,
+    asks_open,
+    has_filters,
+    has_limits,
+    has_topic,
+)
+from chatbot.retrieval.regions import countries_of, nearby
+from chatbot.retrieval.sql_docs import LONG_CHARS, MAX_LONG_RECORDS, NAMED_CHARS, to_doc
+from chatbot.retrieval.sql_queries import (
+    LIST_LIMIT,
+    Search,
+    by_ids_query,
+    expired_query,
+    expired_titles_query,
+    open_query,
+    search_query,
+    titles_query,
+)
+from chatbot.schemas.chat import Doc, Filters, ListTotals, Understanding
 
 Connect = Callable[[], psycopg.Connection]
 # Câu tìm danh sách trả nhiều hơn câu gọi tên. Từ bản ghi thứ sáu chỉ kèm "Thông tin chính" cho prompt gọn
 NAMED_LIMIT = 5
-LIST_LIMIT = 10
-KEY_COLUMNS = (
-    "id", "slug", "title", "provider", "country", "university", "degree", "field_of_study", "amount",
-    "currency", "coverage", "deadline", "intake", "language", "min_gpa", "min_ielts", "source_url",
-    "is_active", "updated_at", "key_info", "public_url",
-    # Cần cho facts_of, không vào ScholarshipRow
-    "deadlines", "deadline_checked_at",
-)  # fmt: skip
-# Cột chữ ghép thêm sau "Thông tin chính" theo từng hàm
-EXTRA_COLUMNS = {
-    "deadline_of": (),
-    "amount_of": ("benefits",),
-    "requirements_of": ("eligibility", "requirements"),
-    "search_scholarships": ("summary", "eligibility", "requirements", "benefits"),
-}
-EXTRA_LABELS = {
-    "benefits": "Quyền lợi",
-    "eligibility": "Điều kiện",
-    "requirements": "Hồ sơ",
-    "summary": "Tóm tắt",
-}
-MAX_EXTRA_CHARS = 600
-# Hỏi về một, hai học bổng thì đủ chỗ đưa gần trọn điều kiện và quyền lợi
-MAX_NAMED_CHARS = 1500
-MAX_LONG_RECORDS = 2
-FACT_ONLY = ("deadlines", "deadline_checked_at")
-EXPIRED_LABEL = "Hạn nộp: ĐÃ HẾT HẠN, không còn nhận hồ sơ. Hạn cũ là "
-# Học bổng "International" / "Any" nhận mọi nước / mọi bậc nên luôn khớp
-FILTER_SQL = {
-    "country": "(lower(country) = ANY(%s) OR country = 'International')",
-    "degree": f"(%s = ANY(string_to_array(degree, '{DEGREE_SEPARATOR}')) OR degree = 'Any')",
-    "deadlineAfter": "deadline::date >= %s",
-    "deadlineBefore": "deadline::date <= %s",
-    "maxIelts": "(min_ielts IS NULL OR min_ielts <= %s)",
-    "maxGpa": "(min_gpa IS NULL OR min_gpa <= %s)",
-}
-TOOL_WORDS = (
-    ("amount_of", ("số tiền", "bao nhiêu tiền", "giá trị", "trị giá", "amount", "tài trợ bao nhiêu")),
-    ("deadline_of", ("hạn", "deadline")),
-)
-
-
-def _select(tool: str) -> str:
-    return f"SELECT {', '.join(KEY_COLUMNS + EXTRA_COLUMNS[tool])} FROM scholarships"
-
-
-def by_id_query(tool: str, scholarship_id: str, today: date) -> tuple[str, list]:
-    # id::text: scholarshipId lạ (không phải uuid) thì không thấy, không làm lỗi câu SQL
-    return f"{_select(tool)} WHERE id::text = %s AND {OPEN_SQL} LIMIT 1", [scholarship_id, today]
-
-
-def _places(country: str) -> list[str]:
-    return [name.lower() for name in countries_of(country)]
-
-
-def search_query(
-    filters: Filters, today: date, limit: int = LIST_LIMIT, within: list[str] | None = None
-) -> tuple[str, list]:
-    """`within`: chỉ tìm trong các id này (học bổng cùng một tên chung)."""
-    conditions, params = [OPEN_SQL], [today]
-    if within:
-        conditions.append("id::text = ANY(%s)")
-        params.append(within)
-    for field, condition in FILTER_SQL.items():
-        value = getattr(filters, field)
-        if value is not None and value != "":
-            conditions.append(condition)
-            params.append(_places(value) if field == "country" else value)
-    where, order = " AND ".join(conditions), "deadline ASC NULLS LAST, title"
-    if filters.country:
-        # Đúng nước được hỏi lên trước: xếp chung theo hạn thì bản "International" chiếm hết chỗ
-        order = f"(lower(country) = ANY(%s)) DESC NULLS LAST, {order}"
-        params.append(_places(filters.country))
-    # count(*) OVER () đếm trước LIMIT: biết còn bao nhiêu học bổng khớp mà không phải truy vấn lần hai
-    names = (*KEY_COLUMNS, *EXTRA_COLUMNS["search_scholarships"], "count(*) OVER () AS match_total")
-    columns = ", ".join(names)
-    sql = f"SELECT {columns} FROM scholarships WHERE {where} ORDER BY {order} LIMIT %s"
-    return sql, [*params, limit]
-
-
-def titles_query(today: date) -> tuple[str, list]:
-    return f"SELECT id::text AS id, title, country FROM scholarships WHERE {OPEN_SQL} ORDER BY id", [today]
-
-
-def expired_titles_query(today: date) -> tuple[str, list]:
-    return f"SELECT id::text AS id, title FROM scholarships WHERE {EXPIRED_SQL} ORDER BY id", [today]
-
-
-def expired_query(scholarship_id: str, today: date) -> tuple[str, list]:
-    return f"{_select('deadline_of')} WHERE id::text = %s AND {EXPIRED_SQL}", [scholarship_id, today]
-
-
-def by_ids_query(ids: list[str], today: date) -> tuple[str, list]:
-    where = f"id::text = ANY(%s) AND {OPEN_SQL}"
-    return f"{_select('search_scholarships')} WHERE {where} ORDER BY array_position(%s, id::text)", [
-        ids,
-        today,
-        ids,
-    ]
-
-
-def choose_tool(understanding: Understanding) -> str:
-    if not understanding.filters.scholarshipId:
-        return "search_scholarships"
-    text = f"{understanding.rewrittenVi} {understanding.queryEn}".lower()
-    for tool, words in TOOL_WORDS:
-        if any(word in text for word in words):
-            return tool
-    return "requirements_of"
-
-
-def _row(record: dict) -> ScholarshipRow:
-    deadline = record["deadline"]
-    return ScholarshipRow.model_validate(
-        {
-            **{key: record[key] for key in KEY_COLUMNS if key not in FACT_ONLY},
-            "id": str(record["id"]),
-            "deadline": deadline.date().isoformat() if deadline else None,
-            "updated_at": record["updated_at"].isoformat(),
-        }
-    )
-
-
-def to_doc(record: dict, tool: str, today: date) -> Doc:
-    row = _row(record)
-    parts = [key_info_text(row, row.title)]
-    if record.get("expired"):
-        # Ghi ngay trên dòng hạn nộp: để ở dòng riêng thì model chỉ đọc ngày rồi bỏ sót trạng thái
-        parts = [parts[0].replace("Hạn nộp: ", EXPIRED_LABEL)]
-    for column in () if record.get("brief") else EXTRA_COLUMNS[tool]:
-        if record.get(column):
-            parts.append(f"{EXTRA_LABELS[column]}: {record[column][: record.get('chars', MAX_EXTRA_CHARS)]}")
-    return Doc(
-        id=f"sql:{row.id}#{tool}",
-        title=row.title,
-        url=card_url(row),
-        updatedAt=row.updated_at,
-        kind="scholarship",
-        text="\n".join(parts),
-        scholarshipId=row.id,
-        facts=facts_of(record, today),
-        matchTotal=record.get("match_total"),
-        named=bool(record.get("named")),
-    )
 
 
 class Asked(NamedTuple):
-    """`family`: id các học bổng cùng tên chung ("DAAD") khi câu hỏi không rõ là bản nào."""
+    """`family`: id các học bổng cùng tên chung ("DAAD") khi câu hỏi không rõ là bản nào. `is_unknown`: hỏi
+    một cái tên không có trong dữ liệu."""
 
     records: list[dict]
     family: list[str]
+    is_unknown: bool = False
 
 
 def find_asked(cursor: psycopg.Cursor, understanding: Understanding, today: date) -> Asked:
@@ -184,26 +52,30 @@ def find_asked(cursor: psycopg.Cursor, understanding: Understanding, today: date
     rows = cursor.execute(*titles_query(today)).fetchall()
     titles = {row["id"]: row["title"] for row in rows}
     places = {row["country"] for row in rows if row["country"]}
-    texts = (understanding.rewrittenVi, understanding.queryEn)
-    expired = expired_match(cursor, texts, titles, places, today)
+    texts = tuple(map(official_names, (understanding.rewrittenVi, understanding.queryEn)))
     names = find_names(texts, titles, places)
-    if names.family:
-        return Asked(expired, [] if expired else names.ids)
-    records = cursor.execute(*by_ids_query(names.ids, today)).fetchall() if names.ids else []
-    return Asked([*expired, *records], [])
-
-
-def expired_match(cursor: psycopg.Cursor, texts, titles: dict, places: set, today: date) -> list[dict]:
-    """Tên khớp nhất là học bổng đã qua hạn: trả đúng nó kèm trạng thái, không để bản gần giống thế chỗ."""
     closed = {row["id"]: row["title"] for row in cursor.execute(*expired_titles_query(today)).fetchall()}
     # Bản đang mở đứng trước trong dict: khớp ngang nhau thì bản đang mở được chọn
-    names = find_names(texts, {**titles, **closed}, places)
+    every = find_names(texts, {**titles, **closed}, places)
+    expired = [
+        {**row, "expired": True}
+        for key in closed_ids(every, closed, names.family)
+        for row in cursor.execute(*expired_query(key, today)).fetchall()
+    ]
     if names.family:
+        return Asked(expired, [] if expired else names.ids)
+    # Đã nhận ra bản đã đóng thì bản đang mở chỉ trùng một chữ của tên đó không phải thứ được hỏi
+    ids = [key for key in names.ids if not expired or key in every.ids]
+    records = cursor.execute(*by_ids_query(ids, today)).fetchall() if ids else []
+    return Asked([*expired, *records], [], is_unknown=bool(every.unknown) and not (expired or ids))
+
+
+def closed_ids(every: Names, closed: dict[str, str], many_open: bool) -> list[str]:
+    """Tên khớp nhất là học bổng đã qua hạn: trả đúng nó kèm trạng thái, không để bản gần giống thế chỗ."""
+    if every.family and (many_open or every.ids[0] not in every.covered):
         return []
     # Câu so sánh có thể nhắc trọn tên một bản đã đóng ở vế sau
-    asked = [key for key in names.ids if key in closed and (key == names.ids[0] or key in names.quoted)]
-    rows = [row for key in asked for row in cursor.execute(*expired_query(key, today)).fetchall()]
-    return [{**row, "expired": True} for row in rows]
+    return [key for key in every.ids if key in closed and (key == every.ids[0] or key in every.quoted)]
 
 
 def run_tool(connect: Connect, understanding: Understanding, today: date) -> list[Doc]:
@@ -212,8 +84,9 @@ def run_tool(connect: Connect, understanding: Understanding, today: date) -> lis
     Câu `rag` vào đây để lấy đúng học bổng được gọi tên và biết nó đã hết hạn chưa: tìm theo nghĩa hay trả về
     học bổng gần giống. Đang xem một học bổng còn mở thì không trả thẻ, RAG đã lọc theo id đó.
     """
+    is_search = asks_list(understanding) and has_filters(understanding.filters)
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-        if understanding.intent == "rag":
+        if understanding.intent == "rag" and not is_search:
             docs = asked_docs(cursor, understanding, today)
         else:
             docs = scholarship_docs(cursor, understanding, today)
@@ -225,14 +98,14 @@ def run_tool(connect: Connect, understanding: Understanding, today: date) -> lis
 
 def asked_docs(cursor: psycopg.Cursor, understanding: Understanding, today: date) -> list[Doc]:
     if understanding.filters.scholarshipId or asks_list(understanding):
-        return [to_doc(row, "deadline_of", today) for row in closed_records(cursor, understanding, today)]
+        return [to_doc(row, today) for row in closed_records(cursor, understanding, today)]
     # Chỉ có tên chung của nhiều học bổng thì để RAG chọn đoạn hợp câu hỏi nhất
     records = as_named(find_asked(cursor, understanding, today).records)
-    return [to_doc(record, "search_scholarships", today) for record in records]
+    return [to_doc(record, today) for record in records]
 
 
 def as_named(records: list[dict]) -> list[dict]:
-    chars = MAX_NAMED_CHARS if len(records) <= MAX_LONG_RECORDS else MAX_EXTRA_CHARS
+    chars = LONG_CHARS if len(records) <= MAX_LONG_RECORDS else NAMED_CHARS
     return [{**record, "named": True, "chars": chars} for record in records[:NAMED_LIMIT]]
 
 
@@ -240,14 +113,14 @@ def closed_records(cursor: psycopg.Cursor, understanding: Understanding, today: 
     """Học bổng được hỏi (theo id hoặc theo tên) mà đã qua hạn."""
     if understanding.filters.scholarshipId:
         rows = cursor.execute(*expired_query(understanding.filters.scholarshipId, today)).fetchall()
-        return [{**row, "expired": True} for row in rows]
+        return [{**row, "expired": True, "chars": LONG_CHARS} for row in rows]
     return [row for row in find_asked(cursor, understanding, today).records if row.get("expired")]
 
 
 def program_scholarships(cursor: psycopg.Cursor, understanding: Understanding, today: date) -> list[str]:
     if understanding.filters.scholarshipId:
         return [understanding.filters.scholarshipId]
-    records, family = find_asked(cursor, understanding, today)
+    records, family, _ = find_asked(cursor, understanding, today)
     # Học bổng được hỏi đã qua hạn: không đưa chương trình của bản tên gần giống thế chỗ
     if records and records[0].get("expired"):
         return []
@@ -255,30 +128,66 @@ def program_scholarships(cursor: psycopg.Cursor, understanding: Understanding, t
 
 
 def scholarship_docs(cursor: psycopg.Cursor, understanding: Understanding, today: date) -> list[Doc]:
-    tool, filters = choose_tool(understanding), understanding.filters
-    if tool != "search_scholarships":
-        records = cursor.execute(*by_id_query(tool, filters.scholarshipId, today)).fetchall()
-        records = records or closed_records(cursor, understanding, today)
-        return [to_doc(record, tool, today) for record in records]
+    filters = understanding.filters
+    if filters.scholarshipId:
+        records = cursor.execute(*open_query(filters.scholarshipId, today)).fetchall()
+        records = [{**record, "chars": LONG_CHARS} for record in records]
+        return [to_doc(record, today) for record in records or closed_records(cursor, understanding, today)]
 
-    records, family = find_asked(cursor, understanding, today)
+    records, family, is_unknown = find_asked(cursor, understanding, today)
     if records and not (asks_list(understanding) and has_filters(filters)):
         # Điền thêm học bổng không được hỏi thì model kể cả chúng vào câu trả lời
-        return [to_doc(record, tool, today) for record in as_named(records)]
-    found = cursor.execute(*search_query(filters, today, within=family)).fetchall()
-    if family and not found:
-        # Bộ lọc LLM đoán sai không được che mất học bổng người dùng đã nhắc tên
-        found = cursor.execute(*search_query(Filters(), today, within=family)).fetchall()
+        return [to_doc(record, today) for record in as_named(records)]
+    if not (records or family or asks_list(understanding)) and (is_unknown or not has_filters(filters)):
+        # Danh sách cùng nước hay sắp hết hạn không liên quan gì tới cái tên được hỏi
+        return []
+    known = {record["id"] for record in records}
+    found = [row for row in list_records(cursor, understanding, today, family) if row["id"] not in known]
+    is_mixed = understanding.intent != "sql"
+    if is_mixed and has_topic(understanding) and any(row["totals"] != ListTotals() for row in found):
+        # Danh sách chỉ lọc theo nước, theo bậc thì lạc khỏi ngành hay chủ đề được hỏi: để RAG tìm
+        found = [{**row, "totals": None} for row in found] if has_limits(filters) or family else []
     if records:
         # Tổng số khớp bộ lọc không nói gì về học bổng được gọi tên
-        known = {record["id"] for record in records}
-        found = [{**record, "match_total": None} for record in found if record["id"] not in known]
+        found = [{**row, "totals": None} for row in found]
     # Express giữ tối đa 10 thẻ nguồn mỗi lượt: câu lai còn 5 đoạn RAG nên phần SQL cũng chỉ lấy 5
-    is_list = understanding.intent == "sql" and not records
-    records = [*records, *found][: LIST_LIMIT if is_list else NAMED_LIMIT]
+    limit = NAMED_LIMIT if records or is_mixed else LIST_LIMIT
     return [
-        to_doc({**record, "brief": place >= NAMED_LIMIT}, tool, today) for place, record in enumerate(records)
+        to_doc({**record, "brief": place >= NAMED_LIMIT}, today)
+        for place, record in enumerate([*records, *found][:limit])
     ]
+
+
+def list_records(
+    cursor: psycopg.Cursor, understanding: Understanding, today: date, family: list[str]
+) -> list[dict]:
+    """Bản còn mở trước, rồi bản đã hết hạn kỳ này nếu câu hỏi không chỉ hỏi bản còn nộp được."""
+    filters = understanding.filters
+    places = countries_of(filters.country) if filters.country else None
+    search = Search(filters, places, family or None, asks_full(understanding))
+    rows = _search(cursor, search, today, with_closed=not asks_open(understanding))
+    if rows or not (family or places):
+        return rows
+    if family:
+        # Bộ lọc LLM đoán sai không được che mất học bổng người dùng đã nhắc tên
+        return _search(cursor, Search(Filters(), within=family), today)
+    near = _search(cursor, search._replace(places=nearby(filters.country)), today)
+    # Tổng bằng 0 để câu trả lời nói rõ là không có học bổng nào ghi đúng nước được hỏi
+    return [{**row, "totals": ListTotals()} for row in near[:NAMED_LIMIT]]
+
+
+def _search(cursor: psycopg.Cursor, search: Search, today: date, with_closed: bool = False) -> list[dict]:
+    found = cursor.execute(*search_query(search, today)).fetchall()
+    closed = cursor.execute(*search_query(search, today, closed=True)).fetchall() if with_closed else []
+    totals = ListTotals(
+        open=found[0]["total"] if found else 0,
+        undated=found[0]["undated"] if found else 0,
+        closed=closed[0]["total"] if closed else 0,
+    )
+    rows = [*found, *({**row, "expired": True} for row in closed)]
+    # Học bổng không ghi điểm tối thiểu chỉ kể thêm, không tính là khớp
+    has_match = totals.open or totals.closed
+    return [{**row, "totals": totals if row["stated"] or not has_match else None} for row in rows]
 
 
 def make_search_sql(connect: Connect, today: Callable[[], date] = vn_today):

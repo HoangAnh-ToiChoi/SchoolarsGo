@@ -84,3 +84,33 @@ async def test_scholarship_id_becomes_default_filter():
     assert seen == {"scholarshipId": "s-9"}
     # Không có tài liệu thì không phát sự kiện sources
     assert "sources" not in shape(events)
+
+
+async def test_number_question_without_a_match_is_searched_by_meaning():
+    """Câu về cẩm nang bị xếp vào nhánh SQL, hoặc tên học bổng không có trong dữ liệu."""
+
+    async def nothing(understanding):
+        return []
+
+    deps = dataclasses.replace(MOCK_DEPS, search_sql=nothing)
+    names = shape(await collect(build_graph(deps), "hạn nộp học bổng Chevening"))
+    assert names[:4] == ["step:understand", "step:retrieve", "step:rerank", "step:generate"]
+
+
+def replying(text: str):
+    async def complete(request, docs):
+        yield text
+
+    return dataclasses.replace(MOCK_DEPS, complete=complete)
+
+
+async def test_answer_without_a_source_shows_no_unrelated_cards():
+    refused = await collect(build_graph(replying("Mình chưa có dữ liệu.")), "hạn nộp học bổng Chevening")
+    assert "sources" not in shape(refused)
+    cited = await collect(build_graph(replying("Hạn 03/11/2026 [1].")), "hạn nộp học bổng Chevening")
+    assert "sources" in shape(cited)
+
+
+async def test_empty_answer_is_an_error_so_express_falls_back():
+    with pytest.raises(RuntimeError):
+        await collect(build_graph(replying(" \n")), "hạn nộp học bổng Chevening")

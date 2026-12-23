@@ -3,7 +3,7 @@
 import pytest
 
 from chatbot.data.sync_db import sync_rows
-from chatbot.retrieval.name_match import find_names, match_names
+from chatbot.retrieval.name_match import find_names, match_names, official_names
 from chatbot.retrieval.sql_tools import run_tool
 from chatbot.schemas.chat import Filters, Understanding
 from tests.conftest import TODAY
@@ -158,7 +158,7 @@ def test_shared_name_lists_the_family_and_counts_it(pg_connect, sample_rows):
         sync_rows(cursor, rows)
     question = Understanding(rewrittenVi="hạn học bổng Loremia", queryEn="Loremia deadline", intent="sql")
     docs = run_tool(pg_connect, question, TODAY)
-    assert len(docs) == 10 and {doc.matchTotal for doc in docs} == {12}
+    assert len(docs) == 10 and {doc.totals.open for doc in docs} == {12}
     assert docs[0].scholarshipId == rows[-1].id and not any(doc.named for doc in docs)
     # Bộ lọc đoán sai nước vẫn ra đủ, câu rag để RAG chọn đoạn
     wrong = question.model_copy(update={"filters": Filters(country="Japan")})
@@ -188,15 +188,28 @@ def test_named_expired_scholarship_is_returned_with_its_status(pg_connect, sampl
         return run_tool(pg_connect, understanding, TODAY)
 
     found = docs("Alba Chancellor Scholarship deadline")
-    assert [doc.scholarshipId for doc in found][:2] == ids[:2]
+    # Bản đang mở chỉ trùng một chữ của tên được hỏi thì không đi kèm
+    assert [doc.scholarshipId for doc in found] == ids[:1]
     assert "ĐÃ HẾT HẠN" in found[0].text and "31/01/2020" in found[0].text
-    assert "HẾT HẠN" not in found[1].text
     both = docs("so sánh Alba Scholarships for Everyone và Alba Chancellor Scholarship")
     assert {doc.scholarshipId: doc.facts.state for doc in both} == {ids[0]: "closed", ids[1]: "unknown"}
     # Tên chung cho cả hai bản: chỉ đưa bản đang mở
     assert [doc.scholarshipId for doc in docs("học bổng Alba")] == [ids[1]]
     # Bị tắt nhưng chưa qua hạn: không được nói là hết hạn
     assert ids[2] not in [doc.scholarshipId for doc in docs("Vela Chancellor Research")]
+
+
+def test_unknown_name_does_not_bring_unrelated_scholarships(named):
+    connect, _ = named
+    assert search(connect, "hạn nộp học bổng Zorblax") == []
+    # LLM đoán thêm nước thì cũng không đưa học bổng khác của nước đó
+    assert search(connect, "hạn nộp học bổng Zorblax", country="Sweden") == []
+
+
+def test_well_known_name_finds_the_official_title():
+    titles = {"a": "Hungarian Government Scholarship 2027", "b": "Swedish Institute Scholarships"}
+    asked = [official_names("hạn học bổng Stipendium Hungaricum")] * 2
+    assert match_names(asked, titles) == ["a"]
 
 
 def test_sql_search_without_a_name_is_unchanged(named):

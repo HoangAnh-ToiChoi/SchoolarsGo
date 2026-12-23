@@ -105,6 +105,15 @@ class ScholarshipFacts(ContractModel):
     officialUrl: str | None = None
 
 
+class ListTotals(ContractModel):
+    """Số học bổng khớp bộ lọc của câu tìm danh sách, kể cả phần không đưa vào ngữ cảnh."""
+
+    open: int = 0
+    # Trong số còn mở, bao nhiêu học bổng chưa rõ hạn nộp
+    undated: int = 0
+    closed: int = 0
+
+
 class Doc(ContractModel):
     id: str
     title: str
@@ -115,8 +124,8 @@ class Doc(ContractModel):
     scholarshipId: str | None = None
     # None: cẩm nang, trang chương trình học, hoặc học bổng không còn dòng trong Postgres
     facts: ScholarshipFacts | None = None
-    # Câu tìm danh sách: tổng số học bổng khớp bộ lọc, kể cả phần không đưa vào ngữ cảnh
-    matchTotal: int | None = None
+    # Chỉ có ở kết quả của câu tìm danh sách. Mọi số bằng 0: không có học bổng nào khớp, đây là bản gần giống
+    totals: ListTotals | None = None
     # Học bổng được gọi đích danh trong câu hỏi: ngữ cảnh chỉ giữ học bổng này và cẩm nang
     named: bool = False
 
