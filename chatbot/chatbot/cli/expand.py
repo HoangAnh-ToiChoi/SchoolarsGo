@@ -84,17 +84,17 @@ def build_input(args: argparse.Namespace) -> None:
     print(json.dumps({key: value for key, value in report.items() if key != "noPages"}, ensure_ascii=False))
 
 
-def approve(args: argparse.Namespace) -> None:
-    from chatbot.enrich.review import BATCH_GUIDE, batch_rows
-    from chatbot.enrich.review_page import write_page
-
-    collected = {record["scholarshipId"]: record for path in args.input for record in read_records(path)}
+def decide_records(
+    inputs: list[Path], results_paths: list[Path], owner_path: Path
+) -> tuple[list[dict], dict[str, dict]]:
+    """Bản ghi kèm gợi ý cho trường đang chờ, và bằng chứng (câu trích, link) của từng học bổng."""
+    collected = {record["scholarshipId"]: record for path in inputs for record in read_records(path)}
     items = {item["scholarshipId"]: item for item in read(INPUT)["items"]}
-    results = [row for path in args.results for row in read(path)["results"]]
+    results = [row for path in results_paths for row in read(path)["results"]]
     # Quyết định của người nằm ở file riêng để chạy lại lệnh này không làm mất
-    owner = read(args.owner) if args.owner.exists() else {}
+    owner = read(owner_path) if owner_path.exists() else {}
     if unknown := owner.keys() - collected.keys():
-        raise SystemExit(f"{args.owner} có học bổng không thuộc nguồn mở rộng: {sorted(unknown)}")
+        raise SystemExit(f"{owner_path} có học bổng không thuộc nguồn mở rộng: {sorted(unknown)}")
     # Máy không tải được trang nhưng người đã đọc và duyệt: chỉ có phần người duyệt
     unread = sorted(owner.keys() - {result["scholarshipId"] for result in results})
     records, proofs = [], {}
@@ -111,6 +111,14 @@ def approve(args: argparse.Namespace) -> None:
     for key in unread:
         records.append(owner_record(collected[key], owner[key]["fields"]))
         proofs[key] = {"evidence": {}, "sourceUrl": collected[key]["officialUrl"]}
+    return records, proofs
+
+
+def approve(args: argparse.Namespace) -> None:
+    from chatbot.enrich.review import BATCH_GUIDE, batch_rows
+    from chatbot.enrich.review_page import write_page
+
+    records, proofs = decide_records(args.input, args.results, args.owner)
     picked = sample(records)
     if args.sheet:
         rows = batch_rows(records, proofs, picked, {"flags": {}, "duplicates": []}, vn_today())

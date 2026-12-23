@@ -18,6 +18,8 @@ HEADERS = {
     "Câu trích": 50, "Link nguồn": 34, "Duyệt": 13, "Sửa thành": 26, "Ghi chú": 28, "Khóa": 12,
 }  # fmt: skip
 NONE = "(không tìm thấy)"
+# Gõ vào ô Sửa thành khi giá trị máy đưa ra là thừa và không có giá trị đúng để thay
+DROP = "bỏ"
 LABELS = {
     "deadlines": "Hạn nộp",
     "open": "Còn hạn không",
@@ -245,10 +247,12 @@ def write_sheet(rows: list[dict], path: Path) -> None:
 
 
 def read_fix(name: str, value) -> str | None:
-    """Giá trị ở cột Sửa thành. Ngày phải đọc được chắc chắn, không đoán."""
+    """Giá trị ở cột Sửa thành, chuỗi rỗng khi gõ "bỏ". Ngày phải đọc được chắc chắn, không đoán."""
     if isinstance(value, datetime):
         return value.date().isoformat()
     text = str(value or "").strip()
+    if text.lower() == DROP:
+        return ""
     if name != "deadlines" or not text or text == NONE:
         return text or None
     return datetime.strptime(text, "%d/%m/%Y").date().isoformat()
@@ -287,7 +291,7 @@ def read_review(path: Path) -> tuple[list[dict], list[str]]:
         except ValueError:
             problems.append(f"dòng {number}: ngày ở cột Sửa thành phải dạng ngày/tháng/năm")
             continue
-        if verdict == "Sai" and not fix:
+        if verdict == "Sai" and fix is None:
             problems.append(f"dòng {number}: chọn Sai thì cần ghi cột Sửa thành")
             continue
         decisions.append({

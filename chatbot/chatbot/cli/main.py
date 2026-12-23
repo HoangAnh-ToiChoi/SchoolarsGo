@@ -13,6 +13,7 @@ from chatbot.cli import (
     expand,
     hub,
     index,
+    labeling,
     llm,
     merge_data,
     migrate,
@@ -50,6 +51,7 @@ COMMANDS = (
     enrich_facts,
     auto_approve,
     build_v2,
+    labeling,
     review,
     programs,
 )

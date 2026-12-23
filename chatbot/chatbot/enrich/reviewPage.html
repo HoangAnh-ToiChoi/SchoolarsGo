@@ -44,7 +44,11 @@
 </main>
 <script id="data" type="application/json">__DATA__</script>
 <script>
-const { name, rows, verdicts, guide } = JSON.parse(document.getElementById("data").textContent);
+const { name, rows, verdicts, guide, title: heading } = JSON.parse(document.getElementById("data").textContent);
+if (heading) {
+  document.title = heading;
+  document.querySelector("h1").textContent = heading;
+}
 const KEY = `review:${name}`;
 const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
 let onlyOpen = false;
@@ -84,7 +88,7 @@ function card(row) {
     fact("Link nguồn", link);
   }
   const pick = make("div", "", "pick"), inputs = make("div", "", "inputs");
-  const warn = make("p", "Chọn Sai thì cần ghi giá trị đúng vào ô Sửa thành.", "warn");
+  const warn = make("p", "Chọn Sai thì cần ghi giá trị đúng vào ô Sửa thành, hoặc ghi: bỏ.", "warn");
   function store() {
     saved[row["Khóa"]] = entry;
     localStorage.setItem(KEY, JSON.stringify(saved));
@@ -101,7 +105,15 @@ function card(row) {
     button.onclick = () => { entry["Duyệt"] = entry["Duyệt"] === verdict ? "" : verdict; store(); };
     pick.append(button);
   }
-  for (const [field, hint] of [["Sửa thành", "Sửa thành (ngày viết 31/01/2027)"], ["Ghi chú", "Ghi chú"]]) {
+  const drop = make("button", "Bỏ giá trị này");
+  drop.onclick = () => {
+    entry["Duyệt"] = "Sai";
+    entry["Sửa thành"] = "bỏ";
+    inputs.querySelector("input").value = "bỏ";
+    store();
+  };
+  pick.append(drop);
+  for (const [field, hint] of [["Sửa thành", "Sửa thành (ngày viết 31/01/2027, hoặc ghi: bỏ)"], ["Ghi chú", "Ghi chú"]]) {
     const input = make("input");
     input.placeholder = hint; input.value = entry[field] || "";
     input.setAttribute("aria-label", `${field}: ${row["Mục cần duyệt"]}, ${row["Học bổng"]}`);

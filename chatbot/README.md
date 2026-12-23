@@ -263,6 +263,7 @@ uv run python -m chatbot.cli enrichScore --in pilotOutput.json  # chấm với c
 - Mỗi giá trị phải có câu trích nguyên văn; ngày và con số phải nằm trong câu trích (`enrich/check.py`). Không đạt thì để trống.
 - HTML và văn bản trang chỉ nằm trong `.data/` (gitignore). Trang trả 401 / 403 / 429, hoặc robots.txt không cho phép, thì bỏ qua và để người kiểm tay.
 - `crawl/ownerDecisions.json`: giá trị của nguồn mở rộng mà chủ dự án đã duyệt. `expandApprove` luôn lấy phần này thay cho kết quả của máy, nên chạy lại không làm mất.
+- **Trang gán nhãn:** `labelSheets` chia phần cần người duyệt thành nhiều trang HTML tối đa khoảng 40 dòng (hạn nộp trước), `labelApply --in *-ketQua.json` đọc file tải về rồi ghi vào `ownerDecisions.json` (nguồn mở rộng), `approvedV2.json` (học bổng cũ), `v2Hold.json` (mục người duyệt xác nhận nên ẩn). Có `--dryRun`. Trang và `.data/labelContext.json` có câu trích của bên thứ ba: chỉ để trên máy.
 - `crawl/answerKey.json` lập bằng cách đọc trang trước khi chạy model. Ngưỡng để chạy đủ 80 học bổng: ≥ 95% giá trị đúng, hạn nộp 100%.
 
 ## Chương trình học (Phần 4)

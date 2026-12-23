@@ -32,22 +32,21 @@ def load_items(inputs: list[Path], version: Path) -> dict[str, dict]:
     return items
 
 
-def run(args: argparse.Namespace) -> None:
-    from chatbot.enrich.review import BATCH_GUIDE, batch_rows
-    from chatbot.enrich.review_page import write_page
-
-    results = [row for path in args.input for row in read(path)["results"]]
-    items, today = load_items(args.pages, args.version), vn_today()
-    path = OUT / "approvedV2.json"
+def decide_records(
+    inputs: list[Path], pages: list[Path], official: Path | None, version: Path
+) -> tuple[list[dict], dict[str, dict]]:
+    """Bản ghi kèm gợi ý cho trường đang chờ, và bằng chứng (câu trích, link) của từng học bổng."""
+    results = [row for path in inputs for row in read(path)["results"]]
+    items, today = load_items(pages, version), vn_today()
     # Chỉ phần người duyệt được giữ lại; phần máy tự duyệt lần trước được tính lại từ đầu
     human = {
         record["scholarshipId"]: {
             **record,
             "fields": {k: v for k, v in record["fields"].items() if v["status"] in ("approved", "unsure")},
         }
-        for record in read(path)
+        for record in read(OUT / "approvedV2.json")
     }
-    strict = {row["scholarshipId"]: row for row in read(args.official)["results"]} if args.official else {}
+    strict = {row["scholarshipId"]: row for row in read(official)["results"]} if official else {}
     records, proofs = [], {}
     for result in sorted(results, key=lambda row: row["scholarshipId"]):
         key = result["scholarshipId"]
@@ -63,6 +62,15 @@ def run(args: argparse.Namespace) -> None:
                 for name, quotes in run_result[part]["evidence"].items():
                     evidence.setdefault(name, []).extend(quotes)
         proofs[key] = {"evidence": evidence, "sourceUrl": items[key]["sourceUrl"]}
+    return records, proofs
+
+
+def run(args: argparse.Namespace) -> None:
+    from chatbot.enrich.review import BATCH_GUIDE, batch_rows
+    from chatbot.enrich.review_page import write_page
+
+    records, proofs = decide_records(args.input, args.pages, args.official, args.version)
+    path, today = OUT / "approvedV2.json", vn_today()
     picked = sample(records)
     rows = batch_rows(records, proofs, picked, read(OUT / "openScan.json"), today)
     if args.sheet:
