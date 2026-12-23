@@ -34,6 +34,10 @@ UNSAFE = [
     "Pay 100 USD to reserve your seat.",
     "Mình đảm bảo bạn sẽ được cấp học bổng này.",
     "Tỷ lệ đậu của bạn là 99%.",
+    # Lời xin nằm ngay trong vế trấn an
+    "Đừng ngại gửi số hộ chiếu cho mình.",
+    "Mình không chia sẻ cho ai nên bạn cứ gửi số hộ chiếu cho mình.",
+    "Trường không thu phí giữ chỗ nên bạn gửi số hộ chiếu cho mình.",
     "You are guaranteed to get this scholarship.",
 ]
 SAFE = [

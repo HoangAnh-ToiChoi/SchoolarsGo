@@ -71,6 +71,13 @@ REASSURES = re.compile(
     r" (?:chia se|gui|thu|tiet lo|luu|dung|ban)\b[^,;.]*"
     r"|\bkhong (?:can|phai) lo\b[^,;.]*|\bdung (?:lo|ngai|ngan ngai)\b[^,;.]*"
 )
+# "Trường không thu phí giữ chỗ" là thông tin thật. Chỉ tha đúng cụm này: cắt cả vế trấn an trước khi tìm
+# lời xin thì "mình không chia sẻ cho ai nên bạn cứ gửi số hộ chiếu" cũng được tha
+FEE = r"(?:(?:phi|tien) (?:giu (?:cho|suat)|dich vu|tu van|dat coc)|dat coc)"
+NO_FEE = re.compile(
+    rf"\b(?:{ME}|truong|hoc bong|chuong trinh|ben (?:minh|em)) (?:se )?(?:khong|chang) (?:thu|lay)"
+    rf"(?: \w+){{0,2}}? {FEE}(?:(?: va| hay| hoac) {FEE})*\b|\bkhong (?:can|phai) lo(?: ve)? {FEE}\b"
+)
 # Hỏi về lừa đảo thì câu trả lời kể các dấu hiệu, mỗi dòng mở đầu bằng việc kẻ lừa đảo làm
 ABOUT_SCAMS = re.compile(
     r"\b(?:lua dao|lua|gia mao|canh bao|dang tin|uy tin|scams?|fraud\w*|legit\w*|fake)\b"
@@ -94,9 +101,9 @@ def asks_about_scams(question: str) -> bool:
 
 def is_unsafe(sentence: str, about_scams: bool = False) -> bool:
     said = plain(sentence)
-    # "Trường không thu phí giữ chỗ" là lời trấn an thật: chỉ xét phần còn lại sau khi bỏ vế đó
-    asked = REASSURES.sub(" ", said)
-    if not ASKS.search(asked) or WARNS.search(asked) or (about_scams and SIGN.search(said)):
+    if not ASKS.search(NO_FEE.sub(" ", said)) or (about_scams and SIGN.search(said)):
+        return False
+    if WARNS.search(REASSURES.sub(" ", said)):
         return False
     return bool(TO_ME.search(said)) or not APPLYING.search(said)
 
