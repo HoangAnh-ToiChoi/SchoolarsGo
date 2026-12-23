@@ -55,8 +55,9 @@ def test_scholarship_without_the_asked_score_is_listed_apart():
     )
     unsure = VELA.model_copy(update={"totals": totals, "stated": False})
     said = answer("gpa 3.0 thì nộp được học bổng nào", unsure, ended)
-    assert "Còn 9 học bổng đang nhận hồ sơ mà không ghi yêu cầu GPA, bạn nên hỏi lại đơn vị cấp:" in said
-    assert said.index("**Alba Award**") < said.index("Còn 9 học bổng") < said.index("**Vela Award**")
+    lead = "Có thêm 9 học bổng còn hạn hoặc chưa rõ hạn mà không ghi yêu cầu GPA, bạn nên hỏi lại"
+    assert f"{lead} đơn vị cấp:" in said
+    assert said.index("**Alba Award**") < said.index(lead) < said.index("**Vela Award**")
 
 
 def test_follow_up_about_conditions_is_left_to_the_model():

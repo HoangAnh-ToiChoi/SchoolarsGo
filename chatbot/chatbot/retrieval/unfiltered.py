@@ -27,6 +27,11 @@ NEVER = frozenset(
 )
 # "English" thường là ngôn ngữ giảng dạy
 PLACES = (SHORT_NAMES | PEOPLE_OF) - {"overseas", "english"}
+# "Besides Japan", "outside Europe": không điền nước đó, và không bộ lọc nào loại nó ra được
+EXCLUDES = re.compile(
+    r"\b(?:besides|except(?:ing)?|excluding|apart from|aside from|other than|outside|without|instead of"
+    r"|rather than|not)\b"
+)
 EUROPEAN = re.compile(r"\bEuropean\b(?! union)", re.IGNORECASE)
 SCORES = {"ielts": "maxIelts", "gpa": "maxGpa"}
 SCORE = re.compile(r"\b(ielts|gpa) (?:of |score )?(\d(?:\.\d+)?)(?![\d./])", re.IGNORECASE)
@@ -82,7 +87,8 @@ def with_lost_filters(understanding: Understanding, today: date) -> Understandin
     "European" và "February" thì đếm ra 249 học bổng thay vì 45. Có hai nước thì để nguyên."""
     filters, lost = understanding.filters, {}
     places = _found_places(understanding.queryEn)
-    if not filters.country and len(places) == 1:
+    is_excluded = bool(EXCLUDES.search(plain(understanding.queryEn)))
+    if not filters.country and len(places) == 1 and not is_excluded:
         lost["country"] = places.pop()
     said = set(words(plain(understanding.queryEn)))
     degrees = {DEGREE_OF[word] for word in said & DEGREE_OF.keys()}
@@ -121,6 +127,7 @@ def unfiltered(understanding: Understanding, this_year: int) -> set[str]:
     filters: Filters = understanding.filters
     said = set(words(plain(understanding.queryEn))) - set(words(plain(filters.country or "")))
     left = said & NEVER | _unfiltered_degrees(said, filters.degree)
+    left |= set(EXCLUDES.findall(plain(understanding.queryEn)))
     if not filters.country:
         left |= said & PLACES
     left |= {word for word, field in SCORES.items() if word in said and getattr(filters, field) is None}

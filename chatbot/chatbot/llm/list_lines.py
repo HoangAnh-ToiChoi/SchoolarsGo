@@ -33,6 +33,7 @@ GPA = re.compile(r"^([\d.]+)/([\d.]+)")
 MAX_DAYS = 3
 # Ghi chú dài hơn chừng này thì dòng danh sách khó đọc, người dùng xem ở thẻ nguồn
 MAX_SCOPE, MAX_VALUE = 60, 100
+UNSURE = "học bổng còn hạn hoặc chưa rõ hạn"
 
 
 def field(doc: NumberedDoc, label: str) -> str:
@@ -108,12 +109,12 @@ def list_answer(question: str, docs: list[NumberedDoc], today: date) -> str:
     unsure = [] if not totals.found else [doc for doc in found if not doc.stated]
     lines = "\n".join(_line(doc, labels, has_places, today) for doc in found if doc not in unsure)
     if unsure:
-        lead = f"Còn {totals.unstated} học bổng đang nhận hồ sơ mà không ghi {totals.needs}, bạn nên hỏi lại"
+        lead = f"Có thêm {totals.unstated} {UNSURE} mà không ghi {totals.needs}, bạn nên hỏi lại"
         others = "\n".join(_line(doc, [], has_places, today) for doc in unsure)
         lines = "\n\n".join(part for part in (lines, f"{lead} đơn vị cấp:\n\n{others}") if part)
     notes = []
     if totals.found and totals.unstated and not unsure:
-        notes.append(f"Ngoài ra còn {totals.unstated} học bổng đang nhận hồ sơ mà không ghi {totals.needs}.")
+        notes.append(f"Ngoài ra có {totals.unstated} {UNSURE} mà không ghi {totals.needs}.")
     if any(doc.facts.state == "unknown" for doc in found):
         notes.append("Học bổng nào chưa rõ hạn thì bạn mở thẻ nguồn để xem trang của đơn vị cấp.")
     notes.append(rest_note(lines, docs))

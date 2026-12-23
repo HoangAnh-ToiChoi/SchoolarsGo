@@ -22,7 +22,7 @@ from chatbot.schemas.chat import Filters, ListTotals, Understanding
 # Câu tìm danh sách trả nhiều hơn câu gọi tên. Từ bản ghi thứ sáu chỉ kèm "Thông tin chính" cho prompt gọn
 NAMED_LIMIT = 5
 # Nhóm học bổng cần tìm: False là còn mở, True là đã hết hạn kỳ này
-OPEN_ONLY, CLOSED_ONLY, BOTH = (False,), (True,), (False, True)
+OPEN_ONLY, BOTH = (False,), (False, True)
 
 
 def list_records(
@@ -37,12 +37,13 @@ def list_records(
         rows = _search(cursor, search._replace(dated=True), today, OPEN_ONLY)
         if len(rows) == LIST_LIMIT:
             return [{**row, "totals": row["totals"].model_copy(update={"soonest": True})} for row in rows]
-    if not is_past and (
-        rows := _search(cursor, search, today, OPEN_ONLY if asks_open(understanding) else BOTH)
-    ):
-        return rows
-    # Mọi học bổng khớp đều đã đóng: nói đúng như vậy, đừng nói là không có
-    if rows := _search(cursor, search, today, CLOSED_ONLY):
+    if is_past:
+        # Chỉ kể bản đã đóng, nhưng số đếm có cả bản còn mở: kẻo câu mở đầu nói là không còn bản nào mở
+        rows = [row for row in _search(cursor, search, today, BOTH) if row.get("expired")]
+    else:
+        rows = _search(cursor, search, today, OPEN_ONLY if asks_open(understanding) else BOTH)
+    # Không có thì xem nhóm còn lại. Mọi học bổng khớp đều đã đóng thì nói đúng như vậy
+    if rows := rows or _search(cursor, search, today, BOTH):
         return rows
     if family:
         # Bộ lọc LLM đoán sai không được che mất học bổng người dùng đã nhắc tên

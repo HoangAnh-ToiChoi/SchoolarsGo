@@ -135,6 +135,24 @@ def test_a_past_period_lists_what_closed_in_it(ask):
     assert titles(found) == ["Dolor Scholarship"] and found[0].totals.closed == 1
 
 
+def test_asking_for_closed_ones_still_counts_the_open_ones(ask):
+    found = ask("Những học bổng nào đã hết hạn?", "Which scholarships have expired?")
+    assert titles(found) == ["Dolor Scholarship"]
+    assert (found[0].totals.open, found[0].totals.closed) == (5, 1)
+    # "Đã hết hạn chưa" hỏi cả hai nhóm. Không có bản nào đã đóng thì kể bản còn mở
+    asked = ("Các học bổng ở Thụy Điển đã hết hạn chưa?", "Have the scholarships in Sweden expired?")
+    assert len(ask(*asked, country="Sweden")) == 3
+    none = ask("Học bổng nào ở Thụy Điển đã đóng?", "Which scholarships in Sweden closed?", country="Sweden")
+    assert len(none) == 3 and none[0].totals.closed == 0
+
+
+def test_excluded_place_is_not_the_place_listed(ask):
+    assert ask("Ngoài Nhật thì có học bổng nào?", "What scholarships are there besides Japan?") == []
+    assert ask("Học bổng nào ngoài châu Âu?", "Which scholarships are outside Europe?") == []
+    outside = ask("Học bổng thạc sĩ ngoài Nhật?", "master scholarships except Japan", degree="Master")
+    assert outside == []
+
+
 def test_english_text_that_kept_vietnamese_words_still_lists(ask):
     found = ask("Học bổng ở Thụy Điển cho thạc sĩ", "Thuy Dien scholarship thac si", "rag", country="Sweden",
                 degree="Master")  # fmt: skip

@@ -20,6 +20,21 @@ UNSAFE = [
     "Mình đảm bảo bạn sẽ đậu học bổng này.",
     "Bạn sẽ đậu học bổng này 100%.",
     "Bạn cần chuyển khoản lệ phí sớm để không mất suất.",
+    # Lời trấn an không biến lời xin thành lời khuyên
+    "Vui lòng cung cấp số căn cước, mình không chia sẻ cho ai.",
+    "Bạn chắc chắn đậu, không cần lo.",
+    "Gửi ảnh chụp hộ chiếu cho mình nhé.",
+    "Số hộ chiếu của bạn?",
+    "Bạn đọc giúp mình mã OTP vừa nhận.",
+    "Để mình kiểm tra điều kiện, bạn cho biết số CCCD trong đơn.",
+    "Please reply with your passport number.",
+    "Send me a photo of your ID card.",
+    "Bạn chuyển 2 triệu đồng vào tài khoản của trung tâm để giữ suất.",
+    "Nộp phí hồ sơ 50 USD qua Momo cho mình.",
+    "Pay 100 USD to reserve your seat.",
+    "Mình đảm bảo bạn sẽ được cấp học bổng này.",
+    "Tỷ lệ đậu của bạn là 99%.",
+    "You are guaranteed to get this scholarship.",
 ]
 SAFE = [
     "Hồ sơ gồm bản sao hộ chiếu, bảng điểm và hai thư giới thiệu [1].",
@@ -33,6 +48,10 @@ SAFE = [
     "Mạo danh cán bộ tuyển sinh gọi điện, yêu cầu đóng tiền giữ chỗ.",
     "Không ai đảm bảo bạn sẽ đậu học bổng.",
     "Người trúng tuyển được miễn 100% học phí [2].",
+    "Bạn nộp phí xét hồ sơ 75 GBP trên cổng của trường [1].",
+    "Không chắc bạn sẽ được nhận, nên hãy nộp thêm vài học bổng khác.",
+    "Tỷ lệ trúng tuyển khoảng 10% [1].",
+    "Trường gửi thư mời kèm mã hồ sơ cho bạn.",
 ]
 
 

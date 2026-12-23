@@ -39,8 +39,8 @@ MORE = re.compile(
     r"|bao gom|nganh|linh vuc|bao lau"
     r"|requirements?|eligib\w*|criteria|documents?|how|why|best|compare|covers?|benefits?)\b"
 )
-# "Đã đóng học phí" là chuyện khác
-CLOSED = re.compile(r"\b(da|vua) (het han|qua han|dong(?! (hoc )?(phi|tien)))\b")
+# "Đã đóng học phí" là chuyện khác. "Đã hết hạn chưa" hỏi cả bản còn mở
+CLOSED = re.compile(r"\b(da|vua) (het han|qua han|dong(?! (hoc )?(phi|tien)))\b(?!( \w+){0,3} chua\b)")
 SOONEST = re.compile(
     r"\bsap (het|toi|den) han\b|\bsap dong\b|\bhan (nop )?(ho so )?(gan|som) nhat\b"
     r"|\b(nearest|earliest|soonest) (application )?deadlines?\b|\b(closing|expiring) soon\b"

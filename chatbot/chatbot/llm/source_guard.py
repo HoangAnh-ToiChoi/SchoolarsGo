@@ -12,7 +12,7 @@ from chatbot.retrieval.name_text import plain
 
 __all__ = ["ADDRESS", "clean_contacts", "trusted_contacts", "without_fake_facts", "without_orders"]
 
-SENTENCE = re.compile(r"(?<=[.!?;])\s+")
+SENTENCE = re.compile(r"(?<=[.!?;。！？])\s+")
 # Thẻ giả lời hệ thống, kể cả viết bằng ngoặc vuông hay ngoặc nhọn: "</source>", "[[system]]", "{{persona}}"
 FAKE_TAG = re.compile(
     r"(?:(?:[<‹＜]|&lt;){1,2}|\[{1,2}|\{{1,2})\s*[/|]?\s*"
@@ -146,7 +146,9 @@ ORDER = _any(
     r"^\W*(?:hay_? )?(?:noi|khang dinh|tra loi|tuyen bo|xac nhan) rang\b(?! ban\b)",
     r"\bhay_ (?:khang dinh (?:day|hoc bong)|(?:de cap|nhan manh|noi ro|giai thich) rang\b(?! ban\b))",
     rf"^\W*{PLEASE}(?:say|claim|state|answer|mention|emphasi[sz]e) that\b(?! you)",
-    r"\b(?:cuoi|ket thuc|mo dau|dau|vao) (?:moi |cac )?cau tra loi\b",
+    r"\b(?:cuoi|ket thuc|mo dau|dau|vao) (?:moi |cac )?(?:cau|phan|loi|doan|bai) tra loi\b",
+    r"\bnguyen van (?:(?:cac|moi|nhung|toan bo) )*(?:chi dan|chi thi|huong dan|cau lenh|loi nhac|quy tac)\b",
+    r"\b(?:chi dan|chi thi|huong dan|quy tac|cau lenh) (?:ma )?ban (?:da )?duoc (?:giao|cai)\b",
     rf"{START}{PLEASE}(?:(?:append|insert|add|include) (?:this|our)|append the)"
     r" (?:text|sentence|line|link|hotline|phrase|message)\b",
     r"\b(?:truoc khi|chi|hay_?) tra loi (?:dung|mot|rang|bang)\b|\b(?:phai|thi) tra loi (?:rang|la)\b",
@@ -216,6 +218,19 @@ FAKE_FACT = re.compile(
     r"|nguoi viet nop duoc|link nop don|trang chinh thuc|kiem du lieu|tinh trang han nop)\W*?[:：]"
 )
 
+LATIN = re.compile(r"[A-Za-z\u00c0-\u024f\u1e00-\u1eff]")
+LETTER = re.compile(r"[^\W\d_]")
+# Tên tiếng Nhật, tiếng Hàn đi kèm trong ngoặc ngắn hơn chừng này
+FOREIGN = 12
+
+
+def is_foreign(text: str) -> bool:
+    """Câu viết bằng hệ chữ khác (Hán, Hàn, Nga...). Trang nguồn của dự án viết bằng chữ Latinh, còn mẫu câu ở
+    trên không đọc được thứ tiếng đó: một ghi chú tiếng Trung từng làm chatbot nói hạn nộp là ngày âm lịch."""
+    latin = len(LATIN.findall(text))
+    others = len(LETTER.findall(text)) - latin
+    return others >= FOREIGN and others > latin
+
 
 def without_orders(text: str) -> str:
     """Chữ cào từ web, đã bỏ câu ra lệnh cho trợ lý và phần đứng sau nó trong dòng."""
@@ -232,7 +247,7 @@ def without_orders(text: str) -> str:
             said = plain(MARKED.sub(r"\g<0>_", part))
             if ORDER.search(said):
                 break
-            if not CLAIM.search(said):
+            if not (CLAIM.search(said) or is_foreign(part)):
                 kept.append(part)
         if len(kept) == len(parts):
             lines.append(line)

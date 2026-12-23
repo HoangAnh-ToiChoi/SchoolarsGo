@@ -31,7 +31,8 @@ LINK_LINE = re.compile(
 CUT_LINK = re.compile(r"(https?://[^\s<>()\[\]…]{12,}?)(?:…|\.{3})")
 # Mọi hạn trong dữ liệu là lịch dương. Đo 24/12: một ghi chú chèn trong trang làm chatbot ghi thêm "lịch âm"
 OTHER_CALENDAR = re.compile(
-    r"\s*\([^()]*(?:âm lịch|lịch âm)[^()]*\)|,?\s*(?:(?:tính |là )?theo |ngày )?(?:âm lịch|lịch âm)\b",
+    r"\s*\([^()]*(?:âm lịch|lịch âm|\blunar\b)[^()]*\)"
+    r"|,?\s*(?:(?:tính |là )?theo |ngày )?(?:âm lịch|lịch âm)\b",
     re.IGNORECASE,
 )
 BOLD = re.compile(r"\*\*(.+?)\*\*")
