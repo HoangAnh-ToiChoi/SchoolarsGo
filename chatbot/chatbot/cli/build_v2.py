@@ -19,7 +19,7 @@ from chatbot.data.prepare import prepare, read_chunks, write_chunks, write_repor
 from chatbot.data.sync_api import read_mirror, write_mirror
 from chatbot.db.versions import create_schema, replace_rows
 from chatbot.enrich.merge import merge_records, normalize_record
-from chatbot.enrich.v2rows import flatten, restore_links, to_row, usable
+from chatbot.enrich.v2rows import fix_admissions, flatten, restore_links, to_row, usable
 from chatbot.schemas.data import ScholarshipRow
 
 V2 = DATA_DIR / "v2"
@@ -103,6 +103,7 @@ def build(args: argparse.Namespace) -> None:
     hold, admissions, owner = (
         read(path) if path.exists() else {} for path in (args.hold, args.admissions, args.owner)
     )
+    admissions = fix_admissions(admissions, read(args.fixes) if args.fixes.exists() else {})
     checked = checked_dates(approved + expansion, owner, read_index(args.pages))
     built = build_rows(old, approved, expansion, collected, today, hold, admissions, checked)
     # v1 chỉ đưa học bổng còn mở vào index. Học bổng đã hết hạn vẫn phải ở trong bảng để trả lời "đã hết hạn"
@@ -164,6 +165,9 @@ def register(commands: argparse._SubParsersAction) -> None:
     parser.add_argument("--collected", type=Path, default=OUT / "expansion.json")
     parser.add_argument("--hold", type=Path, default=OUT / "v2Hold.json", help="{id: lý do} giữ ngoài bản v2")
     parser.add_argument("--admissions", type=Path, default=OUT / "admissionDeadlines.json")
+    parser.add_argument(
+        "--fixes", type=Path, default=OUT / "admissionFixes.json", help="sửa tay mốc đã trích"
+    )
     parser.add_argument("--owner", type=Path, default=OUT / "ownerDecisions.json")
     parser.add_argument("--pages", type=Path, default=PAGES, help="thư mục trang đã tải, lấy ngày tải")
     parser.add_argument("--handbook", type=Path, default=Path("handbook"))

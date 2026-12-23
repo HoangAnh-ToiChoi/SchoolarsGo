@@ -5,7 +5,7 @@ from datetime import date
 from chatbot.cli.build_v2 import checked_dates
 from chatbot.data.sync_db import COLUMNS, row_params
 from chatbot.enrich.admission import Admissions, find_admissions, mentions_admission, rough_note
-from chatbot.enrich.v2rows import deadline_list, to_row
+from chatbot.enrich.v2rows import deadline_list, fix_admissions, to_row
 
 TODAY = date(2026, 12, 23)
 URL = "https://uni.example/a"
@@ -97,3 +97,13 @@ def test_checked_date_is_the_review_day_or_the_fetch_day_never_the_build_day():
     pages = {URL: {"status": "ok", "fetchedAt": "2026-12-20T01:00:00+00:00"}}
     owner = {"b": {"decidedAt": "2026-12-23", "fields": {"deadlines": {}}}}
     assert checked_dates(records, owner, pages) == {"a": "2026-12-20", "b": "2026-12-23"}
+
+
+def test_hand_fixes_drop_annotate_and_add_without_touching_the_raw_output():
+    raw = {"a": [{"date": "2027-01-15", "appliesTo": "", "note": "", "sources": [URL]}]}
+    raw["a"].append({**raw["a"][0], "date": "2027-02-01"})
+    added = {"2027-03-01": {"sources": [URL]}}
+    fixes = {"a": {"2027-02-01": None, "2027-01-15": {"note": "hạn muộn nhất"}}, "b": added}
+    fixed = fix_admissions(raw, fixes)
+    assert [(e["date"], e["note"]) for e in fixed["a"]] == [("2027-01-15", "hạn muộn nhất")]
+    assert fixed["b"][0]["date"] == "2027-03-01" and len(raw["a"]) == 2

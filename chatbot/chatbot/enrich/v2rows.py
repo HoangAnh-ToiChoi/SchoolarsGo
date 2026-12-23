@@ -112,6 +112,23 @@ def deadline_list(record: dict, admissions: list[dict]) -> list[dict]:
     return sorted(entries, key=lambda e: (e["date"] is None, e["date"] or "", e["kind"]))
 
 
+def fix_admissions(found: dict[str, list], fixes: dict[str, dict]) -> dict[str, list]:
+    """Sửa tay sau đối chiếu, giữ nguyên output của model. `{id: {ngày: null | trường cần thay}}`.
+
+    null là bỏ mốc; ngày model không đưa ra thì là mốc thêm mới (phải kèm `sources`).
+    """
+    result = {key: list(entries) for key, entries in found.items()}
+    for key, changes in fixes.items():
+        entries = {item["date"]: item for item in result.get(key, [])}
+        for day, change in changes.items():
+            if change is None:
+                entries.pop(day, None)
+            else:
+                entries[day] = {"date": day, "appliesTo": "", "note": ""} | entries.get(day, {}) | change
+        result[key] = list(entries.values())
+    return result
+
+
 def reopening_line(record: dict, about: dict, today: date) -> str | None:
     """Kỳ này đã đóng nhưng trang chính thức nói còn kỳ sau: vẫn giới thiệu, ghi rõ là chưa nộp được."""
     last = last_deadline(record)
