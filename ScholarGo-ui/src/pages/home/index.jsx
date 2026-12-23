@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { AdjustmentsHorizontalIcon, SignalSlashIcon } from '@heroicons/react/20/solid';
+import { AdjustmentsHorizontalIcon } from '@heroicons/react/20/solid';
 
 import PageHeader from '~/components/common/pageHeader';
 import Pagination from '~/components/common/pagination';
 import Reveal from '~/components/common/reveal';
 import SlowLoading from '~/components/common/slowLoading';
+import StateNotice from '~/components/common/stateNotice';
 import ScholarshipCard from '~/components/scholarship/scholarshipCard';
 import ScholarshipGrid from '~/components/scholarship/scholarshipGrid';
 import ScholarshipCardSkeleton from '~/components/scholarship/scholarshipCardSkeleton';
@@ -15,6 +16,7 @@ import { useSavedScholarships, useScholarships } from '~/hooks/useScholarship';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
 import { PAGE_SIZE } from '~/utils/constants';
+import { isQueryOffline } from '~/utils/queryStatus';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { filterOpened } from '~/store/slices/uiSlice';
 import ExpiringSavedBanner from '~/pages/home/components/expiringSavedBanner';
@@ -51,7 +53,7 @@ export default function HomePage() {
     [isAuthenticated, savedItems, today]
   );
 
-  const isOffline = !isLoading && !isError && fetchStatus === 'paused' && scholarships.length === 0;
+  const isOffline = isQueryOffline({ isLoading, isError, fetchStatus }, scholarships.length > 0);
   const pageTitle = filters.search ? `Kết quả cho “${filters.search}”` : 'Học bổng đang mở';
   const description = data?.meta
     ? `${data.meta.total} học bổng còn hạn`
@@ -91,24 +93,17 @@ export default function HomePage() {
       {isSlow && <SlowLoading />}
 
       {isOffline && (
-        <div role="status" className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center">
-          <SignalSlashIcon className="size-7 text-fg-muted" aria-hidden="true" />
-          <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
-          <p className="mt-1 text-ui text-fg-muted">Danh sách học bổng sẽ tải lại ngay khi có mạng.</p>
-          <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4">
-            Thử lại
-          </Button>
-        </div>
+        <StateNotice tone="offline" flat description="Danh sách học bổng sẽ tải lại ngay khi có mạng." onRetry={refetch} />
       )}
 
       {isError && (
-        <div role="alert" className="rounded-tile border border-line bg-surface p-10 text-center">
-          <p className="text-block-title text-heading">Không tải được danh sách học bổng</p>
-          <p className="mt-1 text-ui text-fg-muted">Đã có sự cố kết nối máy chủ. Vui lòng thử lại.</p>
-          <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4">
-            Thử lại
-          </Button>
-        </div>
+        <StateNotice
+          tone="error"
+          flat
+          title="Không tải được danh sách học bổng"
+          description="Đã có sự cố kết nối máy chủ. Vui lòng thử lại."
+          onRetry={refetch}
+        />
       )}
 
       {!isError && !isOffline && (
@@ -124,10 +119,12 @@ export default function HomePage() {
       )}
 
       {!isLoading && !isError && !isOffline && scholarships.length === 0 && (
-        <div className="rounded-tile border border-dashed border-line bg-surface p-10 text-center">
-          <p className="text-block-title text-heading">Không tìm thấy học bổng phù hợp</p>
-          <p className="mt-1 text-ui text-fg-muted">Thử bỏ bớt chip lọc hoặc tìm với từ khóa rộng hơn.</p>
-        </div>
+        <StateNotice
+          tone="empty"
+          flat
+          title="Không tìm thấy học bổng phù hợp"
+          description="Thử bỏ bớt chip lọc hoặc tìm với từ khóa rộng hơn."
+        />
       )}
 
       {data?.meta && (

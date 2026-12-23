@@ -77,29 +77,13 @@ export default function NotificationMenu() {
 
         {state === 'offline' && (
           <EmptyState icon={SignalSlashIcon} text="Đang chờ kết nối mạng để tải thông báo." role="status">
-            <DropdownMenuItem
-              onSelect={(event) => {
-                event.preventDefault();
-                refetch();
-              }}
-              className="mt-3 h-8 justify-center rounded-pill px-3 font-semibold text-brand-600 focus:bg-brand-50"
-            >
-              Thử lại
-            </DropdownMenuItem>
+            <RetryItem onRetry={refetch} />
           </EmptyState>
         )}
 
         {state === 'error' && (
           <EmptyState text="Không tải được thông báo." role="alert">
-            <DropdownMenuItem
-              onSelect={(event) => {
-                event.preventDefault();
-                refetch();
-              }}
-              className="mt-3 h-8 justify-center rounded-pill px-3 font-semibold text-brand-600 focus:bg-brand-50"
-            >
-              Thử lại
-            </DropdownMenuItem>
+            <RetryItem onRetry={refetch} />
           </EmptyState>
         )}
 
@@ -138,5 +122,20 @@ function EmptyState({ text, icon: Icon = BellIcon, role, children }) {
       <p className="mt-2 text-ui text-fg-muted">{text}</p>
       {children}
     </div>
+  );
+}
+
+function RetryItem({ onRetry }) {
+  return (
+    <DropdownMenuItem
+      // Giữ menu mở để thấy kết quả tải lại
+      onSelect={(event) => {
+        event.preventDefault();
+        onRetry();
+      }}
+      className="mt-3 h-8 justify-center rounded-pill px-3 font-semibold text-brand-600 focus:bg-brand-50"
+    >
+      Thử lại
+    </DropdownMenuItem>
   );
 }

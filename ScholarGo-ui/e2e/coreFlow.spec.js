@@ -6,7 +6,7 @@ import { E2E_USER, installMockApi } from './fixtures/mockApi.js';
 
 const FIXTURE_CV = path.resolve(path.dirname(fileURLToPath(import.meta.url)), './fixtures/sampleCv.pdf');
 
-test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → nhận gợi ý → đặt theo dõi → nhận thông báo', async ({ page }) => {
+test('F13: luồng trọn vẹn đăng nhập → upload CV → nhận gợi ý → đặt theo dõi → nhận thông báo → kiểm điều kiện', async ({ page }) => {
   const consoleErrors = [];
   const pageErrors = [];
   page.on('console', (msg) => {
@@ -26,8 +26,18 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → 
   await expect(page.getByRole('heading', { name: 'Học bổng đang mở' })).toBeVisible();
   expect(apiState.log.loginBodies).toEqual([{ email: E2E_USER.email, password: 'MatKhauTest#2026' }]);
 
-  // 2. Upload CV tại trang Hồ sơ: AI đọc rồi ghi thẳng vào hồ sơ
-  await page.goto('/dashboard?tab=profile');
+  // Kiểm tra AppShell giữ nguyên DOM node <header> khi điều hướng SPA từ '/' sang '/dashboard' (không unmount gây khựng)
+  await page.evaluate(() => {
+    window.__e2eHeaderNode = document.querySelector('header');
+  });
+  await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Tổng quan' }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole('heading', { name: /Chào / })).toBeVisible();
+  const keptHeader = await page.evaluate(() => document.querySelector('header') === window.__e2eHeaderNode);
+  expect(keptHeader, 'Header phải được giữ nguyên khi chuyển trang giữa / và /dashboard').toBe(true);
+
+  // 2. Upload CV tại trang Hồ sơ (/profile?section=academic): AI đọc rồi ghi thẳng vào hồ sơ
+  await page.goto('/profile?section=academic');
   await page.getByRole('button', { name: 'Điền nhanh từ CV' }).click();
 
   const dialog = page.getByRole('dialog');
@@ -42,7 +52,7 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → 
   expect(apiState.log.cvUploads[0].rawText).toContain('filename="sampleCv.pdf"');
   expect(apiState.log.cvUploads[0].rawText).toContain('Content-Type: application/pdf');
 
-  // Hộp thoại báo lại phần đã ghi, kèm lĩnh vực + kỹ năng; không còn bước xác nhận (không gọi PUT /profile)
+  // Hộp thoại báo lại phần đã ghi, kèm lĩnh vực + kỹ năng; không gọi PUT /profile
   await expect(dialog.getByText('Data Science')).toBeVisible();
   await expect(dialog.getByText('Machine Learning')).toBeVisible();
   await dialog.getByRole('button', { name: 'Xong' }).click();
@@ -57,7 +67,7 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → 
   await expect(page.getByText('91%')).toBeVisible();
   await expect(page.getByText('GPA vượt yêu cầu tối thiểu 3.0/4.0')).toBeVisible();
 
-  // 4. Đặt theo dõi bộ lọc (mức 1) trên trang chủ và kiểm tra tại cài đặt theo dõi + bật gợi ý mức 2
+  // 4. Đặt theo dõi bộ lọc (mức 1) trên trang chủ và kiểm tra redirect đường dẫn cũ /dashboard?tab=profile#scholarshipAlerts
   await page.goto('/');
   await page.getByRole('button', { name: /Bộ lọc/ }).click();
   const filterPanel = page.getByRole('region', { name: 'Bộ lọc học bổng' });
@@ -71,6 +81,7 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → 
   expect(apiState.log.alertCreates[0]).toEqual({ filters: { country: 'Japan', degree: 'Master' } });
 
   await page.goto('/dashboard?tab=profile#scholarshipAlerts');
+  await expect(page).toHaveURL(/\/profile\?section=alerts#scholarshipAlerts$/);
   await expect(page.getByText('Thạc sĩ · Nhật Bản')).toBeVisible();
 
   // Bật công tắc gợi ý mức 2 (F18) và kiểm tra lưu qua PUT /profile
@@ -98,6 +109,27 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → xác nhận → 
   await expect.poll(() => apiState.log.readNotificationIds.length).toBe(1);
   await expect(page.getByRole('button', { name: /Thông báo/ })).toHaveAttribute('aria-label', /1 chưa đọc/);
 
+  // 6. Bấm tab "Bạn có đủ điều kiện?" ngay cạnh Tổng quan và kiểm tra số tiêu chí đạt chính xác (5/5)
+  const fitTab = page.getByRole('tab', { name: /Bạn có đủ điều kiện\?/ });
+  await expect(fitTab).toBeVisible();
+  await fitTab.click();
+  await expect(page.getByText('Bạn đạt 5/5 điều kiện')).toBeVisible();
+
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
+});
+
+test('Auth loading: hiện vòng xoay và cảnh báo SlowLoading khi đăng nhập phản hồi chậm', async ({ page }) => {
+  await installMockApi(page, { authenticated: false, loginDelayMs: 4500 });
+
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(E2E_USER.email);
+  await page.getByLabel('Mật khẩu').fill('MatKhauTest#2026');
+
+  const submitBtn = page.getByRole('button', { name: 'Đăng nhập' });
+  await submitBtn.click();
+
+  await expect(page.getByRole('button', { name: 'Đang đăng nhập…' })).toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByText(/Máy chủ đang khởi động hoặc phản hồi chậm/)).toBeVisible({ timeout: 5000 });
+  await expect(page).toHaveURL(/\/$/, { timeout: 6000 });
 });

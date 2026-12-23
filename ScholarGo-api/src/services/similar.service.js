@@ -3,6 +3,7 @@ import {
   RANK_SOURCE, SIMILAR_LIMIT, SIMILAR_CANDIDATE_LIMIT, SIMILAR_CACHE_MS, SIMILAR_RULES_CACHE_MS, SIMILAR_CACHE_MAX,
 } from '~/constants/rank.js';
 import { toRankItem } from '~/utils/rankPayload.js';
+import { createSingleFlight } from '~/utils/singleFlight.js';
 import scholarshipModel from '~/models/scholarship.model.js';
 import rankClient from '~/services/rankClient.js';
 
@@ -14,7 +15,7 @@ import rankClient from '~/services/rankClient.js';
  */
 class SimilarService {
   #cache = new Map();
-  #inFlight = new Map();
+  #flight = createSingleFlight();
 
   async getSimilar(rawId, now = Date.now()) {
     // UUID hoa / thường là một: khóa cache chung, không cho tạo nhiều khóa cho cùng học bổng để đẩy cache ra
@@ -26,16 +27,7 @@ class SimilarService {
     const cached = this.#fromCache(scholarshipId, now);
     if (cached) return cached;
 
-    const running = this.#inFlight.get(scholarshipId);
-    if (running) return running;
-
-    const task = this.#compute(source, scholarshipId, now);
-    this.#inFlight.set(scholarshipId, task);
-    try {
-      return await task;
-    } finally {
-      this.#inFlight.delete(scholarshipId);
-    }
+    return this.#flight.run(scholarshipId, () => this.#compute(source, scholarshipId, now));
   }
 
   async #compute(source, scholarshipId, now) {

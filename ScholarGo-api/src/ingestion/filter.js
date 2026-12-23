@@ -1,5 +1,5 @@
+import { DAY_MS } from '~/constants/time.js';
 import { isDeadlineOpen } from '~/utils/deadline.js';
-import { DAY_MS } from './time.js';
 
 /**
  * BƯỚC 2 và 4 — Loại bài không đạt. Mỗi bài bị loại ghi lại "luật nào" để thống kê.

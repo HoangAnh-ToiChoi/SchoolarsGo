@@ -10,12 +10,30 @@ const DEFAULT_CHECKLIST = [
   { item: 'Hộ chiếu', done: false },
 ];
 
+const SCHOLARSHIP_SELECT = 'scholarships(id, slug, title, provider, country, deadline, amount, image_url)';
+const LIST_COLUMNS = 'id, status, applied_at, notes, checklist, documents_used, result, created_at, updated_at';
+
 class ApplicationModel {
+  // Trải cột học bổng ra cùng cấp với đơn: service đọc scholarship_title, country…
+  #withScholarship(row) {
+    const { scholarships: scholarship } = row;
+    return {
+      ...row,
+      scholarship_id: scholarship?.id,
+      scholarship_slug: scholarship?.slug,
+      scholarship_title: scholarship?.title,
+      country: scholarship?.country,
+      deadline: scholarship?.deadline,
+      amount: scholarship?.amount,
+      image_url: scholarship?.image_url,
+    };
+  }
+
   async findAllByUser(userId, { page = 1, limit = 20, status = null } = {}) {
     const offset = (page - 1) * limit;
     let q = getSupabase()
       .from('applications')
-      .select('id, status, applied_at, notes, checklist, documents_used, result, created_at, updated_at, scholarships(id, slug, title, provider, country, deadline, amount, image_url)', { count: 'exact' })
+      .select(`${LIST_COLUMNS}, ${SCHOLARSHIP_SELECT}`, { count: 'exact' })
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
@@ -25,16 +43,7 @@ class ApplicationModel {
     const { data, count, error } = await q;
     if (error) throw error;
 
-    const rows = (data || []).map(r => ({
-      ...r,
-      scholarship_id: r.scholarships?.id,
-      scholarship_slug: r.scholarships?.slug,
-      scholarship_title: r.scholarships?.title,
-      country: r.scholarships?.country,
-      deadline: r.scholarships?.deadline,
-      amount: r.scholarships?.amount,
-      image_url: r.scholarships?.image_url,
-    }));
+    const rows = (data || []).map(row => this.#withScholarship(row));
 
     return { rows, total: count || 0 };
   }
@@ -58,11 +67,10 @@ class ApplicationModel {
   async findByIdAndUser(applicationId, userId) {
     const { data, error } = await getSupabase()
       .from('applications')
-      .select('*, scholarships(id, slug, title, provider, country, deadline, amount, image_url)')
+      .select(`*, ${SCHOLARSHIP_SELECT}`)
       .eq('id', applicationId).eq('user_id', userId).maybeSingle();
     if (error) throw error;
-    if (!data) return null;
-    return { ...data, scholarship_id: data.scholarships?.id, scholarship_slug: data.scholarships?.slug, scholarship_title: data.scholarships?.title, country: data.scholarships?.country, deadline: data.scholarships?.deadline, amount: data.scholarships?.amount, image_url: data.scholarships?.image_url };
+    return data ? this.#withScholarship(data) : null;
   }
 
   async updateByIdAndUser(applicationId, userId, updates) {

@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 
 import AuthLayout from '~/layouts/authLayout';
 import AuthField from '~/layouts/authLayout/components/authField';
+import AuthSubmit from '~/layouts/authLayout/components/authSubmit';
+import NewPasswordField from '~/layouts/authLayout/components/newPasswordField';
 import GoogleSignInButton from '~/components/common/googleSignInButton';
-import { Button } from '~/components/ui/button';
 import { useRegister } from '~/hooks/useAuth';
-import { PASSWORD_MIN_LENGTH } from '~/utils/constants';
 import { ROUTES } from '~/utils/routes';
 import CheckInbox from '~/pages/register/components/checkInbox';
 
@@ -55,21 +55,13 @@ export default function RegisterPage() {
               required
             />
 
-            <AuthField
+            <NewPasswordField
               label="Mật khẩu"
-              type="password"
-              autoComplete="new-password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder={`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự`}
-              hint={`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự, nên kết hợp chữ và số.`}
-              required
-              minLength={PASSWORD_MIN_LENGTH}
             />
 
-            <Button type="submit" disabled={isPending} className="mt-2 w-full">
-              {isPending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
-            </Button>
+            <AuthSubmit isPending={isPending} label="Tạo tài khoản" pendingLabel="Đang tạo tài khoản…" />
           </form>
 
           <GoogleSignInButton text="signup_with" />

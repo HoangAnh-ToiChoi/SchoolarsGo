@@ -1,5 +1,6 @@
+import { DAY_MS } from '~/constants/time.js';
 import { toPost } from './toPost.js';
-import { DAY_MS, defaultSleep } from './time.js';
+import { defaultSleep } from './time.js';
 
 /**
  * BƯỚC 1 — Lấy bài từ một trang WordPress và đổi về dạng `post` chung.

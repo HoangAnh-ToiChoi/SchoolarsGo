@@ -4,7 +4,7 @@ Nền tảng tìm học bổng cho sinh viên Việt Nam. File này cùng `Schol
 
 | | |
 |---|---|
-| **Frontend** | React 18 + Vite, Tailwind 3, shadcn/ui, Redux Toolkit, TanStack Query |
+| **Frontend** | React 19 + Vite (admin/fe còn React 18), Tailwind 3, shadcn/ui, Redux Toolkit, TanStack Query |
 | **Backend** | Node.js (ESM) + Express 5, Supabase PostgreSQL |
 | **Thư mục** | API sinh viên ở `ScholarGo-api/` (trước là `backend/`), web sinh viên ở `ScholarGo-ui/` (trước là `frontend/`). Tên có gạch ngang là ngoại lệ của luật `camelCase` |
 | **Admin** | `admin/be` (Express, cổng 3001) + `admin/fe` (React + Recharts, cổng 5174), chung database, đăng nhập riêng |

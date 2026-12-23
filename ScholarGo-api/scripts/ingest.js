@@ -22,8 +22,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
-const argValue = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=').slice(1).join('=');
-const hasFlag = (name) => process.argv.includes(`--${name}`);
+import { argValue, hasFlag } from './lib/cli.js';
+import { assertRemoteAllowed, pgHost } from './lib/db.js';
 
 // Nạp .env gốc (chứa GEMINI_API_KEY...) rồi để --env (ví dụ .env.production) ghi đè các biến PG_*
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -85,16 +85,12 @@ async function notifyAlerts() {
 }
 
 async function main() {
-  const host = process.env.PG_HOST || 'localhost';
+  assertRemoteAllowed();
   const dryRun = hasFlag('dry-run');
-  if (!['localhost', '127.0.0.1'].includes(host) && !hasFlag('allow-remote')) {
-    console.error(`❌ PG_HOST là "${host}", không phải localhost. Thêm --allow-remote nếu thật sự muốn.`);
-    process.exit(1);
-  }
 
   const only = argValue('source') ? argValue('source').split(',') : [];
   const limit = argValue('limit') ? Number(argValue('limit')) : Infinity;
-  console.log(`🌐 Kéo học bổng → ${process.env.PG_DATABASE}@${host}  (nguồn: ${only.join(', ') || sourceNames().join(', ')})`);
+  console.log(`🌐 Kéo học bổng → ${process.env.PG_DATABASE}@${pgHost()}  (nguồn: ${only.join(', ') || sourceNames().join(', ')})`);
 
   const ingestion = createIngestion({ db, aiModel: await buildAiModel(), logger: { info: console.log, warn: console.warn, error: console.error } });
   const results = await ingestion.run({ only, dryRun, limit, incremental: hasFlag('incremental') });

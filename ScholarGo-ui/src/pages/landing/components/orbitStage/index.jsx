@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import studentSrc from '~/pages/landing/assets/studentSide.webp';
+import studentSrc from '~/assets/studentSide.webp';
 import OrbitCard from '~/pages/landing/components/orbitCard';
 import { ORBIT_CARD_COUNT, ORBIT_SEED, STUDENT_IMAGE } from '~/pages/landing/constants';
 import { createOrbits } from '~/pages/landing/helpers';

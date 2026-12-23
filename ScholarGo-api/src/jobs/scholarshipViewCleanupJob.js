@@ -1,8 +1,5 @@
-import cron from 'node-cron';
-
 import interactionService from '~/services/interaction.service.js';
-
-const TIMEZONE = 'Asia/Ho_Chi_Minh';
+import { scheduleVn } from '~/utils/scheduleVn.js';
 
 /** Xóa lượt xem + lượt tìm cũ hơn 30 ngày. Lỗi chỉ ghi log: lượt sau xóa bù, cá nhân hóa vẫn chỉ đọc 30 ngày. */
 async function runScholarshipViewCleanup() {
@@ -16,7 +13,7 @@ async function runScholarshipViewCleanup() {
 
 function startScholarshipViewCleanupJob() {
   // 3:30 mỗi ngày, sau job tắt học bổng quá hạn 3:00
-  cron.schedule('30 3 * * *', runScholarshipViewCleanup, { timezone: TIMEZONE });
+  scheduleVn('30 3 * * *', runScholarshipViewCleanup);
 }
 
 export { startScholarshipViewCleanupJob, runScholarshipViewCleanup };

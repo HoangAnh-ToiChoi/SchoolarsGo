@@ -169,7 +169,7 @@ Sau đó:     API gợi ý + trang Gợi ý · thí nghiệm · thông báo mứ
 
 ## Song song (FE, khi rảnh)
 
-Làm lại các trang còn dùng `components/legacy`: dashboard, chat, tin tức, admin, hồ sơ.
+Đã xong 22/12: `components/legacy` đã gỡ khỏi web sinh viên.
 
 ## Lưu ý chung
 

@@ -65,7 +65,7 @@ export default function ChangePasswordForm() {
           );
         })}
         {generalError && <p role="alert" className="text-sm text-urgent-fg">{generalError}</p>}
-        <Button type="submit" disabled={isPending} className="w-fit">
+        <Button type="submit" loading={isPending} className="w-fit">
           {getSubmitLabel({ isPending, hasError: Boolean(generalError) })}
         </Button>
       </form>

@@ -1,9 +1,12 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { SignalSlashIcon } from '@heroicons/react/20/solid';
 
+import Reveal from '~/components/common/reveal';
+import SlowLoading from '~/components/common/slowLoading';
+import StateNotice from '~/components/common/stateNotice';
 import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
+import { useSlowLoading } from '~/hooks/useSlowLoading';
 import MetricGrid from '~/pages/dashboard/components/metricGrid';
 import RecentApplications from '~/pages/dashboard/components/recentApplications';
 import UpcomingDeadlines from '~/pages/dashboard/components/upcomingDeadlines';
@@ -22,6 +25,7 @@ export default function DashboardPage() {
   const { search, hash } = useLocation();
   const user = useSelector(selectUser);
   const data = useDashboardData();
+  const isSlow = useSlowLoading(data.isLoading);
 
   const tab = new URLSearchParams(search).get('tab');
   if (tab === 'profile') {
@@ -33,6 +37,7 @@ export default function DashboardPage() {
     return (
       <section className="flex flex-col gap-6" role="status">
         <span className="sr-only">Đang tải trang tổng quan…</span>
+        {isSlow && <SlowLoading />}
         <Skeleton className="h-32 w-full rounded-tile" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
@@ -48,27 +53,17 @@ export default function DashboardPage() {
   }
 
   if (data.isOffline) {
-    return (
-      <section role="status" className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile">
-        <SignalSlashIcon className="size-7 text-fg-muted" aria-hidden="true" />
-        <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
-        <p className="mt-1 text-ui text-fg-muted">Tổng quan sẽ tải lại ngay khi có mạng.</p>
-        <Button type="button" variant="outline" onClick={data.refetch} className="mt-4">
-          Thử lại
-        </Button>
-      </section>
-    );
+    return <StateNotice tone="offline" description="Tổng quan sẽ tải lại ngay khi có mạng." onRetry={data.refetch} />;
   }
 
   if (data.isError) {
     return (
-      <section role="alert" className="rounded-tile border border-line bg-surface p-10 text-center shadow-tile">
-        <p className="text-block-title text-heading">Không tải được trang tổng quan</p>
-        <p className="mt-1 text-ui text-fg-muted">Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại.</p>
-        <Button type="button" variant="outline" onClick={data.refetch} className="mt-4">
-          Thử lại
-        </Button>
-      </section>
+      <StateNotice
+        tone="error"
+        title="Không tải được trang tổng quan"
+        description="Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại."
+        onRetry={data.refetch}
+      />
     );
   }
 
@@ -83,37 +78,43 @@ export default function DashboardPage() {
 
   return (
     <section className="flex min-w-0 flex-col gap-6" aria-labelledby="dashboard-title">
-      <header className="flex flex-col justify-between gap-5 rounded-tile border border-line bg-surface p-6 shadow-tile lg:flex-row lg:items-center">
-        <div className="min-w-0">
-          <h1 id="dashboard-title" className="text-page-title font-extrabold text-heading sm:text-hero-title">
-            Chào {firstName},{' '}
-            <em className="font-display font-semibold italic text-brand-600">{accentPhrase}</em>
-          </h1>
-          <p className="mt-2 max-w-2xl text-ui-lg text-fg-muted">{reminderText}</p>
-        </div>
+      <Reveal index={0}>
+        <header className="flex flex-col justify-between gap-5 rounded-tile border border-line bg-surface p-6 shadow-tile lg:flex-row lg:items-center">
+          <div className="min-w-0">
+            <h1 id="dashboard-title" className="text-page-title font-extrabold text-heading sm:text-hero-title">
+              Chào {firstName},{' '}
+              <em className="font-display font-semibold italic text-brand-600">{accentPhrase}</em>
+            </h1>
+            <p className="mt-2 max-w-2xl text-ui-lg text-fg-muted">{reminderText}</p>
+          </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-          {data.urgentDraftApp ? (
-            <Button asChild>
-              <Link to={ROUTES.applicationDetail(data.urgentDraftApp.id)}>Mở đơn gấp nhất</Link>
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            {data.urgentDraftApp ? (
+              <Button asChild>
+                <Link to={ROUTES.applicationDetail(data.urgentDraftApp.id)}>Mở đơn gấp nhất</Link>
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link to={ROUTES.home}>Khám phá học bổng</Link>
+              </Button>
+            )}
+            <Button asChild variant="outline">
+              <Link to={ROUTES.deadlines}>Xem lịch hạn</Link>
             </Button>
-          ) : (
-            <Button asChild>
-              <Link to={ROUTES.home}>Khám phá học bổng</Link>
-            </Button>
-          )}
-          <Button asChild variant="outline">
-            <Link to={ROUTES.deadlines}>Xem lịch hạn</Link>
-          </Button>
+          </div>
+        </header>
+      </Reveal>
+
+      <Reveal index={1}>
+        <MetricGrid stats={data.cardStats} />
+      </Reveal>
+
+      <Reveal index={2}>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <UpcomingDeadlines scholarships={data.upcomingDeadlines} />
+          <RecentApplications applications={data.recentApplications} />
         </div>
-      </header>
-
-      <MetricGrid stats={data.cardStats} />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <UpcomingDeadlines scholarships={data.upcomingDeadlines} />
-        <RecentApplications applications={data.recentApplications} />
-      </div>
+      </Reveal>
     </section>
   );
 }

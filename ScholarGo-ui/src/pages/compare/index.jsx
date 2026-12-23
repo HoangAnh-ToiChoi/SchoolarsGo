@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { SignalSlashIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { TrashIcon } from '@heroicons/react/20/solid';
 
 import BackLink from '~/components/common/backLink';
 import PageHeader from '~/components/common/pageHeader';
+import StateNotice from '~/components/common/stateNotice';
 import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
 import { useScholarship } from '~/hooks/useScholarship';
@@ -29,6 +30,8 @@ export default function ComparisonPage() {
   const paramIds = (params.get('ids') || '').split(',').filter(Boolean).slice(0, 3);
   const ids = paramIds.length > 0 ? paramIds : storeItems.map((item) => item.id).slice(0, 3);
   const queries = useComparedScholarships(ids);
+
+  const refetchAll = () => queries.forEach((q) => q.refetch());
 
   const isLoading = queries.some((q) => q.isLoading);
   const isError = queries.some((q) => q.isError);
@@ -61,27 +64,17 @@ export default function ComparisonPage() {
 
   if (isError && scholarships.length < 2) {
     return (
-      <section className="rounded-tile border border-line bg-surface p-10 text-center shadow-tile" role="alert">
-        <p className="text-block-title text-heading">Không tải được dữ liệu so sánh</p>
-        <p className="mt-1 text-ui text-fg-muted">Vui lòng kiểm tra kết nối và thử lại.</p>
-        <Button type="button" variant="outline" onClick={() => queries.forEach((q) => q.refetch())} className="mt-4">
-          Thử lại
-        </Button>
-      </section>
+      <StateNotice
+        tone="error"
+        title="Không tải được dữ liệu so sánh"
+        description="Vui lòng kiểm tra kết nối và thử lại."
+        onRetry={refetchAll}
+      />
     );
   }
 
   if (isOffline && scholarships.length < 2) {
-    return (
-      <section className="flex flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile" role="status">
-        <SignalSlashIcon className="size-7 text-fg-muted" aria-hidden="true" />
-        <p className="mt-3 text-block-title text-heading">Đang chờ kết nối mạng</p>
-        <p className="mt-1 text-ui text-fg-muted">Bảng so sánh sẽ tự tải lại khi có mạng trở lại.</p>
-        <Button type="button" variant="outline" onClick={() => queries.forEach((q) => q.refetch())} className="mt-4">
-          Thử lại
-        </Button>
-      </section>
-    );
+    return <StateNotice tone="offline" description="Bảng so sánh sẽ tự tải lại khi có mạng trở lại." onRetry={refetchAll} />;
   }
 
   if (scholarships.length < 2) {

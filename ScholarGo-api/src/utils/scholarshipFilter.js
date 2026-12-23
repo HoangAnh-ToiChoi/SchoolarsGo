@@ -12,6 +12,13 @@ function onlyOpen(q) {
   return q.eq('is_active', true).or(stillOpen);
 }
 
+/** Thứ tự chung của mọi danh sách học bổng: điểm liên quan cao trước, cùng điểm thì hạn gần trước, chưa rõ hạn xuống cuối. */
+function orderByRelevance(q) {
+  return q
+    .order('relevance_score', { ascending: false })
+    .order('deadline', { ascending: true, nullsFirst: false });
+}
+
 // Giá trị chỉ có chữ / số thì ghép thẳng; còn lại (phẩy, ngoặc, chấm, nháy…) bọc nháy kép theo cú pháp PostgREST
 const PLAIN_OR_VALUE = /^[A-Za-z0-9]+$/;
 
@@ -95,4 +102,4 @@ function filterSearch(q, search) {
   return query;
 }
 
-export { applyScholarshipFilters, onlyOpen, degreeWishFilter };
+export { applyScholarshipFilters, onlyOpen, orderByRelevance, degreeWishFilter };

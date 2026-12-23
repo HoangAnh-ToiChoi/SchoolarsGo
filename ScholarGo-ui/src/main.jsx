@@ -1,4 +1,4 @@
-import ReactDOM from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
@@ -46,7 +46,14 @@ const queryClient = new QueryClient({
 });
 
 function renderApp() {
-  ReactDOM.createRoot(document.getElementById('root')).render(
+  const rootOptions = import.meta.env.VITE_SENTRY_DSN
+    ? {
+        onUncaughtError: Sentry.reactErrorHandler(),
+        onCaughtError: Sentry.reactErrorHandler(),
+      }
+    : undefined;
+
+  createRoot(document.getElementById('root'), rootOptions).render(
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
         {/* React Router 7 chuyển trang trong startTransition (mặc định): trang mới chưa tải xong thì

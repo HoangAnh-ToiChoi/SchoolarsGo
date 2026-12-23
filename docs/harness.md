@@ -28,7 +28,7 @@ Luật máy dò:
 | FE | `hex-color`, `tailwind-palette`, `arbitrary-px` (R4), `hardcoded-route` (R6), `empty-catch` (R7), `loose-page-file` (R10), `axios-outside-services`, `page-imports-service`, `xss-inner-html`, `blank-without-rel`, `component-export`, `parent-import` (trong `hooks/ helpers/ constants/` của trang được `'../constants'`…), `line-limit` |
 | Stop | `service-test` (service BE mới phải có test), `helper-test` (R9: hàm mới trong `helpers/` phải có test cùng đường dẫn trong `ScholarGo-ui/tests/`), `test-location` (không để `.test.js` trong `ScholarGo-ui/src/`), `shared-single-use` (R11: file mới trong `ScholarGo-ui/src/utils/` và `hooks/` gốc phải có ≥ 2 nơi import, trừ `utils/demo/` và hạ tầng gốc `utils/sentry.js`) |
 
-`components/ui/` (shadcn) và `components/legacy/` được miễn luật màu/kiểu export. Luật cần đọc hiểu (R1, R2, R3, R5, R8, phân quyền, N+1…) để cho agent review.
+`components/ui/` (shadcn) được miễn luật màu/kiểu export. Luật cần đọc hiểu (R1, R2, R3, R5, R8, phân quyền, N+1…) để cho agent review.
 
 Thêm luật: viết vào `LINE_RULES` hoặc `fileRuleFindings`, thêm test, chạy lại lệnh trên.
 

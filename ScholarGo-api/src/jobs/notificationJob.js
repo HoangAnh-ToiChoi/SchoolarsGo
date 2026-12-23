@@ -1,8 +1,5 @@
-import cron from 'node-cron';
-
 import notificationService from '~/services/notification.service.js';
-
-const TIMEZONE = 'Asia/Ho_Chi_Minh';
+import { scheduleVn } from '~/utils/scheduleVn.js';
 
 /** Tạo thông báo nhắc hạn cho mọi người dùng. Chạy lại cùng ngày không tạo trùng. */
 async function runDeadlineReminders() {
@@ -16,7 +13,7 @@ async function runDeadlineReminders() {
 
 function startNotificationJob() {
   // 7:00 sáng mỗi ngày: sinh viên mở web buổi sáng là thấy nhắc hạn mới
-  cron.schedule('0 7 * * *', runDeadlineReminders, { timezone: TIMEZONE });
+  scheduleVn('0 7 * * *', runDeadlineReminders);
 }
 
 export { startNotificationJob, runDeadlineReminders };

@@ -1,6 +1,6 @@
 ---
 name: fe-reviewer
-description: Review thay đổi frontend ScholarsGo (React 18 + Vite + Tailwind + shadcn + TanStack Query + Redux) theo CLAUDE.md — cấu trúc thư mục, nơi đặt dữ liệu, 4 trạng thái màn hình, hệ màu 5 token, bố cục/kích thước, accessibility, XSS. Dùng sau khi sửa ScholarGo-ui/src và trước khi tạo PR.
+description: Review thay đổi frontend ScholarsGo (React 19 + Vite + Tailwind + shadcn + TanStack Query + Redux) theo CLAUDE.md — cấu trúc thư mục, nơi đặt dữ liệu, 4 trạng thái màn hình, hệ màu 5 token, bố cục/kích thước, accessibility, XSS. Dùng sau khi sửa ScholarGo-ui/src và trước khi tạo PR.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

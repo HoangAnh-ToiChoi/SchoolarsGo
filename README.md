@@ -11,7 +11,7 @@ Nền tảng tìm học bổng (du học và trong nước) và quản lý hồ 
 
 | Phần | Công nghệ |
 |---|---|
-| Frontend | React 18, Vite, TailwindCSS, shadcn/ui, Redux Toolkit, TanStack Query |
+| Frontend | React 19, Vite, TailwindCSS, shadcn/ui, Redux Toolkit, TanStack Query |
 | Backend | Node.js, Express |
 | Cơ sở dữ liệu | PostgreSQL (Supabase) |
 | AI | Gemini (dự phòng Groq) |

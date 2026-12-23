@@ -4,8 +4,8 @@ import { InformationCircleIcon } from '@heroicons/react/20/solid';
 
 import AuthLayout from '~/layouts/authLayout';
 import AuthField from '~/layouts/authLayout/components/authField';
+import AuthSubmit from '~/layouts/authLayout/components/authSubmit';
 import GoogleSignInButton from '~/components/common/googleSignInButton';
-import { Button } from '~/components/ui/button';
 import { useLogin } from '~/hooks/useAuth';
 import { ROUTES } from '~/utils/routes';
 import LoginNotice from '~/pages/login/components/loginNotice';
@@ -74,9 +74,13 @@ export default function LoginPage() {
           }
         />
 
-        <Button type="submit" disabled={isPending || lockedOut} className="mt-2 w-full">
-          {isPending ? 'Đang đăng nhập…' : 'Đăng nhập'}
-        </Button>
+        <AuthSubmit
+          isPending={isPending}
+          disabled={lockedOut}
+          label="Đăng nhập"
+          pendingLabel="Đang đăng nhập…"
+          slowMessage="Máy chủ đang khởi động hoặc phản hồi chậm, vui lòng đợi thêm chút…"
+        />
       </form>
 
       <GoogleSignInButton />

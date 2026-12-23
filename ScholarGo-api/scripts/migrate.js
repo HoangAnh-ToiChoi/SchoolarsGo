@@ -15,13 +15,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
-import pg from 'pg';
+
+import { hasFlag, loadEnv, runMain } from './lib/cli.js';
+import { createPool, pgHost } from './lib/db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
 const MIGRATION_FILE = /^\d{3}_\w+\.sql$/;
-const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 // Hai tiến trình migrate cùng lúc (deploy chồng nhau) thì tiến trình sau chờ
 const LOCK_NAME = 'scholarsgo:migrate';
 const LOCK_WAIT = '5min';
@@ -34,22 +34,6 @@ const CREATE_TRACKING_TABLE = `
   ALTER TABLE schema_migrations ENABLE ROW LEVEL SECURITY;
 `;
 
-function argValue(name) {
-  const prefix = `--${name}=`;
-  const arg = process.argv.find((a) => a.startsWith(prefix));
-  return arg ? arg.slice(prefix.length) : undefined;
-}
-
-function hasFlag(name) {
-  return process.argv.includes(`--${name}`);
-}
-
-function loadEnv() {
-  const envFile = argValue('env') || '.env.local';
-  const envPath = path.resolve(__dirname, '..', envFile);
-  dotenv.config({ path: envPath });
-}
-
 /** Tên file migration theo thứ tự; số trùng là lỗi vì thứ tự chạy không còn xác định. */
 function listMigrationFiles() {
   const all = fs.readdirSync(MIGRATIONS_DIR);
@@ -58,22 +42,6 @@ function listMigrationFiles() {
   const duplicated = new Set(numbers.filter((n, i) => numbers.indexOf(n) !== i));
   if (duplicated.size) throw new Error(`Trùng số migration: ${[...duplicated].join(', ')}`);
   return files;
-}
-
-function createPool() {
-  const host = process.env.PG_HOST || 'localhost';
-  if (!LOCAL_HOSTS.includes(host) && !hasFlag('allow-remote')) {
-    throw new Error(`PG_HOST là "${host}", không phải localhost. Thêm --allow-remote nếu thật sự muốn.`);
-  }
-  return new pg.Pool({
-    host,
-    port: parseInt(process.env.PG_PORT || '5432', 10),
-    database: process.env.PG_DATABASE || 'postgres',
-    user: process.env.PG_USER || 'postgres',
-    password: process.env.PG_PASSWORD,
-    // Supabase pooler dùng chứng chỉ không nằm trong kho CA mặc định của Node (giống configs/database.config.js)
-    ssl: process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : false,
-  });
 }
 
 /**
@@ -142,7 +110,7 @@ async function main() {
     client.on('notice', printWarning);
     const applied = await appliedNames(client, dryRun);
     const pending = files.filter((f) => !applied.has(f));
-    const target = `${process.env.PG_DATABASE || 'postgres'}@${process.env.PG_HOST || 'localhost'}`;
+    const target = `${process.env.PG_DATABASE || 'postgres'}@${pgHost()}`;
     console.info(`🗄  ${target}: ${pending.length} migration chưa áp${dryRun ? ' (chạy thử, không ghi gì)' : ''}`);
 
     for (const name of pending) {
@@ -156,7 +124,4 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error('❌ Lỗi:', error.message);
-  process.exit(1);
-});
+runMain(main);

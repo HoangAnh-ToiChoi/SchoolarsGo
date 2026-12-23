@@ -16,28 +16,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
 
-const argValue = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=')[1];
+import { argValue, hasFlag, loadEnv, runMain } from './lib/cli.js';
+import { createPool, isLocalHost, pgHost } from './lib/db.js';
 
-// --env=.env.production để trỏ vào cloud; mặc định dùng .env (local)
-const envFile = argValue('env') || '.env.local';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '..', envFile) });
-
-import pg from 'pg';
-const { Pool } = pg;
-
-const host = process.env.PG_HOST || 'localhost';
-const pool = new Pool({
-  host,
-  port: parseInt(process.env.PG_PORT || '5432', 10),
-  database: process.env.PG_DATABASE || 'postgres',
-  user: process.env.PG_USER || 'postgres',
-  password: process.env.PG_PASSWORD || 'scholarsgo_password',
-  ssl: process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : false,
-});
-
+// Mật khẩu của DB local trong docker-compose cũ
+const LOCAL_PASSWORD = 'scholarsgo_password';
 const TABLES = ['users', 'profiles', 'scholarships', 'applications', 'saved_scholarships', 'documents', 'chat_messages'];
 
 async function countAll(client) {
@@ -50,19 +35,14 @@ async function countAll(client) {
 }
 
 async function main() {
-  const isLocal = ['localhost', '127.0.0.1'].includes(host);
-  const execute = process.argv.includes('--yes');
-
-  if (!isLocal) {
-    if (!process.argv.includes('--allow-remote')) {
-      console.error(`❌ PG_HOST là "${host}", không phải localhost. Thêm --allow-remote nếu thật sự muốn.`);
-      process.exit(1);
-    }
-    if (execute && argValue('confirm') !== host) {
-      console.error(`❌ Xoá trên DB từ xa cần gõ lại host: --confirm=${host}`);
-      process.exit(1);
-    }
+  loadEnv();
+  const pool = createPool({ defaultPassword: LOCAL_PASSWORD });
+  const host = pgHost();
+  const execute = hasFlag('yes');
+  if (execute && !isLocalHost(host) && argValue('confirm') !== host) {
+    throw new Error(`Xoá trên DB từ xa cần gõ lại host: --confirm=${host}`);
   }
+
   const client = await pool.connect();
   try {
     console.log(`🗄  DB: ${process.env.PG_DATABASE}@${host}\n`);
@@ -83,7 +63,4 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error('❌ Lỗi:', err.message);
-  process.exit(1);
-});
+runMain(main);

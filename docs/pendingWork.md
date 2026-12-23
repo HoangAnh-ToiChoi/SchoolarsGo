@@ -135,7 +135,7 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.production 
 - Bản ghi tài liệu cũ có `file_url` không khớp dạng URL công khai: xóa bản ghi nhưng file còn trên Storage.
 - Ingestion `classifyError` khớp `401|403|404` trên toàn bộ message lỗi Gemini: message có số này ở chỗ khác sẽ tắt AI cả lượt. Nên đọc `status` của `ApiError`.
 - `utils/deadline.js toVnDate` nhận `Date` thì coi là đã đúng mốc VN: nếu sau này truyền Date do pg parse từ cột `timestamp` (giờ server UTC) sẽ lệch ngày.
-- Lặp còn lại ở BE: hạn refresh token 7 ngày viết 3 nơi (`authCookie.controller`, `session.service` ×2; phải khớp nhau); `TIMEZONE` khai báo 3 nơi; tính phân trang ở 4 service/model.
+- Lặp còn lại ở BE: tính phân trang ở 4 service/model (cách kẹp `page` / `limit` khác nhau từng nơi, gộp là đổi hành vi).
 - FE `dashboard`: nhãn trạng thái khác `STATUS_META` ("Được chấp nhận" / "Bị từ chối" thay vì "Được nhận" / "Từ chối"); badge truyền màu `amber`, `rose` mà `legacy/Badge` không có nên hiện không màu.
 - FE `admin/users`: nếu bản ghi thiếu `is_active` thì nút ghi "Khóa" nhưng gửi `isActive: true` (backend hiện luôn trả cột này nên chưa xảy ra).
 - Form học bổng admin: đã sửa ở `fix/adminScholarshipFormUi` (FE) + `fix/adminScholarshipForm` (BE), chờ merge. **Merge / deploy cùng nhau, nếu không thì FE trước**: BE mới với form cũ sẽ ghi đè `requirements` bằng chuỗi rỗng. Còn: `language`, `coverage` là chữ tự do trong khi bộ lọc công khai so đúng chuỗi.

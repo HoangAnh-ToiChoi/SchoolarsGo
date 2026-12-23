@@ -17,6 +17,7 @@ Các script dùng cho development, seeding và debugging. Chạy với `node scr
 ## Notes
 
 - Tất cả scripts dùng `dotenv` để load `.env.local` (mặc định) hoặc file trong `--env=`
+- Đọc tham số, nạp env, rào `--allow-remote` và tạo pool dùng chung ở `lib/cli.js`, `lib/db.js`; script mới gọi lại, không chép
 - Scripts trong thư mục này chỉ chạy local, không chạy trên production
 
 ## Dọn dữ liệu cũ

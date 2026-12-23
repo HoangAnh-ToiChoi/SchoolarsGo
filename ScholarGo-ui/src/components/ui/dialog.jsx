@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useRef } from 'react';
+import { createContext, use, useEffect, useId, useRef } from 'react';
 import { XMarkIcon } from '@heroicons/react/20/solid';
 
 import { cn } from '~/utils/cn';
@@ -48,7 +48,7 @@ export function Dialog({ open, onOpenChange, className, dismissible = true, chil
   };
 
   return (
-    <DialogContext.Provider value={{ titleId }}>
+    <DialogContext value={{ titleId }}>
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
@@ -73,7 +73,7 @@ export function Dialog({ open, onOpenChange, className, dismissible = true, chil
           {children}
         </div>
       </dialog>
-    </DialogContext.Provider>
+    </DialogContext>
   );
 }
 
@@ -82,7 +82,7 @@ export function DialogHeader({ className, ...props }) {
 }
 
 export function DialogTitle({ className, ...props }) {
-  const { titleId } = useContext(DialogContext);
+  const { titleId } = use(DialogContext);
   return <h2 id={titleId} className={cn('text-lg font-semibold text-heading', className)} {...props} />;
 }
 

@@ -10,6 +10,51 @@ export const E2E_USER = {
   role: 'user',
 };
 
+const E2E_NEWS_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect width="100%" height="100%" fill="#F5F5F7"/><rect x="32" y="32" width="120" height="24" rx="12" fill="#CC2C2C"/></svg>`;
+
+export const E2E_NEWS = [
+  {
+    id: 'news-1',
+    title: 'MEXT 2027 mở đơn toàn phần cho ứng viên nghiên cứu sinh Việt Nam',
+    description: 'Chính phủ Nhật Bản công bố mốc nộp hồ sơ sớm kèm hướng dẫn đề cương nghiên cứu chuẩn.',
+    category: 'Học bổng',
+    link: 'https://www.studyinjapan.go.jp/en/',
+    imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&q=80',
+    pubDate: inDays(-1),
+    source: 'Study International',
+  },
+  {
+    id: 'news-2',
+    title: 'Kinh nghiệm chuẩn bị bảng điểm và thư giới thiệu bậc Thạc sĩ châu Âu',
+    description: 'Những tiêu chí hội đồng tuyển sinh đánh giá cao khi xét hồ sơ nhóm ngành Khoa học máy tính.',
+    category: 'Du học',
+    link: 'https://www.chevening.org/scholarships/',
+    imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&q=80',
+    pubDate: inDays(-3),
+    source: 'VnExpress Giáo dục',
+  },
+  {
+    id: 'news-3',
+    title: 'Cập nhật thủ tục chứng minh tài chính visa du học Úc năm 2027',
+    description: 'Ứng viên nhận học bổng toàn phần được miễn một số giấy tờ chứng minh thu nhập gia đình.',
+    category: 'Visa',
+    link: 'https://australiaawardsvietnam.org/',
+    imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&q=80',
+    pubDate: inDays(-5),
+    source: 'Tuổi Trẻ Giáo dục',
+  },
+  {
+    id: 'news-4',
+    title: 'Xu hướng học bổng STEM và Trí tuệ nhân tạo tại khu vực châu Á',
+    description: 'Nhiều đại học tăng chỉ tiêu hỗ trợ sinh hoạt phí cho sinh viên nghiên cứu liên ngành.',
+    category: 'Giáo dục',
+    link: 'https://www.studyinjapan.go.jp/en/planning/scholarships/',
+    imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&q=80',
+    pubDate: inDays(-7),
+    source: 'ICEF Monitor',
+  },
+];
+
 export const E2E_SCHOLARSHIPS = [
   {
     id: '10000000-0000-4000-8000-000000000001',
@@ -115,12 +160,16 @@ function parseJsonBody(request) {
   }
 }
 
-export async function installMockApi(page, { authenticated = false, withAlerts = false } = {}) {
+export async function installMockApi(page, { authenticated = false, withAlerts = false, loginDelayMs = 0 } = {}) {
   if (authenticated) {
     await page.addInitScript((summary) => {
       window.localStorage.setItem('scholarsgo.session', JSON.stringify(summary));
     }, { full_name: E2E_USER.full_name, avatar_url: E2E_USER.avatar_url });
   }
+  // Chặn ảnh Unsplash ngoài mạng để /news chạy tức thì, ổn định trên CI và không phát sinh lỗi mạng ngoài
+  await page.route('https://images.unsplash.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/svg+xml', body: E2E_NEWS_IMAGE_SVG })
+  );
   const now = new Date().toISOString();
   const initialAlerts = withAlerts
     ? [
@@ -227,8 +276,12 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
     if (method === 'POST' && path === '/auth/login') {
       const body = parseJsonBody(request);
       state.log.loginBodies.push(body);
+      if (loginDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, loginDelayMs));
       state.authenticated = true;
       return json(route, { success: true, data: { user: state.user } });
+    }
+    if (method === 'POST' && path === '/auth/verifyEmail') {
+      return json(route, { success: true, data: { verified: true }, message: 'Xác minh email thành công' });
     }
     if (method === 'GET' && path === '/auth/me') {
       if (!state.authenticated) {
@@ -473,6 +526,11 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
         if (!n.read_at) n.read_at = ts;
       });
       return json(route, { success: true, data: { updated: state.notifications.length } });
+    }
+
+    // News
+    if (method === 'GET' && path === '/news') {
+      return json(route, { success: true, data: E2E_NEWS });
     }
 
     // Chat history

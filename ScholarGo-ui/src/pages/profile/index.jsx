@@ -2,12 +2,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { ArrowLeftIcon, ExclamationTriangleIcon, SignalSlashIcon, UserCircleIcon } from '@heroicons/react/24/outline';
 
-import { Button } from '~/components/ui/button';
 import { useLogout } from '~/hooks/useAuth';
 import { useDocuments, useProfile } from '~/hooks/useProfile';
 import { useSavedScholarships } from '~/hooks/useScholarship';
 import { selectUser } from '~/store/slices/authSlice';
 import { getProfileCompletion } from '~/utils/profileCompletion';
+import { isQueryOffline } from '~/utils/queryStatus';
 import { ROUTES } from '~/utils/routes';
 import AccountCard from '~/pages/profile/components/accountCard';
 import AlertSection from '~/pages/profile/components/alertSection';
@@ -15,6 +15,7 @@ import ChangePasswordForm from '~/pages/profile/components/changePasswordForm';
 import DocumentSection from '~/pages/profile/components/documentSection';
 import ProfileForm from '~/pages/profile/components/profileForm';
 import ProfileMobileMenu from '~/pages/profile/components/profileMobileMenu';
+import ProfileNotice from '~/pages/profile/components/profileNotice';
 import ProfileSidebar from '~/pages/profile/components/profileSidebar';
 import ProfileSkeleton from '~/pages/profile/components/profileSkeleton';
 import SessionList from '~/pages/profile/components/sessionList';
@@ -45,39 +46,37 @@ export default function ProfilePage() {
 
   if (isLoading) return <ProfileSkeleton />;
 
-  if (!profile && !isError && fetchStatus === 'paused') {
+  if (isQueryOffline({ isLoading, isError, fetchStatus }, Boolean(profile))) {
     return (
-      <section role="status" className="mx-auto flex max-w-md flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile">
-        <SignalSlashIcon className="size-8 text-fg-muted" aria-hidden="true" />
-        <h2 className="mt-3 text-card-title text-heading">Đang chờ kết nối mạng</h2>
-        <p className="mt-1 text-ui text-fg-muted">Thông tin hồ sơ sẽ tự tải lại khi có mạng.</p>
-        <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4">
-          Thử lại
-        </Button>
-      </section>
+      <ProfileNotice
+        icon={SignalSlashIcon}
+        role="status"
+        title="Đang chờ kết nối mạng"
+        description="Thông tin hồ sơ sẽ tự tải lại khi có mạng."
+        onRetry={refetch}
+      />
     );
   }
 
   if (isError) {
     return (
-      <section role="alert" className="mx-auto flex max-w-md flex-col items-center rounded-tile border border-line bg-surface p-10 text-center shadow-tile">
-        <ExclamationTriangleIcon className="size-8 text-danger-600" aria-hidden="true" />
-        <h2 className="mt-3 text-card-title text-heading">Không tải được thông tin hồ sơ</h2>
-        <p className="mt-1 text-ui text-fg-muted">Đã xảy ra lỗi khi kết nối máy chủ. Vui lòng thử lại.</p>
-        <Button type="button" variant="outline" onClick={() => refetch()} className="mt-4">
-          Thử lại
-        </Button>
-      </section>
+      <ProfileNotice
+        icon={ExclamationTriangleIcon}
+        role="alert"
+        title="Không tải được thông tin hồ sơ"
+        description="Đã xảy ra lỗi khi kết nối máy chủ. Vui lòng thử lại."
+        onRetry={refetch}
+      />
     );
   }
 
   if (!profile) {
     return (
-      <section className="mx-auto flex max-w-md flex-col items-center rounded-tile border border-dashed border-line bg-surface p-10 text-center shadow-tile">
-        <UserCircleIcon className="size-8 text-fg-muted" aria-hidden="true" />
-        <h2 className="mt-3 text-card-title text-heading">Chưa có thông tin hồ sơ</h2>
-        <p className="mt-1 text-ui text-fg-muted">Đăng nhập để xem và quản lý hồ sơ học tập của bạn.</p>
-      </section>
+      <ProfileNotice
+        icon={UserCircleIcon}
+        title="Chưa có thông tin hồ sơ"
+        description="Đăng nhập để xem và quản lý hồ sơ học tập của bạn."
+      />
     );
   }
 
@@ -98,7 +97,7 @@ export default function ProfilePage() {
   );
 
   return (
-    <section className="min-w-0">
+    <section className="min-w-0 motion-safe:animate-page-in">
       {/* Điện thoại (< md): chưa chọn ?section thì hiện Menu tổng */}
       {!hasExplicitSection && (
         <div className="md:hidden">
