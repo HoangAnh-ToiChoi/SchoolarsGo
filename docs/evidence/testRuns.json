@@ -331,5 +331,23 @@
   "commit": "3cfd87c",
   "ketQua": "884 đạt, 1 bỏ qua",
   "ghiChu": "Lượt trước đó báo 21 lỗi vì Postgres thử nghiệm đã tắt; bật lại thì 21/21 đạt"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 09:01",
+  "kiemThu": "Test tự động toàn chatbot/ sau khi thêm quyết định của người duyệt",
+  "moiTruong": "Cloud, Postgres 16",
+  "commit": "5b624d8",
+  "ketQua": "884 đạt, 1 bỏ qua",
+  "ghiChu": "Phần mới: người đã duyệt luôn thắng máy, học bổng lạ trong file quyết định thì báo lỗi"
+ },
+ {
+  "phase": "dot3MoRong",
+  "ngayGio": "23/12/2026 09:03",
+  "kiemThu": "So dữ liệu v1 với bản đóng băng sau khi dựng v2",
+  "moiTruong": "Máy Mac, Postgres 5433 và Qdrant",
+  "commit": "5ac96fc",
+  "ketQua": "Script báo khác; dữ liệu không đổi",
+  "ghiChu": "Báo khác vì migration 007 thêm hai cột còn trống ở cả 102 dòng; bỏ hai cột này thì mã băm học bổng và chunk trùng bản đóng băng. Đã sửa script ở 5288507, toàn bộ test 887 đạt, 1 bỏ qua; chưa chạy lại script đã sửa trên máy Mac"
  }
 ]

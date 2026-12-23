@@ -1324,7 +1324,23 @@
   "commit": "4f46049",
   "file": "chatbot/crawl/approvedExpansion.json",
   "trangThai": "Đã đo",
-  "nhanXet": "Vẫn ở trạng thái chờ, chỉ chủ dự án mới đổi thành đã duyệt.",
+  "nhanXet": "Kết quả này là căn cứ cho thẻ duyệt gửi chủ dự án lúc 08:59.",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 08:59–09:03",
+  "giaiDoan": "Gán nhãn",
+  "thayDoi": "Chủ dự án duyệt hạn nộp của 7 học bổng Erasmus Mundus, dựng lại bản v2",
+  "lyDo": "Bảy học bổng gần hạn nhất (31/12/2026 tới 15/01/2027) phải chờ người nên chưa có trong v2",
+  "truoc": "293 học bổng còn mở trong index (217 mới), 121 có hạn nộp, 101 chờ người, 688 chunk. Hạn nộp nguồn mở rộng: 0 người duyệt, 118 máy tự duyệt, 79 chờ",
+  "sau": "300 học bổng còn mở trong index (224 mới), 128 có hạn nộp, 94 chờ người, 696 chunk. Hạn nộp nguồn mở rộng: 7 người duyệt, 118 máy tự duyệt, 72 chờ",
+  "soMau": "7",
+  "duLieu": "chatbot/crawl/ownerDecisions.json",
+  "thamSo": "expandApprove lấy quyết định của người thay kết quả máy; không gọi model, chi phí 0",
+  "commit": "5ac96fc",
+  "file": "chatbot/crawl/approvedExpansion.json, chatbot/crawl/v2Build.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "So file trước và sau: chỉ 7 học bổng này đổi, chỉ ở hạn nộp và link chính thức. RE_PLAY, EMMA, IDOH Next ghi rõ trang không tách riêng hạn học bổng. Chưa chấm lại, chưa bật v2.",
   "phase": "dot3MoRong"
  }
 ]
