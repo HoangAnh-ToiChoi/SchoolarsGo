@@ -22,8 +22,10 @@ DEV_RUNS = (
     ("devV2FixA", "Sửa lần 1"),
     ("devV2FixB", "Sửa lần 2"),
     ("devV2FixC", "Sửa lần 3"),
-    ("devV2Final", "Bản khóa"),
+    ("devV2Final", "Sau khi sửa hạn nộp"),
+    ("devV2Final2", "Bản khóa"),
 )
+LOCKED_RUN = "devV2Final2"
 CAUSES = ("viết lại câu hỏi", "tìm tài liệu", "viết câu trả lời", "lỗi hạ tầng")
 KINDS = {
     "oneFact": "Hỏi một dữ kiện", "stillOpen": "Còn nộp được không", "listQuery": "Tìm danh sách",
@@ -77,7 +79,7 @@ def dev_section(doc, results: Path) -> None:
             "Từ chối oan", "Chữ đầu p50 / p95 (giây)", "Lỗi")  # fmt: skip
     rows = [head, *(dev_row(results, name, label) for name, label in DEV_RUNS)]
     report.grid_table(doc, rows, (3.0, 1.7, 2.3, 2.6, 1.6, 1.6, 2.4, 1.2))
-    final = read(results / "devV2Final" / "summary.json")
+    final = read(results / LOCKED_RUN / "summary.json")
     if not final:
         return
     doc.add_heading("Bản khóa theo nhóm câu", 2)

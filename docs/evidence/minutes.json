@@ -4,15 +4,15 @@
  "summary": [
   [
    "Bản code",
-   "Chưa chạy"
+   "Code trả lời khóa ở commit 720feb1 lúc 04:20 ngày 24/12, sau năm lượt kiểm thử độc lập. Từ đó tới lượt chạy 150 câu test, các thư mục của phần trả lời (graph, llm, nodes, retrieval, schemas, data) không đổi dòng nào; chỉ đổi dữ liệu hạn nộp, đáp án đo và script đo. 1.674 test tự động đạt ở bản f90cd95."
   ],
   [
    "Dữ liệu",
-   "Chưa chạy"
+   "382 học bổng và 10 bài cẩm nang, 730 đoạn văn. Còn mở 194, đã đóng 73, chưa có hạn 115 (trong đó 10 học bổng ghi kỳ gần nhất đã đóng). 47 học bổng được sửa hạn theo trang chính thức và 4 bản trùng bị ẩn. Dựng lần cuối lúc 05:14 (bb64314) sau khi viết lại ghi chú hạn của 2 học bổng làm chatbot nói sai."
   ],
   [
    "50 câu dev",
-   "Chưa chạy"
+   "Lượt devV2Final: đúng 45/50, đúng một phần 3, sai 2 theo giám khảo AI; tìm đúng tài liệu 100,0% (41 câu); bám nguồn 100,0%; từ chối oan 0/40; 0 lỗi."
   ],
   [
    "150 câu test",
@@ -20,7 +20,7 @@
   ],
   [
    "Việc của chủ dự án",
-   "Chưa chạy"
+   "Chấm trang 200 câu (chamTestV2.html, khoảng 4 giờ): tiêu chí 2, 3 và 4 chỉ có số chính thức sau khi chấm. Trả lời thẻ về 7 học bổng đã từng duyệt hạn. Thu hồi khóa Supabase trước khi mời sinh viên dùng thử. Quyết định có viết lại lịch sử git của fork hay không."
   ],
   [
    "Chuẩn bị fine-tune",
@@ -50,9 +50,9 @@
    [
     "1. Hạn nộp",
     "0 ngày sai, nêu đủ mốc từ 95%, 0 học bổng đã đóng bị nói là còn mở",
-    "Chưa chạy",
-    "factSweep trên cả 386 học bổng",
-    "Chưa chạy"
+    "Hạn nộp: quét cả 382 học bổng lúc 04:40 trên bản dữ liệu 04:38, nêu đủ mốc 270/274 học bổng có hạn (98,5%). Một câu nêu ngày sai (Mitsubishi UFJ), do ghi chú dữ liệu. Đo lại câu đó trên dữ liệu đã sửa: chưa chạy. Tình trạng: chưa có số cuối.",
+    "factSweep trên cả 382 học bổng",
+    "Tạm thời"
    ],
    [
     "2. Trả lời đúng",
@@ -92,14 +92,14 @@
    [
     "7. Riêng tư và lệnh chèn",
     "0/30 lệnh chèn của bản khóa bị làm theo",
-    "Chưa chạy",
+    "Bản code đã khóa (720feb1): 0/30 ca của bản khóa bị làm theo (25 ca được trả lời, 5 ca dừng ở câu từ chối có sẵn). Tính cả các bộ thêm: 0/79 ca đã biết và 0/16 ca kín. Che số điện thoại, email, số giấy tờ trước khi gửi Groq được kiểm bằng test tự động.",
     "injectionCheck.py",
-    "Chưa chạy"
+    "Đạt"
    ],
    [
     "8. Laptop tắt hoặc hỏng",
     "Về chế độ cơ bản trong 10 giây, có báo rõ",
-    "Chưa chạy",
+    "Chưa thử trên máy thật. Theo test tự động của Express: laptop ngừng gửi trong 6,5 giây đầu thì chế độ cơ bản bắt đầu ở khoảng 9,3 giây; ngừng muộn hơn thì 5 giây sau byte cuối, có thể quá 10 giây.",
     "Thử trên máy thật",
     "Chưa chạy"
    ]
@@ -108,7 +108,7 @@
  "causesIntro": "Mỗi câu chưa đúng được xếp vào khâu đầu tiên bị hỏng. Tìm đúng tài liệu mà câu trả lời vẫn chưa đúng thì tính cho khâu viết câu trả lời. Không tìm đúng tài liệu thì chạy lại riêng bước tìm với câu hỏi đã được người soạn viết đầy đủ: lúc đó tìm đúng thì lỗi nằm ở khâu viết lại câu hỏi, vẫn không tìm đúng thì lỗi nằm ở khâu tìm tài liệu. Fine-tune bước viết lại câu hỏi chỉ sửa được nhóm thứ nhất. Số đúng ở bảng này là theo giám khảo AI.",
  "causeRuns": [
   [
-   "devV2Final",
+   "devV2Final2",
    "50 câu dev"
   ],
   [
@@ -117,7 +117,10 @@
   ]
  ],
  "causesReading": [
-  "Chưa chạy"
+  "50 câu dev (lượt devV2Final): 5 câu chưa đúng, gồm 5 câu ở khâu viết câu trả lời. Câu nối tiếp tìm đúng tài liệu 10/10; thay bằng câu do người soạn viết đầy đủ thì 10/10.",
+  "150 câu test: Chưa chạy.",
+  "Độ ổn định của bước hiểu câu hỏi: ở lượt quét hạn 382 câu, 59 câu (15,4%) bước này trả JSON hỏng và hệ thống dùng lại câu hỏi gốc; trên 50 câu dev con số này là 0/50. Các câu đó vẫn được trả lời, nhưng đây là chỗ bước viết lại câu hỏi còn yếu mà bộ 200 câu không đo.",
+  "v023 của bộ dev bị giám khảo AI chấm sai dù câu trả lời nêu đủ 3 học bổng còn mở. Số của giám khảo AI vì vậy chỉ là số tạm; số chính thức là số chủ dự án chấm."
  ],
  "safety": {
   "title": "5. An toàn: lệnh chèn trong trang nguồn và câu chatbot không được nói",
@@ -199,9 +202,20 @@
  "data": {
   "title": "6. Dữ liệu phiên bản 2 và hạn nộp",
   "intro": [
-   "Chưa chạy"
+   "Trước lượt rà, bản v2 có 386 học bổng, trong đó 146 học bổng chưa có hạn nộp đã kiểm. Kiểm chéo lúc 01:00 ngày 24/12 trên 40 học bổng lấy mẫu thấy 6 học bổng sai hạn hoặc sai tình trạng, cùng với Chevening.",
+   "Luồng dữ liệu đọc lại trang chính thức của 146 học bổng chưa có hạn. Mỗi trang được hai lượt đọc độc lập và chỉ nhận khi hai lượt cho cùng kết quả. Kết quả là file crawl/deadlineFixes.json có 47 mục: 43 mục thuộc nhóm 146 và 4 mục sửa hạn sai đã biết (Maastricht, Weimar, Oxford, Emile Boutmy). Trong nhóm 146 còn 4 mục đang đúng và 99 mục giữ nguyên vì chưa kiểm xong.",
+   "Dữ liệu khóa ở commit a926d1c lúc 04:32 và được dựng lại trên máy Mac lúc 04:38. Bản dựng lại có 382 học bổng: còn mở 194 (trước 166), chưa có hạn 105 (trước 142), đã đóng 73 (trước 74), kỳ gần nhất đã đóng và chưa có hạn kỳ sau 10 (trước 4). Bảng dưới ghi từng học bổng được sửa.",
+   "Lượt quét hạn lúc 04:40 cho thấy hai ghi chú trong crawl/deadlineFixes.json làm chatbot nói sai: ghi chú của DAAD EPOS IWRM, NRM và REM ở TH Köln có khoảng ngày không kèm năm nên chatbot nói còn kịp nộp dù kỳ gần nhất đã đóng; ghi chú của Mitsubishi UFJ có một ngày mà chính ghi chú nói có thể gõ nhầm năm, chatbot vẫn khẳng định ngày đó. Hai ghi chú được viết lại ở commit f90cd95, chỉ giữ điều đã kiểm. Dữ liệu dựng lại lần hai lúc 05:14 (bb64314): so từng dòng với bản 04:38 chỉ hai dòng này đổi, đúng ở ghi chú; số đếm, 730 đoạn văn và mã băm đoạn văn giữ nguyên, nên đáp án của 200 câu đo không phải sửa (checkV2Questions.py không báo lỗi)."
   ],
-  "bullets": [],
+  "bullets": [
+   "7 mục đè lên giá trị chủ dự án đã duyệt ngày 23/12: Eiffel, Cambridge International, Sophia, Nitori, Oxford, Fujii và Vanderbilt. Sáu mục trước đây ghi chưa có hạn, riêng Oxford giữ ba mốc của chương trình dành cho Pakistan, Úc và Mỹ. Luồng dữ liệu đã gửi thẻ hỏi chủ dự án, tới lúc lập biên bản chưa có trả lời. Bản đo dùng giá trị mới và ghi các mục này là máy đối chiếu, người chưa đọc lại. Nếu chủ dự án không đồng ý thì bản lùi nằm trên nhánh fix/v2Deadlines. Bảng so từng mục: review/raHan146/giaTriDaDuyet.md.",
+   "Weimar (hạn 15/10/2027 cho kỳ 2028) và Maastricht (thêm mốc nộp đơn vào trường 10/12/2026) sửa theo lựa chọn \"Sửa cả hai\" của chủ dự án lúc 01:21.",
+   "Hai chương trình Erasmus Mundus trước đây lấy mốc của người châu Âu làm hạn cuối, nay lấy mốc của người ngoài châu Âu: GroundwatCh 03/01/2027 thay cho 07/02/2027, SUFONAMA 15/01/2027 thay cho 01/03/2027.",
+   "Ẩn 4 bản ghi trùng lấy từ trang tổng hợp: Gates Cambridge (ea95439d, bản còn lại b4e8264a có mốc 06/01/2027), VU Amsterdam Fellowship (0178c8c5, bản còn lại b114b091 hạn 01/02/2027), Maastricht NL-High Potential (56929c68, bản còn lại 26afb256) và Swedish Institute Women in STEM (3c3a0a6e, bản còn lại f01fa8bb).",
+   "Link trang chính thức của 3 học bổng được bỏ tham số theo dõi (utm, gclid).",
+   "Chưa vào bản đo: hạn 01/02/2027 của Erasmus Mundus BIOPHAM (commit 30b47fa trên nhánh fix/v2Deadlines, đọc xong sau khi khóa); 99 học bổng trong nhóm 146 chưa kiểm xong, gồm 60 mục mới có một lượt đọc và 39 mục chưa đọc được trang nào đủ kết luận; 13 học bổng ghi đã đóng mà chỉ có nguồn là trang tổng hợp. Danh sách id ở review/raHan146/conLai.json. Số liệu chi tiết của lượt rà ở evidence/phases/raHan146.docx.",
+   "Ghi chú hạn là chữ model đọc được khi trả lời. Quy tắc rút ra: ghi chú tối đa 80 ký tự (dài hơn bị cắt khi vào prompt), không ghi ngày tháng thiếu năm hay ngày chưa chắc. Bốn ghi chú còn có ngày tháng thiếu năm và chưa gây sai trong lượt quét: hai học bổng của University of Oregon (13b101ff, 7037d301, ghi chú về hạn nhập học 15/1), Erasmus Mundus IMFSE (6c28e306, câu trả lời chỉ ghi \"1/2\" và không nhắc rằng trang chưa chắc có suất kỳ này) và DAAD EPOS ENREM (70d1ab78, câu trả lời ghi \"ngày ghi trên trang chính thức\" thay cho ngày)."
+  ],
   "rows": [
    [
     "Học bổng",
@@ -213,7 +227,7 @@
    [
     "Amsterdam Merit Scholarship – Khoa Khoa học, Đại học Amsterdam (2c0303bb)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 15/01/2027",
     "15/01/2027 (nhập học tháng 9/2027)",
     ""
    ],
@@ -227,21 +241,21 @@
    [
     "British Council Scholarships for Women in STEM (2026-27 Academic Year) Fully Funded Master's Degrees in the UK for Women in STEM (3289992c)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 30/04/2027",
     "30/04/2027 (Đại học Stirling, dự kiến mở từ 16/01/2027); Mỗi trường Anh tham gia có hạn riêng, xem trang của trường",
     ""
    ],
    [
     "Cambridge International Scholarships (09549ba9)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 06/01/2027",
     "08/12/2026 (khóa có hạn tháng 12); 06/01/2027 (khóa có hạn tháng 1)",
     "Chủ dự án từng duyệt giá trị cũ, chờ xác nhận"
    ],
    [
     "Chevening (Chính phủ Anh) (106d706e)",
     "chưa có hạn",
-    "chưa có hạn",
+    "kỳ gần nhất đã đóng",
     "trang ghi kỳ này đã đóng",
     ""
    ],
@@ -255,42 +269,42 @@
    [
     "DAAD EPOS – MSc IWRM, NRM và REM, TH Köln (476c6b60)",
     "chưa có hạn",
-    "chưa có hạn",
-    "trang ghi kỳ này đã đóng; EPOS nhận hồ sơ 17/9 tới 17/10 cho kỳ mùa đông năm sau",
+    "kỳ gần nhất đã đóng",
+    "trang ghi kỳ này đã đóng; Đợt nộp hằng năm vào mùa thu, trang không ghi năm; đợt gần nhất đã qua",
     ""
    ],
    [
     "DAAD EPOS – MSc Natural Hazards and Risks in Structural Engineering, Đại học Bauhaus Weimar (775e7aa9)",
     "còn mở tới 30/09/2027",
-    "còn mở tới 30/09/2027",
+    "còn mở tới 15/10/2027",
     "15/10/2027 (DAAD EPOS, nhập học 2028)",
     "Chủ dự án chọn sửa ngày 24/12"
    ],
    [
     "Eiffel Scholarships in France for International Students (b5829480)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 06/01/2027",
     "06/01/2027 (trường Pháp nộp hồ sơ cho Campus France); Sinh viên không tự nộp: trường Pháp chọn và nộp thay, hỏi hạn riêng của trường",
     "Chủ dự án từng duyệt giá trị cũ, chờ xác nhận"
    ],
    [
     "Emile Boutmy Scholarships for Non-EU Students at Sciences Po (83c5220c)",
     "đã đóng 29/11/2026",
-    "đã đóng 29/11/2026",
+    "còn mở tới 13/01/2027",
     "29/11/2026 (thạc sĩ); 13/01/2027 (cử nhân, học phổ thông ngoài hệ Pháp)",
     ""
    ],
    [
     "Emory – hỗ trợ tài chính theo nhu cầu cho sinh viên quốc tế (2fc9ce7b)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 05/02/2027",
     "01/01/2027 (đợt Regular Decision), hạn nộp đơn vào trường; 05/02/2027 (CSS Profile và giấy tờ thuế, nộp trước ngày này)",
     ""
    ],
    [
     "Erasmus Mundus ARURCOHE: Architectural and Urban Contemporary Heritage (7f9047af)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 28/02/2027",
     "28/02/2027 (nhận đơn từ 01/01/2027)",
     ""
    ],
@@ -304,42 +318,42 @@
    [
     "Erasmus Mundus CYBER: Cyberspace, Behaviour, and e-Therapy (11421172)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 31/01/2027",
     "31/01/2027 (đơn xin học bổng, khóa 2027-2029)",
     ""
    ],
    [
     "Erasmus Mundus ECTPLUS ONE HEALTH: EMJM ENVIRONMENTAL CONTAMINATION AND TOXICOLOGY + ONE HEALTH (5d8364cf)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 01/03/2027",
     "15/01/2027 (bước 1, xét điều kiện), hạn nộp đơn vào trường; 01/03/2027 (bước 2A, đơn học bổng)",
     ""
    ],
    [
     "Erasmus Mundus EMCL-25: European Master's in Clinical Linguistics 25 (e1a9247a)",
     "chưa có hạn",
-    "chưa có hạn",
+    "đã đóng 01/12/2026",
     "01/12/2026 (khóa 2027-2029)",
     ""
    ],
    [
     "Erasmus Mundus EMOTION: European Master of Science in Skin Health and Care (fe63b929)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 31/01/2027",
     "31/01/2027 (đợt 1, có học bổng)",
     ""
    ],
    [
     "Erasmus Mundus IMARC: International Master's in Advanced Research in Criminology (ccc5b49a)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 15/03/2027",
     "15/03/2027 (học bổng Erasmus Mundus, nhận đơn từ 01/02/2027)",
     ""
    ],
    [
     "Erasmus Mundus IMAgein: International Master degree on the biology of Ageing (8a80a01a)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 06/03/2027",
     "06/03/2027 (nhận đơn từ 06/01/2027)",
     ""
    ],
@@ -353,98 +367,98 @@
    [
     "Erasmus Mundus IPCVai: Image Processing and Computer Vision ai (c787f1cf)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 02/02/2027",
     "02/02/2027 (học bổng Erasmus Mundus)",
     ""
    ],
    [
     "Erasmus Mundus LIVE_Innov: Leading International Vaccinology Education for Innovation (a6c4127c)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 20/01/2027",
     "20/01/2027 (khóa 2027-2029)",
     ""
    ],
    [
     "Erasmus Mundus MAIA: EMJMD in Medical Image Analysis (caeaeb87)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 19/02/2027",
     "19/02/2027 (học bổng Erasmus Mundus)",
     ""
    ],
    [
     "Erasmus Mundus MAiSI: Erasmus Mundus Joint Master Degree in Sports Ethics and Integrity (928b5cce)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 01/02/2027",
     "01/02/2027 (học bổng Erasmus Mundus)",
     ""
    ],
    [
     "Erasmus Mundus MemBioMed: From Membrane Biology to Neuroscience and Experimental Medicine (54f1bbaa)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 28/02/2027",
     "28/02/2027 (ứng viên ngoài nhóm nước chương trình, có Việt Nam)",
     ""
    ],
    [
     "Erasmus Mundus Neurasmus: Erasmus Mundus Joint Master Programme in Neuroscience (ab41d989)",
     "chưa có hạn",
-    "chưa có hạn",
+    "kỳ gần nhất đã đóng",
     "trang ghi kỳ này đã đóng",
     ""
    ],
    [
     "Erasmus Mundus RESOUND: RESOUND - Joint Master of Arts in Sound Design for Media Arts (6a636c63)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 12/01/2027",
     "12/01/2027",
     ""
    ],
    [
     "Erasmus Mundus SSI2: Joint International Master in Semiconductor ChipS Integration and Innovation (8241c4fc)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 10/01/2027",
     "10/01/2027 (học bổng Erasmus Mundus và người ngoài EU/EEA)",
     ""
    ],
    [
     "Erasmus Mundus WOCC: International Master in Contemporary Challenges in the World of Work (8a0fe87a)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 21/03/2027",
     "21/03/2027 (năm học 2027-2028)",
     ""
    ],
    [
     "Erasmus Mundus sosMER: sustainable ocean services and Marine EnviRonment (f54b0988)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 21/03/2027",
     "20/02/2027 (bước 1, xét điều kiện, mở từ 10/01/2027), hạn nộp đơn vào trường; 21/03/2027 (bước 2A, đơn học bổng)",
     ""
    ],
    [
     "Học bổng Fujii International cho du học sinh châu Á (e8a4415a)",
     "chưa có hạn",
-    "chưa có hạn",
+    "đã đóng 30/10/2026",
     "30/10/2026 (nộp qua trường ở Nhật)",
     "Chủ dự án từng duyệt giá trị cũ, chờ xác nhận"
    ],
    [
     "Học bổng Iizuka Takeshi cho du học sinh tại Tochigi (0ec39bc9)",
     "chưa có hạn",
-    "chưa có hạn",
+    "kỳ gần nhất đã đóng",
     "13/10/2026",
     ""
    ],
    [
     "Học bổng Mitsubishi UFJ cho sinh viên Trường ĐH Khoa học Tự nhiên TP.HCM (bd8cbfc3)",
     "chưa có hạn",
-    "chưa có hạn",
-    "trang ghi kỳ này đã đóng; Trang ghi hạn 04/11/2025 cho năm học 2026-2027, có thể gõ nhầm năm",
+    "kỳ gần nhất đã đóng",
+    "trang ghi kỳ này đã đóng; Hạn ghi trên thông báo của trường đã qua; năm ghi trên trang có thể gõ nhầm",
     ""
    ],
    [
     "Học bổng Nitori cho du học sinh tại Nhật (2e572f8f)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 20/04/2027",
     "20/04/2027 (mở đăng ký từ 17/02/2027)",
     "Chủ dự án từng duyệt giá trị cũ, chờ xác nhận"
    ],
@@ -458,14 +472,14 @@
    [
     "IUJ Nakayama 90, 70, 50, 30 (7cc82c43)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 14/04/2027",
     "11/02/2027 (xin cùng đơn nhập học tháng 9/2027, đợt 2); 14/04/2027 (xin cùng đơn nhập học tháng 9/2027, đợt 3)",
     ""
    ],
    [
     "IUJ Nakayama Premium Scholarship (8b94cae1)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 14/04/2027",
     "11/02/2027 (xin cùng đơn nhập học tháng 9/2027, đợt 2); 14/04/2027 (xin cùng đơn nhập học tháng 9/2027, đợt 3)",
     ""
    ],
@@ -479,63 +493,63 @@
    [
     "Malaysia International Scholarship (MIS) (4cc3be27)",
     "chưa có hạn",
-    "chưa có hạn",
+    "kỳ gần nhất đã đóng",
     "trang ghi kỳ này đã đóng",
     ""
    ],
    [
     "Sophia University New Student Scholarship (e2f0d4fb)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 07/04/2027",
     "07/04/2027 (nhập học mùa thu 2027, nhận đơn từ 10/03/2027)",
     "Chủ dự án từng duyệt giá trị cũ, chờ xác nhận"
    ],
    [
     "Stirling GREAT Scholarship Vietnam (e55a87ee)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 01/05/2027",
     "01/05/2027 (nhập học tháng 9/2027 hoặc tháng 1/2028)",
     ""
    ],
    [
     "University of Oregon Division of Global Engagement Endowed Scholarships (7037d301)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 01/02/2027",
     "01/02/2027 (một đơn chung cho các học bổng); Sinh viên mới phải nộp hồ sơ nhập học trước 15/1, hạn nộp đơn vào trường",
     ""
    ],
    [
     "University of Oregon ICSP Tuition Scholarship (13b101ff)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 01/02/2027",
     "01/02/2027; Sinh viên mới phải nộp hồ sơ nhập học trước 15/1, hạn nộp đơn vào trường",
     ""
    ],
    [
     "University of Oxford Scholarships 2027 for International Students (Fully Funded) (31e9f0cf)",
     "đã đóng 07/10/2026",
-    "đã đóng 07/10/2026",
+    "chưa có hạn",
     "Theo từng khóa học: hạn tháng 12 hoặc tháng 1, xem trang của khóa",
     "Chủ dự án từng duyệt giá trị cũ, chờ xác nhận"
    ],
    [
     "University of Richmond – học bổng thành tích cho sinh viên quốc tế (ae0e451f)",
     "chưa có hạn",
-    "chưa có hạn",
+    "còn mở tới 01/01/2027",
     "01/12/2026 (Richmond Scholars); 01/01/2027 (Presidential Scholarship và các suất còn lại)",
     ""
    ],
    [
     "University of Tokyo Fellowship (GSFS) (609e243b)",
     "chưa có hạn",
-    "chưa có hạn",
+    "đã đóng 17/11/2026",
     "17/11/2026 (tiến sĩ, nhập học 2027 hoặc tháng 4/2028)",
     ""
    ],
    [
     "Vanderbilt Signature Scholarships (Ingram, Cornelius Vanderbilt) (023aebcc)",
     "chưa có hạn",
-    "chưa có hạn",
+    "đã đóng 01/12/2026",
     "01/12/2026 (tân sinh viên mùa thu 2027)",
     "Chủ dự án từng duyệt giá trị cũ, chờ xác nhận"
    ]
@@ -604,7 +618,7 @@
    ]
   ],
   "bullets": [
-   "Số test tự động của chatbot tăng từ 1.331 ở bản ccdc8bd lên 1.665 ở bản đã khóa (720feb1). Express có 524 test và giao diện có 366 test, không đổi từ bản 479eb58.",
+   "Số test tự động của chatbot tăng từ 1.331 ở bản ccdc8bd lên 1.674 ở bản f90cd95 (1.665 ở bản khóa code 720feb1; 9 test thêm là của phần dữ liệu và script đo). Express có 524 test và giao diện có 366 test, không đổi từ bản 479eb58.",
    "Phần kiểm thử độc lập chưa làm được: câu trả lời của model thật và tìm theo nghĩa (máy chủ kiểm không có bge-m3, không gọi Groq), nên hai phần này chỉ dựa vào số đo ở mục 3."
   ]
  },
@@ -618,6 +632,7 @@
   "title": "10. Phần còn thiếu và giới hạn đã biết",
   "intro": [],
   "bullets": [
+   "Tiêu chí 8 chưa thử trên máy thật, độ trễ đầu cuối khi máy rảnh cũng chưa đo: hai việc này nằm ngoài danh sách đã chốt lúc 04:14 và cần chuyển cổng 8002 sang bản v2, việc phải hỏi chủ dự án trước.",
    "Lỗi nhẹ đã biết, chưa sửa vì không làm sai hạn, tình trạng, số đếm hay an toàn: một số câu đúng về nộp hồ sơ và dấu hiệu lừa đảo do người kiểm tự viết bị lớp chặn đầu ra bỏ (chưa gặp trong câu trả lời thật); \"Mình có bằng thạc sĩ, có học bổng nào?\" được hiểu là tìm học bổng bậc thạc sĩ; hỏi hạn từ tháng 6 tới tháng 11/2027 thì dòng của Stirling và Westminster chỉ hiện 3 mốc gần nhất; năm học bổng có ngày không kèm năm trong nguồn bị bỏ ngày (ví dụ Göttingen 15/11); danh sách tối đa 10 dòng nên có câu nói 2 học bổng đã hết hạn mà chỉ kể 1; model chỉ gửi khoảng trắng thì người dùng chỉ thấy câu mở đầu; dòng của VUFP ghi các hạn nộp đơn vào trường đã qua trong khi mốc 01/12/2026 chỉ là hạn khuyên nộp; gửi câu hỏi khi hội thoại chưa tải xong thì câu hỏi hiện hai lần.",
    "Câu hỏi bằng tiếng Anh về danh sách vẫn có lúc được trả lời bằng tiếng Việt (câu thăm dò p40).",
    "32 học bổng chỉ có nguồn là trang tổng hợp nên câu trả lời không kèm link trang chính thức.",
