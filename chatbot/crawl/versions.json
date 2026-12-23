@@ -8,10 +8,19 @@
   "chunksSha256": "4d525c725081e5c9b3c985e7ca367b18962753a543a0f8b36eb2b999cd69761a",
   "collection": "scholarsgo"
  },
- "v2": {
+ "v2Lan1": {
   "frozenAt": "2026-12-23T21:37:20+00:00",
   "scholarships": 382,
   "scholarshipsSha256": "3eeb1e14c03aafc9463f67daa80ed5797fef7a5eddc650afe0f9322a7b956ed5",
+  "chunks": 730,
+  "indexedScholarships": 309,
+  "chunksSha256": "6e6586dfad99d05c2f08e9d81864656e31df016d0d23bc0d8687d30b582f38c2",
+  "collection": "scholarsgo_v2"
+ },
+ "v2": {
+  "frozenAt": "2026-12-23T22:14:51+00:00",
+  "scholarships": 382,
+  "scholarshipsSha256": "545b4079d429a07d6129379ee1a08cb86921dbf46257e2647bdf6c6be1b6cd00",
   "chunks": 730,
   "indexedScholarships": 309,
   "chunksSha256": "6e6586dfad99d05c2f08e9d81864656e31df016d0d23bc0d8687d30b582f38c2",

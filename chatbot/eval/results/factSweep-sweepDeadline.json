@@ -4,9 +4,6 @@
  "covered": 270,
  "coveredShare": 0.9854,
  "wrong": {
-  "deadline-4705c10f": [
-   "3/2024"
-  ],
   "deadline-bd8cbfc3": [
    "người đọc thấy sai"
   ]
@@ -27,6 +24,7 @@
  },
  "otherDates": {
   "deadline-4705c10f": [
+   "3/2024",
    "4/2024",
    "9/2024"
   ]
