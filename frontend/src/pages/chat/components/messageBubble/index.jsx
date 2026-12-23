@@ -1,4 +1,5 @@
 import { InformationCircleIcon } from '@heroicons/react/20/solid';
+import { useId } from 'react';
 
 import MessageText from '~/pages/chat/components/messageText';
 import SourceList from '~/pages/chat/components/sourceList';
@@ -17,6 +18,14 @@ function BasicModeLabel({ reason }) {
 /** Một tin nhắn. `progress` (lượt đang chạy) hiện dưới chữ đang nối dần. */
 export default function MessageBubble({ message, progress }) {
   const isUser = message.role === 'user';
+  const baseId = useId();
+  const getSourceId = (number) => `${baseId}-source-${number}`;
+
+  const showSource = (number) => {
+    const card = document.getElementById(getSourceId(number));
+    card?.scrollIntoView({ block: 'nearest' });
+    card?.focus({ preventScroll: true });
+  };
 
   return (
     <li className={cn('flex min-w-0', isUser ? 'justify-end' : 'justify-start')}>
@@ -28,12 +37,12 @@ export default function MessageBubble({ message, progress }) {
       >
         <span className="sr-only">{isUser ? 'Bạn hỏi:' : 'Trợ lý trả lời:'}</span>
         {message.mode === 'basic' && <BasicModeLabel reason={message.basicReason} />}
-        {message.content && <MessageText text={message.content} />}
+        {message.content && <MessageText text={message.content} sources={isUser ? undefined : message.sources} onCite={showSource} />}
         {progress}
         {message.incomplete && (
           <p className="mt-2 text-label text-soon-fg">Câu trả lời bị ngắt giữa chừng, có thể chưa đầy đủ.</p>
         )}
-        {!isUser && <SourceList sources={message.sources} />}
+        {!isUser && <SourceList sources={message.sources} content={message.content} getSourceId={getSourceId} />}
       </div>
     </li>
   );

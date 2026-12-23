@@ -13,7 +13,7 @@ const BASIC_ANSWER =
   'Đây là câu trả lời minh họa ở chế độ cơ bản của bản demo (tra cứu có sẵn, không gửi câu hỏi cho AI). ' +
   'Bạn có thể xem danh sách học bổng ở trang chủ, hoặc bật trợ lý AI để có câu trả lời kèm nguồn.';
 const SOURCES = [
-  { n: 1, title: 'Chevening Scholarship', url: '/scholarships/chevening-scholarship', updatedAt: '2026-12-01', kind: 'scholarship', scholarshipId: 'd1' },
+  { n: 1, title: 'Chevening Scholarship', url: '/scholarships/chevening-scholarship', updatedAt: '2026-12-01', kind: 'scholarship', scholarshipId: 'd1', officialUrl: 'https://www.chevening.org/' },
   { n: 2, title: 'Cẩm nang IELTS › Chuẩn bị', url: 'https://example.org/handbook/ielts', updatedAt: null, kind: 'handbook', scholarshipId: null },
 ];
 const STEP_MS = 250;

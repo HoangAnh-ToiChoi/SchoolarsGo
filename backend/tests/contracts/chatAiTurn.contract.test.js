@@ -226,6 +226,8 @@ test('nguồn từ laptop được lọc: bỏ url javascript:, kind lạ; error
     { n: 2, title: 'x', url: 'javascript:alert(1)', kind: 'scholarship' },
     { n: 3, title: 'y', url: 'https://ok.example/a', kind: 'lạ' },
     { n: 4, title: 'z'.repeat(500), url: 'https://ok.example/b', kind: 'handbook', extra: 'bỏ' },
+    { n: 5, title: 't', url: '/scholarships/a', kind: 'scholarship', officialUrl: 'https://uni.example/award' },
+    { n: 6, title: 't', url: '/scholarships/b', kind: 'scholarship', officialUrl: 'javascript:alert(1)' },
   ];
   fakeChatbot([['token', 'A'], ['sources', dirty], ['error', { code: '<b>X</b>', message: '<script>' }], ['done', { intent: 'rag' }]]);
   const stream = fakeStream();
@@ -233,7 +235,8 @@ test('nguồn từ laptop được lọc: bỏ url javascript:, kind lạ; error
   await chatAiTurnService.run(TURN, stream, { silenceMs: 1000 });
 
   const sources = stream.sent.find(([event]) => event === 'sources')[1];
-  assert.deepEqual(sources.map(source => source.n), [1, 4]);
+  assert.deepEqual(sources.map(source => source.n), [1, 4, 5, 6]);
+  assert.deepEqual(sources.map(source => source.officialUrl), [undefined, undefined, 'https://uni.example/award', undefined]);
   assert.equal(sources[1].title.length, 200);
   assert.equal('extra' in sources[1], false);
   assert.deepEqual(saved[0].sources, sources);
