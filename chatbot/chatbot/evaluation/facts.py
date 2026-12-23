@@ -8,6 +8,8 @@ cách tình cờ, nên đọc cùng điểm của giám khảo.
 import re
 from datetime import date
 
+from chatbot.enrich.normalize import gpa_on_four
+
 COVERAGE = {
     "Full": ("toàn phần", "full"),
     "Partial": ("bán phần", "partial"),
@@ -18,11 +20,18 @@ DAY = re.compile(r"\b(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4})\b")
 ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 VI_DAY = re.compile(r"(\d{1,2})\s*tháng\s*(\d{1,2})(?:\s*năm|,)?\s*(\d{4})")
 NUMBER = re.compile(r"(?<![\d.,/])\d(?:[.,]\d+)?(?![\d/]|[.,]\d)")
+# "8/10", "75/100": trang nguồn ghi thang khác, `facts` thì đã quy về thang 4
+SCORE = re.compile(r"(?<![\d/])(\d+(?:[.,]\d+)?) ?/ ?(\d+(?:[.,]\d+)?)(?![\d/])")
 
 
 def dates_in(text: str) -> set[tuple[int, int, int]]:
     found = {(int(y), int(m), int(d)) for pattern in (DAY, VI_DAY) for d, m, y in pattern.findall(text)}
     return found | {(int(y), int(m), int(d)) for y, m, d in ISO.findall(text)}
+
+
+def _on_four(found: re.Match) -> str:
+    score, scale = (float(part.replace(",", ".")) for part in found.groups())
+    return f" {gpa_on_four(score, scale) or ''} "
 
 
 def has_value(answer: str, field: str, value) -> bool:
@@ -32,6 +41,8 @@ def has_value(answer: str, field: str, value) -> bool:
         return (wanted.year, wanted.month, wanted.day) in dates_in(text)
     if field == "coverage":
         return any(word in text for word in COVERAGE.get(value, (value.lower(),)))
+    if field == "min_gpa":
+        text = SCORE.sub(_on_four, text)
     # "3.5/4.0": thang điểm đứng sau dấu gạch chéo không phải giá trị
     numbers = {float(n.replace(",", ".")) for n in NUMBER.findall(re.sub(r"/\s*4(?:[.,]0+)?\b", " ", text))}
     return float(value) in numbers

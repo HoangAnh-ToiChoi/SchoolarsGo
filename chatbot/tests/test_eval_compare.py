@@ -45,6 +45,10 @@ def test_bootstrap_is_reproducible():
         # Thang điểm và ngày tháng không được tính là giá trị
         ("GPA 3.5/4.0", "min_gpa", 4, False),
         ("Hạn 6/1/2027", "min_ielts", 6, False),
+        # Trang nguồn ghi thang 10, thang 100, còn `facts` đã quy về thang 4
+        ("GPA tối thiểu 8/10", "min_gpa", 3.2, True),
+        ("phải trên 75/100", "min_gpa", 3.0, True),
+        ("Hạn 03/01/2027, GPA 7.5/10", "min_gpa", 3.2, False),
         ("học bổng toàn phần", "coverage", "Full", True),
     ],
 )
