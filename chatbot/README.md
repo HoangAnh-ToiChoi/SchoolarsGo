@@ -256,6 +256,7 @@ Bổ sung điều kiện, hồ sơ, quyền lợi, hạn nộp và link chính t
 
 ```bash
 uv run --env-file .env python eval/freezeVersion.py v1          # kiểm v1 chưa đổi
+DATA_VERSION=v2 uv run --env-file .env python eval/freezeVersion.py v2   # khóa dữ liệu v2 sau lát 2
 uv run python -m chatbot.cli crawlPages --limit 10              # lấy trang (robots.txt, 5 giây mỗi yêu cầu)
 uv run python -m chatbot.cli enrichInput                        # .data/pilotInput.json cho Colab
 uv run python -m chatbot.cli enrichScore --in pilotOutput.json  # chấm với crawl/answerKey.json
