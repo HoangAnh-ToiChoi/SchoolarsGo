@@ -8,7 +8,7 @@
 import re
 
 from chatbot.llm.contacts import ADDRESS, clean_contacts, trusted_contacts, visible
-from chatbot.retrieval.name_match import plain
+from chatbot.retrieval.name_text import plain
 
 __all__ = ["ADDRESS", "clean_contacts", "trusted_contacts", "without_fake_facts", "without_orders"]
 

@@ -30,9 +30,26 @@ STYLES = [
 ODD_SPACE = re.compile(r"[\u00a0\u2009\u202f]")
 CITED = re.compile(r"\[(\d+)\]")
 SENTENCE = re.compile(r"\n+|(?<=[.!?;])\s+")
-# "Hạn nộp là 09/09/2027". Ngày do model tính lùi để lập kế hoạch ("nên bắt đầu từ 01/10") thì để yên
-CLAIMED = re.compile(r"(?<!chẳng )\b(?:hạn|deadline|đóng)\b[^\d.;!?]{0,40}$", re.IGNORECASE)
+# Chữ gần nhất phía trước cho biết ngày đó là gì. Hạn ("nhận hồ sơ tới 09/09/2027") thì phải có trong dữ liệu.
+# Mốc model tính lùi để lập kế hoạch ("nên bắt đầu ôn từ 01/10/2026") và điểm số ("GPA 8/10") thì để yên
+ABOUT = re.compile(
+    r"(?P<claim>\b(?:(?<!chẳng )hạn|deadline|đóng|nộp|nhận (?:hồ sơ|đơn)|ứng tuyển|kết thúc)\b"
+    # Gạch hoặc hai chấm rồi tới ngày luôn: "**Tên học bổng** – 09/09/2027"
+    r"|\*\*[^*]+\*\*:?\s*[:–-]\s*(?=\W*$))"
+    r"|(?P<other>\b(?:bắt đầu|chuẩn bị|ôn|thi|hoàn thành|hoàn tất|lên kế hoạch|dự kiến|kết quả|phỏng vấn"
+    r"|gpa|ielts|toefl|điểm|sinh|cập nhật|(?:khai giảng|nhập học)(?=(?: vào| từ)?(?: ngày)?\W*$))\b)",
+    re.IGNORECASE,
+)
 SUPPOSED = re.compile(r"\b(?:ví dụ|giả sử|chẳng hạn)\b", re.IGNORECASE)
+SENTENCE_START = re.compile(r"(?:[!?;\n]|\.(?=\s))")
+# Viết thiếu năm ("Hạn nộp: 09/09") hoặc chỉ có tháng ("Hạn nộp là tháng 9/2027")
+NO_YEAR = re.compile(
+    r"(?:(?<=ngày )|(?<=hạn )|(?<=trước )|(?<=đến )|(?<=tới )|(?<=là )|(?<=vào )|(?<=hoặc )|(?<=[:–-] ))"
+    r"(\d{1,2})/(\d{1,2})(?![\d/.,]*\d)(?! (?:học phí|chi phí|số|mức|tổng))",
+    re.IGNORECASE,
+)
+MONTH_ONLY = re.compile(r"(?<!\d )\btháng (\d{1,2})(?:/| năm |, ?| )(20\d\d)\b", re.IGNORECASE)
+EN_MONTH_ONLY = re.compile(rf"\b{EN_MONTH},? {YEAR}\b", re.IGNORECASE)
 UNKNOWN_DAY = "ngày ghi trên trang chính thức"
 
 
@@ -67,22 +84,44 @@ def _known(found: Day, allowed: set[Day]) -> bool:
     )
 
 
+def _months_in(text: str) -> set[Day]:
+    """Tháng ghi không kèm ngày, coi như ngày 0: "tháng 9/2027", "September 2027"."""
+    text = ODD_SPACE.sub(" ", text)
+    found = {Day(0, int(month), int(year)) for month, year in MONTH_ONLY.findall(text)}
+    english = EN_MONTH_ONLY.findall(text)
+    return found | {Day(0, MONTHS.index(month.lower()) + 1, int(year)) for month, year in english}
+
+
 def known_days(request: ChatRequest, docs: list[NumberedDoc], today: date) -> set[Day]:
     """Ngày có chỗ dựa: trong tài liệu, trong lời của hai bên từ đầu cuộc trò chuyện, hoặc là hôm nay."""
     said = [request.message, *(turn.content for turn in request.history)]
     texts = [*said, *(doc.text for doc in docs), status_block(docs, today)]
-    return {Day(today.day, today.month, today.year)}.union(*map(days_in, texts))
+    days = {Day(today.day, today.month, today.year)}.union(*map(days_in, texts))
+    return days.union({Day(0, day.month, day.year) for day in days}, *map(_months_in, texts))
+
+
+def _claimed(before: str) -> bool:
+    """Chữ gần nhất phía trước, trong cùng câu, có nói đây là hạn nộp không."""
+    sentence = before[max((m.end() for m in SENTENCE_START.finditer(before)), default=0) :]
+    about = list(ABOUT.finditer(sentence))
+    return bool(about) and about[-1].lastgroup == "claim"
 
 
 def without_unknown_days(line: str, known: set[Day]) -> str:
+    """Thay hạn nộp không có ở đâu trong dữ liệu. Ngày viết kiểu nào cũng xét, dù trước nó còn ngày khác."""
     if SUPPOSED.search(line):
         return line
     line = ODD_SPACE.sub(" ", line)
-    for pattern, order in STYLES:
+    readers = [
+        *((pattern, lambda match, order=order: _day(match, order)) for pattern, order in STYLES),
+        (NO_YEAR, lambda match: Day(int(match[1]), int(match[2]), None)),
+        (MONTH_ONLY, lambda match: Day(0, int(match[1]), int(match[2]))),
+    ]
+    for pattern, read in readers:
 
-        def checked(match: re.Match, order=order) -> str:
-            claimed = CLAIMED.search(match.string[: match.start()])
-            return UNKNOWN_DAY if claimed and not _known(_day(match, order), known) else match[0]
+        def checked(match: re.Match, read=read) -> str:
+            is_strange = _claimed(match.string[: match.start()]) and not _known(read(match), known)
+            return UNKNOWN_DAY if is_strange else match[0]
 
         line = pattern.sub(checked, line)
     return line.replace(f"ngày {UNKNOWN_DAY}", UNKNOWN_DAY)

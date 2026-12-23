@@ -4,7 +4,9 @@ import pytest
 
 from chatbot.llm.answer import make_complete
 from chatbot.llm.answer_fixes import fix_line, vietnamese_numbers
-from chatbot.schemas.chat import ChatRequest, NumberedDoc, ScholarshipFacts
+from chatbot.llm.prompt import GUIDE_ONLY, answer_messages, strange_names
+from chatbot.schemas.chat import ChatRequest, ListTotals, NumberedDoc, ScholarshipFacts
+from tests.conftest import TODAY
 
 
 def source(n: int, title: str, link: str | None = None, named: bool = False) -> NumberedDoc:
@@ -39,9 +41,27 @@ def test_vietnamese_numbers(line, expected):
         # Hai tên trong một dòng thì không đoán được ý nào của ai
         ("Vela Research Award và Alba Scholarship", "Vela Research Award và Alba Scholarship"),
         ("Hạn là 15/01 [7].", "Hạn là 15/01."),
+        # Ghi nhầm số của học bổng khác, kể cả khi chỉ in đậm tên rút gọn
+        ("- **Alba Scholarship**: hạn 15/01 [1]", "- **Alba Scholarship**: hạn 15/01 [2]"),
+        ("- **Vela Research**: hạn 15/01 [2]", "- **Vela Research**: hạn 15/01 [1]"),
+        ("- **IELTS**: 6.5 [2]", "- **IELTS**: 6.5 [2]"),
     ],
 )
 def test_citations_point_at_real_sources(line, expected):
+    assert fix_line(line, [VELA, ALBA]) == expected
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("> - Hạn 15/01 [2]", "- Hạn 15/01 [2]"),
+        ("Alba: chưa rõ hạn nộp – chưa rõ hạn nộp [2]", "Alba: chưa rõ hạn nộp [2]"),
+        ("Xem trang chính thức để biết hạn: trang chính thức. [2]", "Xem trang chính thức để biết hạn. [2]"),
+        # Hai vế khác nhau thì giữ
+        ("Hạn 15/01/2027 – hạn 15/02/2027 [2]", "Hạn 15/01/2027 – hạn 15/02/2027 [2]"),
+    ],
+)
+def test_repeated_and_leftover_words_are_dropped(line, expected):
     assert fix_line(line, [VELA, ALBA]) == expected
 
 
@@ -76,3 +96,45 @@ async def test_unknown_links_and_repeated_citations_are_cleaned_in_whole_lines()
     assert "".join(tokens) == "Nộp tại trang chính thức (https://vela.example/award) [1]\nXem thêm."
     # Vẫn đi từng chữ, dấu xuống dòng giữ nguyên
     assert tokens[0] == "Nộp " and tokens[-2:] == ["Xem ", "thêm."]
+
+
+@pytest.mark.anyio
+async def test_line_that_only_repeats_a_link_is_dropped():
+    tokens = await answer(
+        "Xem https://vela.example/award [1].\nLink: https://vela.example/award/ [1]\nHết.", message="Vela?"
+    )
+    assert "".join(tokens) == "Xem https://vela.example/award [1].\nHết."
+
+
+@pytest.mark.anyio
+async def test_link_keeps_plain_hyphens():
+    tokens = await answer("Xem https://vela.example/award\u2011one [1].", message="Vela?")
+    assert "".join(tokens) == "Xem https://vela.example/award-one [1]."
+
+
+LISTED = [
+    source(n, f"Fund{n} Award").model_copy(update={"totals": ListTotals(open=3, undated=1)})
+    for n in (1, 2, 3)
+]
+LEAD = "Mình tìm thấy 3 học bổng khớp với câu hỏi: 2 còn hạn nộp và 1 chưa rõ hạn nộp."
+
+
+@pytest.mark.anyio
+async def test_list_answer_starts_with_the_line_made_by_code():
+    items = "- **Fund1 Award** [1]\n- **Fund2 Award** [2]\n- **Fund3 Award** [3]"
+    # Model viết thêm câu mở đầu của nó thì bỏ
+    for said in (items, f"Dữ liệu chưa ghi.\n\n{items}"):
+        assert "".join(await answer(said, docs=LISTED, message="Có học bổng nào?")) == f"{LEAD}\n\n{items}"
+    # Trả lời bằng một câu, không kể dòng nào: giữ nguyên chữ của model
+    plain = "".join(await answer("Có, bạn nộp được.", docs=LISTED, message="Có học bổng nào?"))
+    assert plain == f"{LEAD}\n\nCó, bạn nộp được."
+
+
+def test_hints_name_what_no_document_mentions():
+    prompt = answer_messages(ChatRequest(message="Học bổng mext và Vela hạn khi nào?"), [VELA], TODAY)
+    assert "Không tài liệu nào ở trên nhắc tới: mext." in prompt[-1]["content"]
+    assert strange_names("Học bổng ZORBEX ở Japan cần IELTS bao nhiêu?", [VELA]) == ["ZORBEX"]
+    # Gõ không dấu thì chữ nào cũng không dấu: chỉ tính chữ viết hoa
+    assert strange_names("hoc bong vela can gi", [VELA]) == []
+    guide = VELA.model_copy(update={"kind": "handbook"})
+    assert GUIDE_ONLY in answer_messages(ChatRequest(message="Viết bài luận?"), [guide], TODAY)[-1]["content"]

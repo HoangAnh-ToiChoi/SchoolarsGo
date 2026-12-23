@@ -8,7 +8,7 @@ import re
 import unicodedata
 from collections.abc import Iterable
 
-from chatbot.retrieval.name_match import plain
+from chatbot.retrieval.name_text import plain
 from chatbot.schemas.chat import Doc
 
 URL_CHAR = r"[^\s<>\"'()\[\]{}“”‘’«»|\\`…]"
@@ -99,9 +99,10 @@ REPLACED = {
 
 
 def visible(text: str) -> str:
-    """Bỏ ký tự vô hình, đưa dấu cách lạ về dấu cách thường: mắt không thấy khác nhưng biểu thức thì trượt."""
+    """Bỏ ký tự vô hình, đưa dấu cách và gạch nối lạ về loại thường: mắt không thấy khác nhưng biểu thức thì
+    trượt, và link có gạch nối lạ thì bấm không tới."""
     kinds = {"Cf": "", "Zs": " "}
-    text = unicodedata.normalize("NFC", text)
+    text = re.sub("[\u2010\u2011]", "-", unicodedata.normalize("NFC", text))
     return "".join(kinds.get(unicodedata.category(char), char) for char in text)
 
 

@@ -5,8 +5,9 @@ from datetime import date, datetime
 import pytest
 
 from chatbot.data.sync_db import sync_rows
-from chatbot.llm.answer import closed_note, rest_note
+from chatbot.llm.answer_notes import closed_note, deadline_note, link_note, rest_note
 from chatbot.llm.day_check import UNKNOWN_DAY, Day, days_in, known_days, without_unknown_days, wrong_days
+from chatbot.llm.list_opening import opening
 from chatbot.llm.prompt import answer_messages, neutral, status_block
 from chatbot.nodes.generate import number_docs, sources_of
 from chatbot.retrieval.deadlines import facts_of, make_lookup_facts, status_text, with_facts
@@ -101,7 +102,7 @@ def test_status_when_school_deadline_already_passed_or_is_today():
 
 def test_undated_milestone_shows_its_note():
     text = status_text(facts("unknown", entry(None, note="khoảng tháng 11–12/2026")), TODAY)
-    assert "chưa có hạn nộp học bổng đã kiểm" in text and "khoảng tháng 11–12/2026" in text
+    assert "chưa rõ hạn nộp học bổng" in text and "khoảng tháng 11–12/2026" in text
 
 
 def test_closed_scholarship_is_dropped_from_rag_even_if_still_indexed():
@@ -138,24 +139,37 @@ def test_status_keeps_the_coming_milestones_when_there_are_too_many():
     assert "15/01/2027, còn 23 ngày" in text and "còn 2 mốc khác" in text
 
 
-def test_list_question_tells_how_many_are_left_out():
+def test_list_answer_opens_with_the_counts_made_by_code():
     totals = ListTotals(open=27, undated=20, closed=2)
     listed = number_docs([doc(str(i), url=f"/{i}", facts=facts(), totals=totals) for i in range(10)])
-    counted = "7 học bổng còn hạn nộp, 20 học bổng chưa có hạn nộp đã kiểm, 2 học bổng đã hết hạn kỳ này"
-    assert f"Khớp điều kiện: {counted}. Ở trên có 10." in status_block(listed, TODAY)
+    lead = opening(listed)
+    counted = "7 còn hạn nộp, 20 chưa rõ hạn nộp và 2 đã hết hạn kỳ này"
+    assert lead == f"Mình tìm thấy 29 học bổng khớp với câu hỏi: {counted}." and f'"{lead}"' in status_block(
+        listed, TODAY
+    )
     # Code đếm phần còn lại theo số học bổng câu trả lời đã kể, không để model tự đếm
     three = "- A [1]\n- B [2]\n- C [3]"
-    assert f"còn 4 học bổng còn hạn nộp, {counted.split(', ', 1)[1]} cũng khớp" in rest_note(three, listed)
+    assert "Trên đây là 3 trong số 29 học bổng đó." in rest_note(f"{lead}\n\n{three}", listed)
     assert rest_note("Hạn 15/01/2027 [1].", listed) == ""
     whole = [item.model_copy(update={"totals": ListTotals(open=3)}) for item in listed[:3]]
-    assert rest_note(three, whole) == "" and "Ở trên có" not in status_block(whole, TODAY)
+    assert rest_note(three, whole) == ""
+    assert opening(whole) == "Mình tìm thấy 3 học bổng khớp với câu hỏi, đều còn hạn nộp."
+    # Không phải câu tìm danh sách
+    assert opening(number_docs([doc("a", facts=facts(), named=True)])) == ""
 
 
-def test_list_question_says_when_nothing_matches_or_nothing_is_open():
-    near = number_docs([doc("a", facts=facts(), totals=ListTotals())])
-    assert "Không có học bổng nào ghi đúng điều kiện" in status_block(near, TODAY)
-    ended = number_docs([doc("a", facts=facts("closed"), totals=ListTotals(closed=1))])
-    assert "không còn học bổng nào đang nhận hồ sơ" in status_block(ended, TODAY)
+@pytest.mark.parametrize(
+    ("totals", "expected"),
+    [
+        (ListTotals(missed="country"), "chưa thấy học bổng nào ghi rõ là học ở nước bạn hỏi"),
+        (ListTotals(missed="deadline"), "không thấy học bổng nào tới hạn trong khoảng thời gian bạn hỏi"),
+        (ListTotals(), "chưa thấy học bổng nào ghi điều kiện đúng như bạn hỏi"),
+        (ListTotals(closed=1), "không còn học bổng nào khớp với câu hỏi mà đang nhận hồ sơ, 1 học bổng"),
+        (ListTotals(open=1), "Mình tìm thấy 1 học bổng khớp với câu hỏi, còn hạn nộp."),
+    ],
+)
+def test_list_answer_says_when_nothing_matches_or_nothing_is_open(totals, expected):
+    assert expected in opening(number_docs([doc("a", facts=facts(), totals=totals)]))
 
 
 def test_answer_always_shows_when_the_asked_scholarship_closed():
@@ -164,6 +178,43 @@ def test_answer_always_shows_when_the_asked_scholarship_closed():
     assert "đã hết hạn nộp kỳ này từ ngày 07/10/2026 [1]" in closed_note("Học bổng cho 30.000 JPY [1].", docs)
     assert closed_note("Đã hết hạn ngày 07/10/2026 [1].", docs) == ""
     assert closed_note("Chưa có dữ liệu.", docs) == ""
+
+
+def test_closing_day_ignores_the_longer_european_deadline():
+    ended = facts("closed", entry("2026-12-01"), entry("2027-02-07", scope="EU/EEA/Switzerland"))
+    docs = number_docs([doc("a", facts=ended, named=True)])
+    assert "từ ngày 01/12/2026 [1]" in closed_note("Học bổng cho 30.000 JPY [1].", docs)
+
+
+def test_answer_without_the_asked_fact_points_to_the_official_page():
+    known = facts("open").model_copy(update={"officialUrl": "https://fund.example/apply"})
+    docs = number_docs([doc("a", facts=known, named=True)])
+    lacking = "Mình chưa thấy mức GPA của học bổng này trong dữ liệu, tài liệu không ghi rõ [1]."
+    assert link_note(lacking, docs) == "Bạn xem thêm ở trang chính thức: https://fund.example/apply [1]."
+    assert link_note("Học bổng yêu cầu GPA 3.0 [1].", docs) == ""
+    assert link_note(f"{lacking} Xem https://fund.example/apply", docs) == ""
+    # Câu tìm danh sách không có một trang nào là trang của câu hỏi
+    assert link_note(lacking, number_docs([doc("a", facts=known)])) == ""
+
+
+def test_missed_milestones_are_added_when_the_question_is_about_the_deadline():
+    """Sót hạn nộp đơn vào trường là hỏng cả hồ sơ, nên không để model tự nhớ."""
+    school = entry("2027-01-15", "admission", scope="LTU")
+    europe = entry("2027-03-01", scope="European applicants")
+    first = doc("a", facts=facts("open", school, entry("2027-02-01"), europe), named=True)
+    docs = number_docs([first])
+    ask, answer = "Học bổng a hạn khi nào?", "Hạn nộp là 01/02/2027 [1]."
+    added = deadline_note(ask, answer, docs, TODAY)
+    assert added == "Học bổng này còn mốc khác: hạn nộp đơn vào trường 15/01/2027 (LTU) [1]."
+    assert deadline_note(ask, "Hạn 15/01 và 01/02/2027 [1].", docs, TODAY) == ""
+    every = "hạn nộp học bổng 01/02/2027; hạn nộp đơn vào trường 15/01/2027 (LTU) [1]."
+    assert deadline_note(ask, "Xem trang chính thức [1].", docs, TODAY) == f"Các mốc cần nhớ: {every}"
+    # Không hỏi về hạn thì không chen thêm
+    assert deadline_note("Học bổng a ở Hàn Quốc muốn nộp cần gì?", answer, docs, TODAY) == ""
+    # Hai học bổng cùng được gọi tên: chỉ bổ sung cho học bổng mà câu trả lời đã nói tới hạn
+    two = number_docs([first, doc("b", url="/b", facts=facts("open", entry("2027-05-01")), named=True)])
+    both = deadline_note(ask, "a hạn 01/02/2027 [1], b thì chưa rõ [2].", two, TODAY)
+    assert "15/01/2027" in both and "[2]" not in both
 
 
 def test_deadline_for_europeans_does_not_keep_it_open_for_vietnamese():
@@ -188,9 +239,42 @@ def test_deadline_found_nowhere_is_not_shown():
     assert (
         without_unknown_days("The deadline is 9 September 2027.", known) == f"The deadline is {UNKNOWN_DAY}."
     )
-    # Ngày model tính lùi để lập kế hoạch, hoặc lấy làm ví dụ, không phải hạn nộp
-    for plan in ("Hạn 15/01/2027 nên bắt đầu từ 01/10/2026.", "Ví dụ hạn nộp là 30/10/2027 thì sao?"):
-        assert without_unknown_days(plan, known) == plan
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Hạn nộp học bổng Alba 2027 là {} [1].",
+        "Hạn nộp cho kỳ nhập học tháng 10/2027 là {}.",
+        "Hạn nộp là 15/01/2027 hoặc {}.",
+        "Bạn còn kịp, nộp trước {} nhé.",
+        "Trường nhận hồ sơ tới {} [1].",
+        "- **Alba** – {} [1]",
+        "- **Alba**: {} [1]",
+        "Hạn nộp: {}",
+    ],
+)
+@pytest.mark.parametrize("day", ["09/09/2027", "2027-09-09", "9 tháng 9", "09/09", "tháng 9/2027"])
+def test_made_up_deadline_is_replaced_however_it_is_written(line, day):
+    known = {Day(15, 1, 2027), Day(0, 10, 2027)}
+    assert without_unknown_days(line.format(day), known) == line.format(UNKNOWN_DAY)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        # Ngày model tính lùi để lập kế hoạch, hoặc lấy làm ví dụ, không phải hạn nộp
+        "Hạn 15/01/2027 nên bắt đầu từ 01/10/2026.",
+        "Ví dụ hạn nộp là 30/10/2027 thì sao?",
+        "Hạn nộp 15/01/2027, nhập học tháng 9/2027.",
+        "Sau khi nộp, phỏng vấn diễn ra tháng 3/2027.",
+        # Điểm và phân số không phải ngày tháng
+        "Hồ sơ nộp gồm GPA 8/10 và IELTS 6.5/9.",
+        "Người trúng tuyển chỉ phải nộp 1/2 học phí.",
+    ],
+)
+def test_other_days_and_scores_are_left_alone(line):
+    assert without_unknown_days(line, {Day(15, 1, 2027)}) == line
 
 
 def test_no_more_sources_than_express_keeps():
