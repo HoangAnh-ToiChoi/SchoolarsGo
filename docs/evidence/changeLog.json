@@ -1310,5 +1310,21 @@
   "trangThai": "Tạm thời",
   "nhanXet": "9 chương trình giữ ngoài v2 vì trang không chắc kỳ này còn học bổng. 17 học bổng có hạn trước 15/02/2027 đang chờ người duyệt nên chưa có trong v2. Chưa chạy eval trên bản này; chatbot vẫn phục vụ v1.",
   "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 08:58–09:01",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Đối chiếu 7 học bổng gần hạn đang chờ người duyệt",
+  "lyDo": "Hạn từ 31/12/2026 tới 15/01/2027, chờ lâu thì hết kịp",
+  "truoc": "Máy đọc ngày, chưa qua đủ phép kiểm tự động",
+  "sau": "7/7 ngày khớp trang chính thức. 4 trang ghi rõ hạn học bổng (PLANTHEALTH3, FLOODRisk, GeoTech, HumanResponse); RE_PLAY, EMMA và IDOH Next chỉ ghi hạn nộp đơn chung",
+  "soMau": "7",
+  "duLieu": "chatbot/crawl/expansion.json",
+  "thamSo": "Đọc trang bằng công cụ khác với bước trích; người kiểm là Claude",
+  "commit": "4f46049",
+  "file": "chatbot/crawl/approvedExpansion.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Vẫn ở trạng thái chờ, chỉ chủ dự án mới đổi thành đã duyệt.",
+  "phase": "dot3MoRong"
  }
 ]
