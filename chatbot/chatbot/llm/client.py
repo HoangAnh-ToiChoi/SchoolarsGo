@@ -17,6 +17,9 @@ TIMEOUT_SECONDS = 60.0
 RATE_LIMIT_RETRIES = 2
 # Tổng thời gian chờ hạn mức của một lần gọi. Dài hơn (hết lượt ngày: retry-after hàng phút) thì báo ngay
 RATE_LIMIT_MAX_WAIT_S = 10.0
+# Các model này có lúc dùng hết max_completion_tokens cho phần suy nghĩ rồi dừng, không viết chữ nào (câu dev
+# v003): gọi lại một lần với mức suy nghĩ thấp nhất
+THINKING_MODELS = ("openai/gpt-oss",)
 # https://console.groq.com/docs/spend-limits
 # Groq trả một trong hai mã khi chạm trần chi tiêu: mã sau gặp thật ngày 24/12/2026
 SPEND_BLOCKED_CODES = ("blocked_api_access", "spend_limit_reached")
@@ -105,6 +108,15 @@ class OpenAICompatibleChat:
         return retry_after
 
     async def stream(self, messages: list[Message]) -> AsyncIterator[str]:
+        visible = False
+        async for token in self._stream_once(messages, {}):
+            visible = visible or bool(token.strip())
+            yield token
+        if not visible and self._model.startswith(THINKING_MODELS):
+            async for token in self._stream_once(messages, {"reasoning_effort": "low"}):
+                yield token
+
+    async def _stream_once(self, messages: list[Message], extra: dict) -> AsyncIterator[str]:
         body = {
             "model": self._model,
             "messages": messages,
@@ -112,6 +124,7 @@ class OpenAICompatibleChat:
             "temperature": TEMPERATURE,
             "stream_options": {"include_usage": True},
             **self._options,
+            **extra,
         }
         waited = 0.0
         for attempt in range(RATE_LIMIT_RETRIES + 1):

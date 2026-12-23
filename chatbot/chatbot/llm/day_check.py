@@ -1,7 +1,9 @@
-"""Lưới kiểm ngày: ngày nào trong câu trả lời không có ở nguồn được trích thì ghi lại, chưa thay chữ.
+"""Kiểm ngày trong câu trả lời bằng code.
 
-Câu không trích nguồn nào thì so với mọi nguồn. eval/dateReader.py là bộ đọc riêng để đo, cố ý không dùng
-chung với file này.
+- Hạn nộp không có ở đâu trong dữ liệu là model tự nghĩ ra: thay chữ trước khi gửi (`without_unknown_days`).
+- Ngày có ở nguồn khác nhưng không ở nguồn được trích thì chỉ ghi lại để theo dõi (`wrong_days`).
+
+eval/dateReader.py là bộ đọc riêng để đo, cố ý không dùng chung với file này.
 """
 
 import re
@@ -9,18 +11,29 @@ from datetime import date
 from typing import Literal, NamedTuple
 
 from chatbot.llm.prompt import status_block
-from chatbot.schemas.chat import NumberedDoc
+from chatbot.schemas.chat import ChatRequest, NumberedDoc
 
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 EN_MONTH = rf"({'|'.join(MONTHS)})[a-z]*\.?"
 YEAR = r"(20\d\d)"
-DAY_FIRST = re.compile(rf"(?<![\d/])(\d{{1,2}}) ?[/.-] ?(\d{{1,2}}) ?[/.-] ?{YEAR}(?!\d)")
-YEAR_FIRST = re.compile(rf"(?<!\d){YEAR}-(\d\d)-(\d\d)(?!\d)")
-VIETNAMESE = re.compile(rf"(?<!\d)(\d{{1,2}}) tháng (\d{{1,2}})(?!\d)(?:(?: năm|,|/)? ?{YEAR})?")
-EN_DAY_FIRST = re.compile(rf"(?<!\d)(\d{{1,2}})(?:st|nd|rd|th)? {EN_MONTH}(?:,? {YEAR})?")
-EN_MONTH_FIRST = re.compile(rf"\b{EN_MONTH} (\d{{1,2}})(?:st|nd|rd|th)?(?!\d)(?:,? {YEAR})?")
+# Mỗi kiểu viết ngày kèm vị trí của ngày, tháng, năm
+STYLES = [
+    (re.compile(pattern, re.IGNORECASE), order)
+    for pattern, order in (
+        (rf"(?<![\d/])(\d{{1,2}}) ?[/.-] ?(\d{{1,2}}) ?[/.-] ?{YEAR}(?!\d)", (1, 2, 3)),
+        (rf"(?<!\d){YEAR}-(\d\d)-(\d\d)(?!\d)", (3, 2, 1)),
+        (rf"(?<!\d)(\d{{1,2}}) tháng (\d{{1,2}})(?!\d)(?:(?: năm|,|/)? ?{YEAR})?", (1, 2, 3)),
+        (rf"(?<!\d)(\d{{1,2}})(?:st|nd|rd|th)? {EN_MONTH}(?:,? {YEAR})?", (1, 2, 3)),
+        (rf"\b{EN_MONTH} (\d{{1,2}})(?:st|nd|rd|th)?(?!\d)(?:,? {YEAR})?", (2, 1, 3)),
+    )
+]
+ODD_SPACE = re.compile(r"[\u00a0\u2009\u202f]")
 CITED = re.compile(r"\[(\d+)\]")
 SENTENCE = re.compile(r"\n+|(?<=[.!?;])\s+")
+# "Hạn nộp là 09/09/2027". Ngày do model tính lùi để lập kế hoạch ("nên bắt đầu từ 01/10") thì để yên
+CLAIMED = re.compile(r"(?<!chẳng )\b(?:hạn|deadline|đóng)\b[^\d.;!?]{0,40}$", re.IGNORECASE)
+SUPPOSED = re.compile(r"\b(?:ví dụ|giả sử|chẳng hạn)\b", re.IGNORECASE)
+UNKNOWN_DAY = "ngày ghi trên trang chính thức"
 
 
 class Day(NamedTuple):
@@ -35,14 +48,15 @@ class WrongDay(NamedTuple):
     kind: Literal["otherSource", "nowhere"]
 
 
+def _day(match: re.Match, order: tuple[int, int, int]) -> Day:
+    day, month, year = (match[place] for place in order)
+    number = int(month) if month.isdigit() else MONTHS.index(month.lower()) + 1
+    return Day(int(day), number, int(year) if year else None)
+
+
 def days_in(text: str) -> set[Day]:
-    text = re.sub(r"[\u00a0\u2009\u202f]", " ", text.lower())
-    found = {(m[1], m[2], m[3]) for m in DAY_FIRST.finditer(text)}
-    found |= {(m[3], m[2], m[1]) for m in YEAR_FIRST.finditer(text)}
-    found |= {(m[1], m[2], m[3]) for m in VIETNAMESE.finditer(text)}
-    found |= {(m[1], MONTHS.index(m[2]) + 1, m[3]) for m in EN_DAY_FIRST.finditer(text)}
-    found |= {(m[2], MONTHS.index(m[1]) + 1, m[3]) for m in EN_MONTH_FIRST.finditer(text)}
-    return {Day(int(day), int(month), int(year) if year else None) for day, month, year in found}
+    text = ODD_SPACE.sub(" ", text)
+    return {_day(match, order) for pattern, order in STYLES for match in pattern.finditer(text)}
 
 
 def _known(found: Day, allowed: set[Day]) -> bool:
@@ -51,6 +65,27 @@ def _known(found: Day, allowed: set[Day]) -> bool:
         and (not found.year or not day.year or found.year == day.year)
         for day in allowed
     )
+
+
+def known_days(request: ChatRequest, docs: list[NumberedDoc], today: date) -> set[Day]:
+    """Ngày có chỗ dựa: trong tài liệu, trong lời của hai bên từ đầu cuộc trò chuyện, hoặc là hôm nay."""
+    said = [request.message, *(turn.content for turn in request.history)]
+    texts = [*said, *(doc.text for doc in docs), status_block(docs, today)]
+    return {Day(today.day, today.month, today.year)}.union(*map(days_in, texts))
+
+
+def without_unknown_days(line: str, known: set[Day]) -> str:
+    if SUPPOSED.search(line):
+        return line
+    line = ODD_SPACE.sub(" ", line)
+    for pattern, order in STYLES:
+
+        def checked(match: re.Match, order=order) -> str:
+            claimed = CLAIMED.search(match.string[: match.start()])
+            return UNKNOWN_DAY if claimed and not _known(_day(match, order), known) else match[0]
+
+        line = pattern.sub(checked, line)
+    return line.replace(f"ngày {UNKNOWN_DAY}", UNKNOWN_DAY)
 
 
 def wrong_days(answer: str, question: str, docs: list[NumberedDoc], today: date) -> list[WrongDay]:

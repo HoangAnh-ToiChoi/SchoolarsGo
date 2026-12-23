@@ -163,3 +163,20 @@ async def test_llm_options_sent_only_when_set():
     chat = OpenAICompatibleChat("http://llm/v1", "m", transport=httpx.MockTransport(handler), options=options)
     await chat.complete_json([{"role": "user", "content": "hi"}], {"type": "object"})
     assert bodies[0]["reasoning_effort"] == "low" and bodies[0]["max_completion_tokens"] == 600
+
+
+@pytest.mark.parametrize(("model", "calls"), [("openai/gpt-oss-20b", 2), ("m", 1)])
+async def test_model_that_only_thinks_is_asked_again_with_less_thinking(model, calls):
+    """gpt-oss dùng hết ngân sách token cho phần suy nghĩ thì câu trả lời trống (câu dev v003)."""
+    bodies = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        delta = {"content": "Chào"} if len(bodies) > 1 else {"reasoning": "..."}
+        return httpx.Response(200, text=f"data: {json.dumps({'choices': [{'delta': delta}]})}\n\n")
+
+    chat = OpenAICompatibleChat("http://llm/v1", model, transport=httpx.MockTransport(handler))
+    tokens = [token async for token in chat.stream([{"role": "user", "content": "hi"}])]
+    assert len(bodies) == calls and "reasoning_effort" not in bodies[0]
+    if calls == 2:
+        assert tokens == ["Chào"] and bodies[1]["reasoning_effort"] == "low"

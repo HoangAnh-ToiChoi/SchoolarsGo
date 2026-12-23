@@ -2,7 +2,7 @@ import pytest
 
 from chatbot.llm.answer import make_complete
 from chatbot.llm.citations import CitationRewriter
-from chatbot.schemas.chat import ChatRequest
+from chatbot.schemas.chat import ChatRequest, NumberedDoc
 
 pytestmark = pytest.mark.anyio
 
@@ -60,6 +60,7 @@ class FakeChat:
 
 async def test_complete_streams_rewritten_tokens():
     complete = make_complete(FakeChat(["Xem ", "<source", ' n="1">', "", " nhé"]))
-    tokens = [t async for t in complete(ChatRequest(message="x"), [])]
+    source = NumberedDoc(n=1, id="a", title="A", url="/a", kind="handbook", text="")
+    tokens = [t async for t in complete(ChatRequest(message="x"), [source])]
     assert "".join(tokens) == "Xem [1] nhé"
     assert all(tokens)

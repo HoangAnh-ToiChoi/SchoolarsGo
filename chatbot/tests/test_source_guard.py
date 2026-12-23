@@ -351,3 +351,15 @@ def test_trusted_contacts_come_from_official_page_handbook_and_question():
     book = scholarship("Thi ở https://ielts.org", kind="handbook", scholarshipId=None, facts=None)
     trusted = trusted_contacts("trang hocbong.vn có thật không", [trap, book])
     assert {"vela.edu", "ielts.org", "hocbong.vn"} <= trusted and "la.example" not in trusted
+
+
+def test_only_the_exact_application_link_written_by_code_is_trusted():
+    """Cổng nộp đơn hay nằm ở tên miền khác trang chính thức."""
+    portal = "https://nop.example/vela"
+    trusted = trusted_contacts(
+        "", [scholarship(f"{FACTS}\nLink nộp đơn: {portal}/", official="https://vela.edu")]
+    )
+    assert clean_contacts(f"Nộp ở {portal}.", trusted) == f"Nộp ở {portal}."
+    assert clean_contacts("Nộp ở https://nop.example/khac.", trusted) == f"Nộp ở {LINK}."
+    # Nằm giữa câu văn xuôi thì không phải dòng do code dựng
+    assert not trusted_contacts("", [scholarship(f"Xem Link nộp đơn: {portal}")])

@@ -85,6 +85,9 @@ OWN_PATH = frozenset(
 )
 PARTS = re.compile(r"(?:\w+://)?(?:www\.)?([^/?#]*@)?([^/?#:]*)[^/?#]*([^?#]*)", re.IGNORECASE)
 
+# Dòng do code dựng (enrich/v2rows.py). Dòng y hệt trong chữ cào đã bị without_fake_facts bỏ từ trước
+APPLY_LINK = re.compile(r"^Link nộp đơn: (\S+)$", re.MULTILINE)
+
 REPLACED = {
     "link": "trang chính thức",
     "email": "địa chỉ ghi trên trang chính thức",
@@ -136,6 +139,8 @@ def trusted_contacts(question: str, docs: Iterable[Doc]) -> set[str]:
         trusted |= contacts_in(doc.url)
         if doc.facts and doc.facts.officialUrl:
             trusted.add(site_of(doc.facts.officialUrl))
+        # Cổng nộp đơn hay nằm ở tên miền khác: chỉ tin đúng địa chỉ đó, không tin cả tên miền
+        trusted |= {link.rstrip("/") for link in APPLY_LINK.findall(doc.text)}
         if doc.kind == "handbook":
             # Cẩm nang do nhóm viết và duyệt từng bài, không phải chữ cào từ web
             trusted |= contacts_in(doc.text)
@@ -151,6 +156,8 @@ def clean_contacts(text: str, trusted: set[str]) -> str:
         if found.lastgroup != "address":
             return REPLACED[found.lastgroup]
         address = found[0].rstrip(ENDING)
+        if address.rstrip("/") in trusted:
+            return found[0]
         # "medium.com/@ten" là link, không phải email
         kind = "email" if "@" in address.split("/")[0] else "link"
         return REPLACED[kind] + found[0][len(address) :]

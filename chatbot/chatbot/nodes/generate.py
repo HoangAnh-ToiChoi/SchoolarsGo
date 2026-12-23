@@ -6,7 +6,7 @@ from langgraph.types import StreamWriter
 from chatbot.data.open_filter import vn_today
 from chatbot.graph.deps import Deps
 from chatbot.graph.state import ChatState
-from chatbot.llm.day_check import wrong_days
+from chatbot.llm.day_check import CITED, wrong_days
 from chatbot.retrieval.focus import focus
 from chatbot.schemas.chat import MAX_SOURCES_PER_TURN, Doc, NumberedDoc
 from chatbot.schemas.events import event
@@ -28,6 +28,11 @@ def number_docs(docs: list[Doc]) -> list[NumberedDoc]:
             # Express giữ tối đa chừng này thẻ: số lớn hơn thì người dùng bấm [n] không tới đâu
             numbered.append(NumberedDoc(**doc.model_dump(), n=n))
     return numbered
+
+
+def docs_behind(answer: str, docs: list[NumberedDoc]) -> list[NumberedDoc]:
+    """Không trích [n] nào thường là câu "chưa có dữ liệu": đưa thẻ học bổng khác ra thì thành nguồn giả."""
+    return docs if CITED.search(answer) else [doc for doc in docs if doc.named]
 
 
 def sources_of(docs: list[NumberedDoc]) -> list[dict]:
@@ -56,10 +61,14 @@ def make_generate_node(deps: Deps):
         async for token in deps.complete(state["request"], docs):
             parts.append(token)
             writer(event("token", token))
-        if docs:
-            writer(event("sources", sources_of(docs)))
+        answer = "".join(parts)
+        if not answer.strip():
+            # Thành sự kiện error, Express chuyển chế độ cơ bản thay vì hiện khung trống
+            raise RuntimeError("model trả lời trống")
+        if shown := docs_behind(answer, docs):
+            writer(event("sources", sources_of(shown)))
 
-        wrong = wrong_days("".join(parts), state["request"].message, docs, vn_today())
+        wrong = wrong_days(answer, state["request"].message, docs, vn_today())
         if wrong:
             # Chỉ ngày và loại lỗi, không ghi câu hỏi hay câu trả lời
             logger.warning(
