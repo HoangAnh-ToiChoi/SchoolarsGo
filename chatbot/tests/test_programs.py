@@ -190,13 +190,17 @@ def test_programs_of_through_the_sql_branch(database):
 def test_programs_follow_the_named_scholarship_unless_it_has_expired(database, sample_rows):
     question = f"Học phí các ngành của {sample_rows[0].title}?"
     load(database, page(program()))
-    named = run_tool(database, ask(question, "rag"), TODAY)
-    assert [doc.scholarshipId for doc in named] == [SCHOLARSHIP]
+
+    def pages() -> list[str]:
+        found = run_tool(database, ask(question, "rag"), TODAY)
+        return [doc.scholarshipId for doc in found if doc.kind == "programPage"]
+
+    assert pages() == [SCHOLARSHIP]
     with database() as connection:
         connection.execute(
             "UPDATE scholarships SET deadline = '2026-01-01' WHERE id::text = %s", [SCHOLARSHIP]
         )
-    assert run_tool(database, ask(question, "rag"), TODAY) == []
+    assert pages() == []
 
 
 def test_partial_list_is_announced_to_the_model(database):

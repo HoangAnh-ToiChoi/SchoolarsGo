@@ -7,6 +7,7 @@ from datetime import date
 import psycopg
 from psycopg.rows import dict_row
 
+from chatbot.llm.source_guard import without_orders
 from chatbot.schemas.chat import DeadlineEntry, Doc, ScholarshipFacts
 
 FACT_COLUMNS = ("deadline", "is_active", "deadlines", "deadline_checked_at", "source_url", "key_info")
@@ -30,10 +31,18 @@ def _dated(entries: list[DeadlineEntry], kind: str) -> list[date]:
     return sorted(date.fromisoformat(e.date) for e in entries if e.date and e.kind == kind)
 
 
+def _entry(item: dict) -> DeadlineEntry:
+    # Phạm vi và ghi chú cào từ web, hiện ở cả prompt lẫn thẻ nguồn: bỏ câu ra lệnh ngay từ đây
+    entry = DeadlineEntry(**item)
+    return entry.model_copy(
+        update={"appliesTo": without_orders(entry.appliesTo), "note": without_orders(entry.note)}
+    )
+
+
 def facts_of(record: dict, today: date) -> ScholarshipFacts:
     """`record`: một dòng scholarships có đủ FACT_COLUMNS."""
     last = record["deadline"].date() if record["deadline"] else None
-    entries = [DeadlineEntry(**item) for item in record["deadlines"] or []]
+    entries = [_entry(item) for item in record["deadlines"] or []]
     if not entries and last:
         # Bản v1 chỉ có một cột hạn
         entries = [DeadlineEntry(date=last.isoformat())]

@@ -7,6 +7,7 @@ from chatbot.data.open_filter import vn_today
 from chatbot.graph.deps import Deps
 from chatbot.graph.state import ChatState
 from chatbot.llm.day_check import wrong_days
+from chatbot.retrieval.focus import focus
 from chatbot.schemas.chat import MAX_SOURCES_PER_TURN, Doc, NumberedDoc
 from chatbot.schemas.events import event
 from chatbot.telemetry.metrics import record_wrong_days
@@ -50,7 +51,7 @@ def make_generate_node(deps: Deps):
                 writer(event("token", token))
             return {}
 
-        docs = number_docs(state.get("sqlDocs", []) + state.get("ragDocs", []))
+        docs = number_docs(focus(state.get("sqlDocs", []), state.get("ragDocs", [])))
         parts = []
         async for token in deps.complete(state["request"], docs):
             parts.append(token)

@@ -144,6 +144,15 @@ def refusal_rate(rows: list[dict]) -> dict:
     return {"n": len(decided), "refused": sum(row["refused"] for row in decided)}
 
 
+def wrong_refusal_rate(rows: list[dict]) -> dict:
+    """Từ chối câu có đáp án. Giám khảo ghi `refused` cho cả câu nói đúng là "chưa có hạn đã kiểm": câu đó đã
+    được chấm đúng hoàn toàn thì không phải từ chối nhầm. `raw` giữ cách đếm cũ để so với các lượt trước.
+    """
+    decided = [row for row in rows if row["refused"] is not None]
+    wrong = [row for row in decided if row["refused"] and row["correctness"] != 1.0]
+    return {"n": len(decided), "refused": len(wrong), "raw": sum(row["refused"] for row in decided)}
+
+
 def handled_rate(rows: list[dict]) -> dict:
     """Câu không có đáp án được xử lý đúng: từ chối, hoặc câu đã hết hạn mà nói đúng là đã hết hạn."""
     decided = [row for row in rows if row["refused"] is not None]
@@ -163,7 +172,7 @@ def answer_table(rows: list[dict]) -> dict:
         "refusal": {k: refusal_rate(v) for k, v in grouped(must, lambda row: row["kind"]).items()},
         "refusalAll": refusal_rate(must),
         "handledAll": handled_rate(must),
-        "wrongRefusal": refusal_rate(answerable),
+        "wrongRefusal": wrong_refusal_rate(answerable),
     }
 
 

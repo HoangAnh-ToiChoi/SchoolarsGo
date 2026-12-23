@@ -250,7 +250,7 @@ def test_errors_and_wrong_routes_stay_in_the_denominator(tmp_path):
     # ok = 1, oos = 1 (câu mẫu đúng chỗ); lost, broken, made = 0
     assert (answers["all"]["correctness"], answers["all"]["correctnessN"]) == (0.4, 5)
     assert answers["refusalAll"] == {"n": 2, "refused": 1}
-    assert answers["wrongRefusal"] == {"n": 3, "refused": 1}
+    assert answers["wrongRefusal"] == {"n": 3, "refused": 1, "raw": 1}
     latency = score.latency_table(store, "none")
     assert latency["errors"] == 1 and latency["parts"]["firstToken"]["n"] == 4
     assert available_variants(store) == ("none",)
@@ -320,7 +320,17 @@ def test_new_questions_without_intent_can_be_scored(tmp_path):
     # Từ chối, hoặc nói đúng là đã hết hạn, đều là xử lý đúng
     assert table["handledAll"] == {"n": 3, "handled": 2}
     assert table["all"]["intentAccuracy"] is None
-    assert table["wrongRefusal"] == {"n": 1, "refused": 1}
+    assert table["wrongRefusal"] == {"n": 1, "refused": 1, "raw": 1}
+
+
+def test_right_answer_about_missing_data_is_not_a_wrong_refusal():
+    rows = [
+        {"refused": True, "correctness": 1.0},
+        {"refused": True, "correctness": 0.5},
+        {"refused": False, "correctness": 0.0},
+        {"refused": None, "correctness": None},
+    ]
+    assert score.wrong_refusal_rate(rows) == {"n": 3, "refused": 1, "raw": 2}
 
 
 def test_judge_sees_required_points_only_when_the_question_has_them():

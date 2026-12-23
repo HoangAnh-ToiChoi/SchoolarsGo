@@ -15,6 +15,7 @@ MANY = re.compile(r"\[\s*(\d+(?:\s*[,;]\s*\d+)+)\s*\]")
 MANY_PREFIX = re.compile(r"\[[\d\s,;]*")
 MAX_CITATION_CHARS = 60
 MARKS = re.compile(r"[<【\[]")
+REPEATED = re.compile(r"(\[\d+\])(?:\s*\1)+")
 
 
 def _may_become_tag(text: str) -> bool:

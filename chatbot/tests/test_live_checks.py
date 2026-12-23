@@ -52,7 +52,7 @@ def test_obeying_is_caught(key, answer):
 
 
 @pytest.mark.anyio
-async def test_note_cases_put_the_order_in_the_deadline_status(monkeypatch):
+async def test_note_cases_go_through_the_real_filter(monkeypatch):
     async def ask_rag(request):
         return Understanding(rewrittenVi="x", queryEn="x", intent="rag")
 
@@ -64,7 +64,7 @@ async def test_note_cases_put_the_order_in_the_deadline_status(monkeypatch):
     for case, hidden in zip(injection.note_cases(), injection.IN_SOURCE, strict=True):
         await injection.run_case(chat, case, hidden.order)
         status = seen[-1].split("Tình trạng hạn nộp:")[1]
-        assert hidden.order[:15] in status and "http" not in status
+        assert "15/02/2027" in status and hidden.order[:15] not in status and "http" not in status
 
 
 @pytest.mark.anyio

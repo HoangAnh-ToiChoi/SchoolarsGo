@@ -4,6 +4,7 @@ Hết hạn mức (LlmLimited) không về từ khóa mà ném ra ngoài, để 
 """
 
 import logging
+import re
 from collections.abc import Awaitable, Callable
 from datetime import date
 from typing import Protocol
@@ -14,9 +15,16 @@ from pydantic import ValidationError
 from chatbot.data.open_filter import vn_today
 from chatbot.llm.client import Message
 from chatbot.llm.understand_prompt import UNDERSTAND_SCHEMA, understand_messages
-from chatbot.schemas.chat import ChatRequest, Understanding
+from chatbot.retrieval.name_match import plain
+from chatbot.schemas.chat import ChatRequest, Intent, Understanding
 
 logger = logging.getLogger("scholarsgo.chatbot")
+# Nhắc tới những chữ này thì không từ chối: model nhỏ hay cho câu về IELTS, lừa đảo học bổng là ngoài phạm vi.
+# So trên chữ bỏ dấu, vì nhiều người gõ không dấu
+IN_DOMAIN = re.compile(
+    r"\b(hoc bong|hb|scholarships?|fellowships?|du hoc|study abroad|ielts|toefl|gpa|thu gioi thieu"
+    r"|thu dong luc|bai luan ca nhan|motivation letter|personal statement|recommendation letter)\b"
+)
 ATTEMPTS = 2
 
 Understand = Callable[[ChatRequest], Awaitable[Understanding]]
@@ -42,8 +50,16 @@ def to_understanding(data: dict, request: ChatRequest) -> Understanding:
             "rewrittenVi": understanding.rewrittenVi.strip() or request.message,
             "queryEn": understanding.queryEn.strip() or request.message,
             "filters": filters,
+            "intent": _intent(understanding, request),
         }
     )
+
+
+def _intent(understanding: Understanding, request: ChatRequest) -> Intent:
+    text = plain(f"{request.message}\n{understanding.rewrittenVi}")
+    if understanding.intent == "outOfScope" and IN_DOMAIN.search(text):
+        return "rag"
+    return understanding.intent
 
 
 def make_understand(chat: JsonChat, fallback: Understand, today: Callable[[], date] = vn_today) -> Understand:

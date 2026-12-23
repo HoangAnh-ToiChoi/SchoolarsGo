@@ -16,6 +16,7 @@ from chatbot.llm.understand import make_understand
 from chatbot.nodes.generate import number_docs
 from chatbot.nodes.replies import GREETING_REPLY, OUT_OF_SCOPE_REPLY
 from chatbot.retrieval.deadlines import make_lookup_facts
+from chatbot.retrieval.focus import focus
 from chatbot.retrieval.rag_live import make_search_rag
 from chatbot.retrieval.rerank import KEEP
 from chatbot.retrieval.sql_tools import make_search_sql
@@ -105,7 +106,7 @@ def context_docs(retrieved: dict, scores: list[float] | None, variant: str, corp
     ids = rag_ids(retrieved["candidates"], scores, variant)
     facts = retrieved.get("facts", {})
     found = [{**corpus[doc_id], "facts": facts.get(corpus[doc_id].get("scholarshipId"))} for doc_id in ids]
-    return [Doc(**doc) for doc in retrieved["sqlDocs"] + found]
+    return focus([Doc(**doc) for doc in retrieved["sqlDocs"]], [Doc(**doc) for doc in found])
 
 
 async def generate_item(item: dict, intent: str, docs: list[Doc], chat) -> dict:

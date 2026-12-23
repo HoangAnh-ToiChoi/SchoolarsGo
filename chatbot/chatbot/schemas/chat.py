@@ -117,6 +117,8 @@ class Doc(ContractModel):
     facts: ScholarshipFacts | None = None
     # Câu tìm danh sách: tổng số học bổng khớp bộ lọc, kể cả phần không đưa vào ngữ cảnh
     matchTotal: int | None = None
+    # Học bổng được gọi đích danh trong câu hỏi: ngữ cảnh chỉ giữ học bổng này và cẩm nang
+    named: bool = False
 
 
 class NumberedDoc(Doc):
