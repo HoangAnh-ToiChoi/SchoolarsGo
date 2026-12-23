@@ -21,7 +21,8 @@ from chatbot.schemas.data import ScholarshipRow  # noqa: E402
 ROOT = HERE.parent
 FIELDS = (
     "title", "provider", "country", "university", "degree", "intake", "language", "amount", "currency",
-    "coverage", "min_gpa", "min_ielts", "deadline", "application_url", "source_url", "public_url", "is_active",
+    "coverage", "min_gpa", "min_ielts", "deadline", "application_url", "source_url", "public_url",
+    "is_active",
 )  # fmt: skip
 HEADING = re.compile(r"^(#{1,3})\s+(.+?)\s*$", re.MULTILINE)
 
