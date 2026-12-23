@@ -101,7 +101,7 @@ def expansion_evidence(doc):
     report.grid_table(doc, [
         ("Nguồn", "Bản ghi", "Có hạn từ 23/12/2026", "Ghi chú"),
         ("Chính phủ, hiệp định", "48", "13", "Một phần từ bản đăng lại và báo vì trang gốc chặn đọc máy"),
-        ("Erasmus Mundus", "95 / 200", "68", "Đủ 200 tên trong danh mục"),
+        ("Erasmus Mundus", "132 / 200", "97", "95 đã trích và kiểm, 37 mới thêm đang chờ trích. 16 chương trình khác không có học bổng kỳ 2027 hoặc không tuyển, 52 chưa kết luận"),
         ("DAAD", "26", "3", "Trang DAAD ngừng từ 17/12 nên lấy từ trang trường"),
         ("Trường đại học", "101", "27", "66 trang không ghi ngày hạn cụ thể hoặc không ghi năm"),
         ("Nhật Bản (ngoài MEXT)", "73", "7", "Quỹ, địa phương, JASSO; 4 học bổng dành cho sinh viên đang học ở Việt Nam"),
@@ -110,7 +110,7 @@ def expansion_evidence(doc):
     doc.add_heading("Từ nguồn thu thập tới bản v2", 2)
     report.grid_table(doc, [
         ("Bước", "Số học bổng"),
-        ("Bản ghi thu thập", "343"),
+        ("Bản ghi thu thập tới 05:25", "343"),
         ("Tải được trang gốc và đã trích", "310"),
         ("Không tải được: bị chặn, robots.txt không cho phép, trang quá lớn hoặc lỗi", "33"),
         ("Chờ người duyệt nên chưa đưa vào", "88"),
@@ -182,11 +182,11 @@ PHASES = {
     "dot3MoRong": (
         "Đợt 3: Mở rộng nguồn học bổng", "Tăng từ 80 học bổng lên ít nhất 250 chương trình từ danh mục chính thức.",
         "Máy làm xong lượt đêm 23/12, chờ người dùng kiểm hạn nộp",
-        "343 bản ghi thu thập, 270 học bổng còn mở trong bản v2 (v1 có 80). Chưa bật v2: trên 47 câu dev, v2 đúng hoàn toàn 32 câu, v1 đúng 42 câu.",
+        "380 bản ghi thu thập, 343 đã qua lượt kiểm; 270 học bổng còn mở trong bản v2 (v1 có 80). Chưa bật v2: trên 47 câu dev, v2 đúng hoàn toàn 32 câu, v1 đúng 42 câu.",
         ["Người dùng kiểm hạn nộp máy tự duyệt trong ba bảng bangKiemHanNop.",
          "Lấy hạn tuyển sinh của trường và tách với hạn học bổng (lát 1 của SPEC phiên bản 2).",
          "Soạn bộ câu hỏi theo dữ liệu v2, đo lại rồi mới bật.",
-         "Còn 105 chương trình Erasmus Mundus, phần DAAD chính và một số trường chưa thu thập."], expansion_evidence),
+         "37 chương trình Erasmus Mundus mới thu thập chờ trích trên máy; 52 chương trình chưa kết luận, phần DAAD chính và một số trường chưa thu thập."], expansion_evidence),
     "vanHanh": (
         "Vận hành: độ trễ, chi phí, câu trượt, cập nhật chỉ mục", "Biết chatbot chậm, tốn hay trượt ở đâu khi chạy thật.",
         "Đang chạy trên máy, chưa bật lịch",

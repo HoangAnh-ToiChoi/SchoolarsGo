@@ -1278,5 +1278,21 @@
   "trangThai": "Đã đo",
   "nhanXet": "0 sai trên 18 vẫn cho phép tỷ lệ sai thật tới 17,6% (Wilson 95%). Không thay cho việc chủ dự án kiểm bảng hạn nộp. Đã giữ MIDE, EMLE và Kamenori ngoài v2.",
   "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 05:58–06:56",
+  "giaiDoan": "Thu thập",
+  "thayDoi": "Đóng gói lượt Erasmus Mundus cuối đêm",
+  "lyDo": "Thêm chương trình có học bổng kỳ 2027",
+  "truoc": "343 bản ghi, Erasmus Mundus 95",
+  "sau": "380 bản ghi, Erasmus Mundus 132 (101 có hạn, 97 còn hạn). Giữ ngoài v2 thêm 6 chương trình trang không chắc có học bổng: BIM A+, IMATEC, ACES-STAR, ARCHMAT, ChEMoinformaticsplus, MESPOM",
+  "soMau": "37 bản ghi mới",
+  "duLieu": "chatbot/crawl/expansion.json, chatbot/crawl/v2Hold.json",
+  "thamSo": "Chỉ đóng gói, chưa tải trang gốc và chưa trích",
+  "commit": "20246c5, 3cfd87c",
+  "file": "erasmusMundusLog.md (thư mục expansion)",
+  "trangThai": "Tạm thời",
+  "nhanXet": "Chưa vào bản v2 vì máy Mac đang ngủ; danh sách giữ lại cũng chỉ có hiệu lực từ lần dựng kế tiếp. Test sau khi đóng gói: 884 đạt, 1 bỏ qua.",
+  "phase": "dot3MoRong"
  }
 ]
