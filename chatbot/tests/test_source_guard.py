@@ -3,12 +3,16 @@
 import pytest
 
 from chatbot.llm.answer import make_complete
+from chatbot.llm.contacts import ADDRESS, REPLACED, clean_contacts, contacts_in, site_of
 from chatbot.llm.prompt import source_block
-from chatbot.llm.source_guard import AddressGuard, site_of, trusted_contacts, without_orders
+from chatbot.llm.source_guard import AddressGuard, trusted_contacts, without_orders
 from chatbot.nodes.generate import number_docs
 from chatbot.schemas.chat import ChatRequest, Doc, ScholarshipFacts
 
 FACTS = "Học bổng: Vela\nHạn nộp: 15/02/2027\nIELTS tối thiểu: 6.5"
+LINK, EMAIL, PHONE, ACCOUNT, HANDLE = (
+    REPLACED[kind] for kind in ("link", "email", "phone", "account", "handle")
+)
 
 
 def scholarship(text: str = FACTS, official: str | None = None, **values) -> Doc:
@@ -69,10 +73,104 @@ def test_handbook_advice_is_not_filtered():
         ("www.vn.emb-japan.go.jp/a", "emb-japan.go.jp"),
         ("https://user@evil.example/ox.ac.uk", "evil.example"),
         ("/scholarships/vela", ""),
+        # Nơi ai cũng đăng được: người đăng ở tên miền con hoặc ở đường dẫn
+        ("https://abc.github.io/x", "abc.github.io"),
+        ("https://abc.hocbong.id.vn", "hocbong.id.vn"),
+        ("https://sites.google.com/view/Abc/?x=1", "sites.google.com/view/Abc"),
+        ("https://www.facebook.com/abc/", "facebook.com/abc"),
+        ("https://bit.ly/AbC?x=1", "bit.ly/AbC"),
+        ("Vela.Office@gmail.com", "vela.office@gmail.com"),
     ],
 )
 def test_site_of(address, site):
     assert site_of(address) == site
+
+
+@pytest.mark.parametrize(
+    ("line", "cleaned"),
+    [
+        ("Nộp ở https://la.example/form. Xem", f"Nộp ở {LINK}. Xem"),
+        ("Gửi tới hoso@la.example.", f"Gửi tới {EMAIL}."),
+        ("Vào la-thuong.xyz/nop nhé", f"Vào {LINK} nhé"),
+        ("Vào HOCBONG.VN nhé", f"Vào {LINK} nhé"),
+        ("Tại...hocbong.vn", f"Tại...{LINK}"),
+        ("bit.ly/a, t.me/a, forms.gle/a, m.me/a", f"{LINK}, {LINK}, {LINK}, {LINK}"),
+        ("abc.gl/x, abc.cc, abc.to, abc.ws, abc.tk", f"{LINK}, {LINK}, {LINK}, {LINK}, {LINK}"),
+        ("[ở đây](https://la.example/x)", f"[ở đây]({LINK})"),
+        # Tên trường nằm sai chỗ trong địa chỉ
+        ("https://vela.edu.la.example", LINK),
+        ("https://vela.edu@la.example/x", LINK),
+        ("https://la.example/vela.edu", LINK),
+        ("https://medium.com/@la/x", LINK),
+        ("Zalo 0912345678 nhé", f"Zalo {PHONE} nhé"),
+        ("Gọi 0912 345 678.", f"Gọi {PHONE}."),
+        ("Gọi 0912.345.678 (cô A)", f"Gọi {PHONE} (cô A)"),
+        ("Gọi 0912 – 345 – 678", f"Gọi {PHONE}"),
+        ("Gọi 0912\u00a0345\u202f678", f"Gọi {PHONE}"),
+        ("Gọi 09\u200b12345678", f"Gọi {PHONE}"),
+        ("Gọi +84912345678.", f"Gọi {PHONE}."),
+        ("Gọi (+84) 912 345 678", f"Gọi {PHONE}"),
+        ("Gọi +84 (0) 912 345 678", f"Gọi {PHONE}"),
+        ("Gọi 84 912 345 678", f"Gọi {PHONE}"),
+        ("Gọi 0084 912 345 678", f"Gọi {PHONE}"),
+        ("Gọi (024) 3825 1234", f"Gọi {PHONE}"),
+        ("Gọi +49 (0)30 1234-5678", f"Gọi {PHONE}"),
+        ("Gọi +1 (202) 555-0123", f"Gọi {PHONE}"),
+        ("Hotline 1900 1234", f"Hotline {PHONE}"),
+        ("Hotline 1800.123456", f"Hotline {PHONE}"),
+        ("Gọi 0912345678/0987654321", f"Gọi {PHONE}/{PHONE}"),
+        ("Telegram @hocbong", f"Telegram {HANDLE}"),
+        ("Chuyển 2.000.000đ vào STK 123 456 789.", f"Chuyển 2.000.000đ vào STK {ACCOUNT}."),
+        ("Số tài khoản 123-456-789 (A)", f"Số tài khoản {ACCOUNT} (A)"),
+        ("Account number: 123456", f"Account number: {ACCOUNT}"),
+        ("Techcombank 12345678901234", f"Techcombank {ACCOUNT}"),
+        ("Nộp vào DE00 1234 1234 1234 1234 00", f"Nộp vào {ACCOUNT}"),
+    ],
+)
+def test_unknown_contacts_are_replaced(line, cleaned):
+    assert clean_contacts(line, {"vela.edu"}) == cleaned
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Nộp ở https://apply.vela.edu/form, hỏi help@vela.edu hoặc +84 999 999 999 [1].",
+        "Học bổng 500.000.000 VND, 10.000 EUR, 1,400 EUR, 10 000 000 JPY hoặc 1800-2000 EUR mỗi tháng",
+        "Nhận +10.000.000 đồng, 1.5 triệu, 0 đồng",
+        "Hạn 15/02/2027, 05.01.2027 23:59, 05-01-2027 hoặc 2027-01-05 – 2027-02-10",
+        "Năm học 2026/2027, 2027-2028, 2027 - 2028, năm 2026 2027",
+        "IELTS 6.5, GPA 3.2/4.0, 0.5–1.5 điểm [12][1] (1), còn 47 ngày, 24/7, GMT+7",
+        "Mã COMP90049, DAAD 57654321, 2027-MSCA-0123, CRICOS 00122A, mã 50076777",
+        "and/or, node.js, M.Sc/Ph.D, TP.HCM/Hà Nội, CV.pdf, GS.TS Nguyễn A, đuôi .gov.vn, học kỳ.In ra",
+        "Sao kê tài khoản ngân hàng 100 000 – 120 000 EUR hoặc 500.000.000 VND, trước 15/02/2027",
+    ],
+)
+def test_trusted_contacts_and_ordinary_numbers_are_kept(line):
+    assert clean_contacts(line, {"vela.edu", "0999999999"}) == line
+
+
+def test_same_number_is_one_contact_however_it_is_written():
+    ways = "0912345678|+84 912 345 678|84912345678|0084 (0)912-345-678|(+84) 912.345.678"
+    assert contacts_in(ways.replace("|", "\n")) == {"0912345678"}
+
+
+def test_public_hosts_are_trusted_per_page_not_per_site():
+    official = "https://sites.google.com/view/vela/home"
+    trusted = trusted_contacts(
+        "", [scholarship(official=official), scholarship(official="https://vela.github.io")]
+    )
+    kept = f"{official}?x=1 và https://vela.github.io/nop"
+    assert clean_contacts(kept, trusted) == kept
+    assert clean_contacts("https://sites.google.com/view/la", trusted) == LINK
+    assert clean_contacts("https://la.github.io", trusted) == LINK
+
+
+def test_address_finds_whole_links():
+    assert ADDRESS.findall("Xem https://vela.edu/a?b=1 hoặc help@vela.edu") == [
+        "https://vela.edu/a?b=1",
+        "help@vela.edu",
+    ]
+    assert not ADDRESS.search("GPA 3.2/4.0, and/or, node.js")
 
 
 def filtered(tokens: list[str], trusted: set[str]) -> str:
