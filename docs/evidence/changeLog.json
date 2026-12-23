@@ -1390,5 +1390,53 @@
   "trangThai": "Đã đo",
   "nhanXet": "Hai cặp trùng thật (Uppsala, Helmut-Schmidt Passau) vẫn được gộp. Chưa chấm lại, chưa bật v2.",
   "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 09:59–10:15",
+  "giaiDoan": "Training",
+  "thayDoi": "Chủ dự án chốt hướng phiên bản 2: giữ LoRA vì đồ án bắt buộc fine-tune, không chạy chatbot ngoài laptop",
+  "lyDo": "Trả lời 5 câu hỏi của SPEC",
+  "truoc": "SPEC đề xuất bỏ LoRA (chỉ 3/96 câu test sai do bước viết lại) và chạy ngoài laptop qua DeepInfra",
+  "sau": "SPEC bản 3: LoRA trên Qwen3.5 2B, khoảng 1.000 hội thoại huấn luyện sinh từ dữ liệu v2, chủ dự án duyệt mẫu 150 cặp, so bốn nhánh trên 30 câu nối tiếp của testV2; chatbot chỉ chạy khi laptop bật",
+  "soMau": "—",
+  "duLieu": "docs/plans/ragChatbotV2Spec.md",
+  "thamSo": "Chưa huấn luyện",
+  "commit": "—",
+  "file": "docs/plans/ragChatbotV2Spec.md",
+  "trangThai": "Đã quyết định",
+  "nhanXet": "Chưa chạy gì. Tiêu chí thành công đang chờ chủ dự án duyệt.",
+  "phase": "phan5Lora"
+ },
+ {
+  "ngayGio": "23/12/2026, xong 10:09",
+  "giaiDoan": "Gán nhãn",
+  "thayDoi": "Gom mọi phần cần người duyệt thành 20 trang HTML gán nhãn, mỗi trang tối đa 40 dòng, kèm lệnh labelApply đọc kết quả",
+  "lyDo": "Chủ dự án yêu cầu tổng hợp dữ liệu cần gán nhãn thành file HTML để tự duyệt (09:59)",
+  "truoc": "Ba bảng duyệt rời: lượt 3 (201 dòng), lượt 4 (444 khóa), bảng kiểm hạn chỉ để xem; chưa có file kết quả nào",
+  "sau": "688 dòng: 131 hạn nộp máy tự duyệt, 93 dòng học bổng mới đang chờ, 206 dòng còn thiếu của học bổng đã trong v2, 112 dòng mẫu kiểm 10%, 146 dòng kỳ tuyển và link nộp đơn. 310/444 khóa của lượt 4 và 194/201 khóa của lượt 3 nằm trong bộ mới",
+  "soMau": "688 dòng",
+  "duLieu": "chatbot/crawl/ownerDecisions.json, approvedV2.json, v2Hold.json (labelApply ghi vào)",
+  "thamSo": "Tối đa 40 dòng mỗi trang; 153 dòng không có câu trích vẫn có link; không hỏi lại 42 hạn chủ dự án đã duyệt và 9 học bổng đang giữ ngoài v2",
+  "commit": "27822f2",
+  "file": "chatbot/chatbot/enrich/labeling.py, chatbot/chatbot/cli/labeling.py; trang HTML ở ~/Downloads/ganNhan-20261223/ trên máy Mac",
+  "trangThai": "Chờ chủ dự án",
+  "nhanXet": "Thử trên bản sao bằng Chrome ẩn: bấm, tải lại trang, tải kết quả, đọc lại bằng --dryRun, không cuộn ngang ở 360px. 876 test qua, 22 bỏ qua vì cần Postgres. Ước 45 giây mỗi dòng là phỏng đoán. Trang 01–07 cần xong trước 28/12, trang 08–20 làm sau",
+  "phase": "dot3MoRong"
+ },
+ {
+  "ngayGio": "23/12/2026 10:06–10:25",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Sửa tiêu chí thành công phiên bản 2 theo 5 câu trả lời của chủ dự án, viết SPEC bản 3 theo đó",
+  "lyDo": "Chủ dự án trả lời lúc 10:06: xong trong 4–5 ngày; ưu tiên độ chính xác và văn phong mượt; Claude tự đặt ngưỡng và chọn model; 5–8 sinh viên dùng thử; chủ dự án tự chấm toàn bộ",
+  "truoc": "7 cổng bắt buộc, 5 mục nên đạt, chưa có hạn xong, chưa có thước đo văn phong",
+  "sau": "8 cổng bắt buộc (thêm văn phong: trung bình ≥ 4,3/5, tối đa 5% câu dưới 3; độ đúng ≥ 130/150, nhắm 135), 6 mục nên đạt (thêm 5–8 sinh viên dùng thử), lịch 23–27/12, dự phòng 28/12. Nút Tạo đơn, Đối chiếu hồ sơ, nút phản hồi và đổi lời đồng ý để sau 28/12",
+  "soMau": "—",
+  "duLieu": "Bản tiêu chí (Claude Doc), docs/plans/ragChatbotV2Spec.md",
+  "thamSo": "—",
+  "commit": "—",
+  "file": "docs/plans/ragChatbotV2Spec.md",
+  "trangThai": "Chờ chủ dự án duyệt",
+  "nhanXet": "Buổi dùng thử bị chặn tới khi thu hồi khóa Supabase (docs/pendingWork.md mục 1b). Không có người chấm thứ hai nên báo cáo ghi rõ chỉ một người chấm",
+  "phase": "phan3Benchmark"
  }
 ]

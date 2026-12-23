@@ -156,7 +156,8 @@ PHASES = {
         "Phần 3: Đo chất lượng", "Chứng minh bằng số rằng phần AI tốt hơn cách làm theo luật.", "Xong",
         "Bộ test 96 câu đạt 6/6 ngưỡng: hit@5 97,6%, độ đúng 89,1%, có nguồn 98,3%. Đúng hoàn toàn 78/96, chat cũ 8/96.",
         ["Bộ test đã dùng một lần, không dùng để chỉnh nữa.",
-         "Phiên bản 2 cần bộ câu hỏi mới: 50 câu để chỉnh, 150 câu chạy một lần (SPEC, mục 7)."], benchmark_evidence),
+         "Phiên bản 2 cần bộ câu hỏi mới: 50 câu để chỉnh, 150 câu chạy một lần (SPEC, mục 7).",
+         "Tiêu chí phiên bản 2: 8 cổng bắt buộc, chờ chủ dự án duyệt; chủ dự án tự chấm 200 câu; hạn xong 28/12/2026."], benchmark_evidence),
     "phan4ChuongTrinhHoc": (
         "Phần 4: Chương trình học", "Trả lời câu hỏi về ngành, học phí, điều kiện của chương trình ở trường.",
         "Đã nạp vào bản v2, chờ bật v2", "Trích 112 chương trình từ 64 trang, 0,091 USD. Sau bộ lọc còn 100 dòng, 99 dòng được dùng. Mẫu kiểm cuối đúng 19/20.",
@@ -165,14 +166,15 @@ PHASES = {
          "Trang dựng bằng JavaScript, file PDF và link sang host khác hiện bị bỏ qua."], programs_evidence),
     "phan5Lora": (
         "Phần 5: Huấn luyện LoRA viết lại câu hỏi", "Hiểu câu hỏi nối tiếp tốt hơn bằng một model nhỏ tự huấn luyện.",
-        "Chưa chạy", "Chưa có số.",
-        ["SPEC phiên bản 2 đề xuất bỏ: chỉ 3/96 câu test sai vì bước viết lại câu hỏi. Chờ người dùng quyết định.",
-         "Không dùng bộ dev hay test để huấn luyện."], lora_evidence),
+        "Chưa chạy, chủ dự án chốt giữ", "Chưa có số.",
+        ["Chủ dự án chốt giữ LoRA (23/12): Qwen3.5 2B, khoảng 1.000 hội thoại sinh từ dữ liệu v2, chủ dự án duyệt mẫu 150 cặp.",
+         "So bốn nhánh trên câu nối tiếp; chỉ bật trong chatbot khi số đo đạt (SPEC mục 4.6).",
+         "Không dùng goldset cũ, devV2 hay testV2 để huấn luyện."], lora_evidence),
     "dot1LamSach": (
         "Đợt 1: Làm sâu 80 học bổng đang mở", "Bổ sung hạn nộp, điều kiện, số tiền, link nộp đơn có câu trích làm chứng.",
         "Máy làm xong, chờ người dùng xem bảng duyệt",
         "75/80 học bổng đã trích; máy tự duyệt 143 giá trị, 383 gợi ý chờ. Nhóm kiểm chứng đúng 87%, hạn nộp 6/6.",
-        ["Người dùng xem bảng duyệt 201 dòng, ưu tiên hạn nộp và dòng nghi đã đóng.",
+        ["Phần còn lại của bảng duyệt 201 dòng đã gộp vào bộ gán nhãn ganNhan-20261223 (194/201 dòng).",
          "5 học bổng bị trang nguồn chặn, 36 học bổng không lấy được trang chính thức.",
          "Chưa có điểm đúng đo trên học bổng mới với bản trích lần 3."], report.extraction),
     "dot2CamNang": (
@@ -183,7 +185,7 @@ PHASES = {
         "Đợt 3: Mở rộng nguồn học bổng", "Tăng từ 80 học bổng lên ít nhất 250 chương trình từ danh mục chính thức.",
         "Máy làm xong lượt đêm 23/12, chờ người dùng kiểm hạn nộp",
         "380 bản ghi thu thập, 347 tải được trang gốc; 315 học bổng còn mở trong bản v2 (v1 có 80). Chưa bật v2: trên 47 câu dev, bản v2 có 215 học bổng đúng hoàn toàn 32 câu, v1 đúng 42 câu; bản mới chưa chấm.",
-        ["Người dùng kiểm hạn nộp máy tự duyệt trong bảng bangKiemHanNop-20261223-tatCa.html.",
+        ["Người dùng làm trang 01–07 của bộ gán nhãn ganNhan-20261223: 131 hạn nộp máy tự duyệt, 93 dòng học bổng mới đang chờ.",
          "Lấy hạn tuyển sinh của trường và tách với hạn học bổng (lát 1 của SPEC phiên bản 2).",
          "Soạn bộ câu hỏi theo dữ liệu v2, đo lại rồi mới bật.",
          "52 chương trình Erasmus Mundus chưa kết luận, phần DAAD chính và một số trường chưa thu thập."], expansion_evidence),
