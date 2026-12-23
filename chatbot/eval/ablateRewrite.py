@@ -39,10 +39,10 @@ from chatbot.evaluation.metrics import ranked_scholarships, retrieval_scores  # 
 from chatbot.evaluation.runner import run_stage  # noqa: E402
 from chatbot.evaluation.stages import rag_ids, rerank_item, retrieve_item  # noqa: E402
 from chatbot.evaluation.store import RunStore  # noqa: E402
-from chatbot.llm.client import OpenAICompatibleChat  # noqa: E402
+from chatbot.llm.client import TEMPERATURE, OpenAICompatibleChat  # noqa: E402
 from chatbot.llm.understand import make_understand  # noqa: E402
 from chatbot.llm.understand_prompt import understand_messages  # noqa: E402
-from chatbot.retrieval.rag_live import chunk_doc, payload_filters, search_chunks  # noqa: E402
+from chatbot.retrieval.rag_live import chunk_doc, search_chunks  # noqa: E402
 from chatbot.retrieval.rerank import BgeReranker  # noqa: E402
 from chatbot.schemas.chat import ChatRequest, Doc, Understanding  # noqa: E402
 
@@ -72,14 +72,21 @@ def read_lines(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
+def locked_ids(lock: Path, split: str) -> set[str]:
+    """Bản khóa (eval/lockTestV2.json) ghi id câu ở sets.<bộ>.hashes, không có trường `ids`."""
+    data = json.loads(lock.read_text(encoding="utf-8"))
+    name = "test" if split == "testV2" else "dev"
+    try:
+        return set(data["sets"][name]["hashes"])
+    except KeyError as exc:
+        raise SystemExit(f"{lock}: không đọc được sets.{name}.hashes ({exc}), dừng") from exc
+
+
 def load_items(split: str, lock: Path | None) -> list[dict]:
     path = HERE / f"{split}.jsonl"
     items = [item for item in read_lines(path) if item["category"] == "followUp"]
     if lock:
-        locked = {item["id"] for item in read_lines(lock)} if lock.suffix == ".jsonl" else set(
-            json.loads(lock.read_text(encoding="utf-8")).get("ids", [])
-        )
-        missing = {item["id"] for item in items} - locked
+        missing = {item["id"] for item in items} - locked_ids(lock, split)
         if missing:
             raise SystemExit(f"{len(missing)} câu không có trong bản khóa {lock}: dừng, không tự suy đoán")
     if not items:
@@ -103,8 +110,13 @@ async def rewrite_item(item: dict, chat: OpenAICompatibleChat) -> str:
 
 
 async def branch_understanding(branch: str, item: dict, chats: dict, current: Understanding) -> Understanding:
+    """Mọi nhánh chỉ khác nhau ở rewrittenVi; intent, filters, queryEn giữ nguyên của nhánh current.
+
+    Nhánh "none" cũng dùng bộ lọc của Groq (không để nhánh này chạy trần như trước): có vậy hiệu số giữa
+    các nhánh mới đúng là phần do câu viết lại đem lại, không lẫn phần do có hay không có bộ lọc.
+    """
     if branch == "none":
-        return Understanding(rewrittenVi=item["question"], queryEn=item["question"], intent="rag")
+        return current.model_copy(update={"rewrittenVi": item["question"]})
     if branch == "current":
         return current
     rewritten = await rewrite_item(item, chats[branch])
@@ -132,11 +144,14 @@ async def run_branch(branch: str, items: list[dict], store: RunStore, settings, 
     await run_stage(items, store, f"retrieve{branch}", retrieve_job, wait=True)
 
     async def text_only_job(item: dict) -> dict:
-        """Chỉ encode rewrittenVi, bỏ RRF với message/queryEn và bỏ nhánh SQL: cô lập phần viết lại."""
+        """Chỉ encode rewrittenVi: bỏ RRF với message/queryEn, bỏ nhánh SQL, và bỏ cả bộ lọc.
+
+        Bỏ lọc ở cả bốn nhánh để chỉ còn bản thân câu chữ quyết định — bộ lọc là của Groq, giống nhau ở
+        mọi nhánh, giữ lại chỉ làm mờ hiệu số (kiểm chéo 24/12, mục 3.7).
+        """
         understanding = Understanding(**understandings[item["id"]]["understanding"])
-        filters = payload_filters(understanding.filters)
         chunks = await asyncio.to_thread(
-            search_chunks, encoder, qdrant, [understanding.rewrittenVi], filters, 20, settings.collection
+            search_chunks, encoder, qdrant, [understanding.rewrittenVi], {}, 20, settings.collection
         )
         return {"id": item["id"], "candidates": [chunk_doc(chunk).id for chunk in chunks]}
 
@@ -195,8 +210,8 @@ async def main_async(args: argparse.Namespace) -> None:
         store.write_json("corpus.json", {doc.id: doc.model_dump() for doc in docs})
 
     groq_chat = factory.make_chat_model(settings)
-    qwen_base = OpenAICompatibleChat(args.ollama_url, args.qwen_model, options={"temperature": 0.3})
-    qwen_lora = OpenAICompatibleChat(args.ollama_url, args.lora_model, options={"temperature": 0.3})
+    qwen_base = OpenAICompatibleChat(args.ollama_url, args.qwen_model, options={"temperature": TEMPERATURE})
+    qwen_lora = OpenAICompatibleChat(args.ollama_url, args.lora_model, options={"temperature": TEMPERATURE})
     chats = {"qwenBase": qwen_base, "qwenLora": qwen_lora}
 
     async def understand_current(item: dict) -> dict:
@@ -231,8 +246,13 @@ async def main_async(args: argparse.Namespace) -> None:
             "hit5Compared": compare_all(hit_by_id(rows_by_branch)),
         }
 
+    caveat = (
+        f"Một lượt chạy, temperature {TEMPERATURE}, n={len(items)} câu nối tiếp. Chênh 1–2 câu nằm trong "
+        "dao động của phép đo, không kết luận được (SPEC 4.6). Bốn nhánh chỉ khác nhau ở rewrittenVi; "
+        "intent, filters, queryEn đều của Groq, textOnly bỏ lọc ở cả bốn nhánh."
+    )
     report = {
-        "split": args.split, "n": len(items), "labels": LABELS,
+        "split": args.split, "n": len(items), "labels": LABELS, "caveat": caveat,
         "full": section(full_rows), "textOnly": section(text_rows),
     }  # fmt: skip
     store.write_json("report.json", report)
