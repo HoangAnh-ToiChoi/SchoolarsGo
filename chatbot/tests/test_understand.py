@@ -6,9 +6,9 @@ import pytest
 
 from chatbot.graph.mock import understand as keyword_understand
 from chatbot.llm.client import LlmLimited, OpenAICompatibleChat
-from chatbot.llm.understand import make_understand
+from chatbot.llm.understand import make_understand, to_understanding
 from chatbot.llm.understand_prompt import UNDERSTAND_SCHEMA, understand_messages
-from chatbot.schemas.chat import ChatRequest
+from chatbot.schemas.chat import ChatRequest, SourceRef, Turn
 
 pytestmark = pytest.mark.anyio
 GOOD = {
@@ -125,8 +125,6 @@ async def test_complete_json_rejects_non_json():
 
 
 async def test_follow_up_may_use_scholarship_cited_in_history():
-    from chatbot.schemas.chat import SourceRef, Turn
-
     history = [
         Turn(role="user", content="học bổng ở Anh"),
         Turn(
@@ -156,3 +154,45 @@ async def test_llm_failure_never_becomes_out_of_scope(error):
     assert (await keyword_understand(ChatRequest(message=message))).intent == "outOfScope"
     result = await understand_with(ScriptedChat(error, error))(ChatRequest(message=message))
     assert (result.intent, result.rewrittenVi) == ("rag", message)
+
+
+def follow_up(vi: str, en: str, said: str = "Có Loremia Merit Award, hạn nộp 17/02/2027.") -> str:
+    history = [Turn(role="user", content="học bổng về dệt may"), Turn(role="assistant", content=said)]
+    request = ChatRequest(message="nhập học năm nào vậy", history=history)
+    return to_understanding({**GOOD, "rewrittenVi": vi, "queryEn": en}, request).rewrittenVi
+
+
+@pytest.mark.parametrize(
+    "english, name",
+    [
+        ("Loremia Merit Award intake year", "Loremia Merit Award"),
+        ("When does ZORBEX start?", "ZORBEX"),
+        ("intake year of the Vela University for Textiles Award", "Vela University for Textiles Award"),
+    ],
+)
+async def test_name_kept_only_in_english_is_added_back(english, name):
+    said = f"Có {name}, hạn nộp 17/02/2027."
+    assert follow_up("Kỳ nhập học là năm nào?", english, said) == f"Kỳ nhập học là năm nào? ({name})"
+
+
+@pytest.mark.parametrize(
+    "vi, en",
+    [
+        # Câu tiếng Việt đã có tên
+        ("Loremia Merit Award nhập học năm nào?", "Loremia Merit Award intake year"),
+        # Chuyển sang học bổng khác, tên chưa từng được nhắc
+        ("Học bổng kia thì sao?", "Vela Merit Award deadline"),
+        # Chữ viết hoa ở đầu câu và tên nước không phải tên học bổng
+        ("Học ở nước nào?", "Where is it?"),
+        ("Học ở Đức được không?", "Can I study in Germany?"),
+        # Tìm học bổng khác thì không gắn tên cũ vào
+        ("Có học bổng nào khác về dệt may không?", "other textile scholarships besides Loremia Merit Award"),
+    ],
+)
+async def test_nothing_is_added_when_the_name_is_not_lost(vi, en):
+    assert follow_up(vi, en) == vi
+
+
+async def test_first_question_keeps_the_rewrite():
+    data = {**GOOD, "rewrittenVi": "Hạn nộp là khi nào?", "queryEn": "Loremia Merit Award deadline"}
+    assert to_understanding(data, ChatRequest(message="hạn nộp?")).rewrittenVi == "Hạn nộp là khi nào?"

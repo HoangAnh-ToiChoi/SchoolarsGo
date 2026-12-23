@@ -6,7 +6,7 @@ GENERIC = LINK_WORDS | frozenset(
     "academic admission amount annual application applications apply available award awards bachelor "
     "benefits best bsc college complete cost country coverage criteria date deadline degree doctoral each "
     "eligibility eligible fee fees fellow fellows fellowship fellowships financial free full fully fund "
-    "funded funding gpa grant grants guide how ielts information institute international list llm ma "
+    "funded funding gpa grant grants guide how i ielts information institute international list llm ma "
     "master masters mba minimum month msc new next nominated number open opportunity partial per phd "
     "postgraduate program programme programmes programs requirement requirements scholar scholars "
     "scholarship scholarships school score stipend student students studies study support tuition "

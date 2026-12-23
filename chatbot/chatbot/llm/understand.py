@@ -15,7 +15,9 @@ from pydantic import ValidationError
 from chatbot.data.open_filter import vn_today
 from chatbot.llm.client import Message
 from chatbot.llm.understand_prompt import UNDERSTAND_SCHEMA, understand_messages
-from chatbot.retrieval.name_text import plain
+from chatbot.retrieval.name_text import plain, words
+from chatbot.retrieval.name_words import GENERIC
+from chatbot.retrieval.question_kind import FILLER, asks_list
 from chatbot.schemas.chat import ChatRequest, Intent, Understanding
 
 logger = logging.getLogger("scholarsgo.chatbot")
@@ -25,6 +27,8 @@ IN_DOMAIN = re.compile(
     r"\b(hoc bong|hb|scholarships?|fellowships?|du hoc|study abroad|ielts|toefl|gpa|thu gioi thieu"
     r"|thu dong luc|bai luan ca nhan|motivation letter|personal statement|recommendation letter)\b"
 )
+# Các chữ viết hoa liền nhau, chữ nối được đứng ở giữa: "University of Loremia Merit Award"
+NAME = re.compile(r"\b[A-Z]\w*(?:[ -](?:(?:of|the|and|for|in) )?[A-Z0-9]\w*)*")
 ATTEMPTS = 2
 
 Understand = Callable[[ChatRequest], Awaitable[Understanding]]
@@ -47,12 +51,34 @@ def to_understanding(data: dict, request: ChatRequest) -> Understanding:
         filters = filters.model_copy(update={"scholarshipId": None})
     return understanding.model_copy(
         update={
-            "rewrittenVi": understanding.rewrittenVi.strip() or request.message,
+            "rewrittenVi": with_carried_name(understanding, request),
             "queryEn": understanding.queryEn.strip() or request.message,
             "filters": filters,
             "intent": _intent(understanding, request),
         }
     )
+
+
+def with_carried_name(understanding: Understanding, request: ChatRequest) -> str:
+    """Câu viết lại, thêm tên học bổng của lượt trước mà chỉ câu tiếng Anh còn giữ.
+
+    Tên phải có ở cả hai câu thì nhánh SQL mới biết đang hỏi học bổng nào. Đo trên devV2FixC: 2/10 câu nối
+    tiếp bị viết thành "Vào kỳ nhập học là năm nào?", rồi trả lời là không có thông tin.
+    """
+    asked = understanding.rewrittenVi.strip() or request.message
+    if not request.history or asks_list(understanding):
+        return asked
+    talk = [turn.content for turn in request.history]
+    titles = [source.title for turn in request.history for source in turn.sources]
+    said, kept = (set(words(plain(text))) for text in ("\n".join([*talk, *titles]), asked))
+    lost = []
+    for name in NAME.findall(understanding.queryEn):
+        own = words(plain(name))
+        # Một chữ đứng riêng như "Where", "Germany" không phải tên học bổng
+        is_name = len(own) > 1 or own[0] not in FILLER
+        if is_name and set(own) - GENERIC <= said and set(own) - GENERIC - kept:
+            lost.append(name)
+    return f"{asked} ({', '.join(lost)})" if lost else asked
 
 
 def _intent(understanding: Understanding, request: ChatRequest) -> Intent:
