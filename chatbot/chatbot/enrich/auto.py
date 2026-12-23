@@ -21,8 +21,8 @@ from chatbot.enrich.facts import LEVEL_WORDS
 from chatbot.enrich.lines import LINK
 from chatbot.enrich.record import Extracted
 from chatbot.enrich.scan import SAME, core
-from chatbot.retrieval.name_match import plain
 from chatbot.retrieval.name_match import words as name_words
+from chatbot.retrieval.name_text import plain
 
 LISTS = ("deadlines", "minIelts", "minGpa", "amounts", "degrees")
 SINGLES = ("eligibleForVietnam", "cycle", "applicationUrl")

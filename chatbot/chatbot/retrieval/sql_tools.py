@@ -18,8 +18,9 @@ from chatbot.retrieval.question_kind import (
     has_filters,
     has_limits,
     has_topic,
+    only_filters,
 )
-from chatbot.retrieval.regions import countries_of, nearby
+from chatbot.retrieval.regions import PLACE_NAMES, countries_of, nearby
 from chatbot.retrieval.sql_docs import LONG_CHARS, MAX_LONG_RECORDS, NAMED_CHARS, to_doc
 from chatbot.retrieval.sql_queries import (
     LIST_LIMIT,
@@ -40,21 +41,24 @@ NAMED_LIMIT = 5
 
 class Asked(NamedTuple):
     """`family`: id các học bổng cùng tên chung ("DAAD") khi câu hỏi không rõ là bản nào. `is_unknown`: hỏi
-    một cái tên không có trong dữ liệu."""
+    một cái tên, hoặc tìm danh sách theo một chủ đề, mà không tiêu đề nào có. `words`: chữ đã khớp tên."""
 
     records: list[dict]
     family: list[str]
     is_unknown: bool = False
+    words: frozenset[str] = frozenset()
 
 
 def find_asked(cursor: psycopg.Cursor, understanding: Understanding, today: date) -> Asked:
     """Học bổng được gọi tên trong câu hỏi. Bỏ qua nước / bậc LLM đoán: tên cụ thể đáng tin hơn bộ lọc."""
     rows = cursor.execute(*titles_query(today)).fetchall()
-    titles = {row["id"]: row["title"] for row in rows}
-    places = {row["country"] for row in rows if row["country"]}
+    past = cursor.execute(*expired_titles_query(today)).fetchall()
+    titles, closed = ({row["id"]: row["title"] for row in group} for group in (rows, past))
+    # Kể cả nước không có học bổng nào: hỏi "học bổng Qatar" là hỏi theo nước, không phải tên học bổng
+    asked = understanding.filters.country or ""
+    places = {asked, *(row["country"] or "" for row in (*rows, *past)), *PLACE_NAMES}
     texts = tuple(map(official_names, (understanding.rewrittenVi, understanding.queryEn)))
     names = find_names(texts, titles, places)
-    closed = {row["id"]: row["title"] for row in cursor.execute(*expired_titles_query(today)).fetchall()}
     # Bản đang mở đứng trước trong dict: khớp ngang nhau thì bản đang mở được chọn
     every = find_names(texts, {**titles, **closed}, places)
     expired = [
@@ -62,12 +66,20 @@ def find_asked(cursor: psycopg.Cursor, understanding: Understanding, today: date
         for key in closed_ids(every, closed, names.family)
         for row in cursor.execute(*expired_query(key, today)).fetchall()
     ]
+    if names.family and names.spots & every.unknown:
+        # "Erasmus Mundus EMLE": chương trình được hỏi không có, các chương trình khác cùng tên chung thì có
+        return Asked(expired, [], is_unknown=not expired)
+    # Tên riêng không đứng cạnh "học bổng" là chuyện của người hỏi ("mình học FPT"), không phải chủ đề
+    known = names.matched | every.matched | (every.unknown - every.spots)
     if names.family:
-        return Asked(expired, [] if expired else names.ids)
+        return Asked(expired, [] if expired else names.ids, words=known)
     # Đã nhận ra bản đã đóng thì bản đang mở chỉ trùng một chữ của tên đó không phải thứ được hỏi
     ids = [key for key in names.ids if not expired or key in every.ids]
     records = cursor.execute(*by_ids_query(ids, today)).fetchall() if ids else []
-    return Asked([*expired, *records], [], is_unknown=bool(every.unknown) and not (expired or ids))
+    # Câu tìm danh sách hay kể thêm trường đang học, quê quán: chỉ tính chữ đứng cạnh "học bổng"
+    strange = every.spots if asks_list(understanding) else every.unknown
+    is_unknown = bool(strange) and not (expired or ids)
+    return Asked([*expired, *records], [], is_unknown, words=known)
 
 
 def closed_ids(every: Names, closed: dict[str, str], many_open: bool) -> list[str]:
@@ -84,7 +96,9 @@ def run_tool(connect: Connect, understanding: Understanding, today: date) -> lis
     Câu `rag` vào đây để lấy đúng học bổng được gọi tên và biết nó đã hết hạn chưa: tìm theo nghĩa hay trả về
     học bổng gần giống. Đang xem một học bổng còn mở thì không trả thẻ, RAG đã lọc theo id đó.
     """
-    is_search = asks_list(understanding) and has_filters(understanding.filters)
+    is_search = has_filters(understanding.filters) and (
+        asks_list(understanding) or only_filters(understanding)
+    )
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
         if understanding.intent == "rag" and not is_search:
             docs = asked_docs(cursor, understanding, today)
@@ -120,7 +134,7 @@ def closed_records(cursor: psycopg.Cursor, understanding: Understanding, today: 
 def program_scholarships(cursor: psycopg.Cursor, understanding: Understanding, today: date) -> list[str]:
     if understanding.filters.scholarshipId:
         return [understanding.filters.scholarshipId]
-    records, family, _ = find_asked(cursor, understanding, today)
+    records, family, *_ = find_asked(cursor, understanding, today)
     # Học bổng được hỏi đã qua hạn: không đưa chương trình của bản tên gần giống thế chỗ
     if records and records[0].get("expired"):
         return []
@@ -134,23 +148,24 @@ def scholarship_docs(cursor: psycopg.Cursor, understanding: Understanding, today
         records = [{**record, "chars": LONG_CHARS} for record in records]
         return [to_doc(record, today) for record in records or closed_records(cursor, understanding, today)]
 
-    records, family, is_unknown = find_asked(cursor, understanding, today)
+    records, family, is_unknown, known_words = find_asked(cursor, understanding, today)
     if records and not (asks_list(understanding) and has_filters(filters)):
         # Điền thêm học bổng không được hỏi thì model kể cả chúng vào câu trả lời
         return [to_doc(record, today) for record in as_named(records)]
-    if not (records or family or asks_list(understanding)) and (is_unknown or not has_filters(filters)):
+    if is_unknown or not (records or family or asks_list(understanding) or has_filters(filters)):
         # Danh sách cùng nước hay sắp hết hạn không liên quan gì tới cái tên được hỏi
         return []
     known = {record["id"] for record in records}
     found = [row for row in list_records(cursor, understanding, today, family) if row["id"] not in known]
-    is_mixed = understanding.intent != "sql"
-    if is_mixed and has_topic(understanding) and any(row["totals"] != ListTotals() for row in found):
+    by_topic = has_topic(understanding, known_words)
+    if by_topic and any(row["totals"] and row["totals"].found for row in found):
         # Danh sách chỉ lọc theo nước, theo bậc thì lạc khỏi ngành hay chủ đề được hỏi: để RAG tìm
-        found = [{**row, "totals": None} for row in found] if has_limits(filters) or family else []
+        found = [{**row, "totals": None} for row in found] if has_limits(filters, today) or family else []
     if records:
         # Tổng số khớp bộ lọc không nói gì về học bổng được gọi tên
         found = [{**row, "totals": None} for row in found]
     # Express giữ tối đa 10 thẻ nguồn mỗi lượt: câu lai còn 5 đoạn RAG nên phần SQL cũng chỉ lấy 5
+    is_mixed = by_topic or understanding.intent != "sql"
     limit = NAMED_LIMIT if records or is_mixed else LIST_LIMIT
     return [
         to_doc({**record, "brief": place >= NAMED_LIMIT}, today)
@@ -166,14 +181,24 @@ def list_records(
     places = countries_of(filters.country) if filters.country else None
     search = Search(filters, places, family or None, asks_full(understanding))
     rows = _search(cursor, search, today, with_closed=not asks_open(understanding))
-    if rows or not (family or places):
+    if rows:
         return rows
     if family:
         # Bộ lọc LLM đoán sai không được che mất học bổng người dùng đã nhắc tên
         return _search(cursor, Search(Filters(), within=family), today)
-    near = _search(cursor, search._replace(places=nearby(filters.country)), today)
-    # Tổng bằng 0 để câu trả lời nói rõ là không có học bổng nào ghi đúng nước được hỏi
-    return [{**row, "totals": ListTotals()} for row in near[:NAMED_LIMIT]]
+
+    # Không có học bổng nào khớp: đưa bản gần nhất, ghi rõ điều kiện nào không khớp để câu trả lời nói ra
+    after, before = filters.deadlineAfter, filters.deadlineBefore
+    if before:
+        later = filters.model_copy(
+            update={"deadlineAfter": max(after or today, today), "deadlineBefore": None}
+        )
+        if near := _search(cursor, search._replace(filters=later), today):
+            return [{**row, "totals": ListTotals(missed="deadline")} for row in near[:NAMED_LIMIT]]
+    if places:
+        near = _search(cursor, search._replace(places=nearby(filters.country)), today)
+        return [{**row, "totals": ListTotals(missed="country")} for row in near[:NAMED_LIMIT]]
+    return []
 
 
 def _search(cursor: psycopg.Cursor, search: Search, today: date, with_closed: bool = False) -> list[dict]:

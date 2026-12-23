@@ -18,7 +18,7 @@ STATE_TEXTS = {
     "open": "còn nhận hồ sơ",
     "closed": "ĐÃ HẾT HẠN, không còn nhận hồ sơ",
     "reopening": "kỳ gần nhất đã đóng, hiện chưa nộp được; chưa có hạn của kỳ sau",
-    "unknown": "chưa có hạn nộp học bổng đã kiểm, không kết luận được còn kịp hay không",
+    "unknown": "chưa rõ hạn nộp học bổng, không kết luận được còn kịp hay không",
 }
 # Phạm vi và ghi chú của mốc hạn là chữ trích từ trang web: cắt ngắn, bỏ link để khó chen chỉ dẫn vào prompt
 QUOTED_MAX = 80
@@ -78,9 +78,13 @@ def facts_of(record: dict, today: date) -> ScholarshipFacts:
     )
 
 
-def quoted(text: str) -> str:
+def short(text: str) -> str:
     clean = " ".join(LINK.sub("", text).replace('"', "'").split())
-    return f'"{clean[:QUOTED_MAX].rstrip()}{"…" if len(clean) > QUOTED_MAX else ""}"' if clean else ""
+    return clean if len(clean) <= QUOTED_MAX else f"{clean[:QUOTED_MAX].rstrip()}…"
+
+
+def quoted(text: str) -> str:
+    return f'"{clean}"' if (clean := short(text)) else ""
 
 
 def entry_text(entry: DeadlineEntry, today: date) -> str:

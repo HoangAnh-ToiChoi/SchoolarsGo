@@ -73,7 +73,7 @@ def test_record_becomes_doc_like_key_info():
     assert doc.text.endswith("Quyền lợi: Toàn bộ học phí")
     # Hỏi đích danh: điều không có trong bản ghi được ghi rõ, để model không đọc thành "không cần"
     asked = to_doc(record | {"named": True}, TODAY).text
-    assert asked.endswith("GPA tối thiểu: dữ liệu chưa ghi") and "IELTS tối thiểu: 6.5" in asked
+    assert asked.endswith("GPA tối thiểu: chưa có thông tin") and "IELTS tối thiểu: 6.5" in asked
     # Danh sách dài chỉ kèm thông tin chính
     assert "Quyền lợi" not in to_doc(record | {"brief": True}, TODAY).text
 

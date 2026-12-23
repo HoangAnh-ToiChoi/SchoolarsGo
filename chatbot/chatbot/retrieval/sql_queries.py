@@ -112,4 +112,4 @@ def titles_query(today: date) -> Query:
 
 
 def expired_titles_query(today: date) -> Query:
-    return f"SELECT id::text AS id, title FROM scholarships WHERE {EXPIRED_SQL} ORDER BY id", [today]
+    return f"SELECT id::text AS id, title, country FROM scholarships WHERE {EXPIRED_SQL} ORDER BY id", [today]

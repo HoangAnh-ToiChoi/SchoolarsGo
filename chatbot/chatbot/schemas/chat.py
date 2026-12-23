@@ -112,6 +112,12 @@ class ListTotals(ContractModel):
     # Trong số còn mở, bao nhiêu học bổng chưa rõ hạn nộp
     undated: int = 0
     closed: int = 0
+    # Không có học bổng nào khớp thì đây là điều kiện đã phải bỏ để có bản gần giống
+    missed: Literal["", "country", "deadline"] = ""
+
+    @property
+    def found(self) -> int:
+        return self.open + self.closed
 
 
 class Doc(ContractModel):

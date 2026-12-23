@@ -6,6 +6,7 @@ EUROPE = (
     "Malta", "Netherlands", "Norway", "Poland", "Portugal", "Romania", "Slovakia", "Slovenia", "Spain",
     "Sweden", "Switzerland", "Turkey", "United Kingdom",
 )  # fmt: skip
+OUTSIDE_EU = frozenset(("Iceland", "Norway", "Switzerland", "Turkey", "United Kingdom"))
 HONG_KONG = ("Hong Kong", "Hồng Kông")
 # Không có Việt Nam: người hỏi học bổng "ở châu Á" muốn đi nước khác
 ASIA = (
@@ -15,6 +16,7 @@ ASIA = (
 NAMES = {
     # Erasmus Mundus học ở nhiều nước châu Âu nên cột nước ghi thẳng "Europe"
     "europe": ("Europe", *EUROPE),
+    **dict.fromkeys(("eu", "european union"), ("Europe", *(c for c in EUROPE if c not in OUTSIDE_EU))),
     "asia": ASIA,
     "southeast asia": ("Brunei", "Indonesia", "Malaysia", "Philippines", "Singapore", "Thailand"),
     "nordic": ("Denmark", "Finland", "Iceland", "Norway", "Sweden"),
@@ -31,6 +33,17 @@ VAGUE_PLACES = {
     "Europe": "Nước học: tài liệu chỉ ghi khu vực châu Âu, chưa ghi nước cụ thể",
     "International": "Nước học: tài liệu ghi là học bổng quốc tế, chưa ghi nước cụ thể",
 }
+
+# Cách gọi nước viết liền một chữ: "học bổng UK" là hỏi theo nước, không phải tên học bổng
+SHORT_NAMES = frozenset(name for name in NAMES if " " not in name)
+PLACE_NAMES = SHORT_NAMES | frozenset((*EUROPE, *ASIA))
+# Tính từ chỉ nước trong bản tiếng Anh của câu hỏi: "Japanese scholarships"
+PEOPLE_OF = frozenset(
+    "african american asian australian austrian belgian british canadian chinese czech danish dutch english "
+    "european finnish french german greek hungarian indian indonesian irish italian japanese korean "
+    "malaysian norwegian overseas polish portuguese romanian russian scandinavian scottish singaporean "
+    "spanish swedish swiss taiwanese thai turkish".split()
+)
 
 
 def countries_of(asked: str) -> list[str]:

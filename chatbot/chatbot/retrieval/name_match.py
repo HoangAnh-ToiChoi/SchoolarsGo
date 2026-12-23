@@ -6,12 +6,15 @@ Chỉ so chữ với tiêu đề, không gọi model. Tên riêng giữ nguyên 
 
 import math
 import re
-import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from functools import lru_cache
 from itertools import zip_longest
 from typing import NamedTuple
+
+from chatbot.retrieval.name_spots import name_spots
+from chatbot.retrieval.name_text import plain, words
+from chatbot.retrieval.name_words import COMMON, GENERIC, LINK_WORDS
 
 # Chữ thường có ở quá số tiêu đề này thì không đủ nhận ra một học bổng. Chữ viết hoa là tên riêng ("JEES") thì
 # vẫn tính, dù một quỹ có nhiều học bổng
@@ -25,33 +28,8 @@ VIETNAMESE_WEIGHT = 0.25
 CLEAR_LEAD = 0.5
 MIN_PREFIX = 5
 MIN_ACRONYM = 3
-WORD = re.compile(r"[^\W_]+")
 YEAR = re.compile(r"\b20\d\d\b")
 ASIDE = re.compile(r"\([^)]*\)")
-LINK_WORDS = frozenset("a an and at by for from in of on or the to with".split())
-GENERIC = LINK_WORDS | frozenset(
-    "academic admission amount annual application applications apply available award awards bachelor "
-    "benefits best bsc college complete cost country coverage criteria date deadline degree doctoral each "
-    "eligibility eligible fee fees fellow fellows fellowship fellowships financial free full fully fund "
-    "funded funding gpa grant grants guide how ielts information institute international list llm ma "
-    "master masters mba minimum month msc new next nominated number open opportunity partial per phd "
-    "postgraduate program programme programmes programs requirement requirements scholar scholars "
-    "scholarship scholarships school score stipend student students studies study support tuition "
-    "undergraduate universities university updated vietnam vietnamese what when which who year years your "
-    # Âm tiết tiếng Việt không dấu, có cả trong câu hỏi lẫn tiêu đề tiếng Việt
-    "anh bao cao cho chi du gia giao hay hoa khi khoa minh nam qua quan sau sinh tham thi trao trong "
-    "trung".split()
-)
-
-
-def plain(text: str) -> str:
-    text = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
-    return "".join(char for char in text if unicodedata.category(char) != "Mn")
-
-
-def words(text: str) -> list[str]:
-    # Bỏ sở hữu cách trước khi tách: "Master's" không để lại chữ "s"
-    return WORD.findall(re.sub(r"['’]s\b", "", unicodedata.normalize("NFC", text)))
 
 
 class Question:
@@ -73,9 +51,19 @@ class Question:
         self.capital = {token.lower() for token in tokens if not token.islower()}
         acronyms = {token.lower() for token in tokens if token.isupper() and len(token) >= MIN_ACRONYM}
         self.acronyms = acronyms & self.shared
+        # Chữ đứng ở chỗ của một cái tên, viết hoa hay không: "hạn nộp học bổng mext"
+        self.spots = (name_spots(texts, everywhere) - GENERIC - self.places) if parts else set()
         self.unknown: set[str] = set()
+        self.pairs = set.intersection(*map(pairs, texts)) if parts else set()
         accented = {token.lower() for text in texts for token in words(text) if not token.isascii()}
         self.vietnamese = accented - {"học", "bổng"}
+
+
+def pairs(text: str) -> set[tuple[str, str]]:
+    """Hai chữ liền nhau: "Global Korea Scholarship" không có chữ hiếm, nhưng cặp "global korea" là tên."""
+    tokens = [token.lower() for token in words(text)]
+    kept = [token for token in tokens if token not in GENERIC and not token.isdigit()]
+    return {(a, b) for a, b in zip(kept, kept[1:], strict=False) if a.isascii() and b.isascii()}
 
 
 # Tên quen gọi khác hẳn tên trong dữ liệu
@@ -98,6 +86,7 @@ def phrase(text: str) -> str:
 
 class TitleParts(NamedTuple):
     words: frozenset[str]
+    pairs: frozenset[tuple[str, str]]
     # Bỏ năm và phần trong ngoặc, để tìm tiêu đề nguyên văn trong câu hỏi
     core: str
     # Chữ đầu của từng từ: "2027 Kingdom of Lorem Nation" là "kln"
@@ -110,6 +99,7 @@ def read_title(title: str) -> TitleParts:
     kept = [word for word in words(plain(title)) if word not in LINK_WORDS and not word.isdigit()]
     return TitleParts(
         words=frozenset(word.lower() for word in words(title)) - GENERIC,
+        pairs=frozenset(pairs(title)),
         core=phrase(YEAR.sub(" ", ASIDE.sub(" ", title))),
         initials="".join(word[0] for word in kept),
     )
@@ -135,13 +125,18 @@ def abbreviates(term: str, title: str) -> bool:
 plain_word = lru_cache(maxsize=8192)(plain)
 
 
-def matches(term: str, title_words: frozenset[str]) -> set[str]:
+def matches(term: str, title_words: frozenset[str], places: set[str]) -> set[str]:
     """Trùng hẳn thì thôi, không có mới xét tiền tố ("VelaUni") và chữ có dấu của tiếng khác ("Québec")."""
     if term in title_words:
         return {term}
     if len(term) < MIN_PREFIX:
         return set()
-    return {word for word in title_words if word.startswith(term) or plain_word(word) == term}
+    # "SINGA" là tên một học bổng, không phải cách viết gọn của "Singapore"
+    return {
+        word
+        for word in title_words
+        if (word.startswith(term) and word not in places) or plain_word(word) == term
+    }
 
 
 class TitleIndex:
@@ -151,6 +146,7 @@ class TitleIndex:
         self.titles = titles
         self.words = {key: read_title(title).words for key, title in titles.items()}
         self.frequency = Counter(word for found in self.words.values() for word in found)
+        self.pair_frequency = Counter(pair for title in titles.values() for pair in read_title(title).pairs)
 
     def weight(self, found: Iterable[str]) -> float:
         return math.log(1 + len(self.titles) / min(self.frequency[word] for word in found))
@@ -158,7 +154,9 @@ class TitleIndex:
     def hits(self, question: Question) -> dict[str, dict[str, set[str]]]:
         """Mỗi tiêu đề: chữ nào của câu hỏi khớp chữ nào. Đã có tiêu đề ghi "GLOBE" thì không lấy "GLOBED"."""
         found = {
-            key: {term: hit for term in question.terms if (hit := matches(term, title_words))}
+            key: {
+                term: hit for term in question.terms if (hit := matches(term, title_words, question.places))
+            }
             for key, title_words in self.words.items()
         }
         exact = {term for hits in found.values() for term, hit in hits.items() if term in hit}
@@ -176,10 +174,14 @@ class Candidate:
         own = {word for word in index.words[key] if word.isascii() and not word.isdigit()}
         self.coverage = len(own & set().union(*hits.values())) / len(own) if own else 0.0
         rare = {term for term, hit in hits.items() if min(index.frequency[w] for w in hit) <= RARE_TITLES}
-        self.names = question.shared & (rare | (hits.keys() & question.capital))
+        self.names = (question.shared & (rare | (hits.keys() & question.capital))) - COMMON
         if not self.names & rare and question.unknown:
             # "Breakthrough Energy": chữ nhận ra được tên không có ở tiêu đề nào, chỉ trùng chữ chung "Energy"
             self.names = set()
+        for pair in question.pairs & read_title(index.titles[key]).pairs:
+            # Cặp toàn chữ chung ("global innovation") thì phải hiếm mới là tên
+            if not set(pair) <= COMMON or index.pair_frequency[pair] <= RARE_TITLES:
+                self.names |= set(pair)
         if self.coverage == 1 and len(own - question.places) > 1:
             # Tên bị dịch ở một bản viết ("Chính phủ Hoàng gia Thái") nhưng bản kia nhắc trọn tiêu đề
             self.names = set(hits)
@@ -207,8 +209,12 @@ class Names(NamedTuple):
     quoted: frozenset[str] = frozenset()
     # Mọi chữ riêng của tiêu đề đều có trong câu hỏi: "Oxford" với "University of Oxford Scholarships"
     covered: frozenset[str] = frozenset()
-    # Chữ viết hoa có ở mọi bản viết của câu hỏi mà không có ở tiêu đề nào ("Yenching")
+    # Chữ của một cái tên, có ở mọi bản viết của câu hỏi mà không có ở tiêu đề nào ("Yenching")
     unknown: frozenset[str] = frozenset()
+    # Chữ đứng ngay cạnh "học bổng", trừ tên nước và chữ chung: tên hoặc chủ đề mà câu hỏi đòi
+    spots: frozenset[str] = frozenset()
+    # Chữ của câu hỏi đã khớp tiêu đề các học bổng trong `ids`
+    matched: frozenset[str] = frozenset()
 
 
 def find_names(texts: Iterable[str], titles: dict[str, str], places: Iterable[str] = ()) -> Names:
@@ -220,7 +226,7 @@ def find_names(texts: Iterable[str], titles: dict[str, str], places: Iterable[st
     hits = index.hits(question)
     known = {term for found_terms in hits.values() for term in found_terms}
     known |= {term for term in question.acronyms if any(abbreviates(term, t) for t in titles.values())}
-    question.unknown = (question.shared & question.capital) - known
+    question.unknown = (question.shared & (question.capital | question.spots)) - known
     found = {key: Candidate(index, key, terms, question) for key, terms in hits.items()}
     quoted = quoted_titles(question.texts, titles)
     # Tiêu đề chép nguyên văn vào câu hỏi thì chắc chắn là nó, không cần so điểm
@@ -241,14 +247,19 @@ def find_names(texts: Iterable[str], titles: dict[str, str], places: Iterable[st
         explained |= {term for key in group for term in found[key].weights}
     # Mỗi tên được nhắc có một đại diện trước, bản gần giống xếp sau
     ids = list(dict.fromkeys(key for place in zip_longest(*groups) for key in place if key))
-    covered = frozenset(key for key in ids if found[key].coverage == 1)
-    if quoted or len(ids) <= MAX_MATCHES:
-        return Names(
-            ids[:MAX_MATCHES], quoted=frozenset(quoted), covered=covered, unknown=frozenset(question.unknown)
-        )
-    points = sorted((found[key].evidence for key in groups[0]), reverse=True)
-    clear = len(points) == 1 or points[0] - points[1] >= CLEAR_LEAD
-    return Names(ids[:MAX_MATCHES] if clear else ids, family=not clear, covered=covered)
+    names = Names(
+        ids,
+        quoted=frozenset(quoted),
+        covered=frozenset(key for key in ids if found[key].coverage == 1),
+        unknown=frozenset(question.unknown),
+        spots=frozenset(question.spots),
+        matched=frozenset(explained),
+    )
+    if not quoted and len(ids) > MAX_MATCHES:
+        points = sorted((found[key].evidence for key in groups[0]), reverse=True)
+        if len(points) > 1 and points[0] - points[1] < CLEAR_LEAD:
+            return names._replace(family=True)
+    return names._replace(ids=ids[:MAX_MATCHES])
 
 
 def match_names(texts: Iterable[str], titles: dict[str, str], places: Iterable[str] = ()) -> list[str]:

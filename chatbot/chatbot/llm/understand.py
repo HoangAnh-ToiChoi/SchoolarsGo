@@ -15,7 +15,7 @@ from pydantic import ValidationError
 from chatbot.data.open_filter import vn_today
 from chatbot.llm.client import Message
 from chatbot.llm.understand_prompt import UNDERSTAND_SCHEMA, understand_messages
-from chatbot.retrieval.name_match import plain
+from chatbot.retrieval.name_text import plain
 from chatbot.schemas.chat import ChatRequest, Intent, Understanding
 
 logger = logging.getLogger("scholarsgo.chatbot")

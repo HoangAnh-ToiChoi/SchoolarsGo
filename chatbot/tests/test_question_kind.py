@@ -7,8 +7,10 @@ from chatbot.retrieval.question_kind import (
     has_filters,
     has_limits,
     has_topic,
+    only_filters,
 )
 from chatbot.schemas.chat import Filters, Understanding
+from tests.conftest import TODAY
 
 
 def ask(text: str, **filters) -> Understanding:
@@ -60,6 +62,8 @@ def test_asks_full():
         ("open fully funded scholarships Japan 2027", False),
         ("agriculture scholarships in Japan", True),
         ("Japan scholarships for women in STEM", True),
+        ("IT scholarships in Japan", True),
+        ("Japanese scholarships expiring this week", False),
     ],
 )
 def test_has_topic(query, expected):
@@ -68,5 +72,23 @@ def test_has_topic(query, expected):
 
 
 def test_only_dates_and_scores_need_the_sql_branch():
-    assert has_filters(Filters(country="Japan")) and not has_limits(Filters(country="Japan", degree="Master"))
-    assert has_limits(Filters(maxIelts=6.5)) and not has_filters(Filters(scholarshipId="s-1"))
+    assert has_filters(Filters(country="Japan")) and not has_filters(Filters(scholarshipId="s-1"))
+    assert not has_limits(Filters(country="Japan", degree="Master"), TODAY)
+    assert has_limits(Filters(maxIelts=6.5), TODAY)
+    # "Còn nộp được" hay bị LLM ghi thành "hạn từ hôm nay": không phải điều kiện riêng
+    assert not has_limits(Filters(deadlineAfter=TODAY), TODAY)
+    assert has_limits(Filters(deadlineAfter="2027-02-01"), TODAY)
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("Japan scholarships for Vietnamese", True),
+        ("Japanese undergraduate scholarship open", True),
+        ("requirements for scholarships in Japan", False),
+        ("Loremia scholarship Japan", False),
+    ],
+)
+def test_question_with_nothing_but_filters_asks_for_a_list(query, expected):
+    question = Understanding(rewrittenVi="x", queryEn=query, intent="rag", filters={"country": "Japan"})
+    assert only_filters(question) is expected

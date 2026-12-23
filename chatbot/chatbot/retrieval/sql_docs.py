@@ -10,7 +10,7 @@ from chatbot.data.chunk import card_url
 from chatbot.data.key_info import key_info_text
 from chatbot.llm.source_guard import without_fake_facts
 from chatbot.retrieval.deadlines import facts_of
-from chatbot.retrieval.name_match import plain
+from chatbot.retrieval.name_text import plain
 from chatbot.retrieval.regions import VAGUE_PLACES
 from chatbot.retrieval.sql_queries import KEY_COLUMNS, TEXT_COLUMNS
 from chatbot.schemas.chat import Doc
@@ -66,7 +66,7 @@ def to_doc(record: dict, today: date) -> Doc:
     if record.get("named"):
         said = plain("\n".join(parts))
         missing = [name for name, about in ASKED_FACTS.items() if not about.search(said)]
-        parts += [f"{name}: dữ liệu chưa ghi" for name in missing]
+        parts += [f"{name}: chưa có thông tin" for name in missing]
     return Doc(
         id=f"sql:{row.id}",
         title=row.title,

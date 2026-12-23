@@ -98,6 +98,44 @@ def test_translated_name_and_accents():
     assert "seiho" not in match_names(("học bổng bao nhiêu tiền", "how much"), titles)
 
 
+@pytest.mark.parametrize(
+    ("vietnamese", "english", "unknown"),
+    [
+        # Đứng ngay cạnh "học bổng" thì viết thường cũng là tên
+        ("hạn nộp học bổng zorbex", "zorbex scholarship deadline", {"zorbex"}),
+        ("Zorbex có những học bổng nào?", "What scholarships does Zorbex offer?", {"zorbex"}),
+        ("học bổng 2027 của quỹ Zorbex", "2027 scholarships from the Zorbex foundation", {"zorbex"}),
+        # Chuyện của người hỏi, chữ dịch được, tên nước: không phải tên học bổng
+        ("mình thích lofi, có học bổng nào không", "I like lofi, any scholarships?", set()),
+        ("học bổng ngành y", "medicine scholarships", set()),
+        ("học bổng Peru", "Peru scholarships", set()),
+        ("học bổng Alba", "Alba scholarships", set()),
+    ],
+)
+def test_word_beside_the_noun_is_a_name(vietnamese, english, unknown):
+    assert find_names((vietnamese, english), TITLES, places=["Peru"]).unknown == unknown
+
+
+def test_unknown_name_never_falls_back_to_a_shared_common_word():
+    titles = {
+        "clean": "Loremia Clean Energy Scholarship",
+        "innovation": "Alba Global Innovation Scholarship",
+        "leaders": "Alba Global Leaders Scholarship",
+    }
+    assert match_names(["học bổng Zorbex Energy", "Zorbex Energy scholarship"], titles) == []
+    # Tiêu đề chỉ toàn chữ chung: cặp chữ hiếm vẫn là tên
+    assert (
+        match_names(["học bổng Global Innovation", "Global Innovation scholarship"], titles)[0]
+        == "innovation"
+    )
+
+
+def test_acronym_is_not_a_short_form_of_a_country():
+    titles = {"nus": "National University of Singapore Scholarship", "singa": "SINGA Award (A*STAR)"}
+    asked = ("học bổng SINGA hạn khi nào", "SINGA scholarship deadline")
+    assert match_names(asked, titles, places=["Singapore"]) == ["singa"]
+
+
 def search(connect, text: str, **filters) -> list[str]:
     understanding = Understanding(rewrittenVi=text, queryEn=text, intent="sql", filters=filters)
     return [doc.scholarshipId for doc in run_tool(connect, understanding, TODAY)]
