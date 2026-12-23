@@ -1,6 +1,6 @@
 # Chatbot học bổng, phiên bản 2: SPEC
 
-**Trạng thái:** bản 3, nháp, đã sửa theo câu trả lời của chủ dự án lúc 09:59 và 10:06 ngày 23/12/2026 (mục 11). **Hạn xong: 28/12/2026**, lịch từng ngày ở mục 5. Tiêu chí thành công (8 cổng bắt buộc, 6 mục nên đạt) ở [bản riêng](https://claude.ai/artifact/Du8DpH6UpdyjEypeyaoaPD), đang chờ duyệt; mục 6 theo bản đó. Chưa sửa code trả lời nào theo SPEC này.
+**Trạng thái:** bản 3, đã sửa theo câu trả lời của chủ dự án lúc 09:59 và 10:06 ngày 23/12/2026 (mục 11). **Hạn xong: 28/12/2026**, lịch từng ngày ở mục 5. Tiêu chí thành công (8 cổng bắt buộc, 6 mục nên đạt) ở [bản riêng](https://claude.ai/artifact/Du8DpH6UpdyjEypeyaoaPD), chủ dự án duyệt lúc 10:26; mục 6 theo bản đó. Bộ câu đo đã soạn, chờ duyệt. Chưa sửa code trả lời nào theo SPEC này.
 **Nền:** thiết kế gốc [`ragChatbot.md`](ragChatbot.md); bộ test 96 câu chạy một lần theo `chatbot/eval/lockTest.json`.
 **Bản nháp cũ** ở nhánh `docs/ragChatbotV2Spec` (0239312) đã được gộp vào đây, không dùng nữa.
 
@@ -249,7 +249,7 @@ Chạy trong `chatbot/` nếu không ghi khác. **(mới)** là script viết �
 
 ### 7.2 Soạn, khóa, chấm
 
-1. **Soạn (lát 0):** một trợ lý mới, chỉ xem dữ liệu v2, không xem prompt, code trả lời hay goldset cũ. Mỗi câu ghi "ý bắt buộc" và "ý thêm"; thiếu ý thêm không bị trừ.
+1. **Soạn (lát 0):** bốn trợ lý mới, chỉ xem dữ liệu v2, không xem prompt, code trả lời hay goldset cũ. Phiên làm chatbot đã sửa 56/200 câu có đáp án sai hoặc thiếu, nên phần đó không độc lập hoàn toàn; báo cáo phải ghi rõ. Mỗi câu ghi "ý bắt buộc" và "ý thêm"; thiếu ý thêm không bị trừ.
 2. **Khóa lần một (lát 0),** trước khi sửa code: câu hỏi, cơ cấu, ngưỡng, cách chấm, prompt giám khảo vào `eval/lockTestV2.json`.
 3. **Khóa lần hai (sau lát 2):** dữ liệu v2 và đáp án. Đáp án chỉ được đổi khi dữ liệu gốc đổi, có ghi lý do từng câu. `eval/freezeVersion.py` phải sửa để đọc được v2, hiện chỉ đọc v1.
 4. **Kiểm đáp án:** code so mọi dữ kiện với dữ liệu v2 và kiểm trùng câu với goldset cũ; người mở trang chính thức so lại 30 câu có hạn hoặc số tiền.
@@ -311,7 +311,6 @@ Không thuê máy chủ: chi phí vận hành chỉ là Groq. Trần đề xuấ
 
 | Ngày | Việc | Chặn |
 |---|---|---|
-| 23/12 | Duyệt bản tiêu chí | Khóa bộ đo |
 | 23–24/12 | Trang 01–07 của bộ gán nhãn `~/Downloads/ganNhan-20261223/` (224 dòng, khoảng 3 giờ). Trang 08–20 để sau | Lát 1, rồi lát 2 |
 | 24/12 | Duyệt 200 câu đo (khoảng 1 giờ) và 150 cặp dữ liệu LoRA (khoảng 30 phút) | Lát 0 và lát 5 |
 | 24–25/12 | Mở phiên Colab khi huấn luyện; để laptop bật trong giờ làm việc | Lát 5, lát 6 |

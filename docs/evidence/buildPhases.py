@@ -156,8 +156,8 @@ PHASES = {
         "Phần 3: Đo chất lượng", "Chứng minh bằng số rằng phần AI tốt hơn cách làm theo luật.", "Xong",
         "Bộ test 96 câu đạt 6/6 ngưỡng: hit@5 97,6%, độ đúng 89,1%, có nguồn 98,3%. Đúng hoàn toàn 78/96, chat cũ 8/96.",
         ["Bộ test đã dùng một lần, không dùng để chỉnh nữa.",
-         "Phiên bản 2 cần bộ câu hỏi mới: 50 câu để chỉnh, 150 câu chạy một lần (SPEC, mục 7).",
-         "Tiêu chí phiên bản 2: 8 cổng bắt buộc, chờ chủ dự án duyệt; chủ dự án tự chấm 200 câu; hạn xong 28/12/2026."], benchmark_evidence),
+         "Bộ câu đo phiên bản 2 đã soạn: 150 câu chạy một lần, 50 câu để chỉnh; chờ chủ dự án duyệt rồi khóa.",
+         "Tiêu chí phiên bản 2: 8 cổng bắt buộc, chủ dự án duyệt 23/12 10:26; chủ dự án tự chấm 200 câu; hạn xong 28/12/2026."], benchmark_evidence),
     "phan4ChuongTrinhHoc": (
         "Phần 4: Chương trình học", "Trả lời câu hỏi về ngành, học phí, điều kiện của chương trình ở trường.",
         "Đã nạp vào bản v2, chờ bật v2", "Trích 112 chương trình từ 64 trang, 0,091 USD. Sau bộ lọc còn 100 dòng, 99 dòng được dùng. Mẫu kiểm cuối đúng 19/20.",
