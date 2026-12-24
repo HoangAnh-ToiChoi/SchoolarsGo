@@ -24,7 +24,7 @@ from chatbot.telemetry.metrics import TurnMetrics, record_usage, start_turn
 from chatbot.telemetry.pricing import PRICE_DATE, PRICES
 from chatbot.telemetry.store import turn_params
 from chatbot.telemetry.turn_report import turn_report
-from tests.conftest import KEY, NOW
+from tests.conftest import KEY, NOW, TODAY
 from tests.test_api import SSE_BLOCK, contract_text, post_chat
 
 pytestmark = pytest.mark.anyio
@@ -62,7 +62,8 @@ def fake_llm(stream_usage=STREAM_USAGE, json_replies=(), calls: list | None = No
         if calls is not None:
             calls.append("stream" if body["stream"] else "json")
         if not body["stream"]:
-            return next(replies, None) or understood()
+            reply = next(replies, None)
+            return understood() if reply is None else reply
         usage = stream_usage(body) if callable(stream_usage) else stream_usage
         return httpx.Response(200, content=answer(usage))
 
@@ -70,9 +71,10 @@ def fake_llm(stream_usage=STREAM_USAGE, json_replies=(), calls: list | None = No
 
 
 def llm_steps(transport: httpx.MockTransport) -> dict:
-    """Hai bước gọi model của bản live (understand, complete), gọi vào LLM giả."""
+    """Hai bước gọi model của bản live (understand, complete), gọi vào LLM giả. Ngày cố định như mọi test."""
     chat = OpenAICompatibleChat("http://llm/v1", MODEL, transport=transport)
-    return {"understand": make_understand(chat, fallback=mock.understand), "complete": make_complete(chat)}
+    understand = make_understand(chat, fallback=mock.understand, today=lambda: TODAY)
+    return {"understand": understand, "complete": make_complete(chat, today=lambda: TODAY)}
 
 
 def live_app(recorded: list | None = None, settings: Settings | None = None, **steps):
