@@ -6,6 +6,7 @@ import { jobParamsSchema } from '~/validations/job.validation.js';
 
 const router = Router();
 
+router.get('/ingestion/status', jobController.getIngestionStatus);
 router.post('/:job/run', validate(jobParamsSchema, 'params'), jobController.run);
 
 export default router;

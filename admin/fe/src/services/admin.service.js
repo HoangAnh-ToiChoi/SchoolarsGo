@@ -19,8 +19,9 @@ const adminService = {
 
   revokeSession: (id) => api.delete(`/sessions/${id}`),
 
-  // job: deadlineReminders | scholarshipAlerts | digestPreview (chạy ngay ở ScholarGo-api)
+  // job: deadlineReminders | scholarshipAlerts | digestPreview | all | ingestion (chạy ngay ở ScholarGo-api)
   runJob: (job) => api.post(`/jobs/${job}/run`),
+  getIngestionStatus: () => api.get('/jobs/ingestion/status'),
 };
 
 export default adminService;

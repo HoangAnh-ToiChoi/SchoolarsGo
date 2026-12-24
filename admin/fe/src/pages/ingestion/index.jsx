@@ -4,6 +4,7 @@ import PageTitle from '~/components/pageTitle';
 import { Badge } from '~/components/ui/badge';
 import { useAdminList } from '~/hooks/useAdminList';
 import { useListFilters } from '~/hooks/useListFilters';
+import RunIngestionButton from '~/pages/ingestion/components/runIngestionButton';
 import { INGESTION_COLUMNS, INGESTION_SELECTS } from '~/pages/ingestion/constants';
 import { countRejected } from '~/pages/ingestion/helpers';
 import { formatDateTime, formatNumber } from '~/utils/format';
@@ -33,7 +34,9 @@ export default function IngestionPage() {
 
   return (
     <>
-      <PageTitle title="Kéo học bổng" total={tableProps.meta.total} unit="lượt" description="Lịch sử hệ thống tự lấy học bổng từ web ngoài" />
+      <PageTitle title="Kéo học bổng" total={tableProps.meta.total} unit="lượt" description="Lịch sử hệ thống tự lấy học bổng từ web ngoài">
+        <RunIngestionButton />
+      </PageTitle>
       <ListToolbar selects={INGESTION_SELECTS} {...toolbarProps} />
       <DataTable columns={INGESTION_COLUMNS} caption="Lịch sử kéo học bổng" emptyText="Chưa có lượt kéo nào" setPage={setPage} {...tableProps}>
         {items.map((run) => <RunRow key={run.id} run={run} />)}
