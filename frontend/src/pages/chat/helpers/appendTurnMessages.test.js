@@ -7,7 +7,7 @@ const now = new Date('2026-12-21T10:00:00Z');
 const draft = { mode: 'ai', content: 'Trả lời [1]', sources: [{ n: 1 }], error: null, done: { messageId: 'm2' } };
 
 test('hội thoại mới: dựng vỏ hội thoại + 2 tin', () => {
-  const result = appendTurnMessages(undefined, { conversationId: 'c1', scholarshipId: 's1', question: 'Hỏi gì?', draft, now });
+  const result = appendTurnMessages(undefined, { conversationId: 'c1', isNew: true, scholarshipId: 's1', question: 'Hỏi gì?', draft, now });
 
   assert.equal(result.id, 'c1');
   assert.equal(result.title, 'Hỏi gì?');
@@ -50,7 +50,7 @@ test('thử lại sau khi hội thoại đã tải lại từ server: nhận ra 
 
 test('tiêu đề tạm không cắt đôi emoji ở ký tự 80', () => {
   const question = `${'a'.repeat(79)}😀 học bổng`;
-  assert.equal(appendTurnMessages(undefined, { conversationId: 'c1', question, draft, now }).title, 'a'.repeat(79));
+  assert.equal(appendTurnMessages(undefined, { conversationId: 'c1', isNew: true, question, draft, now }).title, 'a'.repeat(79));
 });
 
 const listed = { id: 'c1', title: 'Tên thật', scholarship_id: 's9', created_at: '2026-12-01T00:00:00.000Z', updated_at: '2026-12-02T00:00:00.000Z' };
@@ -63,11 +63,26 @@ test('hội thoại cũ chưa tải xong lịch sử: vỏ lấy tên, học b�
   assert.deepEqual(result.messages.map((m) => m.id), ['local-q-k1', 'm2']);
 });
 
-test('danh sách không có hội thoại này → tên tạm là câu hỏi', () => {
-  const result = appendTurnMessages(undefined, { ...turn, conversations: [{ ...listed, id: 'c0' }] });
+test('hội thoại do lượt này tạo, danh sách chưa có nó → tên tạm là câu hỏi', () => {
+  const result = appendTurnMessages(undefined, { ...turn, isNew: true, conversations: [{ ...listed, id: 'c0' }] });
 
   assert.equal(result.title, 'Hỏi gì?');
   assert.equal(result.scholarship_id, null);
+});
+
+test('hội thoại có sẵn mà chưa biết tên (lịch sử chưa về, danh sách chưa có hoặc chưa về) → tên để trống, không lấy câu vừa hỏi', () => {
+  const unlisted = appendTurnMessages(undefined, { ...turn, isNew: false, conversations: [{ ...listed, id: 'c0' }] });
+  const noList = appendTurnMessages(undefined, { ...turn, isNew: false });
+
+  assert.equal(unlisted.title, null);
+  assert.equal(noList.title, null);
+  assert.deepEqual(noList.messages.map((m) => m.id), ['local-q-k1', 'm2']);
+});
+
+test('hội thoại do lượt này tạo đã có trong danh sách → vẫn lấy tên của danh sách', () => {
+  const result = appendTurnMessages(undefined, { ...turn, isNew: true, conversations: [listed] });
+
+  assert.equal(result.title, 'Tên thật');
 });
 
 test('đã có dữ liệu hội thoại thì giữ dữ liệu đó, không lấy từ danh sách', () => {

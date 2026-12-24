@@ -18,6 +18,8 @@ export default function ChatWorkspace({ status }) {
   const conversations = useConversations({ enabled: true });
   const [deletedId, setDeletedId] = useState(null);
   const conversation = useConversation(conversationId, { enabled: canLoadConversation(conversationId, deletedId) });
+  // Lịch sử chưa về (hoặc tải hỏng) thì tên hội thoại lấy từ dòng của nó trong danh sách bên trái
+  const listed = conversations.data?.find((item) => item.id === conversationId);
   const scholarshipId = selection.scholarshipId ?? conversation.data?.scholarship_id ?? null;
   const { data: scholarship } = useScholarship(scholarshipId);
   const chat = useChatTurn({ conversationId, scholarshipId: selection.scholarshipId, onCreated: selection.openCreated });
@@ -65,7 +67,7 @@ export default function ChatWorkspace({ status }) {
 
       <section aria-label="Khung chat" className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-tile border border-line bg-surface">
         <ChatHeader
-          title={conversation.data?.title || 'Hội thoại mới'}
+          title={conversation.data?.title || listed?.title || 'Hội thoại mới'}
           scholarship={scholarship}
           status={status}
           onOpenList={() => setListOpen(true)}

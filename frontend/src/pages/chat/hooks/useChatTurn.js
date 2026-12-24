@@ -31,29 +31,28 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
 
   /**
    * Hội thoại đang mở mà cache chưa đủ lịch sử (chưa tải xong, đang tải lại, hoặc lần tải trước hỏng): request chưa về đã đọc DB
-   * trước khi lượt này được lưu, lúc về sẽ đè mất hai tin vừa ghi. Bỏ request đó, ghi lượt vào cache để thứ đang hiện không biến
-   * mất, rồi tải lại ở nền. Bản tải lại thiếu lượt này thì nối lại; tải lại hỏng thì cache vẫn giữ lượt và lượt sau tải lại lần nữa.
+   * trước khi lượt này được lưu, lúc về sẽ đè mất hai tin vừa ghi. Ghi lượt vào cache để thứ đang hiện không biến mất rồi tải lại
+   * ở nền: cache đã có dữ liệu nên `invalidateQueries` tự bỏ request đang chạy và gọi lại. Bản tải lại thiếu lượt này thì nối lại;
+   * hội thoại bị xóa trong lúc chờ (cache không còn) thì thôi. Tải lại hỏng thì cache vẫn giữ lượt, khung chat báo còn thiếu tin cũ.
    */
-  async function finish(question, clientMessageId, draft, signal) {
+  function finish(question, clientMessageId, draft) {
     const id = draft.done.conversationId ?? conversationId;
     const queryKey = CHAT_QUERY_KEYS.conversation(id);
     const state = queryClient.getQueryState(queryKey);
-    const isPartial = id === conversationId && (!state?.data || state.fetchStatus !== 'idle' || state.isInvalidated);
-    const saved = { conversationId: id, scholarshipId, question, clientMessageId, draft, now: new Date() };
+    const isNew = id !== conversationId;
+    const isPartial = !isNew && (!state?.data || state.fetchStatus !== 'idle' || state.isInvalidated);
+    const saved = { conversationId: id, isNew, scholarshipId, question, clientMessageId, draft, now: new Date() };
     const conversations = queryClient.getQueryData(CHAT_QUERY_KEYS.conversations);
 
-    if (isPartial) await queryClient.cancelQueries({ queryKey });
     queryClient.setQueryData(queryKey, (previous) => appendTurnMessages(previous, { ...saved, conversations }));
     if (isPartial) {
       const reload = queryClient.invalidateQueries({ queryKey });
       reload.then(() => queryClient.setQueryData(queryKey, (reloaded) => reloaded && appendTurnMessages(reloaded, saved)));
     }
     queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversations });
-    // Lượt bị hủy trong lúc chờ (đổi hội thoại, rời trang): cache vẫn được ghi, còn lượt và lỗi đang hiện là của nơi khác
-    if (signal.aborted) return;
     setTurn(null);
     if (draft.error) setFailure({ question, clientMessageId, message: draft.error.message || STREAM_BROKEN_MESSAGE });
-    if (id && id !== conversationId) {
+    if (id && isNew) {
       createdIdRef.current = id;
       onCreated(id);
     }
@@ -98,7 +97,7 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
       fail(question, clientMessageId, draft, draft.error?.message || STREAM_BROKEN_MESSAGE);
       return;
     }
-    await finish(question, clientMessageId, draft, controller.signal);
+    finish(question, clientMessageId, draft);
   }
 
   return {

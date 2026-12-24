@@ -8,8 +8,10 @@ const NOW = '2026-12-23T03:00:00Z';
 const TITLE = 'Hội thoại một';
 const QUESTION = 'Câu vừa hỏi';
 const ANSWER = 'Trả lời vừa xong';
-// React Query thử lại lần tải hỏng hai lần, sau 1 rồi 2 giây, rồi mới báo lỗi
-const RETRIES_MS = 4000;
+const HISTORY_FAILED = 'Chưa tải được các tin trước đó của hội thoại này.';
+// React Query thử lại lần tải hỏng hai lần, sau 1 rồi 2 giây, rồi mới báo lỗi: một lần tải hỏng hẳn là 3 lần GET, mất hơn 3 giây
+const FAILED_LOAD_GETS = 3;
+const RETRIES_TIMEOUT = 15_000;
 const getConversations = () => [
   toConversation('c1', TITLE, { question: 'Hỏi một', answer: 'Đáp một' }),
   toConversation('c2', 'Hội thoại hai', { question: 'Hỏi hai', answer: 'Đáp hai' }),
@@ -18,6 +20,10 @@ const panel = (page) => page.getByRole('region', { name: 'Khung chat' });
 const questions = (page) => page.locator('[data-role="user"]');
 const answers = (page) => page.locator('[data-role="assistant"]');
 const composer = (page) => page.getByRole('textbox', { name: 'Câu hỏi cho trợ lý' });
+const chatTitle = (page) => panel(page).getByRole('heading');
+// Dòng báo lịch sử tải hỏng nằm cuối khung tin nhắn, kèm nút "Thử lại" của riêng nó
+const historyNotice = (page) => panel(page).getByRole('alert').filter({ hasText: HISTORY_FAILED });
+const reloadHistory = (page) => historyNotice(page).getByRole('button', { name: 'Thử lại' }).click();
 const openConversation = (page, title) => page.getByRole('button', { name: title, exact: false }).first().click();
 const holdFirst = (gate) => (id, index) => (id === 'c1' && index === 0 ? gate : null);
 const DONE = (messageId) => ['done', { conversationId: 'c1', intent: 'rag', messageId }];
@@ -142,31 +148,88 @@ test('lịch sử dài về sau → tin cũ chen lên trên, lượt vừa hỏi
   await expectSteady(page, api);
 });
 
-test('tải lịch sử hỏng (500) sau khi lượt đã xong → lượt vừa hỏi vẫn còn, không hiện màn lỗi; lượt sau tải lại đủ hội thoại', async ({ page }) => {
+// Mở c1 rồi hỏi ngay; lịch sử hỏng (500) cả ở lần tải lúc mở trang lẫn lần tải lại sau lượt, cho tới khi `server.isDown` thành false.
+// Trả về khi lần tải lại đã thử đủ số lần
+async function failReload(page) {
   const gate = createGate();
   const conversations = getConversations();
-  let isDown = true;
-  const replyTo = (id, index) => (index === 0 ? { ...gate, status: 500 } : isDown ? { status: 500 } : null);
+  const server = { isDown: true };
+  const replyTo = (id, index) => (index === 0 ? { ...gate, status: 500 } : server.isDown ? { status: 500 } : null);
   const api = await openChat(page, '/chat?c=c1', { conversations, replyTo });
   await completeTurn(page, { savedTo: conversations[0] });
 
   await release(page, gate);
-  await page.waitForTimeout(RETRIES_MS);
+  // Một lần lúc mở trang (bị bỏ) + lần tải lại sau lượt với đủ các lần thử lại của nó
+  await expect.poll(() => api.conversationGets.length, { timeout: RETRIES_TIMEOUT }).toBe(1 + FAILED_LOAD_GETS);
+  return { api, conversations, server };
+}
 
+test('tải lịch sử hỏng (500) sau khi lượt đã xong → lượt vừa hỏi vẫn còn, báo thiếu tin cũ chứ không hiện màn lỗi; lượt sau tải lại đủ hội thoại', async ({ page }) => {
+  const { api, conversations, server } = await failReload(page);
+
+  await expect(historyNotice(page)).toBeVisible();
   await expect(questions(page)).toHaveText([new RegExp(QUESTION)]);
   await expect(answers(page)).toHaveText([new RegExp(ANSWER)]);
   await expect(panel(page).getByText('Không tải được hội thoại.')).toHaveCount(0);
   // Chưa có lịch sử thì tên hội thoại lấy từ danh sách bên trái, không phải câu vừa hỏi
-  await expect(panel(page).getByRole('heading', { name: TITLE })).toBeVisible();
+  await expect(chatTitle(page)).toHaveText(TITLE);
   await expectSteady(page, api);
-  // Có tải lại sau khi lượt xong, và lần tải lại đó cũng hỏng
-  expect(api.conversationGets.length).toBeGreaterThan(1);
+  // Báo lỗi xong thì thôi, không tự gọi thêm
+  expect(api.conversationGets).toHaveLength(1 + FAILED_LOAD_GETS);
 
-  isDown = false;
+  server.isDown = false;
   await completeTurn(page, { index: 1, question: 'Câu thứ hai', answer: 'Trả lời thứ hai', messageId: 'm-2', savedTo: conversations[0] });
 
   await expectWholeConversation(page, [[QUESTION, ANSWER], ['Câu thứ hai', 'Trả lời thứ hai']]);
+  await expect(historyNotice(page)).toHaveCount(0);
   await expectSteady(page, api);
+});
+
+test('tải lịch sử hỏng (500) sau khi lượt đã xong, server chạy lại → bấm "Thử lại" ở dòng báo thiếu tin cũ: tin cũ về, lượt vừa hỏi vẫn đúng một bản', async ({ page }) => {
+  const { api, server } = await failReload(page);
+  await expect(historyNotice(page)).toBeVisible();
+
+  server.isDown = false;
+  await reloadHistory(page);
+
+  await expectWholeConversation(page);
+  await expect(historyNotice(page)).toHaveCount(0);
+  await expectSteady(page, api);
+  expect(api.conversationGets).toHaveLength(1 + FAILED_LOAD_GETS + 1);
+});
+
+test('lịch sử tải hỏng từ lúc mở mà vẫn hỏi → đang trả lời đã báo thiếu tin cũ; bấm "Thử lại" thì tin cũ về, lượt đang chạy không trùng không mất', async ({ page }) => {
+  const conversations = getConversations();
+  const server = { isDown: true };
+  const api = await openChat(page, '/chat?c=c1', { conversations, replyTo: () => (server.isDown ? { status: 500 } : null) });
+  await expect(panel(page).getByText('Không tải được hội thoại.')).toBeVisible({ timeout: RETRIES_TIMEOUT });
+
+  await streamAnswer(page, 0, QUESTION, ANSWER);
+  await saveQuestion(page, conversations[0], 0, QUESTION);
+  // Khung chuyển sang hiện lượt đang chạy: màn lỗi nhường chỗ, lỗi tải lịch sử vẫn phải còn được báo
+  await expect(historyNotice(page)).toBeVisible();
+  await expect(panel(page).getByText('Không tải được hội thoại.')).toHaveCount(0);
+
+  server.isDown = false;
+  await reloadHistory(page);
+  await expect(questions(page)).toHaveText([/Hỏi một/, new RegExp(QUESTION)]);
+  await expect(historyNotice(page)).toHaveCount(0);
+  conversations[0].messages.push(toMessage('m-new', 'assistant', ANSWER));
+  await endTurn(page, 0, [DONE('m-new')]);
+
+  await expectWholeConversation(page);
+  await expectSteady(page, api);
+  expect(api.conversationGets).toHaveLength(FAILED_LOAD_GETS + 1);
+});
+
+test('hội thoại không còn (404) mà vẫn hỏi → không báo thiếu tin cũ: không có gì để tải lại', async ({ page }) => {
+  const api = await openChat(page, '/chat?c=gone', { conversations: getConversations() });
+  await expect(panel(page).getByText('Không tìm thấy hội thoại này, có thể đã bị xóa.')).toBeVisible();
+
+  await streamAnswer(page, 0, QUESTION, ANSWER);
+
+  await expect(historyNotice(page)).toHaveCount(0);
+  expect(api.pageErrors).toEqual([]);
 });
 
 test('hỏi tiếp khi lần tải lại của lượt trước chưa về → đủ cả hai lượt, các response cũ về sau không đè', async ({ page }) => {
@@ -248,5 +311,46 @@ test('hội thoại mới tạo: không gọi GET hội thoại nào, tên tạm
   await expect(panel(page).getByRole('heading', { name: QUESTION })).toBeVisible();
   await settle(page);
   expect(api.conversationGets).toEqual([]);
+  expect(api.pageErrors).toEqual([]);
+});
+
+test('danh sách hội thoại và lịch sử đều chưa về khi lượt xong → không lấy câu vừa hỏi làm tên hội thoại, danh sách về là hiện tên thật', async ({ page }) => {
+  const [history, reload, list] = [createGate(), createGate(), createGate()];
+  const conversations = getConversations();
+  const replyTo = (id, index) => (id === 'c1' ? [history, reload][index] ?? null : null);
+  const api = await openChat(page, '/chat?c=c1', { conversations, replyTo, listGate: list });
+  await completeTurn(page, { savedTo: conversations[0] });
+
+  // Hội thoại có sẵn mà chưa biết tên: giữ tên mặc định
+  await expect(chatTitle(page)).toHaveText('Hội thoại mới');
+  list.open();
+  await expect(chatTitle(page)).toHaveText(TITLE);
+
+  await release(page, reload);
+  await release(page, history);
+
+  await expectWholeConversation(page);
+  await expectSteady(page, api);
+});
+
+test('xóa hội thoại đang mở khi lần tải lại sau lượt chưa về → bấm Back không hiện lại hội thoại đã xóa', async ({ page }) => {
+  const [history, reload] = [createGate(), createGate()];
+  const conversations = getConversations();
+  const api = await openChat(page, '/chat?c=c1', { conversations, replyTo: (id, index) => (id === 'c1' ? [history, reload][index] ?? null : null) });
+  await completeTurn(page, { savedTo: conversations[0] });
+
+  await page.getByRole('button', { name: `Xóa hội thoại ${TITLE}` }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Xóa hội thoại', exact: true }).click();
+  await expect(page).not.toHaveURL(/c=c1/);
+  conversations.shift();
+  // Hai response của hội thoại đã xóa về sau cùng: không được dựng lại cache cho nó
+  await release(page, reload);
+  await release(page, history);
+  await page.goBack();
+
+  await expect(page).toHaveURL(/c=c1/);
+  await settle(page);
+  await expect(panel(page).getByText(ANSWER)).toHaveCount(0);
+  await expect(questions(page)).toHaveCount(0);
   expect(api.pageErrors).toEqual([]);
 });
