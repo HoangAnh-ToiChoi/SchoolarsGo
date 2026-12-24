@@ -3,7 +3,12 @@ import { NOTIFICATION_TYPE, NOTIFICATION_UNIQUE_KEY } from '~/constants/notifica
 import { fetchAllPages } from '~/utils/fetchAllPages.js';
 
 const NOTIFICATION_COLUMNS =
-  'id, type, milestone, deadline_day, application_id, match_level, match_reasons, read_at, created_at, scholarships(id, slug, title, provider, deadline, is_active), scholarship_alerts(id, filters)';
+  'id, type, milestone, deadline_day, application_id, match_level, match_reasons, match_score, read_at, opened_at, created_at, ' +
+  'scholarships(id, slug, title, provider, deadline, is_active), scholarship_alerts(id, filters)';
+// Dòng vừa ghi, đủ để giao theo kênh (notificationDelivery.service) mà không đọc lại
+const INSERTED_COLUMNS =
+  'id, user_id, type, scholarship_id, application_id, milestone, match_level, match_reasons, alert_filters, ' +
+  'scholarships(id, slug, title, provider, deadline)';
 
 class NotificationModel {
   /**
@@ -47,11 +52,44 @@ class NotificationModel {
 
   /** Thêm thông báo; bản ghi đã có (cùng người, loại, học bổng, mốc, ngày hạn) thì bỏ qua. */
   async insertIgnoreDuplicates(rows) {
-    if (rows.length === 0) return;
-    const { error } = await getSupabase()
+    if (rows.length === 0) return [];
+    const { data, error } = await getSupabase()
       .from('notifications')
-      .upsert(rows, { onConflict: NOTIFICATION_UNIQUE_KEY, ignoreDuplicates: true });
+      .upsert(rows, { onConflict: NOTIFICATION_UNIQUE_KEY, ignoreDuplicates: true })
+      .select(INSERTED_COLUMNS);
     if (error) throw error;
+    // ignoreDuplicates: PostgREST chỉ trả dòng mới ghi, dòng trùng bị bỏ không có trong kết quả
+    return data || [];
+  }
+
+  /** Đã đưa vào mail (mail ngay hoặc mail tóm tắt): mail tóm tắt sau không lặp lại. */
+  async markDigestSent(ids, sentAt) {
+    if (ids.length === 0) return;
+    const { error } = await getSupabase().from('notifications').update({ digest_sent_at: sentAt }).in('id', ids);
+    if (error) throw error;
+  }
+
+  /** Số thông báo học bổng mới của từng người từ mốc `since` (ngân sách tuần, mọi mức). */
+  async findNewMatchUsersSince(since, userIds = null) {
+    return fetchAllPages(() => {
+      let query = getSupabase()
+        .from('notifications')
+        .select('user_id')
+        .eq('type', NOTIFICATION_TYPE.NEW_MATCH)
+        .gte('created_at', since);
+      if (userIds) query = query.in('user_id', userIds);
+      return query.order('created_at', { ascending: true }).order('id', { ascending: true });
+    });
+  }
+
+  /** Cặp người + học bổng đã báo "học bổng mới" của một người (mô phỏng chọn học bổng chưa báo). */
+  async findNotifiedScholarshipIds(userId) {
+    return fetchAllPages(() => getSupabase()
+      .from('notifications')
+      .select('scholarship_id')
+      .eq('user_id', userId)
+      .eq('type', NOTIFICATION_TYPE.NEW_MATCH)
+      .order('id', { ascending: true }));
   }
 
   /** Thông báo mới nhất của một loại; `since` (nếu có) bỏ thông báo cũ hơn mốc này. */
@@ -60,7 +98,8 @@ class NotificationModel {
       .from('notifications')
       .select(NOTIFICATION_COLUMNS)
       .eq('user_id', userId)
-      .eq('type', type);
+      .eq('type', type)
+      .is('dismissed_at', null); // "Không quan tâm" thì ẩn khỏi chuông
     if (since) q = q.gte('created_at', since);
 
     const { data, error } = await q.order('created_at', { ascending: false }).limit(limit);
@@ -93,6 +132,41 @@ class NotificationModel {
       .select('id, read_at');
     if (error) throw error;
     return (data || []).length > 0;
+  }
+
+  /** Bấm mở một thông báo (tính hiệu quả từng mức): ghi opened_at, chưa đọc thì đánh dấu đọc luôn. */
+  async markOpened(userId, notificationId, at) {
+    const { data, error } = await getSupabase()
+      .from('notifications')
+      .update({ opened_at: at })
+      .eq('id', notificationId)
+      .eq('user_id', userId)
+      .select('id, read_at');
+    if (error) throw error;
+    const row = (data || [])[0] ?? null;
+    if (row && !row.read_at) await this.markRead(userId, notificationId);
+    return row;
+  }
+
+  async findLevel(userId, notificationId) {
+    const { data, error } = await getSupabase()
+      .from('notifications')
+      .select('id, match_level, type')
+      .eq('id', notificationId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  /** "Không quan tâm": ẩn khỏi chuông và thành tín hiệu âm cho bộ chấm điểm. */
+  async dismiss(userId, notificationId, at) {
+    const { error } = await getSupabase()
+      .from('notifications')
+      .update({ dismissed_at: at, read_at: at })
+      .eq('id', notificationId)
+      .eq('user_id', userId);
+    if (error) throw error;
   }
 
   /** Đánh dấu tất cả thông báo chưa đọc. Trả về số thông báo vừa đánh dấu. */

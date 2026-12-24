@@ -16,6 +16,11 @@ class AlertController {
     return res.success(data);
   }
 
+  async setLimit(req, res) {
+    const data = await alertService.setLimit(req.user.id, req.body.limit);
+    return res.success(data, 'Đã đổi số bộ lọc theo dõi tối đa.');
+  }
+
   async remove(req, res) {
     await alertService.remove(req.user.id, req.params.id);
     return res.success(null, 'Đã xóa theo dõi.');

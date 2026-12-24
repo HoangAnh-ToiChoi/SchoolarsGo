@@ -131,6 +131,11 @@ const saved = Object.freeze({
 // Thông báo (notification.service)
 const notification = Object.freeze({
   NOT_FOUND: { statusCode: 404, code: 'NOTIFICATION_NOT_FOUND', message: 'Không tìm thấy thông báo.' },
+  AI_CONSENT_REQUIRED: {
+    statusCode: 409, code: 'NOTIFICATION_AI_CONSENT_REQUIRED',
+    message: 'Cần bật "Cho phép AI phân tích hồ sơ" trước khi nhận gợi ý theo hồ sơ.',
+  },
+  NOT_DISMISSIBLE: { statusCode: 400, code: 'NOTIFICATION_NOT_DISMISSIBLE', message: 'Chỉ ẩn được gợi ý theo hồ sơ hoặc thói quen.' },
 });
 
 // Kênh realtime (channels/)
@@ -142,7 +147,7 @@ const channel = Object.freeze({
 const alert = Object.freeze({
   NOT_FOUND: { statusCode: 404, code: 'ALERT_NOT_FOUND', message: 'Không tìm thấy theo dõi.' },
   ALREADY_EXISTS: { statusCode: 409, code: 'ALERT_ALREADY_EXISTS', message: 'Bạn đã theo dõi bộ lọc này rồi.' },
-  LIMIT_REACHED: { statusCode: 409, code: 'ALERT_LIMIT_REACHED', message: `Tối đa ${ALERT_MAX_PER_USER} theo dõi. Hãy xóa bớt rồi thử lại.` },
+  LIMIT_REACHED: { statusCode: 409, code: 'ALERT_LIMIT_REACHED', message: `Tối đa ${ALERT_MAX_PER_USER} theo dõi. Vui lòng thử lại.` },
 });
 
 // Tài liệu người dùng (document.service). Hàm nhận lý do lỗi để giữ nguyên nội dung thông báo cũ

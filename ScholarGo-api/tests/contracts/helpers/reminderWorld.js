@@ -40,19 +40,24 @@ function createReminderWorld() {
     // Như ON CONFLICT DO NOTHING với UNIQUE NULLS NOT DISTINCT
     insertIgnoreDuplicates: async (rows) => {
       world.insertCalls += 1;
+      // Như DB thật: trả về đúng các dòng vừa ghi (dòng trùng bị bỏ qua)
+      const inserted = [];
       for (const row of rows) {
         const exists = world.notifications.some((n) => uniqueKey(n) === uniqueKey(row));
         if (exists) continue;
         world.clock += 60000;
-        world.notifications.push({
+        const stored = {
           id: `n${world.notifications.length + 1}`,
           application_id: null,
           deadline_day: null,
           read_at: null,
           created_at: new Date(world.clock).toISOString(),
           ...row,
-        });
+        };
+        world.notifications.push(stored);
+        inserted.push(stored);
       }
+      return inserted;
     },
     findDeadlineByUser: async (userId, { fromDay, toDay, limit }) => world.notifications
       .filter((n) => n.user_id === userId && n.type === 'deadline')

@@ -8,8 +8,8 @@ const PROFILE_MATCH_WEEKLY_LIMIT = 5;
 const PROFILE_MATCH_MAX_PROFILES = 500;
 // Số hồ sơ gọi AI cùng lúc: không dồn hàng trăm request vào dịch vụ AI một lúc
 const PROFILE_MATCH_CONCURRENCY = 5;
-// Mức của thông báo new_match (cột notifications.match_level, migration 023)
-const MATCH_LEVEL = Object.freeze({ FILTER: 1, PROFILE: 2 });
+// Mức của thông báo new_match (cột notifications.match_level): 1 bộ lọc, 2 hồ sơ (migration 023), 3 thói quen xem (033)
+const MATCH_LEVEL = Object.freeze({ FILTER: 1, PROFILE: 2, INTEREST: 3 });
 
 // Cột hồ sơ cần cho xét điều kiện + dựng request /v1/rank (không có tên, email)
 const PROFILE_MATCH_PROFILE_COLUMNS =

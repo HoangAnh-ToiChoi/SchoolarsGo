@@ -1,5 +1,5 @@
 import { AppError, alert as alertErrors } from '~/constants/errors.js';
-import { ALERT_MAX_PER_USER } from '~/constants/alert.js';
+import { ALERT_LIMIT_OPTIONS, ALERT_MAX_PER_USER } from '~/constants/alert.js';
 import alertModel from '~/models/alert.model.js';
 import { alertFilterKey } from '~/utils/alertFilter.js';
 
@@ -8,19 +8,47 @@ class AlertService {
     return alertModel.findAllByUser(userId);
   }
 
+  /** Giới hạn người dùng tự chọn (1 / 3 / 5); chưa chọn thì mặc định ALERT_MAX_PER_USER. */
+  async getLimit(userId) {
+    const saved = await alertModel.findLimit(userId);
+    return ALERT_LIMIT_OPTIONS.includes(saved) ? saved : ALERT_MAX_PER_USER;
+  }
+
+  /**
+   * Đủ giới hạn (kể cả theo dõi đang tắt) thì xóa theo dõi cũ nhất để nhường chỗ cho bộ lọc mới.
+   * Trả theo dõi vừa tạo kèm `replaced` (các theo dõi đã xóa, rỗng nếu không xóa) để FE báo người dùng.
+   */
   async create(userId, filters) {
-    const existing = await alertModel.findAllByUser(userId);
-
+    const [existing, limit] = await Promise.all([alertModel.findAllByUser(userId), this.getLimit(userId)]);
     this.#guardNotFollowed(existing, filters);
-    if (existing.length >= ALERT_MAX_PER_USER) throw new AppError(alertErrors.LIMIT_REACHED);
 
+    const replaced = await this.#trimOldest(userId, existing, limit - 1);
     const created = await alertModel.create(userId, filters);
     if (!created) await this.#throwRejected(userId);
 
-    return created;
+    return { ...created, replaced };
   }
 
-  // DB từ chối vì request khác chen giữa lúc kiểm tra và lúc ghi: đọc lại để báo đúng lý do
+  /** Đổi giới hạn; đang theo dõi nhiều hơn thì xóa ngay theo dõi cũ nhất cho vừa. */
+  async setLimit(userId, limit) {
+    const existing = await alertModel.findAllByUser(userId);
+
+    await alertModel.saveLimit(userId, limit);
+    const removed = await this.#trimOldest(userId, existing, limit);
+
+    return { limit, removed };
+  }
+
+  // findAllByUser xếp cũ trước: giữ lại `keep` theo dõi mới nhất, xóa phần còn lại trong một câu
+  async #trimOldest(userId, existing, keep) {
+    const extra = existing.slice(0, Math.max(existing.length - keep, 0));
+    if (extra.length === 0) return [];
+
+    await alertModel.deleteManyByUser(extra.map(alert => alert.id), userId);
+    return extra.map(alert => ({ id: alert.id, filters: alert.filters }));
+  }
+
+  // DB từ chối vì request khác chen giữa lúc kiểm tra và lúc ghi (trigger migration 017 vẫn chặn quá 5): đọc lại để báo đúng lý do
   async #throwRejected(userId) {
     const existing = await alertModel.findAllByUser(userId);
     const isFull = existing.length >= ALERT_MAX_PER_USER;

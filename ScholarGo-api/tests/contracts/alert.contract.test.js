@@ -5,7 +5,7 @@ import { mockService, srcUrl } from './helpers/mockService.js';
 import { alert as alertErrors } from '~/constants/errors.js';
 import { ALERT_FILTER_KEYS, ALERT_MAX_PER_USER, ALERT_TEXT_MAX } from '~/constants/alert.js';
 import { alertFilterKey, compactFilters } from '~/utils/alertFilter.js';
-import { alertCreateSchema, alertUpdateSchema, alertIdSchema } from '~/validations/alert.validation.js';
+import { alertCreateSchema, alertUpdateSchema, alertIdSchema, alertLimitSchema } from '~/validations/alert.validation.js';
 
 // Giả lập model TRƯỚC khi nạp service
 const modelRef = mockService(srcUrl('models/alert.model.js'));
@@ -14,9 +14,10 @@ const { default: alertService } = await import('~/services/alert.service.js');
 const rejectsWith = (promise, error) => assert.rejects(promise, { statusCode: error.statusCode, code: error.code });
 
 // Model giả có trạng thái: ghi lại lời gọi để kiểm tra điều kiện lọc theo user_id và nội dung cập nhật
-const fakeModel = ({ alerts = [], createReturnsNull = false } = {}) => {
+// limit: giới hạn người dùng đã chọn (null = chưa chọn, dùng mặc định 5)
+const fakeModel = ({ alerts = [], createReturnsNull = false, limit = null } = {}) => {
   const store = [...alerts];
-  const calls = { create: [], update: [], delete: [] };
+  const calls = { create: [], update: [], delete: [], saveLimit: [] };
   return {
     calls,
     store,
@@ -33,6 +34,12 @@ const fakeModel = ({ alerts = [], createReturnsNull = false } = {}) => {
       calls.update.push({ id, userId, changes });
       const row = store.find((a) => a.id === id && a.user_id === userId);
       return row ? Object.assign(row, changes) : null;
+    },
+    findLimit: async () => limit,
+    saveLimit: async (userId, value) => calls.saveLimit.push({ userId, limit: value }),
+    deleteManyByUser: async (ids, userId) => {
+      ids.forEach((id) => calls.delete.push({ id, userId }));
+      ids.forEach((id) => store.splice(store.findIndex((a) => a.id === id && a.user_id === userId), 1));
     },
     deleteByIdAndUser: async (id, userId) => {
       calls.delete.push({ id, userId });
@@ -67,23 +74,31 @@ test('AlertService.create: trùng bộ lọc kể cả khi đã đủ giới h�
   await rejectsWith(alertService.create('u1', { country: 'C0' }), alertErrors.ALREADY_EXISTS);
 });
 
-test('AlertService.create: đủ 5 theo dõi, thêm bộ lọc mới → 409 ALERT_LIMIT_REACHED', async () => {
-  const model = fakeModel({ alerts: makeAlerts('u1', ALERT_MAX_PER_USER) });
+test('AlertService.create: đủ 5 theo dõi, thêm bộ lọc mới → xóa theo dõi cũ nhất rồi tạo, trả replaced', async () => {
+  const alerts = makeAlerts('u1', ALERT_MAX_PER_USER);
+  const model = fakeModel({ alerts });
   modelRef.current = model;
-  await rejectsWith(alertService.create('u1', { country: 'Moi' }), alertErrors.LIMIT_REACHED);
-  assert.equal(model.calls.create.length, 0);
+  const created = await alertService.create('u1', { country: 'Moi' });
+  assert.deepEqual(model.calls.delete, [{ id: alerts[0].id, userId: 'u1' }]);
+  assert.deepEqual(created.filters, { country: 'Moi' });
+  assert.deepEqual(created.replaced, [{ id: alerts[0].id, filters: alerts[0].filters }]);
 });
 
-test('AlertService.create: theo dõi đang tắt vẫn tính vào giới hạn', async () => {
+test('AlertService.create: theo dõi đang tắt vẫn tính vào giới hạn (cũ nhất vẫn bị thay)', async () => {
   const alerts = makeAlerts('u1', ALERT_MAX_PER_USER).map((a) => ({ ...a, enabled: false }));
-  modelRef.current = fakeModel({ alerts });
-  await rejectsWith(alertService.create('u1', { country: 'Moi' }), alertErrors.LIMIT_REACHED);
+  const model = fakeModel({ alerts });
+  modelRef.current = model;
+  const created = await alertService.create('u1', { country: 'Moi' });
+  assert.equal(created.replaced[0].id, alerts[0].id);
 });
 
 test('AlertService.create: còn 4 theo dõi thì tạo được cái thứ 5', async () => {
-  modelRef.current = fakeModel({ alerts: makeAlerts('u1', ALERT_MAX_PER_USER - 1) });
+  const model = fakeModel({ alerts: makeAlerts('u1', ALERT_MAX_PER_USER - 1) });
+  modelRef.current = model;
   const created = await alertService.create('u1', { country: 'Moi' });
   assert.deepEqual(created.filters, { country: 'Moi' });
+  assert.deepEqual(created.replaced, []);
+  assert.equal(model.calls.delete.length, 0);
 });
 
 test('AlertService.create: theo dõi của người khác không tính vào giới hạn hay trùng lặp của mình', async () => {
@@ -95,6 +110,56 @@ test('AlertService.create: theo dõi của người khác không tính vào gi�
 test('AlertService.create: DB báo trùng (hai request cùng lúc, model trả null) → 409 ALERT_ALREADY_EXISTS', async () => {
   modelRef.current = fakeModel({ createReturnsNull: true });
   await rejectsWith(alertService.create('u1', { country: 'Japan' }), alertErrors.ALREADY_EXISTS);
+});
+
+test('AlertService.create: chọn giới hạn 1, đang theo dõi 1 → thay luôn theo dõi đó bằng bộ lọc mới', async () => {
+  const alerts = makeAlerts('u1', 1);
+  const model = fakeModel({ alerts, limit: 1 });
+  modelRef.current = model;
+  const created = await alertService.create('u1', { country: 'Moi' });
+  assert.deepEqual(model.calls.delete, [{ id: 'a0', userId: 'u1' }]);
+  assert.deepEqual(model.store.map((a) => a.filters), [{ country: 'Moi' }]);
+  assert.equal(created.replaced.length, 1);
+});
+
+test('AlertService.create: giới hạn 3, có 2 → tạo thêm, không xóa gì', async () => {
+  const model = fakeModel({ alerts: makeAlerts('u1', 2), limit: 3 });
+  modelRef.current = model;
+  const created = await alertService.create('u1', { country: 'Moi' });
+  assert.deepEqual(created.replaced, []);
+  assert.equal(model.store.length, 3);
+});
+
+test('AlertService.create: giới hạn lưu sai (không thuộc 1/3/5) → dùng mặc định 5', async () => {
+  const model = fakeModel({ alerts: makeAlerts('u1', 4), limit: 2 });
+  modelRef.current = model;
+  const created = await alertService.create('u1', { country: 'Moi' });
+  assert.deepEqual(created.replaced, []);
+});
+
+// ---------- AlertService.setLimit ----------
+
+test('AlertService.setLimit: hạ từ 5 xuống 3 khi đang có 5 → lưu giới hạn, xóa ngay 2 theo dõi cũ nhất', async () => {
+  const model = fakeModel({ alerts: makeAlerts('u1', 5) });
+  modelRef.current = model;
+  const result = await alertService.setLimit('u1', 3);
+  assert.deepEqual(model.calls.saveLimit, [{ userId: 'u1', limit: 3 }]);
+  assert.deepEqual(result.removed.map((a) => a.id), ['a0', 'a1']);
+  assert.deepEqual(model.store.map((a) => a.id), ['a2', 'a3', 'a4']);
+});
+
+test('AlertService.setLimit: nâng giới hạn hoặc đang ít hơn → không xóa gì', async () => {
+  const model = fakeModel({ alerts: makeAlerts('u1', 2) });
+  modelRef.current = model;
+  const result = await alertService.setLimit('u1', 3);
+  assert.deepEqual(result, { limit: 3, removed: [] });
+  assert.equal(model.calls.delete.length, 0);
+});
+
+test('alertLimitSchema chỉ nhận 1, 3, 5 kiểu số', () => {
+  [1, 3, 5].forEach((limit) => assert.equal(alertLimitSchema.safeParse({ limit }).success, true));
+  [0, 2, 4, 6, '3', 3.5, null].forEach((limit) => assert.equal(alertLimitSchema.safeParse({ limit }).success, false));
+  assert.equal(alertLimitSchema.safeParse({ limit: 3, extra: 1 }).success, false);
 });
 
 // ---------- AlertService.getAll ----------
@@ -262,6 +327,7 @@ const racingModel = (afterRace) => {
       reads += 1;
       return reads === 1 ? makeAlerts('u1', 2) : afterRace;
     },
+    findLimit: async () => null,
     create: async () => null,
   };
 };

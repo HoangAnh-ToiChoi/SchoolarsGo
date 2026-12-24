@@ -3,7 +3,8 @@ import { PROFILE_UPDATABLE_FIELDS, PROFILE_CV_COLUMNS } from '~/constants/profil
 import { ELIGIBILITY_PROFILE_COLUMNS } from '~/constants/eligibility.js';
 
 // Cột trả về cho FE: cột ghi được qua PUT /profile + cột CV (chỉ đọc) + khóa và mốc thời gian
-const PROFILE_COLUMNS = ['id', 'user_id', ...PROFILE_UPDATABLE_FIELDS, ...PROFILE_CV_COLUMNS, 'created_at', 'updated_at'].join(', ');
+// alert_limit (migration 032): đổi qua PUT /alerts/limit, GET /profile chỉ đọc
+const PROFILE_COLUMNS = ['id', 'user_id', ...PROFILE_UPDATABLE_FIELDS, ...PROFILE_CV_COLUMNS, 'alert_limit', 'created_at', 'updated_at'].join(', ');
 // Link tải tài liệu lấy qua GET /documents (link ký có hạn), ở đây chỉ cần thông tin tóm tắt
 const PROFILE_DOCUMENT_COLUMNS = 'id, type, file_name, file_size, mime_type, is_verified, created_at';
 

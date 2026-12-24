@@ -22,7 +22,7 @@ ScholarGo-api/src/
   server.js app.js     mở cổng + bật cron · middleware chung (helmet, cors, cookie, rate limit) + gắn routes
   routes/ controllers/ services/ models/   một file mỗi nhóm; routes/index.js tự nạp *.routes.js (saved.routes.js → /saved)
   middlewares/         auth (auth, optionalAuth), validate, upload, rateLimiter
-  jobs/                tự nạp hàm start*: nhắc hạn 7:00, kéo học bổng CN 2:00, tắt học bổng quá hạn 3:00 (kéo tăng dần mỗi 2 giờ: .github/workflows/ingest.yml)
+  jobs/                tự nạp hàm start*: nhắc hạn 7:00, báo học bổng mới phút 40 mỗi giờ, gửi hàng đợi mail mỗi phút, tóm tắt 8:00 thứ Hai, kéo học bổng CN 2:00, tắt học bổng quá hạn 3:00 (kéo tăng dần mỗi 2 giờ: .github/workflows/ingest.yml)
   ingestion/           module kéo học bổng, tự chứa (đọc index.js trước)
   channels/            vé Realtime riêng tư, tự chứa (index.js · services/ models/ constants/ riêng); BE chính chỉ gọi qua index.js, khối này không gọi ngược service BE chính
   configs/ validations/ utils/   CORS, DB, JWT, mail, Supabase · schema zod theo nghiệp vụ · hash, hàm thuần dùng chung

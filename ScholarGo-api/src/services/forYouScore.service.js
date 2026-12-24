@@ -30,7 +30,7 @@ class ForYouScoreService {
     map.set(key, (map.get(key) || 0) + points);
   }
 
-  /** Gom click thành điểm theo giá trị của từng nhóm. `signals` = [{ points, scholarship }]. */
+  /** Gom hành vi thành điểm theo giá trị của từng nhóm. `signals` = [{ points, scholarship }]; điểm âm = "Không quan tâm". */
   buildInterests(signals) {
     const groups = Object.fromEntries(GROUPS.map(group => [group, new Map()]));
     const fields = new Map();
@@ -41,7 +41,8 @@ class ForYouScoreService {
       const values = this.#groupValues(scholarship);
       GROUPS.forEach(group => this.#addPoints(groups[group], values[group], points));
       this.#addPoints(fields, scholarship.field_of_study, points);
-      totalPoints += points;
+      // Chỉ hành vi tích cực mới tính là "đủ dữ liệu"; điểm âm chỉ kéo giá trị xuống
+      totalPoints += Math.max(0, points);
     }
 
     return { groups, fields, totalPoints };
@@ -52,7 +53,7 @@ class ForYouScoreService {
   }
 
   #concentration(map) {
-    const total = [...map.values()].reduce((sum, points) => sum + points, 0);
+    const total = [...map.values()].reduce((sum, points) => sum + Math.max(0, points), 0);
     return total > 0 ? this.#maxPoints(map) / total : 0;
   }
 
@@ -153,7 +154,7 @@ class ForYouScoreService {
 
     const score = (1 - context.clickShare) * base + context.clickShare * click.score;
     const reason = this.#reason(context, scholarship, { click, cv, profileFit, base });
-    return { score: Math.min(1, score), reason };
+    return { score: Math.min(1, Math.max(0, score)), reason };
   }
 }
 

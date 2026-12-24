@@ -3,9 +3,12 @@ import notificationModel from '~/models/notification.model.js';
 import {
   NEW_MATCH_LIMIT, NEW_MATCH_VISIBLE_DAYS, NOTIFICATION_INSERT_CHUNK, NOTIFICATION_TYPE,
 } from '~/constants/notification.js';
+import { NOTIFICATION_CHANNEL } from '~/constants/notificationPreference.js';
 import { DAY_MS } from '~/constants/time.js';
 import { chunk } from '~/utils/chunk.js';
 import { REMIND_DAYS, vnToday, addDays, toVnDate, daysBetween, milestoneFor } from '~/utils/deadline.js';
+import notificationDeliveryService from '~/services/notificationDelivery.service.js';
+import notificationPreferenceService from '~/services/notificationPreference.service.js';
 
 /**
  * Nhắc hạn nộp: MỘT nơi quyết định "có nhắc người này về học bổng này không", luôn tính lại từ trạng thái hiện tại
@@ -17,13 +20,17 @@ class NotificationService {
    * Ghi mốc nhắc còn thiếu. Job gọi mỗi sáng cho mọi người (userId = null); lưu học bổng / tạo đơn gọi cho riêng
    * người đó để chuông có ngay. Chạy lại nhiều lần không tạo trùng (UNIQUE theo mốc + ngày hạn).
    */
-  async generateDeadlineReminders({ userId = null, now = new Date() } = {}) {
+  async generateDeadlineReminders({ userId = null, now = new Date(), deliver = false, scholarshipId = null } = {}) {
     const today = vnToday(now);
     const reasons = await this.#loadReasons(today, userId);
-    const rows = this.#plannedRows(reasons, today);
+    // scholarshipId: mô phỏng "tua tới hạn" chỉ một học bổng, không ghi mốc giả cho học bổng khác
+    const planned = this.#plannedRows(reasons, today).filter(row => !scholarshipId || row.scholarship_id === scholarshipId);
+    const rows = await notificationPreferenceService.dropMuted(planned);
     const parts = chunk(rows, NOTIFICATION_INSERT_CHUNK);
-    await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)));
-    return rows.length;
+    const inserted = (await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)))).flat();
+    // Chỉ job sáng / mô phỏng gửi mail; lưu học bổng hay mở chuông thì chỉ ghi chuông (người dùng đang ở trên web)
+    if (deliver) await notificationDeliveryService.dispatch(inserted, now);
+    return inserted.length;
   }
 
   /** Báo rằng quan hệ của người dùng với học bổng vừa đổi. Lỗi chỉ ghi log, không làm hỏng thao tác chính. */
@@ -88,12 +95,15 @@ class NotificationService {
   async getAll(userId, { limit = 30, now = new Date() } = {}) {
     const today = vnToday(now);
     const window = { fromDay: today, toDay: this.#windowEnd(today), limit };
-    const [reasons, stored, newMatches] = await Promise.all([
+    const [reasons, stored, newMatches, channels] = await Promise.all([
       this.#loadReasons(today, userId),
       notificationModel.findDeadlineByUser(userId, window),
       this.#findNewMatches(userId, now),
+      notificationPreferenceService.channelsFor([userId]),
     ]);
-    const deadlineRows = await this.#fillMissing(userId, { reasons, stored, today, window });
+    // Tắt nhắc hạn ở Cài đặt thông báo: chuông không hiện và không ghi bù mốc nào
+    const deadlineOff = channels.get(userId).deadline === NOTIFICATION_CHANNEL.OFF;
+    const deadlineRows = deadlineOff ? [] : await this.#fillMissing(userId, { reasons, stored, today, window });
     const rows = [...deadlineRows, ...newMatches];
     rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     const data = this.#toItems(rows, reasons, userId, today);
@@ -157,9 +167,11 @@ class NotificationService {
       // Lấy từ trạng thái hiện tại: lưu trước rồi mới tạo nháp thì dòng cũ không có đơn, xóa nháp thì về trang học bổng
       application_id: isDeadline ? reason.application_id : row.application_id,
       alert: row.scholarship_alerts ?? null,
-      // new_match: 1 = khớp theo dõi, 2 = hợp hồ sơ (kèm lý do AI viết, F10 hiển thị)
+      // new_match: 1 = khớp theo dõi, 2 = hợp hồ sơ, 3 = thói quen xem (kèm lý do, chuông hiển thị)
       match_level: row.match_level ?? null,
       match_reasons: row.match_reasons ?? null,
+      match_score: row.match_score ?? null,
+      opened_at: row.opened_at ?? null,
       read_at: row.read_at,
       created_at: row.created_at,
       scholarship: { id, slug, title, provider, deadline },

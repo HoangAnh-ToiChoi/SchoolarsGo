@@ -1,6 +1,7 @@
-import { ALERT_ID_CHUNK, ALERT_INSERT_CHUNK } from '~/constants/alert.js';
+import { ALERT_ID_CHUNK } from '~/constants/alert.js';
 import { OVERALL } from '~/constants/eligibility.js';
 import { NOTIFICATION_TYPE } from '~/constants/notification.js';
+import { NOTIFICATION_KIND } from '~/constants/notificationPreference.js';
 import {
   MATCH_LEVEL, PROFILE_MATCH_THRESHOLD, PROFILE_MATCH_WEEKLY_LIMIT, PROFILE_MATCH_MAX_PROFILES, PROFILE_MATCH_CONCURRENCY,
 } from '~/constants/profileMatch.js';
@@ -8,36 +9,44 @@ import { chunk } from '~/utils/chunk.js';
 import { vnToday, vnWeekStart } from '~/utils/deadline.js';
 import { toRankItem, toRankProfile } from '~/utils/rankPayload.js';
 import alertMatchModel from '~/models/alertMatch.model.js';
-import notificationModel from '~/models/notification.model.js';
 import profileMatchModel from '~/models/profileMatch.model.js';
 import eligibilityService from '~/services/eligibility.service.js';
+import notificationPreferenceService from '~/services/notificationPreference.service.js';
 import rankClient from '~/services/rankClient.js';
 
 /**
- * Thông báo mức 2 (B10): học bổng mới đủ điều kiện và AI chấm hợp hồ sơ thì ghi `new_match` kèm lý do.
- * Chỉ cho người tự bật `profiles.match_alerts`. Chạy trong lượt so khớp của alertMatch.service, SAU mức 1:
- * cặp người + học bổng đã báo ở mức 1 thì không báo lại. AI tắt / lỗi thì bỏ qua mức 2, không làm hỏng lượt.
+ * Bộ so khớp mức 2 (hợp hồ sơ): bước 1 luật cứng (eligibility) loại học bổng trượt điều kiện, bước 2 AI xếp hạng
+ * phần còn lại kèm lý do. Chỉ xét người đã bật kênh "hợp hồ sơ" VÀ đồng ý cho AI đọc hồ sơ. Chỉ trả ứng viên,
+ * notificationPipeline.service gộp và ghi. AI tắt thì trả rỗng.
  */
 class ProfileMatchService {
-  /** Trả số thông báo mức 2 đã ghi. */
-  async notify(scholarshipIds, now = new Date()) {
-    if (!rankClient.isEnabled() || scholarshipIds.length === 0) return 0;
+  /** Ứng viên mức 2. userId: chỉ xét hồ sơ của người đó (mô phỏng). */
+  async collect(scholarshipIds, now = new Date(), { userId = null } = {}) {
+    if (!rankClient.isEnabled() || scholarshipIds.length === 0) return [];
 
-    const context = await this.#loadContext(scholarshipIds, now);
-    if (context.profiles.length === 0 || context.scholarships.length === 0) return 0;
+    const context = await this.#loadContext(scholarshipIds, now, userId);
+    if (context.profiles.length === 0 || context.scholarships.length === 0) return [];
 
     const { rows, checkedUserIds } = await this.#matchProfiles(context, vnToday(now));
-    const parts = chunk(rows, ALERT_INSERT_CHUNK);
-    await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)));
     await this.#touchMatched(checkedUserIds, now);
-
-    return rows.length;
+    return rows;
   }
 
-  async #loadContext(scholarshipIds, now) {
+  // Người đã bật kênh hợp hồ sơ (mặc định tắt nên số này nhỏ); có ai_consent mới được gửi hồ sơ cho AI
+  async #findProfiles(userId) {
+    const enabled = await notificationPreferenceService.findEnabledUserIds(NOTIFICATION_KIND.PROFILE);
+    const userIds = userId ? enabled.filter(id => id === userId) : enabled;
+    const parts = chunk(userIds, ALERT_ID_CHUNK);
+    const profiles = (await Promise.all(parts.map(part => profileMatchModel.findOptedInProfiles(part)))).flat();
+
+    profiles.sort((left, right) => String(left.last_matched_at ?? '').localeCompare(String(right.last_matched_at ?? '')));
+    return profiles.slice(0, PROFILE_MATCH_MAX_PROFILES);
+  }
+
+  async #loadContext(scholarshipIds, now, userId) {
     const idParts = chunk(scholarshipIds, ALERT_ID_CHUNK);
     const [profiles, used, scholarshipParts, pairParts] = await Promise.all([
-      profileMatchModel.findOptedInProfiles(PROFILE_MATCH_MAX_PROFILES),
+      this.#findProfiles(userId),
       profileMatchModel.findUsedSince(vnWeekStart(now)),
       Promise.all(idParts.map(part => profileMatchModel.findScholarships(part))),
       Promise.all(idParts.map(part => alertMatchModel.findNotifiedPairs(part))),

@@ -131,6 +131,7 @@ const fakeForYouModel = () => {
     findSearchesSince: async userId => { track(userId); return []; },
     findSavedSince: async userId => { track(userId); return []; },
     findApplicationsSince: async userId => { track(userId); return []; },
+    findDismissedSince: async userId => { track(userId); return []; },
     findTakenScholarshipIds: async userId => { track(userId); return []; },
     findCandidates: async () => [],
   };
@@ -144,7 +145,7 @@ test('IDOR /forYou: controller dùng req.user.id, user_id trong query (kể cả
   const req = { user: { id: ME }, query: { limit: 5, user_id: VICTIM, userId: VICTIM } };
 
   await forYouController.list(req, fakeRes());
-  assert.equal(userIds.length, 6);
+  assert.equal(userIds.length, 7);
   assert.ok(userIds.every(id => id === ME));
 });
 
@@ -610,6 +611,7 @@ test('forYou xấu: 400 ứng viên với dữ liệu thiếu trường + 1000 l
     findSearchesSince: async () => [],
     findSavedSince: async () => [],
     findApplicationsSince: async () => [],
+    findDismissedSince: async () => [],
     findTakenScholarshipIds: async () => [],
     findCandidates: async () => candidates,
   };
