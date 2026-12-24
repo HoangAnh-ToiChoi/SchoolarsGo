@@ -40,11 +40,18 @@ MORE = re.compile(
     r"|requirements?|eligib\w*|criteria|documents?|how|why|best|compare|covers?|benefits?)\b"
 )
 # "Đã đóng học phí" là chuyện khác. "Đã hết hạn chưa" hỏi cả bản còn mở. "Hết hạn rồi", "không còn nhận hồ sơ"
-# cũng là đã đóng; "sắp hết hạn", "hết hạn trong tháng 3" thì không
+# cũng là đã đóng; "sắp hết hạn rồi", "gần đóng rồi", "hết hạn trong tháng 3" thì không
 CLOSED = re.compile(
     r"\b(?:(?:da|vua) (?:het han|qua han|ket thuc|ngung nhan|dong(?! (?:hoc )?(?:phi|tien)))"
-    r"|(?:het han|qua han|dong (?:don|ho so)|dong) roi|(?:khong|het) con nhan (?:ho so|don))\b"
+    r"|(?<!\bsap )(?<!\bgan )(?<!\bchua )(?<!\bsap sua )(?<!\bchuan bi )"
+    r"(?:het han|qua han|dong (?:don|ho so)|dong) roi|(?:khong|het) con nhan (?:ho so|don))\b"
     r"(?!(?: \w+){0,3} chua\b)"
+)
+# Sau "X đóng rồi" mà hỏi tiếp "có học bổng nào khác", "còn cái nào đang mở": chữ "đã đóng" nói về X,
+# người hỏi cần bản còn nộp được
+THEN_ASKS = re.compile(
+    r"\b(?:hoc bong|suat|chuong trinh|cai|loai) (?:\w+ ){0,2}?(?:nao|gi|khac)\b|\bkhac(?! (?:nhau|gi|biet))\b"
+    r"|\b(?:con|dang|van)(?: \w+){0,3} (?:mo|nhan|nop duoc)\b|\b(?:thay the|tuong tu)\b"
 )
 SOONEST = re.compile(
     r"\bsap (het|toi|den) han\b|\bsap dong\b|\bhan (nop )?(ho so )?(gan|som) nhat\b"
@@ -104,7 +111,10 @@ def asks_more(question: str) -> bool:
 
 
 def asks_closed(understanding: Understanding) -> bool:
-    return bool(CLOSED.search(plain(understanding.rewrittenVi)))
+    """Hỏi các bản đã hết hạn. Nhắc một học bổng đã đóng rồi hỏi cái khác thì không phải."""
+    text = plain(understanding.rewrittenVi)
+    found = CLOSED.search(text)
+    return bool(found) and not THEN_ASKS.search(text, found.end())
 
 
 def asks_soonest(understanding: Understanding) -> bool:

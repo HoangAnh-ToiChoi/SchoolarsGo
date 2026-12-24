@@ -106,6 +106,33 @@ def test_asking_whether_one_scholarship_closed_is_not_a_closed_list(ask):
 
 
 @pytest.mark.parametrize(
+    ("vietnamese", "english", "country"),
+    [
+        ("Học bổng nào ở Thụy Điển sắp hết hạn rồi?", "Sweden scholarships closing soon", "Sweden"),
+        ("Có học bổng nào ở Thụy Điển sắp đóng rồi không?", "Sweden scholarships closing soon", "Sweden"),
+        ("Học bổng Zenta nào sắp hết hạn rồi?", "Zenta scholarships closing soon", None),
+    ],
+)
+def test_closing_soon_is_not_a_closed_list(ask, vietnamese, english, country):
+    """Lượt kiểm thử độc lập: "sắp hết hạn rồi" bị coi là "hết hạn rồi" nên trả về danh sách đã đóng."""
+    found = ask(vietnamese, english, **({"country": country} if country else {}))
+    assert {doc.title for doc in found} == {"Zenta Excellence Scholarship", "Zenta Research Grant"}
+    assert not any(doc.facts.state == "closed" for doc in found)
+
+
+def test_a_closed_name_then_asking_for_others_lists_the_others(ask):
+    """Câu "X hết hạn rồi, có học bổng nào khác ở Nhật không?": chữ "hết hạn rồi" nói về X, không lọc gì."""
+    vietnamese = "Dolor Scholarship hết hạn rồi, có học bổng nào khác ở Nhật không?"
+    english = "Dolor Scholarship has expired, are there other scholarships in Japan?"
+    found = ask(vietnamese, english, country="Japan")
+    assert [doc.title for doc in found[:2]] == ["Dolor Scholarship", "Ipsum Fellowship"]
+    # Không phải câu đếm do code viết cho riêng X
+    assert all(doc.totals is None for doc in found)
+    alone = ask("Dolor Scholarship đóng rồi, còn học bổng nào khác không?", "Dolor closed, any others?")
+    assert [doc.title for doc in alone] == ["Dolor Scholarship"] and alone[0].totals is None
+
+
+@pytest.mark.parametrize(
     ("question", "is_closed"),
     [
         ("Những học bổng nào đã hết hạn?", True),
@@ -114,6 +141,15 @@ def test_asking_whether_one_scholarship_closed_is_not_a_closed_list(ask):
         ("Học bổng nào không còn nhận hồ sơ?", True),
         ("Các học bổng đã ngừng nhận đơn", True),
         ("Những học bổng nào sắp hết hạn?", False),
+        ("Học bổng nào sắp hết hạn rồi?", False),
+        ("Có học bổng nào sắp đóng rồi không?", False),
+        ("Học bổng nào gần hết hạn rồi?", False),
+        ("Học bổng nào chuẩn bị đóng đơn rồi?", False),
+        ("Học bổng nào ở Nhật hết hạn rồi?", True),
+        ("Dolor Scholarship hết hạn rồi, có học bổng nào khác không?", False),
+        ("Học bổng Dolor đã đóng rồi, còn học bổng nào ở Nhật đang mở không?", False),
+        ("Dolor Scholarship đã hết hạn, có cái nào tương tự không?", False),
+        ("Học bổng Zenta nào đã hết hạn, kể giúp mình các học bổng đó", True),
         ("Học bổng nào hết hạn trong tháng 3?", False),
         ("Học bổng nào chưa hết hạn?", False),
         ("Các học bổng ở Nhật đã hết hạn chưa?", False),
