@@ -71,6 +71,15 @@ test('câu trả lời chỉ ghi số không có thẻ ([7] khi có một nguồ
   await expect(page.getByRole('button', { name: /Xem nguồn/ })).toHaveCount(0);
 });
 
+test('câu trả lời ghi "[01]" → số đó bấm được tới thẻ 1 thì thẻ 1 cũng nằm dưới "Nguồn", không thành "Tài liệu liên quan"', async ({ page }) => {
+  await openChat(page, '/chat?c=c1', { conversations: savedTurn('Hạn nộp là 31/01/2027 [01].', [SOURCES[0]]) });
+
+  await expect(page.getByRole('button', { name: 'Xem nguồn 1' })).toBeVisible();
+  await expect(sourceHeading(page)).toBeVisible();
+  await expect(panel(page).getByText(UNCITED_HEADING, { exact: true })).toHaveCount(0);
+  await expect(panel(page).getByText(UNCITED_NOTE, { exact: true })).toHaveCount(0);
+});
+
 test('câu trả lời có trích [n] → vẫn là "Nguồn", thẻ không được trích gập trong "Nguồn khác đã đọc"', async ({ page }) => {
   await openChat(page, '/chat?c=c1', { conversations: savedTurn('Chevening cần 2 năm kinh nghiệm làm việc [1].', SOURCES) });
 
