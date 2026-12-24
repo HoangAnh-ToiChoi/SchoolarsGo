@@ -9,14 +9,17 @@ import {
   METRICS_TITLE,
 } from '~/pages/chat/constants';
 
-import { formatCount, formatDuration, isCount, isMeasured, pickLabel, toCountText, toDurationText } from './formatMetric';
+import { formatCount, toCountText } from './formatCount';
+import { formatDuration, toDurationText } from './formatDuration';
 import { getAnswerBy } from './getAnswerBy';
 import { getChatbotMetricGroups } from './getChatbotMetricGroups';
+import { isCount, isMeasured } from './isMeasured';
+import { isObject } from './isObject';
+import { pickLabel } from './pickLabel';
 
 const SERVER_TIME_LABEL = 'Từ lúc nhận câu hỏi tới khi đủ câu trả lời (chưa tính bước lưu sau đó)';
 
 const row = (label, value) => ({ label, value });
-const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const hasTokenCounts = (chatbot) => isCount(chatbot?.tokensIn) && isCount(chatbot?.tokensOut);
 
 // Tên model và bản dữ liệu là hai chuỗi duy nhất của server được in nguyên văn (chữ thường, không thành link, key hay class)

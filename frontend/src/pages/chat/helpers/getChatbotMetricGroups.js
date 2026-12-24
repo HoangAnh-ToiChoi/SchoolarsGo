@@ -11,8 +11,13 @@ import {
   METRIC_WRITE_LABEL,
 } from '~/pages/chat/constants';
 
-import { formatCount, formatDay, formatDuration, formatUsd, isCount, isMeasured, pickLabel, toCountText, toDurationText } from './formatMetric';
+import { formatCount, toCountText } from './formatCount';
+import { formatDay } from './formatDay';
+import { formatDuration, toDurationText } from './formatDuration';
+import { formatUsd } from './formatUsd';
 import { getAnswerBy } from './getAnswerBy';
+import { isCount, isMeasured } from './isMeasured';
+import { pickLabel } from './pickLabel';
 
 const row = (label, value) => ({ label, value });
 

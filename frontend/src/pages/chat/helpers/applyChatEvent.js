@@ -1,3 +1,6 @@
+import { isMeasured } from './isMeasured';
+import { isObject } from './isObject';
+
 // Bản nháp câu trả lời đang stream: dựng dần từ các sự kiện SSE của POST /chatAi/messages.
 // `metrics`: số đo server gửi ngay trước `done`; `clientMs`: trình duyệt tự đo từ lúc gửi câu hỏi (ms), null = chưa đo
 export function createDraft() {
@@ -23,7 +26,7 @@ function readMode(data) {
 
 // Không truyền hoặc sai kiểu → null: bảng số đo ghi "chưa đo được", không ghi 0
 function toElapsed(elapsedMs) {
-  return typeof elapsedMs === 'number' && Number.isFinite(elapsedMs) && elapsedMs >= 0 ? elapsedMs : null;
+  return isMeasured(elapsedMs) ? elapsedMs : null;
 }
 
 function addToken(draft, text, elapsedMs) {
@@ -51,7 +54,7 @@ export function applyChatEvent(draft, event, data, elapsedMs) {
     case 'sources':
       return { ...draft, sources: Array.isArray(data) ? data : [] };
     case 'metrics':
-      return { ...draft, metrics: data !== null && typeof data === 'object' && !Array.isArray(data) ? data : null };
+      return { ...draft, metrics: isObject(data) ? data : null };
     case 'error':
       return { ...draft, error: { code: data?.code ?? null, message: data?.message ?? null } };
     case 'done':
