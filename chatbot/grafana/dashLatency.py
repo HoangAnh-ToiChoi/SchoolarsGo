@@ -1,18 +1,17 @@
 """Dashboard 1: độ trễ từng khâu (hiểu câu hỏi, tra bảng, tìm tài liệu, xếp hạng lại, viết)."""
 
 from dashKit import (
-    BLUE,
     CODE,
     LIVE,
     LIVE_CAUTION,
+    LIVE_DONE,
+    LIVE_FAILED,
     LIVE_TIMED,
-    ORANGE,
-    P50,
-    P95,
+    PERCENTILES,
     RUN_TIMED,
+    VARIANT_COLORS,
     bars,
     dashboard,
-    fixed,
     histogram,
     kind_label,
     note,
@@ -39,7 +38,6 @@ RUN_TOTAL = """understand_ms + greatest(coalesce(sql_ms, 0), coalesce(rag_ms, 0)
   + coalesce(generate_ms, 0)"""
 # Thiếu retrieve.jsonl thì không có sql_ms, rag_ms: không tính được cả lượt, để trống thay vì ra số thấp giả
 HAS_RETRIEVAL = "(canned OR sql_ms IS NOT NULL OR rag_ms IS NOT NULL)"
-PERCENTILES = [override("p50", color=fixed(P50)), override("p95", color=fixed(P95))]
 STAGE_NOTE = """Phân vị theo hạng gần nhất (percentile_disc): luôn là một giá trị đã đo. Không tính lượt lỗi
 và lượt dính 429. Khâu không chạy ở một câu thì câu đó không vào mẫu của khâu ấy."""
 OFFICIAL = "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores)."
@@ -187,7 +185,11 @@ ORDER BY 4 DESC NULLS LAST LIMIT 5"""
             kết quả thiếu retrieve.jsonl.""",
             w=15,
             h=8,
-            overrides=[override("Loại câu", custom__width=250), override("Mã câu", custom__width=75)],
+            overrides=[
+                override("Loại câu", custom__width=272),
+                override("Mã câu", custom__width=66),
+                override("Ý định", custom__width=62),
+            ],
         ),
     ]
 
@@ -195,9 +197,9 @@ ORDER BY 4 DESC NULLS LAST LIMIT 5"""
 def live_panels() -> list[dict]:
     first = "(latency_ms->>'firstToken')::float8"
     total = "(latency_ms->>'total')::float8"
-    timed = "FILTER (WHERE rate_limited = 0 AND error_code IS NULL)"
+    timed = f"FILTER (WHERE {LIVE_DONE})"
     by_code = f"""SELECT {CODE} AS "Bản code", variant AS "Variant", count(*) AS "Số lượt",
-       count(*) FILTER (WHERE error_code IS NOT NULL) AS "Lượt lỗi",
+       count(*) FILTER (WHERE {LIVE_FAILED}) AS "Lượt không xong",
        count(*) FILTER (WHERE rate_limited > 0) AS "Lượt dính 429",
        percentile_disc(0.5) WITHIN GROUP (ORDER BY {first}) {timed} AS "Chữ đầu p50 (ms)",
        percentile_disc(0.95) WITHIN GROUP (ORDER BY {first}) {timed} AS "Chữ đầu p95 (ms)",
@@ -215,8 +217,9 @@ FROM turn_metrics WHERE {LIVE_TIMED} AND latency_ms ? 'firstToken' ORDER BY 1"""
         table(
             "Lượt chat thật theo bản code và variant",
             by_code,
-            """Mỗi dòng là một nhóm lượt chat thật. Phân vị không tính lượt lỗi và lượt dính 429. Nhóm chỉ
-            có vài lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc.""",
+            """Mỗi dòng là một nhóm lượt chat thật. Lượt không xong: có mã lỗi, hoặc dừng trước sự kiện
+            done nên không có ý định. Phân vị không tính lượt không xong và lượt dính 429. Nhóm chỉ có vài
+            lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc.""",
             h=5,
         ),
         bars(
@@ -239,10 +242,10 @@ FROM turn_metrics WHERE {LIVE_TIMED} AND latency_ms ? 'firstToken' ORDER BY 1"""
             "Thời gian tới chữ đầu tiên của từng lượt",
             points,
             """Mỗi điểm là một lượt chat thật, màu theo variant. Không nối đường vì các lượt thưa. Không vẽ
-            lượt lỗi và lượt dính 429.""",
+            lượt không xong và lượt dính 429.""",
             w=24,
             unit="ms",
-            overrides=[override("baseline", color=fixed(BLUE)), override("noRerank", color=fixed(ORANGE))],
+            overrides=VARIANT_COLORS,
         ),
     ]
 

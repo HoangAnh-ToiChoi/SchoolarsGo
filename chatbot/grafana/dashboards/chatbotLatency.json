@@ -100,7 +100,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\", split AS \"Bộ câu\", questions AS \"Số câu\",\n       commit_hash AS \"Commit\", coalesce(data_version, 'v1') AS \"Bản dữ liệu\",\n       corpus_chunks AS \"Số đoạn tài liệu\", model AS \"Model trả lời\", rerank AS \"Xếp hạng lại\",\n       judge_model AS \"Model chấm\", to_char(price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\"\nFROM eval_runs WHERE run IN ('$run') ORDER BY system, run"
+          "rawSql": "SELECT run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\", split AS \"Bộ câu\", questions AS \"Số câu\",\n       commit_hash AS \"Commit\", coalesce(data_version, 'v1') AS \"Bản dữ liệu\",\n       corpus_chunks AS \"Số đoạn tài liệu\",\n       CASE system WHEN 'rule' THEN 'không gọi model' ELSE model END AS \"Model trả lời\",\n       rerank AS \"Xếp hạng lại\",\n       judge_model AS \"Model chấm\", to_char(price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\"\nFROM eval_runs WHERE run IN ('$run') ORDER BY system, run"
         }
       ],
       "fieldConfig": {
@@ -1003,7 +1003,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 250
+                "value": 272
               }
             ]
           },
@@ -1015,7 +1015,19 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 75
+                "value": 66
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ý định"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
               }
             ]
           }
@@ -1058,7 +1070,7 @@
     {
       "type": "table",
       "title": "Lượt chat thật theo bản code và variant",
-      "description": "Mỗi dòng là một nhóm lượt chat thật. Phân vị không tính lượt lỗi và lượt dính 429. Nhóm chỉ có vài lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc.",
+      "description": "Mỗi dòng là một nhóm lượt chat thật. Lượt không xong: có mã lỗi, hoặc dừng trước sự kiện done nên không có ý định. Phân vị không tính lượt không xong và lượt dính 429. Nhóm chỉ có vài lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -1079,7 +1091,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END AS \"Bản code\", variant AS \"Variant\", count(*) AS \"Số lượt\",\n       count(*) FILTER (WHERE error_code IS NOT NULL) AS \"Lượt lỗi\",\n       count(*) FILTER (WHERE rate_limited > 0) AS \"Lượt dính 429\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND error_code IS NULL) AS \"Chữ đầu p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND error_code IS NULL) AS \"Chữ đầu p95 (ms)\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND error_code IS NULL) AS \"Cả lượt p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND error_code IS NULL) AS \"Cả lượt p95 (ms)\",\n       to_char(min(created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS \"Dòng đầu\",\n       to_char(max(created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS \"Dòng cuối\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1, 2 ORDER BY 1, 2"
+          "rawSql": "SELECT CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END AS \"Bản code\", variant AS \"Variant\", count(*) AS \"Số lượt\",\n       count(*) FILTER (WHERE (error_code IS NOT NULL OR intent IS NULL)) AS \"Lượt không xong\",\n       count(*) FILTER (WHERE rate_limited > 0) AS \"Lượt dính 429\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Chữ đầu p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Chữ đầu p95 (ms)\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Cả lượt p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Cả lượt p95 (ms)\",\n       to_char(min(created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS \"Dòng đầu\",\n       to_char(max(created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS \"Dòng cuối\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1, 2 ORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -1155,7 +1167,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT stage.name AS \"Khâu\", percentile_disc(0.5) WITHIN GROUP (ORDER BY stage.ms) AS \"p50\", percentile_disc(0.95) WITHIN GROUP (ORDER BY stage.ms) AS \"p95\"\nFROM turn_metrics\nCROSS JOIN LATERAL (VALUES (1, 'Hiểu câu hỏi', NULLIF((latency_ms->>'understand')::float8, 0)),\n  (2, 'Tra bảng (SQL)', NULLIF((latency_ms->>'sql')::float8, 0)),\n  (3, 'Tìm tài liệu (RAG)', NULLIF((latency_ms->>'rag')::float8, 0)),\n  (4, 'Xếp hạng lại', NULLIF((latency_ms->>'rerank')::float8, 0)),\n  (5, 'Viết câu trả lời', NULLIF((latency_ms->>'generate')::float8, 0))) AS stage(position, name, ms)\nWHERE $__timeFilter(created_at) AND variant IN ($variant) AND rate_limited = 0 AND error_code IS NULL\nGROUP BY stage.position, stage.name ORDER BY stage.position"
+          "rawSql": "SELECT stage.name AS \"Khâu\", percentile_disc(0.5) WITHIN GROUP (ORDER BY stage.ms) AS \"p50\", percentile_disc(0.95) WITHIN GROUP (ORDER BY stage.ms) AS \"p95\"\nFROM turn_metrics\nCROSS JOIN LATERAL (VALUES (1, 'Hiểu câu hỏi', NULLIF((latency_ms->>'understand')::float8, 0)),\n  (2, 'Tra bảng (SQL)', NULLIF((latency_ms->>'sql')::float8, 0)),\n  (3, 'Tìm tài liệu (RAG)', NULLIF((latency_ms->>'rag')::float8, 0)),\n  (4, 'Xếp hạng lại', NULLIF((latency_ms->>'rerank')::float8, 0)),\n  (5, 'Viết câu trả lời', NULLIF((latency_ms->>'generate')::float8, 0))) AS stage(position, name, ms)\nWHERE $__timeFilter(created_at) AND variant IN ($variant) AND rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)\nGROUP BY stage.position, stage.name ORDER BY stage.position"
         }
       ],
       "fieldConfig": {
@@ -1255,7 +1267,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT stage.name AS \"Khâu\", count(stage.ms) AS \"Số lượt có khâu này\", percentile_disc(0.5) WITHIN GROUP (ORDER BY stage.ms) AS \"p50 (ms)\", percentile_disc(0.95) WITHIN GROUP (ORDER BY stage.ms) AS \"p95 (ms)\",\n       max(stage.ms) AS \"Chậm nhất (ms)\"\nFROM turn_metrics\nCROSS JOIN LATERAL (VALUES (1, 'Hiểu câu hỏi', NULLIF((latency_ms->>'understand')::float8, 0)),\n  (2, 'Tra bảng (SQL)', NULLIF((latency_ms->>'sql')::float8, 0)),\n  (3, 'Tìm tài liệu (RAG)', NULLIF((latency_ms->>'rag')::float8, 0)),\n  (4, 'Xếp hạng lại', NULLIF((latency_ms->>'rerank')::float8, 0)),\n  (5, 'Viết câu trả lời', NULLIF((latency_ms->>'generate')::float8, 0))) AS stage(position, name, ms)\nWHERE $__timeFilter(created_at) AND variant IN ($variant) AND rate_limited = 0 AND error_code IS NULL\nGROUP BY stage.position, stage.name ORDER BY stage.position"
+          "rawSql": "SELECT stage.name AS \"Khâu\", count(stage.ms) AS \"Số lượt có khâu này\", percentile_disc(0.5) WITHIN GROUP (ORDER BY stage.ms) AS \"p50 (ms)\", percentile_disc(0.95) WITHIN GROUP (ORDER BY stage.ms) AS \"p95 (ms)\",\n       max(stage.ms) AS \"Chậm nhất (ms)\"\nFROM turn_metrics\nCROSS JOIN LATERAL (VALUES (1, 'Hiểu câu hỏi', NULLIF((latency_ms->>'understand')::float8, 0)),\n  (2, 'Tra bảng (SQL)', NULLIF((latency_ms->>'sql')::float8, 0)),\n  (3, 'Tìm tài liệu (RAG)', NULLIF((latency_ms->>'rag')::float8, 0)),\n  (4, 'Xếp hạng lại', NULLIF((latency_ms->>'rerank')::float8, 0)),\n  (5, 'Viết câu trả lời', NULLIF((latency_ms->>'generate')::float8, 0))) AS stage(position, name, ms)\nWHERE $__timeFilter(created_at) AND variant IN ($variant) AND rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)\nGROUP BY stage.position, stage.name ORDER BY stage.position"
         }
       ],
       "fieldConfig": {
@@ -1310,7 +1322,7 @@
     {
       "type": "timeseries",
       "title": "Thời gian tới chữ đầu tiên của từng lượt",
-      "description": "Mỗi điểm là một lượt chat thật, màu theo variant. Không nối đường vì các lượt thưa. Không vẽ lượt lỗi và lượt dính 429.",
+      "description": "Mỗi điểm là một lượt chat thật, màu theo variant. Không nối đường vì các lượt thưa. Không vẽ lượt không xong và lượt dính 429.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -1331,7 +1343,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT created_at AS time, variant AS metric, (latency_ms->>'firstToken')::float8 AS value\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant) AND rate_limited = 0 AND error_code IS NULL AND latency_ms ? 'firstToken' ORDER BY 1"
+          "rawSql": "SELECT created_at AS time, variant AS metric, (latency_ms->>'firstToken')::float8 AS value\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant) AND rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL) AND latency_ms ? 'firstToken' ORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -1349,6 +1361,7 @@
             "pointSize": 8,
             "spanNulls": true,
             "axisBorderShow": false,
+            "axisWidth": 60,
             "stacking": {
               "mode": "none",
               "group": "A"

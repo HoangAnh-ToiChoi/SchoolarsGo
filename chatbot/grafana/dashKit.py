@@ -13,9 +13,16 @@ P50, P95 = "#84b9f3", "#1b64be"
 PASSED, FAILED = "#0aac23", "#dc3c3d"
 # Lượt chat thật trong khoảng thời gian đang xem. Chọn "All" thì bỏ variant có tiền tố invalid: (lượt đo hỏng)
 LIVE = "$__timeFilter(created_at) AND variant IN ($variant)"
-# Lượt lỗi và lượt phải chờ vì Groq trả 429 không tính vào phân vị độ trễ, giống chatbot/evaluation/score.py
-LIVE_TIMED = f"{LIVE} AND rate_limited = 0 AND error_code IS NULL"
+# Lượt không hoàn tất: có mã lỗi, hoặc không tới sự kiện done nên intent trống (bản tổng quan chatbot.json
+# cũng nhận ra lượt lỗi ghi trước migration 004 bằng intent trống)
+LIVE_FAILED = "(error_code IS NOT NULL OR intent IS NULL)"
+# Phân vị độ trễ chỉ tính lượt hoàn tất và không phải chờ vì Groq trả 429, giống chatbot/evaluation/score.py
+LIVE_DONE = f"rate_limited = 0 AND NOT {LIVE_FAILED}"
+LIVE_TIMED = f"{LIVE} AND {LIVE_DONE}"
 RUN_TIMED = "run = '$run' AND rate_limited = 0 AND error IS NULL"
+INTENT = """CASE intent WHEN 'sql' THEN 'sql: tra bảng' WHEN 'rag' THEN 'rag: tìm tài liệu'
+  WHEN 'hybrid' THEN 'hybrid: cả hai' WHEN 'outOfScope' THEN 'outOfScope: ngoài phạm vi'
+  WHEN 'greeting' THEN 'greeting: chào hỏi' ELSE coalesce(intent, '(trống)') END"""
 # Dòng do code v2 ghi luôn có wrong_days (migration 010); dòng cũ hơn để trống cột này
 CODE = "CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END"
 SYSTEM = "CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END"
@@ -43,6 +50,12 @@ def kind_label(column: str = "kind") -> str:
   WHEN 'all' THEN 'Cả bộ câu' ELSE coalesce({column}, 'chưa phân loại') END"""
 
 
+def kind_order(column: str = "kind") -> str:
+    """Thứ tự loại câu như trang duyệt câu hỏi, cả bộ câu đứng đầu; loại của bộ câu cũ xếp sau theo mã."""
+    kinds = "'all', 'oneFact', 'stillOpen', 'listQuery', 'compare', 'followUp', 'handbook', 'noAnswer'"
+    return f"array_position(ARRAY[{kinds}], {column}) NULLS LAST, {column}"
+
+
 def one_line(text: str) -> str:
     """Chữ viết nhiều dòng trong code cho dễ đọc, vào JSON thành một dòng."""
     return " ".join(text.split())
@@ -62,6 +75,19 @@ def override(field: str, **properties) -> dict:
 # Cột mili giây trong bảng giữ một chữ số lẻ như file kết quả; cột tỷ lệ 0–1 hiện thành phần trăm
 MS_COLUMNS = override("/\\(ms\\)$/", decimals=1)
 SHARE_COLUMNS = override("/\\(%\\)$/", unit="percentunit", decimals=1)
+# Màu theo thực thể, giống nhau ở cả bốn dashboard: hai phân vị, và hai variant đang có trong turn_metrics
+PERCENTILES = [override("p50", color=fixed(P50)), override("p95", color=fixed(P95))]
+VARIANT_COLORS = [override("baseline", color=fixed(BLUE)), override("noRerank", color=fixed(ORANGE))]
+
+
+def when_empty(item: dict, text: str = NO_NUMBER) -> dict:
+    """Panel không có dòng nào thì ghi còn thiếu gì, thay cho chữ "No data" mặc định của Grafana."""
+    config = item["fieldConfig"]
+    # Grafana lấy chữ báo trống từ mặc định của panel; ô trống trong bảng có dòng vẫn giữ dấu gạch
+    if "noValue" in config["defaults"]:
+        config["overrides"] = [*config["overrides"], override("/.*/", noValue=config["defaults"]["noValue"])]
+    config["defaults"]["noValue"] = text
+    return item
 
 
 def target(sql: str, time_series: bool) -> dict:
@@ -194,6 +220,8 @@ def timeseries(
         "pointSize": 8,
         "spanNulls": True,
         "axisBorderShow": False,
+        # Trục đứng chỉ có số ngắn thì rất hẹp, nhãn giờ đầu tiên của trục ngang bị cắt mất nửa
+        "axisWidth": 60,
         "stacking": {"mode": "normal" if stacked else "none", "group": "A"},
     }
     defaults = {"unit": unit, "min": 0, "color": {"mode": "palette-classic"}, "custom": custom}
@@ -254,7 +282,9 @@ def run_table(runs: str = "'$run'") -> dict:
     """Lượt đo đang xem được đo trên bản code, bản dữ liệu, model nào: số nào cũng phải kèm nguồn gốc này."""
     sql = f"""SELECT run AS "Lượt đo", {SYSTEM} AS "Hệ thống", split AS "Bộ câu", questions AS "Số câu",
        commit_hash AS "Commit", coalesce(data_version, 'v1') AS "Bản dữ liệu",
-       corpus_chunks AS "Số đoạn tài liệu", model AS "Model trả lời", rerank AS "Xếp hạng lại",
+       corpus_chunks AS "Số đoạn tài liệu",
+       CASE system WHEN 'rule' THEN 'không gọi model' ELSE model END AS "Model trả lời",
+       rerank AS "Xếp hạng lại",
        judge_model AS "Model chấm", to_char(price_date, 'DD/MM/YYYY') AS "Bảng giá ngày"
 FROM eval_runs WHERE run IN ({runs}) ORDER BY system, run"""
     description = """Nguồn gốc của lượt đo, chép từ config.json của lượt (eval/results/<lượt>/). Số của lượt
