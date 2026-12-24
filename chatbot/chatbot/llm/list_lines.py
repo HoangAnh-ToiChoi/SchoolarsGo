@@ -94,7 +94,8 @@ def _value(doc: NumberedDoc, label: str) -> str:
 def _line(doc: NumberedDoc, labels: list[str], with_place: bool, today: date) -> str:
     place = field(doc, "Quốc gia")
     where = f" ({VIETNAMESE_NAMES.get(place, place)})" if with_place and place else ""
-    days = deadline_text(doc.facts, today, doc.totals.after if doc.totals else None)
+    since = date.fromisoformat(doc.totals.after) if doc.totals and doc.totals.after else None
+    days = deadline_text(doc.facts, today, since)
     parts = [days, *(_value(doc, label) for label in labels)]
     said = vietnamese_numbers("; ".join(part for part in parts if part))
     return f"- **{without_orders(doc.title)}**{where}: {said} [{doc.n}]"

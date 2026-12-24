@@ -117,8 +117,9 @@ class ListTotals(ContractModel):
     closed: int = 0
     # Các điều kiện đã lọc, viết thành lời: "bậc thạc sĩ ở Đức". Câu trả lời nói ra để người đọc tự đối chiếu
     asked: str = ""
-    # Mốc "hạn nộp từ ngày này trở đi" đã lọc: dòng danh sách ghi hạn nằm sau mốc, không phải hạn gần nhất
-    after: date | None = None
+    # Mốc "hạn nộp từ ngày này trở đi" đã lọc (ngày ISO): dòng danh sách ghi hạn nằm sau mốc, không phải hạn
+    # gần nhất. Để dạng chữ như DeadlineEntry.date: bước đo lưu tài liệu ra JSON bằng model_dump() thường
+    after: str = ""
     # Học bổng còn mở mà không ghi điều được hỏi ("yêu cầu GPA"): kể riêng, không tính là khớp
     unstated: int = 0
     needs: str = ""

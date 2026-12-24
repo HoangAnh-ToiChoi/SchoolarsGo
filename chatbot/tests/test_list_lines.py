@@ -128,7 +128,7 @@ def test_line_shows_the_round_inside_the_asked_range():
 
 
 def test_list_from_a_date_on_does_not_show_only_earlier_rounds():
-    late = ListTotals(open=1, asked="có hạn nộp từ 01/05/2027 trở đi", after=date(2027, 5, 1))
+    late = ListTotals(open=1, asked="có hạn nộp từ 01/05/2027 trở đi", after="2027-05-01")
     doc = fund("Alba Award", *ROUNDS).model_copy(update={"totals": late})
     said = answer("Học bổng nào có hạn nộp từ tháng 5/2027?", doc)
     assert "hạn nộp 10/06/2027, còn 169 ngày; mốc khác 10/09/2027" in said

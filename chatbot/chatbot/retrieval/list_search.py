@@ -109,7 +109,7 @@ def _search(cursor: psycopg.Cursor, search: Search, today: date, groups: tuple[b
         undated=opened[0]["undated"] if opened else 0,
         closed=closed[0]["total"] if closed else 0,
         asked=asked or ("khớp với tên bạn hỏi" if search.within else ""),
-        after=search.filters.deadlineAfter,
+        after=search.filters.deadlineAfter.isoformat() if search.filters.deadlineAfter else "",
         unstated=opened[0]["every"] - opened[0]["total"] if opened else 0,
         needs=needs_text(search.filters, search.full, search.amount),
     )
