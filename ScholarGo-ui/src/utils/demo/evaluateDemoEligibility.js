@@ -1,7 +1,7 @@
 import { DEGREE_LABELS } from '~/utils/scholarship';
 
 // Chỉ cho bản demo (không có backend): tính "Bạn có đủ điều kiện?" từ dữ liệu minh họa để khối không lệch phần còn lại
-// của trang. Cùng luật và cùng chữ need / have với ScholarGo-api/src/services/eligibility.service.js: NULL = "Chưa rõ".
+// của trang. Cùng luật và cùng chữ need / have với ScholarGo-api/src/services/eligibility/eligibility.service.js: NULL = "Chưa rõ".
 // Hồ sơ demo chỉ ghi điểm ở english_level "IELTS x" nên không quy đổi chứng chỉ khác.
 const LABELS = { ...DEGREE_LABELS, Any: 'Mọi bậc học' };
 const TRUSTED_DEGREE_SOURCES = ['category', 'title', 'admin'];

@@ -78,12 +78,12 @@ function ChannelList({ profile }) {
   );
 }
 
-// Cài đặt thông báo: mỗi loại chọn kênh nhận (mail ngay, gom thứ Hai, chỉ chuông, tắt) + quyền AI
+// Cài đặt thông báo: mỗi loại chọn kênh nhận (mail + chuông, chỉ chuông, tắt) + quyền AI
 export default function NotificationPreferences({ profile }) {
   return (
     <div className="space-y-3">
       <p className="text-ui text-fg-muted">
-        Chọn cách nhận từng loại. Học bổng mới (3 loại cộng lại) tối đa {NOTIFY_WEEKLY_BUDGET} thông báo mỗi tuần để không làm phiền bạn.
+        Chọn cách nhận từng loại. Học bổng mới báo vào sáng Chủ nhật, tối đa {NOTIFY_WEEKLY_BUDGET} thông báo mỗi tuần để không làm phiền bạn.
       </p>
       <ChannelList profile={profile} />
       <ConsentSwitch profile={profile} />

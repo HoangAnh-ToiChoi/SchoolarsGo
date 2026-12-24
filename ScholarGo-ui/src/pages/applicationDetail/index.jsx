@@ -104,7 +104,7 @@ export default function ApplicationDetailPage() {
             </div>
             <p className="mt-3 flex items-start gap-2 border-t border-line-soft pt-3 text-label text-fg-muted">
               <BellIcon className="mt-0.5 size-4 shrink-0 text-fg-soft" aria-hidden="true" />
-              <span>Nhắc lúc 7:00 mỗi sáng qua chuông thông báo trước mốc 14, 7 và 1 ngày.</span>
+              <span>Còn 7 ngày và 1 ngày tới hạn, ScholarsGo nhắc bạn qua chuông và mail (đổi ở Cài đặt thông báo).</span>
             </p>
           </div>
 
