@@ -144,7 +144,7 @@ describe('Trùng và giới hạn (409)', () => {
     assert.equal(rows.length, 1);
   });
 
-  it('đủ 5 thì cái thứ 6 → 409 ALERT_LIMIT_REACHED; trùng cái có sẵn vẫn là ALERT_ALREADY_EXISTS; tắt vẫn tính', async () => {
+  it('đủ 5 thì cái thứ 6 thay theo dõi cũ nhất (đang tắt vẫn tính); trùng cái có sẵn → 409, không xóa gì', async () => {
     const user = await registerUser('limit');
     const countries = Array.from({ length: ALERT_MAX_PER_USER }, (_, i) => uniqueCountry(`lim${i}`));
     const ids = [];
@@ -156,25 +156,25 @@ describe('Trùng và giới hạn (409)', () => {
     await user.client.request('PATCH', `/api/alerts/${ids[0]}`, { body: { enabled: false } });
 
     const over = await follow(user, { country: uniqueCountry('over') });
-    assert.equal(over.status, 409, JSON.stringify(over.json));
-    assert.equal(over.json.error, alertErrors.LIMIT_REACHED.code);
+    assert.equal(over.status, 201, JSON.stringify(over.json));
+    assert.deepEqual(over.json.data.replaced, [{ id: ids[0], filters: { country: countries[0] } }]);
 
     const dup = await follow(user, { country: countries[1] });
     assert.equal(dup.status, 409);
     assert.equal(dup.json.error, alertErrors.ALREADY_EXISTS.code);
 
-    await user.client.request('DELETE', `/api/alerts/${ids[1]}`);
-    const again = await follow(user, { country: uniqueCountry('again') });
-    assert.equal(again.status, 201, 'xóa bớt thì tạo lại được');
+    const rows = await sql('SELECT id FROM scholarship_alerts WHERE user_id = $1', [user.user.id]);
+    assert.deepEqual(rows.map((row) => row.id).sort(), [...ids.slice(1), over.json.data.id].sort());
   });
 
-  it('12 yêu cầu song song với bộ lọc khác nhau: đúng 5 cái 201, DB còn đúng 5 dòng (trigger chặn)', async () => {
+  it('12 yêu cầu song song với bộ lọc khác nhau: DB còn đúng 5 dòng (trigger chặn)', async () => {
     const user = await registerUser('race');
     const results = await Promise.all(
       Array.from({ length: 12 }, (_, i) => follow(user, { country: uniqueCountry(`race${i}`) }))
     );
+    // Số cái 201 tùy thứ tự chạy: yêu cầu tới lúc đã đủ 5 được thay theo dõi cũ nhất, chen giữa thì trigger từ chối
     const statuses = results.map((r) => r.status);
-    assert.equal(statuses.filter((s) => s === 201).length, ALERT_MAX_PER_USER, statuses.join(','));
+    assert.ok(statuses.filter((s) => s === 201).length >= ALERT_MAX_PER_USER, statuses.join(','));
     assert.ok(statuses.every((s) => s === 201 || s === 409), statuses.join(','));
     const rows = await sql('SELECT id FROM scholarship_alerts WHERE user_id = $1', [user.user.id]);
     assert.equal(rows.length, ALERT_MAX_PER_USER);
