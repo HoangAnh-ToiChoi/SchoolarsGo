@@ -4,7 +4,8 @@
 
 Chạy `eval/buildLoraExclude.py` trước. Mỗi mẫu: 1–2 lượt hỏi-đáp ngắn (ngữ cảnh) + một câu hỏi nối tiếp
 mơ hồ ("cái đó", "học bổng thứ hai", viết tắt, không dấu) + `rewrittenVi` là câu chuẩn, tự đứng được — đây
-là nhãn huấn luyện. Chỉ dùng học bổng KHÔNG nằm trong eval/loraExcludeIds.json (goldset, devV2, testV2).
+là nhãn huấn luyện. Chỉ dùng học bổng KHÔNG nằm trong eval/loraExcludeIds.json (học bổng của câu nối tiếp
+trong devV2, testV2), và loại mọi mẫu gần trùng câu hỏi hoặc nhãn viết lại của cả ba bộ đo.
 
 Dừng khi đạt --max-cost-usd (ước theo giá Groq trong --price-in / --price-out, USD / triệu token).
 Ghi eval/loraTrain.jsonl (--count mẫu) và eval/loraHoldout.jsonl (--holdout mẫu, để tự kiểm sau train),
@@ -102,6 +103,18 @@ def near_duplicate(left: str, right: str) -> bool:
     return bool(a) and bool(b) and len(a & b) / max(1, len(a | b)) >= NEAR_DUP
 
 
+def known_texts() -> list[str]:
+    """Mọi câu của ba bộ đo, CẢ câu hỏi gốc lẫn nhãn `rewritten` — nhãn LoRA chính là câu viết lại, nên
+    bỏ trường `rewritten` ra ngoài thì phép kiểm trùng bỏ sót đúng chỗ nguy hiểm nhất (kiểm thử độc lập
+    24/12). Script chỉ so chuỗi, không in và không lưu nội dung các bộ đó đi đâu.
+    """
+    texts: list[str] = []
+    for name in ("goldset.jsonl", "devV2.jsonl", "testV2.jsonl"):
+        for item in read_lines(HERE / name):
+            texts.extend(value for value in (item.get("question"), item.get("rewritten")) if value)
+    return texts
+
+
 def eligible_scholarships() -> list[dict]:
     facts = json.loads((HERE / "v2Facts.json").read_text(encoding="utf-8"))
     excluded = set(json.loads((HERE / "loraExcludeIds.json").read_text(encoding="utf-8"))["ids"])
@@ -146,15 +159,15 @@ async def build(args: argparse.Namespace) -> None:
     pool = eligible_scholarships()
     if len(pool) < 10:
         raise SystemExit(f"chỉ còn {len(pool)} học bổng chưa bị loại: không đủ để sinh dữ liệu đa dạng")
-    goldset_old = [item["question"] for item in read_lines(HERE / "goldset.jsonl")]
-    devv2 = [item["question"] for item in read_lines(HERE / "devV2.jsonl")]
-    seen_known = goldset_old + devv2
+    seen_known = known_texts()
+    logger.info("pool %d học bổng, kiểm trùng với %d câu của ba bộ đo", len(pool), len(seen_known))
 
     rng = random.Random(args.seed)
     wanted = args.count + args.holdout
     kept: list[dict] = []
     cost_usd, calls, rejected, streak = 0.0, 0, 0, 0
     price_in, price_out = args.price_in / 1_000_000, args.price_out / 1_000_000
+    failed_call_usd = 1500 * price_in + 400 * price_out  # ước cho lượt gọi lỗi, không đọc được usage
 
     while len(kept) < wanted and cost_usd < args.max_cost_usd:
         if streak >= args.max_reject_streak:
@@ -175,6 +188,10 @@ async def build(args: argparse.Namespace) -> None:
                 limited = data
                 continue
             if isinstance(data, Exception):
+                calls += 1
+                if not tokens_in:
+                    # Lượt hỏng vẫn tốn token nhưng không đọc được số: cộng ước lượng để không báo thấp
+                    cost_usd += failed_call_usd
                 logger.warning("lỗi sinh (%s), bỏ qua mẫu", type(data).__name__)
                 rejected, streak = rejected + 1, streak + 1
                 continue
@@ -183,7 +200,8 @@ async def build(args: argparse.Namespace) -> None:
             if not follow_up or not rewritten or not data.get("turns"):
                 rejected, streak = rejected + 1, streak + 1
                 continue
-            if any(near_duplicate(rewritten, text) for text in seen_known):
+            pair = (rewritten, follow_up)
+            if any(near_duplicate(new, text) for new in pair for text in seen_known):
                 rejected, streak = rejected + 1, streak + 1
                 continue
             if any(near_duplicate(rewritten, item["rewrittenVi"]) for item in kept):
@@ -204,8 +222,14 @@ async def build(args: argparse.Namespace) -> None:
             logger.warning("hết hạn mức LLM (%s): dừng, giữ %d/%d mẫu đã sinh", limited, len(kept), wanted)
             break
 
-    if len(kept) < wanted:
+    if cost_usd >= args.max_cost_usd:
         logger.warning("dừng ở %d/%d mẫu: chạm trần chi phí %.3f USD", len(kept), wanted, args.max_cost_usd)
+    elif len(kept) < wanted:
+        logger.warning("dừng ở %d/%d mẫu (chi phí %.3f USD, chưa chạm trần)", len(kept), wanted, cost_usd)
+    if len(kept) <= args.count:
+        logger.warning(
+            "chỉ có %d mẫu: tập kiểm tra sẽ rỗng, hãy giảm --count hoặc chạy thêm một mẻ", len(kept)
+        )
 
     rng.shuffle(kept)
     train, holdout = kept[: args.count], kept[args.count : args.count + args.holdout]

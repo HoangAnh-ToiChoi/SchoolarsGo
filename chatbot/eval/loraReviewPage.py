@@ -37,7 +37,7 @@ def read_lines(path: Path) -> list[dict]:
 
 
 def flag(item: dict) -> str:
-    """Nghi vấn tự động: không viết lại gì khi có lịch sử, nhãn quá ngắn, hoặc nhãn trùng hệt câu hỏi gốc."""
+    """Nghi vấn tự động: nhãn trùng hệt câu hỏi gốc (chưa thay đại từ), hoặc nhãn quá ngắn."""
     rewritten, follow_up = item["rewrittenVi"].strip(), item["followUp"].strip()
     if rewritten.lower() == follow_up.lower():
         return "Câu viết lại giống hệt câu hỏi gốc: có thể chưa thay đại từ mơ hồ."
@@ -86,7 +86,10 @@ def write_page(path: Path) -> None:
     rng.shuffle(rest)
     sample_ids.update(item["id"] for item in rest[: max(0, SAMPLE_SIZE - len(sample_ids))])
     rows = facts()
-    items = [page_item(item, rows) for item in all_items if item["id"] in sample_ids]
+    chosen = [item for item in all_items if item["id"] in sample_ids]
+    # Sắp theo nhóm: template chỉ chèn tiêu đề khi nhóm đổi, để lộn xộn thì tiêu đề lặp lại nhiều lần
+    chosen.sort(key=lambda item: STYLE_LABELS.get(item["style"], item["style"]))
+    items = [page_item(item, rows) for item in chosen]
     data = {"name": path.stem, "items": items, "guide": GUIDE, "verdicts": VERDICTS}
     text = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     path.write_text(TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", text), encoding="utf-8")
@@ -94,12 +97,21 @@ def write_page(path: Path) -> None:
 
 
 def apply_verdicts(items: list[dict], verdicts: dict[str, dict]) -> tuple[list[dict], list[str]]:
+    """Chỉ bỏ câu chủ dự án thực sự bấm "Chưa chắc" hoặc bấm Sai mà chưa ghi câu sửa.
+
+    Trang xuất cả những câu chưa bấm (verdict rỗng); coi chúng là "bị loại" thì duyệt dở một nửa cũng đủ
+    xóa mất phần lớn dữ liệu (kiểm thử độc lập 24/12). Câu chưa bấm giữ nguyên như câu ngoài mẫu.
+    """
     kept, unresolved = [], []
     for item in items:
-        row = verdicts.get(item["id"])
-        if not row or not row.get("verdict") or row["verdict"] == VERDICTS[2]:
+        row = verdicts.get(item["id"]) or {}
+        verdict = row.get("verdict") or ""
+        if not verdict:
+            kept.append(item)
             continue
-        if row["verdict"] == VERDICTS[0]:
+        if verdict == VERDICTS[2]:
+            continue
+        if verdict == VERDICTS[0]:
             kept.append(item)
             continue
         note = row.get("note", "").strip()
@@ -110,23 +122,32 @@ def apply_verdicts(items: list[dict], verdicts: dict[str, dict]) -> tuple[list[d
     return kept, unresolved
 
 
+def wrong_rate(verdicts: dict[str, dict]) -> tuple[float, int, int]:
+    """Tỉ lệ sai của mẫu = số câu bấm Sai / số câu ĐÃ bấm. Câu chưa bấm và "Chưa chắc" không phải là sai."""
+    pressed = [row for row in verdicts.values() if row.get("verdict")]
+    wrong = [row for row in pressed if row["verdict"] == VERDICTS[1]]
+    return (len(wrong) / len(pressed) if pressed else 0.0), len(wrong), len(pressed)
+
+
 def apply(path: Path) -> None:
     verdicts = {row["id"]: row for row in json.loads(path.read_text(encoding="utf-8"))}
+    rate, wrong, pressed = wrong_rate(verdicts)
+    warn = " (>10%: xem lại cách sinh rồi sinh lại, mục 4.6 SPEC)" if rate > 0.1 else ""
+    print(f"mẫu duyệt: {pressed}/{len(verdicts)} câu đã bấm, sai {wrong}, tỉ lệ sai {rate:.1%}{warn}")
     for name in ("loraTrain.jsonl", "loraHoldout.jsonl"):
         items = read_lines(HERE / name)
+        backup = HERE / name.replace(".jsonl", ".beforeReview.jsonl")
+        if not backup.exists():  # chạy apply lần hai vẫn so được với bản gốc
+            backup.write_text("".join(json.dumps(i, ensure_ascii=False) + "\n" for i in items), "utf-8")
         in_sample = [item for item in items if item["id"] in verdicts]
         not_reviewed = [item for item in items if item["id"] not in verdicts]
         kept, unresolved = apply_verdicts(in_sample, verdicts)
-        wrong_rate = 1 - len(kept) / len(in_sample) if in_sample else 0.0
         final = kept + not_reviewed
         (HERE / name).write_text(
             "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in final), encoding="utf-8"
         )
-        warn = " (>10%: xem lại cách sinh trước khi dùng)" if wrong_rate > 0.1 else ""
-        print(
-            f"{name}: duyệt {len(in_sample)} câu, giữ {len(kept)}, bỏ {len(in_sample) - len(kept)}, "
-            f"tỉ lệ sai mẫu {wrong_rate:.1%}{warn}"
-        )
+        print(f"{name}: {len(items)} → {len(final)} mẫu (trong mẫu duyệt {len(in_sample)}, bỏ "
+              f"{len(in_sample) - len(kept)}); bản gốc ở {backup.name}")
         if unresolved:
             print(f"  {len(unresolved)} câu bấm Sai nhưng chưa ghi câu sửa, đã bỏ: {unresolved}")
 

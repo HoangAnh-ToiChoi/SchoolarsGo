@@ -1,5 +1,51 @@
 {
  "ids": [
+  "036599c7-147f-58d4-aed6-4745eac5c7e6",
+  "0530651c-d4ad-59f1-8970-4a33cc7ffa8c",
+  "0ec39bc9-1935-51fe-b698-455269f83e6d",
+  "19211348-3572-501a-8ec9-9413ac3a5952",
+  "19d51bf7-472f-53c4-b1ad-9aba4d329e58",
+  "24bdf1ef-c462-5264-b048-da86ece6f681",
+  "25d144c3-d10a-5412-9394-e765439aedce",
+  "2622aad5-73ad-46f4-ac6e-8e83334a8cb7",
+  "2a327caa-e060-5e8d-b820-0c2de494a70d",
+  "32decb9e-229a-52a5-b68f-8014cf483c4f",
+  "44b0ed92-d769-5194-b520-9ebc880fecf1",
+  "476c6b60-6550-5a3b-9d37-42e046f1d461",
+  "51db88ed-3f8b-5fb9-a9c3-a677243e3de4",
+  "559cc829-823d-56d2-a760-c6f72f4222e6",
+  "5e313257-e8ac-511d-bb15-d611344debbc",
+  "6250f2c2-c8c3-54af-bf1f-abf96b84b07b",
+  "62c46f2e-7d87-5bb1-9a6b-0df0f1bbb3a2",
+  "74754587-62dc-4efd-a2d1-4a89c851154d",
+  "7576af7a-96f9-5139-8f03-fb6b94b1543e",
+  "7d56b99f-5ba6-502e-b6ab-0990db7d61d0",
+  "82cff0bc-96f8-5ff0-8d8b-72924d5703ab",
+  "899ac9d4-a41c-573b-a84b-91202f6e0b64",
+  "8b94cae1-574e-5b3e-98a1-3a5f028b78f6",
+  "8d06a0cc-f645-55e6-bdc5-7b510f7acad9",
+  "94dce670-4ed0-5678-9bd9-ad222936c1f6",
+  "a18e4795-b7ac-5d77-ac13-30215ea4b64d",
+  "a5c1e9e2-68a1-5a19-92fb-e7051fcc6158",
+  "a86c3deb-faa7-544b-a075-9f21633ba888",
+  "b114b091-a942-55a0-a942-12fd573d852f",
+  "b38d8367-8b3c-5c24-a287-99da04cb43db",
+  "c03745a0-fef4-4336-bfff-5d64a3212a50",
+  "c787f1cf-4b0d-55b0-a25c-793fd7aeb0b9",
+  "c7977cef-ebea-582e-9303-1dc27782876e",
+  "cc32d598-a21c-5f39-a0ad-310c457eacc3",
+  "d067dc62-ecd6-5f6d-b605-a8077deafe4a",
+  "d410407b-cacf-58e8-a07a-4af53991724b",
+  "eca7e6d3-f9c7-50b8-a137-f79aefeeb875",
+  "ef75aa76-d08a-56dc-9169-7854ded17d71",
+  "f01fa8bb-3198-4a0f-bc3b-864867b9323a",
+  "fd837a70-f050-5f69-8147-cadc0e37f5a5"
+ ],
+ "countsBySource": {
+  "devV2.jsonl": 10,
+  "testV2.jsonl": 30
+ },
+ "idsStrict": [
   "002cf336-078f-575e-92cf-e1f6364a8fee",
   "009ad392-6d47-5a69-acd3-fb5697cf8d92",
   "014a6b27-e9b8-4a07-8e7c-2e7227a373be",
@@ -291,7 +337,7 @@
   "fdc0fa7a-989b-599b-bd2b-dd358e3d7109",
   "fe9c6348-2298-5e57-a7ca-a6a88a62e25b"
  ],
- "countsBySource": {
+ "strictCountsBySource": {
   "goldset.jsonl": 68,
   "devV2.jsonl": 76,
   "testV2.jsonl": 254
