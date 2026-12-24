@@ -1,0 +1,1406 @@
+{
+  "uid": "chatbotLatency",
+  "title": "1. Độ trễ theo từng khâu",
+  "description": "Độ trễ của chatbot theo từng khâu: lượt đo có kiểm soát (eval_*) và lượt chat thật (turn_metrics).",
+  "tags": [
+    "chatbot",
+    "minhChung"
+  ],
+  "timezone": "Asia/Ho_Chi_Minh",
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "run",
+        "label": "Lượt đo",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "chatbotPostgres"
+        },
+        "query": "SELECT CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END || ' · ' || run AS __text, run AS __value FROM eval_runs WHERE true ORDER BY run",
+        "definition": "SELECT CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END || ' · ' || run AS __text, run AS __value FROM eval_runs WHERE true ORDER BY run",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "selected": true,
+          "text": "Chatbot RAG · testV2Final",
+          "value": "testV2Final"
+        }
+      },
+      {
+        "name": "variant",
+        "label": "Variant",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "chatbotPostgres"
+        },
+        "query": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%' ORDER BY 1",
+        "definition": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%' ORDER BY 1",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%'",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Lượt đo có kiểm soát: $run",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 1
+    },
+    {
+      "type": "table",
+      "title": "Lượt đo đang xem",
+      "description": "Nguồn gốc của lượt đo, chép từ config.json của lượt (eval/results/<lượt>/). Số của lượt đo là số của đúng bản code và bản dữ liệu ghi ở đây, không phải của bản đang chạy.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 24,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\", split AS \"Bộ câu\", questions AS \"Số câu\",\n       commit_hash AS \"Commit\", coalesce(data_version, 'v1') AS \"Bản dữ liệu\",\n       corpus_chunks AS \"Số đoạn tài liệu\", model AS \"Model trả lời\", rerank AS \"Xếp hạng lại\",\n       judge_model AS \"Model chấm\", to_char(price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\"\nFROM eval_runs WHERE run IN ('$run') ORDER BY system, run"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model trả lời"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 175
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model chấm"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Tới chữ đầu tiên, p50",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Một nửa số câu có chữ đầu tiên trong thời gian này, tính từ lúc nhận câu hỏi.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value FROM eval_scores WHERE run = '$run' AND metric = 'firstTokenP50' AND scope = 'all'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Tới chữ đầu tiên, p95",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). 95% số câu có chữ đầu tiên trong thời gian này.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value FROM eval_scores WHERE run = '$run' AND metric = 'firstTokenP95' AND scope = 'all'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Cả lượt, p50",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Từ lúc nhận câu hỏi tới lúc viết xong câu trả lời.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value FROM eval_scores WHERE run = '$run' AND metric = 'totalP50' AND scope = 'all'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Cả lượt, p95",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). 95% số câu trả lời xong trong thời gian này.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value FROM eval_scores WHERE run = '$run' AND metric = 'totalP95' AND scope = 'all'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Số câu tính độ trễ",
+      "description": "Số câu có mặt trong bốn phân vị bên trái.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT n FROM eval_scores WHERE run = '$run' AND metric = 'totalP50' AND scope = 'all'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Câu bị loại khỏi phân vị",
+      "description": "Câu lỗi hoặc dính 429 (phải chờ Groq). Thời gian chờ đó không phải độ trễ của chatbot nên không tính vào phân vị.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FROM eval_turns WHERE run = '$run' AND (rate_limited > 0 OR error IS NOT NULL)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 8
+    },
+    {
+      "type": "barchart",
+      "title": "Độ trễ từng khâu: p50 và p95",
+      "description": "Tính từ từng câu của lượt đo (bảng eval_turns). Phân vị theo hạng gần nhất (percentile_disc): luôn là một giá trị đã đo. Không tính lượt lỗi và lượt dính 429. Khâu không chạy ở một câu thì câu đó không vào mẫu của khâu ấy. Tra bảng và tìm tài liệu chạy song song nên cộng các cột lại không ra thời gian cả lượt.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT stage.name AS \"Khâu\", percentile_disc(0.5) WITHIN GROUP (ORDER BY stage.ms) AS \"p50\", percentile_disc(0.95) WITHIN GROUP (ORDER BY stage.ms) AS \"p95\"\nFROM eval_turns\nCROSS JOIN LATERAL (VALUES (1, 'Hiểu câu hỏi', understand_ms), (2, 'Tra bảng (SQL)', sql_ms),\n  (3, 'Tìm tài liệu (RAG)', rag_ms), (4, 'Xếp hạng lại', rerank_ms), (5, 'Viết câu trả lời', generate_ms)) AS stage(position, name, ms)\nWHERE run = '$run' AND rate_limited = 0 AND error IS NULL\nGROUP BY stage.position, stage.name ORDER BY stage.position"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#84b9f3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1b64be"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Khâu",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "table",
+      "title": "Bảng số của từng khâu",
+      "description": "Cùng số với biểu đồ bên trái, thêm số câu và giá trị chậm nhất. Phân vị theo hạng gần nhất (percentile_disc): luôn là một giá trị đã đo. Không tính lượt lỗi và lượt dính 429. Khâu không chạy ở một câu thì câu đó không vào mẫu của khâu ấy. Dòng trống: lượt đo không chạy khâu đó (RERANK=none), hoặc thư mục kết quả thiếu retrieve.jsonl.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 9,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT stage.name AS \"Khâu\", count(stage.ms) AS \"Số lượt có khâu này\", percentile_disc(0.5) WITHIN GROUP (ORDER BY stage.ms) AS \"p50 (ms)\", percentile_disc(0.95) WITHIN GROUP (ORDER BY stage.ms) AS \"p95 (ms)\",\n       max(stage.ms) AS \"Chậm nhất (ms)\"\nFROM eval_turns\nCROSS JOIN LATERAL (VALUES (1, 'Hiểu câu hỏi', understand_ms), (2, 'Tra bảng (SQL)', sql_ms),\n  (3, 'Tìm tài liệu (RAG)', rag_ms), (4, 'Xếp hạng lại', rerank_ms), (5, 'Viết câu trả lời', generate_ms)) AS stage(position, name, ms)\nWHERE run = '$run' AND rate_limited = 0 AND error IS NULL\nGROUP BY stage.position, stage.name ORDER BY stage.position"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 10
+    },
+    {
+      "type": "barchart",
+      "title": "Cả lượt theo nhánh trả lời: p50 và p95",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Câu có tìm tài liệu đi thêm khâu RAG nên chậm hơn câu chỉ tra bảng.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE scope WHEN 'all' THEN 'Tất cả' WHEN 'rag' THEN 'Có tìm tài liệu (RAG)'\n         WHEN 'sql' THEN 'Chỉ tra bảng (SQL)' ELSE 'Câu trả lời mẫu' END AS \"Nhánh trả lời\",\n       max(value) FILTER (WHERE metric = 'totalP50') AS \"p50\",\n       max(value) FILTER (WHERE metric = 'totalP95') AS \"p95\"\nFROM eval_scores WHERE run = '$run' AND metric IN ('totalP50', 'totalP95')\nGROUP BY scope ORDER BY array_position(ARRAY['all', 'rag', 'sql', 'canned'], scope)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#84b9f3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1b64be"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Nhánh trả lời",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "table",
+      "title": "Bảng số theo nhánh trả lời",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 17,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE scope WHEN 'all' THEN 'Tất cả' WHEN 'rag' THEN 'Có tìm tài liệu (RAG)'\n         WHEN 'sql' THEN 'Chỉ tra bảng (SQL)' ELSE 'Câu trả lời mẫu' END AS \"Nhánh trả lời\", max(n) AS \"Số câu\",\n       max(value) FILTER (WHERE metric = 'firstTokenP50') AS \"Chữ đầu p50 (ms)\",\n       max(value) FILTER (WHERE metric = 'firstTokenP95') AS \"Chữ đầu p95 (ms)\",\n       max(value) FILTER (WHERE metric = 'totalP50') AS \"Cả lượt p50 (ms)\",\n       max(value) FILTER (WHERE metric = 'totalP95') AS \"Cả lượt p95 (ms)\"\nFROM eval_scores\nWHERE run = '$run' AND metric IN ('firstTokenP50', 'firstTokenP95', 'totalP50', 'totalP95')\nGROUP BY scope ORDER BY array_position(ARRAY['all', 'rag', 'sql', 'canned'], scope)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nhánh trả lời"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 12
+    },
+    {
+      "type": "histogram",
+      "title": "Phân bố thời gian cả lượt của từng câu",
+      "description": "Mỗi cột là số câu có thời gian cả lượt rơi vào một khoảng 250 ms. Cả lượt = hiểu câu hỏi + nhánh chậm hơn giữa tra bảng và tìm tài liệu + viết câu trả lời (công thức của eval). Trống khi thư mục kết quả thiếu retrieve.jsonl.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 9,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT understand_ms + greatest(coalesce(sql_ms, 0), coalesce(rag_ms, 0) + coalesce(rerank_ms, 0))\n  + coalesce(generate_ms, 0) AS \"Cả lượt\" FROM eval_turns WHERE run = '$run' AND rate_limited = 0 AND error IS NULL AND (canned OR sql_ms IS NOT NULL OR rag_ms IS NOT NULL)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "bucketSize": 250,
+        "combine": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "table",
+      "title": "5 câu chậm nhất",
+      "description": "Câu nào kéo dài đuôi phân bố và chậm ở khâu nào: hiểu câu hỏi, tra bảng (SQL), tìm tài liệu (RAG), xếp hạng lại, viết câu trả lời. Chỉ có mã câu, không có chữ của câu hỏi. Trống khi thư mục kết quả thiếu retrieve.jsonl.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 9,
+        "y": 25,
+        "w": 15,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT question_id AS \"Mã câu\", CASE kind WHEN 'oneFact' THEN 'Hỏi một dữ kiện' WHEN 'stillOpen' THEN 'Còn kịp nộp hay không'\n  WHEN 'listQuery' THEN 'Danh sách và lọc' WHEN 'compare' THEN 'So sánh hai học bổng'\n  WHEN 'followUp' THEN 'Câu hỏi nối tiếp' WHEN 'handbook' THEN 'Cẩm nang'\n  WHEN 'noAnswer' THEN 'Không có đáp án hoặc ngoài phạm vi' ELSE coalesce(kind, 'chưa phân loại') END AS \"Loại câu\", intent AS \"Ý định\",\n       (understand_ms + greatest(coalesce(sql_ms, 0), coalesce(rag_ms, 0) + coalesce(rerank_ms, 0))\n  + coalesce(generate_ms, 0)) AS \"Cả lượt (ms)\", understand_ms AS \"Hiểu (ms)\", sql_ms AS \"SQL (ms)\",\n       rag_ms AS \"RAG (ms)\", rerank_ms AS \"Rerank (ms)\", generate_ms AS \"Viết (ms)\"\nFROM eval_turns WHERE run = '$run' AND rate_limited = 0 AND error IS NULL AND (canned OR sql_ms IS NOT NULL OR rag_ms IS NOT NULL)\nORDER BY 4 DESC NULLS LAST LIMIT 5"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Loại câu"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 250
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mã câu"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 14
+    },
+    {
+      "type": "row",
+      "title": "Lượt chat thật trên laptop (bảng turn_metrics)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 15
+    },
+    {
+      "type": "text",
+      "title": "Cách đọc phần lượt chat thật",
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Lượt chat thật do chatbot trên laptop ghi vào bảng turn_metrics, lọc theo khoảng thời gian và variant ở góc trên. **Đây không phải số của riêng bản v2 đang demo:** bảng trộn nhiều bản code. Cột *Bản code* tách dòng do code v1 ghi (trước migration 010, cột wrong_days trống) với dòng do code v2 ghi. Số v2 đủ mẫu nằm ở phần lượt đo.\n\nGiờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng chậm khoảng 13 giờ (đo 19:40 ngày 24/12/2026), chỉ khớp lại từ 01:53 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù."
+      },
+      "id": 16
+    },
+    {
+      "type": "table",
+      "title": "Lượt chat thật theo bản code và variant",
+      "description": "Mỗi dòng là một nhóm lượt chat thật. Phân vị không tính lượt lỗi và lượt dính 429. Nhóm chỉ có vài lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END AS \"Bản code\", variant AS \"Variant\", count(*) AS \"Số lượt\",\n       count(*) FILTER (WHERE error_code IS NOT NULL) AS \"Lượt lỗi\",\n       count(*) FILTER (WHERE rate_limited > 0) AS \"Lượt dính 429\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND error_code IS NULL) AS \"Chữ đầu p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND error_code IS NULL) AS \"Chữ đầu p95 (ms)\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND error_code IS NULL) AS \"Cả lượt p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND error_code IS NULL) AS \"Cả lượt p95 (ms)\",\n       to_char(min(created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS \"Dòng đầu\",\n       to_char(max(created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS \"Dòng cuối\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1, 2 ORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 17
+    },
+    {
+      "type": "barchart",
+      "title": "Độ trễ từng khâu của lượt chat thật: p50 và p95",
+      "description": "Tính từ cột latency_ms của các lượt đang lọc. Phân vị theo hạng gần nhất (percentile_disc): luôn là một giá trị đã đo. Không tính lượt lỗi và lượt dính 429. Khâu không chạy ở một câu thì câu đó không vào mẫu của khâu ấy.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT stage.name AS \"Khâu\", percentile_disc(0.5) WITHIN GROUP (ORDER BY stage.ms) AS \"p50\", percentile_disc(0.95) WITHIN GROUP (ORDER BY stage.ms) AS \"p95\"\nFROM turn_metrics\nCROSS JOIN LATERAL (VALUES (1, 'Hiểu câu hỏi', NULLIF((latency_ms->>'understand')::float8, 0)),\n  (2, 'Tra bảng (SQL)', NULLIF((latency_ms->>'sql')::float8, 0)),\n  (3, 'Tìm tài liệu (RAG)', NULLIF((latency_ms->>'rag')::float8, 0)),\n  (4, 'Xếp hạng lại', NULLIF((latency_ms->>'rerank')::float8, 0)),\n  (5, 'Viết câu trả lời', NULLIF((latency_ms->>'generate')::float8, 0))) AS stage(position, name, ms)\nWHERE $__timeFilter(created_at) AND variant IN ($variant) AND rate_limited = 0 AND error_code IS NULL\nGROUP BY stage.position, stage.name ORDER BY stage.position"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#84b9f3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1b64be"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Khâu",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 18
+    },
+    {
+      "type": "table",
+      "title": "Bảng số từng khâu của lượt chat thật",
+      "description": "Cùng số với biểu đồ bên trái. Phân vị theo hạng gần nhất (percentile_disc): luôn là một giá trị đã đo. Không tính lượt lỗi và lượt dính 429. Khâu không chạy ở một câu thì câu đó không vào mẫu của khâu ấy.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 43,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT stage.name AS \"Khâu\", count(stage.ms) AS \"Số lượt có khâu này\", percentile_disc(0.5) WITHIN GROUP (ORDER BY stage.ms) AS \"p50 (ms)\", percentile_disc(0.95) WITHIN GROUP (ORDER BY stage.ms) AS \"p95 (ms)\",\n       max(stage.ms) AS \"Chậm nhất (ms)\"\nFROM turn_metrics\nCROSS JOIN LATERAL (VALUES (1, 'Hiểu câu hỏi', NULLIF((latency_ms->>'understand')::float8, 0)),\n  (2, 'Tra bảng (SQL)', NULLIF((latency_ms->>'sql')::float8, 0)),\n  (3, 'Tìm tài liệu (RAG)', NULLIF((latency_ms->>'rag')::float8, 0)),\n  (4, 'Xếp hạng lại', NULLIF((latency_ms->>'rerank')::float8, 0)),\n  (5, 'Viết câu trả lời', NULLIF((latency_ms->>'generate')::float8, 0))) AS stage(position, name, ms)\nWHERE $__timeFilter(created_at) AND variant IN ($variant) AND rate_limited = 0 AND error_code IS NULL\nGROUP BY stage.position, stage.name ORDER BY stage.position"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 19
+    },
+    {
+      "type": "timeseries",
+      "title": "Thời gian tới chữ đầu tiên của từng lượt",
+      "description": "Mỗi điểm là một lượt chat thật, màu theo variant. Không nối đường vì các lượt thưa. Không vẽ lượt lỗi và lượt dính 429.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT created_at AS time, variant AS metric, (latency_ms->>'firstToken')::float8 AS value\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant) AND rate_limited = 0 AND error_code IS NULL AND latency_ms ? 'firstToken' ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "points",
+            "lineWidth": 0,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 8,
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "baseline"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "noRerank"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 20
+    }
+  ]
+}

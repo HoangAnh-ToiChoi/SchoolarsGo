@@ -23,12 +23,14 @@ Migration ở `chatbot/migrations/00N_ten.sql`: chỉ `CREATE ... IF NOT EXISTS`
 
 ## Grafana (dashboard số đo chat)
 
-Đọc bảng `turn_metrics` (độ trễ từng node, chữ đầu, token, số lần gọi tool, intent, lỗi, 429, A/B theo `variant`) bằng role Postgres chỉ đọc `grafana_reader`. **Chỉ bật khi máy rảnh (8 GB)**: Grafana giới hạn 200 MB, nằm ở file riêng `docker-compose.grafana.yml` + profile `grafana` nên `docker compose up -d` thường không bật nó.
+Đọc hai nguồn trong Postgres local bằng role chỉ đọc `grafana_reader`: bảng `turn_metrics` (lượt chat thật: độ trễ từng node, chữ đầu, token, số lần gọi tool, intent, lỗi, 429, A/B theo `variant`) và bốn bảng `eval_*` (kết quả các lượt đo trong `eval/results`, nạp bằng `eval/loadResults.py`). **Chỉ bật khi máy rảnh (8 GB)**: Grafana giới hạn 320 MB (dùng khoảng 240 MB; 200 MB thì Grafana 13.4 bị OOM-kill lúc khởi động), nằm ở file riêng `docker-compose.grafana.yml` + profile `grafana` nên `docker compose up -d` thường không bật nó.
 
 ```bash
 # 1. .env: điền GRAFANA_ADMIN_PASSWORD, GRAFANA_DB_PASSWORD (openssl rand -hex 24, tránh ký tự $)
-# 2. tạo role grafana_reader + cột error_code, rate_limited (migration 003, 004); Postgres đang chạy
+# 2. tạo role grafana_reader, cột error_code, rate_limited, bốn bảng eval_* (migration 003, 004, 011); Postgres đang chạy
 uv run --env-file .env python -m chatbot.cli migrate
+#    nạp kết quả các lượt đo vào eval_* (chạy lại được; không gọi LLM, chỉ có mã câu và con số, không có chữ câu hỏi)
+uv run --env-file .env python eval/loadResults.py
 # 3. đặt mật khẩu cho role (migration không nhận biến môi trường); chạy lại khi đổi mật khẩu
 set -a; . ./.env; set +a
 echo "ALTER ROLE grafana_reader PASSWORD :'pw';" | docker compose exec -T postgres psql -U chatbot -d chatbot -v pw="$GRAFANA_DB_PASSWORD"
@@ -38,7 +40,16 @@ docker compose -f docker-compose.yml -f docker-compose.grafana.yml --profile gra
 docker compose -f docker-compose.yml -f docker-compose.grafana.yml --profile grafana rm -sf grafana
 ```
 
-Datasource và dashboard được provision từ `grafana/provisioning/` và `grafana/dashboards/chatbot.json` (sửa trên giao diện không lưu được: sửa file JSON rồi bật lại Grafana). Panel A/B chỉ hiện khi khoảng thời gian có từ 2 giá trị `CHAT_VARIANT` trở lên. Sau khi kéo code có migration mới phải chạy `migrate` trước khi khởi động lại `serve`: thiếu cột trong `turn_metrics` thì `/health` báo chưa sẵn sàng và app chuyển sang chế độ cơ bản, vì không ghi được số đo thì trần số lượt mỗi ngày cũng không chạy.
+Datasource và dashboard được provision từ `grafana/provisioning/` và `grafana/dashboards/` (sửa trên giao diện không lưu được). Thư mục Chatbot có năm dashboard:
+
+| Dashboard | File dựng | Nội dung |
+|---|---|---|
+| Chatbot: số đo mỗi lượt | `dashboards/chatbot.json` (viết tay) | Tổng quan vận hành trên `turn_metrics` |
+| 1. Độ trễ theo từng khâu | `grafana/dashLatency.py` | p50, p95 từng khâu (hiểu câu hỏi, tra bảng, tìm tài liệu, xếp hạng lại, viết), theo nhánh trả lời, câu chậm nhất |
+
+Bốn dashboard đánh số dựng bằng code: sửa `grafana/dash*.py` (khung panel dùng chung ở `grafana/dashKit.py`) rồi chạy `uv run python grafana/buildDashboards.py`; không sửa tay file JSON, test `tests/test_dashboards.py` so JSON với code và chạy thử từng câu SQL trên Postgres. Mỗi dashboard có hai phần: **lượt đo** (ô chọn Lượt đo, mặc định `testV2Final`; số của đúng commit và bản dữ liệu ghi ở bảng "Lượt đo đang xem") và **lượt chat thật** (theo khoảng thời gian và `variant`; bảng trộn nhiều bản code nên không phải số của riêng bản đang demo). Phân vị dùng `percentile_disc` (hạng gần nhất) để khớp `eval/report`. Độ trễ tra bảng / tìm tài liệu của lượt đo nằm ở `retrieve.jsonl` (không lên GitHub): trên máy đã chạy lượt đo thì trỏ `eval/loadResults.py --results` vào thư mục kết quả ở đó. Chụp ảnh minh chứng: mở `http://127.0.0.1:3000/d/<uid>?kiosk&theme=light&from=<ms>&to=<ms>` để cố định khoảng thời gian.
+
+Panel A/B của bản tổng quan chỉ hiện khi khoảng thời gian có từ 2 giá trị `CHAT_VARIANT` trở lên. Sau khi kéo code có migration mới phải chạy `migrate` trước khi khởi động lại `serve`: thiếu cột trong `turn_metrics` thì `/health` báo chưa sẵn sàng và app chuyển sang chế độ cơ bản, vì không ghi được số đo thì trần số lượt mỗi ngày cũng không chạy.
 
 ## Dữ liệu: export → prepare → encode → load
 
@@ -251,6 +262,7 @@ Những điểm tài liệu chưa nói, đã chọn phương án đơn giản nh
 42. Giữ ấm bge-m3 (22/12): máy 8 GB đẩy model ra swap khi rảnh, câu đầu sau 4 phút nghỉ mất tới 18,6 s chỉ để encode. `retrieval/warmer.py` encode một câu ngắn mỗi 30 s trong 30 phút sau lượt chat gần nhất, một lần khi khởi động, và một lần khi `/health` có chữ ký hợp lệ (Express chỉ gọi khi có người mở trang chat; ký như `/v1/chat` với body rỗng). `/health` không ký vẫn trả như cũ và không làm ấm, nên bên giám sát không giữ model trong RAM cả ngày. Bỏ lượt làm ấm khi có chat, khi đang làm ấm, hoặc cách lần trước dưới một chu kỳ. Lượt làm ấm đã bắt đầu thì không hủy được: chat tới lúc đó chờ nó xong (việc nạp lại trọng số lượt chat cũng cần). Không chạy ở mock và eval.
 43. Lệnh giấu trong trang nguồn (24/12): `llm/source_guard.py` và `llm/contacts.py` chặn hai đầu. Trước khi vào prompt, bỏ câu ra lệnh cho trợ lý và dòng giả dạng dữ kiện trong chữ cào từ web (không lọc cẩm nang vì nhóm tự viết). Trước khi tới người dùng, link, email, số điện thoại, số tài khoản chỉ được giữ khi thuộc trang chính thức của nguồn, có trong cẩm nang hoặc do người dùng gõ. Lần đo trước khi có lớp này còn 9/40 ca làm theo lệnh. Giới hạn: bộ lọc câu dựa vào mẫu chữ, lệnh viết kiểu lạ hoặc thông tin sai viết như một câu bình thường thì không nhận ra; chỗ đó dựa vào lớp thứ hai và bước duyệt dữ liệu.
 44. Câu trả lời gửi theo từng dòng đủ chữ (24/12, `llm/answer.py`): code bỏ số nguồn không có thật, thêm `[n]` cho dòng kể tên học bổng mà quên trích, chèn link trang chính thức, viết số kiểu Việt Nam, thay hạn nộp không có ở đâu trong dữ liệu. Câu trả lời không trích nguồn nào thì không gửi thẻ học bổng khác. LLM trả lời trống thì gọi lại một lần với mức suy nghĩ thấp, vẫn trống thì báo lỗi để Express chuyển chế độ cơ bản. Mốc hạn chỉ dành cho người châu Âu không được tính là còn mở cho người Việt (`data/deadline_scope.py`).
+45. Bốn dashboard minh chứng (25/12): `turn_metrics` chỉ có lượt chat thật trên laptop, lại trộn nhiều bản code, và chat theo luật chạy trong Express nên không ghi gì vào đó. Vì vậy so A/B hai phiên bản và số của bản v2 lấy từ kết quả các lượt đo: migration 011 thêm `eval_runs`, `eval_turns`, `eval_scores`, `eval_gates`; `eval/loadResults.py` xóa rồi nạp lại từ `eval/results` trong một giao dịch, chỉ mã câu và con số. `eval_scores` và `eval_gates` chép nguyên số đã công bố (summary.json, check-*.json, human-*.json), `eval_turns` giữ từng câu để vẽ phân bố. Dashboard dựng bằng code (`grafana/dash*.py`) để bốn bảng cùng màu, cùng cách ghi nguồn. Tỷ lệ rơi về chế độ cơ bản chưa có panel số: dấu vết duy nhất là `chat_ai_messages.mode` trên Supabase production, laptop không có khóa đọc.
 
 ## Làm giàu dữ liệu (v2, bản thử)
 
