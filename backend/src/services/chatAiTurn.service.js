@@ -28,10 +28,10 @@ const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.C
  * Laptop hỏng khi chưa có chữ nào (báo lỗi, đứt kết nối, im lặng, chỉ gửi khoảng trắng) → cũng về chế độ cơ bản, dù đã phát `mode` "ai" và vài
  * `step`: `busy` khi LLM hết hạn mức, còn lại `offline`. Đã có chữ thì giữ phần đã có và báo lỗi.
  * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn.
- * Lượt có câu trả lời thì trước khi lưu phát `metrics { mode, reason, serverMs, basicMs, sources, chatbot }` của chính lượt này (không lưu DB,
- * mẫu contracts/chat/turnMetricsPage.json): Express đo `serverMs` từ `options.startedAt` (lúc controller nhận request) tới khi đủ câu trả lời,
- * `basicMs` riêng phần tra cứu theo luật; `sources` là số thẻ nguồn FE nhận được (sau khi lọc); `chatbot` là số laptop đo (utils/toSafeMetrics.js), không gửi thì null.
- * Luôn kết thúc bằng `done { conversationId, intent, messageId }`. Lượt hỏng trước khi có câu trả lời chỉ phát `error` rồi `done` (`messageId` null), không có `metrics`.
+ * Lượt có câu trả lời thì trước khi lưu phát `metrics { mode, reason, serverMs, basicMs, sources, chatbot }` của chính lượt này (không lưu DB; mẫu
+ * contracts/chat/turnMetricsPage.json): `serverMs` đo từ `options.startedAt` (lúc controller nhận request) tới khi đủ câu trả lời, `basicMs` riêng
+ * phần tra cứu theo luật, `sources` là số thẻ nguồn FE nhận được, `chatbot` là số laptop đo đã lọc (utils/toSafeMetrics.js), laptop không gửi thì null.
+ * Luôn kết thúc bằng `done { conversationId, intent, messageId }`. Lượt hỏng trước khi có câu trả lời chỉ phát `error` rồi `done`, không có `metrics`.
  */
 class ChatAiTurnService {
   async run(turn, stream, options = {}) {
