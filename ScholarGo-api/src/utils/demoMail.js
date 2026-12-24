@@ -1,6 +1,23 @@
+import { DEMO_PROFILE_REASON, DEMO_SOURCE } from '~/constants/job.js';
 import { escapeHtml } from '~/utils/digestMail.js';
 
 // Email của bản demo "Chạy ngay" (nhắc hạn, học bổng mới). Tên học bổng kéo từ web ngoài: luôn escape
+
+const RANDOM_NOTE = {
+  [DEMO_SOURCE.NO_ALERT]: 'Chọn ngẫu nhiên: bạn chưa theo dõi bộ lọc nào (bấm "Theo dõi bộ lọc này" ở trang học bổng)',
+  [DEMO_SOURCE.NO_MATCH]: 'Chọn ngẫu nhiên: không còn học bổng mới khớp bộ lọc bạn theo dõi',
+};
+const NUMBER_FILTER_PREFIX = { min_gpa: 'GPA ≥ ', min_ielts: 'IELTS ≥ ', amount_min: 'Giá trị ≥ ' };
+
+// Bộ lọc → "Nhật Bản · Master · IELTS ≥ 6.5" (giá trị gốc người dùng đã chọn)
+function describeFilters(filters) {
+  const used = Object.entries(filters ?? {}).filter(([, value]) => value !== null && value !== '' && value !== 0);
+  return used.map(([key, value]) => `${NUMBER_FILTER_PREFIX[key] ?? ''}${value}`).join(' · ');
+}
+
+function filterNote(item, source) {
+  return item.alert ? `Khớp bộ lọc bạn theo dõi: ${describeFilters(item.alert.filters)}` : RANDOM_NOTE[source];
+}
 
 function scholarshipUrl(frontendUrl, slug) {
   return `${frontendUrl}/scholarships/${encodeURIComponent(slug)}`;
@@ -29,10 +46,10 @@ function buildDeadlineMail({ name, scholarship, daysLeft, frontendUrl }) {
   return { subject: `Sắp hết hạn: ${scholarship.title}`, html: frame(name, body), text };
 }
 
-/** Học bổng mới: mức 1 (khớp theo dõi), mức 2 (hợp hồ sơ, kèm lý do). */
-function buildNewMatchMail({ name, filter, profile, frontendUrl }) {
-  const filterHtml = filter.map(item => itemHtml(frontendUrl, item.scholarship, 'Khớp bộ lọc bạn theo dõi')).join('');
-  const profileHtml = profile.map(item => itemHtml(frontendUrl, item.scholarship, item.reasons.join(' · '))).join('');
+/** Học bổng mới: mức 1 (khớp bộ lọc theo dõi hoặc ngẫu nhiên, ghi rõ), mức 2 (hợp hồ sơ, kèm lý do). */
+function buildNewMatchMail({ name, filter, profile, source, frontendUrl }) {
+  const filterHtml = filter.map(item => itemHtml(frontendUrl, item.scholarship, filterNote(item, source))).join('');
+  const profileHtml = profile.map(item => itemHtml(frontendUrl, item.scholarship, DEMO_PROFILE_REASON)).join('');
   const body = `<p>Có học bổng mới phù hợp với bạn:</p><ul style="padding-left:18px">${filterHtml}${profileHtml}</ul>`;
   const lines = [...filter, ...profile].map(item => `- ${item.scholarship.title}: ${scholarshipUrl(frontendUrl, item.scholarship.slug)}`);
 

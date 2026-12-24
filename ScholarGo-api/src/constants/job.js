@@ -7,5 +7,8 @@ const DEMO_CANDIDATE_LIMIT = 200;
 const DEMO_PROFILE_REASON = 'Chọn ngẫu nhiên để trình bày (lịch tự chạy hằng giờ mới dùng AI chấm hồ sơ)';
 // Vì sao bản demo không gửi được: FE admin hiện câu tương ứng
 const DEMO_SKIP = Object.freeze({ MAIL_OFF: 'mail_off', NO_DUE: 'no_due', NO_NEW: 'no_new' });
+// Học bổng mức 1 của bản demo lấy từ đâu: khớp bộ lọc người bấm đang theo dõi, hay ngẫu nhiên (chưa theo dõi bộ lọc
+// nào / không còn học bổng khớp mà chưa báo). FE admin và email nói rõ để không ai tưởng hệ thống lọc sai
+const DEMO_SOURCE = Object.freeze({ FILTER: 'filter', NO_ALERT: 'no_alert', NO_MATCH: 'no_match' });
 
-export { JOB_KEY_HEADER, DEMO_CANDIDATE_LIMIT, DEMO_PROFILE_REASON, DEMO_SKIP };
+export { JOB_KEY_HEADER, DEMO_CANDIDATE_LIMIT, DEMO_PROFILE_REASON, DEMO_SKIP, DEMO_SOURCE };

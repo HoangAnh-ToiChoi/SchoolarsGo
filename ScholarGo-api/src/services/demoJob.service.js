@@ -1,10 +1,15 @@
 import { getFrontendUrl } from '~/configs/app.config.js';
 import { isMailConfigured, sendMail } from '~/configs/email.js';
-import { DEMO_CANDIDATE_LIMIT, DEMO_PROFILE_REASON, DEMO_SKIP } from '~/constants/job.js';
+import { ALERT_ID_CHUNK } from '~/constants/alert.js';
+import { DEMO_CANDIDATE_LIMIT, DEMO_PROFILE_REASON, DEMO_SKIP, DEMO_SOURCE } from '~/constants/job.js';
 import { NOTIFICATION_TYPE } from '~/constants/notification.js';
 import { MATCH_LEVEL } from '~/constants/profileMatch.js';
+import { compactFilters, isFilterError } from '~/utils/alertFilter.js';
+import { chunk } from '~/utils/chunk.js';
 import { addDays, daysBetween, REMIND_DAYS, toVnDate, vnToday } from '~/utils/deadline.js';
 import { buildDeadlineMail, buildNewMatchMail } from '~/utils/demoMail.js';
+import alertModel from '~/models/alert.model.js';
+import alertMatchModel from '~/models/alertMatch.model.js';
 import demoModel from '~/models/demo.model.js';
 import notificationModel from '~/models/notification.model.js';
 import notificationService from '~/services/notification.service.js';
@@ -31,21 +36,58 @@ class DemoJobService {
     return { scholarship: scholarship.title, daysLeft, ...result };
   }
 
-  /** Báo 2 học bổng chưa từng báo: một khớp theo dõi (mức 1), một hợp hồ sơ (mức 2), rồi gửi email. */
+  /**
+   * Báo học bổng chưa từng báo: mức 1 lấy 1 học bổng khớp mỗi bộ lọc đang theo dõi (chưa theo dõi / không còn học bổng
+   * khớp thì chọn ngẫu nhiên 1), mức 2 chọn ngẫu nhiên 1, rồi gửi email.
+   */
   async alertNewScholarships(userId, { now = new Date() } = {}) {
-    const [candidates, matched] = await Promise.all([
+    const [candidates, matched, alerts] = await Promise.all([
       demoModel.findOpenScholarships({ fromDay: vnToday(now), limit: DEMO_CANDIDATE_LIMIT }),
       demoModel.findMatchedScholarshipIds(userId),
+      alertModel.findAllByUser(userId),
     ]);
-    const [filterPick, profilePick] = this.#pickRandom(candidates.filter(item => !matched.has(item.id)), 2);
-    if (!filterPick) return { mailQueued: false, skipped: DEMO_SKIP.NO_NEW };
+    const fresh = candidates.filter(item => !matched.has(item.id));
+    if (fresh.length === 0) return { mailQueued: false, skipped: DEMO_SKIP.NO_NEW };
 
-    const filter = [{ scholarship: filterPick, level: MATCH_LEVEL.FILTER, reasons: [] }];
-    const profile = profilePick ? [{ scholarship: profilePick, level: MATCH_LEVEL.PROFILE, reasons: [DEMO_PROFILE_REASON] }] : [];
-    await notificationModel.insertIgnoreDuplicates([...filter, ...profile].map(item => this.#toMatchRow(userId, item)));
+    const enabled = alerts.filter(alert => alert.enabled);
+    const byFilter = await this.#pickByAlerts(enabled, fresh);
+    let source = DEMO_SOURCE.FILTER;
+    if (byFilter.length === 0) source = enabled.length > 0 ? DEMO_SOURCE.NO_MATCH : DEMO_SOURCE.NO_ALERT;
+    const filter = byFilter.length > 0 ? byFilter : this.#pickRandom(fresh, 1).map(scholarship => ({ scholarship, alert: null }));
+    const usedIds = new Set(filter.map(item => item.scholarship.id));
+    const profile = this.#pickRandom(fresh.filter(item => !usedIds.has(item.id)), 1).map(scholarship => ({ scholarship }));
+    const rows = [...filter.map(item => this.#toFilterRow(userId, item)), ...profile.map(item => this.#toProfileRow(userId, item))];
+    await notificationModel.insertIgnoreDuplicates(rows);
 
-    const result = this.#queueMail(userId, buildNewMatchMail, { filter, profile });
-    return { filter: filter.length, profile: profile.length, ...result };
+    const result = this.#queueMail(userId, buildNewMatchMail, { filter, profile, source });
+    return { source, alerts: enabled.length, filter: filter.length, profile: profile.length, ...result };
+  }
+
+  // Mỗi bộ lọc lấy ngẫu nhiên 1 học bổng khớp, không trùng giữa các bộ lọc. Lọc bằng đúng hàm của lịch thật
+  async #pickByAlerts(alerts, fresh) {
+    const idParts = chunk(fresh.map(item => item.id), ALERT_ID_CHUNK);
+    const matchedIds = await Promise.all(alerts.map(alert => this.#matchingIds(alert, idParts)));
+    const byId = new Map(fresh.map(item => [item.id, item]));
+    const used = new Set();
+    const picks = [];
+    alerts.forEach((alert, index) => {
+      const id = this.#pickRandom(matchedIds[index].filter(item => !used.has(item)), 1)[0];
+      if (!id) return;
+      used.add(id);
+      picks.push({ scholarship: byId.get(id), alert });
+    });
+    return picks;
+  }
+
+  // try/catch có chủ ý: bộ lọc cũ không còn dựng được truy vấn thì coi như không khớp, các bộ lọc khác vẫn chạy
+  async #matchingIds(alert, idParts) {
+    try {
+      const parts = await Promise.all(idParts.map(ids => alertMatchModel.findMatchingIds(compactFilters(alert.filters), ids)));
+      return parts.flat();
+    } catch (err) {
+      if (isFilterError(err)) return [];
+      throw err;
+    }
   }
 
   // Không await: trả kết quả ngay, lỗi gửi (Brevo chậm / từ chối) chỉ ghi log, không làm hỏng thông báo đã tạo
@@ -62,14 +104,27 @@ class DemoJobService {
     await sendMail({ to: recipient.email, subject, html, text });
   }
 
-  #toMatchRow(userId, { scholarship, level, reasons }) {
+  // Giống dòng của lịch thật (alertMatch.service): có alert_id thì chuông hiện đúng nhãn bộ lọc
+  #toFilterRow(userId, { scholarship, alert }) {
     return {
       user_id: userId,
       type: NOTIFICATION_TYPE.NEW_MATCH,
       scholarship_id: scholarship.id,
       milestone: 0,
-      match_level: level,
-      match_reasons: reasons,
+      match_level: MATCH_LEVEL.FILTER,
+      alert_id: alert?.id ?? null,
+      alert_filters: alert?.filters ?? null,
+    };
+  }
+
+  #toProfileRow(userId, { scholarship }) {
+    return {
+      user_id: userId,
+      type: NOTIFICATION_TYPE.NEW_MATCH,
+      scholarship_id: scholarship.id,
+      milestone: 0,
+      match_level: MATCH_LEVEL.PROFILE,
+      match_reasons: [DEMO_PROFILE_REASON],
     };
   }
 

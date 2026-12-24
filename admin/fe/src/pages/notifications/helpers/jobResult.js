@@ -1,4 +1,4 @@
-import { JOB_SHORT_LABELS, RUN_ALL_JOB, SKIP_TEXT } from '~/pages/notifications/constants';
+import { JOB_SHORT_LABELS, RUN_ALL_JOB, SKIP_TEXT, SOURCE_TEXT } from '~/pages/notifications/constants';
 
 const skipText = (result) => SKIP_TEXT[result?.skipped] ?? 'chưa gửi được email';
 const MAIL_QUEUED = 'Mail đang gửi, vài giây nữa xem hộp thư (không thấy thì xem log ScholarGo-api)';
@@ -6,7 +6,7 @@ const MAIL_QUEUED = 'Mail đang gửi, vài giây nữa xem hộp thư (không t
 // Một job: câu "đã làm gì" (thông báo vào chuông) — phần mail ghép sau
 function doneText(job, result) {
   if (job === 'deadlineReminders') return result?.scholarship ? `Đã nhắc "${result.scholarship}" (còn ${result.daysLeft} ngày)` : '';
-  if (job === 'scholarshipAlerts') return result?.filter ? `Đã báo ${result.filter} học bổng mức 1, ${result.profile} mức 2` : '';
+  if (job === 'scholarshipAlerts') return result?.filter ? `Đã báo ${result.filter} học bổng mức 1 ${SOURCE_TEXT[result.source] ?? ''}, ${result.profile} mức 2` : '';
   return result?.mailQueued ? `Gom ${result.filter} khớp theo dõi, ${result.profile} hợp hồ sơ` : '';
 }
 
