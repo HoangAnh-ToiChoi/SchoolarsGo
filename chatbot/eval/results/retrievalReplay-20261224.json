@@ -230,5 +230,72 @@
    "degree": null,
    "sameSetOtherOrder": false
   }
- ]
+ ],
+ "rerun98cf4f9": {
+  "ranAt": "2026-12-24T18:38:59+07:00",
+  "commit": "98cf4f9",
+  "pipelineHash": "949184bfe682",
+  "corpusHash": "3221a1063063",
+  "command": "chatbot.cli eval nguyên bản, không bọc",
+  "exitCode": 0,
+  "retrieved": 50,
+  "completed": true,
+  "hit5": {
+   "n": 41,
+   "hits": 41,
+   "hit5": 1.0,
+   "mrr10": 0.9878,
+   "recall5": 0.96
+  },
+  "byCategory": {
+   "compare": {
+    "n": 3,
+    "hits": 3,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "followUp": {
+    "n": 10,
+    "hits": 10,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "listQuery": {
+    "n": 6,
+    "hits": 6,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 0.7269
+   },
+   "noAnswer": {
+    "n": 6,
+    "hits": 6,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "oneFact": {
+    "n": 8,
+    "hits": 8,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "stillOpen": {
+    "n": 8,
+    "hits": 8,
+    "hit5": 1.0,
+    "mrr10": 0.9375,
+    "recall5": 1.0
+   }
+  },
+  "questionsWithHandbookInTop5": 10,
+  "handbookChunksInTop5": 36,
+  "hit5ChangedVs5cf64eb": [],
+  "top5ChangedVs5cf64eb": [
+   "v039"
+  ]
+ }
 }
