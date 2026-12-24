@@ -154,8 +154,9 @@ def build(results: Path) -> Path:
     for name in ("safety", "data", "audit"):
         table_section(doc, notes[name])
     log_section(doc)
-    for name in ("cost", "remaining"):
-        table_section(doc, notes[name])
+    for name in ("cost", "remaining", "after"):
+        if name in notes:
+            table_section(doc, notes[name])
     return report.save(doc, OUT)
 
 

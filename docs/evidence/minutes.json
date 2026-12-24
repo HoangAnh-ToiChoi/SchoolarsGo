@@ -1,6 +1,6 @@
 {
  "title": "Biên bản thay đổi và số liệu minh chứng: chatbot RAG phiên bản 2",
- "intro": "ScholarsGo · Chatbot tư vấn học bổng. Biên bản lập ngày 24/12/2026, ghi các thay đổi quan trọng từ 23:05 ngày 23/12 tới khi chủ dự án chấm xong 150 câu test lúc 13:40 ngày 24/12, kèm số đo. Mọi con số là số đã đo, có commit hoặc file kết quả đi kèm. Mục chưa đo ghi rõ \"Chưa chạy\".",
+ "intro": "ScholarsGo · Chatbot tư vấn học bổng. Biên bản lập ngày 24/12/2026, ghi các thay đổi quan trọng từ 23:05 ngày 23/12 tới đợt sửa lỗi sau khi chủ dự án chấm xong 150 câu test (14:37 ngày 24/12), kèm số đo. Mọi con số là số đã đo, có commit hoặc file kết quả đi kèm. Mục chưa đo ghi rõ \"Chưa chạy\".",
  "summary": [
   [
    "Bản code",
@@ -23,12 +23,16 @@
    "Đạt: tiêu chí 1 (hạn nộp, sau khi sửa dữ liệu, đo ghép hai lượt), 2 (chủ dự án chấm đúng 139/150), 4 (hơn chat theo luật 39 câu trên 50), 5 (có nguồn) và 7 (lệnh chèn). Chưa đạt: tiêu chí 3 (văn phong trung bình 4,57 đạt ngưỡng 4,3, nhưng 8% câu dưới 3 điểm so với mức tối đa 5%) và tiêu chí 6 theo máy đo đã khóa (75% so với ngưỡng 90%; chủ dự án chấm đúng cả 28 câu đó). Chưa chạy: tiêu chí 8."
   ],
   [
+   "Sửa sau lượt test",
+   "Sau khi chủ dự án chấm, 6 kiểu lỗi trong 15 câu đã rà có bản sửa bằng code ở nhánh fix/v2AfterTest (commit b72ae91 và 5cf64eb, tách từ ff10d3f): tìm cẩm nang khi câu có tên nước, danh sách bản đã hết hạn của một tên chung, danh sách theo mức tiền tối thiểu, dòng danh sách ghi đúng đợt sau mốc ngày, mốc \"sau tháng M\", và câu nối tiếp mất tên học bổng. 1.754 test tự động đạt (thêm 80 test dùng tên học bổng tự đặt). Chưa có số đo mới trên Groq: các bản sửa mới được kiểm bằng test không gọi model, nên chưa biết 150 câu test hay 50 câu dev đổi ra sao. Chưa sửa: 2 kiểu câu nối tiếp, 1 câu so sánh, 1 câu cẩm nang và 5 câu hỏng ở khâu viết câu trả lời."
+  ],
+  [
    "Việc của chủ dự án",
-   "Đã chấm xong 200 câu lúc 13:40 ngày 24/12 và đã trả lời thẻ về 7 học bổng từng duyệt hạn lúc 13:43 (chỉ sửa 5 mục còn cơ hội nộp). Còn chờ: xem số đã dùng trong Groq Console trước khi chạy thêm (sổ ghi khoảng 7,7 trên trần 8 USD); thu hồi khóa Supabase trước khi mời sinh viên dùng thử; quyết định có viết lại lịch sử git của fork hay không; quyết định tiêu chí 6 ghi theo máy đo đã khóa hay theo điểm tự chấm khi viết báo cáo."
+   "Đã chấm xong 200 câu lúc 13:40 ngày 24/12, đã trả lời thẻ về 7 học bổng từng duyệt hạn lúc 13:43 (chỉ sửa 5 mục còn cơ hội nộp) và lúc 14:02 chọn chỉ sửa lỗi, chưa gọi Groq. Còn chờ: cho phép đo lại trên 50 câu dev và xem số đã dùng trong Groq Console trước khi chạy (sổ ghi khoảng 7,7 trên trần 8 USD); xác nhận cách hiểu \"sau tháng M\" tính cả tháng M (mục 11); thu hồi khóa Supabase trước khi mời sinh viên dùng thử; quyết định có viết lại lịch sử git của fork hay không; quyết định tiêu chí 6 ghi theo máy đo đã khóa hay theo điểm tự chấm khi viết báo cáo."
   ],
   [
    "Chuẩn bị fine-tune",
-   "Chủ dự án chấm chatbot Sai 11 câu trên 150. Rà tay từng câu (kiểm thử độc lập, review/chamTestV2/raCauSai.md): 4 câu hỏng ở khâu viết lại câu hỏi (3 câu nối tiếp mất ngữ cảnh của lượt trước, 1 câu lệch mốc thời gian), 2 câu ở khâu rút điều kiện lọc cho câu danh sách (số tiền, tên nhà cấp, tình trạng đã hết hạn chưa có trong bộ lọc), 3 câu ở khâu tìm tài liệu (2 câu cẩm nang có nhắc tên nước bị lọc theo nước, 1 câu hỏi lời khuyên chung chỉ ra tài liệu học bổng), 2 câu ở khâu viết câu trả lời. Fine-tune bước viết lại câu hỏi vì vậy chạm được nhiều nhất 4 trong 11 câu; số đo của bước này: câu nối tiếp tìm đúng tài liệu 26/30, dùng câu viết lại chuẩn thì 30/30. Bộ 50 câu dev không có câu cẩm nang nào nhắc tên nước (0/5) và không có câu danh sách nào lọc theo số tiền, tên nhà cấp, tình trạng đã đóng hay hạn sau một ngày (0/7), nên các lỗi này không lộ ra lúc chỉnh. Bộ test đã chạy một lần theo bản khóa: chỉnh tiếp chỉ đo trên 50 câu dev, chạy lại 150 câu này thì phải ghi là lần chạy thứ hai."
+   "Chủ dự án chấm chatbot Sai 11 câu trên 150. Theo lượt rà tay đã đính chính (review/chamTestV2/raCauSai.md, bản 14:20): 3 câu hỏng ở khâu viết lại câu nối tiếp, 1 câu do cách hiểu mốc tháng khác đáp án, 1 câu không nhận ra điều kiện số tiền, 4 câu ở khâu tìm và tra tài liệu (3 câu cẩm nang, 1 câu danh sách bản đã hết hạn), 2 câu ở khâu viết câu trả lời. Fine-tune bước viết lại câu hỏi vì vậy chạm được nhiều nhất 3 trong 11 câu. Một kiểu trong đó đã có lưới đỡ bằng code ở nhánh fix/v2AfterTest (mục 11); hai kiểu còn lại, khi tên học bổng chỉ có ở lượt trợ lý (\"cái kia\", \"cái còn lại\"), là phần fine-tune có thể cải thiện. Số đo của bước này ở lượt test: câu nối tiếp tìm đúng tài liệu 26/30, dùng câu viết lại chuẩn thì 30/30. Bộ 50 câu dev không có câu cẩm nang nào nhắc tên nước (0/5) và không có câu danh sách nào lọc theo số tiền, tên nhà cấp, tình trạng đã đóng hay hạn sau một ngày (0/7), nên các lỗi này không lộ ra lúc chỉnh. Bộ test đã chạy một lần theo bản khóa: chỉnh tiếp chỉ đo trên 50 câu dev, chạy lại 150 câu này thì phải ghi là lần chạy thứ hai."
   ]
  ],
  "gates": {
@@ -124,7 +128,7 @@
   "50 câu dev (lượt devV2Final2): 6 câu chưa đúng, gồm 6 câu ở khâu viết câu trả lời. Câu nối tiếp tìm đúng tài liệu 10/10; thay bằng câu do người soạn viết đầy đủ thì 10/10.",
   "150 câu test (lượt testV2Final, giám khảo AI): 50 câu chưa đúng, gồm 42 câu ở khâu viết câu trả lời, 4 câu ở khâu tìm tài liệu, 4 câu ở khâu viết lại câu hỏi. Câu nối tiếp tìm đúng tài liệu 26/30; thay bằng câu do người soạn viết đầy đủ thì 30/30.",
   "Theo điểm chủ dự án chấm, chatbot có 11 câu Sai (nối tiếp 4, tìm danh sách 3, cẩm nang 3, so sánh 1). Bảng ở trên dùng điểm của giám khảo AI, chặt hơn: 40 câu AI chấm chưa đúng (23 câu đúng một phần, 17 câu sai) được chủ dự án chấm đúng, không có câu nào ngược lại. Với 11 câu này bảng máy xếp 7 câu vào khâu viết câu trả lời, 3 câu viết lại câu hỏi, 1 câu tìm tài liệu.",
-  "Rà tay 15 câu (11 câu Sai và 4 câu đúng nhưng văn phong 1-2 điểm; kiểm thử độc lập đọc từng câu, mã f0470c2) cho kết quả khác bảng máy. Trong 11 câu Sai: viết lại câu hỏi 4 (t070, t084, t092, t096), rút điều kiện lọc cho câu danh sách 2 (t064, t066), tìm tài liệu 3 (t111, t116, t122; nguyên nhân bộ lọc theo nước loại đoạn cẩm nang được đọc từ code, chưa chạy lại bước tìm), viết câu trả lời 2 (t072, t088). Bốn câu văn phong thấp: viết câu trả lời 3 (t106, t132, t146), chưa tách được 1 (t075, vì lượt chạy không lưu tài liệu tìm được). Ảo giác trong 15 câu: bịa dữ kiện 0; trả lời trái dữ liệu 1; lấy số liệu thật của học bổng khác 1; nêu ngày có thật nhưng sai mốc 1; nói thiếu dữ liệu trong khi dữ liệu có 5. 2 câu có phần do dữ liệu hoặc đáp án, 13 câu do chatbot.",
+  "Rà tay 15 câu (11 câu Sai và 4 câu đúng nhưng văn phong 1-2 điểm) cho kết quả khác bảng máy. Kiểm thử độc lập đọc từng câu, rồi chạy lại bước tra cứu với đúng kết quả hiểu câu hỏi của lượt test và đính chính số đếm lúc 14:20. Theo khâu hỏng: viết lại câu nối tiếp 3 (t084, t092, t096); cách hiểu mốc \"sau tháng M\" khác đáp án 1 (t070); không nhận ra câu danh sách có điều kiện số tiền 1 (t064); tìm và tra tài liệu 5, gồm 3 câu cẩm nang (t111, t116, t122, trong đó 2 câu có bộ lọc nước loại hết đoạn cẩm nang), 1 câu danh sách bản đã hết hạn chỉ tra trong các bản còn mở (t066) và 1 câu so sánh chỉ tra ra 1 trong 2 học bổng (t075); viết câu trả lời 5 (t072, t088 bị chấm Sai; t106, t132, t146 văn phong thấp). Ảo giác trong 15 câu: bịa dữ kiện 0; trả lời trái dữ liệu 1; lấy số liệu thật của học bổng khác 1; nêu ngày có thật nhưng sai mốc 1; nói thiếu dữ liệu trong khi dữ liệu có 5. Phần do dữ liệu hoặc đáp án: 1 câu tùy cách hiểu mốc tháng, 3 câu mà cách ghi dữ liệu góp phần (chatbot vẫn thiếu ý), 11 câu còn lại do chatbot. Số đếm của bản biên bản lúc 14:01 (viết lại câu hỏi 4, rút điều kiện lọc 2, tìm tài liệu 3, viết câu trả lời 5, chưa tách được 1) là bản đầu, nay thay bằng các số này.",
   "Bảng của bộ test xét 148 câu: t013 và t041 không có câu viết lại chuẩn nên không xếp được khâu hỏng. 4 câu hỏng ở khâu tìm tài liệu đều là câu tìm danh sách (t058, t062, t065, t066); 4 câu hỏng ở khâu viết lại câu hỏi đều là câu nối tiếp (t084, t092, t093, t096).",
   "Bộ test theo nhóm câu (đúng / đúng một phần / sai, giám khảo AI): hỏi một dữ kiện 23/2/0; còn nộp được không 20/4/1; so sánh 6/4/0; không có đáp án 19/2/4; nối tiếp 18/4/8; tìm danh sách 8/5/7; cẩm nang 5/4/6.",
   "Điểm đúng trung bình của bộ dev cao hơn bộ test vì bộ dev là bộ dùng để chỉnh code: 91% so với 74%. Chênh nhiều nhất ở câu nối tiếp (100% so với 67%), cẩm nang (70% so với 47%), so sánh (100% so với 80%) và tìm danh sách (71% so với 53%).",
@@ -643,6 +647,7 @@
   "bullets": [
    "Tiêu chí 6 chưa đạt theo máy đo đã khóa: xử lý đúng 21/28 câu không có đáp án (75%, ngưỡng 90%). Số này lấy từ điểm của giám khảo AI; 7 câu chưa đạt gồm 4 câu bị chấm sai (t127, t131, t148, t150) và 3 câu đúng một phần (t035, t146, t147). Chủ dự án chấm Đúng cả 28 câu. Bản khóa không cho đổi cách đo hay ngưỡng sau khi chạy, nên biên bản ghi cả hai số và giữ trạng thái chưa đạt.",
    "Tiêu chí 3 chưa đạt ở phần câu dưới 3 điểm: 12/150 câu (8%, mức tối đa 5%). 8 câu trong đó là câu bị chấm Sai (t066, t070, t084, t088, t092, t096, t111, t116), 4 câu đúng nhưng văn phong 2 điểm (t075, t106, t132, t146). Kết quả rà từng câu: review/chamTestV2/raCauSai.md.",
+   "Dữ liệu đã dựng lại sau khi đo (bản v2Lan3, commit 5e1c3ae lúc 14:01 ngày 24/12) theo lựa chọn của chủ dự án về 7 hạn nộp từng duyệt: còn mở 195, đã đóng 71, chưa có hạn 116, 735 đoạn văn, 46 mục sửa hạn. Mọi số đo trong biên bản này là của bản đã đo (mục v2 trong crawl/versions.json). Trên dữ liệu mới, 4 câu danh sách của bộ test lệch một học bổng (t051, t053, t062, t067) và 0 câu dev; trước lượt test thứ hai phải sửa 4 đáp án kèm lý do và xuất lại bảng sự kiện (mục 19 của eval/lockTestV2.json).",
    "Giữa lượt test, bộ chạy chat theo luật dừng vì một lỗi gọi hàm ở rule_baseline.py. Một dòng được sửa ở commit ceb1a92 rồi chạy lại đúng lệnh cũ để làm phần còn thiếu; phần của chatbot không chạy lại và cấu hình vẫn trùng bản khóa. Đây là thay đổi code duy nhất sau khi khóa, ghi ở mục 18 của eval/lockTestV2.json.",
    "Tiêu chí 8 chưa thử trên máy thật, độ trễ đầu cuối khi máy rảnh cũng chưa đo: hai việc này nằm ngoài danh sách đã chốt lúc 04:14 và cần chuyển cổng 8002 sang bản v2, việc phải hỏi chủ dự án trước.",
    "Tiêu chí 1 là số đo ghép: hai lượt quét đủ 382 học bổng chạy trên bản dữ liệu dựng lúc 04:38; sau khi sửa 2 ghi chú chỉ đo lại 2 học bổng đó (4 câu) trên bản 05:14, không quét lại cả 382 câu. Code trả lời và 380 dòng dữ liệu còn lại giống hệt nhau ở hai bản. Vì câu sai của Mitsubishi UFJ thuộc lượt quét đầu nên cờ passed của script ở lượt quét hạn vẫn là False.",
@@ -656,6 +661,86 @@
    "Đoạn trích chữ cào của các lượt đo cũ đã gỡ khỏi nhánh trên GitHub (commit cd6040b) nhưng vẫn còn trong lịch sử git của fork công khai. Muốn xóa hẳn phải viết lại lịch sử, việc này chờ chủ dự án quyết định.",
    "Buổi dùng thử với 5 tới 8 sinh viên đang bị chặn: chưa có xác nhận đã thu hồi khóa Supabase (docs/pendingWork.md mục 1b).",
    "Fine-tune (LoRA viết lại câu hỏi) do chủ dự án hoặc nhóm làm. Nhánh feat/loraRewrite có code, notebook và script đo, còn 4 lỗi đã biết phải sửa trước khi huấn luyện: kiểm trùng thiếu bộ testV2, prompt lúc huấn luyện khác prompt lúc đo, trang duyệt làm mất câu chưa bấm, và chưa có dữ liệu huấn luyện."
+  ]
+ },
+ "after": {
+  "title": "11. Sửa sau lượt test, chưa đo lại trên Groq",
+  "intro": [
+   "Lúc 14:02 ngày 24/12 chủ dự án chọn chỉ sửa lỗi, chưa gọi Groq. Bảng dưới xếp 15 câu đã rà (11 câu Sai, 4 câu văn phong thấp) theo kiểu lỗi và ghi kiểu nào đã có bản sửa. Ô Trạng thái tô vàng là đã sửa và có test nhưng chưa đo lại."
+  ],
+  "widths": [
+   4.4,
+   6.6,
+   3.8,
+   2.2
+  ],
+  "rows": [
+   [
+    "Kiểu lỗi (số câu theo lượt rà tay)",
+    "Đã sửa gì",
+    "Test chứng minh",
+    "Trạng thái"
+   ],
+   [
+    "Câu cẩm nang có bộ lọc nước hoặc bậc học không tìm được bài cẩm nang (2 trong 3 câu cẩm nang bị chấm Sai)",
+    "Bộ lọc nước và bậc học chỉ áp cho đoạn học bổng, đoạn cẩm nang luôn qua được. Chỉ tìm thấy cẩm nang thì vẫn nới bộ lọc để tìm học bổng",
+    "test_rag_live: 2 test mới, test đầu trượt trên code cũ",
+    "Tạm thời"
+   ],
+   [
+    "Hỏi các bản đã hết hạn của một tên chung thì nhận về bản còn mở (1 câu Sai)",
+    "Tìm trong cả bản đã đóng, kể cả khi câu không có chữ \"những\", \"nào\"; bỏ mốc \"hạn trước hôm nay\" do model điền; nhận thêm cách nói \"hết hạn rồi\", \"không còn nhận hồ sơ\"",
+    "test_closed_lists: 23 test",
+    "Tạm thời"
+   ],
+   [
+    "Danh sách theo mức tiền \"từ N yên trở lên\" không ra học bổng nào (1 câu Sai)",
+    "Đọc mức tiền tối thiểu từ câu hỏi bằng code, lọc theo cột số tiền và loại tiền; câu mở đầu nêu điều kiện, mỗi dòng ghi số tiền; học bổng không ghi số tiền được nói gộp ở cuối",
+    "test_amount_lists: 30 test",
+    "Tạm thời"
+   ],
+   [
+    "\"Hạn nộp sau tháng M\" bị tính từ tháng M+1, lệch đáp án đã duyệt (1 câu Sai)",
+    "Không kèm ngày thì tính từ ngày 01 của tháng M. Dòng danh sách lọc \"hạn từ ngày D trở đi\" ghi đợt nằm sau D thay vì ba hạn gần nhất",
+    "test_understand: 9 test; test_list_lines: 2 test; test_list_questions: 1 test",
+    "Tạm thời"
+   ],
+   [
+    "Câu nối tiếp bị viết lại mất tên học bổng, tên do người dùng nêu ở lượt trước (1 trong 3 câu nối tiếp bị chấm Sai)",
+    "Bước hiểu câu hỏi giữ các chữ viết hoa của câu người dùng ở lượt ngay trước; nhánh SQL chỉ dùng tới khi câu viết lại không gọi tên nào, không lọc gì và các chữ đó khớp một tiêu đề",
+    "test_follow_up_names: 13 test",
+    "Tạm thời"
+   ],
+   [
+    "Câu nối tiếp mà tên học bổng chỉ có ở lượt trợ lý: \"cái kia\", \"cái còn lại\" (2 câu Sai)",
+    "Chưa sửa. Phải hiểu ngữ cảnh hội thoại: việc của prompt hoặc bước fine-tune viết lại câu hỏi, đo trên Groq mới biết",
+    "—",
+    "Chưa sửa"
+   ],
+   [
+    "Câu cẩm nang hỏi lời khuyên chung chỉ ra tài liệu học bổng (1 câu Sai)",
+    "Chưa sửa, chưa rõ nguyên nhân. Bản sửa ở dòng đầu chỉ chắc chắn giúp khi câu có bộ lọc nước hoặc bậc học",
+    "—",
+    "Chưa sửa"
+   ],
+   [
+    "Câu so sánh chỉ tra ra 1 trong 2 học bổng được nhắc bằng tên rút gọn (1 câu văn phong thấp)",
+    "Chưa sửa",
+    "—",
+    "Chưa sửa"
+   ],
+   [
+    "Viết câu trả lời: thiếu ý, rời rạc, từ chối mà không gợi ý việc làm được (2 câu Sai, 3 câu văn phong thấp)",
+    "Chưa sửa. Là việc của prompt viết câu trả lời, phải đo trên Groq mới biết có tốt hơn không",
+    "—",
+    "Chưa sửa"
+   ]
+  ],
+  "bullets": [
+   "Mọi bản sửa được dựng lại và kiểm bằng câu ví dụ tự soạn với tên học bổng tự đặt. Phiên sửa code không đọc câu hỏi, đáp án hay ghi chú chấm của bộ test, chỉ nhận mô tả chung từ luồng kiểm thử độc lập. Vì mô tả đó xuất phát từ câu trả lời của bộ test, chạy lại 150 câu là lượt thứ hai và 15 câu đã rà không còn là câu chưa từng thấy.",
+   "Chưa có số đo mới trên Groq. \"Đã sửa\" ở bảng trên nghĩa là kiểu lỗi được dựng lại và test mới đạt, không phải câu của bộ test đã được chấm đúng.",
+   "Cách hiểu \"sau tháng M\" tính cả tháng M là theo đáp án chủ dự án đã duyệt; theo nghĩa đen thì là từ tháng M+1. Tính rộng thì người hỏi vẫn thấy đủ học bổng và câu mở đầu danh sách ghi rõ mốc đang dùng. Muốn đổi lại chỉ cần bỏ hàm from_month_start ở chatbot/llm/understand.py.",
+   "Nhánh fix/v2AfterTest chưa ghép vào feat/chatbotV2, để bản đã đo đứng yên làm mốc so sánh cho bước fine-tune. Số test: 1.674 ở ff10d3f, 1.754 ở 5cf64eb."
   ]
  }
 }
