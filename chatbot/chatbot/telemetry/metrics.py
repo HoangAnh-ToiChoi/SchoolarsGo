@@ -20,6 +20,8 @@ class TurnMetrics:
     intent: str | None = None
     tokens_in: int = 0
     tokens_out: int = 0
+    # False: API chưa trả usage ở lần gọi nào trong lượt, số token là "chưa đo được" chứ không phải 0
+    usage_reported: bool = False
     tool_calls: int = 0
     # Tên lớp lỗi khi lượt hỏng giữa chừng (không chứa nội dung câu hỏi); None = lượt xong bình thường
     error_code: str | None = None
@@ -67,6 +69,7 @@ def current() -> TurnMetrics | None:
 def record_usage(usage: dict | None) -> None:
     metrics = current()
     if metrics and usage:
+        metrics.usage_reported = True
         metrics.tokens_in += usage.get("prompt_tokens") or 0
         metrics.tokens_out += usage.get("completion_tokens") or 0
 
