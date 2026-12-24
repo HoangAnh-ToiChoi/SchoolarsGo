@@ -224,10 +224,13 @@ CHAT_UI_FIGURES = [
 ]
 
 GRAFANA_SETUP = [
-    ("Nguồn số", "Bảng turn_metrics và index_runs trên Postgres local của chatbot; không có nội dung câu hỏi hay mã người dùng"),
+    ("Nguồn số", ("Bảng turn_metrics và index_runs trên Postgres local của chatbot. Dashboard so A/B lấy thêm 4 bảng eval_* "
+     "nạp từ kết quả đo trong eval/results. Không có nội dung câu hỏi hay mã người dùng")),
     ("Quyền đọc", "Role grafana_reader, chỉ SELECT (migration 003)"),
     ("Cấu hình hiện có", "chatbot/grafana/dashboards/chatbot.json: một dashboard 25 panel, tự làm mới mỗi phút, lọc theo variant"),
-    ("Cách bật", "docker compose với docker-compose.grafana.yml và profile grafana; chỉ nghe 127.0.0.1:3000, giới hạn 200 MB RAM"),
+    ("Cách bật", "docker compose với docker-compose.grafana.yml và profile grafana; chỉ nghe 127.0.0.1:3000"),
+    ("RAM", ("Grafana 13.4.0 không khởi động được với giới hạn 200 MB ban đầu. Đổi thành 320 MB và tắt cảnh báo (alerting), "
+     "thực dùng khoảng 240 MB. Đo trên máy cloud linux/amd64, chưa đo trên Mac")),
     ("Cần làm trước khi chụp", "Chỉnh đồng hồ của Postgres trong Docker: đo lúc 19:40 ngày 24/12 chậm khoảng 13 giờ, nên trục thời gian bị lệch"),
 ]
 
@@ -239,7 +242,7 @@ GRAFANA_DASHBOARDS = [
     ("Dashboard 3. Số lần gọi tool và kết quả lượt", ("Số lần gọi tool mỗi lượt · Phân bố số lần gọi tool · Tỷ lệ intent · "
      "Tỷ lệ và loại lượt trượt · Lượt lỗi · Lần bị 429"), None, {}),
     ("Dashboard 4. So A/B hai phiên bản", ("Tổng p95 theo variant · Bảng so sánh A/B theo variant. "
-     "Chỉ hiện khi khoảng thời gian có từ 2 variant trở lên"), None, {}),
+     "Đang thêm: chat theo luật so với chatbot trên 150 câu test"), None, {}),
 ]
 
 
