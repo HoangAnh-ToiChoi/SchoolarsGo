@@ -29,8 +29,8 @@ class MailService {
    * sendAt: hẹn giờ gửi; không truyền thì gửi ở lượt worker kế tiếp. resendKey: chỉ mô phỏng dùng, để gửi lại mail đã gửi.
    */
   async queue(kind, rows, now = new Date(), { sendAt = null, resendKey = null } = {}) {
-    const wanted = await preferenceService.keepMailed(rows);
-    const recipients = await this.#findRecipients(wanted);
+    const [wanted, users] = await Promise.all([preferenceService.keepMailed(rows), this.#findUsers(rows)]);
+    const recipients = this.#groupByUser(wanted, users);
     if (recipients.length === 0) return 0;
 
     const mails = recipients.map(recipient => this.#toMail(kind, recipient, now, resendKey));
@@ -41,19 +41,34 @@ class MailService {
     return queued;
   }
 
+  /**
+   * Gửi hàng đợi ngay, chạy nền: nút mô phỏng khỏi chờ lượt mỗi phút mà cũng không giữ trang admin đợi Brevo.
+   * Gọi hai lượt vì lượt đầu có thể dùng chung lô đang gửi dở, lô đó chưa có mail vừa xếp. Lỗi thì worker mỗi phút gửi bù.
+   */
+  async sendSoon() {
+    try {
+      await this.sendQueued();
+      await this.sendQueued();
+    } catch (err) {
+      console.warn('[Outbox] Không gửi ngay được, chờ lượt mỗi phút:', err.message);
+    }
+  }
+
   /** Gửi một lô mail đến hạn. Trong một tiến trình, lần gọi chồng dùng chung lượt đang chạy. */
   async sendQueued({ limit = OUTBOX_BATCH, now = new Date() } = {}) {
     return this.#flight.run('outbox', () => this.#sendBatch(limit, now));
   }
 
-  // Người nhận kèm các dòng thông báo của họ: [{ id, email, full_name, rows }]
-  async #findRecipients(rows) {
+  async #findUsers(rows) {
     const userIds = [...new Set(rows.map(row => row.user_id))];
     const parts = chunk(userIds, ALERT_ID_CHUNK);
-    const users = (await Promise.all(parts.map(part => mailModel.findRecipients(part)))).flat();
+    return (await Promise.all(parts.map(part => mailModel.findRecipients(part)))).flat();
+  }
 
-    const reachable = users.filter(user => user.email);
-    return reachable.map(user => ({ ...user, rows: rows.filter(row => row.user_id === user.id) }));
+  // Người nhận kèm các dòng thông báo của họ: [{ id, email, full_name, rows }]
+  #groupByUser(rows, users) {
+    const recipients = users.map(user => ({ ...user, rows: rows.filter(row => row.user_id === user.id) }));
+    return recipients.filter(({ email, rows: ownRows }) => email && ownRows.length > 0);
   }
 
   // dedupe_key theo tập thông báo: chạy lại cùng lượt không xếp trùng mail

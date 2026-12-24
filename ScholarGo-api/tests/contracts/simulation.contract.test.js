@@ -79,8 +79,7 @@ test('hết cái mới: gửi lại mail của học bổng đã báo (khóa ch�
   assert.deepEqual([queued[0].rows[0].match_level, queued[0].rows[0].alert_filters], [1, { country: 'Germany' }]);
 
   const due = { scholarship_id: 's0', deadline: '2026-12-20' };
-  setupDue([due], [], [{ scholarship_id: 's0', deadline_day: '2026-12-20' }]);
-  notificationModelRef.current.findMailRows = async () => [1, 7].map((milestone) => ({ id: milestone, milestone, deadline_day: '2026-12-20' }));
+  setupDue([due], [], [{ id: 'n1', scholarship_id: 's0', deadline_day: '2026-12-20' }]);
   const result = await simulationService.deadline(U1, NOW);
   assert.deepEqual([result.mailed, result.resent, result.skipped], [1, 1, null]);
   assert.deepEqual(queued.map(({ kind, options }) => [kind, Boolean(options.resendKey)]), [['new_match', true], ['deadline', true]]);
@@ -117,7 +116,6 @@ const setupDue = (saved, applications, mailed = []) => {
     findSavedDueBetween: async () => saved,
     findApplicationsDueBetween: async () => applications,
     findMailedDeadlines: async () => mailed,
-    findMailRows: async () => [],
   };
 };
 

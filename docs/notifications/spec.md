@@ -111,7 +111,7 @@ Job gọi từ admin, `POST /api/jobs/<job>`, khóa `x-job-key`, body `{ userId 
 | `flushOutbox` | `sendQueued()` cho **mọi** mail đang chờ | `claimed, sent, retried, failed, skipped` |
 
 - Hết cái mới (đã báo mọi học bổng khớp bộ lọc, hoặc đã nhắc mọi hạn): `simulateSunday` và `simulateDeadline` gửi lại mail của học bổng đã báo, trả thêm `resent`; không ghi thông báo mới.
-- Ba mô phỏng chỉ ghi cho `userId`, không đánh dấu `alerts_checked_at`, và chỉ xếp mail vào hàng đợi.
+- Ba mô phỏng chỉ ghi cho `userId`, không đánh dấu `alerts_checked_at`, và xếp mail vào hàng đợi rồi gọi `mailService.sendSoon()` gửi nền ngay, không chờ lượt mỗi phút.
 - `skipped`: `channel_off` · `no_alert` · `no_consent` · `ai_off` · `ai_error` · `budget` · `no_match` · `no_new` · `no_saved` · `already` · `few_points` · `mail_off`. Câu hiển thị ở `admin/fe/src/pages/notifications/constants`.
 - Mô phỏng nhắc hạn ghi thật mốc 1 ngày của học bổng đó, nên admin sẽ không được nhắc lại mốc này khi tới hạn thật.
 

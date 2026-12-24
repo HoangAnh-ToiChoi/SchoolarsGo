@@ -226,6 +226,16 @@ test('kênh "chỉ chuông" thì không xếp mail và không đánh dấu đã 
   assert.deepEqual([queued, mailedIds], [[], []]);
 });
 
+test('gửi ngay (nút mô phỏng): chạy lại một lượt sau lô đang gửi dở; lỗi không ném ra ngoài', async () => {
+  setupOutbox([]);
+  let claims = 0;
+  mailModelRef.current = { claim: async () => { claims += 1; return []; } };
+  await mailService.sendSoon();
+  assert.equal(claims, 2);
+  mailModelRef.current = { claim: async () => { throw new Error('DB lỗi'); } };
+  await mailService.sendSoon();
+});
+
 // ---------------------------------------------------------------------------
 // Mức 3: mời quay lại
 // ---------------------------------------------------------------------------

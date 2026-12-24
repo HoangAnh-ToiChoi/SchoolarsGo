@@ -24,7 +24,7 @@ const DUE_LOOKAHEAD_DAYS = 366;
 
 /**
  * Các nút mô phỏng ở trang admin: chạy ĐÚNG code của ba luồng thật nhưng chỉ cho một người (admin đang bấm). Không tạo
- * thông báo cho ai khác, không đánh dấu học bổng đã xét. Mail vào hàng đợi như thật, worker gửi trong vòng một phút.
+ * thông báo cho ai khác, không đánh dấu học bổng đã xét. Mail vào hàng đợi như thật, controller gọi gửi ngay.
  *
  * Hết học bổng mới để báo thì gửi lại mail của học bổng đã báo (`resent`), để bấm thử bao nhiêu lần cũng xem được mail.
  */
@@ -59,7 +59,7 @@ class SimulationService {
     const keyOf = (scholarshipId, day) => `${scholarshipId}:${day}`;
     const mailedKeys = new Set(mailed.map(row => keyOf(row.scholarship_id, row.deadline_day)));
     const target = dueList.find(item => !mailedKeys.has(keyOf(item.scholarship_id, toVnDate(item.deadline))));
-    if (!target) return this.#resendDeadline(userId, dueList[0]);
+    if (!target) return this.#resendDeadline(userId, dueList[0], mailed);
 
     const deadline = toVnDate(target.deadline);
     const simulatedDay = addDays(deadline, -SIMULATION_DAYS_BEFORE_DEADLINE);
@@ -99,11 +99,10 @@ class SimulationService {
   }
 
   // Mọi học bổng sắp hạn đều đã nhắc mốc 1 ngày: gửi lại mail của cái gần hạn nhất
-  async #resendDeadline(userId, { scholarship_id: scholarshipId, deadline: rawDeadline }) {
+  async #resendDeadline(userId, { scholarship_id: scholarshipId, deadline: rawDeadline }, mailedRows) {
     const deadline = toVnDate(rawDeadline);
     const simulatedDay = addDays(deadline, -SIMULATION_DAYS_BEFORE_DEADLINE);
-    const stored = await notificationModel.findMailRows(userId, NOTIFICATION_TYPE.DEADLINE, [scholarshipId]);
-    const rows = stored.filter(row => row.milestone === SIMULATION_DAYS_BEFORE_DEADLINE && row.deadline_day === deadline);
+    const rows = mailedRows.filter(row => row.scholarship_id === scholarshipId && row.deadline_day === deadline);
 
     const simulatedNow = new Date(`${simulatedDay}T02:00:00+07:00`);
     const mailed = await mailService.queue(MAIL_KIND.DEADLINE, rows, simulatedNow, { resendKey: Date.now() });
