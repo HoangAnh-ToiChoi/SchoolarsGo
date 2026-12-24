@@ -24,7 +24,7 @@ const TURN = 'Lượt này';
 const BROWSER = 'Thời gian trình duyệt đo';
 const SERVER = 'Máy chủ web (Express) đo';
 const SERVER_TIME = 'Từ lúc nhận câu hỏi tới khi đủ câu trả lời (chưa tính bước lưu sau đó)';
-const CARDS = 'Thẻ nguồn gửi kèm câu trả lời';
+const CARDS = 'Thẻ tài liệu gửi kèm câu trả lời';
 const CHATBOT_TIME = 'Thời gian chatbot đo';
 const DOCS = 'Số tài liệu chatbot đếm';
 const TOKENS = 'Token do API của model báo, cộng mọi lần gọi trong lượt';
@@ -82,7 +82,7 @@ test('lượt AI có số đo: bảng hiện khi lượt xong, mở ra thấy đ
 
   await sendEvents(page, 0, [done('c1-m2')], 'close');
   await expect(summaries(page)).toHaveCount(1);
-  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 4 thẻ nguồn · 2\.326 token$/);
+  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 4 thẻ tài liệu · 2\.326 token$/);
   await expect(group(page, CHATBOT_TIME)).toBeHidden();
 
   await summaries(page).click();
@@ -133,6 +133,25 @@ test('lượt AI có số đo: bảng hiện khi lượt xong, mở ra thấy đ
   expect((await reply.locator('summary', { hasText: 'Số đo lượt này' }).boundingBox()).y).toBeGreaterThan(sourcesTop);
 });
 
+test('câu trả lời không trích thẻ nào: thẻ hiện dưới "Tài liệu liên quan", bảng số đo cũng không gọi các thẻ đó là nguồn', async ({ page }) => {
+  await openFirstConversation(page);
+  await ask(page, 'Chevening có cần điểm GMAT không?', 0);
+  // Tên thẻ không có chữ "nguồn": chữ đó chỉ còn có thể đến từ tiêu đề khối thẻ hoặc từ bảng số đo
+  const cards = SOURCES.map((source) => ({ ...source, title: `Học bổng ${source.n}` }));
+  const events = [['mode', 'ai'], ['token', 'Mình chưa có thông tin về điểm GMAT.'], ['sources', cards], aiMetrics()];
+  await sendEvents(page, 0, [...events, done('c1-m2', 'rag')], 'close');
+
+  const reply = page.locator('[data-role="assistant"]').last();
+  await expect(reply.getByText('Tài liệu liên quan', { exact: true })).toBeVisible();
+  await expect(reply.getByText('Nguồn', { exact: true })).toHaveCount(0);
+  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 4 thẻ tài liệu · 2\.326 token$/);
+
+  // Mở bảng: con số vẫn là số thẻ gửi kèm, và cả bảng không có chữ "nguồn" nào
+  await summaries(page).click();
+  expect(await readRows(page, SERVER)).toContainEqual([CARDS, '4']);
+  await expect(reply.locator('details', { has: page.locator('summary', { hasText: 'Số đo lượt này' }) })).not.toContainText(/nguồn/i);
+});
+
 test('câu hỏi đầu tiên tạo hội thoại mới: bảng số đo vẫn hiện sau khi trang chuyển sang hội thoại vừa tạo', async ({ page }) => {
   const conversations = getConversations();
   await openChat(page, { conversations });
@@ -143,18 +162,18 @@ test('câu hỏi đầu tiên tạo hội thoại mới: bảng số đo vẫn h
 
   await expect(page).toHaveURL(/c=n1/);
   await expect(panel(page).getByText('Có một học bổng.')).toBeVisible();
-  await expect(summaries(page)).toHaveText(/ · 4 thẻ nguồn · 2\.326 token$/);
+  await expect(summaries(page)).toHaveText(/ · 4 thẻ tài liệu · 2\.326 token$/);
   await summaries(page).click();
   expect(await readRows(page, TURN)).toContainEqual(['Phân loại câu hỏi', 'Hỏi danh sách (tra cứu SQL)']);
 });
 
-test('lượt chế độ cơ bản: có lý do, thời gian Express đo và 0 thẻ nguồn, không có dòng nào của chatbot', async ({ page }) => {
+test('lượt chế độ cơ bản: có lý do, thời gian Express đo và 0 thẻ tài liệu, không có dòng nào của chatbot', async ({ page }) => {
   await openFirstConversation(page);
   await ask(page, 'Học bổng Úc IELTS 6.5', 0);
   const events = [['mode', { mode: 'basic', reason: 'offline' }], ['token', 'Kết quả tra cứu sẵn có.'], basicMetrics(), done('c1-m2', null)];
   await sendEvents(page, 0, events, 'close');
 
-  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 0 thẻ nguồn$/);
+  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 0 thẻ tài liệu$/);
   await summaries(page).click();
   expect(await readRows(page, TURN)).toEqual([
     ['Chế độ', 'Chế độ cơ bản (tra cứu theo luật, không gọi model)'],
@@ -176,7 +195,7 @@ test('lượt AI mà chatbot bản cũ không gửi số: nói rõ là chưa g�
   const metrics = aiMetrics({ chatbot: null, sources: 0 });
   await sendEvents(page, 0, [['mode', 'ai'], ['token', 'Cần hai năm kinh nghiệm.'], metrics, done('c1-m2', 'rag')], 'close');
 
-  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 0 thẻ nguồn$/);
+  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 0 thẻ tài liệu$/);
   await summaries(page).click();
   expect(await readRows(page, TURN)).toEqual([
     ['Chế độ', 'Trợ lý AI (RAG)'],
@@ -209,7 +228,7 @@ test('câu trả lời do code soạn rồi câu chào soạn sẵn: bảng ghi 
   await ask(page, 'Liệt kê học bổng Nhật còn hạn', 0);
   const list = [['mode', 'ai'], ['token', 'Có 4 học bổng: [1], [2], [3], [4].'], ['sources', SOURCES], aiMetrics({ chatbot: listed })];
   await sendEvents(page, 0, [...list, done('c1-m2', 'sql')], 'close');
-  await expect(summaries(page)).toHaveText(/ · 4 thẻ nguồn · 442 token$/);
+  await expect(summaries(page)).toHaveText(/ · 4 thẻ tài liệu · 442 token$/);
   await summaries(page).click();
   expect(await readRows(page, TURN)).toEqual([
     ['Chế độ', 'Trợ lý AI (RAG)'],
@@ -254,7 +273,7 @@ test('câu trả lời do code soạn rồi câu chào soạn sẵn: bảng ghi 
   const metrics = aiMetrics({ chatbot: greeted, sources: 0 });
   await sendEvents(page, 1, [['mode', 'ai'], ['token', 'Chào bạn! Mình là trợ lý học bổng.'], metrics, done('c1-m4', 'greeting')], 'close');
   await expect(summaries(page)).toHaveCount(2);
-  await expect(summaries(page).last()).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 0 thẻ nguồn$/);
+  await expect(summaries(page).last()).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 0 thẻ tài liệu$/);
   await summaries(page).last().click();
   expect(await readRows(page, TURN)).toContainEqual(['Phân loại câu hỏi', 'Chào hỏi']);
   expect(await readRows(page, TURN)).toContainEqual(['Câu trả lời do', 'câu soạn sẵn, không gọi model']);

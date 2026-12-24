@@ -25,7 +25,7 @@ const TURN = 'Lượt này';
 const BROWSER = 'Thời gian trình duyệt đo';
 const SERVER = 'Máy chủ web (Express) đo';
 const SERVER_TIME = 'Từ lúc nhận câu hỏi tới khi đủ câu trả lời (chưa tính bước lưu sau đó)';
-const CARDS = 'Thẻ nguồn gửi kèm câu trả lời';
+const CARDS = 'Thẻ tài liệu gửi kèm câu trả lời';
 const CHATBOT_TITLES = ['Thời gian chatbot đo', 'Số tài liệu chatbot đếm', 'Token do API của model báo, cộng mọi lần gọi trong lượt'];
 
 const toChatbot = (extra) => ({ ...CHATBOT, ...extra });
@@ -42,7 +42,7 @@ function valueOf(view, title, label) {
 test('lượt AI đúng mẫu hợp đồng: mỗi nhóm ghi lớp nào đo, số đúng như sự kiện gửi, ba nhóm của chatbot nối ở cuối', () => {
   const view = getTurnMetricsView(AI_ENTRY);
 
-  assert.equal(view.summary, 'Số đo lượt này · 3,1 s · 4 thẻ nguồn · 2.326 token');
+  assert.equal(view.summary, 'Số đo lượt này · 3,1 s · 4 thẻ tài liệu · 2.326 token');
   assert.deepEqual(view.groups.slice(0, 3), [
     {
       title: TURN,
@@ -126,10 +126,10 @@ test('xếp hạng lại: bge ghi tên model, none ghi là tắt, giá trị l�
   [null, undefined, 'cohere', 'constructor'].forEach((rerank) => assert.equal(rerankOf(rerank), 'chưa rõ'));
 });
 
-test('số thẻ nguồn là số Express đếm ở tầng trang: 0 thật vẫn là 0, thiếu thì nói rõ và bỏ khỏi tóm tắt, không lấy số của chatbot', () => {
+test('số thẻ tài liệu là số Express đếm ở tầng trang: 0 thật vẫn là 0, thiếu thì nói rõ và bỏ khỏi tóm tắt, không lấy số của chatbot', () => {
   const zero = getTurnMetricsView(toAi({ sources: 0 }));
   assert.equal(valueOf(zero, SERVER, CARDS), '0');
-  assert.equal(zero.summary, 'Số đo lượt này · 3,1 s · 0 thẻ nguồn · 2.326 token');
+  assert.equal(zero.summary, 'Số đo lượt này · 3,1 s · 0 thẻ tài liệu · 2.326 token');
 
   // Bản chatbot cũ còn gửi `sources` trong phần của mình: không dùng, vì đó là số trước khi Express lọc thẻ
   [undefined, null, '4', 4.5, -1].forEach((sources) => {
@@ -143,7 +143,7 @@ test('số thẻ nguồn là số Express đếm ở tầng trang: 0 thật vẫ
 test('lượt AI mà chatbot bản cũ không gửi số: nói rõ, không dựng dòng từng bước, tóm tắt chỉ còn số trình duyệt và Express đo', () => {
   const view = getTurnMetricsView(toAi({ chatbot: null, intent: 'rag' }));
 
-  assert.equal(view.summary, 'Số đo lượt này · 3,1 s · 4 thẻ nguồn');
+  assert.equal(view.summary, 'Số đo lượt này · 3,1 s · 4 thẻ tài liệu');
   assert.deepEqual(groupTitles(view), [TURN, BROWSER, SERVER]);
   assert.deepEqual(view.groups[0].rows, [
     { label: 'Chế độ', value: 'Trợ lý AI (RAG)' },
@@ -153,10 +153,10 @@ test('lượt AI mà chatbot bản cũ không gửi số: nói rõ, không dựn
   assert.equal(valueOf(view, SERVER, SERVER_TIME), '3,05 s');
 });
 
-test('chế độ cơ bản: có lý do, thời gian Express đo, riêng phần tra cứu theo luật và 0 thẻ nguồn; không có nhóm của chatbot', () => {
+test('chế độ cơ bản: có lý do, thời gian Express đo, riêng phần tra cứu theo luật và 0 thẻ tài liệu; không có nhóm của chatbot', () => {
   const view = getTurnMetricsView(BASIC_ENTRY);
 
-  assert.equal(view.summary, 'Số đo lượt này · 8,1 s · 0 thẻ nguồn');
+  assert.equal(view.summary, 'Số đo lượt này · 8,1 s · 0 thẻ tài liệu');
   assert.deepEqual(view.groups, [
     {
       title: TURN,
@@ -199,7 +199,7 @@ test('chế độ cơ bản không bao giờ hiện số của chatbot, kể c�
   const view = getTurnMetricsView({ ...BASIC_ENTRY, chatbot: CHATBOT });
 
   assert.deepEqual(groupTitles(view), [TURN, BROWSER, SERVER]);
-  assert.equal(view.summary, 'Số đo lượt này · 8,1 s · 0 thẻ nguồn');
+  assert.equal(view.summary, 'Số đo lượt này · 8,1 s · 0 thẻ tài liệu');
 });
 
 test('tóm tắt: phần nào không có số thì bỏ, không lấy số của lớp khác thế vào; thiếu một trong hai số token thì không cộng', () => {
@@ -209,11 +209,11 @@ test('tóm tắt: phần nào không có số thì bỏ, không lấy số của
   assert.equal(valueOf(noBrowser, BROWSER, 'Tới chữ đầu tiên'), 'chưa đo được');
 
   const half = getTurnMetricsView(toAi({ chatbot: toChatbot({ tokensOut: null }) }));
-  assert.equal(half.summary, 'Số đo lượt này · 3,1 s · 4 thẻ nguồn');
+  assert.equal(half.summary, 'Số đo lượt này · 3,1 s · 4 thẻ tài liệu');
   const noUsage = getTurnMetricsView(toAi({ chatbot: toChatbot({ tokensIn: null, tokensOut: null, costUsd: null }) }));
-  assert.equal(noUsage.summary, 'Số đo lượt này · 3,1 s · 4 thẻ nguồn');
+  assert.equal(noUsage.summary, 'Số đo lượt này · 3,1 s · 4 thẻ tài liệu');
   const zeroOut = getTurnMetricsView(toAi({ chatbot: toChatbot({ tokensOut: 0 }) }));
-  assert.equal(zeroOut.summary, 'Số đo lượt này · 3,1 s · 4 thẻ nguồn · 2.140 token');
+  assert.equal(zeroOut.summary, 'Số đo lượt này · 3,1 s · 4 thẻ tài liệu · 2.140 token');
 
   assert.equal(getTurnMetricsView({ mode: 'basic', reason: 'busy' }).summary, 'Số đo lượt này');
 });

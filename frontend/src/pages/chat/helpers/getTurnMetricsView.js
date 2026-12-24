@@ -47,8 +47,9 @@ function toTurnRows(entry, chatbot) {
 }
 
 function toServerRows(entry) {
-  // Express đếm sau khi đã lọc thẻ: đúng số thẻ trang nhận được, không phải số chatbot gửi đi
-  const cards = row('Thẻ nguồn gửi kèm câu trả lời', toCountText(entry.sources));
+  // Express đếm sau khi đã lọc thẻ: đúng số thẻ trang nhận được, không phải số chatbot gửi đi. Gọi là "thẻ tài liệu":
+  // câu trả lời không trích thẻ nào thì các thẻ hiện dưới "Tài liệu liên quan", không phải "Nguồn" của câu trả lời
+  const cards = row('Thẻ tài liệu gửi kèm câu trả lời', toCountText(entry.sources));
   if (entry.mode !== 'basic') return [row(SERVER_TIME_LABEL, toDurationText(entry.serverMs)), cards];
   return [
     // Laptop tắt hoặc bận thì Express chờ hết hạn rồi mới chuyển chế độ cơ bản: số này gồm cả quãng chờ đó
@@ -64,7 +65,7 @@ function toSummary(entry, chatbot) {
   const parts = [
     METRICS_TITLE,
     isMeasured(waited) ? formatDuration(waited, { brief: true }) : null,
-    isCount(entry.sources) ? `${formatCount(entry.sources)} thẻ nguồn` : null,
+    isCount(entry.sources) ? `${formatCount(entry.sources)} thẻ tài liệu` : null,
     hasTokenCounts(chatbot) ? `${formatCount(chatbot.tokensIn + chatbot.tokensOut)} token` : null,
   ];
   return parts.filter(Boolean).join(' · ');
