@@ -1,3 +1,4 @@
+export { addTurnMetrics } from './addTurnMetrics';
 export { appendTurnMessages } from './appendTurnMessages';
 export { applyChatEvent, createDraft } from './applyChatEvent';
 export { canLoadConversation } from './canLoadConversation';
@@ -8,6 +9,7 @@ export { getDeadlineView } from './getDeadlineView';
 export { getSendErrorMessage } from './getSendErrorMessage';
 export { getSourceActions } from './getSourceActions';
 export { getSourceLink } from './getSourceLink';
+export { getTurnMetricsView } from './getTurnMetricsView';
 export { getTurnProgressLabel } from './getTurnProgressLabel';
 export { getVietnamToday } from './getVietnamToday';
 export { groupSources } from './groupSources';

@@ -27,7 +27,7 @@ async function postMessage(body, signal) {
 }
 
 /**
- * Gửi một câu hỏi và gọi `onEvent(event, data)` cho từng sự kiện SSE (mode, queue, step, token, sources, error, done).
+ * Gửi một câu hỏi và gọi `onEvent(event, data)` cho từng sự kiện SSE (mode, queue, step, token, sources, metrics, error, done).
  * fetch không qua interceptor của apiClient: access token hết hạn (401) thì gọi /auth/me để apiClient tự làm mới
  * phiên (hoặc đăng xuất), rồi gửi lại đúng một lần.
  */

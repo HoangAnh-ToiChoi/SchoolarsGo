@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { CHAT_QUERY_KEYS, STREAM_BROKEN_MESSAGE } from '~/pages/chat/constants';
-import { appendTurnMessages, applyChatEvent, createDraft, getSendErrorMessage } from '~/pages/chat/helpers';
+import { addTurnMetrics, appendTurnMessages, applyChatEvent, createDraft, getSendErrorMessage } from '~/pages/chat/helpers';
 import { chatAiService } from '~/services/chatAi.service';
 
 /**
@@ -73,12 +73,16 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
     const controller = new AbortController();
     abortRef.current = controller;
     let draft = createDraft();
+    // Trình duyệt tự bấm giờ từ lúc gửi: số này gồm cả đường mạng, khác số Express và chatbot tự đo
+    const startedAt = performance.now();
     setFailure(null);
     setTurn({ question, clientMessageId, draft, streaming: true });
 
     const body = { conversationId, scholarshipId: conversationId ? null : scholarshipId, message: question, clientMessageId };
     const onEvent = (event, data) => {
-      draft = applyChatEvent(draft, event, data);
+      draft = applyChatEvent(draft, event, data, performance.now() - startedAt);
+      // Server không lưu số đo: giữ theo id tin trả lời để bảng số đo còn đó khi lượt đã thành tin đã lưu
+      if (event === 'done') queryClient.setQueryData(CHAT_QUERY_KEYS.turnMetrics, (store) => addTurnMetrics(store, draft));
       setTurn({ question, clientMessageId, draft, streaming: true });
     };
 

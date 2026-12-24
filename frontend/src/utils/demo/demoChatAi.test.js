@@ -52,6 +52,14 @@ describe('demoChatAi', () => {
     assert.equal(detail.messages[1].sources.length, 2);
   });
 
+  it('không gửi sự kiện metrics: câu trả lời minh họa không có số đo thật nên trang không hiện bảng số đo', () => {
+    const basic = buildDemoChatTurn({ message: 'hi' }).events;
+    consent();
+    const ai = buildDemoChatTurn({ message: 'Chevening cần gì?' }).events;
+
+    assert.equal([...basic, ...ai].some((e) => e.event === 'metrics'), false);
+  });
+
   it('thử lại cùng clientMessageId không lưu lại câu hỏi; hội thoại không có → 404; xóa được', () => {
     consent();
     const first = buildDemoChatTurn({ message: 'a', clientMessageId: 'k1' }).events.at(-1).data;

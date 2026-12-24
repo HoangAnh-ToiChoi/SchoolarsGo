@@ -56,3 +56,50 @@ test('dữ liệu sai kiểu hoặc sự kiện lạ không làm hỏng bản nh
   assert.deepEqual(applyChatEvent(draft, 'sources', null).sources, []);
   assert.deepEqual(applyChatEvent(draft, 'done', null).done, {});
 });
+
+test('metrics: giữ nguyên object server gửi; không phải object thì bỏ', () => {
+  const metrics = { mode: 'ai', reason: null, serverMs: 3120, basicMs: null, chatbot: null };
+  assert.equal(replay([['metrics', metrics]]).metrics, metrics);
+  assert.equal(replay([['metrics', metrics], ['metrics', 'x']]).metrics, null);
+  assert.equal(replay([['metrics', [metrics]]]).metrics, null);
+  assert.equal(replay([['metrics', null]]).metrics, null);
+  assert.equal(createDraft().metrics, null);
+});
+
+test('clientMs: chữ đầu tiên nhìn thấy được và lúc done, theo số ms hook truyền vào', () => {
+  const steps = [
+    ['mode', 'ai', 5],
+    ['step', 'understand', 40],
+    ['token', '\n', 900],
+    ['token', 'Xin ', 1200.5],
+    ['token', 'chào', 1300],
+    ['sources', [], 1400],
+    ['done', { messageId: 'm1' }, 1500.25],
+  ];
+  const draft = steps.reduce((current, [event, data, elapsedMs]) => applyChatEvent(current, event, data, elapsedMs), createDraft());
+
+  assert.deepEqual(draft.clientMs, { firstToken: 1200.5, total: 1500.25 });
+});
+
+test('clientMs: không truyền số ms hoặc số sai → để null, không tự điền 0', () => {
+  assert.deepEqual(createDraft().clientMs, { firstToken: null, total: null });
+  assert.deepEqual(replay([['token', 'Chào'], ['done', {}]]).clientMs, { firstToken: null, total: null });
+
+  const bad = [NaN, -1, Infinity, '12', null].map((elapsedMs) => {
+    const withText = applyChatEvent(createDraft(), 'token', 'Chào', elapsedMs);
+    return applyChatEvent(withText, 'done', {}, elapsedMs).clientMs;
+  });
+  bad.forEach((clientMs) => assert.deepEqual(clientMs, { firstToken: null, total: null }));
+});
+
+test('clientMs: chữ đầu tiên không có số ms thì token sau không được nhận thay', () => {
+  const first = applyChatEvent(createDraft(), 'token', 'Chào');
+  const later = applyChatEvent(first, 'token', ' bạn', 800);
+
+  assert.equal(later.clientMs.firstToken, null);
+});
+
+test('chế độ cơ bản: cả câu trả lời về trong một token, mốc chữ đầu tiên là lúc đó', () => {
+  const draft = applyChatEvent(createDraft(), 'token', 'Danh sách học bổng', 95);
+  assert.equal(draft.clientMs.firstToken, 95);
+});

@@ -1,0 +1,251 @@
+import { readFileSync } from 'node:fs';
+
+import { expect, test } from '@playwright/test';
+
+import { installMockApi } from './fixtures/mockApi.js';
+import { ask, installStreamChatApi, sendEvents, toConversation } from './fixtures/streamChatApi.js';
+
+// Số của chatbot lấy thẳng từ mẫu hợp đồng: mẫu đổi thì bảng số đo phải được xem lại cùng lúc
+const CHATBOT = JSON.parse(readFileSync(new URL('../../contracts/chat/turnMetrics.json', import.meta.url), 'utf8'));
+const CREATED = '2026-12-23T03:00:00.000Z';
+// Trình duyệt tự bấm giờ nên mỗi lần chạy một khác: chỉ kiểm đúng dạng "12 ms" / "1,25 s", không kiểm giá trị
+const DURATION = /^(< 0,1 ms|\d+(,\d)? ms|\d+,\d\d s)$/;
+const SOURCE = { n: 1, title: 'Nguồn 1', url: 'https://uni1.example/a', updatedAt: null, kind: 'scholarship', scholarshipId: 's1' };
+
+const TURN = 'Lượt này';
+const BROWSER = 'Thời gian trình duyệt đo';
+const SERVER = 'Thời gian máy chủ web (Express) đo';
+const CHATBOT_TIME = 'Thời gian chatbot đo';
+const DOCS = 'Số tài liệu chatbot đếm';
+const TOKENS = 'Token do API của model báo, cộng mọi lần gọi trong lượt';
+
+const panel = (page) => page.getByRole('region', { name: 'Khung chat' });
+const summaries = (page) => panel(page).locator('summary', { hasText: 'Số đo lượt này' });
+const group = (page, title) => panel(page).getByRole('group', { name: title, exact: true });
+const getConversations = () => [
+  toConversation('c1', 'Hội thoại một', { question: 'Hỏi một', answer: 'Đáp một' }),
+  toConversation('c2', 'Hội thoại hai', { question: 'Hỏi hai', answer: 'Đáp hai' }),
+];
+const aiMetrics = (chatbot = CHATBOT) => ['metrics', { mode: 'ai', reason: null, serverMs: 3050, basicMs: null, chatbot }];
+const done = (messageId, intent = 'hybrid') => ['done', { conversationId: 'c1', intent, messageId }];
+
+// Không cố định đồng hồ như chatTurns.spec.js: bảng số đo cần đồng hồ chạy để có thời gian đã chờ.
+// `fakeClock`: đồng hồ vẫn chạy nhưng test tua nhanh được (page.clock.fastForward)
+async function openChat(page, { path = '/chat', width = 1280, conversations = getConversations(), fakeClock = false } = {}) {
+  await page.setViewportSize({ width, height: 800 });
+  if (fakeClock) await page.clock.install({ time: new Date(CREATED) });
+  await installMockApi(page, { authenticated: true });
+  await installStreamChatApi(page, { conversations });
+  await page.goto(path);
+}
+
+// Mở hội thoại một và chờ tin cũ hiện ra: lượt hỏi tiếp theo được nối vào hội thoại đã tải xong
+async function openFirstConversation(page, options) {
+  await openChat(page, { ...options, path: '/chat?c=c1' });
+  await expect(panel(page).getByText('Đáp một')).toBeVisible();
+}
+
+/** Các dòng `[nhãn, giá trị]` của một nhóm trong bảng số đo đang mở. */
+async function readRows(page, title) {
+  await expect(group(page, title)).toBeVisible();
+  return group(page, title)
+    .locator('dl > div')
+    .evaluateAll((rows) => rows.map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]));
+}
+
+async function expectNoSidewaysScroll(page) {
+  const list = page.getByRole('list', { name: 'Tin nhắn', exact: true });
+  expect(await list.evaluate((node) => node.parentElement.scrollWidth - node.parentElement.clientWidth)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+}
+
+test('lượt AI có số đo: bảng hiện khi lượt xong, mở ra thấy đúng số chatbot và Express gửi, ghi rõ lớp nào đo', async ({ page }) => {
+  await openFirstConversation(page);
+  await ask(page, 'Học bổng Nhật nào còn hạn?', 0);
+  await sendEvents(page, 0, [['mode', 'ai'], ['token', 'Có một học bổng [1].'], ['sources', [SOURCE]], aiMetrics()]);
+  await expect(panel(page).getByText('Có một học bổng')).toBeVisible();
+  await expect(summaries(page)).toHaveCount(0);
+
+  await sendEvents(page, 0, [done('c1-m2')], 'close');
+  await expect(summaries(page)).toHaveCount(1);
+  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s) · 4 nguồn · 2\.326 token$/);
+  await expect(group(page, CHATBOT_TIME)).toBeHidden();
+
+  await summaries(page).click();
+  expect(await readRows(page, TURN)).toEqual([
+    ['Chế độ', 'Trợ lý AI (RAG)'],
+    ['Phân loại câu hỏi', 'Kết hợp SQL và RAG'],
+    ['Model LLM', 'openai/gpt-oss-120b'],
+    ['Xếp hạng lại', 'tắt, giữ thứ tự truy xuất'],
+    ['Bản dữ liệu', 'v2'],
+  ]);
+  expect(await readRows(page, SERVER)).toEqual([['Tới khi đủ câu trả lời', '3,05 s']]);
+  expect(await readRows(page, CHATBOT_TIME)).toEqual([
+    ['Cả lượt, gồm chờ hàng đợi', '2,90 s'],
+    ['Tới chữ đầu tiên', '2,88 s'],
+    ['Hiểu câu hỏi', '612 ms'],
+    ['Tra cứu SQL', '18 ms'],
+    ['Tìm tài liệu', '342 ms'],
+    ['Xếp hạng lại', '0,1 ms'],
+    ['Viết câu trả lời', '1,90 s'],
+  ]);
+  expect(await readRows(page, DOCS)).toEqual([
+    ['Tra cứu SQL trả về', '3'],
+    ['Tìm tài liệu trả về', '20'],
+    ['Giữ lại sau xếp hạng lại', '5'],
+    ['Thẻ nguồn gửi kèm câu trả lời', '4'],
+  ]);
+  expect(await readRows(page, TOKENS)).toEqual([
+    ['Token vào', '2.140'],
+    ['Token ra', '186'],
+    ['Chi phí ước tính', 'khoảng 0,000838 USD'],
+  ]);
+
+  const browserRows = await readRows(page, BROWSER);
+  expect(browserRows.map(([label]) => label)).toEqual(['Cả lượt, từ lúc gửi tới khi xong', 'Tới chữ đầu tiên']);
+  browserRows.forEach(([, value]) => expect(value).toMatch(DURATION));
+
+  // Bảng nằm trong bong bóng câu trả lời, dưới phần nguồn
+  const reply = page.locator('[data-role="assistant"]').last();
+  const sourcesTop = (await reply.getByText('Nguồn', { exact: true }).boundingBox()).y;
+  expect((await reply.locator('summary').boundingBox()).y).toBeGreaterThan(sourcesTop);
+});
+
+test('câu hỏi đầu tiên tạo hội thoại mới: bảng số đo vẫn hiện sau khi trang chuyển sang hội thoại vừa tạo', async ({ page }) => {
+  const conversations = getConversations();
+  await openChat(page, { conversations });
+  await ask(page, 'Học bổng Nhật nào còn hạn?', 0);
+  conversations.unshift(toConversation('n1', 'Hội thoại mới tạo', { question: 'Học bổng Nhật nào còn hạn?', answer: 'Có một học bổng.' }));
+  const created = ['done', { conversationId: 'n1', intent: 'sql', messageId: 'n1-a' }];
+  await sendEvents(page, 0, [['mode', 'ai'], ['token', 'Có một học bổng.'], aiMetrics(), created], 'close');
+
+  await expect(page).toHaveURL(/c=n1/);
+  await expect(panel(page).getByText('Có một học bổng.')).toBeVisible();
+  await expect(summaries(page)).toHaveText(/ · 4 nguồn · 2\.326 token$/);
+  await summaries(page).click();
+  expect(await readRows(page, TURN)).toContainEqual(['Phân loại câu hỏi', 'Hỏi danh sách (tra cứu SQL)']);
+});
+
+test('lượt chế độ cơ bản: có lý do và thời gian Express đo, không có dòng nào của chatbot', async ({ page }) => {
+  await openFirstConversation(page);
+  await ask(page, 'Học bổng Úc IELTS 6.5', 0);
+  const metrics = { mode: 'basic', reason: 'offline', serverMs: 8012, basicMs: 41, chatbot: null };
+  const events = [['mode', { mode: 'basic', reason: 'offline' }], ['token', 'Kết quả tra cứu sẵn có.'], ['metrics', metrics], done('c1-m2', null)];
+  await sendEvents(page, 0, events, 'close');
+
+  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s)$/);
+  await summaries(page).click();
+  expect(await readRows(page, TURN)).toEqual([
+    ['Chế độ', 'Chế độ cơ bản (tra cứu theo luật, không gọi model)'],
+    ['Lý do', 'Trợ lý AI đang tắt — chế độ cơ bản'],
+  ]);
+  expect(await readRows(page, SERVER)).toEqual([
+    ['Tới khi đủ câu trả lời, gồm thời gian chờ trợ lý AI nếu có', '8,01 s'],
+    ['Riêng tra cứu theo luật', '41 ms'],
+  ]);
+  await expect(group(page, BROWSER)).toBeVisible();
+  await expect(group(page, CHATBOT_TIME)).toHaveCount(0);
+  await expect(group(page, TOKENS)).toHaveCount(0);
+});
+
+test('lượt AI mà chatbot bản cũ không gửi số: nói rõ là chưa gửi, không hiện số 0 thay thế', async ({ page }) => {
+  await openFirstConversation(page);
+  await ask(page, 'Chevening cần gì?', 0);
+  await sendEvents(page, 0, [['mode', 'ai'], ['token', 'Cần hai năm kinh nghiệm.'], aiMetrics(null), done('c1-m2', 'rag')], 'close');
+
+  await expect(summaries(page)).toHaveText(/^Số đo lượt này · [\d,]+ (ms|s)$/);
+  await summaries(page).click();
+  expect(await readRows(page, TURN)).toEqual([
+    ['Chế độ', 'Trợ lý AI (RAG)'],
+    ['Phân loại câu hỏi', 'Hỏi cần tra tài liệu (RAG)'],
+    ['Số đo của chatbot', 'chatbot chưa gửi số đo từng bước'],
+  ]);
+  expect(await readRows(page, SERVER)).toEqual([['Tới khi đủ câu trả lời', '3,05 s']]);
+  await expect(group(page, CHATBOT_TIME)).toHaveCount(0);
+  await expect(group(page, DOCS)).toHaveCount(0);
+});
+
+test('server không gửi sự kiện metrics (bản cũ) hoặc tin đã lưu từ trước → không có bảng số đo', async ({ page }) => {
+  await openFirstConversation(page);
+  await ask(page, 'Chevening cần gì?', 0);
+  await sendEvents(page, 0, [['mode', 'ai'], ['token', 'Cần hai năm kinh nghiệm.'], done('c1-m2', 'rag')], 'close');
+
+  await expect(panel(page).getByText('Cần hai năm kinh nghiệm.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Câu hỏi cho trợ lý' })).toBeEnabled();
+  await expect(summaries(page)).toHaveCount(0);
+});
+
+// Hỏi một lượt AI có số đo. Server giả cũng lưu lượt này: lần tải lại hội thoại trả về cùng id tin trả lời với sự kiện done
+async function askSavedTurn(page, conversations) {
+  await ask(page, 'Học bổng Nhật nào còn hạn?', 0);
+  conversations[0].messages.push(
+    { id: 'c1-m1', client_message_id: null, role: 'user', content: 'Học bổng Nhật nào còn hạn?', sources: [], mode: null, incomplete: false, created_at: CREATED },
+    { id: 'c1-m2', client_message_id: null, role: 'assistant', content: 'Có một học bổng.', sources: [], mode: 'ai', incomplete: false, created_at: CREATED }
+  );
+  await sendEvents(page, 0, [['mode', 'ai'], ['token', 'Có một học bổng.'], aiMetrics(), done('c1-m2')], 'close');
+  await expect(summaries(page)).toHaveCount(1);
+}
+
+const waitForReload = (page) => page.waitForResponse((response) => response.url().endsWith('/chatAi/conversations/c1'));
+
+test('mở hội thoại khác, 6 phút sau quay lại (hội thoại tải lại từ server): bảng số đo của lượt đã hỏi vẫn còn', async ({ page }) => {
+  const conversations = getConversations();
+  await openFirstConversation(page, { conversations, fakeClock: true });
+  await askSavedTurn(page, conversations);
+
+  await page.getByRole('button', { name: 'Hội thoại hai', exact: false }).first().click();
+  await expect(panel(page).getByText('Đáp hai')).toBeVisible();
+  await expect(summaries(page)).toHaveCount(0);
+
+  // Quá 5 phút thì cache hội thoại hết hạn: tin nhắn lấy lại từ server, bảng số đo phải khớp lại theo id tin trả lời
+  await page.clock.fastForward('06:00');
+  const reloaded = waitForReload(page);
+  await page.getByRole('button', { name: 'Hội thoại một', exact: false }).first().click();
+  await reloaded;
+  await expect(panel(page).getByText('Có một học bổng.')).toBeVisible();
+  await expect(summaries(page)).toHaveCount(1);
+  await summaries(page).click();
+  expect(await readRows(page, TOKENS)).toContainEqual(['Token vào', '2.140']);
+});
+
+test('rời trang chat hơn 5 phút rồi quay lại: cache không ai dùng đã bị dọn, số đo của phiên vẫn được giữ', async ({ page }) => {
+  const conversations = getConversations();
+  await openFirstConversation(page, { conversations, fakeClock: true });
+  await askSavedTurn(page, conversations);
+
+  await page.getByRole('link', { name: 'Đã lưu', exact: true }).click();
+  await expect(page).toHaveURL(/\/saved/);
+  await page.clock.fastForward('06:00');
+  const reloaded = waitForReload(page);
+  await page.goBack();
+  await reloaded;
+
+  await expect(panel(page).getByText('Có một học bổng.')).toBeVisible();
+  await expect(summaries(page)).toHaveCount(1);
+});
+
+// Tên model dài nhất Express cho qua (80 ký tự liền nhau): giá trị dài nhất có thể tới trang
+const LONG_MODEL = 'meta-llama/'.padEnd(80, 'x');
+
+for (const width of [360, 768, 1024, 1280]) {
+  test(`${width}px: mở bảng số đo của lượt AI và lượt cơ bản không làm trang cuộn ngang; dòng tóm tắt cao từ 40px`, async ({ page }) => {
+    await openFirstConversation(page, { width });
+    await ask(page, 'Học bổng Nhật nào còn hạn?', 0);
+    await sendEvents(page, 0, [['mode', 'ai'], ['token', 'Có một học bổng.'], aiMetrics({ ...CHATBOT, model: LONG_MODEL }), done('c1-m2')], 'close');
+    await expect(summaries(page)).toHaveCount(1);
+    await ask(page, 'Học bổng Úc IELTS 6.5', 1);
+    const metrics = { mode: 'basic', reason: 'dailyLimit', serverMs: 12, basicMs: 9, chatbot: null };
+    await sendEvents(page, 1, [['mode', { mode: 'basic', reason: 'dailyLimit' }], ['token', 'Kết quả tra cứu.'], ['metrics', metrics], done('c1-m4', null)], 'close');
+    await expect(summaries(page)).toHaveCount(2);
+
+    for (const summary of await summaries(page).all()) {
+      expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(40);
+      await summary.click();
+    }
+    await expect(group(page, TOKENS)).toBeVisible();
+    await expect(panel(page).getByText(LONG_MODEL)).toBeVisible();
+    await expect(group(page, SERVER)).toHaveCount(2);
+
+    await expectNoSidewaysScroll(page);
+  });
+}
