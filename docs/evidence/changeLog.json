@@ -2430,5 +2430,21 @@
   "trangThai": "Đã đo",
   "nhanXet": "Bộ dev đã đạt tối đa ở code cũ nên lượt này chỉ cho thấy bản sửa không làm bước tìm kém đi, không chứng minh được nó có ích. Hai câu ngoài nhóm cẩm nang (v030 nối tiếp, v048 không có đáp án) có thêm đoạn cẩm nang trong 5 tài liệu đầu: phải đo câu trả lời trên Groq mới biết có ảnh hưởng. Thay đổi ở bước hiểu câu hỏi không được đo vì dùng lại kết quả đã lưu. Lệnh eval của nhánh sửa dừng ở câu 19 (trường ngày không ghi được ra JSON); 32 câu còn lại chạy qua bản bọc đổi ngày thành chữ khi ghi file, logic tìm giữ nguyên; lỗi sửa ở 98cf4f9, chưa chạy lại lệnh eval trên Mac. Test trên Mac: 1.671 đạt, 83 bỏ qua",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 14:46–14:52",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Kiểm lưới đỡ câu nối tiếp mất tên trên tiêu đề thật của 382 học bổng (không gọi model)",
+  "lyDo": "Lưới đỡ mới lấy chữ viết hoa của lượt người dùng trước để tìm lại học bổng; cần biết nó có đổi kết quả trên bộ dev không và có khớp nhầm khi người dùng chỉ viết hoa tên trường, điểm số, địa danh hay không",
+  "truoc": "Chỉ có 13 test với tên học bổng tự đặt (test_follow_up_names)",
+  "sau": "10 câu nối tiếp của dev với kết quả hiểu câu hỏi đã lưu (devV2Final2): lưới đỡ chạy 0/10 câu vì câu viết lại đều còn tên học bổng. Giả lập câu viết lại mất tên ở 4 câu người dùng tự gõ tên ở lượt trước (v027, v028, v032, v034): học bổng đúng nằm trong các bản tìm lại 4/4, đứng đầu 3/4 (v034 có 2 bản cùng tên rút gọn). 6 câu tự soạn có chữ viết hoa nhưng không nêu tên học bổng: khớp nhầm 0/6",
+  "soMau": "10 câu nối tiếp của bộ dev (4 câu có tên do người dùng gõ ở lượt trước); 6 câu tự soạn; 382 tiêu đề học bổng",
+  "duLieu": "eval/devV2.jsonl, eval/results/devV2Final2/understand.jsonl, eval/v2Facts.json (bản đã đo)",
+  "thamSo": "Không gọi Groq, không nạp bge-m3; chạy trên máy chủ cloud bằng các hàm said_names, follows_on, find_names của nhánh sửa",
+  "commit": "98cf4f9 (bản code được kiểm; lượt kiểm không sinh commit code)",
+  "file": "chatbot/chatbot/retrieval/asked_names.py, chatbot/chatbot/llm/understand.py",
+  "trangThai": "Đã đo",
+  "nhanXet": "Lưới đỡ không đổi kết quả nào trên bộ dev, nên ích lợi của nó mới chỉ được chứng minh bằng test với tên tự đặt và phần giả lập này; chưa có số đo trên câu trả lời thật. Bộ dev không có câu nối tiếp nào bị viết lại mất tên, còn bộ test có 1 câu theo lượt rà tay",
+  "phase": "phan3Benchmark"
  }
 ]
