@@ -1,9 +1,10 @@
 """Tìm danh sách học bổng theo bộ lọc, đếm số khớp, và đưa bản gần giống khi không có học bổng nào khớp."""
 
-from datetime import date
+from datetime import date, timedelta
 
 import psycopg
 
+from chatbot.retrieval.amount_words import amount_floor
 from chatbot.retrieval.list_words import (
     NO_DEADLINE,
     NO_PLACE,
@@ -30,8 +31,11 @@ def list_records(
 ) -> list[dict]:
     """Bản còn mở trước, rồi bản đã hết hạn kỳ này nếu câu hỏi không chỉ hỏi bản còn nộp được."""
     filters = understanding.filters
+    if asks_closed(understanding):
+        filters = closed_period(filters, today)
     places = countries_of(filters.country) if filters.country else None
-    search = Search(filters, places, family or None, asks_full(understanding))
+    amount = amount_floor(understanding)
+    search = Search(filters, places, family or None, asks_full(understanding), amount=amount)
     is_past = search.is_past(today) or asks_closed(understanding)
     if not is_past and asks_soonest(understanding) and not filters.deadlineBefore:
         rows = _search(cursor, search._replace(dated=True), today, OPEN_ONLY)
@@ -51,6 +55,18 @@ def list_records(
     return _nearest(cursor, search, today)
 
 
+def closed_period(filters: Filters, today: date) -> Filters:
+    """Khoảng hạn nộp của câu hỏi các bản đã hết hạn. Model hay ghi "đã hết hạn" thành "hạn trước hôm nay":
+    bản đã đóng nào cũng thế, mà giữ mốc ấy thì `Search` tìm từ hôm nay tới hôm nay và không ra bản nào."""
+    after, before = filters.deadlineAfter, filters.deadlineBefore
+    if before and before < today:
+        return filters
+    if after and after < today:
+        # "Đã hết hạn từ tháng 10": tới hôm qua
+        return filters.model_copy(update={"deadlineBefore": today - timedelta(days=1)})
+    return filters.model_copy(update={"deadlineAfter": None, "deadlineBefore": None})
+
+
 def _nearest(cursor: psycopg.Cursor, search: Search, today: date) -> list[dict]:
     """Không có học bổng nào khớp: đưa bản gần giống, kèm câu nói rõ điều kiện nào không khớp."""
     filters = search.filters
@@ -60,7 +76,8 @@ def _nearest(cursor: psycopg.Cursor, search: Search, today: date) -> list[dict]:
             update={"deadlineAfter": max(after or today, today), "deadlineBefore": None}
         )
         if near := _search(cursor, search._replace(filters=later), today, OPEN_ONLY):
-            return _missed(near, NO_DEADLINE.format(asked=asked_text(filters, search.full, today)))
+            asked = asked_text(filters, search.full, today, search.amount)
+            return _missed(near, NO_DEADLINE.format(asked=asked))
     if not search.places:
         return []
 
@@ -73,7 +90,7 @@ def _nearest(cursor: psycopg.Cursor, search: Search, today: date) -> list[dict]:
     words = {
         "count": here[0]["totals"].found,
         "place": place,
-        "lacking": lacking_text(filters, search.full, today),
+        "lacking": lacking_text(filters, search.full, today, search.amount),
     }
     return _missed(near or here, (NONE_IN_PLACE if near else OTHERS_IN_PLACE).format(**words))
 
@@ -86,16 +103,20 @@ def _search(cursor: psycopg.Cursor, search: Search, today: date, groups: tuple[b
     """`groups`: các nhóm cần tìm, False là còn mở, True là đã hết hạn."""
     found = {closed: cursor.execute(*search_query(search, today, closed)).fetchall() for closed in groups}
     opened, closed = (found.get(group, []) for group in (False, True))
-    asked = asked_text(search.filters, search.full, today)
+    asked = asked_text(search.filters, search.full, today, search.amount)
     totals = ListTotals(
         open=opened[0]["total"] if opened else 0,
         undated=opened[0]["undated"] if opened else 0,
         closed=closed[0]["total"] if closed else 0,
         asked=asked or ("khớp với tên bạn hỏi" if search.within else ""),
+        after=search.filters.deadlineAfter,
         unstated=opened[0]["every"] - opened[0]["total"] if opened else 0,
-        needs=needs_text(search.filters, search.full),
+        needs=needs_text(search.filters, search.full, search.amount),
     )
     if not totals.found:
         totals = ListTotals(missed=NOT_STATED)
     rows = [*opened, *({**row, "expired": True} for row in closed if row["stated"])]
+    if search.amount and totals.found:
+        # Phần lớn học bổng không ghi số tiền: chỉ kể bản khớp (cả bản đã đóng), số còn lại nói gộp ở cuối
+        rows = [row for row in rows if row["stated"]]
     return [{**row, "totals": totals} for row in rows]

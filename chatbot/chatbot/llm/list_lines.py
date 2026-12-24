@@ -14,6 +14,7 @@ from chatbot.llm.answer_fixes import vietnamese_numbers
 from chatbot.llm.answer_notes import rest_note
 from chatbot.llm.list_opening import opening
 from chatbot.llm.source_guard import without_orders
+from chatbot.retrieval.amount_words import read_amount
 from chatbot.retrieval.deadlines import short
 from chatbot.retrieval.name_text import plain
 from chatbot.retrieval.question_kind import asks_more
@@ -49,7 +50,9 @@ def _day(entry: DeadlineEntry) -> str:
     )
 
 
-def deadline_text(facts: ScholarshipFacts, today: date) -> str:
+def deadline_text(facts: ScholarshipFacts, today: date, since: date | None = None) -> str:
+    """`since`: câu hỏi lọc "hạn nộp từ ngày này trở đi". Học bổng nhiều đợt thì ghi đợt còn nằm sau mốc đó:
+    ghi ba hạn gần nhất thì có dòng toàn hạn trước mốc, đọc như kể nhầm (lỗi gặp ở lượt testV2)."""
     ours = [e for e in facts.deadlines if e.date and not only_europeans(e.appliesTo)]
     awards, schools = ([e for e in ours if e.kind == kind] for kind in ("scholarship", "admission"))
     if facts.state == "closed":
@@ -58,6 +61,7 @@ def deadline_text(facts: ScholarshipFacts, today: date) -> str:
         return "kỳ gần nhất đã đóng, chưa có hạn của kỳ sau"
 
     coming = [entry for entry in awards if entry.date >= today.isoformat()]
+    coming = [entry for entry in coming if since and entry.date >= since.isoformat()] or coming
     text = "chưa rõ hạn nộp"
     if facts.state == "open" and coming:
         left = (date.fromisoformat(coming[0].date) - today).days
@@ -90,7 +94,8 @@ def _value(doc: NumberedDoc, label: str) -> str:
 def _line(doc: NumberedDoc, labels: list[str], with_place: bool, today: date) -> str:
     place = field(doc, "Quốc gia")
     where = f" ({VIETNAMESE_NAMES.get(place, place)})" if with_place and place else ""
-    parts = [deadline_text(doc.facts, today), *(_value(doc, label) for label in labels)]
+    days = deadline_text(doc.facts, today, doc.totals.after if doc.totals else None)
+    parts = [days, *(_value(doc, label) for label in labels)]
     said = vietnamese_numbers("; ".join(part for part in parts if part))
     return f"- **{without_orders(doc.title)}**{where}: {said} [{doc.n}]"
 
@@ -102,7 +107,12 @@ def list_answer(question: str, docs: list[NumberedDoc], today: date) -> str:
     if not found or found[0].totals.asksMore or asks_more(question):
         return ""
 
-    labels = [label for label, about in ASKED.items() if about.search(asked)]
+    # "Từ 100.000 yên trở lên" không có chữ "giá trị" nhưng vẫn là hỏi theo số tiền
+    labels = [
+        label
+        for label, about in ASKED.items()
+        if about.search(asked) or (label == "Giá trị" and read_amount(question))
+    ]
     has_places = len({field(doc, "Quốc gia") for doc in found}) > 1 or not found[0].totals.found
     totals = found[0].totals
     # Trang không ghi điểm thì chưa chắc nộp được: kể riêng, để người hỏi biết là còn chúng

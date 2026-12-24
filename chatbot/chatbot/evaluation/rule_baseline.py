@@ -14,7 +14,8 @@ import psycopg
 from psycopg.rows import dict_row
 
 from chatbot.evaluation.store import RunStore
-from chatbot.retrieval.sql_tools import by_ids_query, to_doc
+from chatbot.retrieval.sql_docs import to_doc
+from chatbot.retrieval.sql_queries import by_ids_query
 
 SCRIPT = Path(__file__).resolve().parents[2] / "eval" / "ruleChat.mjs"
 BACKEND = Path(__file__).resolve().parents[3] / "backend"

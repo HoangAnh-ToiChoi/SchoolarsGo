@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from chatbot.retrieval.amount_words import Amount, amount_text
 from chatbot.retrieval.regions import place_name
 from chatbot.schemas.chat import Filters
 
@@ -33,33 +34,36 @@ def period(filters: Filters, today: date) -> str:
     return f"có hạn nộp từ {after:%d/%m/%Y} trở đi" if after and after > today else ""
 
 
-def _limits(filters: Filters, today: date) -> list[str]:
+def _limits(filters: Filters, today: date, amount: Amount | None = None) -> list[str]:
     scores = (("IELTS", filters.maxIelts, ""), ("GPA", filters.maxGpa, "/4.0"))
     limits = [f"yêu cầu {name} không quá {score}{scale}" for name, score, scale in scores if score]
+    limits += [amount_text(amount)] if amount else []
     return [part for part in (*limits, period(filters, today)) if part]
 
 
-def asked_text(filters: Filters, full: bool, today: date) -> str:
+def asked_text(filters: Filters, full: bool, today: date, amount: Amount | None = None) -> str:
     """Đứng sau chữ "học bổng": "toàn phần bậc thạc sĩ ở Đức, có hạn nộp từ ... tới ..."."""
     kind = [
         "toàn phần" if full else "",
         f"bậc {DEGREES[filters.degree]}" if filters.degree in DEGREES else "",
         f"ở {place_name(filters.country)}" if filters.country else "",
     ]
-    return ", ".join(part for part in (" ".join(filter(None, kind)), *_limits(filters, today)) if part)
+    limits = _limits(filters, today, amount)
+    return ", ".join(part for part in (" ".join(filter(None, kind)), *limits) if part)
 
 
-def needs_text(filters: Filters, full: bool) -> str:
+def needs_text(filters: Filters, full: bool, amount: Amount | None = None) -> str:
     """Điều được hỏi mà nhiều trang không ghi."""
     scores = [name for name, score in (("IELTS", filters.maxIelts), ("GPA", filters.maxGpa)) if score]
     needs = [f"yêu cầu {' hay '.join(scores)}"] if scores else []
-    return " và ".join([*needs, *(["mức tài trợ"] if full else [])])
+    return " và ".join([*needs, *(["mức tài trợ"] if full else []), *(["số tiền"] if amount else [])])
 
 
-def lacking_text(filters: Filters, full: bool, today: date) -> str:
+def lacking_text(filters: Filters, full: bool, today: date, amount: Amount | None = None) -> str:
     """Đứng sau "chưa thấy cái nào": các điều kiện ngoài nước học."""
     kind = [
         "ghi là toàn phần" if full else "",
         f"ghi bậc {DEGREES[filters.degree]}" if filters.degree in DEGREES else "",
     ]
-    return ", ".join(part for part in (*kind, *_limits(filters, today)) if part) or "đang nhận hồ sơ"
+    limits = _limits(filters, today, amount)
+    return ", ".join(part for part in (*kind, *limits) if part) or "đang nhận hồ sơ"

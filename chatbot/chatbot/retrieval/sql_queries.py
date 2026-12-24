@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 from chatbot.data.deadline_scope import EUROPEANS_SQL
 from chatbot.data.open_filter import EXPIRED_SQL, OPEN_SQL
+from chatbot.retrieval.amount_words import Amount
 from chatbot.schemas.chat import Filters
 from chatbot.schemas.data import DEGREE_SEPARATOR
 
@@ -44,13 +45,15 @@ SCORE_COLUMNS = {"maxIelts": "min_ielts", "maxGpa": "min_gpa"}
 
 class Search(NamedTuple):
     """`places`: các nước được hỏi. `within`: chỉ tìm trong các id này (học bổng cùng một tên chung).
-    `full`: hỏi học bổng toàn phần, thứ mà bộ lọc của LLM không có trường riêng. `dated`: chỉ bản có hạn."""
+    `full`: hỏi học bổng toàn phần, thứ mà bộ lọc của LLM không có trường riêng. `dated`: chỉ bản có hạn.
+    `amount`: mức tiền tối thiểu được hỏi, đọc từ câu hỏi (amount_words.py)."""
 
     filters: Filters
     places: list[str] | None = None
     within: list[str] | None = None
     full: bool = False
     dated: bool = False
+    amount: Amount | None = None
 
     def is_past(self, today: date) -> bool:
         """Hỏi một khoảng đã qua hẳn, như "đã hết hạn trong tháng 11"."""
@@ -73,6 +76,10 @@ class Search(NamedTuple):
             conditions.append("(coverage IS NULL OR coverage = 'Full')")
         if self.dated:
             conditions.append("deadline IS NOT NULL")
+        if self.amount:
+            # Không ghi số tiền thì giữ lại như học bổng không ghi điểm: xếp sau, không đếm là khớp
+            conditions.append("(amount IS NULL OR (amount >= %s AND currency = %s))")
+            params += [self.amount.value, self.amount.currency]
         after, before = self.filters.deadlineAfter, self.filters.deadlineBefore
         if after or before:
             # Có ít nhất một mốc trong khoảng được hỏi. Mốc đã qua không tính (người hỏi định nộp), trừ khi
@@ -87,6 +94,7 @@ class Search(NamedTuple):
         scores = [column for field, column in SCORE_COLUMNS.items() if getattr(self.filters, field)]
         needed = [f"num_nonnulls({', '.join(scores)}) > 0"] if scores else []
         needed += ["coverage IS NOT NULL"] if self.full else []
+        needed += ["amount IS NOT NULL"] if self.amount else []
         return " AND ".join(needed) or "TRUE"
 
 

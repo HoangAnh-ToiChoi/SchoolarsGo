@@ -1,5 +1,7 @@
 """Câu tìm danh sách qua Postgres thật: lọc rộng tới đâu, và khi nào thì không đưa danh sách ra."""
 
+from datetime import date
+
 import pytest
 
 from chatbot.data.sync_db import sync_rows
@@ -157,3 +159,10 @@ def test_english_text_that_kept_vietnamese_words_still_lists(ask):
     found = ask("Học bổng ở Thụy Điển cho thạc sĩ", "Thuy Dien scholarship thac si", "rag", country="Sweden",
                 degree="Master")  # fmt: skip
     assert len(found) == 3 and found[0].totals.found == 3
+
+
+def test_list_from_a_date_on_carries_that_date_to_the_lines(ask):
+    english = "Which scholarships have a deadline from March 2027 onwards?"
+    found = ask("Học bổng nào có hạn nộp từ tháng 3/2027 trở đi?", english, deadlineAfter="2027-03-01")
+    assert titles(found) == ["Northfield Global Scholarship", "Loremia Prize", "Ipsum Fellowship"]
+    assert found[0].totals.after == date(2027, 3, 1)

@@ -5,8 +5,9 @@ Hết hạn mức (LlmLimited) không về từ khóa mà ném ra ngoài, để 
 
 import logging
 import re
+from calendar import monthrange
 from collections.abc import Awaitable, Callable
-from datetime import date
+from datetime import date, timedelta
 from typing import Protocol
 
 import httpx
@@ -18,7 +19,7 @@ from chatbot.llm.understand_prompt import UNDERSTAND_SCHEMA, understand_messages
 from chatbot.retrieval.name_text import plain, words
 from chatbot.retrieval.name_words import GENERIC
 from chatbot.retrieval.question_kind import FILLER, asks_list
-from chatbot.schemas.chat import ChatRequest, Intent, Understanding
+from chatbot.schemas.chat import ChatRequest, Filters, Intent, Understanding
 
 logger = logging.getLogger("scholarsgo.chatbot")
 # Nhắc tới những chữ này thì không từ chối: model nhỏ hay cho câu về IELTS, lừa đảo học bổng là ngoài phạm vi.
@@ -29,6 +30,8 @@ IN_DOMAIN = re.compile(
 )
 # Các chữ viết hoa liền nhau, chữ nối được đứng ở giữa: "University of Loremia Merit Award"
 NAME = re.compile(r"\b[A-Z]\w*(?:[ -](?:(?:of|the|and|for|in) )?[A-Z0-9]\w*)*")
+# "Sau tháng 3/2027", "sau tháng 3 năm 2027", không kèm ngày
+AFTER_MONTH = re.compile(r"\bsau thang (1[0-2]|0?[1-9])(?:(?: nam |[/-])(20\d\d))?(?![\d/-])")
 ATTEMPTS = 2
 
 Understand = Callable[[ChatRequest], Awaitable[Understanding]]
@@ -53,10 +56,28 @@ def to_understanding(data: dict, request: ChatRequest) -> Understanding:
         update={
             "rewrittenVi": with_carried_name(understanding, request),
             "queryEn": understanding.queryEn.strip() or request.message,
-            "filters": filters,
+            "filters": from_month_start(filters, f"{request.message}\n{understanding.rewrittenVi}"),
             "intent": _intent(understanding, request),
         }
     )
+
+
+def from_month_start(filters: Filters, asked: str) -> Filters:
+    """ "Hạn nộp sau tháng 3/2027" tính từ ngày 01/03, theo đáp án chủ dự án đã duyệt ở bộ testV2.
+
+    Model đọc là từ 01/04 (hoặc sau 31/03) nên bỏ mất học bổng có hạn trong tháng 3. Tính rộng thì người hỏi
+    vẫn thấy đủ, và câu mở đầu danh sách ghi rõ mốc đang dùng. Có ngày cụ thể thì giữ nguyên.
+    """
+    after, said = filters.deadlineAfter, AFTER_MONTH.search(plain(asked))
+    if not (after and said):
+        return filters
+
+    is_month_end = after.day == monthrange(after.year, after.month)[1]
+    start = (after - timedelta(days=1)).replace(day=1) if after.day == 1 else after.replace(day=1)
+    is_asked = start.month == int(said[1]) and (not said[2] or start.year == int(said[2]))
+    if not (after.day == 1 or is_month_end) or not is_asked:
+        return filters
+    return filters.model_copy(update={"deadlineAfter": start})
 
 
 def with_carried_name(understanding: Understanding, request: ChatRequest) -> str:

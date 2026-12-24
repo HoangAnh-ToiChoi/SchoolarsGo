@@ -39,8 +39,13 @@ MORE = re.compile(
     r"|bao gom|nganh|linh vuc|bao lau"
     r"|requirements?|eligib\w*|criteria|documents?|how|why|best|compare|covers?|benefits?)\b"
 )
-# "Đã đóng học phí" là chuyện khác. "Đã hết hạn chưa" hỏi cả bản còn mở
-CLOSED = re.compile(r"\b(da|vua) (het han|qua han|dong(?! (hoc )?(phi|tien)))\b(?!( \w+){0,3} chua\b)")
+# "Đã đóng học phí" là chuyện khác. "Đã hết hạn chưa" hỏi cả bản còn mở. "Hết hạn rồi", "không còn nhận hồ sơ"
+# cũng là đã đóng; "sắp hết hạn", "hết hạn trong tháng 3" thì không
+CLOSED = re.compile(
+    r"\b(?:(?:da|vua) (?:het han|qua han|ket thuc|ngung nhan|dong(?! (?:hoc )?(?:phi|tien)))"
+    r"|(?:het han|qua han|dong (?:don|ho so)|dong) roi|(?:khong|het) con nhan (?:ho so|don))\b"
+    r"(?!(?: \w+){0,3} chua\b)"
+)
 SOONEST = re.compile(
     r"\bsap (het|toi|den) han\b|\bsap dong\b|\bhan (nop )?(ho so )?(gan|som) nhat\b"
     r"|\b(nearest|earliest|soonest) (application )?deadlines?\b|\b(closing|expiring) soon\b"
@@ -57,16 +62,17 @@ FILLER = (
     GENERIC
     | PLACES
     | frozenset(
-        "about abroad accept accepting after all also am any anyone are as available be before between by "
-        "can close closed closes closing coming could current currently do does due earlier earliest end "
-        "ending ends expire expired expires expiring find first former get give good has have help hybrid i "
-        "if is it last late later latest level levels living me monthly more my name near nearest need "
-        "needed now offer offered offering offers other out please possible process require required "
-        "requires ride scores see show slots some soon soonest still submit suggest that their there these "
-        "they this through time today tomorrow type types until up upcoming want week weeks will within "
-        "would january february march april may june july august september october november december jan "
-        "feb mar apr jun jul aug sep sept oct nov dec monday tuesday wednesday thursday friday saturday "
-        "sunday apart aside besides beyond except excluding including".split()
+        "about abroad accept accepting after all already also am any anyone are as available be before "
+        "between by can close closed closes closing coming could current currently do does due earlier "
+        "earliest end ended ending ends expire expired expires expiring find finished first former get "
+        "give good has have help hybrid i if is it last late later latest level levels living longer me "
+        "monthly more my name near nearest need needed no now offer offered offering offers onward onwards "
+        "other out passed please possible process require required requires ride scores see show since "
+        "slots some soon soonest still submit suggest that their there these they this through time today "
+        "tomorrow type types until up upcoming want week weeks whose will within would january february "
+        "march april may june july august september october november december jan feb mar apr jun jul aug "
+        "sep sept oct nov dec monday tuesday wednesday thursday friday saturday sunday apart aside besides "
+        "beyond except excluding including".split()
     )
 )
 # "IT" viết hoa là ngành, viết thường là đại từ
@@ -81,6 +87,10 @@ def _text(understanding: Understanding) -> str:
 def asks_list(understanding: Understanding) -> bool:
     text = _text(understanding)
     return bool(LIST.search(text)) and not COMPARE.search(text)
+
+
+def asks_compare(understanding: Understanding) -> bool:
+    return bool(COMPARE.search(_text(understanding)))
 
 
 def asks_open(understanding: Understanding) -> bool:

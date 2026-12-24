@@ -11,6 +11,8 @@ from chatbot.retrieval.fusion import RRF_K, rrf_fuse
 from chatbot.schemas.data import DEGREE_SEPARATOR, Chunk
 
 PAYLOAD_INDEXES = ("country", "degree", "kind", "scholarshipId")
+# Trường chỉ đoạn học bổng mới có
+SCHOLARSHIP_ONLY = ("country", "degree")
 CANDIDATES = 20
 UPSERT_BATCH = 256
 
@@ -85,12 +87,21 @@ def _match(value: str | list[str]) -> models.Match:
 
 
 def build_filter(filters: dict[str, str | list[str]]) -> models.Filter | None:
-    conditions = [
-        models.FieldCondition(key=key, match=_match(value))
+    """Nước và bậc học chỉ lọc đoạn học bổng. Đoạn cẩm nang không mang hai trường này: bắt nó khớp thì câu
+    "xin visa du học Nhật cần gì" chỉ còn tìm trong học bổng Nhật, không bao giờ thấy bài cẩm nang về visa."""
+    conditions = {
+        key: models.FieldCondition(key=key, match=_match(value))
         for key, value in sorted(filters.items())
         if key in PAYLOAD_INDEXES and value
+    }
+    scoped = [condition for key, condition in conditions.items() if key in SCHOLARSHIP_ONLY]
+    always: list[models.Condition] = [
+        condition for key, condition in conditions.items() if key not in SCHOLARSHIP_ONLY
     ]
-    return models.Filter(must=conditions) if conditions else None
+    if scoped:
+        handbook = models.FieldCondition(key="kind", match=models.MatchValue(value="handbook"))
+        always.append(models.Filter(should=[handbook, models.Filter(must=scoped)]))
+    return models.Filter(must=always) if always else None
 
 
 def hybrid_search_scored(

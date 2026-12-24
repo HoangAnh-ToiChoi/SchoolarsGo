@@ -57,9 +57,10 @@ def search_chunks(
 ) -> list[Chunk]:
     vectors = encoder.encode(queries)
     found = search_many(client, vectors, filters, limit, collection)
-    # Nước / bậc LLM rút ra có thể lệch cách ghi trong dữ liệu: rỗng thì nới, chỉ giữ học bổng đang hỏi
+    # Nước / bậc LLM rút ra có thể lệch cách ghi trong dữ liệu: không ra học bổng nào thì nới, chỉ giữ học
+    # bổng đang hỏi. Đoạn cẩm nang luôn qua được bộ lọc nước và bậc nên không tính là đã tìm thấy
     relaxed = {key: value for key, value in filters.items() if key == "scholarshipId"}
-    if not found and relaxed != filters:
+    if relaxed != filters and not any(chunk.kind == "scholarship" for chunk in found):
         found = search_many(client, vectors, relaxed, limit, collection)
     return found
 

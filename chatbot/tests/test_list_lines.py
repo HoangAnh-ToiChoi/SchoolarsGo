@@ -113,6 +113,28 @@ def test_deadline_of_one_line(days, state, expected):
     assert deadline_text(ScholarshipFacts(state=state, deadlines=days), TODAY) == expected
 
 
+ROUNDS = [entry(day) for day in ("2027-01-10", "2027-02-10", "2027-03-10", "2027-06-10", "2027-09-10")]
+
+
+def test_line_shows_the_round_inside_the_asked_range():
+    facts = ScholarshipFacts(state="open", deadlines=ROUNDS)
+    nearest = "hạn nộp 10/01/2027, còn 18 ngày; mốc khác 10/02/2027, 10/03/2027"
+    assert deadline_text(facts, TODAY) == nearest
+    asked = "hạn nộp 10/06/2027, còn 169 ngày; mốc khác 10/09/2027"
+    assert deadline_text(facts, TODAY, date(2027, 5, 1)) == asked
+    # Mốc được hỏi đã qua, hoặc không còn đợt nào sau mốc: ghi như thường
+    assert deadline_text(facts, TODAY, date(2026, 1, 1)) == nearest
+    assert deadline_text(facts, TODAY, date(2028, 1, 1)) == nearest
+
+
+def test_list_from_a_date_on_does_not_show_only_earlier_rounds():
+    late = ListTotals(open=1, asked="có hạn nộp từ 01/05/2027 trở đi", after=date(2027, 5, 1))
+    doc = fund("Alba Award", *ROUNDS).model_copy(update={"totals": late})
+    said = answer("Học bổng nào có hạn nộp từ tháng 5/2027?", doc)
+    assert "hạn nộp 10/06/2027, còn 169 ngày; mốc khác 10/09/2027" in said
+    assert "10/01/2027" not in said
+
+
 @pytest.mark.parametrize(
     "question",
     [

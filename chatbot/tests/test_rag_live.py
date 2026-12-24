@@ -1,5 +1,6 @@
 import pytest
 
+from chatbot.data.chunk import handbook_chunks
 from chatbot.data.load import load_index
 from chatbot.data.vectors import encode_chunks
 from chatbot.graph.mock import rerank
@@ -24,6 +25,29 @@ def loaded(chunks, tmp_path, client):
     vectors = tmp_path / "vectors.parquet"
     encode_chunks(chunks, MockEncoder(), vectors)
     load_index(client, chunks, vectors, None)
+    return client
+
+
+HANDBOOK = """# Xin visa du học
+
+## Giấy tờ cần có
+
+Hộ chiếu còn hạn, thư mời nhập học và giấy chứng minh tài chính.
+
+## Thời điểm nộp
+
+Nộp hồ sơ xin visa trước ngày bay ít nhất hai tháng.
+"""
+
+
+@pytest.fixture
+def with_handbook(chunks, tmp_path, client):
+    page = tmp_path / "visa.md"
+    page.write_text(HANDBOOK, encoding="utf-8")
+    every = [*chunks, *handbook_chunks(page, HANDBOOK)]
+    vectors = tmp_path / "vectors.parquet"
+    encode_chunks(every, MockEncoder(), vectors)
+    load_index(client, every, vectors, None)
     return client
 
 
@@ -73,6 +97,26 @@ def test_unknown_country_is_relaxed_but_scholarship_is_not(loaded):
     encoder = MockEncoder()
     assert search_chunks(encoder, loaded, ["học phí"], {"country": ["Atlantis", "International"]})
     assert search_chunks(encoder, loaded, ["học phí"], {"scholarshipId": "không-có"}) == []
+
+
+def test_handbook_passes_the_country_and_degree_filters(with_handbook):
+    """Hỏi cẩm nang mà nhắc tên nước ("xin visa du học Nhật cần giấy tờ gì"): bộ lọc nước không được loại bài
+    cẩm nang, còn đoạn học bổng thì vẫn phải đúng nước."""
+    filters = {"country": ["Japan", "International"], "degree": ["Master", "Any"]}
+    found = search_chunks(MockEncoder(), with_handbook, ["xin visa du học cần giấy tờ gì"], filters)
+    assert any(chunk.kind == "handbook" for chunk in found)
+    assert {chunk.country for chunk in found if chunk.kind == "scholarship"} <= {"Japan", "International"}
+    assert any(chunk.kind == "scholarship" for chunk in found)
+
+
+def test_handbook_alone_does_not_stop_the_search_from_widening(with_handbook):
+    # Nước model điền không có trong dữ liệu: chỉ còn bài cẩm nang qua được bộ lọc thì vẫn phải nới
+    found = search_chunks(MockEncoder(), with_handbook, ["học phí"], {"country": ["Atlantis"]})
+    assert any(chunk.kind == "scholarship" for chunk in found)
+    # Đang xem một học bổng thì chỉ lấy đoạn của nó, kể cả khi có bộ lọc nước
+    one = {"scholarshipId": fixture_id("14"), "country": ["Japan", "International"]}
+    kept = search_chunks(MockEncoder(), with_handbook, ["xin visa"], one)
+    assert kept and {chunk.scholarshipId for chunk in kept} == {fixture_id("14")}
 
 
 def test_only_the_fact_chunk_may_carry_fact_lines(chunks):

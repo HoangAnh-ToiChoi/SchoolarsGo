@@ -196,3 +196,32 @@ async def test_nothing_is_added_when_the_name_is_not_lost(vi, en):
 async def test_first_question_keeps_the_rewrite():
     data = {**GOOD, "rewrittenVi": "Hạn nộp là khi nào?", "queryEn": "Loremia Merit Award deadline"}
     assert to_understanding(data, ChatRequest(message="hạn nộp?")).rewrittenVi == "Hạn nộp là khi nào?"
+
+
+@pytest.mark.parametrize(
+    ("message", "after", "expected"),
+    [
+        ("hoc bong nao co han nop sau thang 3/2027", "2027-04-01", "2027-03-01"),
+        ("Học bổng nào có hạn nộp sau tháng 3/2027?", "2027-03-31", "2027-03-01"),
+        ("Học bổng có hạn sau tháng 12 năm 2026", "2027-01-01", "2026-12-01"),
+        ("Học bổng có hạn sau tháng 3", "2027-04-01", "2027-03-01"),
+        # Model đã tính từ đầu tháng, câu hỏi có ngày cụ thể, hoặc mốc không phải tháng được nhắc: giữ nguyên
+        ("Học bổng nào có hạn nộp sau tháng 3/2027?", "2027-03-01", "2027-03-01"),
+        ("Học bổng nào có hạn nộp sau ngày 15/3/2027?", "2027-03-15", "2027-03-15"),
+        ("Học bổng nào có hạn nộp sau tháng 3/2028?", "2027-04-01", "2027-04-01"),
+        ("Học bổng nào có hạn nộp từ tháng 4/2027?", "2027-04-01", "2027-04-01"),
+    ],
+)
+def test_after_a_month_counts_from_its_first_day(message, after, expected):
+    filters = {**GOOD["filters"], "scholarshipId": None, "deadlineAfter": after}
+    data = {**GOOD, "rewrittenVi": message, "filters": filters}
+    understood = to_understanding(data, ChatRequest(message=message))
+    assert understood.filters.deadlineAfter == date.fromisoformat(expected)
+
+
+def test_month_reading_also_works_on_the_rewritten_follow_up():
+    history = [Turn(role="user", content="học bổng ở Đức"), Turn(role="assistant", content="Có 3 học bổng.")]
+    filters = {**GOOD["filters"], "scholarshipId": None, "deadlineAfter": "2027-04-01"}
+    data = {**GOOD, "rewrittenVi": "Học bổng ở Đức có hạn nộp sau tháng 3/2027", "filters": filters}
+    understood = to_understanding(data, ChatRequest(message="còn sau tháng 3 thì sao", history=history))
+    assert understood.filters.deadlineAfter == date(2027, 3, 1)
