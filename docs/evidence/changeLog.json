@@ -2334,5 +2334,21 @@
   "trangThai": "Xong, ghi ở mục sửa thước đo 18",
   "nhanXet": "Đây là thay đổi code duy nhất sau khi khóa. File này không thuộc các thư mục của mã băm pipeline. Mục 18 là mục duy nhất ghi sau khi bộ test đã bắt đầu",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 13:40–13:48",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Chủ dự án chấm mù 200 câu của testV2, tính tiêu chí 2, 3, 4",
+  "lyDo": "Ba tiêu chí này do chủ dự án chấm; điểm của giám khảo AI chỉ để tham khảo",
+  "truoc": "Giám khảo AI: chatbot đúng 99/150; trên 50 câu so sánh chatbot đúng 39, chat theo luật đúng 4",
+  "sau": "Chatbot đúng 139/150 (92,7%, khoảng tin cậy 95% từ 87,4% tới 95,9%): đạt tiêu chí 2. Trên 50 câu so sánh chatbot đúng 48, chat theo luật đúng 9, hơn 39 câu và không kém câu nào, McNemar p dưới 0,001: đạt tiêu chí 4. Văn phong trung bình 4,57/5 (chat theo luật 1,98) nhưng 12/150 câu dưới 3 điểm (8%, mức tối đa 5%): chưa đạt tiêu chí 3",
+  "soMau": "200 câu trên trang chấm (150 của chatbot, 50 của chat theo luật, trộn lẫn, không ghi nguồn); 74 câu có ghi chú",
+  "duLieu": "Câu trả lời của lượt testV2Final và testV2Rule",
+  "thamSo": "humanScore.py score, không gọi model",
+  "commit": "b3da8db",
+  "file": "chatbot/eval/results/chamTestV2-ketQua.json, human-testV2Final.json",
+  "trangThai": "Đạt tiêu chí 2 và 4, chưa đạt tiêu chí 3",
+  "nhanXet": "Chủ dự án và giám khảo AI khớp 109/149 câu; cả 40 câu lệch là AI chấm chưa đúng (23 câu một phần, 17 câu sai) còn chủ dự án chấm đúng. 28 câu không có đáp án: chủ dự án chấm đúng 28/28, giám khảo AI 21/28. 11 câu chatbot bị chấm Sai: nối tiếp 4, tìm danh sách 3, cẩm nang 3, so sánh 1; theo khâu hỏng: viết câu trả lời 7, viết lại câu hỏi 3, tìm tài liệu 1. 49/50 câu của chat theo luật là hai mẫu câu có sẵn (danh sách 21, câu báo tạm dừng 28); chủ dự án chấm Sai 41/50 câu của chat theo luật",
+  "phase": "phan3Benchmark"
  }
 ]

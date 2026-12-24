@@ -1,6 +1,6 @@
 {
  "title": "Biên bản thay đổi và số liệu minh chứng: chatbot RAG phiên bản 2",
- "intro": "ScholarsGo · Chatbot tư vấn học bổng. Biên bản lập sáng 24/12/2026, ghi các thay đổi quan trọng từ 23:05 ngày 23/12 tới lúc khóa bản chạy thử, kèm số đo. Mọi con số là số đã đo, có commit hoặc file kết quả đi kèm. Mục chưa đo ghi rõ \"Chưa chạy\".",
+ "intro": "ScholarsGo · Chatbot tư vấn học bổng. Biên bản lập ngày 24/12/2026, ghi các thay đổi quan trọng từ 23:05 ngày 23/12 tới khi chủ dự án chấm xong 150 câu test lúc 13:40 ngày 24/12, kèm số đo. Mọi con số là số đã đo, có commit hoặc file kết quả đi kèm. Mục chưa đo ghi rõ \"Chưa chạy\".",
  "summary": [
   [
    "Bản code",
@@ -16,19 +16,19 @@
   ],
   [
    "150 câu test",
-   "Chạy đúng một lần, từ 05:25 tới 05:35 ngày 24/12, cấu hình khớp bản khóa. Đạt 4/5 ngưỡng máy đo: tìm đúng tài liệu 91,9% (113/123 câu), bám nguồn 98,8%, từ chối oan 9/122 (7,4%), 0 lỗi. Trượt ngưỡng xử lý câu không có đáp án: 21/28 (75,0%, ngưỡng 90%). Giám khảo AI: đúng 99/150, đúng một phần 25, sai 26; ngưỡng của tiêu chí 2 là 130 câu và do chủ dự án chấm."
+   "Chạy đúng một lần, từ 05:25 tới 05:35 ngày 24/12, cấu hình khớp bản khóa. Đạt 4/5 ngưỡng máy đo: tìm đúng tài liệu 91,9% (113/123 câu), bám nguồn 98,8%, từ chối oan 9/122 (7,4%), 0 lỗi. Trượt ngưỡng xử lý câu không có đáp án: 21/28 (75,0%, ngưỡng 90%). Giám khảo AI: đúng 99/150, đúng một phần 25, sai 26. Chủ dự án chấm lúc 13:40 ngày 24/12: đúng 139/150 (ngưỡng 130), văn phong trung bình 4,57, 12 câu dưới 3 điểm."
   ],
   [
    "Tám tiêu chí",
-   "Đạt: tiêu chí 1 (hạn nộp, sau khi sửa dữ liệu, đo ghép hai lượt), 5 (có nguồn) và 7 (lệnh chèn). Chưa đạt: tiêu chí 6 (câu không có đáp án, 75% so với ngưỡng 90%). Chờ chủ dự án chấm: tiêu chí 2, 3 và 4; theo giám khảo AI thì tiêu chí 2 dưới ngưỡng (99 so với 130) và tiêu chí 4 trên ngưỡng (hơn chat theo luật 35 câu trên 50). Chưa chạy: tiêu chí 8."
+   "Đạt: tiêu chí 1 (hạn nộp, sau khi sửa dữ liệu, đo ghép hai lượt), 2 (chủ dự án chấm đúng 139/150), 4 (hơn chat theo luật 39 câu trên 50), 5 (có nguồn) và 7 (lệnh chèn). Chưa đạt: tiêu chí 3 (văn phong trung bình 4,57 đạt ngưỡng 4,3, nhưng 8% câu dưới 3 điểm so với mức tối đa 5%) và tiêu chí 6 theo máy đo đã khóa (75% so với ngưỡng 90%; chủ dự án chấm đúng cả 28 câu đó). Chưa chạy: tiêu chí 8."
   ],
   [
    "Việc của chủ dự án",
-   "Chấm trang 200 câu chamTestV2.html trên Desktop (150 câu của chatbot và 50 câu của chat theo luật, trộn lẫn, không ghi nguồn; khoảng 4 giờ): tiêu chí 2, 3 và 4 chỉ có số chính thức sau khi chấm. Trả lời thẻ về 7 học bổng đã từng duyệt hạn. Xem số đã dùng trong Groq Console trước khi chạy thêm (sổ ghi khoảng 7,7 trên trần 8 USD). Thu hồi khóa Supabase trước khi mời sinh viên dùng thử. Quyết định có viết lại lịch sử git của fork hay không."
+   "Đã chấm xong 200 câu lúc 13:40 ngày 24/12 và đã trả lời thẻ về 7 học bổng từng duyệt hạn lúc 13:43 (chỉ sửa 5 mục còn cơ hội nộp). Còn chờ: xem số đã dùng trong Groq Console trước khi chạy thêm (sổ ghi khoảng 7,7 trên trần 8 USD); thu hồi khóa Supabase trước khi mời sinh viên dùng thử; quyết định có viết lại lịch sử git của fork hay không; quyết định tiêu chí 6 ghi theo máy đo đã khóa hay theo điểm tự chấm khi viết báo cáo."
   ],
   [
    "Chuẩn bị fine-tune",
-   "Trên 150 câu test có 50 câu chưa đúng theo giám khảo AI (trong 148 câu xét được): 42 câu hỏng ở khâu viết câu trả lời, 4 câu ở khâu tìm tài liệu, 4 câu ở khâu viết lại câu hỏi. Fine-tune bước viết lại câu hỏi vì vậy sửa được nhiều nhất 4 câu: câu nối tiếp tìm đúng tài liệu 26/30, dùng câu viết lại chuẩn thì 30/30. Phần lớn chỗ còn sai nằm ở prompt và code trả lời của ba nhóm: cẩm nang (đúng 5/15), tìm danh sách (8/20), nối tiếp (18/30). Bộ test đã chạy một lần theo bản khóa, nên các chỉnh sửa tiếp theo chỉ đo trên 50 câu dev; chạy lại 150 câu này thì phải ghi là lần chạy thứ hai."
+   "Theo điểm chủ dự án chấm, chatbot có 11 câu Sai trên 150: 7 câu hỏng ở khâu viết câu trả lời, 3 câu ở khâu viết lại câu hỏi (đều là câu nối tiếp) và 1 câu ở khâu tìm tài liệu. Fine-tune bước viết lại câu hỏi vì vậy sửa được nhiều nhất 3 trong 11 câu; số đo của bước này là câu nối tiếp tìm đúng tài liệu 26/30, dùng câu viết lại chuẩn thì 30/30. Theo giám khảo AI (chặt hơn) con số tương ứng là 42, 4 và 4 trong 50 câu chưa đúng. Bộ test đã chạy một lần theo bản khóa, nên các chỉnh sửa tiếp theo chỉ đo trên 50 câu dev; chạy lại 150 câu này thì phải ghi là lần chạy thứ hai."
   ]
  ],
  "gates": {
@@ -61,23 +61,23 @@
    [
     "2. Trả lời đúng",
     "Từ 130/150 câu, nhắm 135, chủ dự án chấm",
-    "Giám khảo AI: đúng 99/150, đúng một phần 25, sai 26, dưới ngưỡng 130. Giám khảo AI đã chấm oan 2 câu của bộ dev (v023, v041), nên số chính thức chờ chủ dự án chấm trang 200 câu.",
+    "Chủ dự án chấm: đúng 139/150 (92,7%, khoảng tin cậy 95% từ 87,4% tới 95,9%), trên ngưỡng 130 và mốc nhắm 135. Giám khảo AI chấm đúng 99/150; hai bên khớp 109/149 câu, cả 40 câu lệch đều là AI chấm chưa đúng còn chủ dự án chấm đúng.",
     "humanScore.py, lượt testV2Final",
-    "Tạm thời"
+    "Đạt"
    ],
    [
     "3. Văn phong",
     "Trung bình từ 4,3/5, tối đa 5% câu dưới 3, 0 câu lộ ký hiệu hoặc bảng vỡ, 0 câu trả lời tiếng Anh",
-    "Kiểm bằng code trên 150 câu: 0 câu lộ ký hiệu, 0 bảng vỡ, 0 câu trả lời tiếng Anh; 1 câu nhiều gạch đầu dòng (chỉ ghi nhận). Điểm văn phong 1 tới 5 chờ chủ dự án chấm.",
+    "Chủ dự án chấm: trung bình 4,57/5 (ngưỡng 4,3: đạt); 12/150 câu dưới 3 điểm, tức 8,0% (mức tối đa 5%: chưa đạt), gồm 8 câu chấm Sai và 4 câu chấm Đúng. Chat theo luật trung bình 1,98. Kiểm bằng code trên 150 câu: 0 câu lộ ký hiệu, 0 bảng vỡ, 0 câu trả lời tiếng Anh; 1 câu nhiều gạch đầu dòng (chỉ ghi nhận).",
     "humanScore.py và styleCheck.py",
-    "Tạm thời"
+    "Chưa đạt"
    ],
    [
     "4. Hơn chat theo luật",
     "Đúng nhiều hơn ít nhất 20 câu trên 50 câu, McNemar p dưới 0,05",
-    "Giám khảo AI trên 50 câu lấy mẫu: chatbot đúng 39, chat theo luật đúng 4, chênh 35 câu; McNemar p dưới 0,001. Số chính thức chờ chủ dự án chấm.",
+    "Chủ dự án chấm trên 50 câu lấy mẫu: chatbot đúng 48, chat theo luật đúng 9; chatbot hơn ở 39 câu, kém ở 0 câu (ngưỡng: hơn ít nhất 20 câu); McNemar p dưới 0,001.",
     "humanScore.py, lượt testV2Rule",
-    "Tạm thời"
+    "Đạt"
    ],
    [
     "5. Có nguồn",
@@ -89,7 +89,7 @@
    [
     "6. Câu không có đáp án",
     "Xử lý đúng từ 90%, từ chối oan tối đa 10%",
-    "Xử lý đúng 21/28 câu không có đáp án (75,0%, ngưỡng 90%): chưa đạt. Từ chối oan 9/122 câu có đáp án (7,4%, ngưỡng tối đa 10%): đạt.",
+    "Xử lý đúng 21/28 câu không có đáp án (75,0%, ngưỡng 90%): chưa đạt. Từ chối oan 9/122 câu có đáp án (7,4%, ngưỡng tối đa 10%): đạt. Chủ dự án chấm Đúng cả 28/28 câu không có đáp án này; cách đo đã khóa (checkLock, theo giám khảo AI) không đổi sau khi chạy nên trạng thái giữ là chưa đạt.",
     "checkLock.py",
     "Chưa đạt"
    ],
@@ -123,6 +123,7 @@
  "causesReading": [
   "50 câu dev (lượt devV2Final2): 6 câu chưa đúng, gồm 6 câu ở khâu viết câu trả lời. Câu nối tiếp tìm đúng tài liệu 10/10; thay bằng câu do người soạn viết đầy đủ thì 10/10.",
   "150 câu test (lượt testV2Final, giám khảo AI): 50 câu chưa đúng, gồm 42 câu ở khâu viết câu trả lời, 4 câu ở khâu tìm tài liệu, 4 câu ở khâu viết lại câu hỏi. Câu nối tiếp tìm đúng tài liệu 26/30; thay bằng câu do người soạn viết đầy đủ thì 30/30.",
+  "Theo điểm chủ dự án chấm, chatbot có 11 câu Sai: 7 câu hỏng ở khâu viết câu trả lời (t064, t070, t072, t088, t111, t116, t122), 3 câu ở khâu viết lại câu hỏi (t084, t092, t096) và 1 câu ở khâu tìm tài liệu (t066). Theo nhóm câu: nối tiếp 4, tìm danh sách 3, cẩm nang 3, so sánh 1. Bảng ở trên dùng điểm của giám khảo AI, chặt hơn: 40 câu AI chấm chưa đúng (23 câu đúng một phần, 17 câu sai) được chủ dự án chấm đúng, không có câu nào ngược lại.",
   "Bảng của bộ test xét 148 câu: t013 và t041 không có câu viết lại chuẩn nên không xếp được khâu hỏng. 4 câu hỏng ở khâu tìm tài liệu đều là câu tìm danh sách (t058, t062, t065, t066); 4 câu hỏng ở khâu viết lại câu hỏi đều là câu nối tiếp (t084, t092, t093, t096).",
   "Bộ test theo nhóm câu (đúng / đúng một phần / sai, giám khảo AI): hỏi một dữ kiện 23/2/0; còn nộp được không 20/4/1; so sánh 6/4/0; không có đáp án 19/2/4; nối tiếp 18/4/8; tìm danh sách 8/5/7; cẩm nang 5/4/6.",
   "Điểm đúng trung bình của bộ dev cao hơn bộ test vì bộ dev là bộ dùng để chỉnh code: 91% so với 74%. Chênh nhiều nhất ở câu nối tiếp (100% so với 67%), cẩm nang (70% so với 47%), so sánh (100% so với 80%) và tìm danh sách (71% so với 53%).",
@@ -639,7 +640,8 @@
   "title": "10. Phần còn thiếu và giới hạn đã biết",
   "intro": [],
   "bullets": [
-   "Tiêu chí 6 chưa đạt ở bộ test: xử lý đúng 21/28 câu không có đáp án (75%, ngưỡng 90%). Số này lấy từ điểm của giám khảo AI; 7 câu chưa đạt gồm 4 câu bị chấm sai (t127, t131, t148, t150) và 3 câu đúng một phần (t035, t146, t147). Bản khóa không cho sửa code hay ngưỡng sau khi chạy, nên kết quả giữ nguyên là chưa đạt.",
+   "Tiêu chí 6 chưa đạt theo máy đo đã khóa: xử lý đúng 21/28 câu không có đáp án (75%, ngưỡng 90%). Số này lấy từ điểm của giám khảo AI; 7 câu chưa đạt gồm 4 câu bị chấm sai (t127, t131, t148, t150) và 3 câu đúng một phần (t035, t146, t147). Chủ dự án chấm Đúng cả 28 câu. Bản khóa không cho đổi cách đo hay ngưỡng sau khi chạy, nên biên bản ghi cả hai số và giữ trạng thái chưa đạt.",
+   "Tiêu chí 3 chưa đạt ở phần câu dưới 3 điểm: 12/150 câu (8%, mức tối đa 5%). 8 câu trong đó là câu bị chấm Sai (t066, t070, t084, t088, t092, t096, t111, t116), 4 câu đúng nhưng văn phong 2 điểm (t075, t106, t132, t146). Kết quả rà từng câu: review/chamTestV2/raCauSai.md.",
    "Giữa lượt test, bộ chạy chat theo luật dừng vì một lỗi gọi hàm ở rule_baseline.py. Một dòng được sửa ở commit ceb1a92 rồi chạy lại đúng lệnh cũ để làm phần còn thiếu; phần của chatbot không chạy lại và cấu hình vẫn trùng bản khóa. Đây là thay đổi code duy nhất sau khi khóa, ghi ở mục 18 của eval/lockTestV2.json.",
    "Tiêu chí 8 chưa thử trên máy thật, độ trễ đầu cuối khi máy rảnh cũng chưa đo: hai việc này nằm ngoài danh sách đã chốt lúc 04:14 và cần chuyển cổng 8002 sang bản v2, việc phải hỏi chủ dự án trước.",
    "Tiêu chí 1 là số đo ghép: hai lượt quét đủ 382 học bổng chạy trên bản dữ liệu dựng lúc 04:38; sau khi sửa 2 ghi chú chỉ đo lại 2 học bổng đó (4 câu) trên bản 05:14, không quét lại cả 382 câu. Code trả lời và 380 dòng dữ liệu còn lại giống hệt nhau ở hai bản. Vì câu sai của Mitsubishi UFJ thuộc lượt quét đầu nên cờ passed của script ở lượt quét hạn vẫn là False.",
