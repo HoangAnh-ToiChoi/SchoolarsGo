@@ -2478,5 +2478,21 @@
   "trangThai": "Đã đo",
   "nhanXet": "Không thấy trường nào khác gây lỗi ghi file. Lệnh eval trên máy Mac ở 98cf4f9 được chạy lại riêng",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 18:39–18:42",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Chạy lại bước tìm tài liệu trên 50 câu dev ở 98cf4f9 bằng lệnh eval nguyên bản (không gọi Groq)",
+  "lyDo": "Lượt 14:38 ở 5cf64eb dừng ở câu 19 vì lỗi ghi JSON, 32 câu còn lại phải chạy qua bản bọc; cần chắc lệnh eval của bản đã sửa chạy trọn trước khi có lượt đo tốn tiền",
+  "truoc": "5cf64eb: lệnh eval dừng ở câu 19; số của 50 câu lấy qua bản bọc: hit@5 41/41, MRR@10 0,988, recall@5 0,96",
+  "sau": "98cf4f9: lệnh eval chạy trọn 50/50 câu, mã thoát 0; hit@5 41/41, MRR@10 0,988, recall@5 0,96, từng nhóm câu giống lượt trước; 10 câu có đoạn cẩm nang trong 5 tài liệu đầu (36 đoạn). So với 5cf64eb chỉ v039 đổi thứ tự hai đoạn cuối, trùng lại thứ tự của code cũ ff10d3f",
+  "soMau": "50 câu dev, 41 câu có tài liệu đúng để chấm hit@5",
+  "duLieu": "Bản v2Lan3 (382 học bổng, 735 đoạn); kết quả hiểu câu hỏi đã lưu của lượt devV2Final2",
+  "thamSo": "Không gọi Groq; không xếp hạng lại; cổng 8002 tắt 2 phút 46 giây (18:38:59–18:41:45) rồi bật lại bản v1",
+  "commit": "0260d95 (file số liệu), 98cf4f9 (bản code được đo)",
+  "file": "chatbot/eval/results/retrievalReplay-20261224.json (khóa rerun98cf4f9)",
+  "trangThai": "Đã đo",
+  "nhanXet": "v039 đổi thứ tự hai đoạn cuối giữa các lần chạy dù phần xếp hạng không sửa, nên số câu đổi 5 tài liệu đầu do nhánh sửa là 3 (v030, v033, v048), không phải 4 như mục 14:38–14:44 ghi. File tài liệu của lượt 5cf64eb (chỉ có trên Mac) lưu mốc ngày là null nên bản code mới không đọc lại được; khi so đã dùng bản sao đổi null thành chuỗi rỗng, file gốc giữ nguyên. Test trên Mac ở 98cf4f9: 1.671 đạt, 83 bỏ qua",
+  "phase": "phan3Benchmark"
  }
 ]
