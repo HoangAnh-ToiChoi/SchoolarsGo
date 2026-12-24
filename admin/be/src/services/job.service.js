@@ -29,7 +29,7 @@ class JobService {
     return config;
   }
 
-  // Lần lượt (không song song): tóm tắt tuần phải chạy sau khi đã báo học bổng mới
+  // Lần lượt (không song song): "mời quay lại" bỏ qua học bổng vừa báo ở lượt Chủ nhật
   async #runAll(config, body) {
     const result = {};
     for (const step of ALL_JOB_STEPS) result[step] = await this.#call(config, step, body);

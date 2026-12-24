@@ -19,7 +19,7 @@ const adminService = {
 
   revokeSession: (id) => api.delete(`/sessions/${id}`),
 
-  // job: simulateNewScholarships | simulateDeadline | simulateDigest | flushOutbox | all | ingestion (chạy ngay ở ScholarGo-api)
+  // job: simulateSunday | simulateDeadline | simulateComeback | flushOutbox | all | ingestion (chạy ngay ở ScholarGo-api)
   runJob: (job) => api.post(`/jobs/${job}/run`),
   getNotificationStats: () => api.get('/notifications/stats'),
   getIngestionStatus: () => api.get('/jobs/ingestion/status'),
