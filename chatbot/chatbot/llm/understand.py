@@ -58,8 +58,21 @@ def to_understanding(data: dict, request: ChatRequest) -> Understanding:
             "queryEn": understanding.queryEn.strip() or request.message,
             "filters": from_month_start(filters, f"{request.message}\n{understanding.rewrittenVi}"),
             "intent": _intent(understanding, request),
+            "previous": said_names(request),
         }
     )
+
+
+def said_names(request: ChatRequest) -> str:
+    """Chữ viết hoa trong câu người dùng hỏi ở lượt ngay trước, như "Zenta Research Grant".
+
+    Lượt testV2 có câu nối tiếp bị viết lại thành câu hỏi kiến thức chung, cả bản Việt lẫn bản Anh không còn
+    tên: `with_carried_name` không cứu được, nhánh SQL trả về rỗng. Chữ viết thường thì bỏ, vì câu gõ không
+    dấu ("han nop khi nao") toàn chữ dễ trùng nhầm tiêu đề.
+    """
+    asked = [turn.content for turn in request.history if turn.role == "user"]
+    tokens = words(asked[-1]) if asked else []
+    return " ".join(token for token in tokens if token.isascii() and not token.islower() and token.isalpha())
 
 
 def from_month_start(filters: Filters, asked: str) -> Filters:

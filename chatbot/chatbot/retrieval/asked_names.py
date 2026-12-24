@@ -5,8 +5,9 @@ from typing import NamedTuple
 
 import psycopg
 
+from chatbot.retrieval.amount_words import amount_floor
 from chatbot.retrieval.name_match import Names, find_names, official_names
-from chatbot.retrieval.question_kind import asks_closed, asks_compare, asks_list
+from chatbot.retrieval.question_kind import asks_closed, asks_compare, asks_list, has_filters
 from chatbot.retrieval.regions import PLACE_NAMES
 from chatbot.retrieval.sql_queries import by_ids_query, expired_query, expired_titles_query, titles_query
 from chatbot.schemas.chat import Understanding
@@ -36,6 +37,11 @@ def find_asked(cursor: psycopg.Cursor, understanding: Understanding, today: date
     names = find_names(texts, titles, places)
     # Bản đang mở đứng trước trong dict: khớp ngang nhau thì bản đang mở được chọn
     every = find_names(texts, {**titles, **closed}, places)
+    if follows_on(understanding, every):
+        # Câu nối tiếp bị viết lại thành câu hỏi chung, không còn tên: lấy tên người dùng nêu ở lượt trước
+        before = (official_names(understanding.previous),)
+        if (carried := find_names(before, {**titles, **closed}, places)).ids:
+            names, every = find_names(before, titles, places), carried
     if closed_of(understanding, every) and not every.spots & every.unknown:
         # "Những học bổng Zenta nào đã hết hạn": bản đã đóng không nằm trong các bản đang mở, phải tìm trong
         # mọi bản cùng tên. Trả bản đang mở như học bổng được gọi tên thì thành trả lời ngược câu hỏi
@@ -60,6 +66,15 @@ def find_asked(cursor: psycopg.Cursor, understanding: Understanding, today: date
     strange = every.spots if asks_list(understanding) else every.unknown
     is_unknown = bool(strange) and not (expired or ids)
     return Asked([*expired, *records], [], is_unknown, words=known)
+
+
+def follows_on(understanding: Understanding, every: Names) -> bool:
+    """Lượt trước người dùng có nêu tên, còn câu này không gọi tên học bổng nào và cũng không lọc gì."""
+    filters = understanding.filters
+    searches = has_filters(filters) or asks_list(understanding) or amount_floor(understanding)
+    return bool(understanding.previous) and not (
+        every.ids or every.unknown or filters.scholarshipId or searches
+    )
 
 
 def wants_closed(understanding: Understanding) -> bool:

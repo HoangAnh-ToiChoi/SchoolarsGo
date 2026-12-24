@@ -85,6 +85,9 @@ class Understanding(ContractModel):
     queryEn: str
     intent: Intent
     filters: Filters = Field(default_factory=Filters)
+    # Các chữ viết hoa người dùng gõ ở lượt ngay trước (tên học bổng họ tự nêu). Code điền, không phải LLM:
+    # nhánh SQL dùng khi câu viết lại không còn gọi tên học bổng nào
+    previous: str = ""
 
 
 class DeadlineEntry(ContractModel):
