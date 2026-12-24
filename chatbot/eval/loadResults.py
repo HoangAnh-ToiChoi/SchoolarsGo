@@ -38,6 +38,8 @@ class Graded(NamedTuple):
 
 
 GRADED = (Graded("testV2Final", "testV2Rule", "chamTestV2-ketQua.json", "testV2.jsonl", "lockTestV2.json"),)
+# Gọi model qua mạng không xong nhanh thế này: bước viết dưới ngưỡng và không có token là do code dựng
+CODE_WRITTEN_MAX_MS = 50
 GATE_LABELS = {
     "hit5": "Tìm đúng tài liệu trong 5 kết quả đầu (hit@5)",
     "correctness": "Độ đúng theo giám khảo AI",
@@ -52,9 +54,9 @@ COLUMNS = {
         "questions, price_date"
     ),
     "eval_turns": (
-        "run, question_id, kind, intent, understand_fallback, canned, error, rate_limited, understand_ms, "
-        "sql_ms, rag_ms, rerank_ms, first_token_ms, generate_ms, tokens_in, tokens_out, cost_usd, "
-        "correctness, faithfulness, refused, expect_refusal, human_right, human_style"
+        "run, question_id, kind, intent, understand_fallback, canned, code_written, error, rate_limited, "
+        "understand_ms, sql_ms, rag_ms, rerank_ms, first_token_ms, generate_ms, tokens_in, tokens_out, "
+        "cost_usd, correctness, faithfulness, refused, expect_refusal, human_right, human_style"
     ),
     "eval_scores": "run, metric, scope, value, n",
     "eval_gates": (
@@ -89,19 +91,38 @@ def ran(value: float | None) -> float | None:
     return value or None
 
 
-def turn_tokens(understand: dict, turn: dict) -> list[int] | None:
+def is_code_written(turn: dict, system: str) -> bool | None:
+    """Câu trả lời do code dựng, không gọi model viết. Câu mẫu đã có cột canned; None khi chưa chạy bước viết.
+
+    Chat theo luật: mọi câu không phải câu mẫu. Chatbot: câu danh sách (llm/answer.py); file kết quả không
+    ghi riêng điều này, nên nhận ra bằng hai dấu hiệu cùng lúc: bước viết không ghi token nào và xong dưới
+    CODE_WRITTEN_MAX_MS.
+    """
+    if not turn:
+        return None
+    if turn["canned"] or turn["error"]:
+        return False
+    return system == "rule" or (not any(turn["tokens"]) and turn["ms"] < CODE_WRITTEN_MAX_MS)
+
+
+def turn_tokens(understand: dict, turn: dict, system: str = "rag") -> list[int] | None:
     """Token hiểu câu hỏi + viết câu trả lời. None khi một bước có gọi model mà API không trả số token."""
-    called = [understand["tokens"], *([] if turn.get("canned", True) else [turn["tokens"]])]
+    wrote_by_model = not (turn.get("canned", True) or is_code_written(turn, system))
+    called = [understand["tokens"], *([turn["tokens"]] if wrote_by_model else [])]
     if not all(any(tokens) for tokens in called):
         return None
     return [sum(tokens[side] for tokens in called) for side in (0, 1)]
 
 
+def system_of(config: dict) -> str:
+    # Lượt đo đầu tiên chưa ghi `system`: khi đó chỉ có chatbot, chưa có bản chat theo luật
+    return config.get("system") or "rag"
+
+
 def run_row(name: str, config: dict, summary: dict) -> tuple:
     return (
         name,
-        # Lượt đo đầu tiên chưa ghi `system`: khi đó chỉ có chatbot, chưa có bản chat theo luật
-        config.get("system") or "rag",
+        system_of(config),
         config["split"],
         config.get("dataVersion"),
         config["variant"],
@@ -117,10 +138,13 @@ def run_row(name: str, config: dict, summary: dict) -> tuple:
 def turn_rows(name: str, store: RunStore, config: dict, summary: dict, marks: dict) -> list[tuple]:
     generated, retrieved, reranked = (store.rows(stage) for stage in ("generate", "retrieve", "rerank"))
     scored = {row["id"]: row for row in summary.get("answerRows") or []}
+    system = system_of(config)
     rows = []
     for key, understand in store.rows("understand").items():
         turn, found, score = generated.get(key, {}), retrieved.get(key, {}), scored.get(key, {})
-        tokens = turn_tokens(understand, turn)
+        tokens = turn_tokens(understand, turn, system)
+        # Lượt RERANK=none còn file rerank.jsonl thì số chính thức cũng không tính khâu đó (score.py)
+        rerank_ms = None if config["variant"] == "none" else ran(reranked.get(key, {}).get("ms"))
         rows.append(
             (
                 name,
@@ -129,12 +153,13 @@ def turn_rows(name: str, store: RunStore, config: dict, summary: dict, marks: di
                 understand["understanding"]["intent"],
                 understand["fallback"],
                 turn.get("canned"),
+                is_code_written(turn, system),
                 turn.get("error"),
                 understand["rateLimited"] + turn.get("rateLimited", 0),
                 ran(understand["ms"]),
                 ran(found.get("sqlMs")),
                 ran(found.get("ragMs")),
-                ran(reranked.get(key, {}).get("ms")),
+                rerank_ms,
                 ran(turn.get("ttftMs")),
                 ran(turn.get("ms")),
                 *(tokens or (None, None)),

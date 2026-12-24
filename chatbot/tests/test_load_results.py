@@ -63,6 +63,8 @@ def test_rule_chat_has_no_model_cost(tables):
     assert len(rules) == 150
     assert all(row["tokens_in"] is None and row["cost_usd"] is None for row in rules)
     assert all(row["understand_ms"] is None for row in rules)
+    # Không câu nào qua model: hoặc câu mẫu, hoặc code lọc dữ liệu (kể cả câu đầu tiên mất 68 ms)
+    assert all(row["canned"] != row["code_written"] for row in rules)
 
 
 def test_no_question_or_answer_text_is_loaded(tables):
@@ -78,17 +80,34 @@ def test_no_question_or_answer_text_is_loaded(tables):
 @pytest.mark.parametrize(
     ("turn", "expected"),
     [
-        ({"canned": False, "tokens": [2700, 260]}, [3900, 760]),
+        ({"canned": False, "error": None, "tokens": [2700, 260], "ms": 812.4}, [3900, 760]),
         # Câu mẫu không gọi model viết câu trả lời: chỉ có token của bước hiểu câu hỏi
-        ({"canned": True, "tokens": [0, 0]}, [1200, 500]),
+        ({"canned": True, "error": None, "tokens": [0, 0], "ms": 0.0}, [1200, 500]),
+        # Câu danh sách do code dựng trong vài mili giây: cũng chỉ có token của bước hiểu câu hỏi
+        ({"canned": False, "error": None, "tokens": [0, 0], "ms": 1.3}, [1200, 500]),
         # Có gọi model nhưng API không trả số token: không biết tổng, không ghi thiếu thành ít
-        ({"canned": False, "tokens": [0, 0]}, None),
+        ({"canned": False, "error": None, "tokens": [0, 0], "ms": 812.4}, None),
         # Lượt chỉ đo truy xuất, chưa viết câu trả lời
         ({}, [1200, 500]),
     ],
 )
 def test_turn_tokens(turn, expected):
     assert loadResults.turn_tokens(UNDERSTAND, turn) == expected
+
+
+def test_list_answers_written_by_code_are_told_apart_from_model_answers(tables):
+    turns = rows_of(tables, "eval_turns", "testV2Final")
+    by_code = [row for row in turns if row["code_written"]]
+    # summary.json đếm 11 câu này là "noTokens" của bước viết: đều là câu danh sách, không phải thiếu số
+    assert len(by_code) == 11 and {row["kind"] for row in by_code} == {"listQuery"}
+    assert all(row["tokens_in"] and row["generate_ms"] < loadResults.CODE_WRITTEN_MAX_MS for row in by_code)
+    assert not any(row["canned"] for row in by_code) and all(row["tokens_in"] for row in turns)
+
+
+def test_rerank_is_left_out_when_the_run_did_not_use_it(tables):
+    # devBaseNone chạy RERANK=none nhưng thư mục còn rerank.jsonl: số chính thức không cộng khâu đó
+    assert all(row["rerank_ms"] is None for row in rows_of(tables, "eval_turns", "devBaseNone"))
+    assert any(row["rerank_ms"] for row in rows_of(tables, "eval_turns", "devNameBge"))
 
 
 def test_load_twice_gives_the_same_rows(pg_connect, tables):

@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS eval_turns (
   understand_fallback boolean NOT NULL DEFAULT false,
   -- Câu mẫu (chào hỏi, ngoài phạm vi): không gọi model viết câu trả lời
   canned boolean,
+  -- Câu trả lời do code dựng, không gọi model viết: câu danh sách của chatbot, câu lọc của chat theo luật
+  code_written boolean,
   error text,
   rate_limited integer NOT NULL DEFAULT 0,
   understand_ms double precision,
@@ -54,6 +56,9 @@ CREATE TABLE IF NOT EXISTS eval_turns (
   human_style smallint,
   PRIMARY KEY (run, question_id)
 );
+
+-- Bảng tạo từ bản đầu của file này chưa có cột code_written
+ALTER TABLE eval_turns ADD COLUMN IF NOT EXISTS code_written boolean;
 
 -- Số tổng hợp chép nguyên từ summary.json của lượt đo, để bảng Grafana khớp từng số với report.md.
 -- scope = all, một loại câu (oneFact…), một nhánh (sql, rag, canned) hoặc một bước (understand, generate, judge).
