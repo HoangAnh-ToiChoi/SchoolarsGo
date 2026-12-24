@@ -102,7 +102,7 @@ docker compose exec -T postgres psql -U chatbot -d chatbot -c \
 
 ## Hợp đồng với Express
 
-File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock).
+File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock). Bản live gửi thêm một sự kiện `metrics` ngay trước `done` (mẫu: `contracts/chat/turnMetrics.json`): độ trễ từng bước, token, số tài liệu mỗi bước, model, chế độ rerank, bản dữ liệu của chính lượt đó, để trang chat hiện. Bản mock không gửi nên các file `sse.*.txt` giữ nguyên.
 
 | Route | Việc |
 |---|---|

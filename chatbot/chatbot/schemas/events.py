@@ -2,7 +2,7 @@
 
 from typing import Any
 
-EVENT_NAMES = ("mode", "queue", "step", "token", "sources", "done", "error")
+EVENT_NAMES = ("mode", "queue", "step", "token", "sources", "metrics", "done", "error")
 
 
 def event(name: str, data: Any) -> dict[str, Any]:

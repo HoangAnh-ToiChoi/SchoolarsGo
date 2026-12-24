@@ -1,0 +1,11 @@
+{
+  "latencyMs": { "understand": 612.4, "sql": 18.2, "rag": 341.7, "rerank": 0.1, "generate": 1904.3, "firstToken": 2876.9, "total": 2901.5 },
+  "tokensIn": 2140,
+  "tokensOut": 186,
+  "costUsd": 0.00083826,
+  "found": { "sql": 3, "rag": 20, "rerank": 5 },
+  "sources": 4,
+  "model": "openai/gpt-oss-120b",
+  "rerank": "none",
+  "dataVersion": "v2"
+}

@@ -55,6 +55,8 @@ async def test_live_like_chat_keeps_event_order_and_records_metrics():
     body = contract_text("chatRequest.json").encode()
     response = await post_chat(live_like_app(recorded), body)
     expected = [name for name in events_of(contract_text("sse.ai.txt")) if name != "token"]
+    # Bản live thêm đúng một sự kiện metrics ngay trước done
+    expected.insert(-1, "metrics")
     assert [name for name in events_of(response.text) if name != "token"] == expected
     assert "Xin " in response.text
     ((request, metrics),) = recorded
@@ -62,6 +64,27 @@ async def test_live_like_chat_keeps_event_order_and_records_metrics():
     assert metrics.intent == "hybrid"
     assert NODES <= set(metrics.latency_ms)
     assert (metrics.tokens_in, metrics.tokens_out, metrics.tool_calls) == (120, 3, 2)
+
+
+async def test_metrics_event_reports_this_turn_and_matches_contract_keys():
+    recorded: list = []
+    body = contract_text("chatRequest.json").encode()
+    response = await post_chat(live_like_app(recorded), body)
+    (report,) = [json.loads(data) for name, data in SSE_BLOCK.findall(response.text) if name == "metrics"]
+    sample = json.loads(contract_text("turnMetrics.json"))
+    ((_, metrics),) = recorded
+    assert set(report) == set(sample)
+    assert NODES <= set(report["latencyMs"])
+    # Cùng một lần đo với dòng turn_metrics: chỉ total được chốt lại sau khi stream xong
+    stages = {name: ms for name, ms in report["latencyMs"].items() if name != "total"}
+    assert stages == {name: ms for name, ms in metrics.latency_ms.items() if name != "total"}
+    assert report["latencyMs"]["total"] <= metrics.latency_ms["total"]
+    assert (report["tokensIn"], report["tokensOut"]) == (120, 3)
+    assert report["found"] == metrics.found and set(report["found"]) == {"sql", "rag", "rerank"}
+    assert report["sources"] == metrics.sources > 0
+    # Model không có trong bảng giá: để trống, không coi là miễn phí
+    assert (report["model"], report["costUsd"]) == ("mock", None)
+    assert (report["rerank"], report["dataVersion"]) == ("none", "")
 
 
 async def test_llm_error_mid_stream_becomes_error_event():

@@ -26,6 +26,8 @@ class TurnMetrics:
     # Số lần LLM trả 429 trong lượt (Groq gói free giới hạn token / phút)
     rate_limited: int = 0
     sources: int = 0
+    # Số tài liệu mỗi bước trả về (sql, rag, rerank), cộng dồn nếu bước chạy nhiều lần
+    found: dict[str, int] = field(default_factory=dict)
     # Số ngày trong câu trả lời không có ở nguồn được trích
     wrong_days: int = 0
     # Đoạn đầu câu trả lời, chỉ giữ trong RAM để phân loại kết quả (outcome.py), không ghi xuống DB
@@ -89,13 +91,21 @@ def _add_latency(name: str, start: float, tool: bool) -> None:
         metrics.tool_calls += 1 if tool else 0
 
 
+def _add_found(name: str, result: Any) -> None:
+    metrics = current()
+    if metrics and isinstance(result, list):
+        metrics.found[name] = metrics.found.get(name, 0) + len(result)
+
+
 def timed(name: str, fn: Callable[..., Awaitable[Any]], tool: bool = False) -> Callable[..., Awaitable[Any]]:
     async def wrapped(*args: Any) -> Any:
         start = time.perf_counter()
         try:
-            return await fn(*args)
+            result = await fn(*args)
         finally:
             _add_latency(name, start, tool)
+        _add_found(name, result)
+        return result
 
     return wrapped
 
