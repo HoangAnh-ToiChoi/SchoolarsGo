@@ -11,3 +11,4 @@ eval/results/*/corpus.json
 eval/loraTrain*.jsonl
 eval/loraHoldout*.jsonl
 eval/loraGenerate.log.json
+eval/results/*DryRun*/

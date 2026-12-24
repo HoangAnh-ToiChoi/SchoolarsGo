@@ -158,9 +158,21 @@ def test_ablate_rewrite_summarize_options_and_dry_run_naming(tmp_path):
     assert mod.summarize(full_rows)["all"] == {"n": 1, "hit5": 1.0, "mrr10": 0.5, "recall5": 1.0}
     assert mod.summarize(text_rows)["all"] == {"n": 1, "hit5": 1.0, "mrr10": 1.0, "recall5": 1.0}
 
-    # Kiểm chứng bản khóa lockTestV2.json + cắt --limit cho dry-run
-    assert len(mod.load_items("devV2", None, limit=3)) == 3
+    # Kiểm chứng bản khóa lockTestV2.json + cắt --limit cho dry-run + chặn mock/v1 + nạp understand đã khóa
+    dev_3 = mod.load_items("devV2", None, limit=3)
+    assert len(dev_3) == 3
     assert len(mod.load_items("testV2", EVAL_DIR / "lockTestV2.json")) == 30
+
+    from chatbot.config.settings import Settings
+
+    with pytest.raises(SystemExit, match="CHATBOT_MODE"):
+        mod.validate_live_v2(Settings(mode="mock", data_version="v2"))
+    with pytest.raises(SystemExit, match="DATA_VERSION"):
+        mod.validate_live_v2(Settings(mode="live", data_version=""))
+    mod.validate_live_v2(Settings(mode="live", data_version="v2"))
+
+    seeded = mod.load_seeded_understand(EVAL_DIR / "results" / "devV2Final2" / "understand.jsonl", dev_3)
+    assert all(item["id"] in seeded for item in dev_3)
 
 
 def test_lora_notebook_and_gitignore_safety():

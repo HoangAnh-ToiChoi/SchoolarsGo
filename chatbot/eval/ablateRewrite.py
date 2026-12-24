@@ -12,8 +12,10 @@ Báo hai bộ số cho mỗi nhánh:
   bỏ nhánh SQL), để thấy rõ bản thân câu viết lại tốt lên bao nhiêu. Đây là số dùng để kết luận T10; "full"
   chỉ để tham khảo xem lợi ích đó còn lại bao nhiêu khi chạy trong chatbot thật.
 
-    uv run --env-file .env python eval/ablateRewrite.py --split devV2
-    uv run --env-file .env python eval/ablateRewrite.py --split testV2 --lock eval/lockTestV2.json
+    CHATBOT_MODE=live DATA_VERSION=v2 uv run --extra encode --env-file .env python eval/ablateRewrite.py \\
+        --split devV2 --from-understand eval/results/devV2Final2/understand.jsonl
+    CHATBOT_MODE=live DATA_VERSION=v2 uv run --extra encode --env-file .env python eval/ablateRewrite.py \\
+        --split testV2 --lock eval/lockTestV2.json --from-understand eval/results/testV2Final/understand.jsonl
 
 Chỉ chạy trên câu loại followUp (có lịch sử). Cần Qdrant có collection v2 đã nạp (loadV2), bge-m3, Ollama
 có model Qwen3.5 2B thường và bản LoRA (hai tag riêng), khóa Groq thật trong .env. Reranker bge không bật
@@ -28,6 +30,8 @@ import logging
 import sys
 from datetime import date
 from pathlib import Path
+
+import httpx
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -143,7 +147,7 @@ async def branch_understanding(branch: str, item: dict, chats: dict, current: Un
     return current.model_copy(update={"rewrittenVi": rewritten})
 
 
-async def run_branch(branch: str, items: list[dict], store: RunStore, settings, chats: dict) -> None:
+async def run_understand_branch(branch: str, items: list[dict], store: RunStore, chats: dict) -> None:
     current_rows = store.rows("understandCurrent")
 
     async def understand_job(item: dict) -> dict:
@@ -153,8 +157,21 @@ async def run_branch(branch: str, items: list[dict], store: RunStore, settings, 
 
     await run_stage(items, store, stage("understand", branch), understand_job, wait=True)
 
-    encoder, qdrant = factory.make_encoder(settings), factory.make_qdrant(settings)
-    connect = factory.connector(settings)
+
+async def unload_ollama(ollama_url: str, models: tuple[str, ...]) -> None:
+    """Giải phóng VRAM/RAM của Ollama trước khi nạp bge-m3 (~2,3 GB) để tránh swap trên Mac 8 GB."""
+    root = ollama_url.rstrip("/").removesuffix("/v1")
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        for model in dict.fromkeys(models):
+            try:
+                await client.post(f"{root}/api/generate", json={"model": model, "keep_alive": 0})
+            except httpx.HTTPError:
+                pass
+
+
+async def run_retrieve_branch(
+    branch: str, items: list[dict], store: RunStore, settings, encoder, qdrant, connect
+) -> None:
     understandings = store.rows(stage("understand", branch))
 
     async def retrieve_job(item: dict) -> dict:
@@ -230,14 +247,34 @@ def score_text_only(branch: str, items: list[dict], store: RunStore) -> list[dic
     return rows
 
 
+def validate_live_v2(settings) -> None:
+    """Chặn lỗi dùng nhầm MockEncoder (CHATBOT_MODE=mock) hoặc nhầm collection v1 (thiếu DATA_VERSION=v2)."""
+    if settings.mode != "live":
+        raise SystemExit("CHATBOT_MODE đang là mock (sẽ dùng MockEncoder giả): đặt CHATBOT_MODE=live")
+    if settings.data_version != "v2":
+        raise SystemExit(
+            f"ablateRewrite cần bản v2 nhưng DATA_VERSION={settings.data_version!r}: đặt DATA_VERSION=v2"
+        )
+
+
+def load_seeded_understand(path: Path, items: list[dict]) -> dict[str, dict]:
+    by_id = {row["id"]: row for row in read_lines(path)}
+    missing = [item["id"] for item in items if item["id"] not in by_id]
+    if missing:
+        raise SystemExit(f"{path}: thiếu {len(missing)} câu followUp ({missing[:5]}), dừng")
+    return by_id
+
+
 async def main_async(args: argparse.Namespace) -> None:
     settings = get_settings()
+    validate_live_v2(settings)
     items = load_items(args.split, args.lock, args.limit)
     run_name = default_run_name(args.split, args.limit, args.run_name)
     store = RunStore(RESULTS / run_name)
     store.open_run(
         {
             "split": args.split,
+            "dataVersion": settings.data_version,
             "n": len(items),
             "limit": args.limit,
             "rerank": settings.rerank,
@@ -245,35 +282,55 @@ async def main_async(args: argparse.Namespace) -> None:
             "qwenModel": args.qwen_model,
             "loraModel": args.lora_model,
             "think": args.allow_thinking,
+            "fromUnderstand": str(args.from_understand) if args.from_understand else "",
         }
     )
+    qdrant = factory.make_qdrant(settings)
     if not (store.folder / "corpus.json").exists():
         from chatbot.retrieval.qdrant_store import chunk_of
         from chatbot.retrieval.rag_live import chunk_doc
 
-        points, _ = factory.make_qdrant(settings).scroll(settings.collection, limit=10_000, with_payload=True)
+        points, _ = qdrant.scroll(settings.collection, limit=10_000, with_payload=True)
         docs = [chunk_doc(chunk_of(point.payload)) for point in points]
         store.write_json("corpus.json", {doc.id: doc.model_dump() for doc in docs})
 
-    groq_chat = factory.make_chat_model(settings)
     qwen_opts = ollama_options(args.allow_thinking)
     qwen_base = OpenAICompatibleChat(args.ollama_url, args.qwen_model, options=qwen_opts)
     qwen_lora = OpenAICompatibleChat(args.ollama_url, args.lora_model, options=qwen_opts)
     chats = {"qwenBase": qwen_base, "qwenLora": qwen_lora}
 
-    async def understand_current(item: dict) -> dict:
-        async def fallback(request: ChatRequest) -> Understanding:
-            raise RuntimeError("understand lỗi: không chạy fallback từ khóa khi đo LoRA")
+    if args.from_understand:
+        seeded = load_seeded_understand(args.from_understand, items)
 
-        today = date.fromisoformat(item["asOf"])
-        result = await make_understand(groq_chat, fallback, lambda: today)(request_of(item))
-        return {"id": item["id"], "understanding": result.model_dump(mode="json")}
+        async def seed_current(item: dict) -> dict:
+            return {"id": item["id"], "understanding": seeded[item["id"]]["understanding"]}
 
-    await run_stage(items, store, "understandCurrent", understand_current, wait=True)
+        await run_stage(items, store, "understandCurrent", seed_current, wait=True)
+    else:
+        groq_chat = factory.make_chat_model(settings)
 
+        async def understand_current(item: dict) -> dict:
+            async def fallback(request: ChatRequest) -> Understanding:
+                raise RuntimeError("understand lỗi: không chạy fallback từ khóa khi đo LoRA")
+
+            today = date.fromisoformat(item["asOf"])
+            result = await make_understand(groq_chat, fallback, lambda: today)(request_of(item))
+            return {"id": item["id"], "understanding": result.model_dump(mode="json")}
+
+        await run_stage(items, store, "understandCurrent", understand_current, wait=True)
+
+    # Giai đoạn 1: viết lại cả bốn nhánh trước khi nạp bge-m3 (Mac 8 GB không giữ 2 model cùng lúc)
     for branch in BRANCHES:
-        logger.info("nhánh %s", branch)
-        await run_branch(branch, items, store, settings, chats)
+        logger.info("understand nhánh %s", branch)
+        await run_understand_branch(branch, items, store, chats)
+    await unload_ollama(args.ollama_url, (args.qwen_model, args.lora_model))
+
+    # Giai đoạn 2: nạp bge-m3 đúng một lần rồi chạy truy xuất cho cả bốn nhánh
+    encoder = factory.make_encoder(settings)
+    connect = factory.connector(settings, connect_timeout=factory.CONNECT_TIMEOUT)
+    for branch in BRANCHES:
+        logger.info("retrieve nhánh %s", branch)
+        await run_retrieve_branch(branch, items, store, settings, encoder, qdrant, connect)
 
     full_rows = {branch: score_branch(branch, items, store, settings.rerank == "bge") for branch in BRANCHES}
     text_rows = {branch: score_text_only(branch, items, store) for branch in BRANCHES}
@@ -331,6 +388,12 @@ def main() -> None:
     parser.add_argument("--lora-model", default="qwen3.5-2b-rewrite-lora:q4_k_m")
     parser.add_argument("--limit", type=int, default=0, help="chạy thử N câu đầu (tự ghi vào thư mục DryRun)")
     parser.add_argument("--run-name", default="", help="tên thư mục kết quả riêng trong eval/results/")
+    parser.add_argument(
+        "--from-understand",
+        type=Path,
+        default=None,
+        help="dùng lại understand.jsonl đã khóa (vd eval/results/devV2Final2/understand.jsonl) cho current",
+    )
     parser.add_argument(
         "--allow-thinking",
         action="store_true",
