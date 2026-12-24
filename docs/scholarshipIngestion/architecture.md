@@ -71,6 +71,8 @@ node scripts/applyMigration.js --file=003_ingestion.sql --env=.env.production --
 
 Khi server chạy: kéo học bổng **Chủ nhật 2:00**, tắt học bổng quá hạn **mỗi đêm 3:00** (GMT+7), xem `src/jobs/scholarshipScraper.js`.
 
+**Kéo ngay từ trang admin** (nút ở trang Kéo học bổng): gọi `triggerIngestion` trong `src/jobs/scholarshipScraper.js`, kéo tăng dần đúng như lượt mỗi 2 giờ dưới đây rồi báo học bổng mới cho người theo dõi. Dùng chung khóa với cron Chủ nhật nên không chạy chồng trên cùng server.
+
 **Kéo tăng dần mỗi 2 giờ** (`.github/workflows/ingest.yml`, chạy trên GitHub Actions, không phụ thuộc server Railway ngủ hay thức):
 
 - Mốc của mỗi nguồn = `started_at` của lượt **thành công** gần nhất (không lỗi, không chạy thử) trong `ingestion_runs`. Nguồn chưa có lượt nào thì chạy đầy đủ. Lượt lỗi không dời mốc, nên lượt sau lấy bù.

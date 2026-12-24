@@ -1,3 +1,4 @@
+import { getIngestionStatus, triggerIngestion } from '~/jobs/scholarshipScraper.js';
 import demoJobService from '~/services/demoJob.service.js';
 import weeklyDigestService from '~/services/weeklyDigest.service.js';
 
@@ -13,6 +14,15 @@ class JobController {
 
   async sendDigestPreview(req, res) {
     return res.success(await weeklyDigestService.sendPreview(req.body.userId), 'Đã chạy gửi email tóm tắt');
+  }
+
+  // Kéo học bổng là lượt thật (không phải bản demo): chạy nền, trang admin hỏi tiến độ qua getIngestionStatus
+  triggerIngestion(req, res) {
+    return res.success(triggerIngestion(), 'Đã nhận yêu cầu kéo học bổng');
+  }
+
+  getIngestionStatus(req, res) {
+    return res.success(getIngestionStatus());
   }
 }
 

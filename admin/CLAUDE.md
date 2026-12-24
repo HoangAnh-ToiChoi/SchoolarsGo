@@ -17,7 +17,7 @@ Chạy lần đầu: `npm ci` trong từng thư mục, chép `be/.env.example` t
 - **SQL:** giá trị từ request luôn là `$1, $2`, dựng bằng `utils/sqlFilter.js`. Tên cột không bao giờ lấy từ request: thêm cột ghi được thì thêm vào `WRITABLE_COLUMNS` của `scholarship.model.js`.
 - **Nhật ký:** thao tác ghi mới phải ghi `admin_audit_logs` **trong cùng transaction** (`runInTransaction` + `auditLogModel.insert`). Nhật ký chỉ thêm và xem, không có API sửa / xóa.
 - **XSS:** không `dangerouslySetInnerHTML`; link từ dữ liệu đi qua `ExternalLink` (`safeUrl`). CSP ở `fe/vite.config.js` và `fe/vercel.json`: thêm nguồn ngoài thì sửa cả hai.
-- **Không cron:** việc nền chỉ chạy ở `ScholarGo-api/`, chạy hai nơi là nhắc hạn hai lần. Nút "Chạy ngay" (trang Thông báo) không tự chạy job mà gọi `POST /api/jobs/<job>` của ScholarGo-api bằng khóa chung `JOB_TRIGGER_KEY` (đặt giống nhau ở hai server), rồi ghi nhật ký `job_run`.
+- **Không cron:** việc nền chỉ chạy ở `ScholarGo-api/`, chạy hai nơi là nhắc hạn hai lần. Nút "Chạy ngay" (trang Thông báo) không tự chạy job mà gọi `POST /api/jobs/<job>` của ScholarGo-api bằng khóa chung `JOB_TRIGGER_KEY` (đặt giống nhau ở hai server), rồi ghi nhật ký `job_run`. Nút "Kéo học bổng ngay" (trang Kéo học bổng) đi cùng đường (`ingestion`) nhưng là **lượt kéo thật**, không phải demo: tăng dần, chạy nền, FE hỏi `GET /api/jobs/ingestion/status` tới khi xong.
 
 ## Code chép từ ScholarGo-api/ và ScholarGo-ui/: sửa một bên phải sửa bên kia
 

@@ -4,11 +4,10 @@ import { AppError, job as jobErrors } from '~/constants/errors.js';
 import { ADMIN_JOB, ADMIN_JOB_LABEL, ALL_JOB_STEPS, JOB_KEY_HEADER, JOB_TIMEOUT_MS } from '~/constants/job.js';
 import auditLogModel from '~/models/auditLog.model.js';
 
-/** Chạy ngay bản demo một job của ScholarGo-api cho riêng admin đang bấm (để trình bày) rồi ghi nhật ký admin. */
+/** Bảo ScholarGo-api chạy ngay một job (bản demo cho riêng admin đang bấm, hoặc lượt kéo học bổng thật) rồi ghi nhật ký admin. */
 class JobService {
   async run(job, actor) {
-    const config = getStudentApiConfig();
-    if (!config.enabled) throw new AppError(jobErrors.NOT_CONFIGURED);
+    const config = this.#getConfig();
 
     // Chỉ cho chính người bấm: người dùng thật không nhận thông báo hay mail mỗi lần demo
     const body = { userId: actor.id };
@@ -19,6 +18,17 @@ class JobService {
     return result;
   }
 
+  /** Lượt kéo đang chạy tới đâu. Chỉ đọc nên không ghi nhật ký. */
+  async getIngestionStatus() {
+    return this.#call(this.#getConfig(), ADMIN_JOB.INGESTION);
+  }
+
+  #getConfig() {
+    const config = getStudentApiConfig();
+    if (!config.enabled) throw new AppError(jobErrors.NOT_CONFIGURED);
+    return config;
+  }
+
   // Lần lượt (không song song): tóm tắt tuần phải chạy sau khi đã báo học bổng mới
   async #runAll(config, body) {
     const result = {};
@@ -26,13 +36,14 @@ class JobService {
     return result;
   }
 
+  // Có body là POST (chạy job), không có là GET (hỏi trạng thái).
   // try/catch có chủ ý: ScholarGo-api tắt, hết giờ hay trả lỗi đều quy về một lỗi 502 dễ hiểu cho trang admin
   async #call({ url, key }, job, body) {
     try {
       const response = await fetch(`${url}/api/jobs/${job}`, {
-        method: 'POST',
+        method: body ? 'POST' : 'GET',
         headers: { 'content-type': 'application/json', [JOB_KEY_HEADER]: key },
-        body: JSON.stringify(body),
+        body: body && JSON.stringify(body),
         redirect: 'error',
         signal: AbortSignal.timeout(JOB_TIMEOUT_MS),
       });
@@ -40,7 +51,7 @@ class JobService {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return payload?.data ?? null;
     } catch (err) {
-      console.warn(`[Job] Chạy ${job} thất bại:`, err.message);
+      console.warn(`[Job] Gọi ${job} thất bại:`, err.message);
       throw new AppError(jobErrors.RUN_FAILED);
     }
   }
