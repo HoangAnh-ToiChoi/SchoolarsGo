@@ -1,18 +1,25 @@
 import { getIngestionStatus, triggerIngestion } from '~/jobs/scholarshipScraper.js';
+import mailService from '~/services/notification/mail.service.js';
 import simulationService from '~/services/notification/simulation.service.js';
 
 // Nút ở trang admin: mô phỏng chạy code thật cho đúng người bấm, trả kết quả về cho người bấm thay vì chỉ ghi log
 class JobController {
   async simulateSunday(req, res) {
-    return res.success(await simulationService.sunday(req.body.userId), 'Đã mô phỏng báo học bổng mới Chủ nhật');
+    const result = await simulationService.sunday(req.body.userId);
+    mailService.sendSoon(); // không await: trả kết quả ngay, mail gửi nền
+    return res.success(result, 'Đã mô phỏng báo học bổng mới Chủ nhật');
   }
 
   async simulateDeadline(req, res) {
-    return res.success(await simulationService.deadline(req.body.userId), 'Đã mô phỏng nhắc hạn');
+    const result = await simulationService.deadline(req.body.userId);
+    mailService.sendSoon(); // không await: trả kết quả ngay, mail gửi nền
+    return res.success(result, 'Đã mô phỏng nhắc hạn');
   }
 
   async simulateComeback(req, res) {
-    return res.success(await simulationService.comeback(req.body.userId), 'Đã mô phỏng mời quay lại');
+    const result = await simulationService.comeback(req.body.userId);
+    mailService.sendSoon(); // không await: trả kết quả ngay, mail gửi nền
+    return res.success(result, 'Đã mô phỏng mời quay lại');
   }
 
   async flushOutbox(req, res) {

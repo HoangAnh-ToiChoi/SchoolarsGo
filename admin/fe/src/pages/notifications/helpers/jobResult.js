@@ -2,9 +2,9 @@ import { JOB_SHORT_LABELS, RUN_ALL_JOB, SKIP_TEXT } from '~/pages/notifications/
 
 const skipText = (code) => SKIP_TEXT[code] ?? 'không có gì để làm';
 
-// Mô phỏng chỉ xếp mail vào hàng đợi: server tự gửi trong vòng một phút
+// Mô phỏng xếp mail vào hàng đợi rồi server gửi ngay ở nền; lỗi thì lượt mỗi phút gửi bù
 function mailText(mailed) {
-  return mailed > 0 ? `đã xếp ${mailed} mail vào hàng đợi, tới hộp thư trong khoảng một phút` : 'không có mail (kênh của bạn là "Chỉ chuông")';
+  return mailed > 0 ? `đang gửi ${mailed} mail, vài giây nữa tới hộp thư` : 'không có mail (kênh của bạn là "Chỉ chuông")';
 }
 
 function levelText(label, count, skipped) {

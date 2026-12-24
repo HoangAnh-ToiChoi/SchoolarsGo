@@ -31,10 +31,14 @@ ALTER TABLE notification_preferences ADD CONSTRAINT notification_preferences_cha
 -- ---------- notifications ----------
 DROP INDEX IF EXISTS idx_notifications_digest_pending;
 
--- Chỉ lần chạy đầu (cột cũ còn): coi mọi thông báo cũ là đã gửi mail, để job không gửi dồn thông báo từ trước
+-- Lần chạy đầu (chỉ có cột cũ): đổi tên và coi mọi thông báo cũ là đã gửi mail, để job không gửi dồn thông báo từ trước.
+-- Chạy lại cả bộ migration thì 023 thêm lại digest_sent_at (rỗng) trong khi mailed_at đã có: chỉ cần bỏ cột thừa
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.columns
+             WHERE table_schema = 'public' AND table_name = 'notifications' AND column_name = 'mailed_at') THEN
+    ALTER TABLE notifications DROP COLUMN IF EXISTS digest_sent_at;
+  ELSIF EXISTS (SELECT 1 FROM information_schema.columns
              WHERE table_schema = 'public' AND table_name = 'notifications' AND column_name = 'digest_sent_at') THEN
     ALTER TABLE notifications RENAME COLUMN digest_sent_at TO mailed_at;
     UPDATE notifications SET mailed_at = created_at WHERE mailed_at IS NULL;

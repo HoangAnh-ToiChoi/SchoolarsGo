@@ -2,8 +2,9 @@ import getSupabase from '~/configs/supabase.js';
 import { NOTIFICATION_TYPE, NOTIFICATION_UNIQUE_KEY } from '~/constants/notification.js';
 import { fetchAllPages } from '~/utils/fetchAllPages.js';
 
+// user_id: deadlineReminder.service ghép nhắc hạn với học bổng đang lưu theo cặp người + học bổng, thiếu là chuông rỗng
 const NOTIFICATION_COLUMNS =
-  'id, type, scholarship_id, milestone, deadline_day, application_id, match_level, match_reasons, match_score, read_at, opened_at, created_at, ' +
+  'id, user_id, type, scholarship_id, milestone, deadline_day, application_id, match_level, match_reasons, match_score, read_at, opened_at, created_at, ' +
   'scholarships(id, slug, title, provider, deadline, is_active), scholarship_alerts(id, filters)';
 // Đủ để viết mail (mail.service) mà không đọc lại
 const MAIL_ROW_COLUMNS =
@@ -94,11 +95,11 @@ class NotificationModel {
     return data || [];
   }
 
-  /** Nhắc hạn đã có mail ở một mốc của một người (mô phỏng bỏ qua các học bổng này). */
+  /** Nhắc hạn đã có mail ở một mốc của một người, đủ cột để dựng lại mail (mô phỏng bỏ qua hoặc gửi lại các dòng này). */
   async findMailedDeadlines(userId, milestone) {
     const { data, error } = await getSupabase()
       .from('notifications')
-      .select('scholarship_id, deadline_day')
+      .select(MAIL_ROW_COLUMNS)
       .eq('user_id', userId)
       .eq('type', NOTIFICATION_TYPE.DEADLINE)
       .eq('milestone', milestone)
