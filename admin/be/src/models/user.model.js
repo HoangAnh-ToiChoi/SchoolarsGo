@@ -18,6 +18,15 @@ class UserModel {
     );
   }
 
+  /** Tài khoản đã nối Google (đăng nhập Google ở web sinh viên ghi google_sub). */
+  findCredentialsByGoogleSub(googleSub) {
+    return database.queryOne(
+      `SELECT id, email, full_name, role, is_active
+       FROM users WHERE google_sub = $1`,
+      [googleSub]
+    );
+  }
+
   updateLastLogin(id) {
     return database.query('UPDATE users SET last_login_at = now() WHERE id = $1', [id]);
   }

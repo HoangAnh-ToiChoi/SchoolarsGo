@@ -13,6 +13,9 @@ const DIGEST_SUBJECT = 'Học bổng mới tuần này trên ScholarsGo';
 // Tên hai nhóm: mức 1 (bộ lọc theo dõi), mức 2 (AI chấm theo hồ sơ)
 const DIGEST_GROUP_TITLES = Object.freeze({ FILTER: 'Khớp theo dõi của bạn', PROFILE: 'Hợp với hồ sơ của bạn' });
 
+// Vì sao bản gửi thử (nút "Chạy ngay" ở trang admin) không đi: FE admin hiện câu tương ứng
+const DIGEST_PREVIEW_SKIP = Object.freeze({ MAIL_OFF: 'mail_off', EMPTY: 'empty' });
+
 export {
-  DIGEST_WINDOW_DAYS, DIGEST_MAX_EMAILS, DIGEST_SEND_CONCURRENCY, DIGEST_MAX_PER_GROUP, DIGEST_SUBJECT, DIGEST_GROUP_TITLES,
+  DIGEST_PREVIEW_SKIP, DIGEST_WINDOW_DAYS, DIGEST_MAX_EMAILS, DIGEST_SEND_CONCURRENCY, DIGEST_MAX_PER_GROUP, DIGEST_SUBJECT, DIGEST_GROUP_TITLES,
 };

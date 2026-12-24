@@ -10,6 +10,13 @@ const authorization = Object.freeze({
   SESSION_REVOKED: { statusCode: 401, code: 'SESSION_REVOKED', message: 'Phiên đăng nhập đã bị thu hồi.' },
   ACCOUNT_LOCKED: { statusCode: 403, code: 'ACCOUNT_LOCKED', message: 'Tài khoản đã bị khóa.' },
   INVALID_CREDENTIALS: { statusCode: 401, code: 'INVALID_CREDENTIALS', message: 'Email hoặc mật khẩu không đúng.' },
+  GOOGLE_NOT_CONFIGURED: { statusCode: 503, code: 'GOOGLE_NOT_CONFIGURED', message: 'Chưa cấu hình đăng nhập Google (GOOGLE_CLIENT_ID).' },
+  GOOGLE_TOKEN_INVALID: { statusCode: 401, code: 'GOOGLE_TOKEN_INVALID', message: 'Không xác thực được tài khoản Google, vui lòng thử lại.' },
+  GOOGLE_NOT_ADMIN: {
+    statusCode: 403,
+    code: 'GOOGLE_NOT_ADMIN',
+    message: 'Tài khoản Google này chưa có quyền quản trị. Hãy đăng nhập Google ở web ScholarsGo trước, rồi nhờ admin cấp quyền.',
+  },
   LOGIN_BLOCKED: { statusCode: 403, code: 'LOGIN_BLOCKED', message: 'Email đã bị khóa vì đăng nhập sai quá nhiều lần. Hãy đặt lại mật khẩu ở trang ScholarsGo để mở khóa.' },
   loginTempLocked: retryAfterSeconds => ({
     statusCode: 429,
@@ -68,6 +75,11 @@ const scholarship = Object.freeze({
   unknownColumn: column => ({ statusCode: 400, code: 'UNKNOWN_COLUMN', message: `Trường "${column}" không được phép ghi` }),
 });
 
+const job = Object.freeze({
+  NOT_CONFIGURED: { statusCode: 503, code: 'JOB_NOT_CONFIGURED', message: 'Chưa cấu hình STUDENT_API_URL / JOB_TRIGGER_KEY cho admin server' },
+  RUN_FAILED: { statusCode: 502, code: 'JOB_RUN_FAILED', message: 'Server web sinh viên không chạy được job, xem log ScholarGo-api' },
+});
+
 /** Lỗi nghiệp vụ. Chỉ tạo từ định nghĩa ở file này: throw new AppError(user.NOT_FOUND). */
 class AppError extends Error {
   constructor({ statusCode, code, message, details = null }) {
@@ -81,4 +93,4 @@ class AppError extends Error {
   }
 }
 
-export { authorization, common, postgres, health, user, session, scholarship, AppError };
+export { authorization, common, postgres, health, user, session, scholarship, job, AppError };

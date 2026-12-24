@@ -12,6 +12,11 @@ class AuditLogModel {
     );
   }
 
+  /** Ghi một dòng riêng lẻ (thao tác không nằm trong database này, như chạy job ở ScholarGo-api). */
+  async record(entry) {
+    await database.runInTransaction(client => this.insert(client, entry));
+  }
+
   async findPage({ action, page, limit }) {
     const { where, params } = buildWhere([[action, p => `action = ${p}`]]);
     const next = params.length + 1;

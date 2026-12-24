@@ -18,6 +18,9 @@ const adminService = {
   deleteScholarship: (id) => api.delete(`/scholarships/${id}`),
 
   revokeSession: (id) => api.delete(`/sessions/${id}`),
+
+  // job: deadlineReminders | scholarshipAlerts | digestPreview (chạy ngay ở ScholarGo-api)
+  runJob: (job) => api.post(`/jobs/${job}/run`),
 };
 
 export default adminService;

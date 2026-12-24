@@ -22,4 +22,12 @@ export function useLogin() {
   });
 }
 
+export function useGoogleLogin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (credential) => authService.googleLogin(credential).then(toPayload),
+    onSuccess: ({ user }) => queryClient.setQueryData(ME_KEY, user),
+  });
+}
+
 export const useLogout = () => useMutation({ mutationFn: () => authService.logout(), onSuccess: endSession });

@@ -5,17 +5,20 @@ import { Skeleton } from '~/components/ui/skeleton';
 import { formatNumber } from '~/utils/format';
 
 // Bảng số ẩn cho trình đọc màn hình: SVG của recharts không đọc được
+// sr-only đặt ở div bọc ngoài: <table> không co về 1px nên tự nó kéo dài trang, để lộ khoảng trắng
 function HiddenTable({ title, rows, series }) {
   return (
-    <table className="sr-only">
-      <caption>{title}</caption>
-      <thead><tr><th scope="col">Mốc</th>{series.map(({ key, name }) => <th key={key} scope="col">{name}</th>)}</tr></thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.label}><th scope="row">{row.label}</th>{series.map(({ key }) => <td key={key}>{formatNumber(row[key])}</td>)}</tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="sr-only">
+      <table>
+        <caption>{title}</caption>
+        <thead><tr><th scope="col">Mốc</th>{series.map(({ key, name }) => <th key={key} scope="col">{name}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label}><th scope="row">{row.label}</th>{series.map(({ key }) => <td key={key}>{formatNumber(row[key])}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

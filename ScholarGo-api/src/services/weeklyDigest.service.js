@@ -2,7 +2,7 @@ import { getFrontendUrl } from '~/configs/app.config.js';
 import { isMailConfigured, sendMail } from '~/configs/email.js';
 import { ALERT_ID_CHUNK } from '~/constants/alert.js';
 import {
-  DIGEST_WINDOW_DAYS, DIGEST_MAX_EMAILS, DIGEST_SEND_CONCURRENCY, DIGEST_MAX_PER_GROUP, DIGEST_SUBJECT,
+  DIGEST_PREVIEW_SKIP, DIGEST_WINDOW_DAYS, DIGEST_MAX_EMAILS, DIGEST_SEND_CONCURRENCY, DIGEST_MAX_PER_GROUP, DIGEST_SUBJECT,
 } from '~/constants/digest.js';
 import { MATCH_LEVEL } from '~/constants/profileMatch.js';
 import { DAY_MS } from '~/constants/time.js';
@@ -24,6 +24,26 @@ class WeeklyDigestService {
   /** Trong một tiến trình, lần gọi chồng dùng chung lượt đang chạy. */
   async sendWeeklyDigest({ now = new Date() } = {}) {
     return this.#flight.run('digest', () => this.#run(now));
+  }
+
+  /**
+   * Gửi thử ngay email tóm tắt cho một người (admin bấm "Chạy ngay" để trình bày). Lấy thông báo 7 ngày qua kể cả
+   * đã gửi và không đánh dấu gì, nên bấm lại được và không ảnh hưởng lượt gửi thật sáng thứ Hai.
+   * Gửi nền (không await): trả kết quả ngay, #send tự bắt lỗi và ghi log.
+   */
+  async sendPreview(userId, { now = new Date() } = {}) {
+    if (!isMailConfigured()) return { mailQueued: false, skipped: DIGEST_PREVIEW_SKIP.MAIL_OFF };
+
+    const since = new Date(now.getTime() - DIGEST_WINDOW_DAYS * DAY_MS).toISOString();
+    const rows = this.#groupByUser(await digestModel.findRecentForUser(userId, since)).get(userId) ?? [];
+    const groups = this.#buildGroups(rows, vnToday(now));
+    const counts = { filter: groups.filter.length, profile: groups.profile.length };
+    const recipient = rows[0]?.users;
+    const isEmpty = counts.filter + counts.profile === 0 || !recipient?.email;
+    if (isEmpty) return { mailQueued: false, skipped: DIGEST_PREVIEW_SKIP.EMPTY, ...counts };
+
+    this.#send(userId, recipient, groups);
+    return { mailQueued: true, skipped: null, ...counts };
   }
 
   async #run(now) {

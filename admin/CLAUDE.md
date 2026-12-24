@@ -17,13 +17,14 @@ Chạy lần đầu: `npm ci` trong từng thư mục, chép `be/.env.example` t
 - **SQL:** giá trị từ request luôn là `$1, $2`, dựng bằng `utils/sqlFilter.js`. Tên cột không bao giờ lấy từ request: thêm cột ghi được thì thêm vào `WRITABLE_COLUMNS` của `scholarship.model.js`.
 - **Nhật ký:** thao tác ghi mới phải ghi `admin_audit_logs` **trong cùng transaction** (`runInTransaction` + `auditLogModel.insert`). Nhật ký chỉ thêm và xem, không có API sửa / xóa.
 - **XSS:** không `dangerouslySetInnerHTML`; link từ dữ liệu đi qua `ExternalLink` (`safeUrl`). CSP ở `fe/vite.config.js` và `fe/vercel.json`: thêm nguồn ngoài thì sửa cả hai.
-- **Không cron:** việc nền chỉ chạy ở `ScholarGo-api/`, chạy hai nơi là nhắc hạn hai lần.
+- **Không cron:** việc nền chỉ chạy ở `ScholarGo-api/`, chạy hai nơi là nhắc hạn hai lần. Nút "Chạy ngay" (trang Thông báo) không tự chạy job mà gọi `POST /api/jobs/<job>` của ScholarGo-api bằng khóa chung `JOB_TRIGGER_KEY` (đặt giống nhau ở hai server), rồi ghi nhật ký `job_run`.
 
 ## Code chép từ ScholarGo-api/ và ScholarGo-ui/: sửa một bên phải sửa bên kia
 
 | Việc | `admin/` | Bản gốc |
 |---|---|---|
 | Khóa đăng nhập khi sai mật khẩu | `be/src/{services,models}/loginLock.*` | `ScholarGo-api/src/{services,models}/loginLock.*` |
+| Nạp nút Đăng nhập với Google | `fe/src/pages/login/hooks/useGoogleButton.js` | `ScholarGo-ui/src/components/common/googleSignInButton/hooks/useGoogleButton.js` |
 | Luật hạn nộp | `be/src/utils/deadline.js` | `ScholarGo-api/src/utils/deadline.js` |
 | Tên nước, mức tài trợ chuẩn | `be/src/utils/scholarshipVocabulary.js` | `ScholarGo-api/src/utils/scholarshipVocabulary.js` |
 | Trạng thái đơn, mã quốc gia | `be/src/constants/` | `ScholarGo-api/src/constants/` |
