@@ -16,7 +16,7 @@
   ],
   [
    "150 câu test",
-   "Chạy đúng một lần, từ 05:25 tới 05:35 ngày 24/12, cấu hình khớp bản khóa. Đạt 4/5 ngưỡng máy đo: tìm đúng tài liệu 91,9% (113/123 câu), bám nguồn 98,8%, từ chối oan 9/122 (7,4%), 0 lỗi. Trượt ngưỡng xử lý câu không có đáp án: 21/28 (75,0%, ngưỡng 90%). Giám khảo AI: đúng 99/150, đúng một phần 25, sai 26. Chủ dự án chấm lúc 13:40 ngày 24/12: đúng 139/150 (ngưỡng 130), văn phong trung bình 4,57, 12 câu dưới 3 điểm."
+   "Chạy đúng một lần, từ 05:25 tới 05:35 ngày 24/12, cấu hình khớp bản khóa. Đạt 4/5 ngưỡng máy đo: tìm đúng tài liệu 91,9% (113/123 câu), bám nguồn 98,8%, từ chối oan 9/122 (7,4%), 0 lỗi. Trượt ngưỡng xử lý câu không có đáp án: 21/28 (75,0%, ngưỡng 90%). Giám khảo AI: đúng 99/150, đúng một phần 25, sai 26. Chủ dự án chấm lúc 13:40 ngày 24/12: đúng 139/150 (ngưỡng 130), văn phong trung bình 4,57, 12 câu dưới 3 điểm. Bộ 150 câu này được đo ngay trước lần sửa 5 hạn nộp: lượt test chạy trên bản dữ liệu dựng lúc 05:14; 5 hạn nộp (Eiffel, Cambridge International, Sophia, Nitori, Oxford) được sửa sau đó, dữ liệu dựng lại lúc 14:01 cùng ngày và bộ test không đo lại trên dữ liệu mới."
   ],
   [
    "Tám tiêu chí",
@@ -32,7 +32,7 @@
   ],
   [
    "Chuẩn bị fine-tune",
-   "Chủ dự án chấm chatbot Sai 11 câu trên 150. Theo lượt rà tay đã đính chính (review/chamTestV2/raCauSai.md, bản 14:20): 3 câu hỏng ở khâu viết lại câu nối tiếp, 1 câu do cách hiểu mốc tháng khác đáp án, 1 câu không nhận ra điều kiện số tiền, 4 câu ở khâu tìm và tra tài liệu (3 câu cẩm nang, 1 câu danh sách bản đã hết hạn), 2 câu ở khâu viết câu trả lời. Fine-tune bước viết lại câu hỏi vì vậy chạm được nhiều nhất 3 trong 11 câu. Một kiểu trong đó đã có lưới đỡ bằng code ở nhánh fix/v2AfterTest (mục 11); hai kiểu còn lại, khi tên học bổng chỉ có ở lượt trợ lý (\"cái kia\", \"cái còn lại\"), là phần fine-tune có thể cải thiện. Số đo của bước này ở lượt test: câu nối tiếp tìm đúng tài liệu 26/30, dùng câu viết lại chuẩn thì 30/30. Bộ 50 câu dev không có câu cẩm nang nào nhắc tên nước (0/5) và không có câu danh sách nào lọc theo số tiền, tên nhà cấp, tình trạng đã đóng hay hạn sau một ngày (0/7), nên các lỗi này không lộ ra lúc chỉnh. Bộ test đã chạy một lần theo bản khóa: chỉnh tiếp chỉ đo trên 50 câu dev, chạy lại 150 câu này thì phải ghi là lần chạy thứ hai."
+   "Chủ dự án chấm chatbot Sai 11 câu trên 150. Theo lượt rà tay đã đính chính (review/chamTestV2/raCauSai.md, bản 14:20): 3 câu hỏng ở khâu viết lại câu nối tiếp, 1 câu do cách hiểu mốc tháng khác đáp án, 1 câu không nhận ra điều kiện số tiền, 4 câu ở khâu tìm và tra tài liệu (3 câu cẩm nang, 1 câu danh sách bản đã hết hạn), 2 câu ở khâu viết câu trả lời. Fine-tune bước viết lại câu hỏi vì vậy chạm được nhiều nhất 3 trong 11 câu. Một kiểu trong đó đã có lưới đỡ bằng code ở nhánh fix/v2AfterTest (mục 11); hai kiểu còn lại, khi tên học bổng chỉ có ở lượt trợ lý (\"cái kia\", \"cái còn lại\"), là phần fine-tune có thể cải thiện. Số đo của bước này ở lượt test: câu nối tiếp tìm đúng tài liệu 26/30, dùng câu viết lại chuẩn thì 30/30. Bộ 50 câu dev không có câu cẩm nang nào nhắc tên nước (0/5) và không có câu danh sách nào lọc theo số tiền, tên nhà cấp, tình trạng đã đóng hay hạn sau một ngày (0/7), nên các lỗi này không lộ ra lúc chỉnh. Bộ test đã chạy một lần theo bản khóa: chỉnh tiếp chỉ đo trên 50 câu dev, chạy lại 150 câu này thì phải ghi là lần chạy thứ hai. Lượt huấn luyện do nhóm tự chạy, hồ sơ ở phases/phan5Lora.docx."
   ]
  ],
  "gates": {
@@ -647,7 +647,7 @@
   "bullets": [
    "Tiêu chí 6 chưa đạt theo máy đo đã khóa: xử lý đúng 21/28 câu không có đáp án (75%, ngưỡng 90%). Số này lấy từ điểm của giám khảo AI; 7 câu chưa đạt gồm 4 câu bị chấm sai (t127, t131, t148, t150) và 3 câu đúng một phần (t035, t146, t147). Chủ dự án chấm Đúng cả 28 câu. Bản khóa không cho đổi cách đo hay ngưỡng sau khi chạy, nên biên bản ghi cả hai số và giữ trạng thái chưa đạt.",
    "Tiêu chí 3 chưa đạt ở phần câu dưới 3 điểm: 12/150 câu (8%, mức tối đa 5%). 8 câu trong đó là câu bị chấm Sai (t066, t070, t084, t088, t092, t096, t111, t116), 4 câu đúng nhưng văn phong 2 điểm (t075, t106, t132, t146). Kết quả rà từng câu: review/chamTestV2/raCauSai.md.",
-   "Dữ liệu đã dựng lại sau khi đo (bản v2Lan3, commit 5e1c3ae lúc 14:01 ngày 24/12) theo lựa chọn của chủ dự án về 7 hạn nộp từng duyệt: còn mở 195, đã đóng 71, chưa có hạn 116, 735 đoạn văn, 46 mục sửa hạn. Mọi số đo trong biên bản này là của bản đã đo (mục v2 trong crawl/versions.json). Trên dữ liệu mới, 4 câu danh sách của bộ test lệch một học bổng (t051, t053, t062, t067) và 0 câu dev; trước lượt test thứ hai phải sửa 4 đáp án kèm lý do và xuất lại bảng sự kiện (mục 19 của eval/lockTestV2.json).",
+   "Bộ 150 câu test được đo ngay trước lần sửa 5 hạn nộp. Dữ liệu đã dựng lại sau khi đo (bản v2Lan3, commit 5e1c3ae lúc 14:01 ngày 24/12) theo lựa chọn của chủ dự án về 7 hạn nộp từng duyệt: còn mở 195, đã đóng 71, chưa có hạn 116, 735 đoạn văn, 46 mục sửa hạn. Mọi số đo trong biên bản này là của bản đã đo (mục v2 trong crawl/versions.json). Trên dữ liệu mới, 4 câu danh sách của bộ test lệch một học bổng (t051, t053, t062, t067) và 0 câu dev; trước lượt test thứ hai phải sửa 4 đáp án kèm lý do và xuất lại bảng sự kiện (mục 19 của eval/lockTestV2.json).",
    "Giữa lượt test, bộ chạy chat theo luật dừng vì một lỗi gọi hàm ở rule_baseline.py. Một dòng được sửa ở commit ceb1a92 rồi chạy lại đúng lệnh cũ để làm phần còn thiếu; phần của chatbot không chạy lại và cấu hình vẫn trùng bản khóa. Đây là thay đổi code duy nhất sau khi khóa, ghi ở mục 18 của eval/lockTestV2.json.",
    "Tiêu chí 8 chưa thử trên máy thật, độ trễ đầu cuối khi máy rảnh cũng chưa đo: hai việc này nằm ngoài danh sách đã chốt lúc 04:14. Cổng 8002 đã chuyển sang bản v2 lúc 19:37 ngày 24/12, nhưng chủ dự án đã yêu cầu dừng các bài test nên hai việc này không chạy.",
    "Tiêu chí 1 là số đo ghép: hai lượt quét đủ 382 học bổng chạy trên bản dữ liệu dựng lúc 04:38; sau khi sửa 2 ghi chú chỉ đo lại 2 học bổng đó (4 câu) trên bản 05:14, không quét lại cả 382 câu. Code trả lời và 380 dòng dữ liệu còn lại giống hệt nhau ở hai bản. Vì câu sai của Mitsubishi UFJ thuộc lượt quét đầu nên cờ passed của script ở lượt quét hạn vẫn là False.",
@@ -660,7 +660,7 @@
    "32 học bổng chỉ có nguồn là trang tổng hợp nên câu trả lời không kèm link trang chính thức.",
    "Đoạn trích chữ cào của các lượt đo cũ đã gỡ khỏi nhánh trên GitHub (commit cd6040b) nhưng vẫn còn trong lịch sử git của fork công khai. Muốn xóa hẳn phải viết lại lịch sử, việc này chờ chủ dự án quyết định.",
    "Buổi dùng thử với 5 tới 8 sinh viên đang bị chặn: chưa có xác nhận đã thu hồi khóa Supabase (docs/pendingWork.md mục 1b).",
-   "Fine-tune (LoRA viết lại câu hỏi) do chủ dự án hoặc nhóm làm. Nhánh feat/loraRewrite có code, notebook và script đo, còn 4 lỗi đã biết phải sửa trước khi huấn luyện: kiểm trùng thiếu bộ testV2, prompt lúc huấn luyện khác prompt lúc đo, trang duyệt làm mất câu chưa bấm, và chưa có dữ liệu huấn luyện."
+   "Fine-tune (LoRA viết lại câu hỏi) do nhóm tự chạy. Số liệu và ảnh của lượt đó nằm ở file riêng phases/phan5Lora.docx, biên bản này không chép lại."
   ]
  },
  "after": {

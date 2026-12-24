@@ -200,10 +200,46 @@ LATENCY_TABLE = [
 
 PENDING = [
     ("Mục", "Tình trạng", "Khi chạy sẽ ghi"),
-    ("Grafana: độ trễ từng bước, chữ đầu", "Đã viết cấu hình và dashboard (61a27af, 96663c6). Chưa bật, chưa có ảnh",
-     "p50, p95 từng bước; ảnh dashboard"),
-    ("Grafana: token, số lần gọi tool", "Như trên", "Token vào / ra mỗi lượt và theo ngày; số lần gọi SQL và RAG"),
-    ("Grafana: so A/B hai phiên bản", "Như trên", "Độ trễ theo variant, cùng loại câu"),
+    ("Giao diện chat có số đo", "Đang làm, chưa có ảnh và số. Khung ghi chú ở mục J",
+     "Chữ đầu, tổng thời gian, token, chi phí, số lần gọi tool của từng lượt; ảnh màn hình"),
+    ("4 dashboard Grafana", "Đã viết cấu hình (61a27af, 96663c6), chưa bật, chưa có ảnh. Khung ghi chú ở mục K",
+     "p50, p95 từng bước; token và chi phí; số lần gọi tool; so A/B; ảnh từng dashboard"),
+]
+
+TURN_METRICS = [
+    ("Số đo", "Cột trong turn_metrics", "Ý nghĩa"),
+    ("Chữ đầu", "latency_ms.firstToken", "Từ lúc nhận câu hỏi tới chữ đầu tiên của câu trả lời"),
+    ("Tổng thời gian", "latency_ms.total", "Từ lúc nhận câu hỏi tới khi trả lời xong"),
+    ("Thời gian từng bước", "latency_ms: understand, sql, rag, rerank, generate", "Biết lượt chậm ở bước nào"),
+    ("Token vào / ra", "tokens_in, tokens_out", "Lượng chữ gửi tới model và model viết ra"),
+    ("Chi phí", "cost_usd", "Tính từ bảng giá của model, đơn vị USD"),
+    ("Số lần gọi tool", "tool_calls", "Số lần tra bảng (SQL) và tìm tài liệu (RAG)"),
+    ("Kết quả lượt", "outcome", "Trả lời được, không có đáp án, ngoài phạm vi hay lỗi"),
+]
+
+# (tiêu đề, tên file trong images/ hoặc None khi chưa có ảnh, ghi chú theo NOTE_FIELDS; {} = khung trống)
+CHAT_UI_FIGURES = [
+    ("Ảnh 1. Một lượt hỏi danh sách học bổng (nhánh SQL), có số đo", None, {}),
+    ("Ảnh 2. Một lượt hỏi cần tra tài liệu (nhánh RAG), có nguồn và số đo", None, {}),
+]
+
+GRAFANA_SETUP = [
+    ("Nguồn số", "Bảng turn_metrics và index_runs trên Postgres local của chatbot; không có nội dung câu hỏi hay mã người dùng"),
+    ("Quyền đọc", "Role grafana_reader, chỉ SELECT (migration 003)"),
+    ("Cấu hình hiện có", "chatbot/grafana/dashboards/chatbot.json: một dashboard 25 panel, tự làm mới mỗi phút, lọc theo variant"),
+    ("Cách bật", "docker compose với docker-compose.grafana.yml và profile grafana; chỉ nghe 127.0.0.1:3000, giới hạn 200 MB RAM"),
+    ("Cần làm trước khi chụp", "Chỉnh đồng hồ của Postgres trong Docker: đo lúc 19:40 ngày 24/12 chậm khoảng 13 giờ, nên trục thời gian bị lệch"),
+]
+
+# (tiêu đề, panel đã có trong chatbot.json, tên file ảnh hoặc None, ghi chú)
+GRAFANA_DASHBOARDS = [
+    ("Dashboard 1. Độ trễ", "Chữ đầu p50, p95 · Tổng p95 · Độ trễ từng node p50, p95 · Chữ đầu và tổng theo thời gian", None, {}),
+    ("Dashboard 2. Token và chi phí", ("Token vào / ra trung bình mỗi lượt · Token theo ngày · Chi phí LLM · "
+     "Chi phí trung bình mỗi lượt · Chi phí theo ngày"), None, {}),
+    ("Dashboard 3. Số lần gọi tool và kết quả lượt", ("Số lần gọi tool mỗi lượt · Phân bố số lần gọi tool · Tỷ lệ intent · "
+     "Tỷ lệ và loại lượt trượt · Lượt lỗi · Lần bị 429"), None, {}),
+    ("Dashboard 4. So A/B hai phiên bản", ("Tổng p95 theo variant · Bảng so sánh A/B theo variant. "
+     "Chỉ hiện khi khoảng thời gian có từ 2 variant trở lên"), None, {}),
 ]
 
 
@@ -427,7 +463,7 @@ def summary_rows(numbers: dict) -> list[tuple]:
         ("Độ trễ truy xuất, có giữ ấm model", "Nghỉ 4 phút: p50 1,2 s, lớn nhất 3,1 s (10 lượt)", "Đo khi máy swap"),
         ("Faithfulness, từ chối, độ trễ cả hệ thống", faithful, "Đã đo" if finished else "Chưa chạy"),
         ("Test (96 câu, chạy một lần)", test_line(numbers["test"]), "Đã đo" if numbers["test"] else "Chưa chạy"),
-        ("Training LoRA", "Chưa có số", "Chưa chạy"),
+        ("Training LoRA", "Nhóm tự chạy trên Colab. Số liệu và ảnh: phases/phan5Lora.docx", "Xem file riêng"),
     ]
 
 
@@ -566,11 +602,35 @@ def extraction(doc):
     noted_figures(doc, ENRICH_EVIDENCE)
 
 
+def noted_figure(doc, title: str, image: str | None, note: dict):
+    if image:
+        figure(doc, HERE / "images" / image, title, 15.0)
+    else:
+        doc.add_paragraph("Chưa có ảnh.").paragraph_format.keep_with_next = True
+    key_value_table(doc, note_rows(note))
+
+
 def noted_figures(doc, items: list[tuple]):
     for title, image, note in items:
         doc.add_heading(title, 2)
-        figure(doc, HERE / "images" / image, title, 15.0)
-        key_value_table(doc, note_rows(note))
+        noted_figure(doc, title, image, note)
+
+
+def chat_ui(doc):
+    doc.add_paragraph("Phần hiện số đo trên trang chat đang được làm. Chatbot đã lưu sẵn các số dưới đây cho mỗi lượt; "
+                      "ảnh và số của từng lượt điền vào khung khi giao diện chạy được. Ảnh giao diện chat trước khi có số đo ở mục G.")
+    grid_table(doc, TURN_METRICS, (3.6, 6.2, 7.2))
+    noted_figures(doc, CHAT_UI_FIGURES)
+
+
+def grafana(doc):
+    doc.add_paragraph("Bốn dashboard đang được dựng từ các panel đã viết. Chưa bật Grafana nên chưa có ảnh và chưa có số; "
+                      "các khung ghi chú để trống tới khi chụp.")
+    key_value_table(doc, GRAFANA_SETUP)
+    for title, panels, image, note in GRAFANA_DASHBOARDS:
+        doc.add_heading(title, 2)
+        doc.add_paragraph(f"Panel: {panels}.").paragraph_format.keep_with_next = True
+        noted_figure(doc, title, image, note)
 
 
 def connection_checks(doc):
@@ -634,6 +694,12 @@ def build() -> Path:
 
     doc.add_heading("I. Trích dữ liệu làm giàu (bản thử)", 1)
     extraction(doc)
+
+    doc.add_heading("J. Giao diện chat có số đo", 1)
+    chat_ui(doc)
+
+    doc.add_heading("K. Bốn dashboard Grafana", 1)
+    grafana(doc)
     return save(doc, OUT)
 
 
