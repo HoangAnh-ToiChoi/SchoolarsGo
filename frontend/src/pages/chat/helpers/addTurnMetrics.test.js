@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { addTurnMetrics } from '~/pages/chat/helpers/addTurnMetrics';
 
-const METRICS = { mode: 'ai', reason: null, serverMs: 3120, basicMs: null, chatbot: null };
+const METRICS = { mode: 'ai', reason: null, serverMs: 3120, basicMs: null, sources: 2, chatbot: null };
 const CLIENT_MS = { firstToken: 2950.5, total: 3180 };
 
 function toDraft(extra) {

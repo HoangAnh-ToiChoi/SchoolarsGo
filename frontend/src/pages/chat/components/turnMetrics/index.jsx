@@ -19,12 +19,13 @@ function MetricGroup({ group }) {
           </div>
         ))}
       </dl>
+      {group.note && <p className="mt-1 break-words text-fg-muted">{group.note}</p>}
     </div>
   );
 }
 
 /**
- * Số đo của một lượt đã xong, gập sẵn dưới câu trả lời; mở ra thấy từng nhóm kèm tên lớp đã đo.
+ * Số đo của một lượt đã xong, gập sẵn dưới câu trả lời; mở ra thấy từng nhóm kèm tên lớp đã đo, có nhóm thêm một dòng ghi chú cách đọc số.
  * Lượt không có số đo (tin cũ, sau khi tải lại trang, bản demo, server bản cũ) thì không hiện gì.
  */
 export default function TurnMetrics({ metrics }) {
