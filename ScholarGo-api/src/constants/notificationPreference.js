@@ -1,7 +1,7 @@
-// Kênh của từng loại thông báo (bảng notification_preferences, migration 033; docs/notifications/spec.md)
+// Kênh của từng loại thông báo (bảng notification_preferences, migration 034; docs/notifications/spec.md)
 
-// instant: chuông + mail ngay · digest: chuông + gom vào mail thứ Hai · bell: chỉ chuông · off: không tạo thông báo
-const NOTIFICATION_CHANNEL = Object.freeze({ INSTANT: 'instant', DIGEST: 'digest', BELL: 'bell', OFF: 'off' });
+// instant: chuông + mail · bell: chỉ chuông · off: không tạo thông báo
+const NOTIFICATION_CHANNEL = Object.freeze({ INSTANT: 'instant', BELL: 'bell', OFF: 'off' });
 const NOTIFICATION_CHANNELS = Object.freeze(Object.values(NOTIFICATION_CHANNEL));
 
 // Bốn loại thông báo, cũng là tên cột trong notification_preferences
@@ -11,9 +11,9 @@ const NOTIFICATION_KINDS = Object.freeze(Object.values(NOTIFICATION_KIND));
 // Người chưa có dòng trong bảng dùng mặc định này (trùng DEFAULT của bảng). Hợp hồ sơ tắt sẵn: cần tự bật + đồng ý AI
 const DEFAULT_PREFERENCES = Object.freeze({
   deadline: NOTIFICATION_CHANNEL.INSTANT,
-  filter: NOTIFICATION_CHANNEL.DIGEST,
+  filter: NOTIFICATION_CHANNEL.INSTANT,
   profile: NOTIFICATION_CHANNEL.OFF,
-  interest: NOTIFICATION_CHANNEL.DIGEST,
+  interest: NOTIFICATION_CHANNEL.INSTANT,
 });
 
 const PREFERENCE_COLUMNS = 'user_id, deadline, filter, profile, interest';

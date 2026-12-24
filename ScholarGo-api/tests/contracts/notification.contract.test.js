@@ -6,16 +6,17 @@ import { createReminderWorld } from './helpers/reminderWorld.js';
 import { NEW_MATCH_LIMIT } from '~/constants/notification.js';
 import { vnToday, addDays, toVnDate, daysBetween, milestoneFor } from '~/utils/deadline.js';
 
-const modelRef = mockService(srcUrl('models/notification.model.js'));
-// Kênh thông báo mặc định (nhắc hạn bật) và không gửi mail: test riêng ở notificationPreference / notificationDelivery
-const preferenceRef = mockService(srcUrl('services/notificationPreference.service.js'));
-const deliveryRef = mockService(srcUrl('services/notificationDelivery.service.js'));
+const modelRef = mockService(srcUrl('models/notification/notification.model.js'));
+// Kênh mặc định (nhắc hạn bật); mail giả ghi lại những gì được xếp và đánh dấu đã gửi như bản thật
+const preferenceRef = mockService(srcUrl('services/notification/preference.service.js'));
+const mailRef = mockService(srcUrl('services/notification/mail.service.js'));
 preferenceRef.current = {
   dropMuted: async (rows) => rows,
-  channelsFor: async (userIds) => new Map(userIds.map((id) => [id, { deadline: 'instant', filter: 'digest', profile: 'off', interest: 'digest' }])),
+  channelsFor: async (userIds) => new Map(userIds.map((id) => [id, { deadline: 'instant', filter: 'instant', profile: 'off', interest: 'instant' }])),
 };
-deliveryRef.current = { dispatch: async () => ({ instant: 0 }) };
-const { default: notificationService } = await import('~/services/notification.service.js');
+mailRef.current = { queue: async () => 0 };
+const { default: notificationService } = await import('~/services/notification/notification.service.js');
+const { default: deadlineReminderService } = await import('~/services/notification/deadlineReminder.service.js');
 
 // Model giả chạy trên thế giới trong bộ nhớ; `rows` là thông báo có sẵn, `seedDeadline` thêm cả lý do nhắc (đã lưu)
 const fakeRepo = ({ rows = [] } = {}) => {
@@ -59,8 +60,8 @@ test('milestoneFor picks the nearest reminder at or after the days left', () => 
   assert.equal(milestoneFor(0), 1);
   assert.equal(milestoneFor(1), 1);
   assert.equal(milestoneFor(5), 7);
-  assert.equal(milestoneFor(14), 14);
-  assert.equal(milestoneFor(15), null);
+  assert.equal(milestoneFor(7), 7);
+  assert.equal(milestoneFor(8), null);
   assert.equal(milestoneFor(-1), null);
 });
 
@@ -70,31 +71,32 @@ test('vnToday uses Vietnam time, not UTC', () => {
   assert.equal(daysBetween('2026-11-10', '2026-11-15T00:00:00'), 5);
 });
 
-test('generateDeadlineReminders: nháp thắng mục đã lưu, ghi kèm ngày hạn', async () => {
+test('job nhắc hạn: nháp thắng mục đã lưu, ghi kèm ngày hạn', async () => {
   const repo = fakeRepo();
   repo.world.scholarships.set('s1', { id: 's1', deadline: '2026-11-15T00:00:00', is_active: true });
-  repo.world.scholarships.set('s2', { id: 's2', deadline: '2026-11-19T00:00:00', is_active: true });
-  repo.world.saved.push({ user_id: 'u1', scholarship_id: 's1' }, { user_id: 'u1', scholarship_id: 's2' });
+  repo.world.scholarships.set('s2', { id: 's2', deadline: '2026-11-11T00:00:00', is_active: true });
+  repo.world.scholarships.set('s3', { id: 's3', deadline: '2026-11-18T00:00:00', is_active: true });
+  repo.world.saved.push({ user_id: 'u1', scholarship_id: 's1' }, { user_id: 'u1', scholarship_id: 's2' }, { user_id: 'u1', scholarship_id: 's3' });
   repo.world.applications.push({ id: 'a1', user_id: 'u1', scholarship_id: 's1', status: 'draft' });
   modelRef.current = repo;
-  await notificationService.generateDeadlineReminders({ now: NOW });
+  await deadlineReminderService.run({ now: NOW });
 
   const inserted = repo.world.notifications.map((r) => [r.scholarship_id, r.application_id, r.milestone, r.deadline_day]);
-  assert.deepEqual(inserted.sort(), [['s1', 'a1', 7, '2026-11-15'], ['s2', null, 14, '2026-11-19']]);
+  assert.deepEqual(inserted.sort(), [['s1', 'a1', 7, '2026-11-15'], ['s2', null, 1, '2026-11-11']], 'còn 8 ngày (s3) thì chưa nhắc');
   assert.ok(repo.world.notifications.every((r) => r.type === 'deadline'));
 });
 
 test('getAll giữ mốc mới nhất mỗi học bổng, kèm days_left và slug', async () => {
-  const future = `${addDays(vnToday(NOW), 5)}T00:00:00`;
+  const future = `${addDays(vnToday(NOW), 1)}T00:00:00`;
   const scholarship = { id: 's1', slug: 'a', title: 'A', provider: 'P', deadline: future };
   const repo = fakeRepo();
-  seedDeadline(repo, 'u1', { id: 'n-1', scholarship, milestone: 14, created_at: '2026-11-01T00:00:00Z', read_at: '2026-11-02T00:00:00Z' });
-  repo.world.notifications.push({ ...repo.world.notifications[0], id: 'n-2', milestone: 7, read_at: null, created_at: '2026-11-08T00:00:00Z' });
+  seedDeadline(repo, 'u1', { id: 'n-1', scholarship, milestone: 7, created_at: '2026-11-01T00:00:00Z', read_at: '2026-11-02T00:00:00Z' });
+  repo.world.notifications.push({ ...repo.world.notifications[0], id: 'n-2', milestone: 1, read_at: null, created_at: '2026-11-08T00:00:00Z' });
   modelRef.current = repo;
   const { data, unread } = await notificationService.getAll('u1', { now: NOW });
 
   assert.deepEqual(data.map((n) => n.id), ['n-2']);
-  assert.equal(data[0].days_left, 5);
+  assert.equal(data[0].days_left, 1);
   assert.equal(data[0].scholarship.slug, 'a');
   assert.equal(unread, 1);
 });
@@ -116,12 +118,12 @@ test('getAll bỏ nhắc hạn của học bổng admin đã tắt', async () =>
   assert.deepEqual(data.map((n) => n.id), ['n2']);
 });
 
-test('refreshUserReminders: lỗi DB chỉ ghi log, không ném', async () => {
+test('refreshForUser: lỗi DB chỉ ghi log, không ném', async () => {
   modelRef.current = { ...fakeRepo(), findSavedDueBetween: async () => { throw new Error('db down'); } };
   const warn = console.warn;
   console.warn = () => {};
   try {
-    await assert.doesNotReject(notificationService.refreshUserReminders('u1'));
+    await assert.doesNotReject(deadlineReminderService.refreshForUser('u1'));
   } finally {
     console.warn = warn;
   }

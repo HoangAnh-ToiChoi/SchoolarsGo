@@ -8,7 +8,7 @@ import { LEGACY_NO_AUDIENCE_UNTIL_MS } from '~/constants/auth.js';
 
 const modelRef = mockService(srcUrl('channels/models/channel.model.js'));
 const { default: ticketService } = await import('~/channels/services/ticket.service.js');
-const { default: tokenService } = await import('~/services/token.service.js');
+const { default: tokenService } = await import('~/services/auth/token.service.js');
 
 const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 const pem = privateKey.export({ type: 'pkcs8', format: 'pem' });

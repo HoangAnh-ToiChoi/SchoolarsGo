@@ -8,12 +8,12 @@ import {
   isSameCountry,
   toCountryValue,
   toCoverageValue,
-} from '~/utils/scholarshipVocabulary.js';
-import { applyScholarshipFilters } from '~/utils/scholarshipFilter.js';
-import { parseSearch } from '~/utils/scholarshipSearch.js';
+} from '~/utils/scholarship/scholarshipVocabulary.js';
+import { applyScholarshipFilters } from '~/utils/scholarship/scholarshipFilter.js';
+import { parseSearch } from '~/utils/scholarship/scholarshipSearch.js';
 import { COVERAGES } from '~/constants/scholarshipVocabulary.js';
 import { addDays, vnToday } from '~/utils/deadline.js';
-import recommendMatchService from '~/services/recommendMatch.service.js';
+import recommendMatchService from '~/services/recommend/recommendMatch.service.js';
 
 test('nước: mọi cách viết (Anh, Việt, viết tắt, hoa thường, dấu chấm) → tên chuẩn lưu trong DB', () => {
   const table = {

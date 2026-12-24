@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 
 // Service gọi model đã import nên giả lập cả hai model trước khi nạp service
-const scholarshipModelRef = mockService(srcUrl('models/scholarship.model.js'));
-const profileModelRef = mockService(srcUrl('models/profile.model.js'));
-const { default: eligibilityService } = await import('~/services/eligibility.service.js');
+const scholarshipModelRef = mockService(srcUrl('models/scholarship/scholarship.model.js'));
+const profileModelRef = mockService(srcUrl('models/profile/profile.model.js'));
+const { default: eligibilityService } = await import('~/services/eligibility/eligibility.service.js');
 
 const TODAY = '2026-12-01';
 

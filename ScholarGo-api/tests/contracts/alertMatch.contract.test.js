@@ -2,26 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
-import { ALERT_ID_CHUNK, ALERT_INSERT_CHUNK, ALERT_WEEKLY_LIMIT } from '~/constants/alert.js';
-import { NOTIFICATION_TYPE } from '~/constants/notification.js';
-import { NOTIFY_WEEKLY_BUDGET } from '~/constants/notificationPipeline.js';
-import { MATCH_LEVEL } from '~/constants/profileMatch.js';
+import { ALERT_ID_CHUNK } from '~/constants/alert.js';
+import { MATCH_LEVEL, NOTIFY_WEEKLY_BUDGET } from '~/constants/notificationMatching.js';
+import { NOTIFICATION_INSERT_CHUNK, NOTIFICATION_TYPE } from '~/constants/notification.js';
 
 // Giả lập ba model TRƯỚC khi nạp service
-const alertRef = mockService(srcUrl('models/alert.model.js'));
-const matchRef = mockService(srcUrl('models/alertMatch.model.js'));
-const notificationRef = mockService(srcUrl('models/notification.model.js'));
-// Mức 2, 3 và giao mail thuộc test riêng: ở đây tắt hẳn để chỉ xét mức 1 qua đúng luồng thật (notificationPipeline)
-const profileRef = mockService(srcUrl('services/profileMatch.service.js'));
-const interestRef = mockService(srcUrl('services/interestMatch.service.js'));
-const deliveryRef = mockService(srcUrl('services/notificationDelivery.service.js'));
-const preferenceRef = mockService(srcUrl('services/notificationPreference.service.js'));
-const { default: notificationPipelineService } = await import('~/services/notificationPipeline.service.js');
+const alertRef = mockService(srcUrl('models/alert/alert.model.js'));
+const matchRef = mockService(srcUrl('models/notification/match.model.js'));
+const notificationRef = mockService(srcUrl('models/notification/notification.model.js'));
+// Mức 2 và mail thuộc test riêng: ở đây tắt hẳn để chỉ xét mức 1 (services/notification/filterMatch.service.js) qua lượt Chủ nhật thật
+const profileRef = mockService(srcUrl('services/notification/profileMatch.service.js'));
+const mailRef = mockService(srcUrl('services/notification/mail.service.js'));
+const preferenceRef = mockService(srcUrl('services/notification/preference.service.js'));
+const { default: newScholarshipService } = await import('~/services/notification/newScholarship.service.js');
 
-// Lượt theo lịch của luồng thông báo, rút về số liệu mức 1 mà các test dưới đây kiểm
+// Lượt Chủ nhật, rút về số liệu mức 1 mà các test dưới đây kiểm
 const alertMatchService = {
   async notifyNewScholarships({ now }) {
-    const result = await notificationPipelineService.runScheduled({ now });
+    const result = await newScholarshipService.run(now);
     return { checked: result.checked, notified: result.filter };
   },
 };
@@ -50,22 +48,21 @@ const setupWorld = ({ scholarships, alerts, matches = () => true, sent = [] }) =
     failMarkOnce: false,
   };
   alertRef.current = { findEnabled: async () => alerts };
-  profileRef.current = { collect: async () => [] };
-  interestRef.current = { collect: async () => [] };
-  deliveryRef.current = { dispatch: async () => ({ instant: 0 }) };
+  profileRef.current = { find: async () => ({ rows: [], aiFailed: false }) };
+  mailRef.current = { queue: async () => 0 };
   preferenceRef.current = { dropMuted: async (rows) => rows };
   matchRef.current = {
-    findUncheckedByRank: async () => scholarships.filter((s) => !world.checked.has(s.id)),
+    findUnchecked: async () => scholarships.filter((s) => !world.checked.has(s.id)),
     findMatchingIds: async (filters, ids) => {
       world.matchCalls.push({ filters, ids });
       return ids.filter((id) => matches(filters, id));
     },
-    findUsedQuotaSince: async (since) => {
+    findUsedSince: async (since) => {
       world.sinceCalls.push(since);
       const from = Date.parse(since);
       // Dòng không ghi created_at coi như vừa tạo
       const recent = world.notifications.filter((n) => !n.created_at || Date.parse(n.created_at) >= from);
-      return recent.map((n) => ({ alert_filters: alerts.find((a) => a.id === n.alert_id)?.filters, ...n }));
+      return recent.map((n) => ({ match_level: MATCH_LEVEL.FILTER, ...n }));
     },
     findNotifiedPairs: async (ids) => world.notifications.filter((n) => ids.includes(n.scholarship_id)),
     markChecked: async (ids, at) => {
@@ -92,12 +89,6 @@ const setupWorld = ({ scholarships, alerts, matches = () => true, sent = [] }) =
         inserted.push(row);
       }
       return inserted;
-    },
-    // Ngân sách chung mỗi người mỗi tuần (mọi mức)
-    findNewMatchUsersSince: async (since, userIds) => {
-      const from = Date.parse(since);
-      const recent = world.notifications.filter((n) => !n.created_at || Date.parse(n.created_at) >= from);
-      return recent.filter((n) => userIds.includes(n.user_id)).map((n) => ({ user_id: n.user_id }));
     },
   };
   return world;
@@ -172,13 +163,13 @@ test('học bổng đã báo cho người này trong tuần thì không báo l�
   assert.deepEqual(pairs(insertedRows(world)), ['A:s2']);
 });
 
-test('tối đa 10 mỗi theo dõi mỗi tuần: lấy theo thứ tự findUncheckedByRank, phần dư bỏ nhưng vẫn đánh dấu đã xét', async () => {
+test('tối đa 10 mỗi người mỗi tuần: lấy theo thứ tự findUnchecked, phần dư bỏ nhưng vẫn đánh dấu đã xét', async () => {
   const world = setupWorld({ scholarships: makeScholarships(13), alerts: [makeAlert('A', 'u1', { country: 'Japan' })] });
   const result = await alertMatchService.notifyNewScholarships({ now: NOW });
-  const expected = Array.from({ length: ALERT_WEEKLY_LIMIT }, (_, i) => `A:s${i + 1}`);
+  const expected = Array.from({ length: NOTIFY_WEEKLY_BUDGET }, (_, i) => `A:s${i + 1}`);
   assert.deepEqual(pairs(insertedRows(world)), expected);
   assert.equal(result.checked, 13);
-  assert.equal(result.notified, ALERT_WEEKLY_LIMIT);
+  assert.equal(result.notified, NOTIFY_WEEKLY_BUDGET);
   assert.equal(world.checked.size, 13);
 });
 
@@ -189,26 +180,25 @@ test('lượt đã dùng trong tuần được trừ: đã báo 8 thì chỉ cò
   assert.deepEqual(pairs(insertedRows(world)), ['A:s1', 'A:s2']);
 });
 
-test('giới hạn tính riêng từng theo dõi: theo dõi của người khác không bị trừ lượt', async () => {
+test('giới hạn tính riêng từng người', async () => {
   const world = setupWorld({
     scholarships: makeScholarships(12),
     alerts: [makeAlert('A', 'u1', { country: 'Japan' }), makeAlert('B', 'u2', { country: 'Japan' })],
   });
   await alertMatchService.notifyNewScholarships({ now: NOW });
   const rows = insertedRows(world);
-  assert.equal(rows.filter((r) => r.alert_id === 'A').length, ALERT_WEEKLY_LIMIT);
-  assert.equal(rows.filter((r) => r.alert_id === 'B').length, ALERT_WEEKLY_LIMIT);
+  assert.equal(rows.filter((r) => r.alert_id === 'A').length, NOTIFY_WEEKLY_BUDGET);
+  assert.equal(rows.filter((r) => r.alert_id === 'B').length, NOTIFY_WEEKLY_BUDGET);
 });
 
-test('hết lượt theo dõi A thì B nhận phần còn lại, nhưng cả người không vượt ngân sách chung mỗi tuần', async () => {
+test('một người có hai theo dõi cùng khớp vẫn chỉ nhận tối đa 10 mỗi tuần, phần dư đếm vào cut', async () => {
   const world = setupWorld({
-    scholarships: makeScholarships(ALERT_WEEKLY_LIMIT + 2),
+    scholarships: makeScholarships(NOTIFY_WEEKLY_BUDGET + 2),
     alerts: [makeAlert('A', 'u1', { country: 'Japan' }), makeAlert('B', 'u1', { degree: 'Master' })],
   });
-  const result = await notificationPipelineService.runScheduled({ now: NOW });
-  const rows = insertedRows(world);
-  assert.equal(rows.length, NOTIFY_WEEKLY_BUDGET, 'một người tối đa NOTIFY_WEEKLY_BUDGET thông báo học bổng mới mỗi tuần');
-  assert.equal(result.budgetCut, ALERT_WEEKLY_LIMIT + 2 - NOTIFY_WEEKLY_BUDGET);
+  const result = await newScholarshipService.run(NOW);
+  assert.equal(insertedRows(world).length, NOTIFY_WEEKLY_BUDGET);
+  assert.equal(result.cut, 2);
 });
 
 test('truy vấn số đã báo tính từ 0h thứ Hai giờ VN của tuần hiện tại', async () => {
@@ -265,11 +255,11 @@ test('sập sau khi ghi, trước khi đánh dấu: chạy lại không báo tr�
   const world = setupWorld({ scholarships: makeScholarships(12), alerts: [makeAlert('A', 'u1', { country: 'Japan' })] });
   world.failMarkOnce = true;
   await assert.rejects(alertMatchService.notifyNewScholarships({ now: NOW }), /mark failed/);
-  assert.equal(world.notifications.length, ALERT_WEEKLY_LIMIT);
+  assert.equal(world.notifications.length, NOTIFY_WEEKLY_BUDGET);
 
   const second = await alertMatchService.notifyNewScholarships({ now: NOW });
   assert.equal(second.notified, 0, 'học bổng đã báo hoặc hết lượt thì lượt sau không báo thêm');
-  assert.equal(world.notifications.length, ALERT_WEEKLY_LIMIT);
+  assert.equal(world.notifications.length, NOTIFY_WEEKLY_BUDGET);
   assert.equal(world.checked.size, 12);
 });
 
@@ -303,50 +293,22 @@ test('id học bổng được chia lô khi hỏi bộ lọc, và mỗi lô khô
   assert.ok(world.markCalls.every((call) => call.ids.length <= ALERT_ID_CHUNK));
 });
 
-test('ghi thông báo chia lô tối đa ALERT_INSERT_CHUNK dòng', async () => {
-  const alerts = Array.from({ length: ALERT_INSERT_CHUNK + 20 }, (_, i) => makeAlert(`A${i}`, `u${i}`, { country: 'Japan' }));
+test('ghi thông báo chia lô tối đa NOTIFICATION_INSERT_CHUNK dòng', async () => {
+  const alerts = Array.from({ length: NOTIFICATION_INSERT_CHUNK + 20 }, (_, i) => makeAlert(`A${i}`, `u${i}`, { country: 'Japan' }));
   const world = setupWorld({ scholarships: makeScholarships(1), alerts });
   const result = await alertMatchService.notifyNewScholarships({ now: NOW });
-  assert.equal(result.notified, ALERT_INSERT_CHUNK + 20);
-  assert.deepEqual(world.insertCalls.map((rows) => rows.length), [ALERT_INSERT_CHUNK, 20]);
-});
-
-test('gọi chồng chỉ chạy một lượt, hai lời gọi nhận cùng kết quả', async () => {
-  let unchecked = 0;
-  const world = setupWorld({ scholarships: makeScholarships(2), alerts: [makeAlert('A', 'u1', { country: 'Japan' })] });
-  const original = matchRef.current.findUncheckedByRank;
-  matchRef.current.findUncheckedByRank = async () => {
-    unchecked += 1;
-    return original();
-  };
-  const [first, second] = await Promise.all([
-    alertMatchService.notifyNewScholarships({ now: NOW }),
-    alertMatchService.notifyNewScholarships({ now: NOW }),
-  ]);
-  assert.equal(unchecked, 1);
-  assert.deepEqual(first, second);
-  assert.equal(world.notifications.length, 2);
-});
-
-test('lượt lỗi không kẹt lượt sau: lần gọi kế tiếp chạy lại bình thường', async () => {
-  const world = setupWorld({ scholarships: makeScholarships(1), alerts: [makeAlert('A', 'u1', { country: 'Japan' })] });
-  world.failInsertOnce = true;
-  const overlapped = [alertMatchService.notifyNewScholarships({ now: NOW }), alertMatchService.notifyNewScholarships({ now: NOW })];
-  const results = await Promise.allSettled(overlapped);
-  assert.deepEqual(results.map((r) => r.status), ['rejected', 'rejected'], 'lời gọi chồng chia sẻ cùng lỗi');
-
-  const next = await alertMatchService.notifyNewScholarships({ now: NOW });
-  assert.deepEqual(next, { checked: 1, notified: 1 });
+  assert.equal(result.notified, NOTIFICATION_INSERT_CHUNK + 20);
+  assert.deepEqual(world.insertCalls.map((rows) => rows.length), [NOTIFICATION_INSERT_CHUNK, 20]);
 });
 
 test('lỗi đọc DB khi lấy học bổng chưa xét cũng không kẹt lượt sau', async () => {
   const world = setupWorld({ scholarships: makeScholarships(1), alerts: [] });
-  const original = matchRef.current.findUncheckedByRank;
-  matchRef.current.findUncheckedByRank = async () => {
+  const original = matchRef.current.findUnchecked;
+  matchRef.current.findUnchecked = async () => {
     throw new Error('db down');
   };
   await assert.rejects(alertMatchService.notifyNewScholarships({ now: NOW }), /db down/);
-  matchRef.current.findUncheckedByRank = original;
+  matchRef.current.findUnchecked = original;
   const next = await alertMatchService.notifyNewScholarships({ now: NOW });
   assert.equal(next.checked, 1);
   assert.equal(world.checked.size, 1);
@@ -436,23 +398,15 @@ for (const [name, errorInfo] of Object.entries(TEMPORARY_ERRORS)) {
   });
 }
 
-test('xóa rồi tạo lại cùng bộ lọc (khác thứ tự khóa) không được thêm lượt; bộ lọc khác và người khác không bị tính', async () => {
-  const sent = Array.from({ length: ALERT_WEEKLY_LIMIT }, (_, i) => (
-    { user_id: 'u1', scholarship_id: `old${i}`, alert_id: null, alert_filters: { degree: 'Master', country: 'Japan' } }
-  ));
+test('xóa rồi tạo lại cùng bộ lọc không được thêm lượt; người khác không bị tính', async () => {
+  const sent = Array.from({ length: NOTIFY_WEEKLY_BUDGET }, (_, i) => ({ user_id: 'u1', scholarship_id: `old${i}`, alert_id: null }));
   const world = setupWorld({
     scholarships: makeScholarships(1),
-    alerts: [
-      makeAlert('again', 'u1', { country: 'Japan', degree: 'Master' }),
-      makeAlert('other', 'u1', { country: 'Japan' }),
-      makeAlert('neighbor', 'u2', { country: 'Japan', degree: 'Master' }),
-    ],
+    alerts: [makeAlert('again', 'u1', { country: 'Japan' }), makeAlert('neighbor', 'u2', { country: 'Japan' })],
     sent,
   });
-  // Chỉ xét lượt theo từng bộ lọc: lịch sử tuần không tính vào ngân sách chung của người
-  notificationRef.current.findNewMatchUsersSince = async () => [];
   await alertMatchService.notifyNewScholarships({ now: NOW });
-  assert.deepEqual(pairs(insertedRows(world)), ['other:s1', 'neighbor:s1']);
+  assert.deepEqual(pairs(insertedRows(world)), ['neighbor:s1']);
 });
 
 test('lượt mọi bộ lọc lỗi không kẹt lượt sau: DB hồi lại thì báo đủ', async () => {
@@ -476,16 +430,54 @@ test('ALERT_ID_CHUNK là 50: học bổng chia lô 50 khi hỏi bộ lọc', asy
 
 test('sập trước khi đánh dấu, chạy lại sang tuần mới: cặp đã báo tuần trước không trừ lượt tuần này', async () => {
   const lastWeek = '2026-11-08T16:00:00+00:00'; // Chủ nhật 23h giờ VN
-  const sent = Array.from({ length: ALERT_WEEKLY_LIMIT }, (_, i) => (
+  const sent = Array.from({ length: NOTIFY_WEEKLY_BUDGET }, (_, i) => (
     { user_id: 'u1', scholarship_id: `s${i + 1}`, alert_id: 'A', created_at: lastWeek }
   ));
   const world = setupWorld({
-    scholarships: makeScholarships(ALERT_WEEKLY_LIMIT * 2, '2026-11-08T10:00:00'),
+    scholarships: makeScholarships(NOTIFY_WEEKLY_BUDGET * 2, '2026-11-08T10:00:00'),
     alerts: [makeAlert('A', 'u1', { country: 'Japan' })],
     sent,
   });
   const result = await alertMatchService.notifyNewScholarships({ now: NOW });
-  const expected = Array.from({ length: ALERT_WEEKLY_LIMIT }, (_, i) => `A:s${ALERT_WEEKLY_LIMIT + i + 1}`);
+  const expected = Array.from({ length: NOTIFY_WEEKLY_BUDGET }, (_, i) => `A:s${NOTIFY_WEEKLY_BUDGET + i + 1}`);
   assert.deepEqual(pairs(insertedRows(world)), expected);
-  assert.equal(result.notified, ALERT_WEEKLY_LIMIT);
+  assert.equal(result.notified, NOTIFY_WEEKLY_BUDGET);
+});
+
+// ---------- gộp mức 1 và mức 2 ----------
+
+const profileRow = (id) => ({ user_id: 'u1', type: 'new_match', scholarship_id: id, milestone: 0, match_level: MATCH_LEVEL.PROFILE, match_score: 0.8 });
+
+test('dính cả hai mức chỉ báo mức 1; hai mức vào chung một lần xếp mail', async () => {
+  const world = setupWorld({ scholarships: makeScholarships(2), alerts: [makeAlert('A', 'u1', { country: 'Japan' })], matches: (_, id) => id === 's1' });
+  const mailed = [];
+  mailRef.current = { queue: async (kind, rows) => { mailed.push({ kind, ids: rows.map((r) => `${r.match_level}:${r.scholarship_id}`) }); return 1; } };
+  // Bộ mức 2 thật bỏ các cặp có trong `notified`
+  profileRef.current = {
+    find: async (scholarships, now, { notified }) => {
+      const fresh = scholarships.filter((s) => !notified.has(`u1:${s.id}`));
+      return { rows: fresh.map((s) => profileRow(s.id)), aiFailed: false };
+    },
+  };
+  const result = await newScholarshipService.run(NOW);
+  assert.deepEqual(result, { checked: 2, filter: 1, profile: 1, mailed: 1, cut: 0, aiFailed: false });
+  assert.deepEqual(mailed, [{ kind: 'new_match', ids: ['1:s1', '2:s2'] }]);
+  assert.equal(world.notifications.length, 2);
+});
+
+test('đã tắt mức 1 thì học bổng khớp bộ lọc vẫn được xét ở mức 2', async () => {
+  setupWorld({ scholarships: makeScholarships(1), alerts: [makeAlert('A', 'u1', { country: 'Japan' })] });
+  preferenceRef.current = { dropMuted: async () => [] };
+  let seen = null;
+  profileRef.current = { find: async (scholarships, now, { notified }) => { seen = [...notified]; return { rows: [], aiFailed: false }; } };
+  await newScholarshipService.run(NOW);
+  assert.deepEqual(seen, []);
+});
+
+test('mức 2 ném lỗi: mức 1 vẫn báo, học bổng vẫn đánh dấu đã xét', async () => {
+  const world = setupWorld({ scholarships: makeScholarships(1), alerts: [makeAlert('A', 'u1', { country: 'Japan' })] });
+  profileRef.current = { find: async () => { throw new Error('db chậm'); } };
+  const result = await silenceWarn(() => newScholarshipService.run(NOW));
+  assert.equal(result.filter, 1);
+  assert.equal(world.checked.size, 1);
 });

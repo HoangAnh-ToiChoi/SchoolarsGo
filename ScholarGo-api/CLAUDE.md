@@ -20,15 +20,17 @@ Vi phạm ranh giới → sửa trước khi merge.
 ```
 ScholarGo-api/src/
   server.js app.js     mở cổng + bật cron · middleware chung (helmet, cors, cookie, rate limit) + gắn routes
-  routes/ controllers/ services/ models/   một file mỗi nhóm; routes/index.js tự nạp *.routes.js (saved.routes.js → /saved)
+  routes/ controllers/ services/ models/   thư mục con theo tính năng (routes/ để phẳng); routes/index.js tự nạp *.routes.js (saved.routes.js → /saved)
   middlewares/         auth (auth, optionalAuth), validate, upload, rateLimiter
-  jobs/                tự nạp hàm start*: nhắc hạn 7:00, báo học bổng mới phút 40 mỗi giờ, gửi hàng đợi mail mỗi phút, tóm tắt 8:00 thứ Hai, kéo học bổng CN 2:00, tắt học bổng quá hạn 3:00 (kéo tăng dần mỗi 2 giờ: .github/workflows/ingest.yml)
+  jobs/                tự nạp hàm start*: thông báo ở notificationJobs.js (nhắc hạn kiểm tra 2:00 và gửi mail 8:00 mỗi ngày, báo học bổng mới CN 8:00, mời quay lại 8:00 mỗi ngày, gửi hàng đợi mail mỗi phút), kéo học bổng CN 2:00, tắt học bổng quá hạn 3:00 (kéo tăng dần mỗi 2 giờ: .github/workflows/ingest.yml)
   ingestion/           module kéo học bổng, tự chứa (đọc index.js trước)
   channels/            vé Realtime riêng tư, tự chứa (index.js · services/ models/ constants/ riêng); BE chính chỉ gọi qua index.js, khối này không gọi ngược service BE chính
   configs/ validations/ utils/   CORS, DB, JWT, mail, Supabase · schema zod theo nghiệp vụ · hash, hàm thuần dùng chung
 ScholarGo-api/scripts/migrations/  000_baseline.sql + 00N_tenMigration.sql, đánh số tăng dần, chạy lại không lỗi; dựng DB = npm run migrate
 ScholarGo-api/tests/       contracts/ (test service) · ingestion/ (test module kéo học bổng)
 ```
+
+**File của một tính năng nằm trong thư mục con cùng tên** ở năm tầng `controllers/`, `services/`, `models/`, `validations/`, `utils/` (vd. `services/notification/mail.service.js`, `validations/saved/saved.validation.js`), kể cả khi mới có một file. File nhiều tính năng cùng dùng thì để ở gốc tầng (`utils/deadline.js`, `services/gemini.service.js`). `constants/` để phẳng, tên file mang tên tính năng (`notificationMail.js`). `routes/` và `jobs/` để phẳng vì được tự nạp theo tên file.
 
 Có sẵn, gọi lại thay vì chép:
 
@@ -37,7 +39,7 @@ Có sẵn, gọi lại thay vì chép:
 | Chia lô khi ghi / hỏi DB, gọi AI, gửi mail | `utils/chunk.js` |
 | Gộp lần gọi chồng nhau trong một tiến trình | `utils/singleFlight.js` |
 | Múi giờ VN, số ms một ngày · đặt lịch cron giờ VN | `constants/time.js` · `utils/scheduleVn.js` |
-| Học bổng còn mở, bộ lọc, thứ tự liên quan | `utils/scholarshipFilter.js` (`onlyOpen`, `applyScholarshipFilters`, `orderByRelevance`) |
+| Học bổng còn mở, bộ lọc, thứ tự liên quan | `utils/scholarship/scholarshipFilter.js` (`onlyOpen`, `applyScholarshipFilters`, `orderByRelevance`) |
 | Tham số, nạp env, rào `--allow-remote`, pool cho script chạy tay | `scripts/lib/cli.js`, `scripts/lib/db.js` |
 
 ### 4.3 Class: một bản dùng chung
@@ -46,10 +48,12 @@ Có sẵn, gọi lại thay vì chép:
 
 - Cuối file model / service / controller chỉ có `export default new SavedService();`.
 - **Cấm:** `const x = new X(); export default x;` · `export { Class }` · constructor nhận phụ thuộc.
-- Nơi dùng `import savedService from '~/services/saved.service.js'` rồi gọi thẳng. Service gọi model đã import; model gọi `getSupabase()` trong từng hàm. Không tham chiếu lại bản dùng chung.
+- Nơi dùng `import savedService from '~/services/saved/saved.service.js'` rồi gọi thẳng. Service gọi model đã import; model gọi `getSupabase()` trong từng hàm. Không tham chiếu lại bản dùng chung.
 - Hàm phụ chỉ file đó dùng (dựng prompt, quy đổi, kiểm tra…) viết thành method private `#tên` trong chính class và gọi bằng `this.#tên()`; hàm dùng ≥ 2 file thì tách ra `utils/`. `this` chỉ cho trạng thái riêng (cache, parser) và hàm private.
 - Bản dùng chung chạy lúc import nên `import 'dotenv/config'` là dòng đầu `app.js`, `server.js`.
 - Không event bus: cần gì thì gọi thẳng trong service.
+- **Thứ tự trong class:** method public ở trên, đọc từ trên xuống là hiểu luồng chính; method private `#tên` ở dưới, xếp theo thứ tự được gọi.
+- **Service viết đơn giản, ít gián tiếp:** một luồng nghiệp vụ là một service đọc một mạch, không thêm lớp trung gian chỉ để chuyển tiếp. Người viết phải giải thích được từng dòng khi vấn đáp.
 
 ### 4.4 ESM + Express 5
 

@@ -12,9 +12,10 @@ import {
   startServer,
   stopServer,
 } from './helpers/app.js';
-import notificationPipelineService from '~/services/notificationPipeline.service.js';
+import newScholarshipService from '~/services/notification/newScholarship.service.js';
 import { alert as alertErrors } from '~/constants/errors.js';
-import { ALERT_MAX_PER_USER, ALERT_WEEKLY_LIMIT } from '~/constants/alert.js';
+import { ALERT_MAX_PER_USER } from '~/constants/alert.js';
+import { NOTIFY_WEEKLY_BUDGET } from '~/constants/notificationMatching.js';
 
 let A;
 let B;
@@ -36,7 +37,7 @@ const newMatchRows = (userId, alertId) =>
 
 const sleepThenRun = async () => {
   await pause(30);
-  return notificationPipelineService.runScheduled();
+  return newScholarshipService.run();
 };
 
 before(async () => {
@@ -203,7 +204,7 @@ describe('IDOR giữa hai người dùng', () => {
   });
 });
 
-describe('Báo học bổng mới (luồng thông báo runScheduled trên DB thật)', () => {
+describe('Báo học bổng mới (lượt Chủ nhật newScholarship.run trên DB thật)', () => {
   it('học bổng khớp được báo đúng một lần; chạy lần hai không trùng; học bổng được đánh dấu đã xét', async () => {
     const user = await registerUser('notify');
     const country = uniqueCountry('notify');
@@ -213,14 +214,14 @@ describe('Báo học bổng mới (luồng thông báo runScheduled trên DB th�
     const matching = await createScholarship({ country });
     const other = await createScholarship({ country: uniqueCountry('other') });
 
-    const first = await notificationPipelineService.runScheduled();
+    const first = await newScholarshipService.run();
     assert.ok(first.checked >= 2);
     const rows = await newMatchRows(user.user.id, alertId);
     assert.deepEqual(rows.map((r) => r.scholarship_id), [matching.id]);
     const checked = await sql('SELECT id, alerts_checked_at FROM scholarships WHERE id = ANY($1)', [[matching.id, other.id]]);
     assert.ok(checked.every((s) => s.alerts_checked_at !== null));
 
-    await notificationPipelineService.runScheduled();
+    await newScholarshipService.run();
     const again = await newMatchRows(user.user.id, alertId);
     assert.equal(again.length, 1, 'chạy lại không báo trùng');
   });
@@ -234,7 +235,7 @@ describe('Báo học bổng mới (luồng thông báo runScheduled trên DB th�
       body: { title: `Admin thêm ${Date.now()}`, provider: 'P', country, degree: 'Master' },
     });
     assert.equal(created.status, 201, JSON.stringify(created.json));
-    await notificationPipelineService.runScheduled();
+    await newScholarshipService.run();
     const rows = await newMatchRows(user.user.id, followed.json.data.id);
     assert.deepEqual(rows.map((r) => r.scholarship_id), [created.json.data.id]);
   });
@@ -248,7 +249,7 @@ describe('Báo học bổng mới (luồng thông báo runScheduled trên DB th�
     await follow(u2, { country });
     await pause(30);
     const scholarship = await createScholarship({ country });
-    await notificationPipelineService.runScheduled();
+    await newScholarshipService.run();
     const got = await sql('SELECT user_id FROM notifications WHERE scholarship_id = $1 AND type = $2', [scholarship.id, 'new_match']);
     assert.deepEqual(got.map((r) => r.user_id).sort(), [u1.user.id, u2.user.id].sort());
     assert.ok(!got.some((r) => r.user_id === bystander.user.id));
@@ -261,22 +262,22 @@ describe('Báo học bổng mới (luồng thông báo runScheduled trên DB th�
     const late = await follow(user, { country, degree: 'Master' });
     await pause(30);
     const scholarship = await createScholarship({ country, degree: 'Master' });
-    await notificationPipelineService.runScheduled();
+    await newScholarshipService.run();
     const got = await sql('SELECT alert_id FROM notifications WHERE user_id = $1 AND scholarship_id = $2', [user.user.id, scholarship.id]);
     assert.deepEqual(got.map((r) => r.alert_id), [early.json.data.id]);
     assert.notEqual(early.json.data.id, late.json.data.id);
   });
 
-  it(`tối đa ${ALERT_WEEKLY_LIMIT} thông báo mỗi theo dõi mỗi tuần; phần dư vẫn được đánh dấu đã xét`, async () => {
+  it(`tối đa ${NOTIFY_WEEKLY_BUDGET} thông báo mỗi người mỗi tuần; phần dư vẫn được đánh dấu đã xét`, async () => {
     const user = await registerUser('weekly');
     const country = uniqueCountry('weekly');
     const followed = await follow(user, { country });
     await pause(30);
     const created = [];
-    for (let i = 0; i < ALERT_WEEKLY_LIMIT + 2; i += 1) created.push(await createScholarship({ country }));
-    await notificationPipelineService.runScheduled();
+    for (let i = 0; i < NOTIFY_WEEKLY_BUDGET + 2; i += 1) created.push(await createScholarship({ country }));
+    await newScholarshipService.run();
     const rows = await newMatchRows(user.user.id, followed.json.data.id);
-    assert.equal(rows.length, ALERT_WEEKLY_LIMIT);
+    assert.equal(rows.length, NOTIFY_WEEKLY_BUDGET);
     const unchecked = await sql('SELECT id FROM scholarships WHERE id = ANY($1) AND alerts_checked_at IS NULL', [created.map((s) => s.id)]);
     assert.equal(unchecked.length, 0);
   });
@@ -306,7 +307,7 @@ describe('Báo học bổng mới (luồng thông báo runScheduled trên DB th�
     await user.client.request('PATCH', `/api/alerts/${followed.json.data.id}`, { body: { enabled: false } });
     await pause(30);
     await createScholarship({ country });
-    await notificationPipelineService.runScheduled();
+    await newScholarshipService.run();
     const rows = await newMatchRows(user.user.id, followed.json.data.id);
     assert.equal(rows.length, 0);
   });
@@ -317,7 +318,7 @@ describe('Báo học bổng mới (luồng thông báo runScheduled trên DB th�
     const followed = await follow(user, { country });
     await pause(30);
     await createScholarship({ country, is_active: false });
-    await notificationPipelineService.runScheduled();
+    await newScholarshipService.run();
     const rows = await newMatchRows(user.user.id, followed.json.data.id);
     assert.equal(rows.length, 0);
   });
@@ -328,7 +329,7 @@ describe('Báo học bổng mới (luồng thông báo runScheduled trên DB th�
     const followed = await follow(user, { country });
     await pause(30);
     const scholarship = await createScholarship({ country });
-    await notificationPipelineService.runScheduled();
+    await newScholarshipService.run();
 
     const bell = await user.client.request('GET', '/api/notifications');
     assert.equal(bell.status, 200, JSON.stringify(bell.json));
@@ -355,7 +356,7 @@ describe('Báo học bổng mới (luồng thông báo runScheduled trên DB th�
     await pause(30);
     const toExpire = await createScholarship({ country });
     const toDisable = await createScholarship({ country });
-    await notificationPipelineService.runScheduled();
+    await newScholarshipService.run();
     await sql(`UPDATE scholarships SET deadline = now() - interval '3 days' WHERE id = $1`, [toExpire.id]);
     await sql('UPDATE scholarships SET is_active = false WHERE id = $1', [toDisable.id]);
     const bell = await user.client.request('GET', '/api/notifications');
@@ -367,17 +368,8 @@ describe('Báo học bổng mới (luồng thông báo runScheduled trên DB th�
   it('không có theo dõi nào vẫn đánh dấu học bổng mới là đã xét', async () => {
     const orphanCountry = uniqueCountry('nobody');
     const scholarship = await createScholarship({ country: orphanCountry });
-    await notificationPipelineService.runScheduled();
+    await newScholarshipService.run();
     const [row] = await sql('SELECT alerts_checked_at FROM scholarships WHERE id = $1', [scholarship.id]);
     assert.notEqual(row.alerts_checked_at, null);
-  });
-
-  it('gọi chồng chỉ chạy một lượt và nhận cùng kết quả', async () => {
-    await createScholarship({ country: uniqueCountry('overlap') });
-    const [first, second] = await Promise.all([
-      notificationPipelineService.runScheduled(),
-      notificationPipelineService.runScheduled(),
-    ]);
-    assert.deepEqual(first, second);
   });
 });

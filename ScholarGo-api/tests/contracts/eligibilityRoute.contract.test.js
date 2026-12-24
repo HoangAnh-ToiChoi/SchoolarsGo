@@ -7,9 +7,9 @@ import { createJsonApp, withServer, requestJson } from './helpers/http.js';
 import { AppError, scholarship } from '~/constants/errors.js';
 
 // Controller dùng bản eligibility.service xuất sẵn: giả lập trước khi nạp router thật của /scholarships
-const serviceRef = mockService(srcUrl('services/eligibility.service.js'));
+const serviceRef = mockService(srcUrl('services/eligibility/eligibility.service.js'));
 // Middleware auth hỏi DB xem phiên còn sống không: giả lập phiên của người dùng trong token
-const sessionModelRef = mockService(srcUrl('models/session.model.js'));
+const sessionModelRef = mockService(srcUrl('models/auth/session.model.js'));
 sessionModelRef.current = { findActiveWithUser: async () => ({ id: 'session-1', user_id: 'user-123', role: 'user', is_active: true, email_verified_at: '2026-01-01T00:00:00Z' }) };
 const { default: scholarshipsRouter } = await import('~/routes/scholarships.routes.js');
 

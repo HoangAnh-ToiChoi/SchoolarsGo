@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
 
-const modelRef = mockService(srcUrl('models/profile.model.js'));
-const { default: profileService } = await import('~/services/profile.service.js');
+const modelRef = mockService(srcUrl('models/profile/profile.model.js'));
+const { default: profileService } = await import('~/services/profile/profile.service.js');
 
 // Model giả trả lại đúng dữ liệu được ghi
 function captureUpsert() {

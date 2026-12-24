@@ -5,10 +5,10 @@ import { mockService, srcUrl } from './helpers/mockService.js';
 
 // Học bổng tương tự (B13): AI trước, AI lỗi thì luật (cùng nước / bậc / ngành), có cache theo id.
 // Service giữ cache trong bộ nhớ suốt file test nên mỗi test dùng id riêng.
-const scholarshipModelRef = mockService(srcUrl('models/scholarship.model.js'));
-const rankClientRef = mockService(srcUrl('services/rankClient.js'));
+const scholarshipModelRef = mockService(srcUrl('models/scholarship/scholarship.model.js'));
+const rankClientRef = mockService(srcUrl('services/recommend/rankClient.js'));
 
-const { default: similarService } = await import('~/services/similar.service.js');
+const { default: similarService } = await import('~/services/scholarship/similar.service.js');
 
 const SOURCE = { id: 'src', title: 'Gốc', country: 'JP', degree: 'Master', field_of_study: 'CS' };
 const CANDIDATES = [

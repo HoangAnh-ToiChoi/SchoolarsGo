@@ -13,7 +13,7 @@ mock.module(srcUrl('configs/database.config.js'), {
   },
 });
 const supabaseRef = mockSupabase();
-const { default: scholarshipModel } = await import('~/models/scholarship.model.js');
+const { default: scholarshipModel } = await import('~/models/scholarship/scholarship.model.js');
 
 // Supabase giả: ghi lại mọi lời gọi bộ lọc theo thứ tự
 function recordingSupabase() {

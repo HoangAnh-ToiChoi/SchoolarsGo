@@ -3,22 +3,22 @@ import assert from 'node:assert/strict';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
 
-// Bộ so khớp mức 2 (B10): bỏ học bổng không đủ điều kiện / đã báo ở mức 1, AI chấm phần còn lại, trả ứng viên
-// new_match cho điểm ≥ ngưỡng, tối đa 5 / người / tuần (notificationPipeline ghi). AI tắt hoặc lỗi thì bỏ qua.
-// eligibility.service dùng bản thật (evaluate là hàm thuần).
-const profileMatchModelRef = mockService(srcUrl('models/profileMatch.model.js'));
-const alertMatchModelRef = mockService(srcUrl('models/alertMatch.model.js'));
-const notificationModelRef = mockService(srcUrl('models/notification.model.js'));
-const rankClientRef = mockService(srcUrl('services/rankClient.js'));
-const preferenceRef = mockService(srcUrl('services/notificationPreference.service.js'));
+// Mức 2 qua hai cửa: luật cứng (eligibility.service bản thật) bỏ học bổng chắc chắn trượt, AI chấm phần còn lại, trả ứng viên
+// new_match cho điểm ≥ ngưỡng, tối đa 5 / người / tuần (newScholarship.service ghi). AI tắt hoặc lỗi thì bỏ qua.
+const matchModelRef = mockService(srcUrl('models/notification/match.model.js'));
+const rankClientRef = mockService(srcUrl('services/recommend/rankClient.js'));
+const preferenceRef = mockService(srcUrl('services/notification/preference.service.js'));
 
-const { default: profileMatchService } = await import('~/services/profileMatch.service.js');
+const { default: profileMatchService } = await import('~/services/notification/profileMatch.service.js');
 
+let history;
+let aiFailed;
 // Gom ứng viên như luồng thật sẽ ghi, trả số dòng
 async function notify(ids, now) {
-  const rows = await profileMatchService.collect(ids, now);
-  inserted.push(...rows);
-  return rows.length;
+  const result = await profileMatchService.find(ids.map(id => ({ id })), now, history);
+  inserted.push(...result.rows);
+  aiFailed = result.aiFailed;
+  return result.rows.length;
 }
 
 const NOW = new Date('2026-12-15T03:00:00Z');
@@ -46,12 +46,10 @@ beforeEach(() => {
       reasons: [{ kind: 'field', text: `Lý do ${item.id}` }],
     })),
   });
-  profileMatchModelRef.current = {
-    async findOptedInProfiles() {
+  history = { notified: new Set(['u1:da-bao']), usedByUser: new Map() };
+  matchModelRef.current = {
+    async findConsentedProfiles() {
       return [profile('u1')];
-    },
-    async findUsedSince() {
-      return [];
     },
     async findScholarships(ids) {
       return SCHOLARSHIPS.filter(s => ids.includes(s.id));
@@ -60,15 +58,9 @@ beforeEach(() => {
       touched.push(...userIds.map(userId => ({ userId, matchedAt })));
     },
   };
-  alertMatchModelRef.current = {
-    async findNotifiedPairs() {
-      return [{ user_id: 'u1', scholarship_id: 'da-bao' }];
-    },
-  };
-  notificationModelRef.current = {};
   // Chỉ người bật "báo theo hồ sơ" ở Cài đặt thông báo mới được xét
   preferenceRef.current = {
-    async findEnabledUserIds() {
+    async findProfileMatchUserIds() {
       return ['u1'];
     },
   };
@@ -98,7 +90,7 @@ test('ghi new_match mức 2 cho học bổng đủ điều kiện, chưa báo, �
 });
 
 test('không gửi tên / email / user_id cho AI', async () => {
-  profileMatchModelRef.current.findOptedInProfiles = async function findOptedInProfiles() {
+  matchModelRef.current.findConsentedProfiles = async function findConsentedProfiles() {
     return [{ ...profile('u1'), full_name: 'Nguyễn A', email: 'a@b.com' }];
   };
   await notify(allIds, NOW);
@@ -107,27 +99,24 @@ test('không gửi tên / email / user_id cho AI', async () => {
 });
 
 test('đã đủ 5 thông báo mức 2 trong tuần: không gọi AI cho người đó', async () => {
-  profileMatchModelRef.current.findUsedSince = async function findUsedSince() {
-    return Array.from({ length: 5 }, () => ({ user_id: 'u1' }));
-  };
+  history.usedByUser.set('u1', 5);
   assert.equal(await notify(allIds, NOW), 0);
   assert.equal(rankCalls.length, 0);
 });
 
-test('AI tắt hoặc không có học bổng: trả 0, không đọc DB', async () => {
+test('AI tắt: trả 0, không đọc DB', async () => {
   let reads = 0;
-  profileMatchModelRef.current.findOptedInProfiles = async function findOptedInProfiles() {
+  matchModelRef.current.findConsentedProfiles = async function findConsentedProfiles() {
     reads += 1;
     return [];
   };
-  assert.equal(await notify([], NOW), 0);
   rankClientRef.current.isEnabled = () => false;
   assert.equal(await notify(allIds, NOW), 0);
   assert.equal(reads, 0);
 });
 
 test('không có hồ sơ nào bật (không tìm thấy): trả 0, không gọi AI', async () => {
-  profileMatchModelRef.current.findOptedInProfiles = async function findOptedInProfiles() {
+  matchModelRef.current.findConsentedProfiles = async function findConsentedProfiles() {
     return [];
   };
   assert.equal(await notify(allIds, NOW), 0);
@@ -136,11 +125,8 @@ test('không có hồ sơ nào bật (không tìm thấy): trả 0, không gọi
 
 test('AI lỗi giữa chừng: giữ dòng đã chấm, dừng lượt, hồ sơ lỗi không ghi mốc', async () => {
   const profiles = Array.from({ length: 7 }, (_, index) => profile(`u${index}`));
-  profileMatchModelRef.current.findOptedInProfiles = async function findOptedInProfiles() {
+  matchModelRef.current.findConsentedProfiles = async function findConsentedProfiles() {
     return profiles;
-  };
-  alertMatchModelRef.current.findNotifiedPairs = async function findNotifiedPairs() {
-    return [];
   };
   let call = 0;
   rankClientRef.current.rank = async function rank(rankProfile, items) {
@@ -154,4 +140,5 @@ test('AI lỗi giữa chừng: giữ dòng đã chấm, dừng lượt, hồ sơ
   assert.equal(touched.length, 4);
   assert.ok(!touched.some(entry => entry.userId === 'u1'));
   assert.equal(call, 5);
+  assert.equal(aiFailed, true);
 });

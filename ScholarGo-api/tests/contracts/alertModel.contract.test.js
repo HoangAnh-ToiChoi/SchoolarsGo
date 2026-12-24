@@ -6,8 +6,8 @@ import { SUPABASE_MAX_ROWS } from '~/constants/supabase.js';
 
 // Model gọi getSupabase() nên giả lập configs/supabase.js trước khi nạp model
 const supabaseRef = mockSupabase();
-const { default: alertModel } = await import('~/models/alert.model.js');
-const { default: alertMatchModel } = await import('~/models/alertMatch.model.js');
+const { default: alertModel } = await import('~/models/alert/alert.model.js');
+const { default: matchModel } = await import('~/models/notification/match.model.js');
 
 /**
  * Supabase giả ghi lại mọi lời gọi trên chuỗi truy vấn. `resolve(calls, table)` quyết định kết quả khi chuỗi được await
@@ -89,23 +89,22 @@ test('AlertModel.findEnabled chỉ lấy theo dõi đang bật của tài khoả
   assert.ok(called(calls, 'order', 'created_at', { ascending: true }));
 });
 
-// ---------- AlertMatchModel ----------
+// ---------- MatchModel ----------
 
-test('AlertMatchModel.findUncheckedByRank: học bổng đang mở chưa xét, điểm cao trước rồi hạn gần trước, tối đa một trang', async () => {
+test('MatchModel.findUnchecked: học bổng đang mở chưa xét, điểm cao trước rồi hạn gần trước, đọc hết các trang', async () => {
   const { calls } = recordingSupabase(() => ({ data: [{ id: 's1' }], error: null }));
-  await alertMatchModel.findUncheckedByRank();
+  await matchModel.findUnchecked();
   assert.ok(called(calls, 'eq', 'is_active', true));
   assert.ok(called(calls, 'is', 'alerts_checked_at', null));
   const orders = calls.filter(([m]) => m === 'order').map(([, column]) => column);
-  assert.deepEqual(orders, ['relevance_score', 'deadline']);
+  assert.deepEqual(orders, ['relevance_score', 'deadline', 'id']);
   assert.ok(called(calls, 'order', 'relevance_score', { ascending: false }));
   assert.ok(called(calls, 'order', 'deadline', { ascending: true, nullsFirst: false }));
-  assert.ok(called(calls, 'limit', SUPABASE_MAX_ROWS));
 });
 
-test('AlertMatchModel.findMatchingIds dùng đúng luật lọc trang chủ (applyScholarshipFilters) và chỉ xét học bổng còn mở', async () => {
+test('MatchModel.findMatchingIds dùng đúng luật lọc trang chủ (applyScholarshipFilters) và chỉ xét học bổng còn mở', async () => {
   const { calls } = recordingSupabase(() => ({ data: [{ id: 's1' }, { id: 's3' }], error: null }));
-  const ids = await alertMatchModel.findMatchingIds(
+  const ids = await matchModel.findMatchingIds(
     { country: 'Japan', degree: 'Master', min_gpa: 3.2, min_ielts: 6.5, amount_min: 1000, search: 'Harvard, MIT', coverage: 'Full', language: 'English', field: 'Eng' },
     ['s1', 's2', 's3']
   );
@@ -125,44 +124,45 @@ test('AlertMatchModel.findMatchingIds dùng đúng luật lọc trang chủ (app
   assert.ok(filters.some((f) => f.startsWith('deadline.is.null,deadline.gte.')), 'bỏ học bổng đã quá hạn, giữ hạn NULL');
 });
 
-test('AlertMatchModel.findMatchingIds gắn HTTP status vào lỗi để service phân loại', async () => {
+test('MatchModel.findMatchingIds gắn HTTP status vào lỗi để service phân loại', async () => {
   recordingSupabase(() => ({ data: null, error: new Error('bad'), status: 414 }));
-  await assert.rejects(alertMatchModel.findMatchingIds({}, ['s1']), { httpStatus: 414 });
+  await assert.rejects(matchModel.findMatchingIds({}, ['s1']), { httpStatus: 414 });
 });
 
-test('AlertMatchModel.findMatchingIds: bộ lọc rỗng trong DB không thêm điều kiện lọc cột nào', async () => {
+test('MatchModel.findMatchingIds: bộ lọc rỗng trong DB không thêm điều kiện lọc cột nào', async () => {
   const { calls } = recordingSupabase(() => ({ data: [], error: null }));
-  await alertMatchModel.findMatchingIds({}, ['s1']);
+  await matchModel.findMatchingIds({}, ['s1']);
   assert.ok(!calls.some(([m]) => m === 'ilike'));
   assert.ok(!called(calls, 'eq', 'degree'));
   assert.ok(!orFilters(calls).some((f) => f.startsWith('degree.')));
 });
 
-test('AlertMatchModel.findUsedQuotaSince chỉ lấy new_match từ mốc since, có thứ tự cố định để phân trang', async () => {
+test('MatchModel.findUsedSince chỉ lấy new_match mức 1, 2 từ mốc since, có thứ tự cố định để phân trang', async () => {
   const { calls } = recordingSupabase(() => ({ data: [], error: null }));
-  await alertMatchModel.findUsedQuotaSince('2026-11-09T00:00:00+07:00');
+  await matchModel.findUsedSince('2026-11-09T00:00:00+07:00');
   assert.ok(called(calls, 'eq', 'type', 'new_match'));
   assert.ok(called(calls, 'gte', 'created_at', '2026-11-09T00:00:00+07:00'));
   const orders = calls.filter(([m]) => m === 'order').map(([, column]) => column);
-  assert.deepEqual(orders, ['created_at', 'id']);
+  assert.deepEqual(orders, ['id']);
+  assert.ok(called(calls, 'in', 'match_level', [1, 2]), 'mức 3 có giới hạn riêng');
 });
 
-test('AlertMatchModel.findNotifiedPairs tra theo học bổng, không giới hạn thời gian', async () => {
+test('MatchModel.findNotifiedPairs tra theo học bổng, không giới hạn thời gian', async () => {
   const { calls } = recordingSupabase(() => ({ data: [], error: null }));
-  await alertMatchModel.findNotifiedPairs(['s1', 's2']);
+  await matchModel.findNotifiedPairs(['s1', 's2']);
   assert.ok(called(calls, 'eq', 'type', 'new_match'));
   assert.ok(called(calls, 'in', 'scholarship_id', ['s1', 's2']));
   assert.ok(!calls.some(([m]) => m === 'gte'));
 });
 
-test('AlertMatchModel.markChecked cập nhật alerts_checked_at cho đúng danh sách id', async () => {
+test('MatchModel.markChecked cập nhật alerts_checked_at cho đúng danh sách id', async () => {
   const { calls } = recordingSupabase(() => ({ error: null }));
-  await alertMatchModel.markChecked(['s1', 's2'], '2026-11-10T03:00:00.000Z');
+  await matchModel.markChecked(['s1', 's2'], '2026-11-10T03:00:00.000Z');
   assert.ok(called(calls, 'update', { alerts_checked_at: '2026-11-10T03:00:00.000Z' }));
   assert.ok(called(calls, 'in', 'id', ['s1', 's2']));
 });
 
-test('AlertMatchModel.markChecked ném lỗi DB để lượt sau xét lại', async () => {
+test('MatchModel.markChecked ném lỗi DB để lượt sau xét lại', async () => {
   recordingSupabase(() => ({ error: new Error('db down') }));
-  await assert.rejects(alertMatchModel.markChecked(['s1'], '2026-11-10T03:00:00.000Z'), /db down/);
+  await assert.rejects(matchModel.markChecked(['s1'], '2026-11-10T03:00:00.000Z'), /db down/);
 });

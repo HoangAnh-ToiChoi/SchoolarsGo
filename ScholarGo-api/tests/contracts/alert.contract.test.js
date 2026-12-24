@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 import { alert as alertErrors } from '~/constants/errors.js';
 import { ALERT_FILTER_KEYS, ALERT_MAX_PER_USER, ALERT_TEXT_MAX } from '~/constants/alert.js';
-import { alertFilterKey, compactFilters } from '~/utils/alertFilter.js';
-import { alertCreateSchema, alertUpdateSchema, alertIdSchema, alertLimitSchema } from '~/validations/alert.validation.js';
+import { alertFilterKey, compactFilters } from '~/utils/alert/alertFilter.js';
+import { alertCreateSchema, alertUpdateSchema, alertIdSchema, alertLimitSchema } from '~/validations/alert/alert.validation.js';
 
 // Giả lập model TRƯỚC khi nạp service
-const modelRef = mockService(srcUrl('models/alert.model.js'));
-const { default: alertService } = await import('~/services/alert.service.js');
+const modelRef = mockService(srcUrl('models/alert/alert.model.js'));
+const { default: alertService } = await import('~/services/alert/alert.service.js');
 
 const rejectsWith = (promise, error) => assert.rejects(promise, { statusCode: error.statusCode, code: error.code });
 

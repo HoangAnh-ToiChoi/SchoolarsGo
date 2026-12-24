@@ -14,12 +14,12 @@ mock.module('google-auth-library', {
   },
 });
 
-const authModelRef = mockService(srcUrl('models/auth.model.js'));
-const loginLockModelRef = mockService(srcUrl('models/loginLock.model.js'));
-const sessionModelRef = mockService(srcUrl('models/session.model.js'));
+const authModelRef = mockService(srcUrl('models/auth/auth.model.js'));
+const loginLockModelRef = mockService(srcUrl('models/auth/loginLock.model.js'));
+const sessionModelRef = mockService(srcUrl('models/auth/session.model.js'));
 const hashRef = mockService(srcUrl('utils/hash.js'));
 
-const { default: googleAuth } = await import('~/services/googleAuth.service.js');
+const { default: googleAuth } = await import('~/services/auth/googleAuth.service.js');
 
 const CLIENT_ID = 'test-google-client-id.apps.googleusercontent.com';
 const VALID_PAYLOAD = {

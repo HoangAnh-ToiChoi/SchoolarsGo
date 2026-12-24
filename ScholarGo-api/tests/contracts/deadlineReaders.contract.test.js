@@ -19,10 +19,10 @@ mock.module(srcUrl('configs/database.config.js'), {
   },
 });
 const supabaseRef = mockSupabase();
-const { default: scholarshipModel } = await import('~/models/scholarship.model.js');
-const { default: chatModel } = await import('~/models/chat.model.js');
-const { default: applicationModel } = await import('~/models/application.model.js');
-const { default: recommendModel } = await import('~/models/recommend.model.js');
+const { default: scholarshipModel } = await import('~/models/scholarship/scholarship.model.js');
+const { default: chatModel } = await import('~/models/chat/chat.model.js');
+const { default: applicationModel } = await import('~/models/application/application.model.js');
+const { default: recommendModel } = await import('~/models/recommend/recommend.model.js');
 
 function recordingSupabase(result = { data: [], count: 0, error: null }) {
   const calls = [];

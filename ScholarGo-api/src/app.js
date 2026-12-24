@@ -14,7 +14,7 @@ import { apiLimiter } from './middlewares/rateLimiter.js';
 import checkOrigin from './middlewares/checkOrigin.js';
 import responseController from './controllers/response.controller.js';
 import errorHandleController from './controllers/errorHandle.controller.js';
-import healthController from './controllers/health.controller.js';
+import healthController from './controllers/health/health.controller.js';
 import './configs/database.config.js';
 import routes from './routes/index.js';
 import { isProduction } from './configs/app.config.js';

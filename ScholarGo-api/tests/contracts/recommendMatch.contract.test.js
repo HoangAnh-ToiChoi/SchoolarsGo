@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { default: recommendMatchService } = await import('~/services/recommendMatch.service.js');
+const { default: recommendMatchService } = await import('~/services/recommend/recommendMatch.service.js');
 
 const PROFILE = { gpa: 3.6, english_level: 'IELTS 7.0', target_country: 'Japan', target_degree: 'Master', target_major: 'Computer Science', nationality: 'VN', birth_year: 2000 };
 const SCHOLARSHIP = { country: 'Japan', degree: 'Master', degree_source: 'title', field_of_study: 'Computer Science', min_gpa: 3, min_ielts: 6.5, eligible_nationalities: null, max_age: null };

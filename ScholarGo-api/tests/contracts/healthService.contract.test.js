@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 import { HEALTH_CACHE_MS } from '~/constants/health.js';
 
-const modelRef = mockService(srcUrl('models/health.model.js'));
-const { default: healthService } = await import('~/services/health.service.js');
+const modelRef = mockService(srcUrl('models/health/health.model.js'));
+const { default: healthService } = await import('~/services/health/health.service.js');
 
 // Chỉ giả Date (setTimeout thật để withTimeout chạy đúng); mỗi test nhảy qua thời gian giữ kết quả
 mock.timers.enable({ apis: ['Date'], now: 0 });

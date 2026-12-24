@@ -8,15 +8,15 @@ import { mockService, srcUrl } from './helpers/mockService.js';
 import { AppError } from '~/constants/errors.js';
 import { createJsonApp, withServer, requestJson } from './helpers/http.js';
 import validate from '~/middlewares/validate.js';
-import { chatSchema } from '~/validations/chat.validation.js';
+import { chatSchema } from '~/validations/chat/chat.validation.js';
 
 // Controller dùng bản service xuất sẵn nên phải giả lập module trước khi nạp controller
-const serviceRef = mockService(new URL('../../src/services/chat.service.js', import.meta.url).href);
+const serviceRef = mockService(new URL('../../src/services/chat/chat.service.js', import.meta.url).href);
 // Middleware auth hỏi DB xem phiên còn sống không: giả lập phiên của người dùng trong token
-const sessionModelRef = mockService(srcUrl('models/session.model.js'));
+const sessionModelRef = mockService(srcUrl('models/auth/session.model.js'));
 sessionModelRef.current = { findActiveWithUser: async () => ({ id: 'chat-session-1', user_id: 'chat-user-1', role: 'user', is_active: true, email_verified_at: '2026-01-01T00:00:00Z' }) };
 const { auth } = await import('~/middlewares/auth.js');
-const { default: controller } = await import('~/controllers/chat.controller.js');
+const { default: controller } = await import('~/controllers/chat/chat.controller.js');
 
 process.env.JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || 'contract-access-secret-at-least-32-chars';
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'contract-refresh-secret-at-least-32-chars';

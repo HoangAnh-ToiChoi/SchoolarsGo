@@ -5,8 +5,8 @@ import { mockService, srcUrl } from './helpers/mockService.js';
 import { CHAT_REPLY } from '~/constants/chat.js';
 
 // Service dùng bản model xuất sẵn: giả lập model trước khi nạp service
-const modelRef = mockService(srcUrl('models/chat.model.js'));
-const { default: chatService } = await import('~/services/chat.service.js');
+const modelRef = mockService(srcUrl('models/chat/chat.model.js'));
+const { default: chatService } = await import('~/services/chat/chat.service.js');
 
 function fakeModel({ profile = null, scholarships = [] } = {}) {
   const calls = { filters: [], inserted: [] };

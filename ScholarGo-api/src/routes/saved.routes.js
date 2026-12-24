@@ -1,9 +1,9 @@
 import { Router } from 'express';
 
-import savedController from '~/controllers/saved.controller.js';
+import savedController from '~/controllers/saved/saved.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';
-import { savedParamsSchema, savedCreateSchema } from '~/validations/saved.validation.js';
+import { savedParamsSchema, savedCreateSchema } from '~/validations/saved/saved.validation.js';
 
 const router = Router();
 

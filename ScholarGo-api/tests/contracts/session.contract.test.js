@@ -3,22 +3,22 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { mockService, srcUrl } from './helpers/mockService.js';
-import { toSessionUser } from '~/utils/sessionUser.js';
+import { toSessionUser } from '~/utils/auth/sessionUser.js';
 
 process.env.CORS_ORIGINS = 'https://good.example,https://other.example';
 
 // Service dùng model đã import sẵn nên giả lập các module model/hash trước khi nạp service.
 // Mỗi test gán `.current` = bản giả riêng. Token service chạy thật với khóa từ tests/setupEnv.js.
-const sessionModelRef = mockService(srcUrl('models/session.model.js'));
-const authModelRef = mockService(srcUrl('models/auth.model.js'));
+const sessionModelRef = mockService(srcUrl('models/auth/session.model.js'));
+const authModelRef = mockService(srcUrl('models/auth/auth.model.js'));
 const hashRef = mockService(srcUrl('utils/hash.js'));
 // Đặt lại mật khẩu và đăng nhập đúng đều gọi reset khóa đăng nhập; chi tiết khóa nằm ở loginLock.contract.test.js
-const loginLockRef = mockService(srcUrl('models/loginLock.model.js'));
+const loginLockRef = mockService(srcUrl('models/auth/loginLock.model.js'));
 loginLockRef.current = { reset: async () => {} };
 
-const { default: tokens } = await import('~/services/token.service.js');
-const { default: sessions } = await import('~/services/session.service.js');
-const { default: auth } = await import('~/services/auth.service.js');
+const { default: tokens } = await import('~/services/auth/token.service.js');
+const { default: sessions } = await import('~/services/auth/session.service.js');
+const { default: auth } = await import('~/services/auth/auth.service.js');
 const { getAuthSecrets } = await import('~/configs/jwt.config.js');
 // cors.config đọc env lúc nạp nên phải nạp động sau khi đặt CORS_ORIGINS
 const { isAllowedOrigin } = await import('~/configs/cors.config.js');

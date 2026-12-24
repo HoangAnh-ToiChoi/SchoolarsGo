@@ -1,4 +1,4 @@
-import interactionService from '~/services/interaction.service.js';
+import interactionService from '~/services/interaction/interaction.service.js';
 import { scheduleVn } from '~/utils/scheduleVn.js';
 
 /** Xóa lượt xem + lượt tìm cũ hơn 30 ngày. Lỗi chỉ ghi log: lượt sau xóa bù, cá nhân hóa vẫn chỉ đọc 30 ngày. */

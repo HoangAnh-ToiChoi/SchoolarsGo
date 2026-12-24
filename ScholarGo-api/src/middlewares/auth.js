@@ -1,4 +1,4 @@
-import sessionService from '~/services/session.service.js';
+import sessionService from '~/services/auth/session.service.js';
 import { AppError, authorization } from '~/constants/errors.js';
 
 const extractToken = req => {

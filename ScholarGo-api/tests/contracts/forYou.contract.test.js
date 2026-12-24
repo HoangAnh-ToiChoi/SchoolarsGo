@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 
 // Model giả lập trước khi nạp service; forYouScore, eligibility, recommendMatch là hàm thuần nên dùng thật
-const forYouModelRef = mockService(srcUrl('models/forYou.model.js'));
-const scholarshipModelRef = mockService(srcUrl('models/scholarship.model.js'));
-const interactionModelRef = mockService(srcUrl('models/interaction.model.js'));
-const { default: forYouScoreService } = await import('~/services/forYouScore.service.js');
-const { default: forYouService } = await import('~/services/forYou.service.js');
-const { default: interactionService } = await import('~/services/interaction.service.js');
+const forYouModelRef = mockService(srcUrl('models/forYou/forYou.model.js'));
+const scholarshipModelRef = mockService(srcUrl('models/scholarship/scholarship.model.js'));
+const interactionModelRef = mockService(srcUrl('models/interaction/interaction.model.js'));
+const { default: forYouScoreService } = await import('~/services/forYou/forYouScore.service.js');
+const { default: forYouService } = await import('~/services/forYou/forYou.service.js');
+const { default: interactionService } = await import('~/services/interaction/interaction.service.js');
 const { default: errorHandleController } = await import('~/controllers/errorHandle.controller.js');
 const { addDays, vnToday } = await import('~/utils/deadline.js');
 

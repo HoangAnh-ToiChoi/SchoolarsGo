@@ -30,7 +30,7 @@ function ipAndEmailKey(req) {
   return `${clientIpKey(req)}|${email}`;
 }
 
-// Đăng nhập sai nhiều lần theo từng email không đếm ở đây: đã có khóa tăng dần lưu trong DB (services/loginLock.service.js).
+// Đăng nhập sai nhiều lần theo từng email không đếm ở đây: đã có khóa tăng dần lưu trong DB (services/auth/loginLock.service.js).
 // Bộ đếm IP + email cũ (5 lần / 15 phút) bị bỏ vì khóa người dùng ở lần sai thứ 5, sớm hơn ngưỡng 10 của luật mới.
 
 // Chặn dò mật khẩu trên nhiều email từ một IP: 50 lần / 15 phút (production)
@@ -75,7 +75,7 @@ const uploadLimiter = createLimiter(20, 60, 'Quá nhiều yêu cầu tải lên,
 const refreshLimiter = createLimiter(30, 15 * 60, 'Quá nhiều yêu cầu làm mới phiên, vui lòng thử lại sau.');
 // Học bổng tương tự: công khai và có thể gọi dịch vụ AI, 30 lần / phút / IP (một người xem nhiều trang vẫn đủ)
 const similarLimiter = createLimiter(30, 60, 'Quá nhiều yêu cầu, vui lòng thử lại sau.');
-// Link hủy email tóm tắt (công khai): 20 lần / 15 phút / IP, chặn dò token
+// Link hủy mail gợi ý (công khai): 20 lần / 15 phút / IP, chặn dò token
 const unsubscribeLimiter = createLimiter(20, 15 * 60, 'Quá nhiều yêu cầu, vui lòng thử lại sau.');
 // Gợi ý: mỗi lần gửi tới 200 học bổng sang dịch vụ AI. 10 lần / phút / người dùng (dev rộng hơn để chạy test). Cần chạy sau auth
 const recommendLimiter = createLimiter(isProd ? 10 : 100, 60, 'Bạn lấy gợi ý quá nhanh, vui lòng thử lại sau một phút.', {

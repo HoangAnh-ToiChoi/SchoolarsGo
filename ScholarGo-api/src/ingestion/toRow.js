@@ -1,10 +1,10 @@
 import { isDeadlineOpen, toStoredDeadline } from '~/utils/deadline.js';
-import { toCountryValue, toCoverageValue } from '~/utils/scholarshipVocabulary.js';
+import { toCountryValue, toCoverageValue } from '~/utils/scholarship/scholarshipVocabulary.js';
 
 /**
  * BƯỚC 6 — Gom post + info + điểm thành một dòng đúng cột của bảng `scholarships`.
  * Giá trị sai thì đổi về giá trị an toàn ('Unknown', 'International', 'Any'), không để lỗi cả lô.
- * Hạn nộp, nước, mức tài trợ ghi ở dạng chuẩn chung với admin (utils/deadline.js, utils/scholarshipVocabulary.js).
+ * Hạn nộp, nước, mức tài trợ ghi ở dạng chuẩn chung với admin (utils/deadline.js, utils/scholarship/scholarshipVocabulary.js).
  */
 
 const VALID_DEGREES = new Set(['Bachelor', 'Master', 'PhD', 'Any']);

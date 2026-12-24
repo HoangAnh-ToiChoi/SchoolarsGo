@@ -1,7 +1,7 @@
 import { DAY_MS, VN_TIMEZONE } from '~/constants/time.js';
 
-// Nhắc trước hạn nộp 14, 7 và 1 ngày. Mỗi mốc là một thông báo riêng.
-const REMIND_DAYS = [1, 7, 14];
+// Nhắc trước hạn nộp 7 và 1 ngày. Mỗi mốc là một thông báo riêng.
+const REMIND_DAYS = [1, 7];
 
 /** Ngày hôm nay theo giờ Việt Nam, dạng 'YYYY-MM-DD' (cột deadline lưu theo ngày địa phương). */
 const vnToday = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: VN_TIMEZONE }).format(now);
@@ -75,7 +75,7 @@ function expiredDeadlineSql(column = 'deadline') {
   return `(${column} IS NOT NULL AND ${column} < ${VN_TODAY_SQL})`;
 }
 
-/** Mốc nhắc nhỏ nhất còn ≥ số ngày còn lại: còn 5 ngày → mốc 7. Ngoài 0–14 ngày → null. */
+/** Mốc nhắc nhỏ nhất còn ≥ số ngày còn lại: còn 5 ngày → mốc 7. Ngoài 0–7 ngày → null. */
 const milestoneFor = daysLeft => (daysLeft < 0 ? null : (REMIND_DAYS.find(d => daysLeft <= d) ?? null));
 
 /** Thời điểm 0h thứ Hai tuần này theo giờ VN (ISO có múi giờ). */
