@@ -5,6 +5,7 @@ from chatbot.db.migrate import MIGRATIONS_DIR, migration_files, run_migrations
 
 COMPOSE = Path(__file__).resolve().parents[1] / "docker-compose.yml"
 GRAFANA_COMPOSE = COMPOSE.with_name("docker-compose.grafana.yml")
+DATASOURCE = COMPOSE.with_name("grafana") / "provisioning" / "datasources" / "chatbotPostgres.yml"
 REQUIRED_TABLES = {"scholarships", "programs", "question_samples", "sync_state", "turn_metrics"}
 
 
@@ -58,6 +59,15 @@ def test_grafana_is_opt_in_and_secrets_come_from_env():
     assert "profiles: [grafana]" in compose and "mem_limit: 320m" in compose
     assert re.findall(r'"(\S+):\d+:\d+"', compose) == ["127.0.0.1"]
     assert "${GRAFANA_ADMIN_PASSWORD:?" in compose and "${GRAFANA_DB_PASSWORD:?" in compose
+
+
+def test_grafana_loads_only_the_postgres_datasource():
+    # Mỗi datasource cài sẵn chạy thành một tiến trình riêng: để nguyên 15 cái thì Grafana vượt 320 MB
+    compose = GRAFANA_COMPOSE.read_text(encoding="utf-8")
+    disabled = re.search(r'GF_PLUGINS_DISABLE_PLUGINS: "([^"]+)"', compose).group(1)
+    plugins = re.sub(r"\\\s+", "", disabled).split(",")
+    used = re.search(r"type: (\S+)", DATASOURCE.read_text(encoding="utf-8")).group(1)
+    assert len(plugins) == 14 and used == "grafana-postgresql-datasource" and used not in plugins
 
 
 def test_grafana_reader_only_selects_turn_metrics():

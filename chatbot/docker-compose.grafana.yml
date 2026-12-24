@@ -5,12 +5,16 @@ services:
   grafana:
     image: grafana/grafana:13.4.0
     profiles: [grafana]
-    # Grafana 13.4 không khởi động nổi trong 200 MB (bị OOM-kill lúc nạp). Tắt alerting và đặt GOMEMLIMIT thì
-    # chạy ổn ở khoảng 240 MB; 320 MB chừa chỗ cho lúc vẽ dashboard
+    # Grafana 13.4 chạy mỗi datasource cài sẵn thành một tiến trình riêng: để nguyên thì 15 tiến trình ngốn
+    # khoảng 350 MiB và bị OOM-kill. Chỉ giữ Postgres, tắt alerting, đặt GOMEMLIMIT thì đo được 130 MiB lúc
+    # mới bật, 160 đến 226 MiB khi mở lần lượt cả 5 dashboard bốn vòng, đỉnh 231 MiB (cloud linux/amd64)
     mem_limit: 320m
     environment:
       GF_UNIFIED_ALERTING_ENABLED: "false"
       GOMEMLIMIT: "240MiB"
+      # 14 datasource không dùng. Thiếu prometheus nên log lúc bật có 2 dòng "plugin prometheus not found": bỏ qua
+      GF_PLUGINS_DISABLE_PLUGINS: "cloudwatch,elasticsearch,grafana-azure-monitor-datasource,\
+        grafana-pyroscope-datasource,influxdb,jaeger,loki,mssql,mysql,opentsdb,prometheus,stackdriver,tempo,zipkin"
       # Giao diện sáng: ảnh minh chứng in ra giấy, màu biểu đồ được chọn cho nền sáng
       GF_USERS_DEFAULT_THEME: light
       GF_SECURITY_ADMIN_USER: admin
