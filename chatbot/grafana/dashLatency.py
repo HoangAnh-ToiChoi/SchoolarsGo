@@ -3,7 +3,6 @@
 from dashKit import (
     BLUE,
     CODE,
-    KIND,
     LIVE,
     LIVE_CAUTION,
     LIVE_TIMED,
@@ -15,6 +14,7 @@ from dashKit import (
     dashboard,
     fixed,
     histogram,
+    kind_label,
     note,
     override,
     row,
@@ -125,7 +125,7 @@ GROUP BY scope ORDER BY {BRANCH_ORDER}"""
 FROM eval_scores WHERE run = '$run' AND metric IN ('totalP50', 'totalP95')
 GROUP BY scope ORDER BY {BRANCH_ORDER}"""
     spread = f'SELECT {RUN_TOTAL} AS "Cả lượt" FROM eval_turns WHERE {RUN_TIMED} AND {HAS_RETRIEVAL}'
-    slowest = f"""SELECT question_id AS "Mã câu", {KIND} AS "Loại câu", intent AS "Ý định",
+    slowest = f"""SELECT question_id AS "Mã câu", {kind_label()} AS "Loại câu", intent AS "Ý định",
        ({RUN_TOTAL}) AS "Cả lượt (ms)", understand_ms AS "Hiểu (ms)", sql_ms AS "SQL (ms)",
        rag_ms AS "RAG (ms)", rerank_ms AS "Rerank (ms)", generate_ms AS "Viết (ms)"
 FROM eval_turns WHERE {RUN_TIMED} AND {HAS_RETRIEVAL}

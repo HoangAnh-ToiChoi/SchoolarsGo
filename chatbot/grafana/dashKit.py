@@ -16,11 +16,6 @@ LIVE = "$__timeFilter(created_at) AND variant IN ($variant)"
 # Lượt lỗi và lượt phải chờ vì Groq trả 429 không tính vào phân vị độ trễ, giống chatbot/evaluation/score.py
 LIVE_TIMED = f"{LIVE} AND rate_limited = 0 AND error_code IS NULL"
 RUN_TIMED = "run = '$run' AND rate_limited = 0 AND error IS NULL"
-# Nhãn loại câu của bộ 200 câu v2, cùng chữ với trang duyệt câu hỏi; loại của bộ câu cũ hiện nguyên mã
-KIND = """CASE kind WHEN 'oneFact' THEN 'Hỏi một dữ kiện' WHEN 'stillOpen' THEN 'Còn kịp nộp hay không'
-  WHEN 'listQuery' THEN 'Danh sách và lọc' WHEN 'compare' THEN 'So sánh hai học bổng'
-  WHEN 'followUp' THEN 'Câu hỏi nối tiếp' WHEN 'handbook' THEN 'Cẩm nang'
-  WHEN 'noAnswer' THEN 'Không có đáp án hoặc ngoài phạm vi' ELSE coalesce(kind, 'chưa phân loại') END"""
 # Dòng do code v2 ghi luôn có wrong_days (migration 010); dòng cũ hơn để trống cột này
 CODE = "CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END"
 SYSTEM = "CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END"
@@ -34,6 +29,18 @@ Giờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng c
 chỉ khớp lại từ 01:53 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù."""
 NO_NUMBER = "Chưa có số"
 WIDTH = 24
+
+
+def kind_label(column: str = "kind") -> str:
+    """Nhãn loại câu của bộ 200 câu v2, cùng chữ với trang duyệt câu hỏi; loại của bộ câu cũ hiện nguyên mã.
+
+    `column` là kind của eval_turns, hoặc scope của eval_scores (ở đó 'all' là cả bộ câu).
+    """
+    return f"""CASE {column} WHEN 'oneFact' THEN 'Hỏi một dữ kiện'
+  WHEN 'stillOpen' THEN 'Còn kịp nộp hay không' WHEN 'listQuery' THEN 'Danh sách và lọc'
+  WHEN 'compare' THEN 'So sánh hai học bổng' WHEN 'followUp' THEN 'Câu hỏi nối tiếp'
+  WHEN 'handbook' THEN 'Cẩm nang' WHEN 'noAnswer' THEN 'Không có đáp án hoặc ngoài phạm vi'
+  WHEN 'all' THEN 'Cả bộ câu' ELSE coalesce({column}, 'chưa phân loại') END"""
 
 
 def one_line(text: str) -> str:
