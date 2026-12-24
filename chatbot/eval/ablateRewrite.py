@@ -43,7 +43,8 @@ from chatbot.evaluation.metrics import mean, ranked_scholarships, retrieval_scor
 from chatbot.evaluation.runner import run_stage  # noqa: E402
 from chatbot.evaluation.stages import context_docs, rerank_item, retrieve_item  # noqa: E402
 from chatbot.evaluation.store import RunStore  # noqa: E402
-from chatbot.llm.client import TEMPERATURE, OpenAICompatibleChat  # noqa: E402
+from chatbot.llm.client import TEMPERATURE, TIMEOUT_SECONDS  # noqa: E402
+from chatbot.llm.ollama import native_base_url  # noqa: E402
 from chatbot.llm.rewrite_prompt import clean_rewrite, rewrite_messages  # noqa: E402
 from chatbot.llm.understand import make_understand  # noqa: E402
 from chatbot.retrieval.rag_live import chunk_doc, search_chunks  # noqa: E402
@@ -109,28 +110,43 @@ def default_run_name(split: str, limit: int = 0, run_name: str = "") -> str:
     return f"ablateRewrite{split}DryRun{limit}" if limit > 0 else f"ablateRewrite{split}"
 
 
-def ollama_options(allow_thinking: bool = False) -> dict:
-    """Tắt thinking ở Ollama để khớp enable_thinking=False lúc huấn luyện LoRA trên Qwen3.5."""
-    opts: dict = {"temperature": TEMPERATURE}
-    if not allow_thinking:
-        opts["think"] = False
-    return opts
+def ollama_chat_body(model: str, messages: list[dict], allow_thinking: bool = False) -> dict:
+    """Body cho API gốc /api/chat của Ollama.
+
+    Đường /v1/chat/completions của Ollama bỏ qua `think: false` trên Qwen3.5 (sinh gần 4.000 token reasoning
+    rồi trả content rỗng), trong khi /api/chat tôn trọng `think: false` và trả câu viết lại trong ~0,26 s.
+    """
+    return {
+        "model": model,
+        "messages": messages,
+        "stream": False,
+        "think": allow_thinking,
+        "options": {"temperature": TEMPERATURE, "num_ctx": 2048, "num_predict": 160},
+    }
+
+
+class OllamaRewriteChat:
+    def __init__(self, ollama_url: str, model: str, allow_thinking: bool = False) -> None:
+        self.name = model
+        self._allow_thinking = allow_thinking
+        self._client = httpx.AsyncClient(base_url=native_base_url(ollama_url), timeout=TIMEOUT_SECONDS)
+
+    async def complete(self, messages: list[dict]) -> str:
+        body = ollama_chat_body(self.name, messages, self._allow_thinking)
+        response = await self._client.post("/api/chat", json=body)
+        response.raise_for_status()
+        return str(response.json().get("message", {}).get("content") or "")
 
 
 def request_of(item: dict) -> ChatRequest:
     return ChatRequest(message=item["question"], history=item["history"])
 
 
-async def rewrite_item(item: dict, chat: OpenAICompatibleChat) -> str:
-    """Hỏi model nhỏ ĐÚNG prompt đã dùng lúc huấn luyện (chatbot/llm/rewrite_prompt.py).
-
-    Trước đây hàm này dựng prompt riêng và ép JSON schema, trong khi notebook huấn luyện LoRA dạy model
-    một định dạng khác và trả chữ trần: đo như vậy là hỏi model ở định dạng nó chưa từng thấy, số T10 vô
-    nghĩa (kiểm thử độc lập 24/12). Nay cả hai dùng chung một hàm dựng prompt.
-    """
+async def rewrite_item(item: dict, chat: OllamaRewriteChat) -> str:
+    """Hỏi model nhỏ ĐÚNG prompt đã dùng lúc huấn luyện (chatbot/llm/rewrite_prompt.py) qua /api/chat."""
     messages = rewrite_messages(item["history"], item["question"])
-    parts = [chunk async for chunk in chat.stream(messages)]
-    return clean_rewrite("".join(parts), item["question"])
+    raw = await chat.complete(messages)
+    return clean_rewrite(raw, item["question"])
 
 
 async def branch_understanding(branch: str, item: dict, chats: dict, current: Understanding) -> Understanding:
@@ -294,9 +310,8 @@ async def main_async(args: argparse.Namespace) -> None:
         docs = [chunk_doc(chunk_of(point.payload)) for point in points]
         store.write_json("corpus.json", {doc.id: doc.model_dump() for doc in docs})
 
-    qwen_opts = ollama_options(args.allow_thinking)
-    qwen_base = OpenAICompatibleChat(args.ollama_url, args.qwen_model, options=qwen_opts)
-    qwen_lora = OpenAICompatibleChat(args.ollama_url, args.lora_model, options=qwen_opts)
+    qwen_base = OllamaRewriteChat(args.ollama_url, args.qwen_model, args.allow_thinking)
+    qwen_lora = OllamaRewriteChat(args.ollama_url, args.lora_model, args.allow_thinking)
     chats = {"qwenBase": qwen_base, "qwenLora": qwen_lora}
 
     if args.from_understand:
@@ -319,11 +334,12 @@ async def main_async(args: argparse.Namespace) -> None:
 
         await run_stage(items, store, "understandCurrent", understand_current, wait=True)
 
-    # Giai đoạn 1: viết lại cả bốn nhánh trước khi nạp bge-m3 (Mac 8 GB không giữ 2 model cùng lúc)
+    # Giai đoạn 1: viết lại cả bốn nhánh trước khi nạp bge-m3; gỡ từng model Ollama ngay sau khi chạy xong
     for branch in BRANCHES:
         logger.info("understand nhánh %s", branch)
         await run_understand_branch(branch, items, store, chats)
-    await unload_ollama(args.ollama_url, (args.qwen_model, args.lora_model))
+        if branch in chats:
+            await unload_ollama(args.ollama_url, (chats[branch].name,))
 
     # Giai đoạn 2: nạp bge-m3 đúng một lần rồi chạy truy xuất cho cả bốn nhánh
     encoder = factory.make_encoder(settings)

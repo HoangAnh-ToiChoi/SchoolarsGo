@@ -132,8 +132,10 @@ def test_lora_review_keeps_unclicked_and_computes_wrong_rate():
 
 def test_ablate_rewrite_summarize_options_and_dry_run_naming(tmp_path):
     mod = load_module("ablateRewrite", EVAL_DIR / "ablateRewrite.py")
-    assert mod.ollama_options(False) == {"temperature": mod.TEMPERATURE, "think": False}
-    assert mod.ollama_options(True) == {"temperature": mod.TEMPERATURE}
+    body_off = mod.ollama_chat_body("qwen3.5-2b:q4_k_m", [{"role": "user", "content": "x"}], False)
+    assert body_off["think"] is False and body_off["stream"] is False
+    body_on = mod.ollama_chat_body("qwen3.5-2b:q4_k_m", [{"role": "user", "content": "x"}], True)
+    assert body_on["think"] is True
     assert mod.default_run_name("devV2", 3, "") == "ablateRewritedevV2DryRun3"
     assert mod.default_run_name("devV2", 0, "") == "ablateRewritedevV2"
     assert mod.default_run_name("devV2", 3, "customRun") == "customRun"
