@@ -200,21 +200,29 @@ LATENCY_TABLE = [
 
 PENDING = [
     ("Mục", "Tình trạng", "Khi chạy sẽ ghi"),
-    ("Giao diện chat có số đo", "Đang làm, chưa có ảnh và số. Khung ghi chú ở mục J",
+    ("Giao diện chat có số đo", "Code xong (c5ffd1f) và đạt test, chưa chạy thật nên chưa có ảnh và số. Khung ghi chú ở mục J",
      "Chữ đầu, tổng thời gian, token, chi phí, số lần gọi tool của từng lượt; ảnh màn hình"),
     ("4 dashboard Grafana", "Đã viết cấu hình (61a27af, 96663c6), chưa bật, chưa có ảnh. Khung ghi chú ở mục K",
      "p50, p95 từng bước; token và chi phí; số lần gọi tool; so A/B; ảnh từng dashboard"),
 ]
 
-TURN_METRICS = [
-    ("Số đo", "Cột trong turn_metrics", "Ý nghĩa"),
-    ("Chữ đầu", "latency_ms.firstToken", "Từ lúc nhận câu hỏi tới chữ đầu tiên của câu trả lời"),
-    ("Tổng thời gian", "latency_ms.total", "Từ lúc nhận câu hỏi tới khi trả lời xong"),
-    ("Thời gian từng bước", "latency_ms: understand, sql, rag, rerank, generate", "Biết lượt chậm ở bước nào"),
-    ("Token vào / ra", "tokens_in, tokens_out", "Lượng chữ gửi tới model và model viết ra"),
-    ("Chi phí", "cost_usd", "Tính từ bảng giá của model, đơn vị USD"),
-    ("Số lần gọi tool", "tool_calls", "Số lần tra bảng (SQL) và tìm tài liệu (RAG)"),
-    ("Kết quả lượt", "outcome", "Trả lời được, không có đáp án, ngoài phạm vi hay lỗi"),
+PAGE_METRICS = [
+    ("Nhóm số trên bảng", "Lớp đo", "Gồm"),
+    ("Lượt này", "Express, chatbot", ("Chế độ AI hay cơ bản và lý do; loại câu hỏi; câu trả lời do model viết, do code soạn hay soạn sẵn; "
+     "model; có xếp hạng lại không; bản dữ liệu")),
+    ("Thời gian trình duyệt đo", "Trình duyệt", "Từ lúc bấm gửi tới chữ đầu tiên và tới khi xong, gồm cả đường mạng"),
+    ("Thời gian máy chủ web đo", "Express", "Từ lúc nhận câu hỏi tới khi đủ câu trả lời, chưa tính bước lưu; số thẻ tài liệu gửi kèm"),
+    ("Thời gian chatbot đo", "Chatbot", ("Cả lượt, chữ đầu, chờ hàng đợi, hiểu câu hỏi, tra cứu SQL, tìm tài liệu, xếp hạng lại, "
+     "viết câu trả lời")),
+    ("Số tài liệu", "Chatbot", "SQL trả về, tìm tài liệu trả về, giữ lại, đưa vào bước viết câu trả lời"),
+    ("Token và chi phí", "API của model", "Token vào, token ra của cả lượt; chi phí ước tính theo bảng giá ngày 22/12/2026, không phải hóa đơn"),
+]
+
+PAGE_METRICS_READING = [
+    "Tra cứu SQL và tìm tài liệu chạy song song, nên cộng các bước không ra thời gian cả lượt.",
+    "Ba mốc cả lượt của trình duyệt, Express và chatbot khác nhau vì mỗi lớp tính thêm một đoạn đường.",
+    "Câu hỏi danh sách thường do code soạn từ dữ liệu, không gọi model ở bước viết; token khi đó là của bước hiểu câu hỏi.",
+    "Số không đo được thì bảng ghi \"chưa đo được\" hoặc \"không chạy\", không ghi 0.",
 ]
 
 # (tiêu đề, tên file trong images/ hoặc None khi chưa có ảnh, ghi chú theo NOTE_FIELDS; {} = khung trống)
@@ -623,9 +631,13 @@ def noted_figures(doc, items: list[tuple]):
 
 
 def chat_ui(doc):
-    doc.add_paragraph("Phần hiện số đo trên trang chat đang được làm. Chatbot đã lưu sẵn các số dưới đây cho mỗi lượt; "
-                      "ảnh và số của từng lượt điền vào khung khi giao diện chạy được. Ảnh giao diện chat trước khi có số đo ở mục G.")
-    grid_table(doc, TURN_METRICS, (3.6, 6.2, 7.2))
+    doc.add_paragraph("Dưới mỗi câu trả lời, trang chat có bảng \"Số đo lượt này\", gập sẵn, ghi rõ lớp nào đo từng số. "
+                      "Code ở nhánh feat/chatMetrics, commit c5ffd1f, đã đạt test trên máy chủ cloud (chi tiết ở phases/phan2KetNoi.docx). "
+                      "Chưa có lượt chat thật nào qua giao diện này nên hai khung ảnh dưới còn trống. "
+                      "Ảnh giao diện chat trước khi có số đo ở mục G.")
+    grid_table(doc, PAGE_METRICS, (4.2, 3.2, 9.6))
+    for line in PAGE_METRICS_READING:
+        doc.add_paragraph(line, style="List Bullet")
     noted_figures(doc, CHAT_UI_FIGURES)
 
 

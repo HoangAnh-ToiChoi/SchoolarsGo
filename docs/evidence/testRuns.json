@@ -439,5 +439,14 @@
   "commit": "c74750af, 1d38042a",
   "ketQua": "textOnly: LoRA hit@5 0,833 (25/30), MRR@10 0,817 (none 0,067/0,018; qwenBase 0,800/0,702; Groq 0,867/0,838). full: LoRA 0,867/0,833 (26/30, ngang Groq)",
   "ghiChu": "Thời gian chạy 3m49s; loraVsNone textOnly +0,767 (95% CI [0,6; 0,9], p=2,38e-7); loraVsQwenBase MRR@10 +0,115; chốt giữ Groq khi serve live trên Mac 8 GB"
+ },
+ {
+  "phase": "phan2KetNoi",
+  "ngayGio": "25/12/2026 04:41",
+  "kiemThu": "Giao diện chat có số đo: test chatbot, Express, frontend và Playwright",
+  "moiTruong": "Máy chủ cloud, model giả, không gọi Groq",
+  "commit": "c5ffd1f",
+  "ketQua": "Chatbot 1.637 đạt, 53 bỏ qua, 1 hỏng; Express 548 đạt; frontend 441 test hàm và 60 test trình duyệt đạt; lint 0 lỗi",
+  "ghiChu": "Test hỏng là test_cli_smoke_chat_in_mock, do máy cloud đó thiếu gói psutil. Ở 360, 768, 1024, 1280 px không cuộn ngang. Số trong ảnh của lượt test là số mẫu, không dùng làm minh chứng"
  }
 ]

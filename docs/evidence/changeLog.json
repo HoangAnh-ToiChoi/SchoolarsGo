@@ -2638,5 +2638,21 @@
   "trangThai": "Đạt T10 học thuật; chốt giữ Groq khi vận hành thật theo mục 4.6 SPEC",
   "nhanXet": "Hai phát hiện kỹ thuật quan trọng khi chạy thật: (1) đường /v1/chat/completions của Ollama bỏ qua think=false trên Qwen3.5 (sinh 3.988 token reasoning rồi trả content rỗng), chuyển sang /api/chat gốc thì tắt hẳn thinking và trả trong 0,26 s; (2) llama.cpp b13656 trên Colab gộp cặp tensor GatedDeltaNet (attn_qkv_gate, ssm_beta_alpha — vốn không nằm trong target_modules LoRA, đúng 10.911.744 tham số LoRA nằm hết ở 248 tensor FFN và Full-Attention) nên đã đóng gói lại sang định dạng không gộp của Ollama 0.40.13 và kiểm khớp từng chữ với Colab. Kết luận vận hành: LoRA đạt hit@5 full 26/30 ngang bằng Groq (không vượt thêm), chênh 1 câu nằm trong dao động n=30, và máy Mac 8 GB khi chạy serve cổng 8002 không nên gánh thêm 1,4 GB Ollama cùng 2,3 GB bge-m3 nên giữ Groq trong đường chạy live và báo cáo LoRA đầy đủ như thí nghiệm fine-tune của đồ án",
   "phase": "phan5Lora"
+ },
+ {
+  "ngayGio": "25/12/2026 02:32–04:41",
+  "giaiDoan": "Kết nối",
+  "thayDoi": "Trang chat hiện bảng \"Số đo lượt này\" dưới mỗi câu trả lời; sửa hai lỗi giao diện đã biết",
+  "lyDo": "Chủ dự án yêu cầu lúc 02:23 ngày 25/12 bổ sung giao diện chat có số đo cho file minh chứng",
+  "truoc": "Trang chat không hiện số đo nào; số đo từng lượt chỉ nằm trong bảng turn_metrics. Câu vừa hỏi biến mất khi hội thoại cũ tải chậm; câu không trích nguồn vẫn ghi \"Nguồn\"",
+  "sau": "Chatbot gửi thêm sự kiện metrics ngay trước done, Express lọc rồi thêm số do Express đo, trang chat hiện bảng gập sẵn và ghi rõ lớp nào đo từng số. Số nào không đo được thì ghi \"chưa đo được\" hoặc \"không chạy\", không ghi 0. Hai lỗi giao diện đã sửa",
+  "soMau": "Chưa có lượt chat thật nào qua giao diện mới",
+  "duLieu": "Không đổi dữ liệu, không có migration, số đo của trang không lưu vào DB",
+  "thamSo": "17 commit tách từ ff10d3f. Đối chiếu phần khác nhau của chatbot: prompt, bước tìm và bước viết câu trả lời không đổi, chỉ thêm việc ghi số",
+  "commit": "c5ffd1f (nhánh feat/chatMetrics)",
+  "file": "contracts/chat/turnMetrics.json, contracts/chat/turnMetricsPage.json; chatbot/chatbot/telemetry/turn_report.py; backend/src/utils/toSafeMetrics.js; trang chat của frontend",
+  "trangThai": "Đã kiểm bằng test, chưa có số đo thật",
+  "nhanXet": "Chưa ghép dev, chưa deploy. Cổng 8002 vẫn chạy ff10d3f nên chưa chụp được ảnh có đủ số từng bước. Chi phí trên trang là ước tính theo bảng giá ngày 22/12/2026, không phải hóa đơn",
+  "phase": "phan2KetNoi"
  }
 ]
