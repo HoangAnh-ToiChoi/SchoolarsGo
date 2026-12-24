@@ -448,5 +448,14 @@
   "commit": "c5ffd1f",
   "ketQua": "Chatbot 1.637 đạt, 53 bỏ qua, 1 hỏng; Express 548 đạt; frontend 441 test hàm và 60 test trình duyệt đạt; lint 0 lỗi",
   "ghiChu": "Test hỏng là test_cli_smoke_chat_in_mock, do máy cloud đó thiếu gói psutil. Ở 360, 768, 1024, 1280 px không cuộn ngang. Số trong ảnh của lượt test là số mẫu, không dùng làm minh chứng"
+ },
+ {
+  "phase": "vanHanh",
+  "ngayGio": "25/12/2026 05:10",
+  "kiemThu": "4 dashboard Grafana: test chatbot và tính lại từng ô từ file gốc",
+  "moiTruong": "Máy chủ cloud linux/amd64, có Postgres, không gọi Groq",
+  "commit": "fd1ef09",
+  "ketQua": "1.693 test đạt, 1 bỏ qua; ruff sạch. Hai lượt kiểm độc lập: không ô nào lệch",
+  "ghiChu": "hit@5, MRR@10, recall@5 của testV2Final chỉ đối chiếu được với summary.json vì retrieve.jsonl đầy đủ chỉ có trên máy Mac"
  }
 ]

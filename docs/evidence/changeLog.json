@@ -2654,5 +2654,21 @@
   "trangThai": "Đã kiểm bằng test, chưa có số đo thật",
   "nhanXet": "Chưa ghép dev, chưa deploy. Cổng 8002 vẫn chạy ff10d3f nên chưa chụp được ảnh có đủ số từng bước. Chi phí trên trang là ước tính theo bảng giá ngày 22/12/2026, không phải hóa đơn",
   "phase": "phan2KetNoi"
+ },
+ {
+  "ngayGio": "25/12/2026 02:24–05:10",
+  "giaiDoan": "Vận hành",
+  "thayDoi": "Dựng 4 dashboard Grafana: độ trễ, token và chi phí, số lần gọi tool, so A/B",
+  "lyDo": "Chủ dự án yêu cầu lúc 02:23 ngày 25/12 bổ sung 4 dashboard Grafana cho file minh chứng",
+  "truoc": "Một dashboard 25 panel, chưa từng bật; trần RAM 200 MB làm Grafana 13.4.0 bị dừng ngay khi khởi động; không xem được kết quả đo trong eval/results",
+  "sau": "4 dashboard đọc số thật, chạy được với trần 320 MB (cao nhất 264 MiB trên cloud). Kết quả 34 lượt đo nạp vào 4 bảng eval_* nên so được chatbot với chat theo luật trên cùng 150 câu",
+  "soMau": "34 lượt đo, 2.340 dòng câu; 29 lượt chat thật (26 do code v1 ghi, 3 do code v2 ghi), đã bỏ 20 lượt không hợp lệ",
+  "duLieu": "eval/results của nhánh; bản xuất turn_metrics của máy Mac lúc 02:49 ngày 25/12",
+  "thamSo": "Grafana 13.4.0, Postgres 16.16, tắt 14 nguồn dữ liệu không dùng; migration 011. Không gọi Groq, không chạy thêm lượt đo",
+  "commit": "fd1ef09 (nhánh feat/chatbotDashboards)",
+  "file": "chatbot/grafana/dash*.py, chatbot/eval/loadResults.py, chatbot/chatbot/db/migrations/011_evalResults.sql; docs/evidence/images/2026-12-25-cloud-grafana-*.png",
+  "trangThai": "Đã chạy trên cloud, chưa bật trên Mac",
+  "nhanXet": "Bảy lượt dev dùng chung một file hiểu câu hỏi, nên tổng chi phí tính mỗi bước một lần là 4,1776 USD; cộng thẳng ra 4,2693 USD là tính lặp. 11 câu danh sách của testV2Final do code soạn, không phải thiếu số token. Tỷ lệ rơi về chế độ cơ bản chưa có nguồn số",
+  "phase": "vanHanh"
  }
 ]

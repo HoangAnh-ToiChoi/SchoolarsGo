@@ -306,6 +306,8 @@ def operation_evidence(doc):
         ("Câu hỏi trượt", "question_samples", "Chỉ khi người dùng đồng ý, đã che thông tin cá nhân, giữ 90 ngày"),
         ("Mỗi lần cập nhật chỉ mục", "index_runs", "Lệnh refresh; lịch định kỳ chưa bật"),
     ], (5.6, 4.4, 7.0))
+    doc.add_heading("Bốn dashboard Grafana", 2)
+    report.grafana(doc)
 
 
 # (file, tiêu đề, mục tiêu, trạng thái, kết quả chính, việc còn lại, phần minh chứng)
@@ -368,7 +370,7 @@ PHASES = {
         "Vận hành: độ trễ, chi phí, câu trượt, cập nhật chỉ mục", "Biết chatbot chậm, tốn hay trượt ở đâu khi chạy thật.",
         "Đang chạy trên máy, chưa bật lịch",
         "Chatbot trên máy đã ghi độ trễ, chi phí và kết quả từng lượt.",
-        ["Câu hỏi trượt chưa được lưu vì Express chưa gửi lựa chọn đồng ý (lát 3 của SPEC phiên bản 2).", "Chụp bảng Grafana.", "Bật lịch cập nhật 03:30, chờ người dùng đồng ý."],
+        ["Câu hỏi trượt chưa được lưu vì Express chưa gửi lựa chọn đồng ý (lát 3 của SPEC phiên bản 2).", "Bật Grafana trên máy Mac: hiện mới chạy và chụp trên máy chủ cloud.", "Bật lịch cập nhật 03:30, chờ người dùng đồng ý."],
         operation_evidence),
 }
 

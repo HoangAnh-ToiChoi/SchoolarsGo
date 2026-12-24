@@ -202,8 +202,10 @@ PENDING = [
     ("Mục", "Tình trạng", "Khi chạy sẽ ghi"),
     ("Giao diện chat có số đo", "Code xong (c5ffd1f) và đạt test, chưa chạy thật nên chưa có ảnh và số. Khung ghi chú ở mục J",
      "Chữ đầu, tổng thời gian, token, chi phí, số lần gọi tool của từng lượt; ảnh màn hình"),
-    ("4 dashboard Grafana", "Đã viết cấu hình (61a27af, 96663c6), chưa bật, chưa có ảnh. Khung ghi chú ở mục K",
-     "p50, p95 từng bước; token và chi phí; số lần gọi tool; so A/B; ảnh từng dashboard"),
+    ("Grafana trên máy Mac", "Đã chạy và chụp trên máy chủ cloud với số thật (mục K), chưa bật trên Mac",
+     "Ảnh từ máy Mac, RAM thực dùng"),
+    ("Tỷ lệ lượt rơi về chế độ cơ bản", "Chưa có nguồn số: chỉ Supabase lưu chế độ của từng tin, laptop không đọc được",
+     "Số lượt theo chế độ, theo ngày"),
 ]
 
 PAGE_METRICS = [
@@ -232,28 +234,97 @@ CHAT_UI_FIGURES = [
 ]
 
 GRAFANA_SETUP = [
-    ("Nguồn số", ("Bảng turn_metrics và index_runs trên Postgres local của chatbot. Dashboard so A/B lấy thêm 4 bảng eval_* "
-     "nạp từ kết quả đo trong eval/results. Không có nội dung câu hỏi hay mã người dùng")),
-    ("Quyền đọc", "Role grafana_reader, chỉ SELECT (migration 003)"),
-    ("Cấu hình hiện có", "chatbot/grafana/dashboards/chatbot.json: một dashboard 25 panel, tự làm mới mỗi phút, lọc theo variant"),
-    ("Cách bật", "docker compose với docker-compose.grafana.yml và profile grafana; chỉ nghe 127.0.0.1:3000"),
-    ("RAM", ("Grafana 13.4.0 không khởi động được với giới hạn 200 MB ban đầu. Đổi thành 320 MB và tắt cảnh báo (alerting), "
-     "thực dùng khoảng 240 MB. Đo trên máy cloud linux/amd64, chưa đo trên Mac")),
-    ("Số lượt đang có", ("49 lượt trong turn_metrics lúc 02:49 ngày 25/12: 20 lượt baseline, 9 lượt noRerank, 20 lượt đánh dấu không hợp lệ (bỏ ra). "
-     "Chỉ 3 lượt do code v2 ghi (có số ở cột wrong_days), trong đó 2 lượt là của bản đang demo; còn lại của bản v1. outcome và cost_usd chỉ có ở 6 lượt. index_runs chưa có dòng nào")),
-    ("Trục thời gian", ("Đồng hồ của Postgres trong Docker chậm khoảng 13 giờ lúc 19:40 ngày 24/12, đo lại lúc 02:49 ngày 25/12 thì đã khớp. "
-     "Giờ của các lượt ghi trước đó có thể sai; hai lượt thử tối 24/12 bị ghi sớm hơn khoảng 13 giờ")),
+    ("Code", "Nhánh feat/chatbotDashboards, commit fd1ef09, tách từ ff10d3f; chưa ghép, chưa có PR. Dashboard dựng từ chatbot/grafana/dash*.py"),
+    ("Nguồn số 1: lượt đo", ("34 lượt đo trong eval/results, 2.340 dòng câu, nạp vào 4 bảng eval_* (migration 011) bằng eval/loadResults.py. "
+     "Ảnh chọn lượt testV2Final: 150 câu, 05:25 tới 05:35 ngày 24/12")),
+    ("Nguồn số 2: lượt chat thật", ("turn_metrics của máy Mac, xuất lúc 02:49 ngày 25/12: 49 lượt, bỏ 20 lượt đánh dấu không hợp lệ, còn 29 "
+     "(26 lượt do code v1 ghi, 3 lượt do code v2 ghi)")),
+    ("Quyền đọc", "Role grafana_reader, chỉ SELECT. Không có nội dung câu hỏi, chỉ có mã câu"),
+    ("RAM", ("Trần 320 MB. Trần 200 MB ban đầu không đủ vì Grafana 13.4 chạy 15 tiến trình nguồn dữ liệu; đã tắt 14. Đo trên cloud linux/amd64: "
+     "130 MiB lúc mới bật, cao nhất 264 MiB khi mở nhiều dashboard cùng lúc. Chưa đo trên Mac")),
+    ("Kiểm tra", ("1.693 test chatbot đạt. Hai lượt kiểm độc lập tính lại từng ô từ file gốc, không số nào lệch; "
+     "riêng hit@5, MRR@10, recall@5 chỉ đối chiếu được với summary.json")),
 ]
 
-# (tiêu đề, panel đã có trong chatbot.json, tên file ảnh hoặc None, ghi chú)
+GRAFANA_READING = [
+    "Số của phần lượt đo thuộc bản v2 ở commit 49f7974 trên dữ liệu 730 đoạn. Bản đang demo (ff10d3f) có cùng code trả lời "
+    "nhưng chạy dữ liệu mới hơn (735 đoạn, sau lần sửa 5 hạn nộp) và chưa có lượt đo riêng.",
+    "Phần lượt chat thật trộn v1 và v2, không phải số của riêng bản đang demo. Giờ trên trục thời gian có thể lệch vì đồng hồ của "
+    "Postgres trong Docker từng chậm khoảng 13 giờ.",
+    "p50, p95 của lượt chat thật bỏ lượt chưa xong và lượt bị Groq giới hạn (429).",
+    "Độ trễ của lượt đo là số ghép: hiểu câu hỏi, cộng khâu chậm hơn giữa tra bảng và tìm tài liệu, cộng viết câu trả lời. "
+    "Không phải thời gian bấm liền một lượt chat.",
+]
+
+GRAFANA_COMMON = {
+    "Notebook / commit": "chatbot/grafana/ · fd1ef09 (feat/chatbotDashboards)",
+    "GPU / runtime": "Máy chủ cloud linux/amd64, không GPU. Grafana 13.4.0, Postgres 16.16. Không phải máy Mac",
+    "Model / revision": "Trả lời openai/gpt-oss-20b, chấm qwen/qwen3.8-27b, đều qua Groq",
+    "Snapshot dữ liệu": "Lượt đo: v2, 730 đoạn, commit 49f7974. Lượt chat thật: bản xuất turn_metrics 02:49 ngày 25/12",
+    "Thời gian chạy": "Vài giây mỗi dashboard. Chỉ đọc số đã đo, không chạy thêm lượt đo hay lượt chat nào",
+}
+GRAFANA_RANGE = "Khoảng 22/12 00:00 tới 24/12 23:59 giờ VN; variant: tất cả; lượt đo testV2Final"
+
+# (tiêu đề, các ảnh trong images/ kèm chú thích, ghi chú theo NOTE_FIELDS)
 GRAFANA_DASHBOARDS = [
-    ("Dashboard 1. Độ trễ", "Chữ đầu p50, p95 · Tổng p95 · Độ trễ từng node p50, p95 · Chữ đầu và tổng theo thời gian", None, {}),
-    ("Dashboard 2. Token và chi phí", ("Token vào / ra trung bình mỗi lượt · Token theo ngày · Chi phí LLM · "
-     "Chi phí trung bình mỗi lượt · Chi phí theo ngày"), None, {}),
-    ("Dashboard 3. Số lần gọi tool và kết quả lượt", ("Số lần gọi tool mỗi lượt · Phân bố số lần gọi tool · Tỷ lệ intent · "
-     "Tỷ lệ và loại lượt trượt · Lượt lỗi · Lần bị 429"), None, {}),
-    ("Dashboard 4. So A/B hai phiên bản", ("Tổng p95 theo variant · Bảng so sánh A/B theo variant. "
-     "Đang thêm: chat theo luật so với chatbot trên 150 câu test"), None, {}),
+    ("Dashboard 1. Độ trễ", [
+        ("2026-12-25-cloud-grafana-1-doTre-1.png", "Độ trễ của lượt đo testV2Final: chữ đầu, cả lượt, từng khâu, từng nhánh"),
+        ("2026-12-25-cloud-grafana-1-doTre-2.png", "Độ trễ của 29 lượt chat thật, tách theo bản code và variant"),
+    ], {
+        **GRAFANA_COMMON,
+        "Ngày giờ": "25/12/2026 05:06–05:07 giờ VN",
+        "Việc đang chạy": "Hiện độ trễ từng khâu, chữ đầu và cả lượt",
+        "Tham số chính": GRAFANA_RANGE,
+        "Số liệu": ("Lượt đo, 150 câu: chữ đầu p50 1,55 s, p95 2,36 s; cả lượt p50 1,56 s, p95 2,54 s. Từng khâu p50 / p95: hiểu 794 / 1.213 ms, "
+                    "tra bảng 25 / 50 ms, tìm tài liệu 99 / 133 ms, viết 584 / 1.429 ms. "
+                    "Chat thật bản v2: 3 lượt, chữ đầu 1,3 s, 3,3 s và 41,1 s"),
+        "Nhận xét": ("Hai bước gọi model chiếm gần hết thời gian. 3 lượt chat thật của v2 quá ít để kết luận; "
+                     "20 lượt baseline của v1 rất chậm vì ghi lúc máy thiếu RAM"),
+    }),
+    ("Dashboard 2. Token và chi phí", [
+        ("2026-12-25-cloud-grafana-2-tokenChiPhi-1.png", "Token và chi phí của lượt đo testV2Final, theo bước và theo loại câu"),
+        ("2026-12-25-cloud-grafana-2-tokenChiPhi-2.png", "Token và chi phí của 29 lượt chat thật"),
+        ("2026-12-25-cloud-grafana-2-tokenChiPhi-3.png", "Chi phí của từng lượt đo đã chạy"),
+    ], {
+        **GRAFANA_COMMON,
+        "Ngày giờ": "25/12/2026 05:06–05:07 giờ VN",
+        "Việc đang chạy": "Hiện token vào, token ra và chi phí theo bước, loại câu, lượt đo",
+        "Tham số chính": f"{GRAFANA_RANGE}; bảng giá ngày 22/12/2026",
+        "Số liệu": ("Lượt đo: 0,00134 USD mỗi câu trả lời; cả lượt 0,473 USD, trong đó giám khảo AI 0,272 USD (57%); 729.487 token vào, 215.466 token ra. "
+                    "Chat thật: 81.509 token vào, 29.664 token ra; 6/29 lượt có ghi chi phí, tổng 0,0055 USD. "
+                    "Mọi lượt đo đã nạp: 4,18 USD, 28/34 lượt có tổng"),
+        "Nhận xét": ("Người dùng thật không tốn bước giám khảo. 11 câu danh sách do code soạn nên không tốn token viết. "
+                     "Chi phí tính theo giá niêm yết, không phải hóa đơn Groq; lần gọi hỏng phải chạy lại không được ghi"),
+    }),
+    ("Dashboard 3. Số lần gọi tool và kết quả lượt", [
+        ("2026-12-25-cloud-grafana-3-goiTool-1.png", "Số lần gọi tool, loại câu hỏi và cách xử lý câu không có đáp án ở lượt đo testV2Final"),
+        ("2026-12-25-cloud-grafana-3-goiTool-2.png", "Số lần gọi tool và kết quả của 29 lượt chat thật"),
+    ], {
+        **GRAFANA_COMMON,
+        "Ngày giờ": "25/12/2026 05:06–05:07 giờ VN",
+        "Việc đang chạy": "Hiện số lần tra bảng, tìm tài liệu, loại câu hỏi và kết quả lượt",
+        "Tham số chính": GRAFANA_RANGE,
+        "Số liệu": ("Lượt đo: 240 lần gọi tool trên 150 câu; 149 câu tra bảng, 91 câu tìm thêm tài liệu; 0 câu lỗi, 0 câu dính 429. "
+                    "Câu không có đáp án xử lý đúng 21/28 (75,0%); từ chối nhầm 9/122 (7,4%). "
+                    "Chat thật: 28 lần gọi trên 29 lượt; 1 lượt không hoàn tất, 1 lượt dính 429"),
+        "Nhận xét": ("Tỷ lệ lượt rơi về chế độ cơ bản chưa có số: chỉ Supabase lưu chế độ của từng tin, dashboard ghi rõ phần thiếu bằng chữ. "
+                     "23/29 lượt chat thật chưa có cột kết quả vì ghi trước khi thêm cột"),
+    }),
+    ("Dashboard 4. So A/B hai phiên bản", [
+        ("2026-12-25-cloud-grafana-4-soAb-1.png", "Điểm chủ dự án chấm: chatbot (A) và chat theo luật (B)"),
+        ("2026-12-25-cloud-grafana-4-soAb-2.png", "Ngưỡng nghiệm thu và điểm máy chấm của hai bản trên cùng 150 câu"),
+        ("2026-12-25-cloud-grafana-4-soAb-3.png", "Lượt chat thật so theo variant"),
+    ], {
+        **GRAFANA_COMMON,
+        "Ngày giờ": "25/12/2026 05:06–05:07 giờ VN",
+        "Việc đang chạy": "So chatbot RAG (A, testV2Final) với chat theo luật (B, testV2Rule) trên cùng 150 câu",
+        "Tham số chính": f"{GRAFANA_RANGE} là A, testV2Rule là B",
+        "Số liệu": ("Chủ dự án chấm: A đúng 139/150; trên 50 câu chấm cả hai bản A đúng 48, B đúng 9. Văn phong trên 50 câu đó: 4,74 và 1,98. "
+                    "hit@5: 91,9% và 7,3%. MRR@10: 0,900 và 0,057. Từ chối nhầm: 7,4% và 59,0%. "
+                    "Ngưỡng nghiệm thu của A: 6 đạt, 2 trượt (văn phong có 12/150 câu dưới 3 điểm; câu không có đáp án 75,0%)"),
+        "Nhận xét": ("A hơn B ở 39 câu và không thua câu nào trong 50 câu chấm cả hai. Độ bám nguồn của B chỉ đo được trên 4 câu nên không so. "
+                     "Lượt chat thật chưa đủ để kết luận bước xếp hạng lại tốn bao nhiêu"),
+    }),
 ]
 
 
@@ -568,6 +639,8 @@ def note_rows(note: dict) -> list[tuple[str, str]]:
 
 def figure(doc, path: Path, caption: str, width_cm: float = 16.0):
     doc.add_picture(str(path), width=Cm(width_cm))
+    # Ảnh và chú thích nằm cùng trang
+    doc.paragraphs[-1].paragraph_format.keep_with_next = True
     paragraph = doc.add_paragraph(caption)
     paragraph.runs[0].italic = True
     paragraph.runs[0].font.size = Pt(9)
@@ -642,13 +715,16 @@ def chat_ui(doc):
 
 
 def grafana(doc):
-    doc.add_paragraph("Bốn dashboard đang được dựng từ các panel đã viết. Chưa bật Grafana nên chưa có ảnh và chưa có số; "
-                      "các khung ghi chú để trống tới khi chụp.")
+    doc.add_paragraph("Bốn dashboard đọc số thật đã đo, không có số ước lượng. Ảnh chụp trên máy chủ cloud, chưa chụp trên máy Mac.")
     key_value_table(doc, GRAFANA_SETUP)
-    for title, panels, image, note in GRAFANA_DASHBOARDS:
+    doc.add_paragraph("Khi đọc bốn dashboard:").paragraph_format.keep_with_next = True
+    for line in GRAFANA_READING:
+        doc.add_paragraph(line, style="List Bullet")
+    for title, images, note in GRAFANA_DASHBOARDS:
         doc.add_heading(title, 2)
-        doc.add_paragraph(f"Panel: {panels}.").paragraph_format.keep_with_next = True
-        noted_figure(doc, title, image, note)
+        for image, caption in images:
+            figure(doc, HERE / "images" / image, caption)
+        key_value_table(doc, note_rows(note))
 
 
 def connection_checks(doc):
