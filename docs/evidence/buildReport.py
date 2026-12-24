@@ -200,8 +200,6 @@ LATENCY_TABLE = [
 
 PENDING = [
     ("Mục", "Tình trạng", "Khi chạy sẽ ghi"),
-    ("Training LoRA (viết lại câu hỏi)", NOT_RUN,
-     "Model nền, rank, lr, epoch, loss, thời gian, dữ liệu, ảnh Colab, so không viết lại / prompt / LoRA"),
     ("Grafana: độ trễ từng bước, chữ đầu", "Đã viết cấu hình và dashboard (61a27af, 96663c6). Chưa bật, chưa có ảnh",
      "p50, p95 từng bước; ảnh dashboard"),
     ("Grafana: token, số lần gọi tool", "Như trên", "Token vào / ra mỗi lượt và theo ngày; số lần gọi SQL và RAG"),

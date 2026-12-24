@@ -720,22 +720,6 @@
   "phase": "phan3Benchmark"
  },
  {
-  "ngayGio": "Chưa chạy",
-  "giaiDoan": "Training",
-  "thayDoi": "LoRA viết lại câu hỏi",
-  "lyDo": "Nâng chất lượng câu nối tiếp",
-  "truoc": "—",
-  "sau": "—",
-  "soMau": "—",
-  "duLieu": "—",
-  "thamSo": "—",
-  "commit": "—",
-  "file": "—",
-  "trangThai": "Chưa chạy",
-  "nhanXet": "Khi chạy sẽ ghi: loss, tham số, thời gian, dữ liệu, ảnh Colab. Không dùng goldset dev hay test để huấn luyện.",
-  "phase": "phan5Lora"
- },
- {
   "ngayGio": "23/12/2026 04:26",
   "giaiDoan": "Vận hành",
   "thayDoi": "Theo dõi chi phí token, câu hỏi trượt, lệnh refresh, bảng Grafana (feat/chatbotOps)",
@@ -2621,6 +2605,38 @@
   "file": "chatbot/eval/ablateRewrite.py, chatbot/notebooks/loraRewriteTrain.ipynb, chatbot/.gitignore, chatbot/tests/test_lora_tools.py",
   "trangThai": "Đã kiểm chứng metric hợp lệ",
   "nhanXet": "Thư mục kết quả thử nghiệm (*DryRun*) được chặn trong .gitignore để không lẫn với lượt đo chính thức. Khi đo T10 thật sau train sẽ truyền --from-understand eval/results/testV2Final/understand.jsonl để khóa cứng baseline 26/30 câu nối tiếp của bộ test",
+  "phase": "phan5Lora"
+ },
+ {
+  "ngayGio": "25/12/2026 00:34–01:37",
+  "giaiDoan": "Training",
+  "thayDoi": "Đẩy 679 mẫu train + 100 mẫu holdout lên kho HF riêng tư, huấn luyện LoRA Qwen3.5 2B trên Google Colab Tesla T4 và xuất GGUF q4_k_m",
+  "lyDo": "Mục 4.6 SPEC và tiêu chí T10: fine-tune model nhỏ chuyên viết lại câu hỏi nối tiếp tiếng Việt cho khâu truy xuất",
+  "truoc": "Chưa có adapter LoRA hay file GGUF; chỉ mới có Qwen3.5 2B gốc chưa fine-tune",
+  "sau": "Huấn luyện trọn 3 epoch (255 step, 579,69 giây, 3,514 mẫu/giây): Epoch 1 train_loss 0,374095 / val_loss 0,343580 → Epoch 2 0,244648 / 0,277641 → Epoch 3 0,223962 / 0,262228; trung bình cả lượt train_loss = 0,395866; loss tập kiểm tra cuối = 0,262228 (9 giây). Kiểm nhanh 15 câu holdout (26 giây): 12/15 câu đúng hoàn toàn cả tên học bổng và ý hỏi (kể cả câu không dấu, viết tắt, đại từ). Gộp trọng số 16-bit (53 giây), xuất GGUF q4_k_m (1,32 GB, ~7 phút) và tải lên kho HF riêng tư Kundzai/scholarsgoRewriteLora/gguf/Qwen3.5-2B.Q4_K_M.gguf (17 giây)",
+  "soMau": "679 câu train, 100 câu holdout (0 câu trùng/gần trùng 3 bộ đo, max Jaccard 0,6667); đọc tay 15 câu holdout đầu",
+  "duLieu": "Dataset HF riêng tư Kundzai/scholarsgoRewriteLora @ c275814b39022371dff4b73faac6eda39e9789d9 (loraTrain.json oid 11248567…, loraHoldout.json oid c275814b…)",
+  "thamSo": "Google Colab Tesla T4 (15.360 MiB VRAM), Unsloth 2026.12.16, Transformers 5.18.0, Torch 2.14.1+cu130; model unsloth/Qwen3.5-2B @ fffbc0d8711cf87df6d1f97938c5e50ef94aadc7; LoRA r=16, alpha=16, dropout=0, target_modules=[q,k,v,o,gate,up,down]_proj (10.911.744 / 2.224.153.408 tham số = 0,49%), float32 training (Unsloth tự chuyển trên T4), batch 2 × grad_accum 4 = 8, lr 2e-4 linear, warmup 10, weight_decay 0,01, optim adamw_8bit, max_seq_length 2048, seed 3407, enable_thinking=False; PROMPT_REF=28830456 (sha256 0fb57d9c3e934544)",
+  "commit": "d32ff23c (notebook lúc chạy Colab), b5d26650 (đồng bộ text=prompt cho ProcessorMixin và quét _gguf)",
+  "file": "chatbot/notebooks/loraRewriteTrain.ipynb; ảnh minh chứng docs/evidence/images/2026-12-25-colab-loraTrain-{01-gpu,02-model,03-prompt,04a-epoch1,04-loss,05-holdout,06a-ggufConvert,06b-ggufUpload}.png",
+  "trangThai": "Xong, đủ 8 ảnh minh chứng từng khung",
+  "nhanXet": "3/15 câu holdout lệch nhẹ đều rơi vào hội thoại tổng hợp mà lượt trước nêu 2 học bổng nhưng câu nối tiếp chỉ ghi \"cái đó\" (2 câu) hoặc câu không dấu gõ lỗi \"muc thuoc giai do nao\" (1 câu)",
+  "phase": "phan5Lora"
+ },
+ {
+  "ngayGio": "25/12/2026 01:39–01:59",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Nạp GGUF q4_k_m vào Ollama trên Mac, xử lý tương thích Ollama 0.40.13 + /api/chat (think=false) và đo T10 bốn nhánh trên devV2 (10 câu) cùng testV2 đã khóa (30 câu)",
+  "lyDo": "Đo truy xuất trước–sau (hit@5, MRR@10, khoảng tin cậy 95%) trên đúng cùng baseline đã khóa (10/10 devV2, 26/30 testV2) để quyết định giữ hay bật LoRA theo mục 4.6 SPEC",
+  "truoc": "Baseline khóa của Groq (gpt-oss-20b): devV2 followUp đạt 10/10; testV2 followUp đạt 26/30 (hit@5 = 0,867). Chưa có số đo của Qwen3.5 2B gốc và Qwen3.5 2B có LoRA",
+  "sau": "Nạp qwen3.5-2b-rewrite-lora:q4_k_m (1,4 GB trên GPU, kiểm khớp từng chữ với Colab). Kết quả T10: (1) Trên devV2 (n=10, 2m16s): bộ full đạt hit@5 = 1,000, MRR@10 = 1,000 cho LoRA (ngang Groq 1,000/1,000, hơn none và qwenBase 0,900/0,850); bộ textOnly: none 0,100/0,025 → qwenBase 0,700/0,700 → qwenLora 0,900/0,900 (Groq 1,000/1,000; loraVsNone +0,800, 95% CI [+0,500; +1,000], McNemar p=0,0078). (2) Trên testV2 đã khóa (n=30, 3m49s): ở bộ textOnly (số chính kết luận T10), none đạt hit@5 = 0,067 (2/30), MRR@10 = 0,018; qwenBase đạt 0,800 (24/30), MRR@10 = 0,702; qwenLora đạt 0,833 (25/30), MRR@10 = 0,817; Groq đạt 0,867 (26/30), MRR@10 = 0,838 — LoRA thắng không viết lại +0,767 hit@5 (95% CI [+0,600; +0,900], p=2,38e-7) và +0,799 MRR@10 (95% CI [+0,654; +0,922]), hơn qwenBase +0,033 hit@5 (95% CI [-0,133; +0,200]) và nâng mạnh MRR@10 thêm +0,115 (95% CI [-0,045; +0,276]), chỉ kém Groq 1 câu (-0,033, 95% CI [-0,167; +0,100]). Ở bộ full (có RRF queryEn + SQL của Groq): none 0,733/0,658 (22/30); Groq 0,867/0,833 (26/30); qwenBase 0,900/0,900 (27/30); qwenLora 0,867/0,833 (26/30, loraVsNone +0,133, 95% CI [+0,033; +0,267]; loraVsCurrent 0,000)",
+  "soMau": "10 câu followUp của devV2 (v027..v036) và 30 câu followUp của testV2 đã khóa (t081..t110)",
+  "duLieu": "Qdrant scholarsgo_v2 (735 đoạn), Postgres schema v2, eval/lockTestV2.json, baseline hiểu câu hỏi đã khóa từ devV2Final2 và testV2Final",
+  "thamSo": "Ollama 0.40.13 qua /api/chat (think=false, temperature 0,3, num_ctx 2048, num_predict 160, ~0,26–0,47 s/câu), gỡ từng model bằng keep_alive=0 trước khi nạp bge-m3; qwen3.5-2b:q4_k_m (id 8572a8510e85) và qwen3.5-2b-rewrite-lora:q4_k_m (id 13e943b8e626, sha256 b54a0c7b902c…)",
+  "commit": "c74750af (sửa /api/chat), 1d38042a (kết quả devV2 và testV2 trên nhánh feat/loraRewrite)",
+  "file": "chatbot/eval/ablateRewrite.py, chatbot/eval/results/ablateRewritedevV2/report.json, chatbot/eval/results/ablateRewritetestV2/report.json",
+  "trangThai": "Đạt T10 học thuật; chốt giữ Groq khi vận hành thật theo mục 4.6 SPEC",
+  "nhanXet": "Hai phát hiện kỹ thuật quan trọng khi chạy thật: (1) đường /v1/chat/completions của Ollama bỏ qua think=false trên Qwen3.5 (sinh 3.988 token reasoning rồi trả content rỗng), chuyển sang /api/chat gốc thì tắt hẳn thinking và trả trong 0,26 s; (2) llama.cpp b13656 trên Colab gộp cặp tensor GatedDeltaNet (attn_qkv_gate, ssm_beta_alpha — vốn không nằm trong target_modules LoRA, đúng 10.911.744 tham số LoRA nằm hết ở 248 tensor FFN và Full-Attention) nên đã đóng gói lại sang định dạng không gộp của Ollama 0.40.13 và kiểm khớp từng chữ với Colab. Kết luận vận hành: LoRA đạt hit@5 full 26/30 ngang bằng Groq (không vượt thêm), chênh 1 câu nằm trong dao động n=30, và máy Mac 8 GB khi chạy serve cổng 8002 không nên gánh thêm 1,4 GB Ollama cùng 2,3 GB bge-m3 nên giữ Groq trong đường chạy live và báo cáo LoRA đầy đủ như thí nghiệm fine-tune của đồ án",
   "phase": "phan5Lora"
  }
 ]

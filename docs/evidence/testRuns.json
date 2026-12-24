@@ -412,5 +412,32 @@
   "commit": "28830456",
   "ketQua": "4/4 nhánh xuất đủ full + textOnly (report.json)",
   "ghiChu": "textOnly: none hit@5 0,000 (0/3), current Groq 1,000 (3/3), local đóng thế 0,667 và 0,333; đã tách pha giải phóng Ollama trước khi nạp bge-m3"
+ },
+ {
+  "phase": "phan5Lora",
+  "ngayGio": "25/12/2026 00:34–01:37",
+  "kiemThu": "Huấn luyện LoRA Qwen3.5 2B (3 epoch, 255 step) + đánh giá 100 câu holdout + xuất GGUF q4_k_m",
+  "moiTruong": "Google Colab Tesla T4 15 GB, Unsloth 2026.12.16",
+  "commit": "d32ff23c, b5d26650",
+  "ketQua": "train_loss cuối 0,223962 (TB 0,395866), eval_loss 0,262228; 12/15 câu holdout đúng hoàn toàn; GGUF 1,32 GB",
+  "ghiChu": "Thời gian train 579,69 s; model revision fffbc0d8…; PROMPT_REF 28830456 (sha256 0fb57d9c3e934544)"
+ },
+ {
+  "phase": "phan5Lora",
+  "ngayGio": "25/12/2026 01:53–01:55",
+  "kiemThu": "Đo T10 ablateRewrite bốn nhánh trên devV2 (10 câu nối tiếp)",
+  "moiTruong": "Laptop M2 8 GB, Qdrant scholarsgo_v2, Postgres v2, Ollama 0.40.13 (/api/chat think=false)",
+  "commit": "c74750af, 1d38042a",
+  "ketQua": "full: LoRA hit@5 1,000 / MRR@10 1,000 (10/10, ngang Groq, hơn qwenBase 0,900/0,850); textOnly: LoRA 0,900/0,900 (qwenBase 0,700, none 0,100)",
+  "ghiChu": "Thời gian chạy 2m16s; loraVsNone textOnly +0,800 (95% CI [0,5; 1,0], McNemar p=0,0078)"
+ },
+ {
+  "phase": "phan5Lora",
+  "ngayGio": "25/12/2026 01:55–01:59",
+  "kiemThu": "Đo T10 ablateRewrite bốn nhánh trên testV2 đã khóa (30 câu nối tiếp, một lần)",
+  "moiTruong": "Laptop M2 8 GB, Qdrant scholarsgo_v2, Postgres v2, Ollama 0.40.13 (/api/chat think=false)",
+  "commit": "c74750af, 1d38042a",
+  "ketQua": "textOnly: LoRA hit@5 0,833 (25/30), MRR@10 0,817 (none 0,067/0,018; qwenBase 0,800/0,702; Groq 0,867/0,838). full: LoRA 0,867/0,833 (26/30, ngang Groq)",
+  "ghiChu": "Thời gian chạy 3m49s; loraVsNone textOnly +0,767 (95% CI [0,6; 0,9], p=2,38e-7); loraVsQwenBase MRR@10 +0,115; chốt giữ Groq khi serve live trên Mac 8 GB"
  }
 ]

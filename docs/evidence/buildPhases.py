@@ -79,8 +79,125 @@ def programs_evidence(doc):
     ])
 
 
+LORA_COLAB_COMMON = {
+    "Notebook / commit": "chatbot/notebooks/loraRewriteTrain.ipynb · feat/loraRewrite d32ff23c (prompt ghim ở 28830456)",
+    "GPU / runtime": "Google Colab Tesla T4 (15.360 MiB VRAM), Python 3.13, Unsloth 2026.12.16, Torch 2.14.1+cu130",
+    "Model / revision": "unsloth/Qwen3.5-2B @ fffbc0d8711cf87df6d1f97938c5e50ef94aadc7",
+    "Snapshot dữ liệu": (
+        "HF riêng tư Kundzai/scholarsgoRewriteLora @ c275814b3902 "
+        "(679 train sha256 4d41278aae4b…, 100 holdout sha256 c3cf8097329f…)"
+    ),
+    "Tham số chính": (
+        "LoRA r=16, alpha=16, dropout=0, target=[q,k,v,o,gate,up,down]_proj (10,91M / 2,22B = 0,49%) · "
+        "3 epoch (255 step) · batch 2×4=8 · lr 2e-4 linear · warmup 10 · adamw_8bit · seq 2048 · seed 3407"
+    ),
+}
+
+LORA_FIGURES = [
+    (
+        "Khung 1 — Kiểm tra GPU Tesla T4 và cài đặt Unsloth trước khi huấn luyện",
+        "2026-12-25-colab-loraTrain-01-gpu.png",
+        {
+            **LORA_COLAB_COMMON,
+            "Ngày giờ": "25/12/2026 ~00:36 giờ VN",
+            "Việc đang chạy": "Cài đặt Unsloth và kiểm tra phần cứng GPU bằng nvidia-smi (Cell 1)",
+            "Số liệu": "Tesla T4, tổng VRAM 15.360 MiB, đang dùng 0 MiB trước khi nạp model",
+            "Thời gian chạy": "~90 s (cài gói)",
+            "Nhận xét": "Phiên GPU sạch mới mở theo đúng mã commit d32ff23c; HF_TOKEN đọc từ Colab Secrets (ẩn hoàn toàn).",
+        },
+    ),
+    (
+        "Khung 2 — Tải 679 mẫu train + 100 mẫu holdout và gắn adapter LoRA lên Qwen3.5-2B",
+        "2026-12-25-colab-loraTrain-02-model.png",
+        {
+            **LORA_COLAB_COMMON,
+            "Ngày giờ": "25/12/2026 ~00:39 giờ VN",
+            "Việc đang chạy": "Tải dữ liệu từ kho HF riêng tư và khởi tạo FastLanguageModel + PEFT LoRA (Cell 3 & 4)",
+            "Số liệu": "679 câu train, 100 câu holdout · bf16 supported: False · 10.911.744 tham số huấn luyện (0,49%)",
+            "Thời gian chạy": "~65 s (tải trọng số gốc)",
+            "Nhận xét": "Ghi nhận chính xác mã revision fffbc0d8711cf87df6d1f97938c5e50ef94aadc7; T4 không có bf16 nên Unsloth tự chuyển sang float32 training an toàn.",
+        },
+    ),
+    (
+        "Khung 3 — Ghim cứng prompt huấn luyện (PROMPT_REF=28830456) và áp ChatML enable_thinking=False",
+        "2026-12-25-colab-loraTrain-03-prompt.png",
+        {
+            **LORA_COLAB_COMMON,
+            "Ngày giờ": "25/12/2026 ~00:41 giờ VN",
+            "Việc đang chạy": "Tải chatbot/llm/rewrite_prompt.py theo commit SHA cố định và tiền xử lý Dataset (Cell 5)",
+            "Số liệu": "PROMPT_REF: 28830456 · sha256: 0fb57d9c3e934544 · 679 mẫu train_ds, 100 mẫu eval_ds",
+            "Thời gian chạy": "< 2 s",
+            "Nhận xét": "Bảo đảm 100% đồng nhất định dạng prompt và tắt suy luận dài (enable_thinking=False) giữa lúc train và lúc đo ablateRewrite.",
+        },
+    ),
+    (
+        "Khung 4 — Giữa quá trình huấn luyện SFTTrainer (xong Epoch 1/3, đang chạy step 88/255)",
+        "2026-12-25-colab-loraTrain-04a-epoch1.png",
+        {
+            **LORA_COLAB_COMMON,
+            "Ngày giờ": "25/12/2026 00:51 giờ VN",
+            "Việc đang chạy": "Huấn luyện SFTTrainer viết lại câu hỏi nối tiếp tiếng Việt — mốc qua Epoch 1 (Cell 6)",
+            "Số liệu": "Step 88/255 (0,45 it/s) · Epoch 1: Training Loss = 0,374095, Validation Loss = 0,343580",
+            "Thời gian chạy": "03:11 đã chạy (còn ~06:12)",
+            "Nhận xét": "Tokenize 679 mẫu train và 100 mẫu holdout đạt 100%, padding-free bật tự động, tiết kiệm VRAM bằng gradient checkpointing Unsloth.",
+        },
+    ),
+    (
+        "Khung 5 — Hoàn tất 3 Epoch (255/255 step): bảng hội tụ Training/Validation Loss và eval_loss cuối",
+        "2026-12-25-colab-loraTrain-04-loss.png",
+        {
+            **LORA_COLAB_COMMON,
+            "Ngày giờ": "25/12/2026 ~00:56 giờ VN",
+            "Việc đang chạy": "Kết thúc SFTTrainer.train() 3 epoch và chạy trainer.evaluate() trên 100 câu holdout (Cell 6)",
+            "Số liệu": (
+                "Epoch 1: 0,374095 / 0,343580 → Epoch 2: 0,244648 / 0,277641 → Epoch 3: 0,223962 / 0,262228 · "
+                "TB train_loss = 0,395866 · eval_loss = 0,262228"
+            ),
+            "Thời gian chạy": "579,69 s train (9m40s, 3,514 mẫu/s) + 9 s evaluate",
+            "Nhận xét": "Validation loss giảm đều qua cả 3 epoch (0,3436 → 0,2776 → 0,2622) song hành với training loss, không bị quá khớp (overfitting).",
+        },
+    ),
+    (
+        "Khung 6 — Kiểm tra sinh thực tế trên 15 câu đầu của tập holdout (model chưa từng thấy lúc train)",
+        "2026-12-25-colab-loraTrain-05-holdout.png",
+        {
+            **LORA_COLAB_COMMON,
+            "Ngày giờ": "25/12/2026 01:20 giờ VN",
+            "Việc đang chạy": "Suy luận greedy (do_sample=False, max_new_tokens=120) trên 15 câu holdout đầu (Cell 7)",
+            "Số liệu": "12/15 câu sinh đúng hoàn toàn tên học bổng và ý hỏi (80,0%)",
+            "Thời gian chạy": "26 s (15 câu)",
+            "Nhận xét": "Khử đại từ (\"cái đó\", \"học bổng thứ hai\") và phục hồi tiếng Việt không dấu (\"hoc bong nay can bao nhieu tien\" → \"Học bổng Erasmus Mundus WAVES_Plus cần bao nhiêu tiền?\") rất mượt.",
+        },
+    ),
+    (
+        "Khung 7 — Gộp trọng số LoRA 16-bit và biên dịch sang định dạng GGUF lượng tử hóa q4_k_m",
+        "2026-12-25-colab-loraTrain-06a-ggufConvert.png",
+        {
+            **LORA_COLAB_COMMON,
+            "Ngày giờ": "25/12/2026 ~01:33 giờ VN",
+            "Việc đang chạy": "model.save_pretrained_gguf(..., quantization_method='q4_k_m') bằng Unsloth + llama.cpp (Cell 8)",
+            "Số liệu": "Merge 16-bit xong 100% (53 s) → xuất Qwen3.5-2B.F16.gguf → lượng tử hóa Qwen3.5-2B.Q4_K_M.gguf thành công",
+            "Thời gian chạy": "~7 phút",
+            "Nhận xét": "Tự động dọn file F16 tạm, giữ bản Q4_K_M vừa khít ngân sách RAM của laptop 8 GB.",
+        },
+    ),
+    (
+        "Khung 8 — Tải thành công file Qwen3.5-2B.Q4_K_M.gguf (1,32 GB) lên kho Hugging Face riêng tư",
+        "2026-12-25-colab-loraTrain-06b-ggufUpload.png",
+        {
+            **LORA_COLAB_COMMON,
+            "Ngày giờ": "25/12/2026 01:36 giờ VN",
+            "Việc đang chạy": "HfApi().upload_file đẩy bản q4_k_m lên kho dataset HF riêng tư (Cell 8)",
+            "Số liệu": "1,32 GB (100%, 59,0 MB/s) → Kundzai/scholarsgoRewriteLora/gguf/Qwen3.5-2B.Q4_K_M.gguf",
+            "Thời gian chạy": "17 s",
+            "Nhận xét": "Hoàn tất toàn bộ pipeline Colab không lộ khóa và không đẩy bất kỳ file dữ liệu/trọng số nào lên fork công khai.",
+        },
+    ),
+]
+
+
 def lora_evidence(doc):
-    doc.add_heading("Dữ liệu huấn luyện đã làm sạch (trên máy, chưa đẩy lên fork công khai)", 2)
+    doc.add_heading("4.1 Dữ liệu huấn luyện đã làm sạch (trên máy & kho HF riêng tư)", 2)
     report.key_value_table(doc, [
         ("Nguồn sinh", "Groq openai/gpt-oss-120b, 1.140 lần gọi, loại 410, chi phí 0,8215 USD"),
         ("Lọc trùng sau sinh (--clean-existing)", "782 → 779 mẫu sạch (loại 3 mẫu gần trùng bộ đo: lora0305, lora0345, lora0630)"),
@@ -88,20 +205,50 @@ def lora_evidence(doc):
         ("Kiểm tách biệt với 3 bộ đo", "0 mẫu thuộc 40 id học bổng câu nối tiếp devV2/testV2 · 0 mẫu Jaccard ≥ 0,7 với question & rewritten của goldset/devV2/testV2 (max 0,6667)"),
         ("Phân bố phong cách (779 mẫu)", "plain 315 · noAccent 230 · short 130 · pronoun 104 · 0 mẫu nghi vấn tự động"),
     ])
-    doc.add_heading("Dry-run bộ đo ablateRewrite (3 câu followUp đầu của devV2: v027, v028, v029)", 2)
+
+    doc.add_heading("4.2 Thông số và hội tụ Loss của lượt huấn luyện Colab Tesla T4", 2)
+    report.key_value_table(doc, [
+        ("Thời điểm chạy", "25/12/2026 00:34–01:37 giờ VN"),
+        ("Notebook & commit", "chatbot/notebooks/loraRewriteTrain.ipynb · commit d32ff23c · PROMPT_REF 28830456 (sha256 0fb57d9c3e934544)"),
+        ("Phần cứng & thư viện", "Google Colab Tesla T4 (15.360 MiB VRAM), Unsloth 2026.12.16, Transformers 5.18.0, Torch 2.14.1+cu130"),
+        ("Model nền & revision", "unsloth/Qwen3.5-2B @ fffbc0d8711cf87df6d1f97938c5e50ef94aadc7"),
+        ("Cấu hình LoRA", "r = 16, lora_alpha = 16, lora_dropout = 0, target_modules = q/k/v/o/gate/up/down_proj → 10.911.744 / 2.224.153.408 tham số (0,49%)"),
+        ("Siêu tham số SFT", "3 epoch (255 step), batch 2 × grad_accum 4 = 8, lr = 2e-4 (linear, warmup 10), weight_decay = 0,01, adamw_8bit, float32, seq_len = 2048, seed = 3407"),
+        ("Thời gian huấn luyện", "579,69 giây (9 phút 40 giây, 3,514 mẫu/giây) + 9 giây evaluate + 26 giây sinh 15 mẫu holdout + ~7 phút xuất & đẩy GGUF"),
+        ("Loss theo từng Epoch", "Epoch 1: train 0,374095 / val 0,343580 → Epoch 2: train 0,244648 / val 0,277641 → Epoch 3: train 0,223962 / val 0,262228"),
+        ("Tổng kết Loss & Holdout", "TB toàn lượt training_loss = 0,395866 · eval_loss (100 câu holdout) = 0,262228 · Đọc tay 15 câu holdout đầu: 12/15 đúng hoàn toàn"),
+        ("File GGUF xuất ra", "Qwen3.5-2B.Q4_K_M.gguf (1,32 GB trên HF; nạp Ollama Mac: qwen3.5-2b-rewrite-lora:q4_k_m, id 13e943b8e626, chiếm 1,4 GB GPU)"),
+    ])
+
+    doc.add_heading("4.3 Kết quả đo truy xuất T10 bốn nhánh trên devV2 (n=10) và testV2 đã khóa (n=30)", 2)
+    doc.add_paragraph(
+        "Mọi nhánh dùng chung kết quả hiểu câu hỏi đã khóa ở devV2Final2/understand.jsonl và testV2Final/understand.jsonl "
+        "(giữ cố định intent, filters, queryEn và baseline 10/10 trên devV2, 26/30 trên testV2). "
+        "Bộ textOnly chỉ encode đúng câu rewrittenVi (bỏ lọc, bỏ SQL, bỏ RRF với queryEn) nên là thước đo trực tiếp của T10; "
+        "bộ full chạy trọn pipeline truy xuất thật của chatbot."
+    )
     report.grid_table(doc, [
-        ("Bộ số", "Nhánh", "hit@5", "MRR@10", "Ghi chú"),
-        ("full", "Không viết lại (none)", "1,000", "1,000", "Có queryEn + nhánh SQL của Groq gánh"),
-        ("full", "Cách đang dùng (current, Groq)", "1,000", "1,000", "Lấy từ devV2Final2/understand.jsonl đã khóa"),
-        ("full", "Local đóng thế nhánh 3 (llama3.2:3b, think=False)", "1,000", "0,778", "Kiểm luồng gọi Ollama trước khi có GGUF Qwen3.5"),
-        ("full", "Local đóng thế nhánh 4 (llama3.2:3b, think=False)", "1,000", "0,778", "Kiểm luồng so sánh cặp paired / ci95 / McNemar"),
-        ("textOnly", "Không viết lại (none)", "0,000", "0,000", "Chỉ encode câu nối tiếp mơ hồ trần: trượt 3/3"),
-        ("textOnly", "Cách đang dùng (current, Groq)", "1,000", "1,000", "Chỉ encode rewrittenVi của Groq: trúng hạng 1 cả 3/3"),
-        ("textOnly", "Local đóng thế nhánh 3 (temperature 0,3)", "0,667", "0,667", "Trượt câu không dấu v029"),
-        ("textOnly", "Local đóng thế nhánh 4 (temperature 0,3)", "0,333", "0,333", "Xác nhận công thức hiệu hit@5 và 95% CI hợp lệ"),
-    ], (2.2, 5.4, 1.8, 2.0, 5.6))
-    doc.add_heading("Khung ghi nhận lượt huấn luyện trên Colab (điền sau mỗi lượt chạy)", 2)
-    report.key_value_table(doc, [(field, report.NOT_RUN) for field in report.NOTE_FIELDS])
+        ("Tập đo", "Góc đo", "Nhánh", "hit@5", "MRR@10", "So với LoRA (hiệu hit@5 · 95% CI · p)"),
+        ("devV2 (n=10)", "textOnly", "1. Không viết lại (none)", "0,100 (1/10)", "0,025", "LoRA +0,800 · [+0,500; +1,000] · p=0,0078"),
+        ("devV2 (n=10)", "textOnly", "2. Cách đang dùng (Groq)", "1,000 (10/10)", "1,000", "LoRA -0,100 · [-0,300; +0,000] · p=1,00"),
+        ("devV2 (n=10)", "textOnly", "3. Qwen3.5 2B chưa fine-tune", "0,700 (7/10)", "0,700", "LoRA +0,200 · [-0,200; +0,600] · p=0,625"),
+        ("devV2 (n=10)", "textOnly", "4. Qwen3.5 2B có LoRA", "0,900 (9/10)", "0,900", "— (nhánh đối chiếu)"),
+        ("devV2 (n=10)", "full", "1. Không viết lại (none)", "0,900 (9/10)", "0,850", "LoRA +0,100 · [+0,000; +0,300] · p=1,00"),
+        ("devV2 (n=10)", "full", "2. Cách đang dùng (Groq)", "1,000 (10/10)", "1,000", "LoRA +0,000 · [+0,000; +0,000] · p=1,00"),
+        ("devV2 (n=10)", "full", "3. Qwen3.5 2B chưa fine-tune", "0,900 (9/10)", "0,850", "LoRA +0,100 · [+0,000; +0,300] · p=1,00"),
+        ("devV2 (n=10)", "full", "4. Qwen3.5 2B có LoRA", "1,000 (10/10)", "1,000", "— (ngang tuyệt đối Groq 10/10)"),
+        ("testV2 (n=30)", "textOnly", "1. Không viết lại (none)", "0,067 (2/30)", "0,018", "LoRA +0,767 · [+0,600; +0,900] · p=2,38e-7"),
+        ("testV2 (n=30)", "textOnly", "2. Cách đang dùng (Groq)", "0,867 (26/30)", "0,838", "LoRA -0,033 · [-0,167; +0,100] · p=1,00"),
+        ("testV2 (n=30)", "textOnly", "3. Qwen3.5 2B chưa fine-tune", "0,800 (24/30)", "0,702", "LoRA +0,033 · [-0,133; +0,200] (MRR +0,115)"),
+        ("testV2 (n=30)", "textOnly", "4. Qwen3.5 2B có LoRA", "0,833 (25/30)", "0,817", "— (MRR@10 tiệm cận sát Groq 0,838)"),
+        ("testV2 (n=30)", "full", "1. Không viết lại (none)", "0,733 (22/30)", "0,658", "LoRA +0,133 · [+0,033; +0,267] · p=0,125"),
+        ("testV2 (n=30)", "full", "2. Cách đang dùng (Groq)", "0,867 (26/30)", "0,833", "LoRA +0,000 · [+0,000; +0,000] · p=1,00"),
+        ("testV2 (n=30)", "full", "3. Qwen3.5 2B chưa fine-tune", "0,900 (27/30)", "0,900", "LoRA -0,033 · [-0,100; +0,000] · p=1,00"),
+        ("testV2 (n=30)", "full", "4. Qwen3.5 2B có LoRA", "0,867 (26/30)", "0,833", "— (bằng đúng baseline khóa 26/30)"),
+    ], (2.2, 1.7, 3.8, 2.1, 1.6, 5.6))
+
+    doc.add_heading("4.4 Ảnh chụp minh chứng từng khung huấn luyện trên Google Colab", 2)
+    report.noted_figures(doc, LORA_FIGURES)
 
 
 def handbook_evidence(doc):
@@ -186,11 +333,18 @@ PHASES = {
          "Trang dựng bằng JavaScript, file PDF và link sang host khác hiện bị bỏ qua."], programs_evidence),
     "phan5Lora": (
         "Phần 5: Huấn luyện LoRA viết lại câu hỏi", "Hiểu câu hỏi nối tiếp tốt hơn bằng một model nhỏ tự huấn luyện.",
-        "Đã làm sạch dữ liệu (679 train + 100 holdout), sửa lỗi code/notebook và dry-run bộ đo; chờ train trên Colab",
-        "782 → 779 mẫu sạch (loại 3 mẫu gần trùng bộ đo; 679 train + 100 holdout; max Jaccard 0,6667 < 0,7). Dry-run ablateRewrite 3 câu devV2 xác nhận metric full và textOnly hợp lệ (textOnly: none 0/3, Groq 3/3).",
-        ["Đẩy loraTrain.json và loraHoldout.json lên kho Hugging Face riêng tư Kundzai/scholarsgoRewriteLora (không đẩy lên fork công khai).",
-         "Ghim commit SHA cho PROMPT_REF, chạy loraRewriteTrain.ipynb trên Colab GPU T4, chụp đủ ảnh minh chứng kèm ghi chú và xuất GGUF q4_k_m.",
-         "Nạp GGUF vào Ollama trên Mac, đo RAM cùng bge-m3, rồi chạy ablateRewrite.py trên devV2 (10 câu nối tiếp) và testV2 (30 câu nối tiếp, baseline 26/30) với --from-understand đã khóa."], lora_evidence),
+        "Xong — đạt tiêu chí T10 học thuật; giữ Groq khi vận hành thật trên Mac 8 GB theo đúng mục 4.6 SPEC",
+        (
+            "Train Qwen3.5-2B LoRA (0,49% tham số) trên 679 câu sạch (0 trùng bộ đo, 100 holdout): "
+            "val_loss giảm đều 0,3436 → 0,2776 → 0,2622 (579,7 s trên T4). "
+            "Trên 30 câu nối tiếp testV2 (textOnly): LoRA đạt hit@5 = 0,833 (25/30), MRR@10 = 0,817 — "
+            "thắng không viết lại +0,767 (95% CI [+0,600; +0,900], p=2,38e-7) và nâng MRR@10 thêm +0,115 so với Qwen3.5-2B gốc (0,702); "
+            "ở bộ full đạt 26/30 (0,867) ngang bằng Groq."
+        ),
+        [
+            "Với n = 30 câu nối tiếp trên testV2, chênh lệch 1 câu (0,033) giữa LoRA, Qwen3.5-2B gốc và Groq nằm trong biên dao động phép đo (95% CI phủ 0), đúng như dự báo ở mục 4.6 SPEC.",
+            "Quyết định vận hành theo mục 4.6 SPEC: giữ cách đang dùng trên Groq trong đường serve live ở cổng 8002 (hit@5 full của LoRA bằng đúng Groq 26/30, bước understand vẫn cần gọi Groq để lấy intent/filters/queryEn, và nạp đồng thời Ollama 1,4 GB + bge-m3 2,3 GB trên Mac 8 GB dễ gây swap); giữ toàn bộ adapter, GGUF, script đo và báo cáo T10 làm minh chứng fine-tune của đồ án.",
+        ], lora_evidence),
     "dot1LamSach": (
         "Đợt 1: Làm sâu 80 học bổng đang mở", "Bổ sung hạn nộp, điều kiện, số tiền, link nộp đơn có câu trích làm chứng.",
         "Máy làm xong, chờ người dùng xem bảng duyệt",
