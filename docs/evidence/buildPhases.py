@@ -80,7 +80,27 @@ def programs_evidence(doc):
 
 
 def lora_evidence(doc):
-    doc.add_heading("Khi chạy sẽ ghi", 2)
+    doc.add_heading("Dữ liệu huấn luyện đã làm sạch (trên máy, chưa đẩy lên fork công khai)", 2)
+    report.key_value_table(doc, [
+        ("Nguồn sinh", "Groq openai/gpt-oss-120b, 1.140 lần gọi, loại 410, chi phí 0,8215 USD"),
+        ("Lọc trùng sau sinh (--clean-existing)", "782 → 779 mẫu sạch (loại 3 mẫu gần trùng bộ đo: lora0305, lora0345, lora0630)"),
+        ("Chia tập (seed 20261224)", "679 train (sha256 4d41278aae4b…) · 100 holdout (sha256 c3cf8097329f…) · 0 giao nhau"),
+        ("Kiểm tách biệt với 3 bộ đo", "0 mẫu thuộc 40 id học bổng câu nối tiếp devV2/testV2 · 0 mẫu Jaccard ≥ 0,7 với question & rewritten của goldset/devV2/testV2 (max 0,6667)"),
+        ("Phân bố phong cách (779 mẫu)", "plain 315 · noAccent 230 · short 130 · pronoun 104 · 0 mẫu nghi vấn tự động"),
+    ])
+    doc.add_heading("Dry-run bộ đo ablateRewrite (3 câu followUp đầu của devV2: v027, v028, v029)", 2)
+    report.grid_table(doc, [
+        ("Bộ số", "Nhánh", "hit@5", "MRR@10", "Ghi chú"),
+        ("full", "Không viết lại (none)", "1,000", "1,000", "Có queryEn + nhánh SQL của Groq gánh"),
+        ("full", "Cách đang dùng (current, Groq)", "1,000", "1,000", "Lấy từ devV2Final2/understand.jsonl đã khóa"),
+        ("full", "Local đóng thế nhánh 3 (llama3.2:3b, think=False)", "1,000", "0,778", "Kiểm luồng gọi Ollama trước khi có GGUF Qwen3.5"),
+        ("full", "Local đóng thế nhánh 4 (llama3.2:3b, think=False)", "1,000", "0,778", "Kiểm luồng so sánh cặp paired / ci95 / McNemar"),
+        ("textOnly", "Không viết lại (none)", "0,000", "0,000", "Chỉ encode câu nối tiếp mơ hồ trần: trượt 3/3"),
+        ("textOnly", "Cách đang dùng (current, Groq)", "1,000", "1,000", "Chỉ encode rewrittenVi của Groq: trúng hạng 1 cả 3/3"),
+        ("textOnly", "Local đóng thế nhánh 3 (temperature 0,3)", "0,667", "0,667", "Trượt câu không dấu v029"),
+        ("textOnly", "Local đóng thế nhánh 4 (temperature 0,3)", "0,333", "0,333", "Xác nhận công thức hiệu hit@5 và 95% CI hợp lệ"),
+    ], (2.2, 5.4, 1.8, 2.0, 5.6))
+    doc.add_heading("Khung ghi nhận lượt huấn luyện trên Colab (điền sau mỗi lượt chạy)", 2)
     report.key_value_table(doc, [(field, report.NOT_RUN) for field in report.NOTE_FIELDS])
 
 
@@ -166,10 +186,11 @@ PHASES = {
          "Trang dựng bằng JavaScript, file PDF và link sang host khác hiện bị bỏ qua."], programs_evidence),
     "phan5Lora": (
         "Phần 5: Huấn luyện LoRA viết lại câu hỏi", "Hiểu câu hỏi nối tiếp tốt hơn bằng một model nhỏ tự huấn luyện.",
-        "Chưa chạy, chủ dự án chốt giữ", "Chưa có số.",
-        ["Chủ dự án chốt giữ LoRA (23/12): Qwen3.5 2B, khoảng 1.000 hội thoại sinh từ dữ liệu v2, chủ dự án duyệt mẫu 150 cặp.",
-         "So bốn nhánh trên câu nối tiếp; chỉ bật trong chatbot khi số đo đạt (SPEC mục 4.6).",
-         "Không dùng goldset cũ, devV2 hay testV2 để huấn luyện."], lora_evidence),
+        "Đã làm sạch dữ liệu (679 train + 100 holdout), sửa lỗi code/notebook và dry-run bộ đo; chờ train trên Colab",
+        "782 → 779 mẫu sạch (loại 3 mẫu gần trùng bộ đo; 679 train + 100 holdout; max Jaccard 0,6667 < 0,7). Dry-run ablateRewrite 3 câu devV2 xác nhận metric full và textOnly hợp lệ (textOnly: none 0/3, Groq 3/3).",
+        ["Đẩy loraTrain.json và loraHoldout.json lên kho Hugging Face riêng tư Kundzai/scholarsgoRewriteLora (không đẩy lên fork công khai).",
+         "Ghim commit SHA cho PROMPT_REF, chạy loraRewriteTrain.ipynb trên Colab GPU T4, chụp đủ ảnh minh chứng kèm ghi chú và xuất GGUF q4_k_m.",
+         "Nạp GGUF vào Ollama trên Mac, đo RAM cùng bge-m3, rồi chạy ablateRewrite.py trên devV2 (10 câu nối tiếp) và testV2 (30 câu nối tiếp, baseline 26/30) với --from-understand đã khóa."], lora_evidence),
     "dot1LamSach": (
         "Đợt 1: Làm sâu 80 học bổng đang mở", "Bổ sung hạn nộp, điều kiện, số tiền, link nộp đơn có câu trích làm chứng.",
         "Máy làm xong, chờ người dùng xem bảng duyệt",

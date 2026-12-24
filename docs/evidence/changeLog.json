@@ -2590,5 +2590,37 @@
   "trangThai": "Xong",
   "nhanXet": "Chưa thử từ website qua Express. Máy đang dùng 7,5 GB RAM và 7,0 trên 8,2 GB swap; dịch vụ không tự bật sau khi khởi động lại máy; đồng hồ Postgres trong Docker chậm khoảng 13 giờ nên giờ trong turn_metrics lệch, ngày hạn nộp không bị ảnh hưởng",
   "phase": "vanHanh"
+ },
+ {
+  "ngayGio": "24/12/2026 20:21–20:32",
+  "giaiDoan": "Tiền xử lý",
+  "thayDoi": "Đồng bộ feat/chatbotV2 vào feat/loraRewrite, sửa các lỗi chặn của code/notebook LoRA, lọc 3/782 mẫu gần trùng bộ đo và điền tập holdout",
+  "lyDo": "Trước khi train trên Colab phải loại sạch câu gần trùng ba bộ đo, điền tập holdout đang rỗng, tránh lỗi bf16 trên GPU T4, chặn lộ dữ liệu lên fork công khai và khớp code truy xuất bản v2 hiện hành",
+  "truoc": "Nhánh feat/loraRewrite (7219f162) thiếu lockTestV2.json và code truy xuất v2 mới; 782 mẫu sinh từ Groq nằm toàn bộ ở loraTrain.jsonl, loraHoldout.jsonl rỗng (0 mẫu), còn 3/782 mẫu gần trùng bộ đo; notebook ép torch.bfloat16 dễ lỗi trên T4; .gitignore chưa chặn file dữ liệu LoRA",
+  "sau": "Merge feat/chatbotV2 sạch (e0fab8f4); sửa buildLoraData.py, loraRewriteTrain.ipynb, ablateRewrite.py, rewrite_prompt.py, loraReviewPage.py, .gitignore và thêm 7 unit test (20ba23a0). Lọc --clean-existing (không gọi thêm Groq, giữ chi phí 0,8215 USD): loại đúng 3 mẫu gần trùng bộ đo (lora0305, lora0345, lora0630), còn 779 mẫu sạch chia thành 679 train (sha256 4d41278aae4b…) và 100 holdout (sha256 c3cf8097329f…)",
+  "soMau": "782 → 779 mẫu (679 train, 100 holdout; plain 315, noAccent 230, short 130, pronoun 104); 0 giao train/holdout, 0 trùng 40 id học bổng cấm, 0 mẫu Jaccard ≥ 0,7 với cả câu hỏi lẫn nhãn viết lại của goldset/devV2/testV2 (max Jaccard 0,6667), 0 mẫu bị đánh dấu nghi vấn tự động",
+  "duLieu": "eval/loraTrain.jsonl, eval/loraHoldout.jsonl (chỉ giữ trên máy, .gitignore chặn khỏi fork công khai)",
+  "thamSo": "seed 20261224, ngưỡng gần trùng Jaccard 0,7; không gọi thêm LLM",
+  "commit": "e0fab8f4, 20ba23a0 (nhánh feat/loraRewrite)",
+  "file": "chatbot/.gitignore, chatbot/chatbot/llm/rewrite_prompt.py, chatbot/eval/{buildLoraData,ablateRewrite,loraReviewPage,loraExcludeIds}.py/.json, chatbot/notebooks/loraRewriteTrain.ipynb, chatbot/tests/test_lora_tools.py",
+  "trangThai": "Xong, sẵn sàng đẩy lên kho HF riêng tư",
+  "nhanXet": "Rà code phát hiện thêm lỗi ablateRewrite gọi ablation.table đòi trường recall20 sẽ gây KeyError cuối lượt đo; đã thay bằng summarize(hit5, mrr10, recall5). Bản gốc 782 mẫu được giữ ở *.beforeClean.jsonl (cũng bị .gitignore chặn)",
+  "phase": "phan5Lora"
+ },
+ {
+  "ngayGio": "24/12/2026 20:43–21:03",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Dry-run ablateRewrite.py trên 3 câu followUp của devV2 và gia cố chống MockEncoder, lệch bản v1, trôi baseline và swap RAM 8 GB",
+  "lyDo": "Kiểm chứng công thức hit@5, MRR@10, so sánh cặp (paired, 95% CI, McNemar) trên cả hai bộ số full và textOnly trước khi huấn luyện LoRA",
+  "truoc": "ablateRewrite.py chưa từng chạy thử toàn luồng với Qdrant v2 + Postgres v2 + bge-m3 + Ollama; nếu quên đặt biến môi trường sẽ âm thầm dùng MockEncoder hoặc chỉ mục v1; nạp đồng thời Ollama và bge-m3 trên Mac 8 GB gây swap nặng",
+  "sau": "Dry-run 3 câu nối tiếp đầu của devV2 (v027, v028, v029) chạy trọn 4 nhánh, xuất đủ report.json: bộ full đạt hit@5 = 1,000 ở cả 4 nhánh (MRR@10: none 1,000; current Groq 1,000; hai nhánh local đóng thế 0,778); bộ textOnly tách rõ tác động câu viết lại: none hit@5 = 0,000 (0/3), current Groq 1,000 (3/3), hai nhánh local đóng thế (llama3.2:3b-instruct-q4_K_M, think=False, temperature 0,3) đạt 0,667 và 0,333 (trượt câu không dấu v029). Đã thêm validate_live_v2, --from-understand và tách 2 pha giải phóng Ollama (keep_alive=0) trước khi nạp bge-m3",
+  "soMau": "3 câu followUp đầu của devV2 (v027, v028, v029); 7 unit test trong test_lora_tools.py",
+  "duLieu": "Qdrant scholarsgo_v2 (735 đoạn), Postgres schema v2, kết quả hiểu câu hỏi đã khóa của devV2Final2",
+  "thamSo": "temperature 0,3, think=False, RERANK=none; model đóng thế khi dry-run: llama3.2:3b-instruct-q4_K_M (0 USD Groq)",
+  "commit": "28830456 (nhánh feat/loraRewrite)",
+  "file": "chatbot/eval/ablateRewrite.py, chatbot/notebooks/loraRewriteTrain.ipynb, chatbot/.gitignore, chatbot/tests/test_lora_tools.py",
+  "trangThai": "Đã kiểm chứng metric hợp lệ",
+  "nhanXet": "Thư mục kết quả thử nghiệm (*DryRun*) được chặn trong .gitignore để không lẫn với lượt đo chính thức. Khi đo T10 thật sau train sẽ truyền --from-understand eval/results/testV2Final/understand.jsonl để khóa cứng baseline 26/30 câu nối tiếp của bộ test",
+  "phase": "phan5Lora"
  }
 ]

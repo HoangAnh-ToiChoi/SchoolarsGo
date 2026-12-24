@@ -394,5 +394,23 @@
   "commit": "8806714",
   "ketQua": "10/11 lỗi chính đạt, B3 đạt một phần; nhóm nhẹ đạt",
   "ghiChu": "Tìm thêm 10 điểm. Đã sửa ở 9b2942e, b2b3c53 các điểm về hạn chờ sau chữ đầu, ngày không có thật, trang dùng chung, ký tự vô hình, thứ tự giữ mốc hạn. Hai commit này mới qua test tự động, chưa được agent độc lập kiểm lại"
+ },
+ {
+  "phase": "phan5Lora",
+  "ngayGio": "24/12/2026 20:28–21:03",
+  "kiemThu": "Unit test công cụ, dữ liệu và notebook LoRA (test_lora_tools.py) + ruff",
+  "moiTruong": "Laptop M2, Python 3.11",
+  "commit": "20ba23a0, 28830456",
+  "ketQua": "7/7 test đạt, ruff 0 lỗi",
+  "ghiChu": "Kiểm clean_rewrite (<think>), chia holdout không rỗng khi dừng sớm, lọc gần trùng/exclude, giữ câu chưa bấm, summarize không lỗi KeyError, chặn mock/v1, notebook T4"
+ },
+ {
+  "phase": "phan5Lora",
+  "ngayGio": "24/12/2026 20:45–21:01",
+  "kiemThu": "Dry-run ablateRewrite.py trên 3 câu followUp đầu của devV2",
+  "moiTruong": "Laptop M2 8 GB, Qdrant scholarsgo_v2 (735 đoạn), Postgres v2, Ollama",
+  "commit": "28830456",
+  "ketQua": "4/4 nhánh xuất đủ full + textOnly (report.json)",
+  "ghiChu": "textOnly: none hit@5 0,000 (0/3), current Groq 1,000 (3/3), local đóng thế 0,667 và 0,333; đã tách pha giải phóng Ollama trước khi nạp bge-m3"
  }
 ]
