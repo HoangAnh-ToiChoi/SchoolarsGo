@@ -1,5 +1,5 @@
 // Giả lập lớp HTTP /api/** có trạng thái (Phương án A cho F13/F19) bám đúng hợp đồng docs/api.md.
-// Ghi lại các request quan trọng (cvUploads, profileUpdates, alertCreates, readNotificationIds) để spec assert hợp đồng.
+// Ghi lại các request quan trọng (cvUploads, profileUpdates, preferenceUpdates, alertCreates, readNotificationIds) để spec assert hợp đồng.
 const inDays = (days) => new Date(Date.now() + days * 864e5).toISOString();
 
 export const E2E_USER = {
@@ -206,7 +206,6 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
       experience: '',
       certificates: [{ type: 'IELTS', score: 6.5 }],
       bio: 'Định hướng nghiên cứu trí tuệ nhân tạo và hệ thống phân tán.',
-      match_alerts: false,
       ai_consent: false,
     },
     documents: [
@@ -239,6 +238,7 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
         scholarship: E2E_SCHOLARSHIPS[0],
       },
     ],
+    preferences: { deadline: 'instant', filter: 'instant', profile: 'off', interest: 'instant' },
     alerts: initialAlerts,
     notifications: [
       {
@@ -260,6 +260,7 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
       loginBodies: [],
       cvUploads: [],
       profileUpdates: [],
+      preferenceUpdates: [],
       alertCreates: [],
       readNotificationIds: [],
     },
@@ -511,9 +512,17 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
       const unread = state.notifications.filter((n) => !n.read_at).length;
       return json(route, { success: true, data: state.notifications, meta: { unread } });
     }
-    const notifReadMatch = path.match(/^\/notifications\/([^/]+)\/read$/);
-    if (method === 'PATCH' && notifReadMatch) {
-      const id = notifReadMatch[1];
+    if (path === '/notifications/preferences' && ['GET', 'PUT'].includes(method)) {
+      if (method === 'PUT') {
+        const body = parseJsonBody(request);
+        state.log.preferenceUpdates.push(body);
+        Object.assign(state.preferences, body);
+      }
+      return json(route, { success: true, data: { ...state.preferences, ai_consent: state.profile.ai_consent } });
+    }
+    const notifOpenMatch = path.match(/^\/notifications\/([^/]+)\/open$/);
+    if (method === 'POST' && notifOpenMatch) {
+      const id = notifOpenMatch[1];
       state.log.readNotificationIds.push(id);
       const target = state.notifications.find((n) => n.id === id);
       if (target && !target.read_at) target.read_at = new Date().toISOString();

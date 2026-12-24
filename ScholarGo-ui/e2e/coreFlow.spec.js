@@ -84,13 +84,19 @@ test('F13: luồng trọn vẹn đăng nhập → upload CV → nhận gợi ý 
   await expect(page).toHaveURL(/\/profile\?section=alerts#scholarshipAlerts$/);
   await expect(page.getByText('Thạc sĩ · Nhật Bản')).toBeVisible();
 
-  // Bật công tắc gợi ý mức 2 (F18) và kiểm tra lưu qua PUT /profile
-  const matchAlertsSwitch = page.getByRole('switch', { name: 'Gợi ý học bổng mới theo hồ sơ' });
-  await matchAlertsSwitch.click();
-  await expect(matchAlertsSwitch).toHaveAttribute('aria-checked', 'true');
-  await expect.poll(() => apiState.log.profileUpdates.length).toBe(1);
-  expect(apiState.log.profileUpdates[0]).toEqual({ match_alerts: true });
-  await expect(page.getByText(/Cần bật.*Cho phép AI phân tích hồ sơ/)).toBeVisible();
+  // Mức 2 (hợp hồ sơ): khóa tới khi cho phép AI (PUT /profile), sau đó chọn kênh (PUT /notifications/preferences)
+  const profileChannel = page.getByLabel('Học bổng mới hợp hồ sơ');
+  await expect(profileChannel).toHaveValue('off');
+  await expect(profileChannel).toBeDisabled();
+
+  const aiConsentSwitch = page.getByRole('switch', { name: 'Cho phép AI phân tích hồ sơ' });
+  await aiConsentSwitch.click();
+  await expect(aiConsentSwitch).toHaveAttribute('aria-checked', 'true');
+  expect(apiState.log.profileUpdates).toEqual([{ ai_consent: true }]);
+
+  await profileChannel.selectOption('Mail + chuông');
+  await expect.poll(() => apiState.log.preferenceUpdates).toEqual([{ profile: 'instant' }]);
+  await expect(profileChannel).toHaveValue('instant');
 
   // 5. Mở chuông nhận thông báo (mức 1 vừa sinh + mức 2 có lý do), bấm mở chi tiết và đánh dấu đã đọc
   const bellButton = page.getByRole('button', { name: /Thông báo/ });
