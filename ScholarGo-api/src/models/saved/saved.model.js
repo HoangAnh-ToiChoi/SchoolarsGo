@@ -20,7 +20,7 @@ class SavedModel {
     const { data, error } = await getSupabase()
       .from('saved_scholarships')
       .insert({ user_id: userId, scholarship_id: scholarshipId, note: note || null })
-      .select('*').single();
+      .select('id, user_id, scholarship_id, note, created_at').single();
     if (error) {
       if (error.code === '23505') {
         const err = new Error('SCHOLARSHIP_ALREADY_SAVED');

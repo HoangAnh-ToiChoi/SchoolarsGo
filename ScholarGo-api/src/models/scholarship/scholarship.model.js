@@ -5,6 +5,12 @@ import { applyScholarshipFilters, onlyOpen, orderByRelevance } from '~/utils/sch
 
 // Cột thẻ học bổng ở danh sách (trang chủ, học bổng tương tự)
 const CARD_COLUMNS = 'id, slug, title, provider, country, degree, amount, currency, coverage, deadline, language, min_gpa, image_url, is_featured';
+// Trang chi tiết: đủ cột của bảng scholarships. Thêm cột mới cần hiện ở trang này thì ghi thêm vào đây
+const DETAIL_COLUMNS =
+  'id, slug, title, provider, country, city, university, degree, degree_source, field_of_study, amount, currency, coverage, ' +
+  'deadline, intake, language, min_gpa, min_ielts, eligible_nationalities, max_age, eligibility, requirements, benefits, summary, ' +
+  'application_url, image_url, is_featured, is_active, source, source_url, source_priority, relevance_score, dedup_key, ' +
+  'published_at, admin_locked_at, alerts_checked_at, created_at, updated_at';
 // Học bổng tương tự: text gửi AI (title, summary, field_of_study) + cột so theo luật khi AI lỗi
 const SIMILAR_COLUMNS = 'id, title, summary, field_of_study, country, degree';
 const FEATURED_LIMIT = 6;
@@ -50,7 +56,7 @@ class ScholarshipModel {
   async findByIdOrSlug(idOrSlug, { isUuid }, userId = null) {
     const query = getSupabase()
       .from('scholarships')
-      .select('*')
+      .select(DETAIL_COLUMNS)
       .eq(isUuid ? 'id' : 'slug', idOrSlug);
     const { data: scholarship, error } = await onlyOpen(query).maybeSingle();
     if (error) throw error;

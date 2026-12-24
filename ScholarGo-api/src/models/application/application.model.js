@@ -11,6 +11,7 @@ const DEFAULT_CHECKLIST = [
 ];
 
 const SCHOLARSHIP_SELECT = 'scholarships(id, slug, title, provider, country, deadline, amount, image_url)';
+const APPLICATION_COLUMNS = 'id, user_id, scholarship_id, status, applied_at, notes, checklist, documents_used, result, created_at, updated_at';
 const LIST_COLUMNS = 'id, status, applied_at, notes, checklist, documents_used, result, created_at, updated_at';
 
 class ApplicationModel {
@@ -52,7 +53,7 @@ class ApplicationModel {
     const { data, error } = await getSupabase()
       .from('applications')
       .insert({ user_id: userId, scholarship_id: scholarshipId, checklist: checklist || DEFAULT_CHECKLIST, notes: notes || null, status: 'draft' })
-      .select('*').single();
+      .select(APPLICATION_COLUMNS).single();
     if (error) {
       if (error.code === '23505') {
         const err = new Error('APPLICATION_ALREADY_EXISTS');
@@ -67,7 +68,7 @@ class ApplicationModel {
   async findByIdAndUser(applicationId, userId) {
     const { data, error } = await getSupabase()
       .from('applications')
-      .select(`*, ${SCHOLARSHIP_SELECT}`)
+      .select(`${APPLICATION_COLUMNS}, ${SCHOLARSHIP_SELECT}`)
       .eq('id', applicationId).eq('user_id', userId).maybeSingle();
     if (error) throw error;
     return data ? this.#withScholarship(data) : null;
@@ -79,7 +80,7 @@ class ApplicationModel {
     if (Object.keys(payload).length === 0) return this.findByIdAndUser(applicationId, userId);
 
     payload.updated_at = new Date().toISOString();
-    const { data, error } = await getSupabase().from('applications').update(payload).eq('id', applicationId).eq('user_id', userId).select('*').single();
+    const { data, error } = await getSupabase().from('applications').update(payload).eq('id', applicationId).eq('user_id', userId).select(APPLICATION_COLUMNS).single();
     if (error) throw error;
 
     return data;
