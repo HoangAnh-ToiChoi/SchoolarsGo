@@ -1,0 +1,23 @@
+{
+ "run": "devV2FixB",
+ "answers": 50,
+ "counts": {
+  "leftover": 0,
+  "brokenTable": 0,
+  "englishAnswer": 0,
+  "hedgeOpening": 0,
+  "tooLong": 0,
+  "tooManyBullets": 1
+ },
+ "ids": {
+  "leftover": [],
+  "brokenTable": [],
+  "englishAnswer": [],
+  "hedgeOpening": [],
+  "tooLong": [],
+  "tooManyBullets": [
+   "v025"
+  ]
+ },
+ "failed": []
+}

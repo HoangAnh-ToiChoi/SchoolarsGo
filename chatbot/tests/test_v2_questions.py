@@ -79,12 +79,18 @@ def test_page_escapes_markup(tmp_path, monkeypatch):
     [
         ("Hạn nộp là 01/02/2027【1】.", "leftover"),
         ("| Tên | Hạn |\n|---|---|", "brokenTable"),
+        ("Radboud Scholarship | Hà Lan | 31/01/2027", "brokenTable"),
+        ("Tên | Hạn\n--- | ---\nRadboud Scholarship | 31/01/2027", "brokenTable"),
         ("The deadline for this scholarship is 1 February 2027, apply through the portal.", "englishAnswer"),
+        ("Yes, you can still apply before the deadline.", "englishAnswer"),
+        ("The Simmons Kotzen scholarship requires a minimum GPA of 3.3 out of 4.0 [1].", "englishAnswer"),
+        ("Đại học Quốc gia Hà Nội is still open, you should apply soon.", "englishAnswer"),
         ("Dựa trên thông tin được cung cấp, hạn nộp là 01/02/2027.", "hedgeOpening"),
     ],
 )  # fmt: skip
 def test_style_problems(answer, key):
-    assert style.check(answer, "hạn nộp khi nào")[key]
+    for question in ("hạn nộp khi nào", "han nop khi nao", "deadline hb Seattle University 2027"):
+        assert style.check(answer, question)[key]
 
 
 def test_clean_answers_pass():
@@ -92,5 +98,127 @@ def test_clean_answers_pass():
     for answer in (
         "Hạn nộp là 01/02/2027 [1].",
         "Erasmus Mundus Global Markets and Local Creativities: hạn nộp 01/02/2027, bạn xem trang chính thức.",
+        # Câu thật của lượt devV2FixA, cách đếm cũ coi là tiếng Anh
+        "Điểm trung bình tối thiểu 75/100 mới đủ điều kiện nộp hồ sơ. [1]",
+        "- Lund University Scholarships 2027 | Sweden: hạn nộp 15/01/2027 [1].",
+        "IELTS 6.5 [1].",
+        "Xem https://www.gatescambridge.org/apply/how-to-apply/",
     ):
         assert not any(style.check(answer, question).values())
+    english = "The minimum GPA is 3.3 out of 4.0 [1]."
+    assert not style.check(english, "What is the minimum GPA for Simmons Kotzen?")["englishAnswer"]
+
+
+def test_a_list_of_english_titles_is_still_a_vietnamese_answer():
+    facts = json.loads(Path("eval/v2Facts.json").read_text(encoding="utf-8"))
+    titles = [row["title"] for row in facts["scholarships"]]
+    for start in range(0, len(titles), 12):
+        lines = [f"- {title} [1]" for title in titles[start : start + 12]]
+        answer = "\n".join(["Các học bổng phù hợp:", *lines])
+        assert not style.check(answer, "hb nao con mo")["englishAnswer"]
+
+
+def test_style_report_counts_answers_not_marks(monkeypatch, tmp_path):
+    table = "| Tên | Hạn |\n|---|---|\n| Radboud | 31/01/2027 |"
+    (tmp_path / "results/thu").mkdir(parents=True)
+    turn = json.dumps({"id": "a", "answer": table, "error": None}, ensure_ascii=False)
+    (tmp_path / "results/thu/generate.jsonl").write_text(turn, encoding="utf-8")
+    (tmp_path / "gold.jsonl").write_text('{"id": "a", "question": "hạn nộp"}', encoding="utf-8")
+    monkeypatch.setattr(style, "HERE", tmp_path)
+
+    assert style.main("thu", tmp_path / "gold.jsonl") == 1
+    report = json.loads((tmp_path / "results/style-thu.json").read_text(encoding="utf-8"))
+    assert (report["counts"]["brokenTable"], report["failed"]) == (1, ["brokenTable"])
+
+
+def test_questions_still_match_the_lock(monkeypatch):
+    lock = load("lockQuestions")
+    assert lock.differences() == []
+
+    items = lock.read_items()
+    first, second, *rest = items["test"]
+    changed = [
+        {**first, "question": "câu khác"},
+        {**second, "mustHave": ["ý khác"], "reviewed": False},
+        *rest,
+    ]
+    monkeypatch.setattr(lock, "read_items", lambda: {**items, "test": changed})
+    assert lock.differences() == ["t001: đổi câu hỏi", "t002: đổi đáp án", "t002: chưa duyệt"]
+
+
+def test_new_answer_needs_a_reason(monkeypatch, tmp_path):
+    lock = load("lockQuestions")
+    copy, reasons = tmp_path / "lock.json", tmp_path / "reasons.json"
+    before = json.loads(lock.LOCK.read_text(encoding="utf-8"))
+    before.pop("finalRun", None)
+    copy.write_text(json.dumps(before), encoding="utf-8")
+    items = lock.read_items()
+    first, *rest = items["test"]
+    changed = {**items, "test": [{**first, "answer": "hạn mới"}, *rest]}
+    monkeypatch.setattr(lock, "LOCK", copy)
+    monkeypatch.setattr(lock, "read_items", lambda: changed)
+
+    reasons.write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="t001"):
+        lock.accept_answers(reasons)
+    reasons.write_text('{"t001": "trang chính thức đổi hạn"}', encoding="utf-8")
+    lock.accept_answers(reasons)
+    assert lock.differences() == []
+    done = json.loads(copy.read_text(encoding="utf-8"))
+    assert done["answerChanges"]["t001"] == "trang chính thức đổi hạn"
+
+
+def test_lock_names_the_judge_in_the_code():
+    """Đổi cách giám khảo đọc mà không đổi prompt thì mã băm không đổi: chỉ số phiên bản cho biết."""
+    lock = load("lockQuestions")
+    locked = json.loads(lock.LOCK.read_text(encoding="utf-8"))
+    judge = {
+        "judge": lock.JUDGE_MODEL,
+        "judgeVersion": lock.JUDGE_VERSION,
+        "judgePromptHash": lock.digest(lock.JUDGE_SYSTEM_PROMPT),
+    }
+    assert {key: locked["config"][key] for key in judge} == judge
+    assert {tuple(entry) for entry in locked["amendments"]} == {("at", "before", "metric", "change", "why")}
+
+
+def test_final_lock_copies_the_last_dev_run(monkeypatch, tmp_path):
+    lock = load("lockQuestions")
+    first = json.loads(lock.LOCK.read_text(encoding="utf-8"))
+    first = {key: value for key, value in first.items() if key != "finalRun"}
+    judge = {key: first["config"][key] for key in ("judge", "judgeVersion", "judgePromptHash")}
+    copy, versions = tmp_path / "lock.json", tmp_path / "versions.json"
+    copy.write_text(json.dumps({**first, "config": judge}), encoding="utf-8")
+    versions.write_text(json.dumps({"v2": {"chunks": 738}}), encoding="utf-8")
+    run = tmp_path / "results/devX"
+    run.mkdir(parents=True)
+    config = {
+        **judge,
+        "dataVersion": "v1",
+        "commit": "x",
+        "split": "dev",
+        "goldsetHash": "dev",
+        "promptHash": "p",
+    }
+    monkeypatch.setattr(lock, "LOCK", copy)
+    monkeypatch.setattr(lock, "HERE", tmp_path)
+
+    (run / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    with pytest.raises(SystemExit, match="v1"):
+        lock.write_final("devX", versions)
+
+    (run / "config.json").write_text(json.dumps({**config, "dataVersion": "v2"}), encoding="utf-8")
+    lock.write_final("devX", versions)
+    done = json.loads(copy.read_text(encoding="utf-8"))
+    assert done["config"]["promptHash"] == "p" and done["data"] == {"chunks": 738}
+    assert done["config"]["goldsetHash"] == first["sets"]["test"]["goldsetHash"]
+    assert "commit" not in done["config"] and "split" not in done["config"]
+    with pytest.raises(SystemExit, match="không khóa đè"):
+        lock.write_final("devX", versions)
+
+
+def test_style_check_needs_an_explicit_goldset(capsys):
+    with pytest.raises(SystemExit):
+        style.parse_args(["devV2FixB"])
+    assert "--goldset" in capsys.readouterr().err
+    args = style.parse_args(["devV2FixB", "--goldset", "eval/devV2.jsonl"])
+    assert args.goldset == Path("eval/devV2.jsonl")

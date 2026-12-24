@@ -6,7 +6,8 @@ from itertools import combinations
 
 from chatbot.enrich.check import dates_in, years_in
 from chatbot.enrich.facts import VIETNAM
-from chatbot.retrieval.name_match import GENERIC, plain, words
+from chatbot.retrieval.name_text import plain, words
+from chatbot.retrieval.name_words import GENERIC
 
 CLOSED = re.compile(
     r"applications? (?:for [^.]{0,60} )?(?:are|is|have|has)(?: been| now| currently)* closed|"

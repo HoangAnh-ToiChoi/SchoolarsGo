@@ -53,6 +53,8 @@ class ReadyCheck:
 
     def _has_rows(self) -> bool:
         with self._connect() as connection:
+            # Quên chạy migrate thì không lượt nào ghi được số đo và trần số lượt mỗi ngày tự tắt: coi là hỏng
+            connection.execute("SELECT wrong_days FROM turn_metrics LIMIT 0")
             return connection.execute("SELECT EXISTS (SELECT 1 FROM scholarships)").fetchone()[0]
 
     def _has_chunks(self) -> bool:

@@ -4,3 +4,6 @@ __pycache__/
 .ruff_cache/
 .env
 .data/
+# Chữ cào từ web trong mỗi lượt đo: giữ trên máy để chấm, không đưa lên GitHub
+eval/results/*/retrieve.jsonl
+eval/results/*/corpus.json

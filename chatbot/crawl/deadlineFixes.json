@@ -1,0 +1,807 @@
+{
+ "09549ba9-7a20-4853-b648-f8d5b7a9bab1": {
+  "deadlines": [
+   {
+    "date": "2026-12-08",
+    "appliesTo": "khóa có hạn tháng 12",
+    "kind": "scholarship"
+   },
+   {
+    "date": "2027-01-06",
+    "appliesTo": "khóa có hạn tháng 1",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "decidedBy": "owner",
+  "sources": [
+   "https://www.cambridgetrust.org/scholarship/cambridge-international-scholarship/",
+   "https://www.gatescambridge.org/apply/timeline/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Không có đơn riêng, xét cùng đơn nhập học theo hạn xin tài trợ của từng khóa; hai mốc này là của toàn trường."
+ },
+ "0ec39bc9-1935-51fe-b698-455269f83e6d": {
+  "deadlines": [
+   {
+    "date": "2026-10-13",
+    "appliesTo": "",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "recurring": true,
+  "sources": [
+   "https://www.iizuka-takeshi-ikuei.or.jp/scholarship/college/foreign.html"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Kỳ 2027 nhận hồ sơ 06/10 tới 13/10/2026; quỹ gửi hướng dẫn cho các trường ở Tochigi hằng năm."
+ },
+ "106d706e-88bb-5cc5-aae0-1875c67dc70b": {
+  "deadlines": [],
+  "closed": true,
+  "recurring": true,
+  "fields": {
+   "amounts": []
+  },
+  "sources": [
+   "https://www.chevening.org/scholarship/vietnam/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang Chevening Việt Nam ghi kỳ 2027-2028 đã đóng, không ghi ngày; không thấy mức 75 GBP trên trang."
+ },
+ "11421172-2c3b-527c-ac72-4b12d4556b63": {
+  "deadlines": [
+   {
+    "date": "2027-01-31",
+    "appliesTo": "đơn xin học bổng, khóa 2027-2029",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.cyber-t.eu/key-dates/",
+   "https://cyber-t.eu/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang mốc thời gian ghi 31/01 cho người xin học bổng, trang chủ ghi đang nhận khóa 2027-2029."
+ },
+ "13b101ff-0aa0-540e-a629-98cbc4539e7c": {
+  "deadlines": [
+   {
+    "date": "2027-02-01",
+    "appliesTo": "",
+    "kind": "scholarship"
+   },
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "admission",
+    "note": "Sinh viên mới phải nộp hồ sơ nhập học trước 15/1"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://isss.uoregon.edu/icsp"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Chương trình ICSP nhận đơn tới 01/02/2027; sinh viên mới còn phải kịp hạn nhập học."
+ },
+ "26afb256-6914-5267-b693-f96282a42a4d": {
+  "deadlines": [
+   {
+    "date": "2027-02-01",
+    "appliesTo": "",
+    "kind": "scholarship"
+   },
+   {
+    "date": "2026-12-10",
+    "appliesTo": "khóa thạc sĩ 2027-2028",
+    "kind": "admission",
+    "note": "Phải nộp đủ hồ sơ xin học trước ngày này mới được xin học bổng"
+   }
+  ],
+  "closed": false,
+  "decidedBy": "owner",
+  "sources": [
+   "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang yêu cầu nộp đủ hồ sơ xin học trước 10/12/2026 rồi mới nộp đơn học bổng; chủ dự án chọn thêm mốc này ngày 24/12/2026."
+ },
+ "2c0303bb-66b0-52ec-9ccb-7354e42dbd69": {
+  "deadlines": [
+   {
+    "date": "2027-01-15",
+    "appliesTo": "nhập học tháng 9/2027",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.uva.nl/en/education/fees-and-funding/masters-scholarships-and-loans/science"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang nói về kỳ tháng 9/2027 và ghi hạn 15/01, xin học bổng ngay trong đơn nhập học."
+ },
+ "2e572f8f-2fbe-57fe-a01c-c46371b7c56c": {
+  "deadlines": [
+   {
+    "date": "2027-04-20",
+    "appliesTo": "mở đăng ký từ 17/02/2027",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "decidedBy": "owner",
+  "sources": [
+   "https://www.nitori-shougakuzaidan.com/application/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Quỹ đăng lịch dự kiến kỳ 2027, có mục dành cho du học sinh đang học tại Nhật."
+ },
+ "2fc9ce7b-dd37-5f40-b46a-b558557a7b49": {
+  "deadlines": [
+   {
+    "date": "2027-01-01",
+    "appliesTo": "đợt Regular Decision",
+    "kind": "admission",
+    "note": "Sinh viên quốc tế phải nộp đợt này mới được xét hỗ trợ tài chính"
+   },
+   {
+    "date": "2027-02-05",
+    "appliesTo": "CSS Profile và giấy tờ thuế, nộp trước ngày này",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://studentaid.emory.edu/undergraduate/apply/new-students/international.html",
+   "https://apply.emory.edu/apply/first-year/plans-deadlines/index.html"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang cho sinh viên quốc tế yêu cầu nộp hồ sơ đợt Regular Decision rồi gửi giấy tờ tài chính trước 05/02; trang khác của trường ghi 10/02 nên lấy mốc sớm hơn."
+ },
+ "31e9f0cf-5618-4d68-9432-bc5ed5872cde": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Theo từng khóa học: hạn tháng 12 hoặc tháng 1, xem trang của khóa"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "officialUrl": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/scholarships"
+  },
+  "decidedBy": "owner",
+  "sources": [
+   "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/scholarships",
+   "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Ba mốc cũ là của Pakistan, Úc và Mỹ, không dành cho người Việt; Oxford xét học bổng cùng đơn nhập học, hạn theo từng khóa."
+ },
+ "3289992c-8366-4626-a310-1d0268a00f50": {
+  "deadlines": [
+   {
+    "date": "2027-04-30",
+    "appliesTo": "Đại học Stirling, dự kiến mở từ 16/01/2027",
+    "kind": "scholarship"
+   },
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Mỗi trường Anh tham gia có hạn riêng, xem trang của trường"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.stir.ac.uk/scholarships/natural-sciences/british-council-women-in-stem-scholarship/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Kỳ 2027-2028: mới thấy trang của Stirling công bố lịch, có ghi Việt Nam trong danh sách nước."
+ },
+ "476c6b60-6550-5a3b-9d37-42e046f1d461": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Đợt nộp hằng năm vào mùa thu, trang không ghi năm; đợt gần nhất đã qua"
+   }
+  ],
+  "closed": true,
+  "sources": [
+   "https://www.th-koeln.de/en/spatial-development-and-infrastructure-systems/questions-and-answers-for-incoming-students_115327.php"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang chỉ ghi ngày và tháng, không ghi năm; đợt của năm nay đã qua."
+ },
+ "4cc3be27-6f48-564e-9aed-504e9dc65d51": {
+  "deadlines": [],
+  "closed": true,
+  "sources": [
+   "https://biasiswa.mohe.gov.my/INTER/index.php"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang nộp đơn của Bộ ghi kỳ 2026/2027 đã đóng, chưa có lịch kỳ sau."
+ },
+ "54f1bbaa-2fea-5a6d-ad34-6b87064be964": {
+  "deadlines": [
+   {
+    "date": "2027-02-28",
+    "appliesTo": "ứng viên ngoài nhóm nước chương trình, có Việt Nam",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://life.univ-cotedazur.eu/international/membiomed/how-to-apply"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang tách hai hạn theo nhóm nước cho khóa 2027-2029; 31/03/2027 chỉ dành cho EU và nước liên kết."
+ },
+ "5d8364cf-4a80-588e-970c-73e94f36ba86": {
+  "deadlines": [
+   {
+    "date": "2027-01-15",
+    "appliesTo": "bước 1, xét điều kiện",
+    "kind": "admission",
+    "note": "Qua bước này mới được nộp đơn học bổng"
+   },
+   {
+    "date": "2027-03-01",
+    "appliesTo": "bước 2A, đơn học bổng",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.ectplus.eu/application-enrolment/timeline-application-process/",
+   "https://www.ectplus.eu/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Lịch nộp có hai bước; trang chủ ghi đợt đang mở là cho khóa 2027-2029."
+ },
+ "609e243b-daae-5f37-9c01-2c86cac6aaed": {
+  "deadlines": [
+   {
+    "date": "2026-11-17",
+    "appliesTo": "tiến sĩ, nhập học 2027 hoặc tháng 4/2028",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.k.u-tokyo.ac.jp/en/assets/files/TodaiFellow_2027_EN_Bver_1015.pdf"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Đợt 2027 nhận đơn 11/11 tới 17/11/2026."
+ },
+ "6a636c63-e8d5-5b01-8467-3b6633da966f": {
+  "deadlines": [
+   {
+    "date": "2027-01-12",
+    "appliesTo": "",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://resound-ma.eu/application/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Đợt 2027 đang mở và chỉ có một hạn cho mọi ứng viên."
+ },
+ "6c28e306-69bb-5358-9155-7171db8e4d0d": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Đơn học bổng nộp trước 1/2; trang chưa chắc có suất Erasmus Mundus kỳ này"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://imfse.be/deadlines",
+   "https://imfse.be/scholarships"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang ghi ngày và tháng, không ghi năm; trang học bổng nói suất Erasmus Mundus còn tùy việc EU tài trợ tiếp."
+ },
+ "6fe97eb9-b6f9-4491-a6c0-56d084bcd978": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Mỗi trường Anh một hạn, xem trang của từng trường"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "officialUrl": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships/vietnam"
+  },
+  "sources": [
+   "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships/vietnam"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Kỳ 2027-2028 có chín trường nhận sinh viên Việt Nam, Hội đồng Anh ghi hạn do từng trường đặt."
+ },
+ "7037d301-80e5-515b-9bc8-5f01d9208fdc": {
+  "deadlines": [
+   {
+    "date": "2027-02-01",
+    "appliesTo": "một đơn chung cho các học bổng",
+    "kind": "scholarship"
+   },
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "admission",
+    "note": "Sinh viên mới phải nộp hồ sơ nhập học trước 15/1"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://isss.uoregon.edu/scholarships"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trường dùng một đơn chung cho các học bổng của sinh viên quốc tế."
+ },
+ "70d1ab78-972a-5690-9a18-5dc1dd7ae1ac": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Chương trình ENREM nhận đơn tới 31/1 hằng năm; hỏi trường hạn riêng của EPOS"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.th-koeln.de/en/spatial-development-and-infrastructure-systems/questions-and-answers-for-incoming-students_115327.php"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang ghi một hạn chung cho ENREM, không tách hạn cho người xin DAAD EPOS nên không ghi thành ngày cụ thể."
+ },
+ "775e7aa9-8181-576b-9bfa-22c5e94d8e51": {
+  "deadlines": [
+   {
+    "date": "2027-10-15",
+    "appliesTo": "DAAD EPOS, nhập học 2028",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "cycle": "2028"
+  },
+  "decidedBy": "owner",
+  "sources": [
+   "https://www.uni-weimar.de/en/civil-and-environmental-engineering/studies/master-degree-programmes/nhre/application/",
+   "http://www.uni-weimar.de/nhre"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "30/09 là hạn của người có bằng cử nhân EU; DAAD EPOS nhận tới 15/10 của năm trước khi nhập học. Chủ dự án chọn sửa ngày 24/12/2026."
+ },
+ "7cc82c43-c7af-551f-bfab-7ed8ce101b64": {
+  "deadlines": [
+   {
+    "date": "2027-02-11",
+    "appliesTo": "xin cùng đơn nhập học tháng 9/2027, đợt 2",
+    "kind": "scholarship"
+   },
+   {
+    "date": "2027-04-14",
+    "appliesTo": "xin cùng đơn nhập học tháng 9/2027, đợt 3",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.iuj.ac.jp/admissions/",
+   "https://www.iuj.ac.jp/admissions/cost/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Học bổng xin ngay trong đơn nhập học nên theo hạn của từng đợt; đợt 1 đã đóng 10/12/2026."
+ },
+ "7f9047af-3514-59e9-84dd-76fa484a319d": {
+  "deadlines": [
+   {
+    "date": "2027-02-28",
+    "appliesTo": "nhận đơn từ 01/01/2027",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.arurcohe.com/contacto/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Khóa thứ năm chỉ có một đợt nhận đơn."
+ },
+ "8241c4fc-cd67-5842-b230-98acb662c7ac": {
+  "deadlines": [
+   {
+    "date": "2027-01-10",
+    "appliesTo": "học bổng Erasmus Mundus và người ngoài EU/EEA",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.usn.no/english/academics/semiconductor-chips-integration-and-innovation/",
+   "https://ssi-master.eu/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trường điều phối ghi hạn này cho người xin học bổng và người ngoài EU/EEA, nhập học mùa thu 2027."
+ },
+ "83c5220c-f0a9-451a-b4b8-8d8f48e32783": {
+  "deadlines": [
+   {
+    "date": "2026-11-29",
+    "appliesTo": "thạc sĩ",
+    "kind": "scholarship"
+   },
+   {
+    "date": "2027-01-13",
+    "appliesTo": "cử nhân, học phổ thông ngoài hệ Pháp",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "officialUrl": "https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/"
+  },
+  "sources": [
+   "https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/",
+   "https://www.sciencespo.fr/admissions/en/graduate/international-admissions/deadlines/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Bậc thạc sĩ đã qua đợt cuối, bậc cử nhân còn nhận tới 13/01/2027; trang tổng hợp ghi 17/01 là sai."
+ },
+ "8a0fe87a-917e-5096-8279-9e805b16aaa8": {
+  "deadlines": [
+   {
+    "date": "2027-03-21",
+    "appliesTo": "năm học 2027-2028",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.master-wocc.eu/en/candidature-et-admission/wocc-master-admission-procedure"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Một đợt chung cho mọi ứng viên, mở từ 16/11/2026."
+ },
+ "8a80a01a-a309-5ac4-954c-79c8b1bf664d": {
+  "deadlines": [
+   {
+    "date": "2027-03-06",
+    "appliesTo": "nhận đơn từ 06/01/2027",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://life.univ-cotedazur.eu/international/imagein/application-and-registration-to-emjm-imagein"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Khóa 2027-2029 có một đợt chung cho mọi ứng viên, không giới hạn quốc tịch."
+ },
+ "8af3ab47-fe71-5986-b0c4-68e2c12db51d": {
+  "deadlines": [
+   {
+    "date": "2027-02-01",
+    "appliesTo": "khóa 2027-2029, nhận đơn từ 01/11/2026",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "cycle": "2027/2029"
+  },
+  "sources": [
+   "https://www.master-biopham.eu/how-to-apply/application-procedure/2/selection-procedure-1-1-1-1"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang ghi một đợt duy nhất cho cả người xin học bổng và người tự túc."
+ },
+ "8b94cae1-574e-5b3e-98a1-3a5f028b78f6": {
+  "deadlines": [
+   {
+    "date": "2027-02-11",
+    "appliesTo": "xin cùng đơn nhập học tháng 9/2027, đợt 2",
+    "kind": "scholarship"
+   },
+   {
+    "date": "2027-04-14",
+    "appliesTo": "xin cùng đơn nhập học tháng 9/2027, đợt 3",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.iuj.ac.jp/admissions/",
+   "https://www.iuj.ac.jp/admissions/cost/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Học bổng xin ngay trong đơn nhập học nên theo hạn của từng đợt; đợt 1 đã đóng 10/12/2026."
+ },
+ "928b5cce-002b-5131-bbce-e313b7315fdd": {
+  "deadlines": [
+   {
+    "date": "2027-02-01",
+    "appliesTo": "học bổng Erasmus Mundus",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.maisi-project.eu/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang chủ ghi đang nhận khóa 2027-2028, hạn riêng cho người xin học bổng."
+ },
+ "a6c4127c-2e28-533e-b81c-e6f3032505d5": {
+  "deadlines": [
+   {
+    "date": "2027-01-20",
+    "appliesTo": "khóa 2027-2029",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://masterlive-vaccinology.eu/",
+   "https://masterlive-vaccinology.eu/how-to-apply/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Đợt đang mở nhận người xin học bổng mọi quốc tịch; đợt mùa xuân chỉ cho công dân khối Schengen."
+ },
+ "ab41d989-fdca-57db-b193-258f6b75cdf8": {
+  "deadlines": [],
+  "closed": true,
+  "sources": [
+   "https://www.neurasmus.u-bordeaux.fr/admission/key-dates-admission/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Đợt học bổng của khóa 2027-2029 đóng trong tháng 12/2026, hai lần đọc ra ngày khác nhau nên không ghi ngày; chỉ còn đợt cho người tự túc."
+ },
+ "ae0e451f-b577-5012-aec2-bc9a5fb71f23": {
+  "deadlines": [
+   {
+    "date": "2026-12-01",
+    "appliesTo": "Richmond Scholars",
+    "kind": "scholarship"
+   },
+   {
+    "date": "2027-01-01",
+    "appliesTo": "Presidential Scholarship và các suất còn lại",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://financialaid.richmond.edu/types-of-aid/merit-based/scholarships.html",
+   "https://admission.richmond.edu/process/index.html"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Không có đơn riêng, trường xét khi nộp hồ sơ nhập học trước hai mốc này cho kỳ mùa thu 2027."
+ },
+ "b5829480-2b82-446d-b08b-41c68b751fa0": {
+  "deadlines": [
+   {
+    "date": "2027-01-06",
+    "appliesTo": "trường Pháp nộp hồ sơ cho Campus France",
+    "kind": "scholarship"
+   },
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Sinh viên không tự nộp: trường Pháp chọn và nộp thay, hỏi hạn riêng của trường"
+   }
+  ],
+  "closed": false,
+  "fields": {
+   "officialUrl": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program"
+  },
+  "decidedBy": "owner",
+  "sources": [
+   "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Campus France nhận hồ sơ do trường Pháp gửi tới hết 06/01/2027; bản cũ ghi chưa công bố hạn."
+ },
+ "bd8cbfc3-3a3c-5479-bd8f-d9ce42f15ba8": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Hạn ghi trên thông báo của trường đã qua; năm ghi trên trang có thể gõ nhầm"
+   }
+  ],
+  "closed": true,
+  "sources": [
+   "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Thông báo đăng cuối tháng 10/2026, hạn nộp đầu tháng 11 nên đã qua dù năm ghi trên trang có thể bị nhầm."
+ },
+ "c787f1cf-4b0d-55b0-a25c-793fd7aeb0b9": {
+  "deadlines": [
+   {
+    "date": "2027-02-02",
+    "appliesTo": "học bổng Erasmus Mundus",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://ipcv.eu/application-and-selection/application/",
+   "http://ipcv.eu/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang ghi đợt Erasmus Mundus mở từ 01/11/2026 tới trưa 02/02/2027 giờ Paris."
+ },
+ "caeaeb87-4775-5030-bda8-112b211f90fa": {
+  "deadlines": [
+   {
+    "date": "2027-02-19",
+    "appliesTo": "học bổng Erasmus Mundus",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://maiamaster.org/admission/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Hạn riêng cho người xin học bổng, khai giảng tháng 9/2027."
+ },
+ "ccc5b49a-ce5e-5a22-bd28-e20b2f74947e": {
+  "deadlines": [
+   {
+    "date": "2027-03-15",
+    "appliesTo": "học bổng Erasmus Mundus, nhận đơn từ 01/02/2027",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://internationalmastercriminology.eu/admission/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Sau 15/03 chỉ còn nhận người tự túc."
+ },
+ "e1a9247a-9e10-5b94-a1c2-2336b29d2f68": {
+  "deadlines": [
+   {
+    "date": "2026-12-01",
+    "appliesTo": "khóa 2027-2029",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.emcl.eu/admission/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang ghi khóa 2027-2029 đã đóng."
+ },
+ "e2f0d4fb-e3f8-5a1d-a44b-bdd3afaeb918": {
+  "deadlines": [
+   {
+    "date": "2027-04-07",
+    "appliesTo": "nhập học mùa thu 2027, nhận đơn từ 10/03/2027",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "decidedBy": "owner",
+  "sources": [
+   "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang học bổng ghi lịch nộp theo từng kỳ; đây là đợt còn lại cho kỳ mùa thu 2027."
+ },
+ "e55a87ee-2dd6-5579-960a-ff58fb2f00e1": {
+  "deadlines": [
+   {
+    "date": "2027-05-01",
+    "appliesTo": "nhập học tháng 9/2027 hoặc tháng 1/2028",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.stir.ac.uk/scholarships/general/postgraduate/great-scholarship-vietnam/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang của trường ghi hạn 01/05/2027 cho học bổng GREAT dành cho Việt Nam."
+ },
+ "f07e91c3-6cd5-5ed6-9c89-12a831cdc6ff": {
+  "deadlines": [
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Dự kiến mở nhận đơn 27/01/2027, trang chưa công bố hạn nộp"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://bioverte.us.edu.pl/admissions/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trang chỉ ghi ngày mở đợt, chỗ khác lại ghi lịch chung nên chưa có hạn chắc chắn."
+ },
+ "f54b0988-b3cf-5508-9cb6-0166aaa9d7e2": {
+  "deadlines": [
+   {
+    "date": "2027-02-20",
+    "appliesTo": "bước 1, xét điều kiện, mở từ 10/01/2027",
+    "kind": "admission",
+    "note": "Qua bước này mới được nộp đơn học bổng"
+   },
+   {
+    "date": "2027-03-21",
+    "appliesTo": "bước 2A, đơn học bổng",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://merconsortium.eu/application-enrolment/application/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Khóa 2027-2029 nhận đơn theo hai bước, mở từ 10/01/2027."
+ },
+ "fe63b929-7499-52b8-9ff7-b15ae1885ae0": {
+  "deadlines": [
+   {
+    "date": "2027-01-31",
+    "appliesTo": "đợt 1, có học bổng",
+    "kind": "scholarship"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.emotion-master.eu/application/",
+   "https://www.emotion-master.eu/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Đợt có học bổng mở từ 01/11 tới 31/01 hằng năm và đang mở; đợt tháng 5 chỉ cho người tự túc."
+ },
+ "fe9c6348-2298-5e57-a7ca-a6a88a62e25b": {
+  "deadlines": [
+   {
+    "date": "2027-01-14",
+    "appliesTo": "Gateway College, nhập học 10/2027",
+    "kind": "admission",
+    "note": "Đánh dấu muốn xin học bổng ngay trong đơn xét tuyển"
+   },
+   {
+    "date": null,
+    "appliesTo": "",
+    "kind": "scholarship",
+    "note": "Không có đơn riêng: xét theo kết quả tuyển sinh hoặc kết quả học tập"
+   }
+  ],
+  "closed": false,
+  "sources": [
+   "https://www.insc.tohoku.ac.jp/english/scholarships-for-international-students-tohoku-university-international-excellence-scholarship/",
+   "https://admissions.tohoku.ac.jp/en/admissions/undergraduate/gateway_college/"
+  ],
+  "checkedAt": "2026-12-24",
+  "why": "Trường xét khi tuyển sinh hoặc sau khi nhập học; mốc duy nhất đã công bố là hạn tuyển sinh quốc tế của Gateway College."
+ }
+}

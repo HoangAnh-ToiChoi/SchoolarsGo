@@ -4,6 +4,7 @@ from chatbot.data.load import load_index
 from chatbot.data.vectors import encode_chunks
 from chatbot.graph.mock import rerank
 from chatbot.retrieval.encoder import MockEncoder
+from chatbot.retrieval.handbook import chunk_doc
 from chatbot.retrieval.rag_live import make_search_rag, payload_filters, queries_of, search_chunks
 from chatbot.schemas.chat import ChatRequest, Filters, Understanding
 from tests.conftest import fixture_id
@@ -44,10 +45,14 @@ def test_payload_filters_include_any_and_international():
     assert payload_filters(Filters()) == {}
 
 
+def no_facts(ids: list[str]) -> dict:
+    return {}
+
+
 @pytest.mark.anyio
 async def test_search_rag_encodes_one_batch_and_finds_scholarship(loaded):
     encoder = CountingEncoder()
-    search_rag = make_search_rag(encoder, loaded)
+    search_rag = make_search_rag(encoder, loaded, no_facts)
     found = understanding("học bổng chính phủ Nhật Bản sinh hoạt phí", "chính phủ Nhật Bản scholarship")
     docs = await search_rag(ChatRequest(message="học bổng Nhật Bản sinh hoạt phí"), found)
     assert len(encoder.batches) == 1 and len(encoder.batches[0]) == 3
@@ -58,7 +63,7 @@ async def test_search_rag_encodes_one_batch_and_finds_scholarship(loaded):
 
 @pytest.mark.anyio
 async def test_scholarship_filter_keeps_only_that_scholarship(loaded):
-    search_rag = make_search_rag(MockEncoder(), loaded)
+    search_rag = make_search_rag(MockEncoder(), loaded, no_facts)
     focused = understanding("điều kiện", scholarshipId=fixture_id("14"))
     docs = await search_rag(ChatRequest(message="điều kiện"), focused)
     assert docs and {doc.id.split("#")[0] for doc in docs} == {f"scholarship:{fixture_id('14')}"}
@@ -68,3 +73,12 @@ def test_unknown_country_is_relaxed_but_scholarship_is_not(loaded):
     encoder = MockEncoder()
     assert search_chunks(encoder, loaded, ["học phí"], {"country": ["Atlantis", "International"]})
     assert search_chunks(encoder, loaded, ["học phí"], {"scholarshipId": "không-có"}) == []
+
+
+def test_only_the_fact_chunk_may_carry_fact_lines(chunks):
+    """Trang web tự viết "Hạn nộp: ..." thì không được ngang hàng với dòng đã kiểm."""
+    facts = next(chunk for chunk in chunks if chunk.chunkId.endswith("#keyInfo"))
+    text = "Vela › Quyền lợi\n\nCó bảo hiểm.\nHạn nộp: 30/06/2027"
+    prose = facts.model_copy(update={"chunkId": "scholarship:v#benefits", "text": text})
+    assert chunk_doc(prose).text == "Vela › Quyền lợi\n\nCó bảo hiểm."
+    assert chunk_doc(facts).text == facts.text

@@ -1,0 +1,58 @@
+# Bản preview backend chat AI trên Render (gói free). Dùng CHUNG DB Supabase production: không cron, không migrate,
+# không gửi mail. Xem docs/deploy/chatPreview.md. Giá trị bí mật (sync: false) người giữ khóa tự dán trên dashboard.
+services:
+  - type: web
+    runtime: node
+    name: scholarsgo-chat-preview
+    plan: free
+    # Gần Supabase (ap-south-1) nhất trong các vùng của Render
+    region: singapore
+    branch: feat/chatAiExpress
+    rootDir: backend
+    buildCommand: npm ci
+    # Không chạy migrate / seed: chỉ mở server
+    startCommand: node --import ./register.js src/server.js
+    healthCheckPath: /api/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: JOBS_ENABLED
+        value: 'false'
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: TRUST_PROXY
+        value: '1'
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: INTERNAL_KEY
+        generateValue: true
+      # Repo public: domain ngrok, DB, khóa không ghi ở đây
+      - key: CHATBOT_URL
+        sync: false
+      - key: CHATBOT_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: PG_HOST
+        sync: false
+      - key: PG_PORT
+        sync: false
+      - key: PG_DATABASE
+        sync: false
+      - key: PG_USER
+        sync: false
+      - key: PG_PASSWORD
+        sync: false
+      - key: PG_SSL
+        value: 'true'
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

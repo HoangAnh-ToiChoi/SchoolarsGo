@@ -3,8 +3,8 @@
     uv run python eval/checkV2Questions.py
 
 Lỗi (thoát mã 1): thiếu trường; id học bổng lạ; `facts` sai; ngày trong ý bắt buộc không có trong dữ liệu;
-đáp án câu danh sách khác kết quả lọc lại; một học bổng quá 3 câu hoặc nằm ở cả
-hai bộ (không tính câu danh sách); câu gần trùng nhau giữa hai bộ hoặc với goldset cũ.
+đáp án câu danh sách khác kết quả lọc lại; đáp án ghi chưa có hạn mà dữ liệu đã có; một học bổng quá 3 câu
+hoặc nằm ở cả hai bộ (không tính câu danh sách); câu gần trùng nhau giữa hai bộ hoặc với goldset cũ.
 Câu nối tiếp chỉ so câu đã viết lại vì câu gốc ngắn và giống nhau.
 """
 
@@ -20,6 +20,7 @@ SPLITS = {"test": "testV2.jsonl", "dev": "devV2.jsonl"}
 NEEDED = ("id", "split", "category", "question", "mustHave", "answer", "expectRefusal", "asOf")
 MAX_PER_SCHOLARSHIP = 3
 NEAR_DUP = 0.7
+NO_DEADLINE = re.compile(r"chưa có hạn (?:nộp )?đã kiểm")
 
 
 def read_lines(path: Path) -> list[dict]:
@@ -94,6 +95,10 @@ def check_item(item: dict, rows: dict[str, dict]) -> list[str]:
         )
         days = re.findall(r"\d{2}/\d{2}/\d{4}", " ".join(item["mustHave"]))
         errors += [f"ngày {day} không có trong dữ liệu" for day in days if day not in known]
+        # Nhãn mới có thể điền hạn cho học bổng trước đây để trống: đáp án "chưa có hạn" khi đó thành sai
+        if len(item["scholarshipIds"]) == 1 and NO_DEADLINE.search(" ".join(item["mustHave"])):
+            if day := rows[item["scholarshipIds"][0]]["deadline"]:
+                errors.append(f"đáp án ghi chưa có hạn, dữ liệu đã có hạn {show_day(day)}")
     return errors
 
 

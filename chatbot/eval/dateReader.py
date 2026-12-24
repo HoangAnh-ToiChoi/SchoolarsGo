@@ -78,6 +78,11 @@ PATTERNS = (
         rf"(?<!\d)(\d{{1,2}})(?:st|nd|rd|th)? ({EN})\b\.?(?:,? {YEAR})?",
         lambda m: [Day(int(m[1]), MONTHS[m[2]], number(m[3]))],
     ),
+    # march-april 2024, march to april 2024: trang nguồn tiếng Anh ghi khoảng tháng, cả hai tháng cùng năm
+    (
+        rf"\b({EN})\.? ?(?:-|/|to|and|or|through|until) ?({EN})\.? {YEAR}",
+        lambda m: [Day(None, MONTHS[m[i]], int(m[3])) for i in (1, 2)],
+    ),
     # january 2027
     (rf"\b({EN})\.? {YEAR}", lambda m: [Day(None, MONTHS[m[1]], int(m[2]))]),
     # 01/2027

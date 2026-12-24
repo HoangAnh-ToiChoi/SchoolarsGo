@@ -1,6 +1,7 @@
 import argparse
 
 from chatbot.cli import (
+    admissions,
     auto_approve,
     build_v2,
     crawl_pages,
@@ -29,6 +30,7 @@ from chatbot.cli import (
 )
 
 COMMANDS = (
+    admissions,
     expand,
     merge_data,
     serve,

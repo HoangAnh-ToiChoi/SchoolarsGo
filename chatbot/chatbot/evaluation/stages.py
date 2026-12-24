@@ -11,9 +11,12 @@ from chatbot.config.settings import COLLECTION
 from chatbot.graph import mock
 from chatbot.graph.routing import RETRIEVAL_INTENTS, needs_sql
 from chatbot.llm.answer import make_complete
+from chatbot.llm.day_check import wrong_days
 from chatbot.llm.understand import make_understand
 from chatbot.nodes.generate import number_docs
 from chatbot.nodes.replies import GREETING_REPLY, OUT_OF_SCOPE_REPLY
+from chatbot.retrieval.deadlines import make_lookup_facts
+from chatbot.retrieval.focus import focus
 from chatbot.retrieval.rag_live import make_search_rag
 from chatbot.retrieval.rerank import KEEP
 from chatbot.retrieval.sql_tools import make_search_sql
@@ -65,15 +68,21 @@ def raw_understanding(item: dict) -> dict:
 async def retrieve_item(
     item: dict, understanding: Understanding, encoder, qdrant, connect, collection: str = COLLECTION
 ) -> dict:
-    row = {"id": item["id"], "sqlDocs": [], "candidates": [], "sqlMs": 0.0, "ragMs": 0.0}
+    row = {"id": item["id"], "sqlDocs": [], "candidates": [], "facts": {}, "sqlMs": 0.0, "ragMs": 0.0}
+    today = date.fromisoformat(item["asOf"])
     if needs_sql(understanding):
-        today, start = date.fromisoformat(item["asOf"]), time.perf_counter()
+        start = time.perf_counter()
         docs = await make_search_sql(connect, lambda: today)(understanding)
         row["sqlDocs"], row["sqlMs"] = [doc.model_dump() for doc in docs], elapsed_ms(start)
-    if understanding.intent in ("rag", "hybrid"):
+    if understanding.intent in ("rag", "hybrid") or (understanding.intent == "sql" and not row["sqlDocs"]):
         start = time.perf_counter()
-        docs = await make_search_rag(encoder, qdrant, collection=collection)(request_of(item), understanding)
+        lookup = make_lookup_facts(connect, lambda: today)
+        docs = await make_search_rag(encoder, qdrant, lookup, collection=collection)(
+            request_of(item), understanding
+        )
         row["candidates"], row["ragMs"] = [doc.id for doc in docs], elapsed_ms(start)
+        # corpus.json chỉ có chữ của đoạn; tình trạng hạn nộp phụ thuộc asOf nên lưu theo từng câu
+        row["facts"] = {doc.scholarshipId: doc.facts.model_dump() for doc in docs if doc.facts}
     return row
 
 
@@ -95,7 +104,9 @@ def rag_ids(candidates: list[str], scores: list[float] | None, variant: str) -> 
 
 def context_docs(retrieved: dict, scores: list[float] | None, variant: str, corpus: dict) -> list[Doc]:
     ids = rag_ids(retrieved["candidates"], scores, variant)
-    return [Doc(**doc) for doc in retrieved["sqlDocs"] + [corpus[doc_id] for doc_id in ids]]
+    facts = retrieved.get("facts", {})
+    found = [{**corpus[doc_id], "facts": facts.get(corpus[doc_id].get("scholarshipId"))} for doc_id in ids]
+    return focus([Doc(**doc) for doc in retrieved["sqlDocs"]], [Doc(**doc) for doc in found])
 
 
 async def generate_item(item: dict, intent: str, docs: list[Doc], chat) -> dict:
@@ -103,8 +114,9 @@ async def generate_item(item: dict, intent: str, docs: list[Doc], chat) -> dict:
     if intent not in RETRIEVAL_INTENTS:
         return {**row, "answer": CANNED[intent], "canned": True}
     await chat.ready()
+    today, numbered = date.fromisoformat(item["asOf"]), number_docs(docs)
     metrics, start, parts = start_turn(), time.perf_counter(), []
-    async for token in make_complete(chat)(request_of(item), number_docs(docs)):
+    async for token in make_complete(chat, lambda: today)(request_of(item), numbered):
         if not parts:
             row["ttftMs"] = elapsed_ms(start)
         parts.append(token)
@@ -112,4 +124,6 @@ async def generate_item(item: dict, intent: str, docs: list[Doc], chat) -> dict:
         ms=elapsed_ms(start), rateLimited=metrics.rate_limited, tokens=[metrics.tokens_in, metrics.tokens_out]
     )
     answer = "".join(parts)
-    return {**row, "answer": answer, "canned": False, "error": None if answer.strip() else "EmptyAnswer"}
+    wrong = [day._asdict() for day in wrong_days(answer, item["question"], numbered, today)]
+    error = None if answer.strip() else "EmptyAnswer"
+    return {**row, "answer": answer, "canned": False, "error": error, "wrongDays": wrong}

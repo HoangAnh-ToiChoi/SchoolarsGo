@@ -32,7 +32,7 @@ const refreshOnce = () => {
 };
 
 // Cookie accessToken sống 15 phút rồi trình duyệt tự xóa: lúc đó server báo MISSING chứ không phải EXPIRED, vẫn phải thử làm mới bằng refreshToken.
-const REFRESHABLE_CODES = ['ACCESS_TOKEN_EXPIRED', 'ACCESS_TOKEN_MISSING'];
+export const REFRESHABLE_CODES = ['ACCESS_TOKEN_EXPIRED', 'ACCESS_TOKEN_MISSING'];
 
 const canRefresh = url => !NO_REFRESH.some(path => url?.includes(path));
 

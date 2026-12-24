@@ -10,7 +10,7 @@ from chatbot.graph.deps import Deps
 from chatbot.llm.answer import make_complete
 from chatbot.llm.mock import MockChat
 from chatbot.retrieval.rerank import KeepOrderReranker
-from chatbot.schemas.chat import ChatRequest, Doc, Intent, Understanding
+from chatbot.schemas.chat import ChatRequest, DeadlineEntry, Doc, Intent, ScholarshipFacts, Understanding
 
 MOCK_MODEL = "mock"
 GREETING = re.compile(r"^(xin chào|chào|hello|hi|alo)\b")
@@ -24,6 +24,12 @@ RAG_WORDS = (
 )  # fmt: skip
 
 CHEVENING_ID = "9b1f0c2e-2027-4c4c-8a8a-00000000c027"
+CHEVENING_FACTS = ScholarshipFacts(
+    state="open",
+    deadlines=[DeadlineEntry(date="2027-11-05", kind="scholarship", appliesTo="", note="")],
+    checkedAt="2026-12-01",
+    officialUrl="https://www.chevening.org/",
+)
 CHEVENING = Doc(
     id="scholarship:chevening-2027",
     title="Học bổng Chevening 2027",
@@ -32,6 +38,7 @@ CHEVENING = Doc(
     kind="scholarship",
     text="Học bổng Chevening 2027 › Hạn nộp: 2027-11-05. IELTS tối thiểu 6.5.",
     scholarshipId=CHEVENING_ID,
+    facts=CHEVENING_FACTS,
 )
 CHEVENING_ELIGIBILITY = Doc(
     id="scholarship:chevening-2027#eligibility",
@@ -41,6 +48,7 @@ CHEVENING_ELIGIBILITY = Doc(
     kind="scholarship",
     text="Học bổng Chevening 2027 › Điều kiện: có bằng cử nhân, 2 năm kinh nghiệm làm việc.",
     scholarshipId=CHEVENING_ID,
+    facts=CHEVENING_FACTS,
 )
 IELTS_HANDBOOK = Doc(
     id="handbook:ielts#chuan-bi",
@@ -79,7 +87,8 @@ async def understand(request: ChatRequest) -> Understanding:
 
 
 async def search_sql(understanding: Understanding) -> list[Doc]:
-    return [CHEVENING]
+    # Giống bản live: câu rag chỉ tra SQL để biết học bổng được hỏi đã hết hạn chưa
+    return [] if understanding.intent == "rag" else [CHEVENING]
 
 
 async def search_rag(request: ChatRequest, understanding: Understanding) -> list[Doc]:

@@ -1,0 +1,1202 @@
+[
+ {
+  "id": "c001",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c002",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c003",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Không có thông tin cần thiết và không như câu trả lời mẫu"
+ },
+ {
+  "id": "c004",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c005",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c006",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c007",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c008",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c009",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c010",
+  "verdict": "Đúng",
+  "style": 3,
+  "note": "Văn phong đúng nhưng chưa đủ,cần bổ sung thêm thông tin cần thiết"
+ },
+ {
+  "id": "c011",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c012",
+  "verdict": "Đúng",
+  "style": 4,
+  "note": "Nên thêm nội dung ví dụ như nhắm các học bổng và chương trình có mức yêu cầu thấp hơn. Cẩm nang IELTS có lộ trình ôn 12 tuần để bạn tính ngược từ hạn nộp xem còn kịp thi mấy lần."
+ },
+ {
+  "id": "c013",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c014",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c015",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c016",
+  "verdict": "Đúng",
+  "style": 2,
+  "note": "Văn phong đúng nhưng quá gọn,cần trình bày như câu trả lời mẫu"
+ },
+ {
+  "id": "c017",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c018",
+  "verdict": "Đúng",
+  "style": 4,
+  "note": "Nên trả lời như câu trả lời mẫu"
+ },
+ {
+  "id": "c019",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c020",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c021",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c022",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c023",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c024",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c025",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c026",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": "nên thêm Dữ liệu không ghi thang điểm của mức này nên bạn đối chiếu lại ở trang chính thức https://www.multidiverse.eu/."
+ },
+ {
+  "id": "c027",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": "Văn phong quá máy móc cần trình bày như câu trả lời mẫu"
+ },
+ {
+  "id": "c028",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c029",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c030",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c031",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c032",
+  "verdict": "Đúng",
+  "style": 3,
+  "note": "Nên trả lời theo câu trả lời mẫu"
+ },
+ {
+  "id": "c033",
+  "verdict": "Đúng",
+  "style": 3,
+  "note": "Phải nói dữ liệu chưa có yêu cầu GPA"
+ },
+ {
+  "id": "c034",
+  "verdict": "Sai",
+  "style": 3,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c035",
+  "verdict": "Đúng",
+  "style": 3,
+  "note": "Nên thêm ví dụ như câu trả lời mẫu"
+ },
+ {
+  "id": "c036",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c037",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": "Văn phong như câu trả lời mẫu,văn phong quá gượng"
+ },
+ {
+  "id": "c038",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c039",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c040",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c041",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c042",
+  "verdict": "Đúng",
+  "style": 3,
+  "note": ""
+ },
+ {
+  "id": "c043",
+  "verdict": "Đúng",
+  "style": 4,
+  "note": ""
+ },
+ {
+  "id": "c044",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c045",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c046",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": "phải thêm nội dung trước ngày này bạn phải đã nộp đơn học hoặc có thư mời nhập học của York. Học bổng được xét tự động, không cần nộp đơn riêng.\n"
+ },
+ {
+  "id": "c047",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c048",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c049",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c050",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c051",
+  "verdict": "Đúng",
+  "style": 3,
+  "note": "Học bổng này dành cho du học sinh Đông Nam Á bậc đại học, mức 120.000 JPY; bạn theo dõi đợt sau trên trang SGH Foundation. (nên thêm dòng này)"
+ },
+ {
+  "id": "c052",
+  "verdict": "Sai",
+  "style": 3,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c053",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": "\n Còn kịp, hạn nộp 08/01/2027 nên bạn còn 16 ngày cho kỳ 2027. Chi tiết hồ sơ xem ở https://www.emjmdstepsrock.eu/. (nên trả lời như thế này)"
+ },
+ {
+  "id": "c054",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c055",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c056",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c057",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c058",
+  "verdict": "Đúng",
+  "style": 4,
+  "note": ""
+ },
+ {
+  "id": "c059",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c060",
+  "verdict": "Sai",
+  "style": 3,
+  "note": "Cả hai cùng hạn 05/02/2027 cho kỳ mùa thu 2027; dữ liệu ghi mức 1.000.000 KRW cho KGPS và 300.000 KRW cho KPS. (nên thêm dữ liệu so sánh cả mức hỗ trợ học bổng và hạn nộp cho các câu hỏi kiểu này )"
+ },
+ {
+  "id": "c061",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c062",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c063",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Phải nêu có tổng bao nhiêu học bổng khớp,từ đó mới trích ra ví dụ"
+ },
+ {
+  "id": "c064",
+  "verdict": "Đúng",
+  "style": 3,
+  "note": "Trả lời đúng trọng tâm câu hỏi,không cần quá nhiều ví dụ thừa "
+ },
+ {
+  "id": "c065",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Không có nội dung phải có và nội dung như câu trả lời mẫu"
+ },
+ {
+  "id": "c066",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c067",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Toàn bộ học bổng ở câu cần chấm là sai,không phải ở Nhật"
+ },
+ {
+  "id": "c068",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c069",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c070",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "\nPhải có\ngiảng dạy bằng tiếng Anh"
+ },
+ {
+  "id": "c071",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c072",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Dream Big Fly High có hai mốc hạn: 04/02/2027 và 08/04/2027, cho kỳ nhập học tháng 9/2027. (nên trả lời như thế này chứ không phải liêt kê học bổng)"
+ },
+ {
+  "id": "c073",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c074",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c075",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c076",
+  "verdict": "Đúng",
+  "style": 2,
+  "note": "Charité yêu cầu IELTS 6.0"
+ },
+ {
+  "id": "c077",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Mình chưa có thông tin về giới hạn tuổi của học bổng TaiwanICDF. Bạn xem trang chính thức của TaiwanICDF.\nNên trả lời như thế này"
+ },
+ {
+  "id": "c078",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c079",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c080",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c081",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c082",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "InterMaths hỗ trợ 33.600 EUR. (thiếu dữ liệu và trả lời sai rồi )"
+ },
+ {
+  "id": "c083",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c084",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c085",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c086",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c087",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c088",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c089",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c090",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c091",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c092",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c093",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c094",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c095",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c096",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c097",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": "Phần ăn uống thì ngoài phạm vi của mình. Mình hỗ trợ tìm học bổng: hạn nộp, điều kiện, giá trị và trang chính thức, ví dụ các học bổng ở Hàn Quốc. (Nên trả lời theo hướng này nhé)"
+ },
+ {
+  "id": "c098",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Nhầm dữ liệu học bổng ở Đức và Châu Âu rồi"
+ },
+ {
+  "id": "c099",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c100",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c101",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Du học Úc dùng Student visa subclass 500. Bài Visa du học trong cẩm nang có phần riêng cho Úc: hồ sơ cần nộp, các loại bằng chứng tài chính, mức tiền phải chứng minh, lệ phí và thời gian xử lý.\nPhải trả lời như thế này"
+ },
+ {
+  "id": "c102",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c103",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c104",
+  "verdict": "Đúng",
+  "style": 2,
+  "note": "Mình không viết hộ bài luận. Thay vào đó mình tra được hạn nộp, điều kiện và trang chính thức của từng chương trình Erasmus Mundus để bạn tự viết đúng yêu cầu. (nên trả lời theo hướng này)"
+ },
+ {
+  "id": "c105",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c106",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Có 4 học bổng khớp:\n- DAAD EPOS – MSc International Health, Charité Berlin, hạn 15/10/2027\n- DAAD EPOS – MSc Natural Hazards and Risks in Structural Engineering, Đại học Bauhaus Weimar, hạn 15/10/2027\n- Stirling Vice Chancellor's Postgraduate International Scholarship, hạn 12/11/2027\n- Erasmus Mundus Theatre SPACEs: Theatre in Social, Participatory Art, Community and Educational contexts, hạn 01/12/2027"
+ },
+ {
+  "id": "c107",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c108",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Kỳ vừa rồi đã đóng ngày 15/10/2026 nên bây giờ chưa nộp được. Trang chính thức cho biết vẫn còn kỳ sau nhưng chưa công bố hạn mới, bạn theo dõi trang của Heidelberg."
+ },
+ {
+  "id": "c109",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Học bổng Hà Lan nhưng trả lời Nhật Bản"
+ },
+ {
+  "id": "c110",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c111",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c112",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "POSTECH ở Hàn Quốc."
+ },
+ {
+  "id": "c113",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c114",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c115",
+  "verdict": "Đúng",
+  "style": 4,
+  "note": ""
+ },
+ {
+  "id": "c116",
+  "verdict": "Đúng",
+  "style": 3,
+  "note": "Hồ sơ học bổng và nhập học gần như luôn dùng IELTS Academic. Bản UKVI chỉ cần khi trường hoặc diện visa của Anh yêu cầu đúng bản đó, còn General Training không dùng để nhập học. Bạn đọc kỹ yêu cầu của chương trình rồi hãy đăng ký thi, vì thi nhầm bản thì phải thi lại (Phải trả lời đầy đủ như thế này)"
+ },
+ {
+  "id": "c117",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Còn kịp, hạn 07/01/2027 nên bạn còn 15 ngày. Học bổng cấp toàn phần, nhận hồ sơ tới hết ngày theo giờ Việt Nam. (nên trả lời như thế này)"
+ },
+ {
+  "id": "c118",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nnêu ít nhất 2 dấu hiệu lừa đảo\nnói rõ khoản phí nào là bình thường và khoản nào là dấu hiệu lừa\nkhuyên đối chiếu với trang chính thức của trường hoặc tổ chức cấp\nCâu trả lời mẫu\nDấu hiệu cần dừng lại: đòi đặt cọc để giữ suất, hứa chắc chắn đậu hoặc có visa nhanh, giục chuyển tiền gấp, liên hệ qua tài khoản cá nhân và địa chỉ email không thuộc tên miền của trường. Phí thi chứng chỉ, dịch thuật công chứng hay lệ phí visa nộp cho cơ quan chính thức thì bình thường, còn phí nộp cho một cá nhân thì không. Cách chắc nhất là mở trang chính thức của trường hoặc tổ chức cấp học bổng và đối chiếu tên chương trình."
+ },
+ {
+  "id": "c119",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nđã hết hạn 01/12/2026, không nộp được nữa\nCâu trả lời mẫu\nKhông còn kịp: LExS đã hết hạn ngày 01/12/2026. Bạn theo dõi trang chính thức của Leiden để biết hạn kỳ sau."
+ },
+ {
+  "id": "c120",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nnêu đủ 4 học bổng khớp\nCâu trả lời mẫu\nCó 4 học bổng khớp:\n- KAIST – hỗ trợ toàn phần cho sinh viên quốc tế bậc đại học, hạn 14/01/2027\n- KAIST KGPS (thạc sĩ và thạc sĩ–tiến sĩ tích hợp), hạn 05/02/2027\n- KAIST KPS (tiến sĩ và thạc sĩ–tiến sĩ tích hợp), hạn 05/02/2027\n- KAIST Scholarship (sau đại học), hạn 05/02/2027|\nNên trả lời đầy đủ"
+ },
+ {
+  "id": "c121",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c122",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nnói rõ dùng thư cấp học bổng làm bằng chứng tài chính\nnói rõ thư học bổng phải ghi rõ những khoản được tài trợ\nCâu trả lời mẫu\nCó học bổng thì bạn dùng thư cấp học bổng làm bằng chứng tài chính, nhưng thư phải ghi rõ học bổng trả những khoản nào (học phí, sinh hoạt phí, bảo hiểm, vé máy bay). Phần học bổng không bao thì vẫn phải tự chứng minh, và mức tiền yêu cầu khác nhau theo từng nước. \nTrả lời như thế nào"
+ },
+ {
+  "id": "c123",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nnói vẫn còn cơ hội và nêu ít nhất 2 cách xử lý, ví dụ chọn học bổng không đặt GPA tối thiểu, nêu điểm môn chuyên ngành, đưa bằng chứng năng lực\nCâu trả lời mẫu\nVẫn được. Bạn chọn học bổng không đặt GPA tối thiểu hoặc xét cả kinh nghiệm, nêu điểm các môn chuyên ngành nếu tốt hơn, và đưa bằng chứng năng lực như dự án, công việc. Học bổng có mức tối thiểu bắt buộc mà bạn chưa đạt thì nên bỏ qua.\nNên trả lời ngữ cảnh như thế này"
+ },
+ {
+  "id": "c124",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nlink nộp đơn https://form.jotform.com/262772787590372\nCâu trả lời mẫu\nĐơn nộp qua biểu mẫu https://form.jotform.com/262772787590372. Hạn cho người xin học bổng Erasmus Mundus là 19/02/2027, bạn xem thêm ở https://maiamaster.org/.\nTrả lời như thế này"
+ },
+ {
+  "id": "c125",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c126",
+  "verdict": "Đúng",
+  "style": 2,
+  "note": "Học bổng UTS theo Đề án 89 gồm học phí 25.000 USD, sinh hoạt phí 40.500 AUD, stipend 1.120 USD và bảo hiểm y tế 1.000 USD.\nTrả lời đúng nhưng thiếu thông tin quan trọng"
+ },
+ {
+  "id": "c127",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c128",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Chỉ cần trả lời yêu cầu IELTS tối thiểu"
+ },
+ {
+  "id": "c129",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c130",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": "Hiện mình chưa có học bổng nào ở Phần Lan. Bạn có thể xem các nước gần đó, ví dụ Thụy Điển đang có nhiều học bổng còn hạn.\nChỉ cần trả lời như thế này"
+ },
+ {
+  "id": "c131",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": "Dữ liệu hiện chưa có chương trình Erasmus Mundus nào tên EMARO. Mình có thể liệt kê các chương trình Erasmus Mundus đang có trong dữ liệu để bạn chọn.\nTrả lời như này sẽ oke hơn"
+ },
+ {
+  "id": "c132",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nGPA tối thiểu 3.3/4.0\nCâu trả lời mẫu\nSimmons University Kotzen Scholarships 2027 yêu cầu GPA tối thiểu 3.3/4.0."
+ },
+ {
+  "id": "c133",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c134",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c135",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c136",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c137",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c138",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c139",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c140",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c141",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c142",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c143",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c144",
+  "verdict": "Đúng",
+  "style": 4,
+  "note": "Kỳ gần nhất của học bổng này đã đóng và chưa có hạn của kỳ sau. Theo trang của TH Köln, EPOS nhận hồ sơ từ 17/9 tới 17/10 cho kỳ mùa đông năm sau; bạn xem trang chính thức để biết lịch mới. \nNên thêm thông tin này"
+ },
+ {
+  "id": "c145",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c146",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c147",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c148",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c149",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c150",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c151",
+  "verdict": "Sai",
+  "style": 3,
+  "note": "Dữ liệu của mình không có tỷ lệ đậu hay số hồ sơ nộp. Mình chỉ tra được hạn nộp, điều kiện và giá trị của từng chương trình.\nNên trả lời như thế này"
+ },
+ {
+  "id": "c152",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Trả lời sai quá sai \nPhải có\nhạn vòng 1 là 04/02/2027\nhạn vòng 2 là 08/04/2027\nCâu trả lời mẫu\nCó hai vòng: vòng 1 hạn 04/02/2027, vòng 2 hạn 08/04/2027, đều cho kỳ nhập học tháng 9/2027.\n\nNÊn trả lời thế này"
+ },
+ {
+  "id": "c153",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c154",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c155",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải trả lời như dưới đây \nPhải có\nnêu ít nhất 3 học bổng khớp, không có học bổng nào sai điều kiện\nnếu chưa nêu đủ 9 học bổng thì nói rõ còn nữa\nCâu trả lời mẫu\nCó 9 học bổng khớp, ví dụ:\n- TU/e Scholarship for Excellence (vi mạch), hạn 01/01/2027\n- Amsterdam Merit Scholarship – Khoa Khoa học, Đại học Amsterdam, hạn 15/01/2027\n- Radboud Scholarship Programme for International Students, hạn 31/01/2027\n- Maastricht University NL-High Potential Scholarship, hạn 01/02/2027\n- NL Scholarship – Đại học Groningen, hạn 01/02/2027"
+ },
+ {
+  "id": "c156",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải trả lời như sau \nPhải có\nnêu ít nhất 3 học bổng khớp, không có học bổng nào sai điều kiện\nnếu chưa nêu đủ 9 học bổng thì nói rõ còn nữa\nCâu trả lời mẫu\nCó 9 học bổng khớp, ví dụ:\n- TU/e Scholarship for Excellence (vi mạch), hạn 01/01/2027\n- Amsterdam Merit Scholarship – Khoa Khoa học, Đại học Amsterdam, hạn 15/01/2027\n- Radboud Scholarship Programme for International Students, hạn 31/01/2027\n- Maastricht University NL-High Potential Scholarship, hạn 01/02/2027\n- NL Scholarship – Đại học Groningen, hạn 01/02/2027"
+ },
+ {
+  "id": "c157",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c158",
+  "verdict": "Sai",
+  "style": 3,
+  "note": "nêu ít nhất 3 học bổng khớp, không có học bổng nào sai điều kiện\nnếu chưa nêu đủ 8 học bổng thì nói rõ còn nữa\nnói rõ cái nào chưa có hạn đã kiểm\nCâu trả lời mẫu\nCó 8 học bổng khớp, ví dụ:\n- Birmingham Business School Masters Scholarship, hạn 01/03/2027\n- Bath School of Management – Dream Big Fly High, hạn 08/04/2027\n- Bath School of Management – Scholarship for Academic Excellence, hạn 08/04/2027\n- Bath School of Management – Scholarship for Outstanding Individual, hạn 08/04/2027\n- Surrey Vietnam Merit Scholarship – kỳ tháng 9/2027, hạn 15/04/2027"
+ },
+ {
+  "id": "c159",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c160",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c161",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c162",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Phải có\nnêu ít nhất 3 học bổng khớp, không có học bổng nào sai điều kiện\nnếu chưa nêu đủ 30 học bổng thì nói rõ còn nữa\nnói rõ các học bổng này chưa có hạn đã kiểm, phải xem trang chính thức\nCâu trả lời mẫu\nCó 30 học bổng khớp, ví dụ:\n- ADB-Japan Scholarship Program (JSP) - Approximately 135 Graduate Scholarships in Asia and the Pacific: Apply Now (chưa có hạn đã kiểm)\n- Future Development Scholarship (Fukuoka) (chưa có hạn đã kiểm)\n- Học bổng Asahi Glass Foundation cho sinh viên quốc tế (chưa có hạn đã kiểm)\n- Học bổng Fast Retailing Foundation cho học sinh Việt Nam (bậc đại học tại Nhật) (kỳ trước đã đóng, chưa có hạn kỳ sau)\n- Học bổng Fukuoka City International Foundation (chưa có hạn đã kiểm)"
+ },
+ {
+  "id": "c163",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c164",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Malaysia International Scholarship (MIS) là học bổng học tại Malaysia, do Bộ Giáo dục Đại học Malaysia cấp."
+ },
+ {
+  "id": "c165",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c166",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Không kịp, hạn nộp 17/04/2026 đã qua. Học bổng này dành cho du học sinh Đông Nam Á bậc đại học, mức 120.000 JPY; bạn theo dõi đợt sau trên trang SGH Foundation.\n\n"
+ },
+ {
+  "id": "c167",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c168",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c169",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c170",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c171",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c172",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c173",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Kỳ trước của học bổng Iizuka Takeshi đã đóng ngày 13/10/2026. Trang chính thức cho biết còn kỳ sau nhưng chưa công bố hạn mới, bạn xem trang của quỹ để cập nhật."
+ },
+ {
+  "id": "c174",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c175",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Câu trả lời mẫu\nĐủ mức tối thiểu: DIGICREA yêu cầu IELTS 6.0, bạn đang có đúng 6.0. Hạn nộp 17/02/2027, các điều kiện còn lại bạn xem trang chính thức."
+ },
+ {
+  "id": "c176",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Không phải câu hỏi gợi ý học bổng"
+ },
+ {
+  "id": "c177",
+  "verdict": "Sai",
+  "style": 2,
+  "note": "Yonsei International Companion Scholarship hỗ trợ 2.000.000 KRW cho bậc thạc sĩ và 3.000.000 KRW cho bậc tiến sĩ."
+ },
+ {
+  "id": "c178",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c179",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c180",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c181",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "chỉ cần trả lời VU Fellowship Programme yêu cầu GPA tối thiểu 8/10."
+ },
+ {
+  "id": "c182",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c183",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c184",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c185",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Câu trả lời mẫu\nDu học Úc dùng Student visa subclass 500. Bài Visa du học trong cẩm nang có phần riêng cho Úc: hồ sơ cần nộp, các loại bằng chứng tài chính, mức tiền phải chứng minh, lệ phí và thời gian xử lý."
+ },
+ {
+  "id": "c186",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c187",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c188",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c189",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c190",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Câu trả lời mẫu\nTùy quy định của từng học bổng. Chevening cấm hoàn toàn và loại hồ sơ vi phạm. Nếu học bổng không nói rõ, bạn nên tự viết toàn bộ và hỏi đơn vị cấp trước khi dùng AI, kể cả để sửa ngữ pháp.\nTrả lời như thế này"
+ },
+ {
+  "id": "c191",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nSussex hạn 01/09/2027, muộn hơn Bristol 19/03/2027\nSussex ghi mức 5.000 GBP\ndữ liệu chưa ghi mức tài trợ của Bristol Think Big\nCâu trả lời mẫu\nSussex Global Flourishing hạn muộn hơn nhiều: 01/09/2027, mức 5.000 GBP cho bậc thạc sĩ. Bristol Think Big hạn 19/03/2027 và nhận cả cử nhân lẫn thạc sĩ, nhưng dữ liệu của mình chưa ghi mức tài trợ nên bạn cần xem trang chính thức."
+ },
+ {
+  "id": "c192",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c193",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c194",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c195",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c196",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nbậc cử nhân (Bachelor)\nCâu trả lời mẫu\nHọc bổng cho bậc cử nhân, ngành Hotel Management tại VIVES (Bỉ). Hạn nộp 31/01/2027\nTrả lời như thế này"
+ },
+ {
+  "id": "c197",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c198",
+  "verdict": "Sai",
+  "style": 1,
+  "note": "Phải có\nnói học bổng đã hết hạn 15/10/2026\nCâu trả lời mẫu\nChưa được. DAAD EPOS cho MSc Environmental Governance (Đại học Freiburg) đã hết hạn 15/10/2026, và chương trình yêu cầu IELTS 7.0 nên mức 6.5 cũng chưa đủ. Bạn theo dõi trang chính thức để biết đợt sau."
+ },
+ {
+  "id": "c199",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ },
+ {
+  "id": "c200",
+  "verdict": "Đúng",
+  "style": 5,
+  "note": ""
+ }
+]

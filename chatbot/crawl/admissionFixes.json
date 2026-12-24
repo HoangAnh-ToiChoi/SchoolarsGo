@@ -1,0 +1,47 @@
+{
+ "15f5a76c-98eb-4461-af58-27e5edab8275": {
+  "2027-04-15": null
+ },
+ "27c48e32-be94-4ff7-993c-3fef86789f48": {
+  "2027-02-01": null
+ },
+ "1d448318-d7c9-5d8d-ad6b-d6be4cd40000": {
+  "2026-12-01": {
+   "note": "Đây là hạn muộn nhất: hạn của chương trình sớm hơn thì theo hạn chương trình."
+  }
+ },
+ "b114b091-a942-55a0-a942-12fd573d852f": {
+  "2026-12-01": {
+   "note": "Hạn khuyên nên nộp, không bắt buộc."
+  }
+ },
+ "fd837a70-f050-5f69-8147-cadc0e37f5a5": {
+  "2027-03-30": {
+   "note": "Nộp đơn sau 28/02/2027 thì không còn được xét học bổng."
+  },
+  "2027-05-30": {
+   "note": "Nộp đơn sau 28/02/2027 thì không còn được xét học bổng."
+  }
+ },
+ "2066bf6c-2013-48a0-b02a-8859aa01e359": {
+  "2027-01-15": {
+   "appliesTo": "",
+   "note": "Hạn nộp đơn vào chương trình thạc sĩ, phải nộp trước khi xin học bổng.",
+   "sources": [
+    "https://www.uu.se/en/study/masters-studies/application"
+   ]
+  }
+ },
+ "3d9cf9c5-691d-48bf-8aeb-e671ed0ff4a2": {
+  "2027-01-15": {
+   "appliesTo": "",
+   "note": "Hạn nộp đơn vào chương trình thạc sĩ, phải nộp trước khi xin học bổng.",
+   "sources": [
+    "https://www.uu.se/en/study/masters-studies/application"
+   ]
+  }
+ },
+ "26afb256-6914-5267-b693-f96282a42a4d": {
+  "2026-12-10": null
+ }
+}

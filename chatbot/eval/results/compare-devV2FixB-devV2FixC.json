@@ -1,0 +1,79 @@
+{
+ "hit5": {
+  "all": null,
+  "compare": null,
+  "followUp": null,
+  "hybrid": null,
+  "list": null,
+  "noData": null,
+  "outOfScope": null,
+  "single": null,
+  "stale": null
+ },
+ "mrr10": {
+  "all": null,
+  "compare": null,
+  "followUp": null,
+  "hybrid": null,
+  "list": null,
+  "noData": null,
+  "outOfScope": null,
+  "single": null,
+  "stale": null
+ },
+ "recall5": {
+  "all": null,
+  "compare": null,
+  "followUp": null,
+  "hybrid": null,
+  "list": null,
+  "noData": null,
+  "outOfScope": null,
+  "single": null,
+  "stale": null
+ },
+ "factsOk": {
+  "all": null,
+  "compare": null,
+  "followUp": null,
+  "hybrid": null,
+  "list": null,
+  "noData": null,
+  "outOfScope": null,
+  "single": null,
+  "stale": null
+ },
+ "correct": {
+  "all": null,
+  "compare": null,
+  "followUp": null,
+  "hybrid": null,
+  "list": null,
+  "noData": null,
+  "outOfScope": null,
+  "single": null,
+  "stale": null
+ },
+ "refused": {
+  "all": null,
+  "compare": null,
+  "followUp": null,
+  "hybrid": null,
+  "list": null,
+  "noData": null,
+  "outOfScope": null,
+  "single": null,
+  "stale": null
+ },
+ "notRefused": {
+  "all": null,
+  "compare": null,
+  "followUp": null,
+  "hybrid": null,
+  "list": null,
+  "noData": null,
+  "outOfScope": null,
+  "single": null,
+  "stale": null
+ }
+}

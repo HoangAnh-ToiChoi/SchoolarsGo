@@ -25,8 +25,8 @@ from chatbot.llm.client import TEMPERATURE
 from chatbot.llm.prompt import ANSWER_SYSTEM_PROMPT
 from chatbot.llm.understand_prompt import UNDERSTAND_SYSTEM_PROMPT
 from chatbot.retrieval.encoder import BGE_M3_REVISION
+from chatbot.retrieval.handbook import chunk_doc
 from chatbot.retrieval.qdrant_store import chunk_of
-from chatbot.retrieval.rag_live import chunk_doc
 from chatbot.retrieval.rerank import BGE_RERANKER_REVISION
 
 STAGES = ("understand", "retrieve", "rerank", "generate", "judge")
@@ -74,6 +74,7 @@ def run_config(args: argparse.Namespace, settings: Settings, corpus: dict) -> di
         "llm": settings.llm_model,
         "temperature": TEMPERATURE,
         "reasoningEffort": settings.llm_reasoning_effort or "mặc định",
+        "maxTokens": settings.llm_max_tokens,
         "promptHash": digest(UNDERSTAND_SYSTEM_PROMPT + ANSWER_SYSTEM_PROMPT),
         "judge": args.judge_model,
         "judgeVersion": JUDGE_VERSION,

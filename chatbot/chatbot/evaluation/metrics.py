@@ -28,6 +28,14 @@ def mean(values: list[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
 
+def wilson(count: int, total: int, z: float = 1.96) -> list[float]:
+    """Khoảng tin cậy 95% của một tỷ lệ. Mẫu nhỏ mà 0 lỗi thì cận trên vẫn cao: 0/10 còn có thể là 28%."""
+    share, spread = count / total, z * z / total
+    middle = (share + spread / 2) / (1 + spread)
+    half = z * math.sqrt(share * (1 - share) / total + spread / (4 * total)) / (1 + spread)
+    return [max(0.0, round(middle - half, 4)), round(middle + half, 4)]
+
+
 def percentile(values: list[float], q: float) -> float | None:
     """Phân vị theo hạng gần nhất: luôn là một giá trị đã đo, không nội suy khi mẫu nhỏ."""
     if not values:

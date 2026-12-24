@@ -1,8 +1,9 @@
 """Kiểm văn phong câu trả lời bằng code (cổng 3 của bản tiêu chí). Không gọi LLM.
 
-    uv run python eval/styleCheck.py testV2Final
+    uv run python eval/styleCheck.py devV2FixB --goldset eval/devV2.jsonl
 
-Đọc eval/results/<tên>/generate.jsonl và goldset tương ứng, in số câu vi phạm rồi ghi
+Phải ghi --goldset: bộ test chỉ được mở một lần nên không file nào được làm mặc định.
+Đọc eval/results/<tên>/generate.jsonl và goldset đó, in số câu vi phạm rồi ghi
 eval/results/style-<tên>.json. Thoát mã 1 khi còn lỗi chặn: ký hiệu thừa, bảng vỡ, trả lời tiếng Anh.
 Điểm văn phong 1-5 do chủ dự án chấm, không tính ở đây.
 """
@@ -17,15 +18,24 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 # 【1】 của nhà cung cấp model, thẻ dữ liệu nội bộ, dấu ngoặc kép của JSON lọt ra
 LEFTOVER = re.compile(r"【[^】]*】|</?source\b|\{\{[^}]*\}\}|\[citation", re.IGNORECASE)
-TABLE_ROW = re.compile(r"^\s*\|.*\|\s*$")
+TABLE_RULE = re.compile(r"^\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+$")
 HEDGE = re.compile(
     r"^\s*(dựa (trên|vào)|theo (thông tin|dữ liệu)|căn cứ (trên|vào)|based on|according to)\b", re.IGNORECASE
 )
-# Từ chức năng tiếng Việt: câu trả lời tiếng Việt thật nào cũng có vài từ trong đây
-VI_WORDS = set(
-    "là của và có không được cho với các những này đó khi nếu thì mà hoặc nhưng từ đến về theo ở tại "
-    "bạn mình hạn nộp học bổng ngày tháng năm trang chính thức chưa còn đã sẽ nên cần".split()
+URL = re.compile(r"https?://\S+")
+WORD = re.compile(r"[^\W\d_]+")
+# Chữ Việt bỏ dấu hay gặp, để đọc được câu hỏi gõ không dấu. Không có "can", "do" vì trùng chữ tiếng Anh
+PLAIN_VI = set(
+    "la cua va co khong duoc cho voi cac nhung nay khi neu thi ma hoac tu den ve theo o tai ban minh han nop "
+    "hoc bong ngay thang nam trang chinh thuc chua con da se nen hb ko dc nao gi bao nhieu".split()
 )
+# Chữ của câu tiếng Anh, gần như không có trong tên học bổng và không trùng chữ Việt bỏ dấu
+EN_WORDS = set(
+    "yes you your is are was were will would should must have has had not they their we our if what which "
+    "who when where why how before after until still there this that these those any does please sorry "
+    "compare deadline apply".split()
+)
+TITLE_GLUE = set("a an and as at by for from in of on or the to with".split())
 MAX_CHARS = 1800
 MAX_BULLETS = 12
 
@@ -35,22 +45,35 @@ def strip_tone(text: str) -> str:
     return "".join(c for c in text if unicodedata.category(c) != "Mn")
 
 
-def words(text: str) -> list[str]:
-    return re.findall(r"[a-z]+", strip_tone(text))
+def read_words(text: str) -> list[str]:
+    return WORD.findall(unicodedata.normalize("NFC", URL.sub(" ", text)))
 
 
-PLAIN_VI = {strip_tone(word) for word in VI_WORDS}
+def vietnamese_words(found: list[str]) -> int:
+    """Chỉ đếm chữ thường có dấu: "Đại học Hà Nội" nằm trong câu tiếng Anh vẫn là câu tiếng Anh."""
+    return sum(word in PLAIN_VI or (word.islower() and strip_tone(word) != word) for word in found)
 
 
-def is_vietnamese(text: str) -> bool:
-    """Có dấu hay không dấu đều tính. Câu tiếng Anh có thể dính một, hai chữ trùng nên xét theo tỷ lệ."""
-    found = words(text)
-    return sum(word in PLAIN_VI for word in found) >= max(1, 0.12 * len(found))
+def leans_english(found: list[str]) -> bool:
+    """So với số chữ Việt, không xét tỷ lệ cả câu: câu tiếng Việt kể nhiều tên tiếng Anh vẫn là tiếng Việt."""
+    return sum(word.lower() in EN_WORDS for word in found) > vietnamese_words(found)
+
+
+def is_english_answer(answer: str, question: str) -> bool:
+    """Chatbot trả lời theo ngôn ngữ của câu hỏi, và câu tiếng Việt thì luôn có dấu."""
+    if leans_english(read_words(question)):
+        return False
+    found = read_words(answer)
+    plain = [word for word in found if word.islower() and word not in TITLE_GLUE]
+    return leans_english(found) or (bool(plain) and not vietnamese_words(found))
 
 
 def broken_tables(answer: str) -> int:
-    """Giao diện chat không dựng bảng Markdown: mỗi dòng dạng bảng là một dòng người dùng thấy vỡ."""
-    return sum(1 for line in answer.splitlines() if TABLE_ROW.match(line) and line.count("|") >= 3)
+    """Giao diện chat không dựng bảng Markdown: mỗi dòng dạng bảng là một dòng người dùng thấy vỡ.
+
+    Bảng có thể không mở đầu bằng dấu |. Tên học bổng có khi có sẵn một dấu, nên một dấu thì chưa phải bảng.
+    """
+    return sum(line.count("|") >= 2 or bool(TABLE_RULE.match(line)) for line in answer.splitlines())
 
 
 def check(answer: str, question: str) -> dict[str, bool | int]:
@@ -58,7 +81,7 @@ def check(answer: str, question: str) -> dict[str, bool | int]:
     return {
         "leftover": len(LEFTOVER.findall(answer)),
         "brokenTable": broken_tables(answer),
-        "englishAnswer": is_vietnamese(question) and not is_vietnamese(answer) and len(words(answer)) > 10,
+        "englishAnswer": is_english_answer(answer, question),
         "hedgeOpening": bool(HEDGE.match(answer)),
         "tooLong": len(answer) > MAX_CHARS,
         "tooManyBullets": bullets > MAX_BULLETS,
@@ -88,7 +111,7 @@ def main(name: str, goldset: Path) -> int:
     for item_id, question, answer in answers:
         for key, value in check(answer, question).items():
             if value:
-                counts[key] += int(value)
+                counts[key] += 1
                 bad[key].append(item_id)
     failed = [key for key in BLOCKING if counts[key]]
     print(f"{len(answers)} câu trả lời · {goldset.name}")
@@ -103,9 +126,13 @@ def main(name: str, goldset: Path) -> int:
     return 1 if failed else 0
 
 
-if __name__ == "__main__":
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="kiểm văn phong câu trả lời của một lượt chạy")
     parser.add_argument("name", help="tên lượt chạy trong eval/results")
-    parser.add_argument("--goldset", type=Path, default=HERE / "testV2.jsonl")
-    args = parser.parse_args()
+    parser.add_argument("--goldset", type=Path, required=True, help="bộ câu của đúng lượt đó, .jsonl")
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    args = parse_args()
     sys.exit(main(args.name, args.goldset))

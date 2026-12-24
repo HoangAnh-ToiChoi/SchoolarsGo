@@ -1,34 +1,29 @@
-import { Bot, Loader2, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Bars3Icon } from '@heroicons/react/20/solid';
 
-export default function ChatHeader({ isLoading }) {
+import { Button } from '~/components/ui/button';
+import AssistantStatus from '~/pages/chat/components/assistantStatus';
+import { ROUTES } from '~/utils/routes';
+
+// Đầu khung chat: mở danh sách (màn hẹp), tên hội thoại, học bổng đang hỏi, trạng thái trợ lý
+export default function ChatHeader({ title, scholarship, status, onOpenList }) {
   return (
-    <div className="bg-ink-900 border-b border-ink-800 px-5 py-3.5 flex items-center gap-3 shrink-0">
-      <div className="relative lg:hidden">
-        <div className="w-9 h-9 rounded-xl bg-primary-400/15 flex items-center justify-center">
-          <Bot className="w-5 h-5 text-primary-400" />
-        </div>
-        <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-success-400 border-2 border-ink-900" />
-      </div>
-      <div>
-        <h1 className="font-bold text-ink-100 text-sm sm:text-base">ScholarsBot</h1>
-        <p className="text-xs text-ink-500 flex items-center gap-1.5">
-          {isLoading ? (
-            <>
-              <Loader2 className="w-3 h-3 animate-spin text-primary-400" />
-              <span className="text-primary-400">Đang soạn phản hồi...</span>
-            </>
-          ) : (
-            <>
-              <span className="w-1.5 h-1.5 rounded-full bg-success-400 inline-block" />
-              Trợ lý AI học bổng · Powered by Gemini
-            </>
+    <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+      <Button type="button" variant="ghost" size="icon" onClick={onOpenList} aria-label="Mở danh sách hội thoại" className="shrink-0 lg:hidden">
+        <Bars3Icon aria-hidden="true" />
+      </Button>
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate text-block-title text-heading">{title}</h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3">
+          <AssistantStatus status={status} />
+          {scholarship && (
+            <Link
+              to={ROUTES.scholarshipDetail(scholarship)}
+              className="min-w-0 truncate rounded-control text-label font-semibold text-heading hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              Về: {scholarship.title}
+            </Link>
           )}
-        </p>
-      </div>
-      <div className="ml-auto flex items-center gap-2">
-        <div className="hidden sm:flex items-center gap-1.5 text-xs text-ink-500 bg-ink-800 border border-ink-700 rounded-full px-3 py-1">
-          <Sparkles className="w-3 h-3 text-primary-400" />
-          <span>AI</span>
         </div>
       </div>
     </div>

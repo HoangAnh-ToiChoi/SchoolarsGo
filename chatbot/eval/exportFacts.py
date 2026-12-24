@@ -1,7 +1,8 @@
 """Xuất sự kiện của bản dữ liệu v2 để soạn bộ câu hỏi: `python eval/exportFacts.py`.
 
 Chỉ có cột sự kiện và khối "Thông tin chính" do code dựng (đúng chữ chatbot đọc), không có đoạn mô tả lấy từ
-trang nguồn, nên file kết quả commit được.
+trang nguồn, nên file kết quả commit được. Cột deadlines có cả hạn nộp đơn vào trường (kind "admission"), khối
+Thông tin chính thường không có: thiếu nó thì factSweep tính câu nêu đúng hạn trường là sai.
 """
 
 import json
@@ -21,8 +22,8 @@ from chatbot.schemas.data import ScholarshipRow  # noqa: E402
 ROOT = HERE.parent
 FIELDS = (
     "title", "provider", "country", "university", "degree", "intake", "language", "amount", "currency",
-    "coverage", "min_gpa", "min_ielts", "deadline", "application_url", "source_url", "public_url",
-    "is_active",
+    "coverage", "min_gpa", "min_ielts", "deadline", "deadlines", "application_url", "source_url",
+    "public_url", "is_active",
 )  # fmt: skip
 HEADING = re.compile(r"^(#{1,3})\s+(.+?)\s*$", re.MULTILINE)
 

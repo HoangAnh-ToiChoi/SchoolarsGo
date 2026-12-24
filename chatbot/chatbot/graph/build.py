@@ -5,7 +5,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from chatbot.graph.chat_queue import ChatQueue, Ticket
 from chatbot.graph.deps import Deps
-from chatbot.graph.routing import BRANCHES, choose_branch
+from chatbot.graph.routing import BRANCHES, after_sql, choose_branch
 from chatbot.graph.state import ChatState
 from chatbot.nodes.flow import done_node, queue_node, route_node
 from chatbot.nodes.generate import make_generate_node
@@ -37,7 +37,9 @@ def build_graph(deps: Deps) -> CompiledStateGraph:
     builder.add_conditional_edges("route", choose_branch, list(BRANCHES))
     # sql và rag xong cùng một bước nên generate chỉ chạy một lần, đọc cả sqlDocs lẫn ragDocs
     for branch in BRANCHES:
-        builder.add_edge(branch, "generate")
+        if branch != "sql":
+            builder.add_edge(branch, "generate")
+    builder.add_conditional_edges("sql", after_sql, ["rag", "generate"])
     builder.add_edge("generate", "done")
     builder.add_edge("done", END)
     return builder.compile()

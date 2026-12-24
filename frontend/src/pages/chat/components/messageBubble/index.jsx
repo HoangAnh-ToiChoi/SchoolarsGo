@@ -1,59 +1,49 @@
-import { Bot, User } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { InformationCircleIcon } from '@heroicons/react/20/solid';
+import { useId } from 'react';
 
-import CopyButton from '~/pages/chat/components/copyButton';
-import { CHAT_ALLOWED_TAGS } from '~/pages/chat/constants';
-import { toChatHtml } from '~/pages/chat/helpers';
+import MessageText from '~/pages/chat/components/messageText';
+import SourceList from '~/pages/chat/components/sourceList';
+import { getBasicModeLabel } from '~/pages/chat/helpers';
 import { cn } from '~/utils/cn';
-import { sanitizeHtml } from '~/utils/security';
 
-export default function MessageBubble({ message, showAvatar = true }) {
+function BasicModeLabel({ reason }) {
+  return (
+    <p className="mb-2 inline-flex items-center gap-1 rounded-pill bg-soon-bg px-2 py-0.5 text-label font-semibold text-soon-fg">
+      <InformationCircleIcon className="size-3.5" aria-hidden="true" />
+      {getBasicModeLabel(reason)}
+    </p>
+  );
+}
+
+/** Một tin nhắn. `progress` (lượt đang chạy) hiện dưới chữ đang nối dần; `today` để thẻ nguồn so hạn nộp. */
+export default function MessageBubble({ message, today, progress }) {
   const isUser = message.role === 'user';
-  const html = sanitizeHtml(toChatHtml(message.content), CHAT_ALLOWED_TAGS);
+  const baseId = useId();
+  const getSourceId = (number) => `${baseId}-source-${number}`;
+
+  const showSource = (number) => {
+    const card = document.getElementById(getSourceId(number));
+    card?.scrollIntoView({ block: 'nearest' });
+    card?.focus({ preventScroll: true });
+  };
 
   return (
-    <div className={cn('flex gap-3 mb-3 group items-end', isUser && 'flex-row-reverse')}>
-      {showAvatar ? (
-        <motion.div
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 520, damping: 26, delay: 0.06 }}
-          className={cn(
-            'flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-2',
-            isUser ? 'bg-primary-400 ring-primary-400/30' : 'bg-ink-800 ring-ink-700'
-          )}
-        >
-          {isUser ? <User className="w-4 h-4 text-ink-950" /> : <Bot className="w-4 h-4 text-primary-300" />}
-        </motion.div>
-      ) : (
-        <div className="w-8 shrink-0" />
-      )}
-
-      <div className={cn('flex flex-col gap-1.5', isUser ? 'items-end' : 'items-start')}>
-        <motion.div
-          initial={{ opacity: 0, x: isUser ? 28 : -28, scale: 0.86 }}
-          animate={{ opacity: 1, x: 0, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-          whileHover={{ scale: 1.015, transition: { duration: 0.15 } }}
-          className={cn(
-            'max-w-[75%] sm:max-w-[68%] rounded-2xl px-4 py-3 text-sm leading-relaxed cursor-default',
-            isUser
-              ? 'bg-primary-400 text-ink-950 rounded-tr-sm font-medium shadow-md'
-              : 'bg-ink-900 border border-ink-800 text-ink-100 rounded-tl-sm'
-          )}
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
-        {!isUser && (
-          <motion.div
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.28, duration: 0.18 }}
-            className="flex items-center gap-1 px-1"
-          >
-            <CopyButton text={message.content} />
-          </motion.div>
+    <li data-role={message.role} className={cn('flex min-w-0', isUser ? 'justify-end' : 'justify-start')}>
+      <div
+        className={cn(
+          'min-w-0 max-w-bubble rounded-tile px-4 py-3',
+          isUser ? 'bg-heading text-white' : 'border border-line bg-surface text-fg'
         )}
+      >
+        <span className="sr-only">{isUser ? 'Bạn hỏi:' : 'Trợ lý trả lời:'}</span>
+        {message.mode === 'basic' && <BasicModeLabel reason={message.basicReason} />}
+        {message.content && <MessageText text={message.content} sources={isUser ? undefined : message.sources} onCite={showSource} />}
+        {progress}
+        {message.incomplete && (
+          <p className="mt-2 text-label text-soon-fg">Câu trả lời bị ngắt giữa chừng, có thể chưa đầy đủ.</p>
+        )}
+        {!isUser && <SourceList sources={message.sources} content={message.content} today={today} getSourceId={getSourceId} />}
       </div>
-    </div>
+    </li>
   );
 }

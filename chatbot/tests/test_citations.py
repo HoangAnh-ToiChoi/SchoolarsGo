@@ -2,7 +2,7 @@ import pytest
 
 from chatbot.llm.answer import make_complete
 from chatbot.llm.citations import CitationRewriter
-from chatbot.schemas.chat import ChatRequest
+from chatbot.schemas.chat import ChatRequest, NumberedDoc
 
 pytestmark = pytest.mark.anyio
 
@@ -20,6 +20,20 @@ def test_tag_split_across_tokens_becomes_number():
 def test_closing_tag_is_dropped():
     tokens = ['Ý chính <source n="3">', "nội dung", "</sou", "rce>", " hết"]
     assert rewrite(tokens) == "Ý chính [3]nội dung hết"
+
+
+@pytest.mark.parametrize(
+    ("tokens", "expected"),
+    [
+        (["Hạn 15/01 ", "【", "1", "】", "."], "Hạn 15/01 [1]."),
+        (["Hạn 15/01 【1†L3", "-L5】 nhé"], "Hạn 15/01 [1] nhé"),
+        (["Cả hai [1", ", 2]", " đều mở"], "Cả hai [1][2] đều mở"),
+        (["Xem [trang", " này](https://a.b)"], "Xem [trang này](https://a.b)"),
+        (["Còn [", "3"], "Còn [3"),
+    ],
+)
+def test_other_citation_styles_become_plain_numbers(tokens, expected):
+    assert rewrite(tokens) == expected
 
 
 def test_plain_angle_brackets_are_kept():
@@ -46,6 +60,7 @@ class FakeChat:
 
 async def test_complete_streams_rewritten_tokens():
     complete = make_complete(FakeChat(["Xem ", "<source", ' n="1">', "", " nhé"]))
-    tokens = [t async for t in complete(ChatRequest(message="x"), [])]
+    source = NumberedDoc(n=1, id="a", title="A", url="/a", kind="handbook", text="")
+    tokens = [t async for t in complete(ChatRequest(message="x"), [source])]
     assert "".join(tokens) == "Xem [1] nhé"
     assert all(tokens)

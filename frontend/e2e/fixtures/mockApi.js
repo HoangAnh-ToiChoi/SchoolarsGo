@@ -383,6 +383,12 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
       }));
       return json(route, { success: true, data });
     }
+    const savedMatch = path.match(/^\/saved\/([^/]+)$/);
+    if (savedMatch && (method === 'POST' || method === 'DELETE')) {
+      if (method === 'POST') state.savedIds.add(savedMatch[1]);
+      else state.savedIds.delete(savedMatch[1]);
+      return json(route, { success: true, data: { scholarship_id: savedMatch[1] } }, method === 'POST' ? 201 : 200);
+    }
     if (method === 'GET' && path === '/applications') {
       return json(route, {
         success: true,

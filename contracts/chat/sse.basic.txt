@@ -1,5 +1,5 @@
 event: mode
-data: "basic"
+data: {"mode":"basic","reason":"offline"}
 
 event: token
 data: "Học bổng Chevening có hạn nộp 05/11/2027. Xem chi tiết tại trang học bổng."

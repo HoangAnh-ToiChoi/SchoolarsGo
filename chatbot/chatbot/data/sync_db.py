@@ -7,6 +7,8 @@ nhánh SQL tự lọc "còn mở" lúc tra.
 from datetime import datetime
 from typing import Any, Protocol
 
+from psycopg.types.json import Jsonb
+
 from chatbot.data.open_filter import to_vn_date
 from chatbot.data.scope_filter import is_scholarship
 from chatbot.schemas.data import ScholarshipRow
@@ -17,7 +19,7 @@ COLUMNS = (
     "id", "slug", "title", "provider", "country", "university", "degree", "field_of_study", "amount",
     "currency", "coverage", "deadline", "intake", "language", "min_gpa", "min_ielts", "summary",
     "eligibility", "requirements", "benefits", "application_url", "source_url", "is_active", "updated_at",
-    "key_info", "public_url",
+    "key_info", "public_url", "deadlines", "deadline_checked_at",
 )  # fmt: skip
 UPSERT_SQL = (
     f"INSERT INTO scholarships ({', '.join(COLUMNS)}) VALUES ({', '.join(['%s'] * len(COLUMNS))}) "
@@ -42,6 +44,8 @@ def row_params(row: ScholarshipRow) -> tuple[Any, ...]:
     values = row.model_dump(include=set(COLUMNS))
     # Cột deadline là timestamp không múi giờ = ngày lịch VN: đổi trước, Postgres sẽ bỏ qua múi giờ nếu có
     values["deadline"] = to_vn_date(row.deadline) if row.deadline else None
+    if values["deadlines"] is not None:
+        values["deadlines"] = Jsonb(values["deadlines"])
     return tuple(values[column] for column in COLUMNS)
 
 

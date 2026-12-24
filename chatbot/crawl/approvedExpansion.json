@@ -42,8 +42,8 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [],
     "sources": [
      "https://master-misei.com/application-master-misei/"
     ]
@@ -95,7 +95,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-08",
@@ -117,7 +117,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027/2029",
     "sources": [
      "https://www.europubhealth.org/application-procedure/"
@@ -141,19 +141,48 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-20",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.iwatani-foundation.or.jp",
+    "sources": [
+     "https://www.iwatani-foundation.or.jp"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
    }
   },
   "texts": {
@@ -187,7 +216,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-08",
@@ -236,7 +265,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.dcmaps.eu/",
     "sources": [
      "https://www.dcmaps.eu/"
@@ -253,7 +282,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-09-30",
@@ -288,9 +317,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2028/2030",
+    "sources": [
+     "https://www.development-research.org/index.php/studies/ma-in-development-management-madm"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -323,8 +354,8 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [],
     "sources": [
      "https://www.vanderbilt.edu/scholarships/faq/"
     ]
@@ -370,12 +401,20 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.scholarships.unsw.edu.au/scholarships/id/1988"
+    ]
    },
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 20000.0,
@@ -442,9 +481,11 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.studyinjapan.go.jp/en/_mt/2026/04/01-2027_Research_Guidelines_E.pdf"
+    ]
    },
    "amounts": {
     "status": "pending",
@@ -469,16 +510,18 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027",
     "sources": [
      "https://www.studyinjapan.go.jp/en/_mt/2026/04/01-2027_Research_Guidelines_E.pdf"
     ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.vn.emb-japan.go.jp/itpr_ja/mext2027vn.html",
+    "sources": [
+     "https://www.vn.emb-japan.go.jp/itpr_ja/mext2027vn.html"
+    ]
    }
   },
   "texts": {
@@ -514,8 +557,8 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [],
     "sources": [
      "http://www.europhotonics.org/wordpress/"
     ]
@@ -561,7 +604,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -669,7 +712,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://msc-terra.org/",
     "sources": [
      "https://msc-terra.org/"
@@ -744,7 +787,7 @@
     ]
    },
    "applicationUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s/apply-me3-4s",
     "sources": [
      "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s"
@@ -788,7 +831,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-09",
@@ -801,7 +844,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -810,9 +853,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://master-radmep.org/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -839,7 +884,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-29",
@@ -949,9 +994,17 @@
   "recurring": true,
   "fields": {
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "http://www.takasesf.or.jp/english/scholarship"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -959,9 +1012,18 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "http://www.takasesf.or.jp/english/scholarship",
+    "sources": [
+     "http://www.takasesf.or.jp/english/scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "http://www.takasesf.or.jp/english/scholarship"
+    ]
    }
   },
   "texts": {
@@ -994,7 +1056,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-31",
@@ -1007,7 +1069,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -1023,12 +1085,14 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.multiphase-master.eu/apply-multiphase/general-procedure",
+    "sources": [
+     "https://www.multiphase-master.eu/"
+    ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.multiphase-master.eu/",
     "sources": [
      "https://www.multiphase-master.eu/"
@@ -1045,7 +1109,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-12",
@@ -1074,7 +1138,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://master-serp.com/",
     "sources": [
      "https://master-serp.com/"
@@ -1100,9 +1164,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://welcome.miami.edu/apply-now/index.html",
+    "sources": [
+     "https://admissions.miami.edu/undergraduate/financial-aid/scholarships/freshman/index.html"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -1129,7 +1195,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-27",
@@ -1168,7 +1234,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-10-30",
@@ -1241,7 +1307,7 @@
   "recurring": true,
   "fields": {
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 30000.0,
@@ -1454,14 +1520,18 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.chevening.org/scholarship/vietnam/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.chevening.org/apply/",
+    "sources": [
+     "https://www.chevening.org/scholarship/vietnam/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -1505,7 +1575,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-13",
@@ -1534,7 +1604,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027",
     "sources": [
      "https://imlex.org/how-to-apply/"
@@ -1614,7 +1684,7 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
@@ -1695,7 +1765,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -1734,9 +1804,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-11-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.geo.tu-darmstadt.de/trophee/scholarships_geo/scholarships_trophee_students.en.jsp"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -1744,14 +1822,18 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.geo.tu-darmstadt.de/trophee/scholarships_geo/scholarships_trophee_students.en.jsp"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.geo.tu-darmstadt.de/trophee/scholarships_geo/scholarships_trophee_students.en.jsp",
+    "sources": [
+     "https://www.geo.tu-darmstadt.de/trophee/scholarships_geo/scholarships_trophee_students.en.jsp"
+    ]
    }
   },
   "texts": {
@@ -1777,8 +1859,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "Anne van den Ban Fund",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
     ]
@@ -1793,9 +1881,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": false,
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -1805,9 +1895,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.wur.nl/en/education/master/application-admission-masters/apply-masters-programme",
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -1840,7 +1932,7 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -1853,7 +1945,7 @@
     ]
    },
    "minIelts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 7.0,
@@ -1875,9 +1967,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "approved",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://epsmaster.eu/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -1911,7 +2005,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-10",
@@ -1929,9 +2023,11 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://issf-master.eu/how-to-apply"
+    ]
    },
    "applicationUrl": {
     "status": "autoApproved",
@@ -2005,10 +2101,23 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.hisf.or.jp/en/scholarship/foreigner/",
     "sources": [
      "https://www.hisf.or.jp/en/scholarship/foreigner/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf"
     ]
    }
   },
@@ -2041,7 +2150,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-17",
@@ -2067,7 +2176,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -2100,8 +2209,39 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-08-17",
+      "appliesTo": "Semester 1 2027 Round 1",
+      "general": false
+     },
+     {
+      "date": "2026-10-05",
+      "appliesTo": "Semester 1 2027 Round 2",
+      "general": false
+     },
+     {
+      "date": "2026-11-16",
+      "appliesTo": "Semester 1 2027 Round 3",
+      "general": false
+     },
+     {
+      "date": "2027-02-15",
+      "appliesTo": "Semester 2 2027 Round 1",
+      "general": false
+     },
+     {
+      "date": "2027-03-22",
+      "appliesTo": "Semester 2 2027 Round 2",
+      "general": false
+     },
+     {
+      "date": "2027-05-03",
+      "appliesTo": "Semester 2 2027 Round 3",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.sydney.edu.au/scholarships/e/vice-chancellor-international-scholarships-scheme.html"
     ]
@@ -2194,34 +2334,80 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-09-25",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
    },
    "minGpa": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 3.0,
+      "scale": 4.0,
+      "appliesTo": "điểm tích lũy"
+     }
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 800.0,
+      "unit": "USD",
+      "appliesTo": "mỗi suất"
+     }
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://forms.gle/k5X2bM5SzzNoxYSv6",
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028",
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
    }
   },
   "texts": {
@@ -2255,7 +2441,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-10-15",
@@ -2291,9 +2477,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://stums.uni-oldenburg.de/qisserver/pages/cs/sys/portal/hisinoneStartPage.faces",
+    "sources": [
+     "https://uol.de/en/ppres"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -2313,7 +2501,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-10-15",
@@ -2348,9 +2536,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.meg.uni-freiburg.de/admissions/Scholarships/daad%20scholarship"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -2360,7 +2550,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.meg.uni-freiburg.de/admissions/Scholarships/daad%20scholarship",
     "sources": [
      "https://www.meg.uni-freiburg.de/admissions/Scholarships/daad%20scholarship"
@@ -2400,7 +2590,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-07-31",
@@ -2422,9 +2612,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.uni-passau.de/en/ma-govern/daad-scholarship/application/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -2459,7 +2651,7 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-10-06",
@@ -2482,9 +2674,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://knight-hennessy.stanford.edu/admission/before-you-apply/eligibility"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -2511,14 +2705,40 @@
   "recurring": null,
   "fields": {
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "NonDegree"
+    ],
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf",
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
    }
   },
   "texts": {
@@ -2552,12 +2772,20 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-07-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
    },
    "minIelts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 7.0,
@@ -2605,9 +2833,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -2641,9 +2871,11 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://ihe.xmu.edu.cn/en/info/1432/5662.htm",
+    "sources": [
+     "https://ihe.xmu.edu.cn/en/info/1432/5662.htm"
+    ]
    }
   },
   "texts": {
@@ -2702,24 +2934,61 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-29",
+      "appliesTo": "Kyoritsu Maintenance",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 70000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://kif-org.com/scholarship/application.html",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://kif-org.com/scholarship/outline.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "NonDegree"
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    }
   },
   "texts": {
@@ -2751,9 +3020,31 @@
   "recurring": true,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.jda.or.jp/en/fellowship.html",
+    "sources": [
+     "https://www.jda.or.jp/en/fellowship.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf"
+    ]
    }
   },
   "texts": {
@@ -2788,7 +3079,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-09-01",
@@ -2823,9 +3114,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.sussex.ac.uk/study/fees-funding/masters-scholarships/view/1959-Global-Flourishing-Scholarship"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -2835,7 +3128,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.sussex.ac.uk/study/fees-funding/masters-scholarships/view/1959-Global-Flourishing-Scholarship",
     "sources": [
      "https://www.sussex.ac.uk/study/fees-funding/masters-scholarships/view/1959-Global-Flourishing-Scholarship"
@@ -2865,7 +3158,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-12-01",
@@ -2925,7 +3218,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-11-30",
@@ -2947,9 +3240,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -2989,14 +3284,8 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
-    "value": [
-     {
-      "date": "2026-10-15",
-      "appliesTo": "",
-      "general": true
-     }
-    ],
+    "status": "approved",
+    "value": [],
     "sources": [
      "https://www.waste.uni-stuttgart.de/download/MSc-WASTE-CMPUS-Application-Manual__for-EPOS_DAAD-scholarship_BF_05.03.2026_AV.pdf"
     ]
@@ -3084,9 +3373,11 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2024/2027",
+    "sources": [
+     "https://www.floodriskmaster.org/scholarships"
+    ]
    },
    "applicationUrl": {
     "status": "autoApproved",
@@ -3113,7 +3404,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-07",
@@ -3142,7 +3433,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://site.unibo.it/grenfin-emjm",
     "sources": [
      "https://site.unibo.it/grenfin-emjm"
@@ -3194,7 +3485,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -3216,9 +3507,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.vliruos.be/get-funded/study-scholarships"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -3251,8 +3544,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
     ]
@@ -3303,7 +3602,7 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
@@ -3317,9 +3616,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://corsa-forms.mumc.maastrichtuniversity.nl/user/login?destination=/form/ssc-scholarships",
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -3376,9 +3677,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/intel/pdf/pg_RJS-WF2027_e.pdf"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -3386,7 +3695,7 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://www.jpf.go.jp/e/program/dl/intel/pdf/pg_RJS-WF2027_e.pdf"
@@ -3440,7 +3749,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-05-20",
@@ -3453,7 +3762,7 @@
     ]
    },
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 50000.0,
@@ -3468,6 +3777,17 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.jees.or.jp/foundation/jees-scholarship-pc/",
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-pc/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.jees.or.jp/foundation/jees-scholarship-pc/"
     ]
@@ -3497,14 +3817,18 @@
   "recurring": null,
   "fields": {
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/05/748-TB.pdf"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://hcmus.edu.vn/wp-content/uploads/2026/05/748-TB.pdf",
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/05/748-TB.pdf"
+    ]
    }
   },
   "texts": {
@@ -3561,9 +3885,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2024/2026",
+    "sources": [
+     "https://www.smaccs.eu/admissions/deadlines/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -3583,8 +3909,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2025-05-27",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
     ]
@@ -3610,13 +3942,25 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf",
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
     ]
@@ -3733,14 +4077,18 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.uva.nl/en/education/fees-and-funding/masters-scholarships-and-loans/science"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.uva.nl/en/education/fees-and-funding/masters-scholarships-and-loans/science",
+    "sources": [
+     "https://www.uva.nl/en/education/fees-and-funding/masters-scholarships-and-loans/science"
+    ]
    }
   },
   "texts": {
@@ -3788,9 +4136,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "approved",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.vliruos.be/get-funded/study-scholarships"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -3831,17 +4181,19 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [],
     "sources": [
      "https://nitori-shougakuzaidan.com/application",
      "https://www.kobe-u.ac.jp/sites/default/files/doc-section/2026-03/nitori_guideline_2026.pdf"
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://nitori-shougakuzaidan.com/application"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -3875,14 +4227,18 @@
   "recurring": null,
   "fields": {
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-hoc-bong-hiep-dinh-tai-mo-dam-bich-nam-2027-24618.html"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-hoc-bong-hiep-dinh-tai-mo-dam-bich-nam-2027-24618.html",
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-hoc-bong-hiep-dinh-tai-mo-dam-bich-nam-2027-24618.html"
+    ]
    }
   },
   "texts": {
@@ -3961,7 +4317,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -4021,14 +4377,18 @@
   "recurring": null,
   "fields": {
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://luatvietnam.vn/giao-duc/thong-bao-383-tb-bgddt-2026-tuyen-sinh-di-hoc-tai-bun-ga-ri-428409-d6.html"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://luatvietnam.vn/giao-duc/thong-bao-383-tb-bgddt-2026-tuyen-sinh-di-hoc-tai-bun-ga-ri-428409-d6.html",
+    "sources": [
+     "https://luatvietnam.vn/giao-duc/thong-bao-383-tb-bgddt-2026-tuyen-sinh-di-hoc-tai-bun-ga-ri-428409-d6.html"
+    ]
    }
   },
   "texts": {
@@ -4094,7 +4454,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
     "sources": [
      "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
@@ -4166,19 +4526,47 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/3-募集について外国人"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/3-募集について外国人"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人",
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人"
+    ]
    }
   },
   "texts": {
@@ -4201,7 +4589,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-27",
@@ -4214,7 +4602,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -4278,7 +4666,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-12-07",
@@ -4318,7 +4706,7 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://semmoto.or.jp/en-scholarship-system"
@@ -4370,7 +4758,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-31",
@@ -4404,7 +4792,7 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.vliruos.be/get-funded/bachelor-hotel-management",
     "sources": [
      "https://www.vliruos.be/get-funded/bachelor-hotel-management"
@@ -4603,9 +4991,11 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.york.ac.uk/study/undergraduate/fees-funding/international/scholarships/york-international-ug-scholarship/"
+    ]
    },
    "amounts": {
     "status": "autoApproved",
@@ -4674,14 +5064,40 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-01-18",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf",
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
    }
   },
   "texts": {
@@ -4737,6 +5153,13 @@
     "sources": [
      "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html"
+    ]
    }
   },
   "texts": {
@@ -4771,7 +5194,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-01",
@@ -4793,9 +5216,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "approved",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -4835,7 +5260,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-04",
@@ -4875,14 +5300,14 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027",
     "sources": [
      "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
@@ -4955,7 +5380,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -5099,7 +5524,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -5206,7 +5631,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-17",
@@ -5277,14 +5702,18 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.planthealth.upv.es/web/apply/application-procedure/",
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -5304,14 +5733,25 @@
   "recurring": null,
   "fields": {
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://fief.or.jp/lifeguide/student/foster-parent/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://fief.or.jp/lifeguide/student/foster-parent/",
+    "sources": [
+     "https://fief.or.jp/lifeguide/student/foster-parent/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://fief.or.jp/lifeguide/student/foster-parent/"
+    ]
    }
   },
   "texts": {
@@ -5342,9 +5782,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.ms2master.com",
+    "sources": [
+     "https://www.ms2master.com"
+    ]
    }
   },
   "texts": {}
@@ -5362,7 +5804,7 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://www.vliruos.be/icp-connect-scholarship-country-list"
@@ -5376,7 +5818,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.vliruos.be/get-funded/master-science-sustainable-land-management",
     "sources": [
      "https://www.vliruos.be/get-funded/master-science-sustainable-land-management"
@@ -5419,7 +5861,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-07-31",
@@ -5504,7 +5946,7 @@
   "recurring": null,
   "fields": {
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://biasiswa.mohe.gov.my/INTER/index.php"
@@ -5578,9 +6020,11 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://humanresponse.eu/applications1/"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -5616,6 +6060,26 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/",
+    "sources": [
+     "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-11-11",
+      "appliesTo": "nộp tại Trường Quốc tế, ĐHQGHN",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/"
     ]
@@ -5655,9 +6119,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.mfa.gov.bn/pages/scholarship.aspx",
+    "sources": [
+     "https://www.mfa.gov.bn/pages/scholarship.aspx"
+    ]
    }
   },
   "texts": {
@@ -5690,9 +6156,11 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.jgcs.or.jp/business/international.html",
+    "sources": [
+     "https://www.jgcs.or.jp/business/international.html"
+    ]
    }
   },
   "texts": {
@@ -5725,9 +6193,11 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.studyinkorea.go.kr/",
+    "sources": [
+     "https://www.studyinkorea.go.kr/"
+    ]
    }
   },
   "texts": {
@@ -5760,7 +6230,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-04",
@@ -5773,7 +6243,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -5826,7 +6296,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -5866,7 +6336,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-03-15",
@@ -5888,9 +6358,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://microscom.eu/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -5920,14 +6392,18 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.exeter.ac.uk/international-students/vietnam/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.exeter.ac.uk/international-students/vietnam/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -5966,7 +6442,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-04",
@@ -5988,7 +6464,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027/2029",
     "sources": [
      "https://master-international-law-erasmusmundus.eu/"
@@ -6012,7 +6488,7 @@
   "recurring": null,
   "fields": {
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -6021,7 +6497,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027/2029",
     "sources": [
      "https://life.univ-cotedazur.eu/international/membiomed"
@@ -6054,9 +6530,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "approved",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
    },
    "cycle": {
     "status": "pending",
@@ -6064,7 +6542,7 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management",
     "sources": [
      "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management"
@@ -6171,9 +6649,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.eu4m.eu",
+    "sources": [
+     "https://www.eu4m.eu"
+    ]
    }
   },
   "texts": {}
@@ -6186,7 +6666,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-03-15",
@@ -6253,19 +6733,48 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-29",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
    }
   },
   "texts": {
@@ -6299,9 +6808,65 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "http://www.okazakizaidan.or.jp/",
+    "sources": [
+     "http://www.okazakizaidan.or.jp/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-04-24",
+      "appliesTo": "hồ sơ phải tới quỹ",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 130000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, khi học thạc sĩ"
+     },
+     {
+      "value": 110000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, năm học tiếng Nhật"
+     }
+    ],
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
    }
   },
   "texts": {
@@ -6404,7 +6969,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-03",
@@ -6468,7 +7033,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-06-02",
@@ -6496,6 +7061,17 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/",
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/"
     ]
@@ -6530,7 +7106,7 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-10-15",
@@ -6583,7 +7159,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-01",
@@ -6614,9 +7190,11 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.eur.nl/en/ese/education/master/fees-and-scholarships/scholarships-and-grants/philip-hans-franses-scholarship"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -6656,7 +7234,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-21",
@@ -6742,7 +7320,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-05",
@@ -6793,7 +7371,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-03-19",
@@ -6901,7 +7479,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-03-06",
@@ -6941,8 +7519,8 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026"
     ]
@@ -7073,9 +7651,11 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://master-epico.ec-nantes.fr/english-version/admission/deadlines"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -7095,14 +7675,18 @@
   "recurring": null,
   "fields": {
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://qhdn.uit.edu.vn/vi/bai-viet/thong-bao-tuyen-sinh-di-hoc-co-hoc-bong-theo-dien-hiep-dinh-tai-cu-ba-nam-2026"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://qhdn.uit.edu.vn/vi/bai-viet/thong-bao-tuyen-sinh-di-hoc-co-hoc-bong-theo-dien-hiep-dinh-tai-cu-ba-nam-2026",
+    "sources": [
+     "https://qhdn.uit.edu.vn/vi/bai-viet/thong-bao-tuyen-sinh-di-hoc-co-hoc-bong-theo-dien-hiep-dinh-tai-cu-ba-nam-2026"
+    ]
    }
   },
   "texts": {
@@ -7274,8 +7858,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2025-03-26",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://ambhanoi.esteri.it/en/?p=9464"
     ]
@@ -7349,7 +7939,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-03-02",
@@ -7395,9 +7985,11 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.vietnamplus.vn/co-hoi-du-hoc-cong-hoa-sec-dien-hiep-dinh-trinh-do-dai-hoc-sau-dai-hoc-post1125984.vnp",
+    "sources": [
+     "https://www.vietnamplus.vn/co-hoi-du-hoc-cong-hoa-sec-dien-hiep-dinh-trinh-do-dai-hoc-sau-dai-hoc-post1125984.vnp"
+    ]
    }
   },
   "texts": {
@@ -7440,7 +8032,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-12-01",
@@ -7482,7 +8074,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -7517,9 +8109,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "approved",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.kubota-fund.org/pdf/Application_Guidelines_2027_en.pdf"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -7570,7 +8164,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-15",
@@ -7716,20 +8310,40 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.aisf.or.jp/index.php",
     "sources": [
      "https://www.aisf.or.jp/index.php"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "PhD"
+    ],
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
     ]
    }
   },
@@ -7763,9 +8377,24 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
    }
   },
   "texts": {
@@ -7802,9 +8431,11 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://imfse.be/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -7824,14 +8455,24 @@
   "recurring": null,
   "fields": {
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
    }
   },
   "texts": {
@@ -7863,7 +8504,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-05",
@@ -7902,20 +8543,52 @@
   "recurring": null,
   "fields": {
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf"
+    ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.ysf.or.jp/englishpage/studyInJapan.html"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.ysf.or.jp/englishpage/studyInJapan.html",
     "sources": [
      "https://www.ysf.or.jp/englishpage/studyInJapan.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 230000.0,
+      "unit": "JPY",
+      "appliesTo": "sinh hoạt phí mỗi tháng"
+     },
+     {
+      "value": 2500000.0,
+      "unit": "JPY",
+      "appliesTo": "học phí tối đa, tổng cộng"
+     }
+    ],
+    "sources": [
+     "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf"
     ]
    }
   },
@@ -8047,7 +8720,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-12",
@@ -8153,7 +8826,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027",
     "sources": [
      "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
@@ -8184,24 +8857,55 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/scholarship.html"
+    ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 120000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/pdf/scholarship_outline.pdf"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/scholarship.html"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.ngk.co.jp/philanthropy/scholarship.html",
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/scholarship.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/pdf/scholarship_outline.pdf"
+    ]
    }
   },
   "texts": {
@@ -8235,9 +8939,11 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://tuyensinhhuongnghiep.vn/bo-gd-dt-tuyen-sinh-5-suat-hoc-bong-hiep-dinh-di-hoc-tai-mong-co-nam-2026.htm",
+    "sources": [
+     "https://tuyensinhhuongnghiep.vn/bo-gd-dt-tuyen-sinh-5-suat-hoc-bong-hiep-dinh-di-hoc-tai-mong-co-nam-2026.htm"
+    ]
    }
   },
   "texts": {
@@ -8263,9 +8969,17 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-09-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "http://www.uni-weimar.de/nhre"
+    ]
    },
    "minIelts": {
     "status": "autoApproved",
@@ -8295,9 +9009,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "http://www.uni-weimar.de/nhre"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -8352,9 +9068,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "unsure",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://mipdal.eu/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -8393,9 +9111,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://master-remplus2.eu/",
+    "sources": [
+     "https://master-remplus2.eu/"
+    ]
    }
   },
   "texts": {}
@@ -8408,19 +9128,43 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
    }
   },
   "texts": {
@@ -8454,7 +9198,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-06",
@@ -8480,7 +9224,7 @@
     ]
    },
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 1400.0,
@@ -8509,7 +9253,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.greenanomaster.eu/",
     "sources": [
      "https://www.greenanomaster.eu/"
@@ -8600,7 +9344,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-15",
@@ -8635,9 +9379,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://master-cne.eu/index.php/application-information/"
+    ]
    },
    "applicationUrl": {
     "status": "autoApproved",
@@ -8757,7 +9503,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-04",
@@ -8849,8 +9595,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-04-07",
+      "appliesTo": "nhập học tháng 9/2027",
+      "general": false
+     }
+    ],
     "sources": [
      "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
     ]
@@ -8866,9 +9618,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "unsure",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -8902,19 +9656,42 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
    }
   },
   "texts": {
@@ -8965,9 +9742,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://fsweb.no/soknadsweb/login.jsf?inst=hsn",
+    "sources": [
+     "https://ssi-master.eu/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -8987,7 +9766,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-17",
@@ -9000,7 +9779,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -9049,7 +9828,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://admissions.miami.edu/undergraduate/financial-aid/scholarships/freshman/index.html",
     "sources": [
      "https://admissions.miami.edu/undergraduate/financial-aid/scholarships/freshman/index.html"
@@ -9073,7 +9852,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-04-02",
@@ -9086,7 +9865,7 @@
     ]
    },
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 180000.0,
@@ -9113,6 +9892,23 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf",
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
     ]
@@ -9212,7 +10008,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027",
     "sources": [
      "https://master-waves.eu/"
@@ -9332,9 +10128,11 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://aissprogram.eu/"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -9354,9 +10152,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-03-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://eminent-master.eu/important-dates/"
+    ]
    },
    "degrees": {
     "status": "pending",
@@ -9479,14 +10285,36 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf",
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
    }
   },
   "texts": {
@@ -9508,7 +10336,7 @@
   "recurring": null,
   "fields": {
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -9541,8 +10369,19 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-05-16",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships-2027"
     ]
@@ -9595,7 +10434,7 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -9668,9 +10507,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2028",
+    "sources": [
+     "https://www.master-biopham.eu/"
+    ]
    },
    "applicationUrl": {
     "status": "autoApproved",
@@ -9755,7 +10596,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-17",
@@ -9784,9 +10625,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://dcuie2.elluciancrmrecruit.com/Apply/Account/Login?ReturnUrl=%2fApply",
+    "sources": [
+     "https://emildai.eu/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -9806,7 +10649,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-05-31",
@@ -9819,7 +10662,7 @@
     ]
    },
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 300000.0,
@@ -9841,6 +10684,13 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.jpss.jp/en/my/scholarship/application/",
+    "sources": [
+     "https://www.jpss.jp/en/my/scholarship/application/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://www.jpss.jp/en/my/scholarship/application/"
     ]
@@ -9877,9 +10727,11 @@
   "recurring": null,
   "fields": {
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -9934,7 +10786,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -10055,9 +10907,11 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/masters-excellence-scholarships",
+    "sources": [
+     "https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/masters-excellence-scholarships"
+    ]
    }
   },
   "texts": {
@@ -10125,12 +10979,14 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2023/2029",
+    "sources": [
+     "https://i-mesc.eu/"
+    ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://i-mesc.eu/",
     "sources": [
      "https://i-mesc.eu/"
@@ -10160,7 +11016,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -10182,6 +11038,24 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://itf.or.jp/scholarship",
+    "sources": [
+     "https://itf.or.jp/scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://itf.or.jp/scholarship"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://itf.or.jp/scholarship"
     ]
@@ -10218,28 +11092,58 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.isc.tokushima-u.ac.jp/english/app/wp-content/uploads/2026/06/d5811a172cc34a4c0a2d6236a0ac7467.pdf"
+    ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 180000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, đại học"
+     },
+     {
+      "value": 200000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, cao học"
+     }
+    ],
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
+    ]
    },
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://www.isc.tokushima-u.ac.jp/english/app/wp-content/uploads/2026/06/d5811a172cc34a4c0a2d6236a0ac7467.pdf"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/",
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
     ]
@@ -10435,7 +11339,7 @@
     ]
    },
    "applicationUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://docs.google.com/forms/d/1msPBNEZvtk9Pid2KRAs1FFp_qJPPTujV1uwEo0zH29s/edit",
     "sources": [
      "https://vn.diplomatie.gouv.fr/vi/moi-nop-ho-so-chuong-trinh-hoc-bong-france-excellence-2027"
@@ -10485,19 +11389,25 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://uva.nl/en/about-the-uva/organisation/faculties/amsterdam-law-school/education/scholarships/amsterdam-merit-scholarship.html"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://uva.nl/en/about-the-uva/organisation/faculties/amsterdam-law-school/education/scholarships/amsterdam-merit-scholarship.html"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://uva.nl/en/about-the-uva/organisation/faculties/amsterdam-law-school/education/scholarships/amsterdam-merit-scholarship.html",
+    "sources": [
+     "https://uva.nl/en/about-the-uva/organisation/faculties/amsterdam-law-school/education/scholarships/amsterdam-merit-scholarship.html"
+    ]
    }
   },
   "texts": {
@@ -10517,7 +11427,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -10546,9 +11456,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://e-admission.bme.hu/login/signup.php?lang=en",
+    "sources": [
+     "http://resco-master.eu/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -10568,7 +11480,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-15",
@@ -10603,7 +11515,7 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/"
@@ -10634,7 +11546,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-27",
@@ -10680,7 +11592,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-05-20",
@@ -10708,6 +11620,17 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.jees.or.jp/foundation/jees-scholarship-ss/",
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-ss/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
     "sources": [
      "https://www.jees.or.jp/foundation/jees-scholarship-ss/"
     ]
@@ -10827,7 +11750,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -10849,7 +11772,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.gem-msc.eu/",
     "sources": [
      "https://www.gem-msc.eu/"
@@ -10866,8 +11789,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-05-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
     ]
@@ -10962,7 +11891,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.kdischool.ac.kr/menu.es?mid=a40203000000",
     "sources": [
      "https://www.kdischool.ac.kr/menu.es?mid=a40203000000"
@@ -10992,7 +11921,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -11014,14 +11943,18 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.vliruos.be/get-funded/study-scholarships"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -11090,7 +12023,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-18",
@@ -11121,9 +12054,11 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://eesic.eu/sites/eesic.eu/files/documenti/%5Bnid%5D/EESIC_Call%20for%20Applications_2027-29.pdf"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -11164,7 +12099,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-15",
@@ -11193,9 +12128,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.edumig.org/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -11215,7 +12152,7 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-09-01",
@@ -11282,6 +12219,28 @@
     "sources": [
      "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html"
     ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html"
+    ]
+   },
+   "minIelts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf"
+    ]
    }
   },
   "texts": {
@@ -11323,7 +12282,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -11415,7 +12374,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-12-31",
@@ -11457,20 +12416,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
-    "value": [
-     {
-      "date": "2027-01-20",
-      "appliesTo": "",
-      "general": true
-     }
-    ],
+    "status": "unsure",
+    "value": null,
     "sources": [
      "https://masterlive-vaccinology.eu/"
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -11486,7 +12439,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027/2028/2029",
     "sources": [
      "https://masterlive-vaccinology.eu/"
@@ -11510,12 +12463,20 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-aquaculture-imaqua"
+    ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -11531,14 +12492,18 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-aquaculture-imaqua"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.vliruos.be/get-funded/master-aquaculture-imaqua",
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-aquaculture-imaqua"
+    ]
    }
   },
   "texts": {
@@ -11584,9 +12549,11 @@
     ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.vu.edu.au/apply-to-study/how-to-apply/international-applicants",
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -11668,7 +12635,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-17",
@@ -11860,19 +12827,25 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://admission.kaist.ac.kr/intl-graduate/Admission/Apply",
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -11906,24 +12879,62 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-29",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 110000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://kif-org.com/scholarship/application.html",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
    }
   },
   "texts": {
@@ -11956,14 +12967,52 @@
   "recurring": null,
   "fields": {
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, tiến sĩ"
+     },
+     {
+      "value": 120000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, thạc sĩ"
+     },
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, đại học"
+     }
+    ],
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
    }
   },
   "texts": {
@@ -11998,14 +13047,18 @@
   "recurring": null,
   "fields": {
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://financialaid.richmond.edu/applying/international.html"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://financialaid.richmond.edu/applying/international.html"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -12044,7 +13097,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-01",
@@ -12079,7 +13132,7 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://vu.nl/en/education/more-about/incoming-master-scholarships"
@@ -12117,9 +13170,11 @@
   "recurring": null,
   "fields": {
    "officialUrl": {
-    "status": "pending",
+    "status": "approved",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.vietnamplus.vn/tuyen-sinh-1000-chi-tieu-hoc-bong-di-dao-tao-tai-lien-bang-nga-post1098733.vnp"
+    ]
    }
   },
   "texts": {
@@ -12151,7 +13206,7 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-12-01",
@@ -12193,7 +13248,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2028",
     "sources": [
      "https://www.theatre-spaces.eu/"
@@ -12259,19 +13314,25 @@
   "recurring": null,
   "fields": {
    "eligibleForVietnam": {
-    "status": "pending",
+    "status": "unsure",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.bu.edu/admissions/tuition-aid/scholarships-financial-aid/first-year-merit/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://www.bu.edu/admissions/tuition-aid/scholarships-financial-aid/first-year-merit/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.bu.edu/admissions/tuition-aid/scholarships-financial-aid/first-year-merit/",
+    "sources": [
+     "https://www.bu.edu/admissions/tuition-aid/scholarships-financial-aid/first-year-merit/"
+    ]
    }
   },
   "texts": {
@@ -12407,7 +13468,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-03-15",
@@ -12569,9 +13630,11 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari"
+    ]
    },
    "minGpa": {
     "status": "pending",
@@ -12584,9 +13647,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+    "sources": [
+     "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari"
+    ]
    }
   },
   "texts": {
@@ -12637,6 +13702,16 @@
     "sources": [
      "https://www.jees.or.jp/sc-scholarship/forinternational/"
     ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/doc-announcement/2026-06/jees_ishibashi_2026_2nd_eng.pdf"
+    ]
    }
   },
   "texts": {
@@ -12669,7 +13744,7 @@
   "recurring": null,
   "fields": {
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 20.0,
@@ -12729,8 +13804,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs"
     ]
@@ -12815,8 +13896,8 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [],
     "sources": [
      "https://www.otsukafoundation.org/guide/index.html"
     ]
@@ -12831,6 +13912,13 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.otsukafoundation.org/guide/index.html",
+    "sources": [
+     "https://www.otsukafoundation.org/guide/index.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
     "sources": [
      "https://www.otsukafoundation.org/guide/index.html"
     ]
@@ -12948,8 +14036,14 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-10-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://internationalhealth.charite.de/en/application_admission/application_study_programmes/",
      "https://internationalhealth.charite.de/en/application_admission/"
@@ -12978,9 +14072,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://internationalhealth.charite.de/en/application_admission/"
+    ]
    },
    "cycle": {
     "status": "pending",
@@ -12988,9 +14084,11 @@
     "sources": []
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=ORnprz6SLEO8ZsvD7BjQLAoCfI2WEkJGpKEq_E2FUPBURE5OV0o3QTlXRTg2MjlaOEpTNkNXUEZQWS4u",
+    "sources": [
+     "https://internationalhealth.charite.de/en/application_admission/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -13026,9 +14124,17 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.hygieiamaster.eu/admission/application-timings"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -13040,9 +14146,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.hygieiamaster.eu/admission/application-timings"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -13062,7 +14170,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-10-15",
@@ -13084,9 +14192,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.hft-stuttgart.com/geomatics/master-photogrammetry-and-geoinformatics"
+    ]
    },
    "cycle": {
     "status": "pending",
@@ -13124,19 +14234,47 @@
   "recurring": null,
   "fields": {
    "minGpa": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 8.5,
+      "scale": 10.0,
+      "appliesTo": "năm học 2025–2026"
+     }
+    ],
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027",
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
    }
   },
   "texts": {
@@ -13172,7 +14310,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-07-31",
@@ -13253,9 +14391,11 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://mundusjournalism.com/"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -13275,7 +14415,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-01",
@@ -13384,6 +14524,13 @@
     "sources": [
      "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/"
+    ]
    }
   },
   "texts": {
@@ -13484,7 +14631,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-08",
@@ -13616,7 +14763,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-05-15",
@@ -13654,6 +14801,24 @@
     "sources": [
      "https://sakata-agriculture.or.jp/scholarship/"
     ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
+    ]
    }
   },
   "texts": {
@@ -13685,7 +14850,7 @@
   "recurring": null,
   "fields": {
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 15548.0,
@@ -13797,7 +14962,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-05-13",
@@ -13832,6 +14997,15 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/",
+    "sources": [
+     "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
     "sources": [
      "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/"
     ]
@@ -13895,7 +15069,7 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://www.af-info.or.jp/en/scholarship/about.html"
@@ -13939,7 +15113,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -14052,8 +15226,8 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [],
     "sources": [
      "https://www.birmingham.ac.uk/study/scholarships-funding/postgraduate-chancellors-scholarship-for-vietnam"
     ]
@@ -14100,7 +15274,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.birmingham.ac.uk/study/scholarships-funding/postgraduate-chancellors-scholarship-for-vietnam",
     "sources": [
      "https://www.birmingham.ac.uk/study/scholarships-funding/postgraduate-chancellors-scholarship-for-vietnam"
@@ -14136,14 +15310,8 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
-    "value": [
-     {
-      "date": "2027-02-02",
-      "appliesTo": "",
-      "general": true
-     }
-    ],
+    "status": "unsure",
+    "value": null,
     "sources": [
      "http://ipcv.eu/"
     ]
@@ -14172,7 +15340,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "http://ipcv.eu/",
     "sources": [
      "http://ipcv.eu/"
@@ -14189,7 +15357,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-01",
@@ -14281,14 +15449,24 @@
   "recurring": null,
   "fields": {
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
    }
   },
   "texts": {
@@ -14320,7 +15498,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-03-01",
@@ -14355,9 +15533,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -14474,19 +15654,25 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2025/2026",
+    "sources": [
+     "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://portal.iusd.asu.edu.eg/index.php/common/startSoon",
+    "sources": [
+     "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/",
+    "sources": [
+     "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/"
+    ]
    }
   },
   "texts": {
@@ -14596,7 +15782,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-29",
@@ -14616,7 +15802,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.osf-family.com/business.html",
     "sources": [
      "https://www.osf-family.com/business.html"
@@ -14699,12 +15885,18 @@
     ]
    },
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.kicc.jp/en/aboutus/shien"
+    ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://www.kicc.jp/en/aboutus/shien"
@@ -14748,7 +15940,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-04-04",
@@ -14810,7 +16002,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-02-27",
@@ -14897,9 +16089,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.fcif.or.jp/en/en-money/international-student-scholarship/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -14951,9 +16145,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
+    "status": "approved",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://www.master-sucat.eu/"
+    ]
    }
   },
   "texts": {}
@@ -14966,7 +16162,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-26",
@@ -15018,7 +16214,7 @@
     ]
    },
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 7000.0,
@@ -15047,9 +16243,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-international/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -15076,22 +16274,29 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
-    "value": [
-     {
-      "date": "2026-10-31",
-      "appliesTo": "",
-      "general": true
-     }
-    ],
+    "status": "approved",
+    "value": [],
     "sources": [
      "https://www.rotary-yoneyama.or.jp/english/overseas"
     ]
    },
    "amounts": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, bậc đại học"
+     },
+     {
+      "value": 140000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, thạc sĩ và tiến sĩ"
+     }
+    ],
+    "sources": [
+     "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf"
+    ]
    },
    "degrees": {
     "status": "autoApproved",
@@ -15116,6 +16321,13 @@
     "value": "https://www.rotary-yoneyama.or.jp/english/overseas",
     "sources": [
      "https://www.rotary-yoneyama.or.jp/english/overseas"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf"
     ]
    }
   },
@@ -15198,9 +16410,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.uea.ac.uk/study/fees-and-funding/scholarships/international-postgraduate-merit-scholarship"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -15240,9 +16454,57 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-02-28",
+      "appliesTo": "January 2028",
+      "general": false
+     },
+     {
+      "date": "2027-04-01",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-04-30",
+      "appliesTo": "September 2027",
+      "general": false
+     },
+     {
+      "date": "2027-06-01",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-06-15",
+      "appliesTo": "January 2028",
+      "general": false
+     },
+     {
+      "date": "2027-07-15",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-10-30",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-11-12",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.stir.ac.uk/scholarships/general/postgraduate/vice-chancellors-postgraduate-international-scholarship/"
+    ]
    },
    "amounts": {
     "status": "autoApproved",
@@ -15274,7 +16536,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027/2028",
     "sources": [
      "https://www.stir.ac.uk/scholarships/general/postgraduate/vice-chancellors-postgraduate-international-scholarship/"
@@ -15311,7 +16573,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-07-31",
@@ -15324,7 +16586,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2026",
     "sources": [
      "https://lsh-foundation.or.jp/guidance-2/"
@@ -15333,6 +16595,22 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://lsh-foundation.or.jp/guidance-2/",
+    "sources": [
+     "https://lsh-foundation.or.jp/guidance-2/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://lsh-foundation.or.jp/guidance-2/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "NonDegree"
+    ],
     "sources": [
      "https://lsh-foundation.or.jp/guidance-2/"
     ]
@@ -15452,7 +16730,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -15492,7 +16770,7 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-09-18",
@@ -15577,14 +16855,18 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.exeter.ac.uk/international-students/vietnam/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.exeter.ac.uk/international-students/vietnam/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -15622,12 +16904,14 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.westernsydney.edu.au/international/applying/fees-and-costs/scholarships/aus-access-scholarship"
+    ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2025/2026/2027",
     "sources": [
      "https://www.westernsydney.edu.au/international/applying/fees-and-costs/scholarships/aus-access-scholarship"
@@ -15681,7 +16965,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.kdischool.ac.kr/menu.es?mid=a40203000000",
     "sources": [
      "https://www.kdischool.ac.kr/menu.es?mid=a40203000000"
@@ -15734,14 +17018,18 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
    },
    "applicationUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://apply.eu-conexus.eu/courses/course/11-msc-joint-master-programe-marine-biotechnology",
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -15856,9 +17144,12 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.response-able-futures.eu/",
+     "https://www.response-able-futures.eu/application"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -15878,9 +17169,11 @@
   "recurring": true,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://turkiyeburslari.gov.tr/duyurular/turkiye-burslari-2026-basvurulari-121"
+    ]
    },
    "minGpa": {
     "status": "pending",
@@ -15893,19 +17186,25 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://turkiyeburslari.gov.tr/scholarshipsprograms?utm_id=102731"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://turkiyeburslari.gov.tr/duyurular/turkiye-burslari-2026-basvurulari-121"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://turkiyeburslari.gov.tr/duyurular/turkiye-burslari-2026-basvurulari-121",
+    "sources": [
+     "https://turkiyeburslari.gov.tr/duyurular/turkiye-burslari-2026-basvurulari-121"
+    ]
    }
   },
   "texts": {
@@ -16020,7 +17319,7 @@
     ]
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027",
     "sources": [
      "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme"
@@ -16064,19 +17363,32 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.rmf.or.jp/jp/recruitment/scholarship/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.rmf.or.jp/jp/recruitment/scholarship/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.rmf.or.jp/jp/recruitment/scholarship/",
+    "sources": [
+     "https://www.rmf.or.jp/jp/recruitment/scholarship/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.rmf.or.jp/jp/recruitment/scholarship/"
+    ]
    }
   },
   "texts": {
@@ -16103,7 +17415,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-10-15",
@@ -16184,7 +17496,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-12-20",
@@ -16206,9 +17518,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.emmir.org/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -16277,7 +17591,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -16326,7 +17640,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.emerald.uliege.be/",
     "sources": [
      "https://www.emerald.uliege.be/"
@@ -16343,9 +17657,11 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://international.ui.ac.id/knb/"
+    ]
    },
    "minIelts": {
     "status": "pending",
@@ -16358,19 +17674,25 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://international.ui.ac.id/knb/"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://international.ui.ac.id/knb/"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
+    "status": "approved",
     "value": null,
-    "sources": []
+    "sources": [
+     "https://knb.kemdiktisaintek.go.id/"
+    ]
    }
   },
   "texts": {
@@ -16391,7 +17713,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-09-21",
@@ -16506,7 +17828,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-15",
@@ -16533,7 +17855,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://sufonama-em.eu/",
     "sources": [
      "https://sufonama-em.eu/"
@@ -16629,8 +17951,8 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [],
     "sources": [
      "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
     ]
@@ -16685,7 +18007,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-04-17",
@@ -16711,9 +18033,11 @@
     ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
    },
    "applicationUrl": {
     "status": "autoApproved",
@@ -16725,6 +18049,22 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/",
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
     "sources": [
      "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
     ]
@@ -16765,9 +18105,11 @@
     "sources": []
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.stir.ac.uk/scholarships/general/postgraduate/"
+    ]
    },
    "officialUrl": {
     "status": "autoApproved",
@@ -16815,17 +18157,21 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.vliruos.be/get-funded/study-scholarships"
+    ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.vliruos.be/get-funded/master-science-food-technology",
     "sources": [
      "https://www.vliruos.be/get-funded/master-science-food-technology"
@@ -16955,19 +18301,36 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.kochi-u.ac.jp/international/topics/2026071400035"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.kochi-u.ac.jp/international/topics/2026071400035"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+    "sources": [
+     "https://www.kochi-u.ac.jp/international/topics/2026071400035"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.kochi-u.ac.jp/international/topics/2026071400035"
+    ]
    }
   },
   "texts": {
@@ -17008,9 +18371,13 @@
     ]
    },
    "degrees": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html"
+    ]
    },
    "eligibleForVietnam": {
     "status": "autoApproved",
@@ -17067,8 +18434,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-08-31",
+      "appliesTo": "đã nộp đơn học hoặc có thư mời nhập học trước ngày này, học bổng xét tự động",
+      "general": false
+     }
+    ],
     "sources": [
      "https://www.york.ac.uk/study/postgraduate-taught/funding/international/york-international-masters-scholarship/"
     ]
@@ -17145,7 +18518,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-03",
@@ -17198,7 +18571,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2026-12-01",
@@ -17211,7 +18584,7 @@
     ]
    },
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 344400.0,
@@ -17282,7 +18655,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-31",
@@ -17295,7 +18668,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master"
     ],
@@ -17357,9 +18730,11 @@
     ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.vn.emb-japan.go.jp/itpr_ja/mext2027vn.html",
+    "sources": [
+     "https://www.vn.emb-japan.go.jp/itpr_ja/mext2027vn.html"
+    ]
    }
   },
   "texts": {
@@ -17444,9 +18819,11 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
    },
    "applicationUrl": {
     "status": "autoApproved",
@@ -17456,7 +18833,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
     "sources": [
      "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
@@ -17492,7 +18869,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-27",
@@ -17595,7 +18972,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -17672,7 +19049,7 @@
     ]
    },
    "degrees": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      "Master",
      "PhD"
@@ -17682,7 +19059,7 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do"
@@ -17733,7 +19110,7 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://gsis.hanyang.ac.kr/en/scholarships",
     "sources": [
      "https://gsis.hanyang.ac.kr/en/scholarships"
@@ -17835,7 +19212,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-30",
@@ -17875,7 +19252,7 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": true,
     "sources": [
      "https://msc-norisk.org/"
@@ -17906,7 +19283,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-22",
@@ -17966,9 +19343,11 @@
     "sources": []
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://mastergeotech.info/how-to-apply/dates-and-deadlines/"
+    ]
    },
    "officialUrl": {
     "status": "approved",
@@ -17993,7 +19372,7 @@
     "sources": []
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027/2029",
     "sources": [
      "https://merconsortium.eu/"
@@ -18017,12 +19396,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.iup.kyoto-u.ac.jp/Application_Guidelines_for_October_2027_Enrollment.pdf"
+    ]
    },
    "amounts": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "value": 120000.0,
@@ -18040,7 +19421,7 @@
     "sources": []
    },
    "cycle": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "2027",
     "sources": [
      "https://www.iup.kyoto-u.ac.jp/Application_Guidelines_for_October_2027_Enrollment.pdf"
@@ -18084,9 +19465,11 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://uet.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
+    ]
    },
    "amounts": {
     "status": "autoApproved",
@@ -18120,6 +19503,22 @@
     "value": "https://www.is.vnu.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/",
     "sources": [
      "https://www.is.vnu.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.is.vnu.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://uet.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
     ]
    }
   },
@@ -18155,19 +19554,44 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.mgc.co.jp/foundation/pdf/2026autumn-bosyu.pdf"
+    ]
    },
    "cycle": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://www.mgc.co.jp/foundation/activities/",
+     "https://www.mgc.co.jp/foundation/pdf/2026autumn-bosyu.pdf"
+    ]
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://www.mgc.co.jp/foundation/activities/",
+    "sources": [
+     "https://www.mgc.co.jp/foundation/activities/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.mgc.co.jp/foundation/activities/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.mgc.co.jp/foundation/pdf/2026autumn-bosyu.pdf"
+    ]
    }
   },
   "texts": {
@@ -18255,8 +19679,14 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "pending",
-    "value": null,
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-04-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
     "sources": [
      "https://form.sgh-foundation.or.jp/app_master/"
     ]
@@ -18291,6 +19721,22 @@
    "officialUrl": {
     "status": "autoApproved",
     "value": "https://form.sgh-foundation.or.jp/app_master/",
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_master/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_master/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
     "sources": [
      "https://form.sgh-foundation.or.jp/app_master/"
     ]
@@ -18350,10 +19796,37 @@
     ]
    },
    "officialUrl": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": "https://www.pref.aichi.jp/soshiki/kokusai/aichi-scholarship-program.html",
     "sources": [
      "https://www.pref.aichi.jp/soshiki/kokusai/aichi-scholarship-program.html"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-15",
+      "appliesTo": "hồ sơ do trường tiến cử gửi tới tỉnh Aichi",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf"
     ]
    }
   },
@@ -18396,7 +19869,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-02-28",
@@ -18436,9 +19909,11 @@
     ]
    },
    "eligibleForVietnam": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.master-egei.eu/how-to-apply/"
+    ]
    },
    "cycle": {
     "status": "autoApproved",
@@ -18479,7 +19954,7 @@
   "recurring": null,
   "fields": {
    "deadlines": {
-    "status": "autoApproved",
+    "status": "approved",
     "value": [
      {
       "date": "2027-01-11",
@@ -18523,9 +19998,11 @@
     "sources": []
    },
    "officialUrl": {
-    "status": "pending",
-    "value": null,
-    "sources": []
+    "status": "approved",
+    "value": "https://studyinkorea.go.kr/en/plan/gksNoticeRead.do?amp=&amp=&bbsId=BBSMSTR_000000000461&nttId=4522",
+    "sources": [
+     "https://studyinkorea.go.kr/en/plan/gksNoticeRead.do?amp=&amp=&bbsId=BBSMSTR_000000000461&nttId=4522"
+    ]
    }
   },
   "texts": {

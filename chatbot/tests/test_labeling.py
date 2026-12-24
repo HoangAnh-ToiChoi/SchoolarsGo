@@ -3,7 +3,14 @@ from datetime import date
 
 import pytest
 
-from chatbot.enrich.labeling import apply_review, by_deadline, fixed_value, one_row_per_key, pages_of
+from chatbot.enrich.labeling import (
+    apply_review,
+    by_deadline,
+    fixed_value,
+    one_row_per_key,
+    pages_of,
+    split_hold,
+)
 from chatbot.enrich.review import read_review
 
 URL = "https://uni.example/a"
@@ -94,6 +101,22 @@ def test_problems_are_reported_not_guessed():
 def test_confirmed_suspect_is_held_out():
     assert "Nghi đã đóng" in apply_review([said("bbbbbbbb|closed|")], CONTEXT)["hold"]["bbbbbbbb-2"]
     assert apply_review([said("bbbbbbbb|closed|", "Không chắc")], CONTEXT)["hold"] == {}
+
+
+def test_ended_scholarship_stays_searchable_and_conflicts_are_named():
+    def about(*days):
+        return {"deadlines": {"status": "approved", "value": [day(text) for text in days]}}
+
+    hold = {key: "Người duyệt xác nhận: Nghi đã đóng." for key in ("past", "future", "none")}
+    hold |= {"twin": "Người duyệt xác nhận: Nghi trùng."}
+    fields = {
+        "past": about("2026-01-01", "2026-12-22"),
+        "future": about("2027-01-01"),
+        "twin": about("2027-01-01"),
+    }
+    found = split_hold({"hold": hold, "fields": fields}, TODAY)
+    assert (found["ended"], found["conflicts"]) == (["past"], ["future"])
+    assert found["keep"].keys() == {"future", "none", "twin"}
 
 
 def test_rows_are_grouped_urgent_first_and_a_scholarship_is_never_split():

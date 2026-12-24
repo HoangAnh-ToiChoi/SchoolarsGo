@@ -14,6 +14,8 @@ MAX_SOURCES_PER_TURN = 10
 
 Intent = Literal["greeting", "outOfScope", "sql", "rag", "hybrid"]
 DocKind = Literal["scholarship", "handbook", "programPage"]
+# reopening: kỳ trước đã đóng, trang chính thức nói còn kỳ sau. unknown: chưa có hạn học bổng nào đã kiểm
+DeadlineState = Literal["open", "closed", "reopening", "unknown"]
 
 
 class SourceRef(ContractModel):
@@ -71,6 +73,7 @@ class Filters(ContractModel):
     country: str | None = None
     degree: str | None = None
     deadlineAfter: date | None = None
+    deadlineBefore: date | None = None
     # Điểm của người dùng: tìm học bổng yêu cầu tối thiểu không quá mức này
     maxIelts: float | None = Field(default=None, ge=0, le=9)
     maxGpa: float | None = Field(default=None, ge=0, le=4)
@@ -84,6 +87,48 @@ class Understanding(ContractModel):
     filters: Filters = Field(default_factory=Filters)
 
 
+class DeadlineEntry(ContractModel):
+    """Một mốc hạn. `admission`: hạn nộp đơn vào trường. Chưa rõ ngày thì `date` trống, `note` ghi chữ."""
+
+    date: str | None = None
+    appliesTo: str = ""
+    kind: Literal["scholarship", "admission"] = "scholarship"
+    note: str = ""
+
+
+class ScholarshipFacts(ContractModel):
+    """Phần code tính từ Postgres theo ngày của lượt chat (retrieval/deadlines.py), không qua model."""
+
+    state: DeadlineState
+    deadlines: list[DeadlineEntry] = Field(default_factory=list)
+    checkedAt: str | None = None
+    officialUrl: str | None = None
+
+
+class ListTotals(ContractModel):
+    """Số học bổng khớp bộ lọc của câu tìm danh sách, kể cả phần không đưa vào ngữ cảnh."""
+
+    open: int = 0
+    # Trong số còn mở, bao nhiêu học bổng chưa rõ hạn nộp
+    undated: int = 0
+    closed: int = 0
+    # Các điều kiện đã lọc, viết thành lời: "bậc thạc sĩ ở Đức". Câu trả lời nói ra để người đọc tự đối chiếu
+    asked: str = ""
+    # Học bổng còn mở mà không ghi điều được hỏi ("yêu cầu GPA"): kể riêng, không tính là khớp
+    unstated: int = 0
+    needs: str = ""
+    # Hỏi hạn gần nhất: chỉ đếm học bổng còn hạn nộp, không nói là "khớp"
+    soonest: bool = False
+    # Câu đã viết lại đòi thêm điều phải đọc tài liệu: "thế còn Hàn Quốc?" sau câu hỏi về điều kiện
+    asksMore: bool = False
+    # Không có học bổng nào khớp: câu nói vì sao, và các học bổng đi kèm là gì
+    missed: str = ""
+
+    @property
+    def found(self) -> int:
+        return self.open + self.closed
+
+
 class Doc(ContractModel):
     id: str
     title: str
@@ -92,6 +137,14 @@ class Doc(ContractModel):
     kind: DocKind
     text: str
     scholarshipId: str | None = None
+    # None: cẩm nang, trang chương trình học, hoặc học bổng không còn dòng trong Postgres
+    facts: ScholarshipFacts | None = None
+    # Chỉ có ở kết quả của câu tìm danh sách. Mọi số bằng 0: không có học bổng nào khớp, đây là bản gần giống
+    totals: ListTotals | None = None
+    # Bản ghi có ghi điều được hỏi (điểm tối thiểu, toàn phần) hay không
+    stated: bool = True
+    # Học bổng được gọi đích danh trong câu hỏi: ngữ cảnh chỉ giữ học bổng này và cẩm nang
+    named: bool = False
 
 
 class NumberedDoc(Doc):

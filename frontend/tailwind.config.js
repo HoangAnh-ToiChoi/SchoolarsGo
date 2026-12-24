@@ -88,6 +88,9 @@ export default {
         nav: '38px',       // mục sidebar admin, điều hướng phụ
         filter: '36px',    // nút lọc phụ
         calendar: '460px', // chiều cao khối lịch / sự kiện hạn nộp
+        // Khung /chat lấp đầy màn hình: trừ header 2 tầng, padding <main>, thanh tab đáy (< md)
+        chat: 'calc(100dvh - 15rem)',
+        'chat-md': 'calc(100dvh - 11rem)',
       },
       width: {
         sidebar: '240px',
@@ -104,6 +107,7 @@ export default {
         content: '1200px', // chiều rộng tối đa khung nội dung trang
         search: '520px',   // ô tìm kiếm viên thuốc trên Header
         auth: '420px',     // cột form Auth
+        bubble: '42rem',   // bong bóng tin nhắn chat
       },
       fontSize: {
         // UI 2.0

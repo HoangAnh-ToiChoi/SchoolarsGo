@@ -70,7 +70,8 @@ async def test_llm_error_mid_stream_becomes_error_event():
     response = await post_chat(live_like_app(recorded, fail_after=2), body)
     error_block = contract_text("sse.error.txt").split("\n\n")[-2] + "\n\n"
     assert response.text.endswith(error_block)
-    assert '"Xin "' in response.text and "event: done" not in response.text
+    # Dòng dở không được gửi: Express chưa thấy chữ nào nên chuyển hẳn chế độ cơ bản
+    assert "event: token" not in response.text and "event: done" not in response.text
     ((_, metrics),) = recorded
     assert metrics.intent is None and "total" in metrics.latency_ms
     assert metrics.error_code == "ReadError"

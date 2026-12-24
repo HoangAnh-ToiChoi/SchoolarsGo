@@ -1,7 +1,7 @@
 from pydantic import Field
 
 from chatbot.schemas.base import ContractModel
-from chatbot.schemas.chat import DocKind
+from chatbot.schemas.chat import DeadlineEntry, DocKind
 
 # Học bổng cho nhiều bậc ghi "Bachelor, Master" trong một cột
 DEGREE_SEPARATOR = ", "
@@ -39,6 +39,8 @@ class ScholarshipRow(ContractModel):
     # public_url: link thẻ nguồn của học bổng chưa có trang trong app
     key_info: str | None = None
     public_url: str | None = None
+    deadlines: list[DeadlineEntry] | None = None
+    deadline_checked_at: str | None = None
 
 
 class Chunk(ContractModel):

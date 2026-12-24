@@ -59,6 +59,8 @@ def create_app(
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if deps.on_start:
+            await deps.on_start()
         task = asyncio.create_task(warmer.run()) if warmer else None
         yield
         if task:
@@ -88,9 +90,13 @@ def create_app(
         metrics = start_turn()
         try:
             yield format_sse(event("mode", "ai"))
-            async for item in stream_events(graph, body, queue, ticket):
-                metrics.observe(item)
-                yield format_sse(item)
+            async with asyncio.timeout(None) as limit:
+                async for item in stream_events(graph, body, queue, ticket):
+                    # Sự kiện đầu tiên không phải "queue" là lúc tới lượt chạy: bắt đầu tính giờ từ đây
+                    if limit.when() is None and item["event"] != "queue":
+                        limit.reschedule(asyncio.get_running_loop().time() + settings.turn_timeout_seconds)
+                    metrics.observe(item)
+                    yield format_sse(item)
         except Exception as exc:
             # Lỗi giữa chừng thành sự kiện error, không cắt ngang stream. Chỉ ghi loại lỗi, không ghi câu hỏi
             logger.error("chat failed: %s", type(exc).__name__)
@@ -115,6 +121,9 @@ def create_app(
     @app.post("/v1/chat")
     async def chat(request: Request) -> StreamingResponse:
         body = await read_signed_body(request, settings, clock())
+        # Chạm trần chi phí trong ngày: Express trả lời bằng chế độ cơ bản
+        if deps.is_over_limit and await deps.is_over_limit():
+            raise ApiError(503, ErrorCode.LLM_LIMITED)
         try:
             ticket = queue.join()
         except QueueFull:

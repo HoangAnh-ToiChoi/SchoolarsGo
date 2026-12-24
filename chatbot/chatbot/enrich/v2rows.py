@@ -7,9 +7,10 @@ chưa có giá trị nào được duyệt vẫn giữ nguyên dữ liệu v1, v
 import re
 from datetime import date
 
+from chatbot.data.deadline_scope import only_europeans
 from chatbot.data.key_info import DEGREES, key_info_text
 from chatbot.enrich.expansion import availability
-from chatbot.enrich.normalize import gpa_on_four
+from chatbot.enrich.normalize import gpa_on_four, without_tracking
 from chatbot.schemas.data import DEGREE_SEPARATOR, ScholarshipRow
 
 DEGREE_NAMES = {**DEGREES, "Postdoc": "Sau tiến sĩ", "NonDegree": "Chương trình không cấp bằng"}
@@ -18,6 +19,8 @@ LINKS = ("applicationUrl", "officialUrl")
 MAX_VALUES = 8
 DECIDED = ("approved", "autoApproved")
 UNKNOWN_DEADLINE = "chưa có hạn đã kiểm, xem trang chính thức"
+# retrieval/deadlines.py đọc dòng này thành trạng thái "chưa nộp được"
+ROUND_CLOSED = "kỳ gần nhất đã đóng; chưa có hạn của kỳ sau"
 MACHINE_CHECKED = "máy đối chiếu với trang nguồn, người chưa đọc lại"
 
 
@@ -39,12 +42,45 @@ def flatten(record: dict, about: dict) -> dict:
     }  # fmt: skip
 
 
+def apply_fix(flat: dict, fix: dict | None) -> dict:
+    """`fix`: một mục của crawl/deadlineFixes.json, ghi sau khi đọc lại trang chính thức nên thắng giá trị cũ.
+
+    Mốc nộp đơn vào trường và mốc chưa rõ ngày không quyết định học bổng còn mở: chúng đi qua `fixed_entries`.
+    """
+    if not fix:
+        return flat
+    fixed = {**flat, **fix.get("fields", {})}
+    if "deadlines" in fix:
+        dated = [item for item in fix["deadlines"] if item["date"]]
+        fixed["deadlines"] = [item for item in dated if _kind(item) == "scholarship"]
+    fixed["sourceType"] = "official" if fixed.get("officialUrl") else "aggregator"
+    # Máy đọc lại trang thì vẫn là máy kiểm: bản ghi không còn là "mọi giá trị do người duyệt"
+    if flat["reviewStatus"] == "approved" and fix.get("decidedBy") != "owner":
+        fixed["reviewStatus"] = "autoApproved"
+    return fixed
+
+
+def fixed_entries(fix: dict | None) -> list[dict]:
+    """Mốc nộp đơn vào trường và mốc chưa rõ ngày (chỉ có ghi chú) của một mục sửa tay."""
+    return [
+        {"date": item["date"], "appliesTo": item.get("appliesTo", ""), "note": item.get("note", ""),
+         "kind": _kind(item)}
+        for item in (fix or {}).get("deadlines", [])
+        if not item["date"] or _kind(item) == "admission"
+    ]  # fmt: skip
+
+
+def _kind(item: dict) -> str:
+    return "admission" if item.get("kind") == "admission" else "scholarship"
+
+
 def _scope(text: str) -> str:
     return f" ({text})" if text else ""
 
 
 def _show_day(item: dict) -> str:
-    return date.fromisoformat(item["date"]).strftime("%d/%m/%Y") + _scope(item["appliesTo"])
+    school = "nộp đơn vào trường: " if item.get("kind") == "admission" else ""
+    return school + date.fromisoformat(item["date"]).strftime("%d/%m/%Y") + _scope(item["appliesTo"])
 
 
 def _show_score(item: dict) -> str:
@@ -82,14 +118,56 @@ def key_lines(record: dict) -> dict[str, str]:
 
 def restore_links(record: dict, raw: dict) -> dict:
     """mergeData bỏ "www." để so trùng; link cho người bấm giữ bản gốc, vì có trang chỉ mở được vậy."""
-    return {**record, **{name: raw[name] for name in LINKS if record.get(name) and raw.get(name)}}
+    kept = {name: without_tracking(raw[name]) for name in LINKS if record.get(name) and raw.get(name)}
+    return {**record, **kept}
 
 
 def last_deadline(record: dict) -> str | None:
-    """Học bổng còn mở tới hạn muộn nhất. Có hạn chung thì chỉ tính hạn chung."""
-    days = record.get("deadlines") or []
+    """Học bổng còn mở tới hạn muộn nhất. Có hạn chung thì chỉ tính hạn chung.
+
+    Mốc chỉ dành cho người châu Âu không giữ học bổng mở với sinh viên Việt Nam.
+    """
+    every = record.get("deadlines") or []
+    days = [item for item in every if not only_europeans(item["appliesTo"])] or every
     general = [item["date"] for item in days if not item["appliesTo"]]
     return max(general or [item["date"] for item in days], default=None)
+
+
+def deadline_list(record: dict, admissions: list[dict]) -> list[dict]:
+    """Cột `deadlines`: hạn học bổng đã duyệt và hạn nộp đơn vào trường, mốc sớm trước, chưa rõ ngày sau."""
+    entries = [
+        {
+            "date": item["date"],
+            "appliesTo": item["appliesTo"],
+            "kind": _kind(item),
+            "note": "",
+        }
+        for item in record.get("deadlines") or []
+    ]
+    for item in admissions:
+        entry = {name: item[name] for name in ("date", "appliesTo", "note")}
+        entry["kind"] = item.get("kind", "admission")
+        # Người duyệt đã ghi ngày này là hạn trường thì không ghi lại lần nữa
+        if not any(e["kind"] == entry["kind"] and e["date"] == entry["date"] for e in entries if e["date"]):
+            entries.append(entry)
+    return sorted(entries, key=lambda e: (e["date"] is None, e["date"] or "", e["kind"]))
+
+
+def fix_admissions(found: dict[str, list], fixes: dict[str, dict]) -> dict[str, list]:
+    """Sửa tay sau đối chiếu, giữ nguyên output của model. `{id: {ngày: null | trường cần thay}}`.
+
+    null là bỏ mốc; ngày model không đưa ra thì là mốc thêm mới (phải kèm `sources`).
+    """
+    result = {key: list(entries) for key, entries in found.items()}
+    for key, changes in fixes.items():
+        entries = {item["date"]: item for item in result.get(key, [])}
+        for day, change in changes.items():
+            if change is None:
+                entries.pop(day, None)
+            else:
+                entries[day] = {"date": day, "appliesTo": "", "note": ""} | entries.get(day, {}) | change
+        result[key] = list(entries.values())
+    return result
 
 
 def reopening_line(record: dict, about: dict, today: date) -> str | None:
@@ -105,10 +183,12 @@ def usable(record: dict, about: dict, today: date) -> bool:
     """Học bổng mới có nên vào bản v2: phải có trang chính thức, người Việt nộp được, và có điều để nói.
 
     `about`: bản thu thập + kết quả duyệt. Hạn thu thập đã qua mà máy chưa xác nhận thì chờ người, không giới
-    thiệu như đang mở.
+    thiệu như đang mở. Mục đã sửa hạn (`fixed`) thì trang vừa được đọc lại.
     """
     if not record.get("officialUrl") or record.get("eligibleForVietnam") is False:
         return False
+    if about.get("fixed"):
+        return True
     collected = [item["date"] for item in about.get("collected") or [] if item["kind"] == "application"]
     if not record.get("deadlines") and collected and max(collected) < today.isoformat():
         return False
@@ -149,7 +229,9 @@ def _columns(record: dict) -> dict:
 
 
 def to_row(record: dict, old: dict | None, about: dict, today: date) -> ScholarshipRow:
-    """`about`: phần ngoài mergeData, gồm `raw` (giá trị đã duyệt), `texts`, `recurring`, `collected`."""
+    """`about`: phần ngoài mergeData, gồm `raw` (giá trị đã duyệt), `texts`, `recurring`, `collected`,
+    `admissions` (mốc nộp đơn vào trường và mốc chưa rõ ngày), `checkedAt` (ngày kiểm hạn), `closed` (trang
+    nói kỳ này đã đóng mà không ghi ngày)."""
     values = {name: value for name, value in (old or {}).items() if name in ScholarshipRow.model_fields}
     # Người đã xác nhận trang không ghi thì xóa giá trị cũ của v1, không giữ lại một con số sai
     raw = about.get("raw") or {}
@@ -166,13 +248,19 @@ def to_row(record: dict, old: dict | None, about: dict, today: date) -> Scholars
     if old is None:
         values["public_url"] = record["officialUrl"]
     lines = key_lines(record)
-    if reopening := reopening_line(record, about, today):
+    entries = deadline_list(record, about.get("admissions") or [])
+    notes = [e["note"] for e in entries if e["kind"] == "scholarship" and not e["date"] and e["note"]]
+    if about.get("closed"):
+        values["deadline"], lines["Hạn nộp"] = None, ROUND_CLOSED
+    elif reopening := reopening_line(record, about, today):
         # Hạn cũ không còn là hạn nộp: để trống cho luật "còn mở", câu chữ nói rõ kỳ trước đã đóng
         values["deadline"], lines["Hạn nộp"] = None, reopening
-    elif old is None and not record.get("deadlines"):
-        lines["Hạn nộp"] = UNKNOWN_DEADLINE
+    elif not record.get("deadlines") and (notes or old is None):
+        lines["Hạn nộp"] = "; ".join(notes) or UNKNOWN_DEADLINE
     if record.get("reviewStatus") == "autoApproved":
         lines["Kiểm dữ liệu"] = MACHINE_CHECKED
+    if entries or about.get("closed"):
+        values |= {"deadlines": entries or None, "deadline_checked_at": about.get("checkedAt")}
     row = ScholarshipRow(**values)
     return row.model_copy(update={"key_info": overlay(key_info_text(row, row.title), lines)})
 

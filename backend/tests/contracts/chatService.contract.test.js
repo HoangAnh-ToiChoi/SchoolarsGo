@@ -36,6 +36,13 @@ test('câu hỏi không về học bổng → câu hướng dẫn, không truy v
   assert.equal(calls.filters.length, 0);
 });
 
+test('câu hỏi không về học bổng + guide truyền vào → trả đúng guide đó', async () => {
+  const calls = fakeModel();
+  const reply = await chatService.chat([user('xin chào')], { userId: 'u1', guide: 'Câu hướng dẫn riêng' });
+  assert.equal(reply, 'Câu hướng dẫn riêng');
+  assert.equal(calls.filters.length, 0);
+});
+
 test('rút bộ lọc quốc gia (đúng tên lưu trong DB), bậc học, GPA, IELTS từ câu hỏi', async () => {
   const calls = fakeModel();
   await chatService.chat([user('tìm học bổng Anh thạc sĩ GPA 3.2 IELTS 6.5')], { userId: 'u1' });
