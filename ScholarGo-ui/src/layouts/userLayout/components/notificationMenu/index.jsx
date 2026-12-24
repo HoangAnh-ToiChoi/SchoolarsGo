@@ -88,7 +88,7 @@ export default function NotificationMenu() {
         )}
 
         {state === 'empty' && (
-          <EmptyState text="Chưa có thông báo. Lưu học bổng để được nhắc trước hạn nộp 14, 7 và 1 ngày, hoặc bật theo dõi để biết khi có học bổng mới." />
+          <EmptyState text="Chưa có thông báo. Lưu học bổng để được nhắc trước hạn nộp 7 ngày và 1 ngày, hoặc bật theo dõi để nhận học bổng mới mỗi Chủ nhật." />
         )}
 
         {state === 'data' && (

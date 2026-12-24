@@ -50,6 +50,7 @@ function createReminderWorld() {
           id: `n${world.notifications.length + 1}`,
           application_id: null,
           deadline_day: null,
+          mailed_at: null,
           read_at: null,
           created_at: new Date(world.clock).toISOString(),
           ...row,
@@ -64,6 +65,10 @@ function createReminderWorld() {
       .filter((n) => n.deadline_day >= fromDay && n.deadline_day < toDay)
       .sort(newestFirst)
       .slice(0, limit)
+      .map(join),
+    findUnmailedDeadlines: async (fromDay, toDay, userId = null) => world.notifications
+      .filter((n) => n.type === 'deadline' && !n.mailed_at && (!userId || n.user_id === userId))
+      .filter((n) => n.deadline_day >= fromDay && n.deadline_day < toDay)
       .map(join),
     findByUserAndType: async (userId, type, { limit, since = null }) => world.notifications
       .filter((n) => n.user_id === userId && n.type === type)

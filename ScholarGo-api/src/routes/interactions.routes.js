@@ -1,9 +1,9 @@
 import { Router } from 'express';
 
-import interactionController from '~/controllers/interaction.controller.js';
+import interactionController from '~/controllers/interaction/interaction.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';
-import { viewSchema } from '~/validations/interaction.validation.js';
+import { viewSchema } from '~/validations/interaction/interaction.validation.js';
 
 const router = Router();
 

@@ -149,10 +149,10 @@ node scripts/applyMigration.js --file=011_rlsLockdown.sql --env=.env.production 
 - % hồ sơ hoàn thiện ở FE (7 trường) và độ đầy đủ hồ sơ của gợi ý ở BE (`recommend.service`, ngưỡng 30%) là hai luật khác nhau; chưa thống nhất.
 - Bản demo tính xét điều kiện bằng bản rút gọn ở FE (`utils/demo/evaluateDemoEligibility.js`): đổi luật hoặc chữ ở `eligibility.service` thì sửa cả đây.
 - Đợt B9–B15 (`docs/plans/beRemainingTasks.md`), rà bảo mật: 5 việc còn sót đã làm 2026-12-04 (migration 025):
-  - ✅ Email tóm tắt có link hủy ký HMAC (không cần đăng nhập) + header `List-Unsubscribe` / One-Click. Gửi cho email chưa xác minh: hết, vì đăng ký phải xác minh email (migration 024).
-  - ✅ `/recommend` chỉ gửi hồ sơ sang AI khi `profiles.ai_consent = true`; mức 2 cần cả `match_alerts` và `ai_consent`. Còn thiếu: câu chữ trong chính sách bảo mật + công tắc ở FE (F10).
+  - ✅ Mail gợi ý có link hủy ký HMAC (không cần đăng nhập) + header `List-Unsubscribe` / One-Click. Gửi cho email chưa xác minh: hết, vì đăng ký phải xác minh email (migration 024).
+  - ✅ `/recommend` chỉ gửi hồ sơ sang AI khi `profiles.ai_consent = true`; mức 2 cần kênh `profile` bật và `ai_consent`. Còn thiếu: câu chữ trong chính sách bảo mật + công tắc ở FE (F10).
   - ✅ Mức 2 xoay vòng theo `profiles.last_matched_at` (lâu chưa xét trước).
   - ✅ `/similar` gộp request trùng đang chạy; kết quả luật cache 5 phút.
-  - ✅ Email tóm tắt giành quyền gửi bằng UPDATE có điều kiện trước khi gửi, gửi lỗi thì trả lại: nhiều instance không gửi trùng.
+  - ✅ Mail đi qua hàng đợi `email_outbox`, lấy ra bằng `FOR UPDATE SKIP LOCKED`: nhiều instance không gửi trùng.
   - Ngưỡng mức 2 (`PROFILE_MATCH_THRESHOLD = 0.35`) là tạm, chờ A6.
-  - FE: F10 (công tắc `match_alerts`, `email_digest`, hiện `match_reasons` dạng chữ thường), F15 (đổi "Học bổng tương tự" sang `GET /scholarships/:id/similar`).
+  - FE: F15 (đổi "Học bổng tương tự" sang `GET /scholarships/:id/similar`).

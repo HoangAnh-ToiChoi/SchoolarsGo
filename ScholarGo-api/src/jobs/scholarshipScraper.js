@@ -1,6 +1,5 @@
 import * as db from '~/configs/database.config.js';
-import sessionModel from '~/models/session.model.js';
-import { runScholarshipAlerts } from '~/jobs/scholarshipAlertJob.js';
+import sessionModel from '~/models/auth/session.model.js';
 import { createIngestion } from '~/ingestion/index.js';
 import { getIngestionUseAi } from '~/configs/gemini.config.js';
 import { getJsonModel } from '~/services/gemini.service.js';
@@ -18,6 +17,7 @@ let lastRun = null;
 
 /**
  * Kéo học bổng từ tất cả nguồn (module src/ingestion). Không cho hai lượt chạy chồng nhau.
+ * Chỉ kéo, không báo ai: học bổng mới chờ lượt báo Chủ nhật 8:00 (jobs/notificationJobs.js).
  * incremental: chỉ bài mới / vừa sửa từ lượt thành công gần nhất của từng nguồn
  */
 async function runJob({ incremental = false } = {}) {
@@ -42,9 +42,6 @@ async function runJob({ incremental = false } = {}) {
     lastRun.finishedAt = new Date();
     isRunning = false;
   }
-
-  // Nguồn lỗi giữa chừng vẫn báo các học bổng đã kịp lưu
-  await runScholarshipAlerts();
 }
 
 function toSourceSummary({ source, inserted, updated, error }) {

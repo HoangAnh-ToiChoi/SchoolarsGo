@@ -2,11 +2,11 @@ name: Ingest scholarships
 
 # Kéo học bổng ngoài server Railway (server ngủ thì cron trong Node không chạy).
 # Mỗi 2 giờ: chỉ bài mới / vừa sửa (--incremental). Lượt đầy đủ vẫn chạy trên server Chủ nhật 2:00 (GMT+7).
+# Chỉ kéo, không báo ai: học bổng mới chờ server báo sáng Chủ nhật 8:00.
 # GitHub chỉ chạy lịch của workflow trên nhánh mặc định (main) và có thể trễ vài phút khi đông.
 #
 # Cần khai báo ở Settings → Secrets and variables → Actions (cùng giá trị với backend trên Railway):
-#   Secrets:   PG_HOST, PG_PORT, PG_USER, PG_PASSWORD, PG_DATABASE, GEMINI_API_KEY (tùy chọn),
-#              SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (tùy chọn: báo học bổng mới ngay; thiếu thì cron trên server báo bù)
+#   Secrets:   PG_HOST, PG_PORT, PG_USER, PG_PASSWORD, PG_DATABASE, GEMINI_API_KEY (tùy chọn)
 #   Variables: PG_SSL, GEMINI_MODEL, INGESTION_USE_AI (tùy chọn)
 # Chưa khai báo PG_HOST thì workflow bỏ qua bước kéo, không báo lỗi.
 
@@ -68,8 +68,5 @@ jobs:
 
       - name: Kéo học bổng
         if: ${{ env.PG_HOST != '' }}
-        env: # chỉ bước này thấy khóa service role; script cài đặt của gói npm (npm ci) thì không
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          if [ "$MODE" = "full" ]; then npm run ingest -- --allow-remote --alerts; else npm run ingest -- --allow-remote --incremental --alerts; fi
+          if [ "$MODE" = "full" ]; then npm run ingest -- --allow-remote; else npm run ingest -- --allow-remote --incremental; fi

@@ -1,10 +1,10 @@
 /** AlertRoutes — theo dõi bộ lọc để nhận thông báo học bổng mới */
 import { Router } from 'express';
 
-import alertController from '~/controllers/alert.controller.js';
+import alertController from '~/controllers/alert/alert.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';
-import { alertCreateSchema, alertUpdateSchema, alertIdSchema, alertLimitSchema } from '~/validations/alert.validation.js';
+import { alertCreateSchema, alertUpdateSchema, alertIdSchema, alertLimitSchema } from '~/validations/alert/alert.validation.js';
 
 const router = Router();
 

@@ -5,9 +5,9 @@ import { mockService, srcUrl } from './helpers/mockService.js';
 
 // Gọi thẳng loginLock.service (loginLock.contract.test.js đi qua auth.login): các nhánh model trả null,
 // đang bị khóa / block, và luôn ném lỗi khi sai mật khẩu.
-const loginLockModelRef = mockService(srcUrl('models/loginLock.model.js'));
+const loginLockModelRef = mockService(srcUrl('models/auth/loginLock.model.js'));
 
-const { default: loginLock } = await import('~/services/loginLock.service.js');
+const { default: loginLock } = await import('~/services/auth/loginLock.service.js');
 
 const MINUTE = 60 * 1000;
 const user = (fields = {}) => ({ id: 'u1', login_blocked_at: null, login_locked_until: null, ...fields });

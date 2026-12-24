@@ -51,7 +51,7 @@ describe('Hạn nộp theo Asia/Ho_Chi_Minh', () => {
 
   it('mốc nhắc: còn 0 ngày → mốc 1; còn 15 ngày → không nhắc', () => {
     assert.equal(milestoneFor(0), 1);
-    assert.equal(milestoneFor(15), null);
+    assert.equal(milestoneFor(8), null);
   });
 });
 
@@ -139,7 +139,7 @@ describe('Thông báo nhắc hạn', () => {
     const control = await createScholarship({ deadline: in5days });
     await U.client.request('POST', `/api/saved/${s.id}`);
     await U.client.request('POST', `/api/saved/${control.id}`);
-    // Lưu học bổng tạo nhắc hạn mà không chờ (refreshUserReminders): đợi xong, không thì nó ghi sau bước xóa bên dưới
+    // Lưu học bổng tạo nhắc hạn mà không chờ (refreshForUser): đợi xong, không thì nó ghi sau bước xóa bên dưới
     await waitFor(async () => (await sql('SELECT 1 FROM notifications WHERE user_id = $1', [U.user.id])).length >= 2);
     await sql('UPDATE scholarships SET is_active = false WHERE id = $1', [s.id]);
     await sql('DELETE FROM notifications WHERE user_id = $1', [U.user.id]); // xóa nhắc tạo lúc lưu, chỉ xét lượt GET

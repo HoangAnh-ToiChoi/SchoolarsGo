@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 
 // Giả lập 2 model trước khi nạp service: không gọi DB hay Storage thật
-const modelRef = mockService(srcUrl('models/document.model.js'));
-const storageRef = mockService(srcUrl('models/documentStorage.model.js'));
-const { default: documentService } = await import('~/services/document.service.js');
+const modelRef = mockService(srcUrl('models/document/document.model.js'));
+const storageRef = mockService(srcUrl('models/document/documentStorage.model.js'));
+const { default: documentService } = await import('~/services/document/document.service.js');
 
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
 const HTML = Buffer.from('<html><body><script>alert(1)</script></body></html>');

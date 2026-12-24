@@ -36,7 +36,7 @@ export const DEMO_MONTH = {
   weekdays: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
 };
 
-export const DEMO_REMINDER = { title: 'MEXT còn 7 ngày', detail: 'Email nhắc lúc 7:00 sáng' };
+export const DEMO_REMINDER = { title: 'MEXT còn 7 ngày', detail: 'Email nhắc trước hạn nộp' };
 
 export const DEMO_PIPELINE = [
   { stage: 'Đã lưu', title: 'Rotary', tone: 'open' },

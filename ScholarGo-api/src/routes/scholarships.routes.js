@@ -1,10 +1,10 @@
 import { Router } from 'express';
 
-import scholarshipController from '~/controllers/scholarship.controller.js';
+import scholarshipController from '~/controllers/scholarship/scholarship.controller.js';
 import { auth, optionalAuth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';
 import { similarLimiter } from '~/middlewares/rateLimiter.js';
-import { scholarshipQuerySchema, scholarshipIdParamsSchema } from '~/validations/scholarship.validation.js';
+import { scholarshipQuerySchema, scholarshipIdParamsSchema } from '~/validations/scholarship/scholarship.validation.js';
 
 const router = Router();
 

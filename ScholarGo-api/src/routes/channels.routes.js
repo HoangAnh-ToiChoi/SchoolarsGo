@@ -1,7 +1,7 @@
 /** ChannelsRoutes — vé nghe kênh Realtime riêng của người dùng */
 import { Router } from 'express';
 
-import channelController from '~/controllers/channel.controller.js';
+import channelController from '~/controllers/channel/channel.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import { requireRealtime } from '~/middlewares/requireRealtime.js';
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { registerSchema, resetPasswordSchema, changePasswordSchema } from '~/validations/auth.validation.js';
+import { registerSchema, resetPasswordSchema, changePasswordSchema } from '~/validations/auth/auth.validation.js';
 
 const registerBody = password => ({ email: 'a@b.com', password, full_name: 'An Nguyen' });
 

@@ -1,6 +1,6 @@
 // Trang Thông báo của admin: nhật ký gửi mail (bảng email_outbox) và hiệu quả từng mức (migration 033 của ScholarGo-api)
 
-// Phải trùng OUTBOX_STATUS của ScholarGo-api/src/constants/emailOutbox.js
+// Phải trùng OUTBOX_STATUS của ScholarGo-api/src/constants/notificationMail.js
 const OUTBOX_STATUSES = Object.freeze(['pending', 'sending', 'sent', 'failed']);
 // Thống kê hiệu quả tính trong 30 ngày gần nhất
 const NOTIFICATION_STATS_DAYS = 30;

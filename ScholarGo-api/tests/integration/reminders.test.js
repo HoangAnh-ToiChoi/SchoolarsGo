@@ -3,8 +3,8 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { closeDb, createScholarship, registerUser, sql, startServer, stopServer } from './helpers/app.js';
-import notificationModel from '~/models/notification.model.js';
-import notificationService from '~/services/notification.service.js';
+import notificationModel from '~/models/notification/notification.model.js';
+import deadlineReminderService from '~/services/notification/deadlineReminder.service.js';
 import { addDays, vnToday } from '~/utils/deadline.js';
 
 const dayIn = (days) => addDays(vnToday(), days);
@@ -26,9 +26,9 @@ after(async () => {
 describe('Nhắc hạn theo trạng thái hiện tại', () => {
   it('lưu → tạo nháp → nộp: nhắc chuyển sang đơn rồi ẩn, job không tạo mốc mới', async () => {
     const U = await registerUser('remindSeq');
-    const s = await createScholarship({ deadline: dayIn(10) });
+    const s = await createScholarship({ deadline: dayIn(6) });
     await U.client.request('POST', `/api/saved/${s.id}`);
-    await notificationService.generateDeadlineReminders({ userId: U.user.id });
+    await deadlineReminderService.run({ userId: U.user.id });
     assert.deepEqual((await bell(U)).map((n) => [n.scholarship.id, n.application_id]), [[s.id, null]]);
 
     const created = await U.client.request('POST', '/api/applications', { body: { scholarship_id: s.id } });
@@ -41,7 +41,7 @@ describe('Nhắc hạn theo trạng thái hiện tại', () => {
     assert.deepEqual(await bell(U), []);
 
     const [{ total: before }] = await sql('SELECT count(*)::int AS total FROM notifications WHERE user_id = $1', [U.user.id]);
-    await notificationService.generateDeadlineReminders({ userId: U.user.id });
+    await deadlineReminderService.run({ userId: U.user.id });
     const [{ total: afterJob }] = await sql('SELECT count(*)::int AS total FROM notifications WHERE user_id = $1', [U.user.id]);
     assert.equal(afterJob, before);
   });
@@ -52,14 +52,14 @@ describe('Nhắc hạn theo trạng thái hiện tại', () => {
     await U.client.request('POST', `/api/saved/${s.id}`);
     assert.deepEqual((await bell(U)).map((n) => n.milestone), [7]);
 
-    await sql('UPDATE scholarships SET deadline = $1 WHERE id = $2', [dayIn(12), s.id]);
+    await sql('UPDATE scholarships SET deadline = $1 WHERE id = $2', [dayIn(7), s.id]);
     const items = await bell(U);
-    assert.deepEqual(items.map((n) => [n.milestone, n.days_left]), [[14, 12]]);
+    assert.deepEqual(items.map((n) => [n.milestone, n.days_left]), [[7, 7]]);
     const rows = await sql(
       `SELECT to_char(deadline_day, 'YYYY-MM-DD') AS day FROM notifications WHERE user_id = $1 AND type = 'deadline' ORDER BY day`,
       [U.user.id]
     );
-    assert.deepEqual(rows.map((r) => r.day), [dayIn(5), dayIn(12)]);
+    assert.deepEqual(rows.map((r) => r.day), [dayIn(5), dayIn(7)]);
   });
 
   it('new_match (deadline_day NULL) ghi hai lần vẫn một dòng (UNIQUE NULLS NOT DISTINCT)', async () => {

@@ -107,7 +107,7 @@
 | id | uuid | PK, default gen_random_uuid() | Primary key |
 | title | varchar(500) | NOT NULL | Tên học bổng |
 | provider | varchar(255) | NOT NULL | Đơn vị cấp (trường/tổ chức) |
-| country | varchar(100) | NOT NULL | Quốc gia, tên chuẩn tiếng Anh ("United Kingdom", "Vietnam"); mọi cách viết ("UK", "Anh", "Việt Nam") quy về đây khi ghi (`utils/scholarshipVocabulary.js`, migration 019) |
+| country | varchar(100) | NOT NULL | Quốc gia, tên chuẩn tiếng Anh ("United Kingdom", "Vietnam"); mọi cách viết ("UK", "Anh", "Việt Nam") quy về đây khi ghi (`utils/scholarship/scholarshipVocabulary.js`, migration 019) |
 | city | varchar(255) | NULLABLE | Thành phố |
 | university | varchar(255) | NULLABLE | Trường đại học |
 | degree | varchar(50) | NOT NULL | Bậc học (Bachelor, Master, PhD, Any). Lọc / theo dõi bậc X gồm cả học bổng `Any`; lọc `Any` = không giới hạn bậc |
@@ -199,20 +199,20 @@ Migration `005_notifications.sql`. Thông báo trên chuông header.
 | type | varchar(20) | CHECK in ('deadline', 'new_match') | Nhắc hạn / học bổng mới khớp theo dõi |
 | scholarship_id | uuid | FK → scholarships.id, NOT NULL | Học bổng liên quan |
 | application_id | uuid | FK → applications.id, NULLABLE | Có khi nhắc theo đơn nháp |
-| milestone | smallint | DEFAULT 0 | Mốc nhắc 14 / 7 / 1 ngày (`new_match` luôn 0) |
+| milestone | smallint | DEFAULT 0 | Mốc nhắc 7 / 1 ngày (`new_match` luôn 0; dòng cũ có thể là 14) |
 | deadline_day | date | NULLABLE | Ngày hạn nộp (giờ VN) mà mốc nhắc thuộc về (migration 020); `new_match` NULL. Hạn dời / gia hạn đợt mới → nhắc lại từ đầu |
 | alert_id | uuid | FK → scholarship_alerts.id, NULLABLE, ON DELETE SET NULL | Theo dõi đã tạo thông báo (migration 017); xóa theo dõi thì giữ thông báo |
-| alert_filters | jsonb | NULLABLE | Bộ lọc lúc báo: đếm lượt trong tuần theo người + bộ lọc, xóa rồi tạo lại không đặt lại lượt |
+| alert_filters | jsonb | NULLABLE | Bộ lọc lúc báo, giữ lại để ghi lý do khi theo dõi đã bị xóa hoặc đổi |
 | read_at | timestamptz | NULLABLE | Thời điểm đọc; NULL = chưa đọc |
-| match_level | smallint | NOT NULL DEFAULT 1, CHECK 1 / 2 / 3 | `new_match`: 1 khớp bộ lọc, 2 hợp hồ sơ, 3 theo thói quen (migration 023, mức 3 từ 033). Nhắc hạn cũng mang 1, đọc theo `type` trước |
+| match_level | smallint | NOT NULL DEFAULT 1, CHECK 1 / 2 / 3 | `new_match`: 1 khớp bộ lọc, 2 hợp hồ sơ, 3 mời quay lại, chấm theo thói quen (migration 023, mức 3 từ 033). Nhắc hạn cũng mang 1, đọc theo `type` trước |
 | match_reasons / match_score | jsonb / real | NULLABLE | Lý do và điểm của mức 2, 3 (migration 023) |
 | opened_at | timestamptz | NULLABLE | Lần đầu người dùng bấm mở (migration 033): admin đo tỉ lệ mở từng mức |
 | dismissed_at | timestamptz | NULLABLE | "Không quan tâm" (migration 033): ẩn khỏi chuông, điểm âm cho mức 3 |
-| digest_sent_at | timestamptz | NULLABLE | Đã vào mail (tóm tắt tuần hoặc "mail ngay"), không gom lại |
+| mailed_at | timestamptz | NULLABLE | Lúc xếp mail; NULL = chưa có mail. Job nhắc hạn 2:00 dựa vào cột này để không mất mail (tên cũ `digest_sent_at`, đổi ở migration 034) |
 | created_at | timestamptz | DEFAULT now() | |
 
 **Unique constraint:** `UNIQUE NULLS NOT DISTINCT (user_id, type, scholarship_id, milestone, deadline_day)` (migration 020; `NULLS NOT DISTINCT` cần PostgreSQL 15+, máy local / CI / cloud đều chạy PostgreSQL 17) — mỗi mốc của mỗi ngày hạn chỉ nhắc một lần; `new_match` (deadline_day NULL) vẫn chỉ một dòng mỗi cặp. Dòng nhắc hạn chỉ là "đã báo mốc này": chuông tính lại lý do từ trạng thái hiện tại (đang lưu / đơn nháp / đơn đã nộp / hạn hiện tại), không dọn dòng cũ.
-**Indexes:** `(user_id, created_at DESC)`, `(user_id) WHERE read_at IS NULL`, `(user_id, type, created_at DESC)` (chuông lấy riêng từng loại), `(created_at) WHERE type = 'new_match'` (job đếm lượt trong tuần), `(scholarship_id) WHERE type = 'new_match'` (job tra cặp đã báo), `(alert_id) WHERE alert_id IS NOT NULL`, `(user_id, deadline_day) WHERE type = 'deadline'` (chuông lấy nhắc hạn theo khoảng ngày hạn).
+**Indexes:** `(user_id, created_at DESC)`, `(user_id) WHERE read_at IS NULL`, `(user_id, type, created_at DESC)` (chuông lấy riêng từng loại), `(created_at) WHERE type = 'new_match'` (job đếm lượt trong tuần), `(scholarship_id) WHERE type = 'new_match'` (job tra cặp đã báo), `(alert_id) WHERE alert_id IS NOT NULL`, `(user_id, deadline_day) WHERE type = 'deadline'` (chuông lấy nhắc hạn theo khoảng ngày hạn), `(deadline_day) WHERE type = 'deadline' AND mailed_at IS NULL` (job tìm nhắc hạn chưa có mail, migration 034).
 **Realtime (migration `010_realtimeSignals.sql`):** trigger theo câu lệnh `trg_signal_notifications_inserted` gửi `realtime.send('{}', 'notification', 'user:' || users.realtime_topic, false)` cho mỗi người có thông báo mới; `trg_signal_scholarships_inserted` trên `scholarships` gửi `{ count }` lên kênh `scholarships`. Gửi lỗi chỉ `WARNING`, không làm hỏng INSERT.
 
 ### 7b. scholarship_alerts
@@ -239,7 +239,7 @@ Migration `033_notificationPipeline.sql`. Kênh nhận của từng loại thôn
 | Column | Type | Constraints | Mô tả |
 |--------|------|-------------|-------|
 | user_id | uuid | PK, FK → users.id, ON DELETE CASCADE | Không có dòng = dùng mặc định |
-| deadline / filter / profile / interest | varchar(10) | NOT NULL, CHECK in ('instant', 'digest', 'bell', 'off') | Mặc định instant / digest / off / digest |
+| deadline / filter / profile / interest | varchar(10) | NOT NULL, CHECK in ('instant', 'bell', 'off') | Mặc định instant / instant / off / instant (migration 034 bỏ kênh `digest`, ai đang dùng chuyển thành `instant`) |
 | updated_at | timestamptz | DEFAULT now() | |
 
 RLS bật, không policy.
@@ -251,9 +251,9 @@ Migration `033_notificationPipeline.sql`. Hàng đợi mail (outbox pattern): n�
 | Column | Type | Mô tả |
 |--------|------|-------|
 | id, user_id | uuid | `user_id` FK → users.id ON DELETE CASCADE |
-| kind | varchar | `instant` (mail ngay) / `digest` (tóm tắt tuần) |
+| kind | varchar | `deadline` (nhắc hạn) / `new_match` (học bổng mới Chủ nhật) / `comeback` (mời quay lại), migration 034 |
 | to_email, subject, html, body_text, headers | | Nội dung đã dựng sẵn; `headers` jsonb (List-Unsubscribe) |
-| dedupe_key | text UNIQUE | Chống xếp trùng (vd. `digest:<user>:<thứ Hai>`) |
+| dedupe_key | text UNIQUE | Chống xếp trùng (vd. `deadline:<user>:<id thông báo>:<số dòng>`) |
 | status | varchar | `pending` → `sending` → `sent`, lỗi quá 5 lần → `failed` |
 | attempts, next_attempt_at, locked_at, sent_at, last_error | | Thử lại sau 1 / 5 / 30 / 120 phút; `sending` kẹt quá 10 phút được lấy lại |
 
@@ -298,7 +298,7 @@ Migration `029_personalization.sql`. Lượt mở trang chi tiết dùng cho cá
 
 ### 10. scholarship_searches
 
-Migration `030_scholarshipSearches.sql`. Lượt tìm ở trang Khám phá (`GET /scholarships?search=`, người đã đăng nhập) làm tín hiệu cho `GET /forYou`. Chỉ lưu giá trị chuẩn nhận ra từ từ khóa (`utils/scholarshipSearch.js`: "học bổng Nhật thạc sĩ" → Japan + Master), không lưu chữ gốc; từ khóa không có từ vựng nào thì không ghi. Chỉ đọc 30 ngày; job 3:30 xóa dòng cũ hơn cùng lượt xem.
+Migration `030_scholarshipSearches.sql`. Lượt tìm ở trang Khám phá (`GET /scholarships?search=`, người đã đăng nhập) làm tín hiệu cho `GET /forYou`. Chỉ lưu giá trị chuẩn nhận ra từ từ khóa (`utils/scholarship/scholarshipSearch.js`: "học bổng Nhật thạc sĩ" → Japan + Master), không lưu chữ gốc; từ khóa không có từ vựng nào thì không ghi. Chỉ đọc 30 ngày; job 3:30 xóa dòng cũ hơn cùng lượt xem.
 
 | Column | Type | Constraints | Mô tả |
 |--------|------|-------------|-------|
@@ -457,7 +457,7 @@ Supabase client / pg Pool → XModel → XService → XController
 
 **Filters hỗ trợ:** `country`, `degree`, `field`, `language`, `min_gpa`, `min_ielts`, `deadline_from`, `deadline_to`, `amount_min`, `coverage`, `featured`, `search`, `page`, `limit` (max 50)
 
-**ScholarshipService** — `ScholarGo-api/src/services/scholarship.service.js`
+**ScholarshipService** — `ScholarGo-api/src/services/scholarship/scholarship.service.js`
 
 | Method | Mô tả |
 |--------|--------|
@@ -482,11 +482,11 @@ Supabase client / pg Pool → XModel → XService → XController
 
 **Whitelist fields được phép update:** `bio`, `gpa`, `gpa_scale`, `english_level`, `target_country`, `target_major`, `target_degree`, `target_intake`
 
-**ProfileService** — `ScholarGo-api/src/services/profile.service.js`
+**ProfileService** — `ScholarGo-api/src/services/profile/profile.service.js`
 - Không có SQL, chỉ gọi `profileRepo` methods
 - Nhận `profileRepository` qua constructor
 
-**ProfileController** — `ScholarGo-api/src/controllers/profile.controller.js`
+**ProfileController** — `ScholarGo-api/src/controllers/profile/profile.controller.js`
 - Class + async function expressions
 - Inject `profileService` qua constructor
 - Route tạo controller và bind method
@@ -507,7 +507,7 @@ Supabase client / pg Pool → XModel → XService → XController
 | `deleteByIdAndUserId(id, userId)` | Tìm + xóa record, trả về `storagePath` để Service xóa file vật lý |
 | `#extractStoragePath(publicUrl)` | Nội bộ: parse Supabase Storage URL → `documents/uuid/type/file.ext` |
 
-**DocumentService** — `ScholarGo-api/src/services/document.service.js`
+**DocumentService** — `ScholarGo-api/src/services/document/document.service.js`
 
 | Method | Mô tả |
 |--------|--------|
@@ -523,7 +523,7 @@ Supabase client / pg Pool → XModel → XService → XController
 await deleteFile(uploadResult.storagePath);
 ```
 
-**DocumentController** — `ScholarGo-api/src/controllers/document.controller.js`
+**DocumentController** — `ScholarGo-api/src/controllers/document/document.controller.js`
 - Class + async function expressions, inject `documentService` qua constructor
 - Route tạo controller và bind method
 

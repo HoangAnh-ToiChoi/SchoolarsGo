@@ -3,7 +3,6 @@ import AlertList from '~/pages/profile/components/alertList';
 import NotificationPreferences from '~/pages/profile/components/notificationPreferences';
 import { useAlertLimit, useAlerts } from '~/hooks/useAlerts';
 import { useAccount, useSessions } from '~/hooks/useAuth';
-import { ALERT_WEEKLY_LIMIT } from '~/pages/profile/constants';
 import { useScrollToAnchor } from '~/pages/profile/hooks';
 import { ALERTS_ANCHOR } from '~/utils/routes';
 
@@ -45,7 +44,7 @@ export default function AlertSection({ profile }) {
           <span className="text-ui text-heading">bộ lọc</span>
         </div>
         <p className="mb-4 mt-2 text-ui text-fg-muted">
-          Đủ rồi mà theo dõi thêm thì bộ lọc cũ nhất bị xóa. Mỗi theo dõi báo tối đa {ALERT_WEEKLY_LIMIT} học bổng mỗi tuần. Tắt rồi bật lại không báo bù.
+          Đủ rồi mà theo dõi thêm thì bộ lọc cũ nhất bị xóa. Học bổng mới khớp được báo vào sáng Chủ nhật. Tắt rồi bật lại không báo bù.
         </p>
         <AlertList
           alerts={alerts ?? []}

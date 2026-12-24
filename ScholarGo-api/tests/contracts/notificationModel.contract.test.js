@@ -7,7 +7,7 @@ import { SUPABASE_MAX_ROWS } from '~/constants/supabase.js';
 import { NOTIFICATION_UNIQUE_KEY } from '~/constants/notification.js';
 
 const supabaseRef = mockSupabase();
-const { default: notificationModel } = await import('~/models/notification.model.js');
+const { default: notificationModel } = await import('~/models/notification/notification.model.js');
 
 /** Bảng giả: ghi lại lời gọi; range() trả đúng một trang và luôn cắt ở SUPABASE_MAX_ROWS như PostgREST. */
 const cappedSupabase = (rowsByTable) => {

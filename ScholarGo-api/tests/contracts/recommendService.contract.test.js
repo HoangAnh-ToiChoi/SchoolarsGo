@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
 
-const modelRef = mockService(srcUrl('models/recommend.model.js'));
-const { default: recommendService } = await import('~/services/recommend.service.js');
+const modelRef = mockService(srcUrl('models/recommend/recommend.model.js'));
+const { default: recommendService } = await import('~/services/recommend/recommend.service.js');
 
 const PROFILE = {
   gpa: 3.6, gpa_scale: '4.0', english_level: 'IELTS 7.0', target_country: 'Japan', target_degree: 'Master',

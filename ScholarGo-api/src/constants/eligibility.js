@@ -1,4 +1,4 @@
-// Hằng số xét điều kiện học bổng (eligibility.service, utils/eligibility.js) và bảng quy đổi điểm.
+// Hằng số xét điều kiện học bổng (eligibility.service, utils/eligibility/eligibility.js) và bảng quy đổi điểm.
 // Nơi quy đổi duy nhất: xét điều kiện (GET /scholarships/:id/eligibility) và dựng request /v1/rank cùng đọc ở đây.
 
 const CRITERION = Object.freeze({ DEGREE: 'degree', GPA: 'gpa', IELTS: 'ielts', NATIONALITY: 'nationality', MAX_AGE: 'maxAge' });

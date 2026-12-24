@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { toGpa4, toIelts, certificateKey, hasValidCertificateScore } from '~/utils/eligibility.js';
+import { toGpa4, toIelts, certificateKey, hasValidCertificateScore } from '~/utils/eligibility/eligibility.js';
 import { extractIeltsScore } from '~/utils/helpers.js';
 
 test('toGpa4: thang 10 / 5 / 4 quy về thang 4, làm tròn 2 chữ số', () => {

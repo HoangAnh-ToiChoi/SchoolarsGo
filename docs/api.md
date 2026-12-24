@@ -61,8 +61,8 @@ Body `{ "token": "<64 ký tự hex>" }`. Đúng → 200, xóa token (dùng một
 ### POST /api/auth/resendVerification
 Body `{ "email" }`. Luôn 200 cùng một câu; chỉ gửi mail khi email có tài khoản, đang hoạt động và chưa xác minh. Giới hạn 3 lần / 15 phút / IP + email.
 
-### GET / POST /api/digest/unsubscribe?token=…
-Link hủy trong email tóm tắt (công khai, token `<userId>.<HMAC>`). GET trả trang HTML có nút xác nhận (trình quét link không tắt nhầm); POST tắt `email_digest` và trả trang HTML kết quả. POST cũng là đích của header `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. Token sai → trang báo link không hợp lệ (không lỗi JSON). 20 lần / 15 phút / IP.
+### GET / POST /api/notifications/unsubscribe?token=…
+Link hủy trong mail gợi ý (học bổng mới, mời quay lại; công khai, token `<userId>.<HMAC>`). GET trả trang HTML có nút xác nhận (trình quét link không tắt nhầm); POST chuyển `filter`, `profile`, `interest` đang `instant` sang `bell` và trả trang HTML kết quả; nhắc hạn giữ nguyên. Đường dẫn cũ `/api/digest/unsubscribe` vẫn chạy cho mail đã gửi trước đây. POST cũng là đích của header `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. Token sai → trang báo link không hợp lệ (không lỗi JSON). 20 lần / 15 phút / IP.
 
 ### POST /api/auth/google
 Đăng nhập bằng Google. Body `{ "credential": "<ID token từ nút Đăng nhập với Google>", "password"?: "<chỉ khi nối lần đầu>" }`. BE kiểm token bằng `google-auth-library` (chữ ký, hạn, `aud` = `GOOGLE_CLIENT_ID`, `email_verified`), rồi mở phiên bằng cookie của app y hệt `/auth/login`; token Google không lưu lại.
@@ -562,7 +562,7 @@ Unsave a scholarship (auth required).
 
 ## Notifications (chuông trên header)
 
-Server tự tạo **nhắc hạn nộp** ở các mốc 14 / 7 / 1 ngày cho học bổng đã lưu và đơn còn nháp: job chạy 7:00 mỗi sáng (GMT+7), lưu học bổng / tạo đơn ghi ngay, và `GET` ghi bù mốc còn thiếu (không tạo trùng). Mốc tính theo **ngày hạn hiện tại**: admin dời hạn hoặc học bổng gia hạn sang đợt mới thì nhắc lại 14 / 7 / 1 ngày, mốc của hạn cũ không hiện. Cần đăng nhập.
+Server tự tạo **nhắc hạn nộp** ở hai mốc 7 ngày và 1 ngày cho học bổng đã lưu và đơn còn nháp: job kiểm tra 2:00 mỗi ngày (GMT+7), mail gửi lúc 8:00, lưu học bổng / tạo đơn ghi chuông ngay, và `GET` ghi bù mốc còn thiếu (không tạo trùng). Mốc tính theo **ngày hạn hiện tại**: admin dời hạn hoặc học bổng gia hạn sang đợt mới thì nhắc lại từ đầu, mốc của hạn cũ không hiện. Cần đăng nhập.
 
 ### GET /api/notifications
 
@@ -590,7 +590,7 @@ Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông
 
 `type`: `deadline` (nhắc hạn) hoặc `new_match` (học bổng mới khớp theo dõi). Hai loại được lấy riêng rồi trộn theo thời gian mới nhất: `deadline` theo `limit`, `new_match` tối đa 50 trong 30 ngày gần nhất, nên học bổng mới về nhiều không đẩy nhắc hạn ra ngoài. `new_match` không cần hạn nộp; ẩn khi học bổng quá hạn hoặc `is_active = false`. `alert` = `{ "id", "filters" }` của theo dõi đã tạo thông báo, `null` nếu là nhắc hạn hoặc theo dõi đã bị xóa.
 
-`new_match` có thêm `match_level`: `1` = khớp theo dõi (bộ lọc), `2` = hợp hồ sơ (AI chấm, cần kênh `profile` khác `off` và `ai_consent`), `3` = có thể bạn quan tâm (chấm theo thói quen xem / lưu / tìm, như trang "Dành cho bạn"); `match_reasons` là mảng câu lý do của mức 2, 3 (FE hiện như chữ thường, không render HTML), `null` ở mức 1 và nhắc hạn; `match_score` là điểm mức 2, 3; `opened_at` là lúc người dùng bấm mở. Một học bổng chỉ báo một lần, theo mức nhỏ nhất. Mức 2 tối đa 5, mức 3 tối đa 3, cả ba mức cộng lại tối đa 10 thông báo / tuần / người. Thông báo đã bấm "Không quan tâm" không trả về. Loại nào người dùng đặt kênh `off` thì không tạo (nhắc hạn `off` thì chuông không hiện nhắc hạn).
+`new_match` có thêm `match_level`: `1` = khớp theo dõi (bộ lọc), `2` = hợp hồ sơ (AI chấm, cần kênh `profile` khác `off` và `ai_consent`), `3` = mời quay lại (gửi khi vắng 3 ngày, chấm theo thói quen xem / lưu / tìm như trang "Dành cho bạn"); `match_reasons` là mảng câu lý do của mức 2, 3 (FE hiện như chữ thường, không render HTML), `null` ở mức 1 và nhắc hạn; `match_score` là điểm mức 2, 3; `opened_at` là lúc người dùng bấm mở. Một học bổng chỉ báo một lần, theo mức nhỏ nhất. Mức 1 và 2 cộng lại tối đa 10 thông báo / tuần / người (riêng mức 2 tối đa 5); mức 3 tối đa 3 học bổng mỗi lần, nhiều nhất một lần / tuần. Thông báo đã bấm "Không quan tâm" không trả về. Loại nào người dùng đặt kênh `off` thì không tạo (nhắc hạn `off` thì chuông không hiện nhắc hạn).
 
 Cả luồng: `docs/notifications/spec.md` (kỹ thuật) · `docs/notifications/overview.md` (đọc nhanh).
 
@@ -618,11 +618,11 @@ Người dùng bấm vào thông báo: đánh dấu đã đọc (nếu chưa) v�
 
 ### GET /api/notifications/preferences
 
-Kênh nhận của 4 loại: `{ "deadline", "filter", "profile", "interest", "ai_consent" }`, mỗi loại một trong `instant` (mail ngay + chuông) · `digest` (gom mail 8:00 thứ Hai + chuông) · `bell` (chỉ chuông) · `off` (không tạo). Chưa đổi lần nào thì là mặc định: `deadline: instant`, `filter: digest`, `profile: off`, `interest: digest`.
+Kênh nhận của 4 loại: `{ "deadline", "filter", "profile", "interest", "ai_consent" }`, mỗi loại một trong `instant` (mail + chuông) · `bell` (chỉ chuông) · `off` (không tạo). Chưa đổi lần nào thì là mặc định: `deadline: instant`, `filter: instant`, `profile: off`, `interest: instant`.
 
 ### PUT /api/notifications/preferences
 
-Body đổi một phần, ít nhất một loại: `{ "profile": "digest" }`. Giá trị ngoài 4 kênh hoặc khóa lạ → 400 `VALIDATION_ERROR`. Bật `profile` khác `off` khi `ai_consent = false` → 409 `NOTIFICATION_AI_CONSENT_REQUIRED`. Trả cả bộ như GET. Link hủy trong mail tóm tắt chuyển mọi loại đang `digest` sang `bell`.
+Body đổi một phần, ít nhất một loại: `{ "profile": "bell" }`. Giá trị ngoài 3 kênh hoặc khóa lạ → 400 `VALIDATION_ERROR`. Bật `profile` khác `off` khi `ai_consent = false` → 409 `NOTIFICATION_AI_CONSENT_REQUIRED`. Trả cả bộ như GET. Link hủy trong mail gợi ý chuyển `filter`, `profile`, `interest` đang `instant` sang `bell`.
 
 ### PATCH /api/notifications/readAll
 
@@ -662,7 +662,7 @@ Body `{ "enabled": true | false }`. Bật lại dời mốc `enabled_at` tới h
 
 Xóa theo dõi; thông báo đã tạo còn trong chuông (chỉ mất `alert`).
 
-**Quy tắc báo:** mỗi học bổng báo 1 lần cho mỗi người (khớp nhiều theo dõi thì tính cho theo dõi tạo sớm nhất còn lượt); tối đa 10 thông báo mỗi theo dõi mỗi **tuần** (từ 0h thứ Hai giờ VN), phần dư bỏ; hết lượt theo dõi này thì báo theo theo dõi khác của người đó. Job chạy mỗi giờ (phút 40) và sau mỗi lượt kéo học bổng.
+**Quy tắc báo:** mỗi học bổng báo 1 lần cho mỗi người (khớp nhiều theo dõi thì tính cho theo dõi tạo sớm nhất); tối đa 10 thông báo mỗi người mỗi **tuần** (từ 0h thứ Hai giờ VN), phần dư bỏ. Job chạy 8:00 sáng Chủ nhật; kéo học bổng xong không báo ngay.
 
 ---
 
@@ -794,7 +794,7 @@ Get scholarship recommendations based on user profile (auth required).
 | POST | /api/v2/applications | ✅ Implemented (17/4/2026) | VÙNG 2: Tạo đơn mới (status='draft'). Bắt lỗi UNIQUE constraint ở Repository. |
 | PATCH | /api/v2/applications/:id | ✅ Implemented (17/4/2026) | VÙNG 2: Validate status enum + status transition. Auto-set applied_at khi draft→submitted. |
 | DELETE | /api/v2/applications/:id | ✅ Implemented (17/4/2026) | VÙNG 2: Chặn xóa đơn đã submitted/under_review. |
-| GET | /api/notifications | ✅ Implemented (10/11/2026) | Nhắc hạn 14/7/1 ngày + `new_match` (tối đa 20, ẩn sau 30 ngày) + meta.unread |
+| GET | /api/notifications | ✅ Implemented (10/11/2026) | Nhắc hạn 7 và 1 ngày + `new_match` (tối đa 20, ẩn sau 30 ngày) + meta.unread |
 | PATCH | /api/notifications/:id/read | ✅ Implemented (10/11/2026) | 404 nếu không phải của người dùng |
 | PATCH | /api/notifications/readAll | ✅ Implemented (10/11/2026) | — |
 | GET | /api/channels/user | ✅ Implemented (03/12/2026) | Vé nghe kênh realtime riêng tư (thay `/notifications/channel`) |

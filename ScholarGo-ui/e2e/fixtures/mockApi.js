@@ -207,7 +207,6 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
       certificates: [{ type: 'IELTS', score: 6.5 }],
       bio: 'Định hướng nghiên cứu trí tuệ nhân tạo và hệ thống phân tán.',
       match_alerts: false,
-      email_digest: true,
       ai_consent: false,
     },
     documents: [

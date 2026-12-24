@@ -7,23 +7,23 @@ import { mockService, mockServiceFunctions, mockSupabase, srcUrl } from './helpe
 // Hành vi bình thường đã có ở forYou.contract.test.js và cvExtract.contract.test.js, file này chỉ giả kẻ xấu.
 // Giả lập TRƯỚC khi nạp service. interaction.model và profile.model dùng bản thật trên Supabase giả để thấy đúng dữ liệu ghi xuống DB.
 const dbRef = mockSupabase();
-const scholarshipModelRef = mockService(srcUrl('models/scholarship.model.js'));
-const forYouModelRef = mockService(srcUrl('models/forYou.model.js'));
-const cvTextRef = mockService(srcUrl('services/cvText.service.js'));
+const scholarshipModelRef = mockService(srcUrl('models/scholarship/scholarship.model.js'));
+const forYouModelRef = mockService(srcUrl('models/forYou/forYou.model.js'));
+const cvTextRef = mockService(srcUrl('services/cv/cvText.service.js'));
 const geminiRef = mockServiceFunctions(srcUrl('services/gemini.service.js'), ['getJsonModel']);
 
 const { default: validate } = await import('~/middlewares/validate.js');
 const { default: errorHandleController } = await import('~/controllers/errorHandle.controller.js');
-const { default: forYouController } = await import('~/controllers/forYou.controller.js');
-const { default: interactionController } = await import('~/controllers/interaction.controller.js');
-const { default: forYouService } = await import('~/services/forYou.service.js');
-const { default: forYouScoreService } = await import('~/services/forYouScore.service.js');
-const { default: interactionService } = await import('~/services/interaction.service.js');
-const { default: cvExtractService } = await import('~/services/cvExtract.service.js');
-const { forYouQuerySchema } = await import('~/validations/forYou.validation.js');
-const { viewSchema } = await import('~/validations/interaction.validation.js');
-const { scholarshipQuerySchema } = await import('~/validations/scholarship.validation.js');
-const { applyScholarshipFilters, degreeWishFilter } = await import('~/utils/scholarshipFilter.js');
+const { default: forYouController } = await import('~/controllers/forYou/forYou.controller.js');
+const { default: interactionController } = await import('~/controllers/interaction/interaction.controller.js');
+const { default: forYouService } = await import('~/services/forYou/forYou.service.js');
+const { default: forYouScoreService } = await import('~/services/forYou/forYouScore.service.js');
+const { default: interactionService } = await import('~/services/interaction/interaction.service.js');
+const { default: cvExtractService } = await import('~/services/cv/cvExtract.service.js');
+const { forYouQuerySchema } = await import('~/validations/forYou/forYou.validation.js');
+const { viewSchema } = await import('~/validations/interaction/interaction.validation.js');
+const { scholarshipQuerySchema } = await import('~/validations/scholarship/scholarship.validation.js');
+const { applyScholarshipFilters, degreeWishFilter } = await import('~/utils/scholarship/scholarshipFilter.js');
 const { common, scholarship: scholarshipErrors, cv: cvErrors } = await import('~/constants/errors.js');
 const { FOR_YOU_DEFAULT_LIMIT, FOR_YOU_MAX_LIMIT, FOR_YOU_POOL } = await import('~/constants/forYou.js');
 const { CV_TAG_MAX, CV_TAG_LIST_MAX, CV_MAX_FIELDS, CV_MAX_SKILLS, CV_MAJOR_MAX } = await import('~/constants/cv.js');

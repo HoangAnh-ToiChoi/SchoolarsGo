@@ -5,8 +5,8 @@ import { mockSupabase } from './helpers/mockService.js';
 
 // Model gọi getSupabase() nên giả lập configs/supabase.js trước khi nạp model
 const supabaseRef = mockSupabase();
-const { profileUpdateSchema } = await import('~/validations/profile.validation.js');
-const { default: profileModel } = await import('~/models/profile.model.js');
+const { profileUpdateSchema } = await import('~/validations/profile/profile.validation.js');
+const { default: profileModel } = await import('~/models/profile/profile.model.js');
 
 const VALID_NEW_FIELDS = {
   current_degree: 'Bachelor',

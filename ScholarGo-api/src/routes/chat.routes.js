@@ -1,9 +1,9 @@
 import { Router } from 'express';
 
-import chatController from '~/controllers/chat.controller.js';
+import chatController from '~/controllers/chat/chat.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';
-import { chatSchema } from '~/validations/chat.validation.js';
+import { chatSchema } from '~/validations/chat/chat.validation.js';
 import { createLimiter } from '~/middlewares/rateLimiter.js';
 import { CHAT_RATE_LIMIT } from '~/constants/chat.js';
 

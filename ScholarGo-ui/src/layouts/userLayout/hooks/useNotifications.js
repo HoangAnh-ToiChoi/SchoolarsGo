@@ -12,7 +12,7 @@ const KEY = ['notifications'];
 // Chỉ dùng khi không có kênh realtime (realtime tắt, bản demo, BE chưa bật kênh): không thì chuông đứng yên
 const REFRESH_MS = 5 * 60 * 1000;
 
-// Thông báo của người dùng: server tạo nhắc hạn (14/7/1 ngày) và lưu trạng thái đã đọc,
+// Thông báo của người dùng: server tạo nhắc hạn (7 và 1 ngày) và lưu trạng thái đã đọc,
 // nên đổi máy/trình duyệt vẫn đúng.
 export function useNotifications() {
   const isAuthenticated = useSelector(selectIsAuthenticated);

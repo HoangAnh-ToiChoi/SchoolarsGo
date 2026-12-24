@@ -48,7 +48,7 @@ Học bổng "mở cho mọi quốc tịch" được giữ lại nhưng điểm 
 | Việc | Quy tắc |
 |---|---|
 | Hạn nộp không rõ | Lưu `null` (cột `deadline` cho phép NULL từ migration 003). Giao diện hiện "Chưa rõ hạn nộp". **Không dùng ngày giả 2099-01-01.** API vẫn trả học bổng chưa rõ hạn |
-| Cách tìm hạn nộp | Lấy ngày đứng ngay sau từ khoá `deadline`, `apply by`, `applications close`... Nhiều ngày thì chọn ngày gần nhất còn hạn; chỉ có tháng-năm thì lấy cuối tháng. Kết quả là ngày `'YYYY-MM-DD'` (không phải Date) để pg không lệch theo múi giờ máy chạy; nước và mức tài trợ ghi giá trị chuẩn (`utils/scholarshipVocabulary.js`) |
+| Cách tìm hạn nộp | Lấy ngày đứng ngay sau từ khoá `deadline`, `apply by`, `applications close`... Nhiều ngày thì chọn ngày gần nhất còn hạn; chỉ có tháng-năm thì lấy cuối tháng. Kết quả là ngày `'YYYY-MM-DD'` (không phải Date) để pg không lệch theo múi giờ máy chạy; nước và mức tài trợ ghi giá trị chuẩn (`utils/scholarship/scholarshipVocabulary.js`) |
 | Nước đến học | Thứ tự tin cậy: nhãn trong bài (`Study in:`, `Host Country:`, `Location of the Opportunity`) → tên nước trong tiêu đề → gợi ý từ chuyên mục (chỉ slug dạng `uk-scholarships`). Không tìm ra thì ghi `International`. Lý do: chuyên mục của một số nguồn là vùng đủ điều kiện, không phải nước đến học |
 | Làm sạch tiêu đề | Bỏ đuôi `\| Fully Funded`, `\| Study in ...`, `\| Step-by-Step ...` |
 | Bậc học | Chỉ `Bachelor`, `Master`, `PhD`, `Any`. Giá trị lạ thì thành `Any` |

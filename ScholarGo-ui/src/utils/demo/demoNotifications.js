@@ -7,9 +7,9 @@ import { getDeadlineInfo, sortByDeadline } from '~/utils/scholarship';
 const readNotificationIds = new Set();
 const dismissedIds = new Set();
 // Mặc định giống DEFAULT_PREFERENCES của ScholarGo-api
-const preferences = { deadline: 'instant', filter: 'digest', profile: 'off', interest: 'digest' };
+const preferences = { deadline: 'instant', filter: 'instant', profile: 'off', interest: 'instant' };
 
-// Giả lập GET /notifications của backend: nhắc hạn ≤ 14 ngày cho học bổng đã lưu và đơn nháp
+// Giả lập GET /notifications của backend: nhắc hạn ≤ 7 ngày cho học bổng đã lưu và đơn nháp
 function demoNotifications(savedIds) {
   const drafts = DEMO_APPLICATIONS.filter((a) => a.status === 'draft').map((a) => ({ scholarship: a.scholarships, application_id: a.id }));
   const draftIds = new Set(drafts.map((d) => d.scholarship.id));
@@ -17,7 +17,7 @@ function demoNotifications(savedIds) {
 
   const items = [...drafts, ...saved]
     .map((item) => ({ ...item, days_left: getDeadlineInfo(item.scholarship.deadline).daysLeft }))
-    .filter((item) => item.days_left !== null && item.days_left >= 0 && item.days_left <= 14)
+    .filter((item) => item.days_left !== null && item.days_left >= 0 && item.days_left <= 7)
     .map((item) => ({ id: `n-${item.scholarship.id}`, type: NOTIFICATION_TYPE.deadline, alert: null, ...item }));
   const sorted = sortByDeadline(items, (n) => n.scholarship.deadline);
   const withReadState = (n) => ({ ...n, read_at: readNotificationIds.has(n.id) ? new Date().toISOString() : null });

@@ -12,7 +12,7 @@ Trạng thái: **đã chốt 2026-11-29** (thiết kế: `docs/plans/aiRecommend
 
 - **AI là hàm thuần:** BE gửi đủ dữ liệu, AI không đọc DB, không biết `user_id`.
 - **Riêng tư:** không gửi tên, email, SĐT. `experience` / `bio` đi qua `removeContactInfo` rồi cắt còn 1.000 ký tự.
-- **BE chỉ có một chỗ biết AI:** `ScholarGo-api/src/services/rankClient.js` (dựng request, timeout, kiểm response bằng zod, dự phòng phương án 0).
+- **BE chỉ có một chỗ biết AI:** `ScholarGo-api/src/services/recommend/rankClient.js` (dựng request, timeout, kiểm response bằng zod, dự phòng phương án 0).
 - **Bên nhận bỏ qua trường lạ** (Pydantic `extra="ignore"`, zod `strip`).
 
 ## Route

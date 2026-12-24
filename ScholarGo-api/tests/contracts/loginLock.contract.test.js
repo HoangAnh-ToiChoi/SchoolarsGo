@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 
 // Khóa đăng nhập tăng dần theo email: sai 10 lần khóa 10 phút, rồi mỗi 5 lần sai khóa gấp đôi, lần khóa thứ 3 block.
-const authModelRef = mockService(srcUrl('models/auth.model.js'));
-const loginLockModelRef = mockService(srcUrl('models/loginLock.model.js'));
-const sessionModelRef = mockService(srcUrl('models/session.model.js'));
+const authModelRef = mockService(srcUrl('models/auth/auth.model.js'));
+const loginLockModelRef = mockService(srcUrl('models/auth/loginLock.model.js'));
+const sessionModelRef = mockService(srcUrl('models/auth/session.model.js'));
 const hashRef = mockService(srcUrl('utils/hash.js'));
 
-const { default: auth } = await import('~/services/auth.service.js');
-const { attemptsAllowed, lockDurationMs, isBlockLevel, retryAfterSeconds } = await import('~/utils/loginLockout.js');
+const { default: auth } = await import('~/services/auth/auth.service.js');
+const { attemptsAllowed, lockDurationMs, isBlockLevel, retryAfterSeconds } = await import('~/utils/auth/loginLockout.js');
 
 const MINUTE = 60 * 1000;
 const RIGHT = 'dung-mat-khau';

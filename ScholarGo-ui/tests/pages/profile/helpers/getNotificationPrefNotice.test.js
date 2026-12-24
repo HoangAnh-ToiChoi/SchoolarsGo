@@ -13,13 +13,13 @@ describe('resolvePreferenceValue', () => {
 
 describe('getNotificationPrefNotice', () => {
   it('nhắc khi "hợp hồ sơ" đang bật kênh mà quyền AI đã tắt', () => {
-    assert.match(getNotificationPrefNotice({ profile: 'digest' }, { ai_consent: false }), /Cho phép AI phân tích hồ sơ/);
+    assert.match(getNotificationPrefNotice({ profile: 'bell' }, { ai_consent: false }), /Cho phép AI phân tích hồ sơ/);
     assert.match(getNotificationPrefNotice({ profile: 'instant' }, {}), /Cho phép AI phân tích hồ sơ/);
   });
 
   it('không hiện lưu ý khi "hợp hồ sơ" tắt, đã có quyền AI, hoặc chưa tải xong kênh', () => {
     assert.equal(getNotificationPrefNotice({ profile: 'off' }, { ai_consent: false }), '');
-    assert.equal(getNotificationPrefNotice({ profile: 'digest' }, { ai_consent: true }), '');
+    assert.equal(getNotificationPrefNotice({ profile: 'bell' }, { ai_consent: true }), '');
     assert.equal(getNotificationPrefNotice(undefined, { ai_consent: false }), '');
   });
 });

@@ -5,15 +5,15 @@ import JSZip from 'jszip';
 import { mockService, mockServiceFunctions, srcUrl } from './helpers/mockService.js';
 
 const geminiRef = mockServiceFunctions(srcUrl('services/gemini.service.js'), ['getJsonModel']);
-const profileModelRef = mockService(srcUrl('models/profile.model.js'));
-const { default: removeContactInfo } = await import('~/utils/removeContactInfo.js');
-const { default: keepBirthYearOnly } = await import('~/utils/keepBirthYearOnly.js');
+const profileModelRef = mockService(srcUrl('models/profile/profile.model.js'));
+const { default: removeContactInfo } = await import('~/utils/cv/removeContactInfo.js');
+const { default: keepBirthYearOnly } = await import('~/utils/cv/keepBirthYearOnly.js');
 const { default: withTimeout } = await import('~/utils/withTimeout.js');
 const { cv: cvErrors } = await import('~/constants/errors.js');
 const { default: errorHandleController } = await import('~/controllers/errorHandle.controller.js');
 const { ApiError } = await import('@google/genai');
-const { default: cvTextService } = await import('~/services/cvText.service.js');
-const { default: cvExtractService } = await import('~/services/cvExtract.service.js');
+const { default: cvTextService } = await import('~/services/cv/cvText.service.js');
+const { default: cvExtractService } = await import('~/services/cv/cvExtract.service.js');
 
 const CV_LINE = 'Nguyen Van A, sinh vien nam cuoi nganh Computer Science, GPA 8.5 tren thang 10, IELTS 7.0.';
 

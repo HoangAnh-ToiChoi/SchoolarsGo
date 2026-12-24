@@ -1,10 +1,10 @@
 import { Router } from 'express';
 
-import recommendController from '~/controllers/recommend.controller.js';
+import recommendController from '~/controllers/recommend/recommend.controller.js';
 import { auth } from '~/middlewares/auth.js';
 import { recommendLimiter } from '~/middlewares/rateLimiter.js';
 import validate from '~/middlewares/validate.js';
-import { recommendSchema } from '~/validations/recommend.validation.js';
+import { recommendSchema } from '~/validations/recommend/recommend.validation.js';
 
 const router = Router();
 

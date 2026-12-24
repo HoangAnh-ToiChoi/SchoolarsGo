@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 
 // Giả lập model và nhắc hạn trước khi nạp service: không gọi DB thật
-const modelRef = mockService(srcUrl('models/application.model.js'));
-const notificationRef = mockService(srcUrl('services/notification.service.js'));
-const { default: applicationService } = await import('~/services/application.service.js');
+const modelRef = mockService(srcUrl('models/application/application.model.js'));
+const notificationRef = mockService(srcUrl('services/notification/deadlineReminder.service.js'));
+const { default: applicationService } = await import('~/services/application/application.service.js');
 
-notificationRef.current = { async refreshUserReminders() {} };
+notificationRef.current = { async refreshForUser() {} };
 
 const DOC_A = '11111111-1111-4111-8111-111111111111';
 const DOC_B = '22222222-2222-4222-8222-222222222222';

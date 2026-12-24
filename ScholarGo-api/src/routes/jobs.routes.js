@@ -1,10 +1,10 @@
 import { Router } from 'express';
 
-import { SIMULATION_JOB } from '~/constants/notificationPipeline.js';
-import jobController from '~/controllers/job.controller.js';
+import { SIMULATION_JOB } from '~/constants/notificationSimulation.js';
+import jobController from '~/controllers/job/job.controller.js';
 import requireJobKey from '~/middlewares/requireJobKey.js';
 import validate from '~/middlewares/validate.js';
-import { jobUserSchema } from '~/validations/job.validation.js';
+import { jobUserSchema } from '~/validations/job/job.validation.js';
 
 const router = Router();
 
@@ -18,10 +18,10 @@ router.get('/ingestion', jobController.getIngestionStatus);
 // Gửi hàng đợi mail cho cả hệ thống, không gắn với người bấm
 router.post(`/${SIMULATION_JOB.FLUSH_OUTBOX}`, jobController.flushOutbox);
 
-// Mô phỏng: chạy code thật cho riêng admin đang bấm (docs/notifications/spec.md 4.8)
+// Mô phỏng: chạy code thật cho riêng admin đang bấm (docs/notifications/spec.md)
 router.use(validate(jobUserSchema));
-router.post(`/${SIMULATION_JOB.NEW_SCHOLARSHIPS}`, jobController.simulateNewScholarships);
+router.post(`/${SIMULATION_JOB.SUNDAY}`, jobController.simulateSunday);
 router.post(`/${SIMULATION_JOB.DEADLINE}`, jobController.simulateDeadline);
-router.post(`/${SIMULATION_JOB.DIGEST}`, jobController.simulateDigest);
+router.post(`/${SIMULATION_JOB.COMEBACK}`, jobController.simulateComeback);
 
 export default router;

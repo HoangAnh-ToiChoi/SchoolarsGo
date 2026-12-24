@@ -5,10 +5,13 @@ import { mockService, srcUrl } from './helpers/mockService.js';
 
 // Học bổng tương tự (B13): AI trước, AI lỗi thì luật (cùng nước / bậc / ngành), có cache theo id.
 // Service giữ cache trong bộ nhớ suốt file test nên mỗi test dùng id riêng.
-const scholarshipModelRef = mockService(srcUrl('models/scholarship.model.js'));
-const rankClientRef = mockService(srcUrl('services/rankClient.js'));
+const scholarshipModelRef = mockService(srcUrl('models/scholarship/scholarship.model.js'));
+const rankClientRef = mockService(srcUrl('services/recommend/rankClient.js'));
 
-const { default: similarService } = await import('~/services/similar.service.js');
+const interactionRef = mockService(srcUrl('services/interaction/interaction.service.js'));
+
+const { default: scholarshipService } = await import('~/services/scholarship/scholarship.service.js');
+const { default: similarService } = await import('~/services/scholarship/similar.service.js');
 
 const SOURCE = { id: 'src', title: 'Gốc', country: 'JP', degree: 'Master', field_of_study: 'CS' };
 const CANDIDATES = [
@@ -91,4 +94,31 @@ test('không có ứng viên: không gọi AI, trả danh sách rỗng', async (
   const result = await similarService.getSimilar('id-rong');
   assert.equal(counts.ai, 0);
   assert.deepEqual(result.items, []);
+});
+
+// ---------- services/scholarship/scholarship.service.js ----------
+
+test('danh sách học bổng: chặn trang và số dòng, ghi lượt tìm; ghi lỗi không làm hỏng danh sách', async () => {
+  const queries = [];
+  const searches = [];
+  scholarshipModelRef.current.findAll = async (filters, limit, offset) => { queries.push([limit, offset]); return { data: [], total: 101 }; };
+  interactionRef.current = { recordSearch: async (...args) => { searches.push(args); throw new Error('DB lỗi'); } };
+
+  const { meta } = await scholarshipService.getAll({ page: 3, limit: 999, search: 'Nhật' }, 'u1');
+  assert.deepEqual(meta, { page: 3, limit: 50, total: 101, totalPages: 3 });
+  assert.deepEqual(searches, [['u1', 'Nhật']]);
+  await scholarshipService.getAll({ page: -1, search: 'Nhật' });
+  assert.deepEqual(queries, [[50, 100], [20, 0]]);
+  assert.equal(searches.length, 1, 'khách không đăng nhập thì không ghi lượt tìm');
+});
+
+test('chi tiết học bổng: nhận id hoặc slug; địa chỉ sai → 400, không tìm thấy → 404', async () => {
+  const kinds = [];
+  scholarshipModelRef.current.findByIdOrSlug = async (value, { isUuid }) => { kinds.push(isUuid); return value === 'khong-co' ? null : { id: value }; };
+
+  await scholarshipService.getById('11111111-1111-4111-8111-111111111111');
+  await scholarshipService.getById('hoc-bong-mext');
+  assert.deepEqual(kinds, [true, false]);
+  await assert.rejects(scholarshipService.getById('Sai Slug!'), { statusCode: 400 });
+  await assert.rejects(scholarshipService.getById('khong-co'), { statusCode: 404 });
 });

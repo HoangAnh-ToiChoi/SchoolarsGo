@@ -1,9 +1,9 @@
 import { Router } from 'express';
 
-import authController from '~/controllers/auth.controller.js';
+import authController from '~/controllers/auth/auth.controller.js';
 import {
   registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, verifyEmailSchema, resendVerificationSchema, googleLoginSchema,
-} from '~/validations/auth.validation.js';
+} from '~/validations/auth/auth.validation.js';
 import validate from '~/middlewares/validate.js';
 import { auth } from '~/middlewares/auth.js';
 import {

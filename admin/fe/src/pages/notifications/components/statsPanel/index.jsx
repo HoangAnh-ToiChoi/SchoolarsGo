@@ -23,7 +23,7 @@ export default function StatsPanel() {
   return (
     <section aria-labelledby="statsTitle" className={PANEL_CLASS}>
       <h2 id="statsTitle" className="text-base font-semibold text-heading">Hiệu quả {data ? `${data.days} ngày qua` : ''}</h2>
-      <p className="mt-1 text-sm text-fg-muted">Tỉ lệ mở = bấm vào thông báo ở chuông hoặc mail. "Không quan tâm" chỉ có ở mức 2, 3.</p>
+      <p className="mt-1 text-sm text-fg-muted">Tỉ lệ mở = bấm vào thông báo ở chuông hoặc mail. “Không quan tâm” chỉ có ở mức 2, 3.</p>
       {(isOffline || (error && !data)) && <StatusPanel isOffline={isOffline} message={error?.message} onRetry={refetch} />}
       {!data && !error && !isOffline && <LoadingRows />}
       {data && (

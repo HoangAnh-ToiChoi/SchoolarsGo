@@ -2,22 +2,23 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { mockService, mockServiceFunctions, srcUrl } from './helpers/mockService.js';
-import { INTEREST_MIN_SCORE, INTEREST_WEEKLY_LIMIT } from '~/constants/interestMatch.js';
+import { COMEBACK_MAX_SCHOLARSHIPS, COMEBACK_MIN_SCORE } from '~/constants/notificationMatching.js';
 
-// Các mảnh mới của luồng thông báo (docs/notifications/spec.md): hàng đợi mail, kênh thông báo, "Không quan tâm" / bấm mở,
-// bộ so khớp mức 3 theo thói quen. Chỉ giả DB và nơi gửi mail; service chạy bản thật.
-const outboxModelRef = mockService(srcUrl('models/emailOutbox.model.js'));
-const preferenceModelRef = mockService(srcUrl('models/notificationPreference.model.js'));
-const notificationModelRef = mockService(srcUrl('models/notification.model.js'));
-const forYouModelRef = mockService(srcUrl('models/forYou.model.js'));
-const alertMatchModelRef = mockService(srcUrl('models/alertMatch.model.js'));
-const profileMatchModelRef = mockService(srcUrl('models/profileMatch.model.js'));
+// Các mảnh dùng chung của thông báo (docs/notifications/spec.md): mail, kênh, link hủy, "Không quan tâm" / bấm mở, mời quay lại.
+// Chỉ giả DB và nơi gửi mail; service chạy bản thật: services/notification/mail.service.js, services/notification/preference.service.js,
+// services/notification/notification.service.js, services/notification/comeback.service.js
+const mailModelRef = mockService(srcUrl('models/notification/mail.model.js'));
+const preferenceModelRef = mockService(srcUrl('models/notification/preference.model.js'));
+const notificationModelRef = mockService(srcUrl('models/notification/notification.model.js'));
+const comebackModelRef = mockService(srcUrl('models/notification/comeback.model.js'));
+const forYouModelRef = mockService(srcUrl('models/forYou/forYou.model.js'));
 const mailRef = mockServiceFunctions(srcUrl('configs/email.js'), ['isMailConfigured', 'sendMail']);
 
-const { default: emailOutboxService } = await import('~/services/emailOutbox.service.js');
-const { default: preferenceService } = await import('~/services/notificationPreference.service.js');
-const { default: feedbackService } = await import('~/services/notificationFeedback.service.js');
-const { default: interestMatchService } = await import('~/services/interestMatch.service.js');
+const { default: mailService } = await import('~/services/notification/mail.service.js');
+const { default: preferenceService } = await import('~/services/notification/preference.service.js');
+const { default: notificationService } = await import('~/services/notification/notification.service.js');
+const { default: comebackService } = await import('~/services/notification/comeback.service.js');
+const { createUnsubscribeToken } = await import('~/utils/notification/unsubscribeToken.js');
 const { vnToday } = await import('~/utils/deadline.js');
 
 const NOW = new Date('2026-12-15T03:00:00Z');
@@ -39,7 +40,7 @@ const setupOutbox = (mails) => {
       sent.push(mail);
     },
   };
-  outboxModelRef.current = {
+  mailModelRef.current = {
     claim: async () => mails,
     markSent: async (id) => marks.push({ id, status: 'sent' }),
     markFailed: async (id, info) => marks.push({ id, ...info }),
@@ -49,7 +50,7 @@ const mail = (id, toEmail, attempts = 1) => ({ id, to_email: toEmail, subject: '
 
 test('outbox: gửi được thì đánh dấu sent; một mail lỗi không chặn mail khác', async () => {
   setupOutbox([mail('m1', 'a@x.test'), mail('m2', 'loi@x.test')]);
-  const result = await emailOutboxService.processBatch({ now: NOW });
+  const result = await mailService.sendQueued({ now: NOW });
 
   assert.deepEqual(result, { claimed: 2, sent: 1, retried: 1, failed: 0, skipped: null });
   assert.equal(sent[0].to, 'a@x.test');
@@ -60,13 +61,13 @@ test('outbox: lần thử thứ n lỗi thì hẹn lại theo 1 / 5 / 30 / 120 p
   const waits = [];
   for (const attempts of [1, 2, 3, 4]) {
     setupOutbox([mail('m', 'loi@x.test', attempts)]);
-    await emailOutboxService.processBatch({ now: NOW });
+    await mailService.sendQueued({ now: NOW });
     waits.push((Date.parse(marks[0].nextAttemptAt) - NOW.getTime()) / 60000);
   }
   assert.deepEqual(waits, [1, 5, 30, 120]);
 
   setupOutbox([mail('m', 'loi@x.test', 5)]);
-  const result = await emailOutboxService.processBatch({ now: NOW });
+  const result = await mailService.sendQueued({ now: NOW });
   assert.equal(result.failed, 1);
   assert.equal(marks[0].status, 'failed');
   assert.match(marks[0].lastError, /Brevo từ chối/);
@@ -75,16 +76,11 @@ test('outbox: lần thử thứ n lỗi thì hẹn lại theo 1 / 5 / 30 / 120 p
 test('outbox: chưa cấu hình mail thì không lấy dòng nào ra (giữ nguyên hàng đợi)', async () => {
   setupOutbox([mail('m1', 'a@x.test')]);
   let claimed = false;
-  outboxModelRef.current.claim = async () => { claimed = true; return []; };
+  mailModelRef.current.claim = async () => { claimed = true; return []; };
   mailRef.current.isMailConfigured = () => false;
-  const result = await emailOutboxService.processBatch({ now: NOW });
+  const result = await mailService.sendQueued({ now: NOW });
   assert.equal(result.skipped, 'mail_off');
   assert.equal(claimed, false);
-});
-
-test('outbox: enqueue trả số mail mới xếp (trùng dedupe_key thì DB bỏ qua)', async () => {
-  outboxModelRef.current = { enqueue: async (mails) => mails.slice(0, 1) };
-  assert.equal(await emailOutboxService.enqueue([{ dedupe_key: 'a' }, { dedupe_key: 'a' }]), 1);
 });
 
 // ---------------------------------------------------------------------------
@@ -107,20 +103,20 @@ beforeEach(() => {
   };
 });
 
-test('kênh: chưa có dòng thì dùng mặc định (nhắc hạn mail ngay, bộ lọc + thói quen gom thứ Hai, hồ sơ tắt)', async () => {
+test('kênh: chưa có dòng thì dùng mặc định (nhắc hạn, bộ lọc, mời quay lại: chuông + mail; hồ sơ tắt)', async () => {
   const prefs = await preferenceService.getForUser(U1);
-  assert.deepEqual(prefs, { deadline: 'instant', filter: 'digest', profile: 'off', interest: 'digest', ai_consent: false });
+  assert.deepEqual(prefs, { deadline: 'instant', filter: 'instant', profile: 'off', interest: 'instant', ai_consent: false });
 });
 
 test('kênh: bật "hợp hồ sơ" khi chưa đồng ý AI đọc hồ sơ → 409, không ghi gì', async () => {
-  await assert.rejects(preferenceService.update(U1, { profile: 'digest' }), (err) => err.statusCode === 409);
+  await assert.rejects(preferenceService.update(U1, { profile: 'bell' }), (err) => err.statusCode === 409);
   assert.equal(stored, null);
 });
 
 test('kênh: đổi một phần giữ các loại còn lại; đã đồng ý AI thì bật được hồ sơ', async () => {
   consent = true;
   const prefs = await preferenceService.update(U1, { profile: 'instant', interest: 'off' });
-  assert.deepEqual(prefs, { deadline: 'instant', filter: 'digest', profile: 'instant', interest: 'off', ai_consent: true });
+  assert.deepEqual(prefs, { deadline: 'instant', filter: 'instant', profile: 'instant', interest: 'off', ai_consent: true });
 });
 
 test('kênh: dropMuted bỏ đúng loại người dùng tắt, giữ loại khác', async () => {
@@ -150,33 +146,103 @@ const setupFeedback = (level) => {
 
 test('bấm mở: của mình thì ghi nhận; không phải của mình / không có → 404', async () => {
   setupFeedback(1);
-  assert.deepEqual(await feedbackService.open(U1, 'mine', NOW), { id: 'mine' });
-  await assert.rejects(feedbackService.open(U1, 'khac', NOW), (err) => err.statusCode === 404);
+  assert.deepEqual(await notificationService.open(U1, 'mine', NOW), { id: 'mine' });
+  await assert.rejects(notificationService.open(U1, 'khac', NOW), (err) => err.statusCode === 404);
 });
 
 test('"Không quan tâm": chỉ gợi ý mức 2 / 3; mức 1 (bộ lọc tự đặt) → 400; không có → 404', async () => {
   const calls = setupFeedback(3);
-  await feedbackService.dismiss(U1, 'mine', NOW);
+  await notificationService.dismiss(U1, 'mine', NOW);
   assert.deepEqual(calls, [{ userId: U1, id: 'mine' }]);
 
   setupFeedback(1);
-  await assert.rejects(feedbackService.dismiss(U1, 'mine', NOW), (err) => err.statusCode === 400);
-  await assert.rejects(feedbackService.dismiss(U1, 'khac', NOW), (err) => err.statusCode === 404);
+  await assert.rejects(notificationService.dismiss(U1, 'mine', NOW), (err) => err.statusCode === 400);
+  await assert.rejects(notificationService.dismiss(U1, 'khac', NOW), (err) => err.statusCode === 404);
+});
+
+test('link hủy trong mail: loại gợi ý đang gửi mail chuyển sang chỉ chuông, nhắc hạn giữ nguyên, loại đã tắt không bị bật lại; token sai → false', async () => {
+  stored = { user_id: U1, deadline: 'instant', filter: 'instant', profile: 'off', interest: 'instant' };
+  assert.equal(await preferenceService.unsubscribe(createUnsubscribeToken(U1)), true);
+  assert.deepEqual(stored, { user_id: U1, deadline: 'instant', filter: 'bell', profile: 'off', interest: 'bell' });
+  assert.equal(await preferenceService.unsubscribe('rac'), false);
+  assert.equal(await preferenceService.unsubscribe(`${U1}.${'0'.repeat(64)}`), false);
 });
 
 // ---------------------------------------------------------------------------
-// Mức 3: thói quen xem
+// Viết mail và xếp hàng đợi
+// ---------------------------------------------------------------------------
+
+let queued;
+let mailedIds;
+const setupQueue = () => {
+  queued = [];
+  mailedIds = [];
+  mailModelRef.current = {
+    findRecipients: async (ids) => ids.map((id) => ({ id, email: `${id}@mail.test`, full_name: 'A' })),
+    enqueue: async (mails) => { queued.push(...mails); return mails.length; },
+  };
+  notificationModelRef.current = { markMailed: async (ids) => mailedIds.push(...ids) };
+};
+const scholarship = (id, fields = {}) => ({ id, slug: id, title: `HB ${id}`, provider: 'P', deadline: '2026-12-20', ...fields });
+const mailRow = (id, fields) => ({ id, user_id: U1, type: 'new_match', application_id: null, scholarships: scholarship(id), ...fields });
+
+test('mail Chủ nhật: mức 1 và mức 2 gộp MỘT mail, chia hai nhóm, có link và header hủy một chạm, escape HTML', async () => {
+  consent = true;
+  stored = { user_id: U1, profile: 'instant' };
+  setupQueue();
+  const rows = [
+    mailRow('a', { match_level: 1, alert_filters: { country: 'Japan' }, scholarships: scholarship('a', { title: '<b>HB a</b>' }) }),
+    mailRow('b', { match_level: 2, match_reasons: ['Đúng ngành'] }),
+  ];
+  assert.equal(await mailService.queue('new_match', rows, NOW), 1);
+
+  const [mailOut] = queued;
+  assert.equal(mailOut.kind, 'new_match');
+  assert.equal(mailOut.subject, 'Tuần này có 2 học bổng mới hợp với bạn');
+  assert.match(mailOut.body_text, /Khớp bộ lọc bạn theo dõi[\s\S]*Japan[\s\S]*Hợp với hồ sơ của bạn[\s\S]*Đúng ngành/);
+  assert.match(mailOut.html, /&lt;b&gt;HB a/);
+  assert.match(mailOut.headers['List-Unsubscribe'], /\/api\/notifications\/unsubscribe\?token=/);
+  assert.equal(mailOut.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+  assert.deepEqual(mailedIds.sort(), ['a', 'b']);
+});
+
+test('mail nhắc hạn: ghi số ngày còn lại thật (không phải mốc), không có link hủy', async () => {
+  setupQueue();
+  await mailService.queue('deadline', [mailRow('a', { type: 'deadline', milestone: 7, deadline_day: '2026-12-20' })], NOW);
+  assert.equal(queued[0].subject, 'Còn 5 ngày để nộp học bổng của bạn (hạn 20/12)');
+  assert.match(queued[0].body_text, /Còn 5 ngày tới hạn/);
+  assert.equal(queued[0].headers, null);
+  assert.doesNotMatch(queued[0].body_text, /unsubscribe/);
+  assert.equal('next_attempt_at' in queued[0], false, 'không hẹn giờ thì gửi ngay');
+
+  await mailService.queue('deadline', [mailRow('b', { type: 'deadline', milestone: 7, deadline_day: '2026-12-20' })], NOW, { sendAt: new Date('2026-12-15T08:00:00+07:00') });
+  assert.equal(queued[1].next_attempt_at, '2026-12-15T01:00:00.000Z', 'job 2:00 hẹn mail tới 8:00 giờ VN');
+});
+
+test('kênh "chỉ chuông" thì không xếp mail và không đánh dấu đã gửi', async () => {
+  stored = { user_id: U1, filter: 'bell' };
+  setupQueue();
+  assert.equal(await mailService.queue('new_match', [mailRow('a', { match_level: 1 })], NOW), 0);
+  assert.deepEqual([queued, mailedIds], [[], []]);
+});
+
+// ---------------------------------------------------------------------------
+// Mức 3: mời quay lại
 // ---------------------------------------------------------------------------
 
 const JAPAN = { id: 'jp-old', country: 'Japan', coverage: 'full', university: 'Tokyo', provider: 'MEXT', degree: 'Master', field_of_study: 'IT' };
 const candidate = (id, fields = {}) => ({ ...JAPAN, id, title: id, min_gpa: null, min_ielts: null, eligible_nationalities: null, max_age: null, ...fields });
+const GERMANY = { country: 'Germany', university: 'TUM', provider: 'DAAD', coverage: 'partial', field_of_study: 'Art' };
 
-const setupInterest = ({ views = 12, used = 0, dismissed = [], interest = 'digest', notified = [] } = {}) => {
+const setupComeback = ({ views = 12, dismissed = [], interest = 'instant', notified = [], inactive = [U1] } = {}) => {
   stored = { user_id: U1, interest };
+  setupQueue();
   const today = vnToday(NOW);
+  comebackModelRef.current = {
+    findInactiveUserIds: async () => inactive,
+    findOpenScholarships: async () => [...['jp1', 'jp2', 'jp3', 'jp4'].map((id) => candidate(id)), candidate('de1', GERMANY)],
+  };
   forYouModelRef.current = {
-    findRecentlyActiveUserIds: async () => [U1, U1],
-    findCandidatesByIds: async (ids) => [candidate('jp1'), candidate('jp2'), candidate('jp3'), candidate('jp4'), candidate('de1', { country: 'Germany', university: 'TUM', provider: 'DAAD', coverage: 'partial', field_of_study: 'Art' })].filter((s) => ids.includes(s.id)),
     findProfile: async () => null,
     findViewsSince: async () => Array.from({ length: views }, () => ({ viewed_on: today, scholarships: JAPAN })),
     findSearchesSince: async () => [],
@@ -185,42 +251,56 @@ const setupInterest = ({ views = 12, used = 0, dismissed = [], interest = 'diges
     findDismissedSince: async () => dismissed,
     findTakenScholarshipIds: async () => [],
   };
-  alertMatchModelRef.current = { findNotifiedPairs: async () => notified };
-  profileMatchModelRef.current = { findUsedSince: async () => Array.from({ length: used }, () => ({ user_id: U1 })) };
+  const inserted = [];
+  Object.assign(notificationModelRef.current, {
+    findNotifiedScholarshipIds: async () => notified,
+    insertIgnoreDuplicates: async (rows) => {
+      inserted.push(...rows);
+      return rows.map((row) => ({ ...row, id: row.scholarship_id, scholarships: scholarship(row.scholarship_id) }));
+    },
+  });
+  return inserted;
 };
-const SCHOLARSHIPS = ['jp1', 'jp2', 'jp3', 'jp4', 'de1'].map((id) => ({ id }));
 
-test('mức 3: hay xem học bổng Nhật thì báo học bổng Nhật mới (điểm cao), không báo học bổng khác hẳn; tối đa 3 / tuần', async () => {
-  setupInterest();
-  const rows = await interestMatchService.collect(SCHOLARSHIPS, NOW);
-
-  assert.equal(rows.length, INTEREST_WEEKLY_LIMIT);
-  assert.ok(rows.every((row) => row.scholarship_id.startsWith('jp') && row.match_level === 3));
-  assert.ok(rows.every((row) => row.match_score >= INTEREST_MIN_SCORE));
-  assert.ok(rows.every((row) => row.match_reasons.length === 1), 'kèm lý do để chuông / mail ghi "vì sao"');
+test('mời quay lại: hay xem học bổng Nhật thì gợi ý học bổng Nhật đang mở, tối đa 3 trong một mail, kèm dòng trên chuông', async () => {
+  const inserted = setupComeback();
+  assert.deepEqual(await comebackService.run(NOW), { checked: 1, created: COMEBACK_MAX_SCHOLARSHIPS, mailed: 1 });
+  assert.ok(inserted.every((row) => row.scholarship_id.startsWith('jp') && row.match_level === 3));
+  assert.ok(inserted.every((row) => row.match_score >= COMEBACK_MIN_SCORE && row.match_reasons.length === 1));
+  assert.equal(queued[0].kind, 'comeback');
+  assert.match(queued[0].headers['List-Unsubscribe'], /unsubscribe/);
+  assert.equal(queued[0].subject, '3 học bổng có thể bạn quan tâm');
+  assert.doesNotMatch(queued[0].body_text, /Vì bạn/);
 });
 
-test('mức 3: chưa đủ dữ liệu (ít lượt xem) thì không đoán', async () => {
-  setupInterest({ views: 3 });
-  assert.deepEqual(await interestMatchService.collect(SCHOLARSHIPS, NOW), []);
+test('mời quay lại: mô phỏng lấy cả học bổng chưa đủ điểm (có báo belowMinScore), job thật thì không gửi', async () => {
+  const options = { notified: ['jp1', 'jp2', 'jp3', 'jp4'] };
+  setupComeback(options);
+  assert.equal((await comebackService.run(NOW)).created, 0);
+  setupComeback(options);
+  assert.deepEqual(await comebackService.runForUser(U1, NOW), { created: 1, mailed: 1, belowMinScore: true, skipped: null });
 });
 
-test('mức 3: đã dùng hết lượt tuần / tắt loại này / cặp đã báo thì không báo', async () => {
-  setupInterest({ used: INTEREST_WEEKLY_LIMIT });
-  assert.deepEqual(await interestMatchService.collect(SCHOLARSHIPS, NOW), []);
-
-  setupInterest({ interest: 'off' });
-  assert.deepEqual(await interestMatchService.collect(SCHOLARSHIPS, NOW), []);
-
-  const notified = ['jp1', 'jp2', 'jp3'].map((id) => ({ user_id: U1, scholarship_id: id }));
-  setupInterest({ notified });
-  const rows = await interestMatchService.collect(SCHOLARSHIPS, NOW);
-  assert.deepEqual(rows.map((row) => row.scholarship_id), ['jp4']);
+test('mời quay lại: chỉ chuông thì có dòng trên chuông, không mail; không ai nghỉ đủ lâu thì không làm gì', async () => {
+  setupComeback({ interest: 'bell' });
+  assert.deepEqual(await comebackService.run(NOW), { checked: 1, created: 3, mailed: 0 });
+  setupComeback({ inactive: [] });
+  assert.deepEqual(await comebackService.run(NOW), { checked: 0, created: 0, mailed: 0 });
 });
 
-test('mức 3: bấm "Không quan tâm" học bổng Nhật nhiều lần kéo điểm Nhật xuống dưới ngưỡng', async () => {
-  const dismissedAt = NOW.toISOString();
-  const dismissed = Array.from({ length: 5 }, () => ({ dismissed_at: dismissedAt, scholarships: JAPAN }));
-  setupInterest({ dismissed });
-  assert.deepEqual(await interestMatchService.collect(SCHOLARSHIPS, NOW), []);
+test('mời quay lại: không gửi khi ít hành vi / đã tắt / đã báo hết / "Không quan tâm" kéo điểm xuống, và nói rõ lý do', async () => {
+  const dismissed = Array.from({ length: 5 }, () => ({ dismissed_at: NOW.toISOString(), scholarships: JAPAN }));
+  const cases = [
+    [{ views: 3 }, 'few_points'],
+    [{ interest: 'off' }, 'channel_off'],
+    [{ notified: ['jp1', 'jp2', 'jp3', 'jp4', 'de1'] }, 'no_match'],
+    [{ dismissed }, 'no_match'],
+  ];
+  for (const [options, skipped] of cases) {
+    const inserted = setupComeback(options);
+    const result = await comebackService.runForUser(U1, NOW);
+    assert.deepEqual([result.created, result.mailed, result.skipped], [0, 0, skipped]);
+    assert.equal((await comebackService.run(NOW)).created, 0);
+    assert.deepEqual([inserted, queued], [[], []]);
+  }
 });

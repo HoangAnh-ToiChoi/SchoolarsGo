@@ -1,4 +1,4 @@
-// Từ vựng chuẩn của bảng scholarships (nước, mức tài trợ, bậc học). utils/scholarshipVocabulary.js quy mọi cách viết về đây.
+// Từ vựng chuẩn của bảng scholarships (nước, mức tài trợ, bậc học). utils/scholarship/scholarshipVocabulary.js quy mọi cách viết về đây.
 // Giá trị chuẩn = giá trị lưu trong DB, bộ lọc trang chủ và theo dõi bộ lọc so bằng đúng chữ này.
 
 // Tên nước chuẩn và cách viết tiếng Anh. Bí danh tiếng Anh còn dùng để dò tên nước trong bài kéo về (ingestion/countries.js)
@@ -85,7 +85,7 @@ const COUNTRY_EXACT_ALIASES = Object.freeze({
 // "Trong nước" = học bổng tại Việt Nam (tên chuẩn 'Vietnam'). Cách viết có thể còn trong dữ liệu cũ, so không phân biệt hoa thường
 const DOMESTIC_COUNTRY_SPELLINGS = Object.freeze(['Vietnam', 'Viet Nam', 'Việt Nam']);
 
-// Mức tài trợ chuẩn (khớp enum bộ lọc ở validations/scholarship.validation.js) và các cách viết của nó
+// Mức tài trợ chuẩn (khớp enum bộ lọc ở validations/scholarship/scholarship.validation.js) và các cách viết của nó
 const COVERAGE_ALIASES = Object.freeze({
   Full: ['full', 'fully funded', 'full funding', 'full scholarship', 'toàn phần', 'toàn phần (full)'],
   Partial: ['partial', 'partially funded', 'partial funding', 'partial scholarship', 'bán phần', 'bán phần (partial)'],

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 // rankClient gọi dịch vụ AI qua fetch: thay fetch bằng bản giả, đổi env theo từng test (getRankConfig đọc env mỗi lần gọi).
 // Hợp đồng: mọi lỗi (tắt, HTTP lỗi, sai hợp đồng, mạng) trả null để nơi gọi dùng cách chấm theo luật.
-const { default: rankClient } = await import('~/services/rankClient.js');
+const { default: rankClient } = await import('~/services/recommend/rankClient.js');
 
 const realFetch = globalThis.fetch;
 let calls;

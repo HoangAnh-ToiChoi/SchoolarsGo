@@ -8,7 +8,7 @@ export const notificationService = {
   open: (id) => api.post(`/notifications/${id}/open`),
   // "Không quan tâm" (chỉ gợi ý hợp hồ sơ / theo thói quen): ẩn khỏi chuông, lần sau ít gợi ý kiểu này
   dismiss: (id) => api.post(`/notifications/${id}/dismiss`),
-  // Kênh của 4 loại thông báo: instant | digest | bell | off
+  // Kênh của 4 loại thông báo: instant | bell | off
   getPreferences: () => api.get('/notifications/preferences'),
   updatePreferences: (changes) => api.put('/notifications/preferences', changes),
 };
