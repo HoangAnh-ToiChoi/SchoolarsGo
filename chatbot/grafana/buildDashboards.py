@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parent / "dashboards"
-BOARDS = ("dashLatency", "dashTokenCost")
+BOARDS = ("dashLatency", "dashTokenCost", "dashToolCalls")
 
 
 def rendered(names: tuple[str, ...] = BOARDS) -> dict[str, str]:
