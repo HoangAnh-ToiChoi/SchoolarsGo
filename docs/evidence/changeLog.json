@@ -2350,5 +2350,21 @@
   "trangThai": "Đạt tiêu chí 2 và 4, chưa đạt tiêu chí 3",
   "nhanXet": "Chủ dự án và giám khảo AI khớp 109/149 câu; cả 40 câu lệch là AI chấm chưa đúng (23 câu một phần, 17 câu sai) còn chủ dự án chấm đúng. 28 câu không có đáp án: chủ dự án chấm đúng 28/28, giám khảo AI 21/28. 11 câu chatbot bị chấm Sai: nối tiếp 4, tìm danh sách 3, cẩm nang 3, so sánh 1; theo khâu hỏng: viết câu trả lời 7, viết lại câu hỏi 3, tìm tài liệu 1. 49/50 câu của chat theo luật là hai mẫu câu có sẵn (danh sách 21, câu báo tạm dừng 28); chủ dự án chấm Sai 41/50 câu của chat theo luật",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 13:47–13:57",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Rà tay 15 câu chatbot v2 bị chủ dự án chấm Sai hoặc cho văn phong 1-2 điểm",
+  "lyDo": "Chủ dự án yêu cầu xem xét kỹ các câu chấm không đúng và văn phong 1-2 điểm; phiên chỉnh code không đọc nội dung bộ test nên kiểm thử độc lập đọc từng câu",
+  "truoc": "Bảng máy (failureCauses) với 11 câu Sai: viết câu trả lời 7, viết lại câu hỏi 3, tìm tài liệu 1",
+  "sau": "Rà tay 11 câu Sai: viết lại câu hỏi 4, rút điều kiện lọc cho câu danh sách 2, tìm tài liệu 3, viết câu trả lời 2. Bốn câu đúng nhưng văn phong thấp: viết câu trả lời 3, chưa tách được 1. Ảo giác trong 15 câu: bịa dữ kiện 0, trái dữ liệu 1, số liệu thật của học bổng khác 1, ngày thật nhưng sai mốc 1, nói thiếu dữ liệu khi có 5",
+  "soMau": "15 câu (11 Sai, 4 đúng nhưng văn phong 1-2)",
+  "duLieu": "Câu trả lời lượt testV2Final, file chấm của chủ dự án, bảng sự kiện bản đã đo",
+  "thamSo": "Đọc tay, không gọi model, không sửa code",
+  "commit": "f0470c2 (bản được rà)",
+  "file": "review/chamTestV2/raCauSai.md (thư mục dùng chung của dự án)",
+  "trangThai": "Đã rà xong, chưa sửa code",
+  "nhanXet": "9 trong 11 câu Sai hỏng trước bước viết câu trả lời. Hai mẫu câu chủ dự án trích là của chat theo luật: 0/150 câu chatbot v2, 49/50 câu chat theo luật trên trang chấm. Bộ 50 câu dev không có câu cẩm nang nào nhắc tên nước (0/5) và không có câu danh sách nào lọc theo số tiền, tên nhà cấp, tình trạng đã đóng hay hạn sau một ngày (0/7), nên các lỗi này không lộ ra khi chỉnh. 2 câu có phần do dữ liệu hoặc đáp án",
+  "phase": "phan3Benchmark"
  }
 ]
