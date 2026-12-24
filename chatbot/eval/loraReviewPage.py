@@ -4,8 +4,8 @@ sửa, Chưa chắc"), cộng mọi cặp bị tự động đánh dấu nghi v�
     uv run python eval/loraReviewPage.py page ~/Downloads/duyetLora-20261223.html
     uv run python eval/loraReviewPage.py apply ~/Downloads/duyetLora-20261223-ketQua.json
 
-`apply` giữ câu "Đúng" nguyên văn, sửa `rewrittenVi` theo ghi chú cho câu "Sai" (ghi chú trống thì bỏ câu
-và báo ra để soạn lại), bỏ câu "Chưa chắc" và câu không được chọn trong file kết quả.
+`apply` giữ câu "Đúng" và câu chưa bấm nguyên văn, sửa `rewrittenVi` theo ghi chú cho câu "Sai" (ghi chú
+trống thì bỏ câu và báo ra để soạn lại), và chỉ bỏ câu "Chưa chắc".
 """
 
 import argparse

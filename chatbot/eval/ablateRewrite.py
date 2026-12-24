@@ -26,6 +26,7 @@ import asyncio
 import json
 import logging
 import sys
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -33,9 +34,8 @@ sys.path.insert(0, str(HERE.parent))
 
 from chatbot import factory  # noqa: E402
 from chatbot.config.settings import get_settings  # noqa: E402
-from chatbot.evaluation.ablation import table  # noqa: E402
 from chatbot.evaluation.compare import paired  # noqa: E402
-from chatbot.evaluation.metrics import ranked_scholarships, retrieval_scores  # noqa: E402
+from chatbot.evaluation.metrics import mean, ranked_scholarships, retrieval_scores  # noqa: E402
 from chatbot.evaluation.runner import run_stage  # noqa: E402
 from chatbot.evaluation.stages import context_docs, rerank_item, retrieve_item  # noqa: E402
 from chatbot.evaluation.store import RunStore  # noqa: E402
@@ -78,7 +78,7 @@ def locked_ids(lock: Path, split: str) -> set[str]:
         raise SystemExit(f"{lock}: không đọc được sets.{name}.hashes ({exc}), dừng") from exc
 
 
-def load_items(split: str, lock: Path | None) -> list[dict]:
+def load_items(split: str, lock: Path | None, limit: int = 0) -> list[dict]:
     path = HERE / f"{split}.jsonl"
     items = [item for item in read_lines(path) if item["category"] == "followUp"]
     if lock:
@@ -87,7 +87,30 @@ def load_items(split: str, lock: Path | None) -> list[dict]:
             raise SystemExit(f"{len(missing)} câu không có trong bản khóa {lock}: dừng, không tự suy đoán")
     if not items:
         raise SystemExit(f"{path}: không có câu followUp nào")
+    if limit > 0:
+        return items[:limit]
     return items
+
+
+def summarize(rows: list[dict]) -> dict:
+    """Tính trung bình hit5, mrr10, recall5; không dùng ablation.table vì table đòi trường recall20."""
+    metrics = ("hit5", "mrr10", "recall5")
+    overall = {"n": len(rows), **{name: mean([row[name] for row in rows]) for name in metrics}}
+    return {"all": overall}
+
+
+def default_run_name(split: str, limit: int = 0, run_name: str = "") -> str:
+    if run_name:
+        return run_name
+    return f"ablateRewrite{split}DryRun{limit}" if limit > 0 else f"ablateRewrite{split}"
+
+
+def ollama_options(allow_thinking: bool = False) -> dict:
+    """Tắt thinking ở Ollama để khớp enable_thinking=False lúc huấn luyện LoRA trên Qwen3.5."""
+    opts: dict = {"temperature": TEMPERATURE}
+    if not allow_thinking:
+        opts["think"] = False
+    return opts
 
 
 def request_of(item: dict) -> ChatRequest:
@@ -209,19 +232,22 @@ def score_text_only(branch: str, items: list[dict], store: RunStore) -> list[dic
 
 async def main_async(args: argparse.Namespace) -> None:
     settings = get_settings()
-    items = load_items(args.split, args.lock)
-    store = RunStore(RESULTS / f"ablateRewrite{args.split}")
+    items = load_items(args.split, args.lock, args.limit)
+    run_name = default_run_name(args.split, args.limit, args.run_name)
+    store = RunStore(RESULTS / run_name)
     store.open_run(
         {
             "split": args.split,
             "n": len(items),
+            "limit": args.limit,
             "rerank": settings.rerank,
             # Train lại LoRA rồi chạy lại mà không ghi tên model thì RunStore dùng im lặng kết quả cũ
             "qwenModel": args.qwen_model,
             "loraModel": args.lora_model,
+            "think": args.allow_thinking,
         }
     )
-    if not (RESULTS / f"ablateRewrite{args.split}" / "corpus.json").exists():
+    if not (store.folder / "corpus.json").exists():
         from chatbot.retrieval.qdrant_store import chunk_of
         from chatbot.retrieval.rag_live import chunk_doc
 
@@ -230,15 +256,17 @@ async def main_async(args: argparse.Namespace) -> None:
         store.write_json("corpus.json", {doc.id: doc.model_dump() for doc in docs})
 
     groq_chat = factory.make_chat_model(settings)
-    qwen_base = OpenAICompatibleChat(args.ollama_url, args.qwen_model, options={"temperature": TEMPERATURE})
-    qwen_lora = OpenAICompatibleChat(args.ollama_url, args.lora_model, options={"temperature": TEMPERATURE})
+    qwen_opts = ollama_options(args.allow_thinking)
+    qwen_base = OpenAICompatibleChat(args.ollama_url, args.qwen_model, options=qwen_opts)
+    qwen_lora = OpenAICompatibleChat(args.ollama_url, args.lora_model, options=qwen_opts)
     chats = {"qwenBase": qwen_base, "qwenLora": qwen_lora}
 
     async def understand_current(item: dict) -> dict:
         async def fallback(request: ChatRequest) -> Understanding:
             raise RuntimeError("understand lỗi: không chạy fallback từ khóa khi đo LoRA")
 
-        result = await make_understand(groq_chat, fallback)(request_of(item))
+        today = date.fromisoformat(item["asOf"])
+        result = await make_understand(groq_chat, fallback, lambda: today)(request_of(item))
         return {"id": item["id"], "understanding": result.model_dump(mode="json")}
 
     await run_stage(items, store, "understandCurrent", understand_current, wait=True)
@@ -262,7 +290,7 @@ async def main_async(args: argparse.Namespace) -> None:
 
     def section(rows_by_branch: dict[str, list[dict]]) -> dict:
         return {
-            "summary": {branch: table(rows) for branch, rows in rows_by_branch.items()},
+            "summary": {branch: summarize(rows) for branch, rows in rows_by_branch.items()},
             "hit5Compared": compare_all(hit_by_id(rows_by_branch)),
         }
 
@@ -271,19 +299,21 @@ async def main_async(args: argparse.Namespace) -> None:
         "dao động của phép đo, không kết luận được (SPEC 4.6). Bốn nhánh chỉ khác nhau ở rewrittenVi; "
         "intent, filters, queryEn đều của Groq, textOnly bỏ lọc ở cả bốn nhánh. Hai nhánh Qwen được hỏi "
         f"đúng prompt đã dùng lúc huấn luyện (chatbot/llm/rewrite_prompt.py), model {args.qwen_model} và "
-        f"{args.lora_model}. Ở bộ full, mrr10 chỉ xét 5 nguồn đưa vào prompt (giống chatbot thật), ở "
-        "textOnly xét đủ 20 ứng viên, nên không so mrr10 giữa hai bộ."
+        f"{args.lora_model} (think={args.allow_thinking}). Ở bộ full, mrr10 chỉ xét 5 nguồn đưa vào prompt "
+        "(giống chatbot thật), ở textOnly xét đủ 20 ứng viên, nên không so mrr10 giữa hai bộ."
     )
     report = {
-        "split": args.split, "n": len(items), "labels": LABELS, "caveat": caveat,
+        "split": args.split, "runName": run_name, "n": len(items), "labels": LABELS, "caveat": caveat,
         "full": section(full_rows), "textOnly": section(text_rows),
     }  # fmt: skip
     store.write_json("report.json", report)
     for label, rows_by_branch in (("full", full_rows), ("textOnly", text_rows)):
         print(f"--- {label} ---")
         for branch in BRANCHES:
-            row = table(rows_by_branch[branch])["all"]
-            print(f"{LABELS[branch]:30s} hit5={row['hit5']:.3f} mrr10={row['mrr10']:.3f} (n={row['n']})")
+            row = summarize(rows_by_branch[branch])["all"]
+            hit5 = f"{row['hit5']:.3f}" if row["hit5"] is not None else "n/a"
+            mrr10 = f"{row['mrr10']:.3f}" if row["mrr10"] is not None else "n/a"
+            print(f"{LABELS[branch]:30s} hit5={hit5} mrr10={mrr10} (n={row['n']})")
         for name, result in compare_all(hit_by_id(rows_by_branch)).items():
             if result:
                 diff, ci, n = result["difference"], result["ci95"], result["n"]
@@ -299,6 +329,13 @@ def main() -> None:
     # Tag Ollama do bước nạp model trên Mac đặt; model nền là unsloth/Qwen3.5-2B, không ghi "instruct"
     parser.add_argument("--qwen-model", default="qwen3.5-2b:q4_k_m")
     parser.add_argument("--lora-model", default="qwen3.5-2b-rewrite-lora:q4_k_m")
+    parser.add_argument("--limit", type=int, default=0, help="chạy thử N câu đầu (tự ghi vào thư mục DryRun)")
+    parser.add_argument("--run-name", default="", help="tên thư mục kết quả riêng trong eval/results/")
+    parser.add_argument(
+        "--allow-thinking",
+        action="store_true",
+        help="giữ chế độ thinking của Ollama (mặc định tắt để khớp enable_thinking=False lúc train)",
+    )
     args = parser.parse_args()
     if args.split == "testV2" and not args.lock:
         raise SystemExit("testV2 chỉ chạy một lần sau khi khóa: truyền --lock eval/lockTestV2.json")

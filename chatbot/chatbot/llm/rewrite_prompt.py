@@ -7,6 +7,10 @@ mà khác nhau thì số đo vô nghĩa: model bị hỏi ở định dạng nó
 Model trả về CHỮ TRẦN (một câu), không phải JSON: model 2B chạy q4_k_m hay lỗi cú pháp khi bị ép JSON.
 """
 
+import re
+
+THINK_BLOCK = re.compile(r"<think>.*?(?:</think>|$)", re.DOTALL | re.IGNORECASE)
+
 REWRITE_SYSTEM_PROMPT = (
     "Bạn chỉ làm một việc: đọc lịch sử hội thoại rồi viết lại câu hỏi mới nhất của sinh viên thành một "
     'câu tiếng Việt đầy đủ, hiểu được mà không cần lịch sử. Thay "nó", "cái đó", "học bổng này", '
@@ -33,8 +37,9 @@ def rewrite_messages(turns: list[dict], question: str) -> list[dict]:
 
 
 def clean_rewrite(text: str, fallback: str) -> str:
-    """Model nhỏ hay thêm lời dẫn hoặc xuống dòng: lấy dòng không rỗng đầu tiên, rỗng thì giữ câu gốc."""
-    for line in (text or "").splitlines():
+    """Model nhỏ hay thêm lời dẫn, thẻ <think> hoặc xuống dòng: bỏ thẻ think, lấy dòng không rỗng đầu tiên."""
+    cleaned = THINK_BLOCK.sub("", text or "")
+    for line in cleaned.splitlines():
         line = line.strip().strip('"').strip()
         if line:
             return line

@@ -7,3 +7,7 @@ __pycache__/
 # Chữ cào từ web trong mỗi lượt đo: giữ trên máy để chấm, không đưa lên GitHub
 eval/results/*/retrieve.jsonl
 eval/results/*/corpus.json
+# Dữ liệu huấn luyện LoRA: chỉ đẩy lên kho Hugging Face riêng tư, không đẩy lên fork công khai
+eval/loraTrain*.jsonl
+eval/loraHoldout*.jsonl
+eval/loraGenerate.log.json

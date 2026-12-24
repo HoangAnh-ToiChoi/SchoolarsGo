@@ -115,10 +115,110 @@ def known_texts() -> list[str]:
     return texts
 
 
+def excluded_scholarship_ids() -> set[str]:
+    return set(json.loads((HERE / "loraExcludeIds.json").read_text(encoding="utf-8"))["ids"])
+
+
 def eligible_scholarships() -> list[dict]:
     facts = json.loads((HERE / "v2Facts.json").read_text(encoding="utf-8"))
-    excluded = set(json.loads((HERE / "loraExcludeIds.json").read_text(encoding="utf-8"))["ids"])
+    excluded = excluded_scholarship_ids()
     return [row for row in facts["scholarships"] if row["fullId"] not in excluded]
+
+
+def filter_clean(
+    rows: list[dict], seen_known: list[str], excluded_ids: set[str]
+) -> tuple[list[dict], dict]:
+    """Lọc lại dữ liệu đã sinh: loại mẫu thiếu trường, dùng học bổng bị cấm, gần trùng bộ đo hoặc tự trùng."""
+    clean: list[dict] = []
+    dropped: dict[str, list[str]] = {
+        "invalid": [],
+        "excludedScholarship": [],
+        "nearDupEval": [],
+        "nearDupSelf": [],
+    }
+    for row in rows:
+        row_id = str(row.get("id") or "")
+        follow_up = str(row.get("followUp") or "").strip()
+        rewritten = str(row.get("rewrittenVi") or "").strip()
+        if not follow_up or not rewritten or not row.get("turns"):
+            dropped["invalid"].append(row_id)
+            continue
+        if any(sid in excluded_ids for sid in (row.get("scholarshipIds") or [])):
+            dropped["excludedScholarship"].append(row_id)
+            continue
+        if any(near_duplicate(new, text) for new in (rewritten, follow_up) for text in seen_known):
+            dropped["nearDupEval"].append(row_id)
+            continue
+        if any(near_duplicate(rewritten, item["rewrittenVi"]) for item in clean):
+            dropped["nearDupSelf"].append(row_id)
+            continue
+        clean.append(row)
+    stats = {
+        "input": len(rows),
+        "kept": len(clean),
+        "droppedCounts": {reason: len(ids) for reason, ids in dropped.items()},
+        "droppedIds": {reason: ids for reason, ids in dropped.items() if ids},
+    }
+    return clean, stats
+
+
+def split_train_holdout(
+    rows: list[dict], count: int, holdout: int, rng: random.Random
+) -> tuple[list[dict], list[dict]]:
+    """Chia train/holdout không bao giờ làm rỗng holdout khi dừng sớm (trừ khi holdout=0 hoặc <2 mẫu)."""
+    shuffled = list(rows)
+    rng.shuffle(shuffled)
+    if holdout <= 0 or len(shuffled) < 2:
+        return shuffled[:count], []
+    if len(shuffled) >= count + holdout:
+        return shuffled[:count], shuffled[count : count + holdout]
+    actual_holdout = min(holdout, max(1, len(shuffled) // 5))
+    return shuffled[actual_holdout:], shuffled[:actual_holdout]
+
+
+def write_jsonl(path: Path, rows: list[dict]) -> None:
+    path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+
+
+def write_split(
+    kept: list[dict], args: argparse.Namespace, rng: random.Random, extra_log: dict
+) -> dict:
+    train, holdout = split_train_holdout(kept, args.count, args.holdout, rng)
+    write_jsonl(HERE / "loraTrain.jsonl", train)
+    write_jsonl(HERE / "loraHoldout.jsonl", holdout)
+    log = {
+        **extra_log,
+        "train": len(train),
+        "holdout": len(holdout),
+        "styleCounts": {name: sum(row.get("style") == name for row in kept) for name, *_ in STYLES},
+    }
+    (HERE / "loraGenerate.log.json").write_text(json.dumps(log, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    return log
+
+
+def clean_existing(args: argparse.Namespace) -> None:
+    """Lọc sạch loraTrain.jsonl + loraHoldout.jsonl hiện có và chia lại để holdout không rỗng."""
+    train_path, holdout_path = HERE / "loraTrain.jsonl", HERE / "loraHoldout.jsonl"
+    existing = read_lines(train_path) + read_lines(holdout_path)
+    if not existing:
+        raise SystemExit("không có mẫu nào trong loraTrain.jsonl / loraHoldout.jsonl để lọc")
+    for path in (train_path, holdout_path):
+        backup = HERE / path.name.replace(".jsonl", ".beforeClean.jsonl")
+        if path.exists() and not backup.exists():
+            backup.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+    seen_known, excluded = known_texts(), excluded_scholarship_ids()
+    clean_rows, stats = filter_clean(existing, seen_known, excluded)
+    prev_log_path = HERE / "loraGenerate.log.json"
+    prev_log = json.loads(prev_log_path.read_text(encoding="utf-8")) if prev_log_path.exists() else {}
+    extra = {
+        "model": prev_log.get("model", args.model),
+        "calls": prev_log.get("calls", 0),
+        "rejected": prev_log.get("rejected", 0),
+        "costUsd": prev_log.get("costUsd", 0.0),
+        "cleaned": stats,
+    }
+    log = write_split(clean_rows, args, random.Random(args.seed), extra)
+    print(json.dumps(log, ensure_ascii=False, indent=1))
 
 
 def facts_block(row: dict) -> str:
@@ -165,6 +265,10 @@ async def build(args: argparse.Namespace) -> None:
     rng = random.Random(args.seed)
     wanted = args.count + args.holdout
     kept: list[dict] = []
+    if args.resume:
+        existing = read_lines(HERE / "loraTrain.jsonl") + read_lines(HERE / "loraHoldout.jsonl")
+        kept, clean_stats = filter_clean(existing, seen_known, excluded_scholarship_ids())
+        logger.info("nối tiếp từ %d/%d mẫu sạch đã có", len(kept), clean_stats["input"])
     cost_usd, calls, rejected, streak = 0.0, 0, 0, 0
     price_in, price_out = args.price_in / 1_000_000, args.price_out / 1_000_000
     failed_call_usd = 1500 * price_in + 400 * price_out  # ước cho lượt gọi lỗi, không đọc được usage
@@ -226,21 +330,17 @@ async def build(args: argparse.Namespace) -> None:
         logger.warning("dừng ở %d/%d mẫu: chạm trần chi phí %.3f USD", len(kept), wanted, args.max_cost_usd)
     elif len(kept) < wanted:
         logger.warning("dừng ở %d/%d mẫu (chi phí %.3f USD, chưa chạm trần)", len(kept), wanted, cost_usd)
-    if len(kept) <= args.count:
+    if len(kept) < wanted and args.holdout > 0:
         logger.warning(
-            "chỉ có %d mẫu: tập kiểm tra sẽ rỗng, hãy giảm --count hoặc chạy thêm một mẻ", len(kept)
+            "chỉ có %d/%d mẫu: sẽ tự giữ phần holdout không rỗng trước khi chia train", len(kept), wanted
         )
 
-    rng.shuffle(kept)
-    train, holdout = kept[: args.count], kept[args.count : args.count + args.holdout]
-    for name, rows in (("loraTrain.jsonl", train), ("loraHoldout.jsonl", holdout)):
-        (HERE / name).write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), "utf-8")
-    log = {
-        "model": args.model, "calls": calls, "rejected": rejected, "costUsd": round(cost_usd, 4),
-        "train": len(train), "holdout": len(holdout),
-        "styleCounts": {name: sum(row["style"] == name for row in kept) for name, *_ in STYLES},
-    }  # fmt: skip
-    (HERE / "loraGenerate.log.json").write_text(json.dumps(log, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    log = write_split(
+        kept,
+        args,
+        rng,
+        {"model": args.model, "calls": calls, "rejected": rejected, "costUsd": round(cost_usd, 4)},
+    )
     print(json.dumps(log, ensure_ascii=False, indent=1))
 
 
@@ -258,7 +358,21 @@ def main() -> None:
     )
     parser.add_argument("--seed", type=int, default=20261224)
     parser.add_argument("--max-reject-streak", type=int, default=40)
-    asyncio.run(build(parser.parse_args()))
+    parser.add_argument(
+        "--clean-existing",
+        action="store_true",
+        help="chỉ lọc trùng/loại trừ dữ liệu đã sinh và chia lại train/holdout (không gọi LLM)",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="giữ các mẫu sạch đã có trong loraTrain/loraHoldout rồi sinh tiếp cho đủ --count + --holdout",
+    )
+    args = parser.parse_args()
+    if args.clean_existing:
+        clean_existing(args)
+        return
+    asyncio.run(build(args))
 
 
 if __name__ == "__main__":
