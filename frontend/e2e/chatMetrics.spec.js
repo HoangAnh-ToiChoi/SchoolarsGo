@@ -2,13 +2,13 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
-import { installMockApi } from './fixtures/mockApi.js';
+import { E2E_USER, installMockApi } from './fixtures/mockApi.js';
 import { ask, installStreamChatApi, sendEvents, toConversation } from './fixtures/streamChatApi.js';
 
 // Đúng sự kiện `metrics` Express gửi cho trang, lấy thẳng từ mẫu hợp đồng: mẫu đổi thì bảng số đo phải được xem lại cùng lúc
 const PAGE = JSON.parse(readFileSync(new URL('../../contracts/chat/turnMetricsPage.json', import.meta.url), 'utf8'));
 const CREATED = '2026-12-23T03:00:00.000Z';
-// Trình duyệt tự bấm giờ nên mỗi lần chạy một khác: chỉ kiểm đúng dạng "12 ms" / "1,25 s", không kiểm giá trị
+// Trình duyệt tự bấm giờ nên mỗi lần chạy một khác: ở đây chỉ kiểm đúng dạng "12 ms" / "1,25 s"; giá trị kiểm ở ca đồng hồ giả
 const DURATION = /^(< 0,1 ms|\d+(,\d)? ms|\d+,\d\d s)$/;
 // Số thẻ gửi kèm đúng bằng `sources` của mẫu: Express đếm chính những thẻ nó chuyển cho trang
 const SOURCES = Array.from({ length: PAGE.sources }, (_, index) => ({
@@ -346,6 +346,9 @@ test('rời trang chat hơn 5 phút rồi quay lại: cache không ai dùng đã
 
   await page.getByRole('link', { name: 'Đã lưu', exact: true }).click();
   await expect(page).toHaveURL(/\/saved/);
+  // URL đổi trước khi trang chat gỡ khỏi màn hình (trang Đã lưu còn đang nạp). Tua giờ lúc đó thì kho số đo vẫn đang có nơi
+  // dùng, chưa có hẹn giờ dọn nào chạy và ca này qua dù kho có được giữ hay không: chờ trang chat gỡ hẳn rồi mới tua
+  await expect(panel(page)).toHaveCount(0);
   await page.clock.fastForward('06:00');
   const reloaded = waitForReload(page);
   await page.goBack();
@@ -355,11 +358,60 @@ test('rời trang chat hơn 5 phút rồi quay lại: cache không ai dùng đã
   await expect(summaries(page)).toHaveCount(1);
 });
 
+test('đồng hồ giả: 2 giây tới chữ đầu tiên nhìn thấy được, 5 giây tới done → hai mốc trình duyệt đo đúng từng đó, tính từ lúc gửi câu hỏi', async ({ page }) => {
+  await openFirstConversation(page, { fakeClock: true });
+  // Trang đã mở được một phút: số đo phải tính từ lúc gửi câu hỏi, tính từ lúc mở trang thì lệch cả phút
+  await page.clock.fastForward('01:00');
+
+  await ask(page, 'Học bổng Nhật nào còn hạn?', 0);
+  await page.clock.fastForward(1000);
+  // Khoảng trắng mở đầu chưa phải chữ nhìn thấy được: mốc "tới chữ đầu tiên" chưa được bấm ở giây thứ nhất
+  await sendEvents(page, 0, [['mode', 'ai'], ['step', 'understand'], ['token', '\n']]);
+  await page.clock.fastForward(1000);
+  await sendEvents(page, 0, [['token', 'Có một '], ['token', 'học bổng.']]);
+  await expect(panel(page).getByText('Có một học bổng.')).toBeVisible();
+  await page.clock.fastForward(3000);
+  await sendEvents(page, 0, [aiMetrics(), done('c1-m2')], 'close');
+
+  // Giữa các lần tua đồng hồ vẫn chạy thật vài chục ms, nên số đo là 2,0x s và 5,0x s chứ không tròn 2 và 5 giây
+  await expect(summaries(page)).toHaveText(/^Số đo lượt này · 5,\d s · /);
+  await summaries(page).click();
+  expect(await readRows(page, BROWSER)).toEqual([
+    ['Cả lượt, từ lúc gửi tới khi xong', expect.stringMatching(/^5,\d\d s$/)],
+    ['Tới chữ đầu tiên', expect.stringMatching(/^2,\d\d s$/)],
+  ]);
+});
+
+test('đăng xuất rồi đăng nhập lại trong cùng tab, không tải lại trang: số đo của phiên trước không còn', async ({ page }) => {
+  const conversations = getConversations();
+  await openFirstConversation(page, { conversations });
+  await askSavedTurn(page, conversations);
+  // Dấu trên document hiện tại: trang mà bị tải lại thì số đo mất vì bộ nhớ bị xóa, không phải vì đăng xuất
+  await page.evaluate(() => {
+    window.keptDocument = true;
+  });
+
+  await page.getByRole('button', { name: 'Tài khoản' }).click();
+  await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
+  // Trang chat cần đăng nhập nên app tự đưa sang trang đăng nhập
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
+  await page.getByLabel('Email').fill(E2E_USER.email);
+  await page.getByLabel('Mật khẩu').fill('MatKhauTest#2026');
+  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  await page.getByRole('link', { name: 'Hỏi AI', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Hội thoại một', exact: false }).first().click();
+
+  // Tin của lượt đã hỏi vẫn về từ server, nhưng số đo của nó thuộc phiên đăng nhập trước nên không còn
+  await expect(panel(page).getByText('Có một học bổng.')).toBeVisible();
+  await expect(summaries(page)).toHaveCount(0);
+  expect(await page.evaluate(() => window.keptDocument)).toBe(true);
+});
+
 // Tên model dài nhất Express cho qua (80 ký tự liền nhau): giá trị dài nhất có thể tới trang
 const LONG_MODEL = 'meta-llama/'.padEnd(80, 'x');
 
 for (const width of [360, 768, 1024, 1280]) {
-  test(`${width}px: mở bảng số đo của lượt AI và lượt cơ bản không làm trang cuộn ngang; dòng tóm tắt cao từ 40px`, async ({ page }) => {
+  test(`${width}px: mở bảng số đo của lượt AI và lượt cơ bản không làm trang cuộn ngang; dòng tóm tắt cao từ 44px`, async ({ page }) => {
     await openFirstConversation(page, { width });
     await ask(page, 'Học bổng Nhật nào còn hạn?', 0);
     const longest = aiMetrics({ chatbot: { ...PAGE.chatbot, model: LONG_MODEL } });
@@ -371,7 +423,7 @@ for (const width of [360, 768, 1024, 1280]) {
     await expect(summaries(page)).toHaveCount(2);
 
     for (const summary of await summaries(page).all()) {
-      expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(40);
+      expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await summary.click();
     }
     await expect(group(page, TOKENS)).toBeVisible();
