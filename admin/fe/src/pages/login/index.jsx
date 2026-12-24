@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import BrandWordmark from '~/components/brandWordmark';
 import PageLoader from '~/components/pageLoader';
 import { useMe } from '~/hooks/useSession';
+import GoogleLoginButton from '~/pages/login/components/googleLoginButton';
 import LoginForm from '~/pages/login/components/loginForm';
 import { ROUTES } from '~/utils/routes';
 
@@ -21,6 +22,7 @@ export default function LoginPage() {
         <h1 className="mt-6 text-page-title text-heading">Trang quản trị</h1>
         <p className="mb-6 mt-1 text-ui text-fg-muted">Đăng nhập bằng tài khoản có quyền quản trị viên.</p>
         <LoginForm />
+        <GoogleLoginButton />
       </div>
     </main>
   );

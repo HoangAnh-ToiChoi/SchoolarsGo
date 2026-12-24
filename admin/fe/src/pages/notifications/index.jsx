@@ -4,6 +4,7 @@ import PageTitle from '~/components/pageTitle';
 import { Badge } from '~/components/ui/badge';
 import { useAdminList } from '~/hooks/useAdminList';
 import { useListFilters } from '~/hooks/useListFilters';
+import RunJobPanel from '~/pages/notifications/components/runJobPanel';
 import { NOTIFICATION_COLUMNS, NOTIFICATION_SELECTS, TYPE_LABELS } from '~/pages/notifications/constants';
 import { formatDateTime } from '~/utils/format';
 import { labelOf } from '~/utils/scholarship';
@@ -28,6 +29,7 @@ export default function NotificationsPage() {
   return (
     <>
       <PageTitle title="Thông báo" total={tableProps.meta.total} unit="thông báo" description="Hệ thống tự gửi vào chuông của sinh viên" />
+      <RunJobPanel />
       <ListToolbar searchLabel="Tìm theo email hoặc học bổng" selects={NOTIFICATION_SELECTS} {...toolbarProps} />
       <DataTable columns={NOTIFICATION_COLUMNS} caption="Thông báo đã gửi" emptyText="Chưa có thông báo nào" setPage={setPage} {...tableProps}>
         {items.map((notification) => <NotificationRow key={notification.id} notification={notification} />)}

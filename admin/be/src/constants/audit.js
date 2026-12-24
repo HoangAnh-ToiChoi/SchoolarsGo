@@ -9,9 +9,10 @@ const AUDIT_ACTION = Object.freeze({
   SCHOLARSHIP_UPDATED: 'scholarship_updated',
   SCHOLARSHIP_FEATURED: 'scholarship_featured',
   SCHOLARSHIP_DELETED: 'scholarship_deleted',
+  JOB_RUN: 'job_run',
 });
 const AUDIT_ACTIONS = Object.freeze(Object.values(AUDIT_ACTION));
 
-const AUDIT_TARGET = Object.freeze({ USER: 'user', SESSION: 'session', SCHOLARSHIP: 'scholarship' });
+const AUDIT_TARGET = Object.freeze({ USER: 'user', SESSION: 'session', SCHOLARSHIP: 'scholarship', JOB: 'job' });
 
 export { AUDIT_ACTION, AUDIT_ACTIONS, AUDIT_TARGET };

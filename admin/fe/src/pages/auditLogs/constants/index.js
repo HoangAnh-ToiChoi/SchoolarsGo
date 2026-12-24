@@ -11,6 +11,7 @@ export const ACTION_LABELS = {
   scholarship_updated: 'Sửa học bổng',
   scholarship_featured: 'Đổi nổi bật',
   scholarship_deleted: 'Xóa học bổng',
+  job_run: 'Chạy job ngay',
 };
 
 const actionOptions = Object.entries(ACTION_LABELS).map(([value, label]) => ({ value, label }));

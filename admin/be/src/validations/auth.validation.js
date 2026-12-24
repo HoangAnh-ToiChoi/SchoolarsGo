@@ -8,4 +8,7 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Vui lòng nhập mật khẩu').max(PASSWORD_MAX_LENGTH),
 });
 
-export { loginSchema };
+// ID token từ nút "Đăng nhập với Google"
+const googleLoginSchema = z.object({ credential: z.string().min(20).max(4096) });
+
+export { loginSchema, googleLoginSchema };
