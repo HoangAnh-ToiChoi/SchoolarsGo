@@ -93,6 +93,23 @@ export function getFollowHint(usedFilters) {
   return 'Ít học bổng ghi rõ ngành học hoặc số tiền, nên bạn có thể nhận ít thông báo.';
 }
 
+// So giá trị như backend: số so theo số ("3" = 3), chữ so sau khi cắt khoảng trắng
+function isSameValue(key, a, b) {
+  if (findField(key)?.type === 'number') return Number(a) === Number(b);
+  return String(a ?? '').trim() === String(b ?? '').trim();
+}
+
+/** Theo dõi có đúng bộ lọc đang chọn (cùng tiêu chí, cùng giá trị, không thừa không thiếu), không có → null. */
+export function findFollowedAlert(alerts, usedFilters) {
+  const keys = Object.keys(usedFilters);
+  if (keys.length === 0) return null;
+  return (alerts ?? []).find((alert) => {
+    const alertFilters = pickUsedFilters(alert.filters ?? {});
+    const alertKeys = Object.keys(alertFilters);
+    return alertKeys.length === keys.length && keys.every((key) => isSameValue(key, alertFilters[key], usedFilters[key]));
+  }) ?? null;
+}
+
 export function toQueryString(filters, page = 1) {
   const params = new URLSearchParams();
   FILTER_KEYS.forEach((key) => {

@@ -19,18 +19,25 @@ function getNewMatchText(alert) {
   return summary ? `Học bổng mới khớp '${summary}'` : 'Học bổng mới khớp theo dõi của bạn';
 }
 
+// Mức 2 (hồ sơ) và 3 (thói quen) do hệ thống tự đoán: có lý do và nút "Không quan tâm"; mức 1 người dùng tự đặt bộ lọc
+const GUESSED_TEXT = {
+  [MATCH_LEVEL.profile]: 'Học bổng mới hợp với hồ sơ của bạn',
+  [MATCH_LEVEL.interest]: 'Có thể bạn quan tâm',
+};
+
 function getNewMatchView({ scholarship, alert, match_level: matchLevel, match_reasons: matchReasons }) {
   const { hasDeadline } = getDeadlineLabel(scholarship.deadline);
   const deadlineText = hasDeadline ? `hạn ${formatDate(scholarship.deadline)}` : 'chưa công bố hạn nộp';
-  const isProfileMatch = matchLevel === MATCH_LEVEL.profile;
+  const guessedText = GUESSED_TEXT[matchLevel];
 
   return {
     tone: 'brand',
     to: scholarshipPath(scholarship),
     strong: '',
-    text: isProfileMatch ? 'Học bổng mới hợp với hồ sơ của bạn' : getNewMatchText(alert),
+    text: guessedText ?? getNewMatchText(alert),
     note: `${scholarship.title} · ${deadlineText}`,
-    reasons: isProfileMatch ? normalizeReasons(matchReasons) : [],
+    reasons: guessedText ? normalizeReasons(matchReasons) : [],
+    dismissible: Boolean(guessedText),
   };
 }
 
@@ -45,10 +52,11 @@ function getDeadlineView({ scholarship, application_id: applicationId, days_left
     text: notificationDesc,
     note: `${source} · hạn ${formatDate(scholarship.deadline)}`,
     reasons: [],
+    dismissible: false,
   };
 }
 
-/** Nội dung một dòng trên chuông theo loại thông báo (nhắc hạn, khớp bộ lọc mức 1, hợp hồ sơ mức 2). */
+/** Nội dung một dòng trên chuông theo loại thông báo (nhắc hạn, khớp bộ lọc mức 1, hợp hồ sơ mức 2, thói quen mức 3). */
 export function getNotificationView(item) {
   return item.type === NOTIFICATION_TYPE.newMatch ? getNewMatchView(item) : getDeadlineView(item);
 }

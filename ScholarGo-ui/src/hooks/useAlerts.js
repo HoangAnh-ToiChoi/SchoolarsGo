@@ -3,10 +3,14 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
+import { useProfile } from '~/hooks/useProfile';
 import { alertService } from '~/services/alert.service';
 import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
 import { ROUTES } from '~/utils/routes';
-import { toQueryString } from '~/utils/scholarshipFilter';
+import { summarizeFilters, toQueryString } from '~/utils/scholarshipFilter';
+import { ALERT_MAX_PER_USER } from '~/utils/constants';
+
+const PROFILE_KEY = ['profile'];
 import { toPayload } from '~/utils/apiPayload';
 import { buildLoginUrl } from '~/utils/session';
 
@@ -30,9 +34,14 @@ export function useFollowFilters() {
 
   const create = useMutation({
     mutationFn: (filters) => alertService.create(filters),
-    onSuccess: () => {
+    onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: KEY });
-      toast.success('Đã theo dõi. Có học bổng mới khớp, chuông sẽ báo bạn.');
+      // Đã đủ giới hạn thì backend xóa theo dõi cũ nhất để nhường chỗ: nói rõ bộ lọc nào bị thay
+      const replaced = toPayload(response)?.replaced ?? [];
+      if (replaced.length === 0) return toast.success('Đã theo dõi. Có học bổng mới khớp, chuông sẽ báo bạn.');
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      const names = replaced.map((alert) => summarizeFilters(alert.filters)).join('; ');
+      return toast.success(`Đã theo dõi. Đã đủ giới hạn nên bộ lọc cũ nhất (${names}) đã được xóa.`);
     },
     onError: (error) => toast.error(error.message || 'Không theo dõi được, vui lòng thử lại'),
   });
@@ -69,5 +78,27 @@ export function useDeleteAlert() {
     },
     onError: (error) => toast.error(error.message || 'Xóa theo dõi thất bại'),
     onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+/** Số bộ lọc theo dõi tối đa người dùng đã chọn (1 / 3 / 5), chưa chọn = 5. Đọc từ GET /profile. */
+export function useAlertLimit() {
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const { data: profile } = useProfile({ enabled: isAuthenticated });
+  return profile?.alert_limit ?? ALERT_MAX_PER_USER;
+}
+
+// Hạ giới hạn: backend xóa ngay bộ lọc cũ nhất cho vừa, báo lại bao nhiêu bộ lọc đã xóa
+export function useSetAlertLimit() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (limit) => alertService.setLimit(limit).then(toPayload),
+    onSuccess: ({ limit, removed }) => {
+      const suffix = removed.length > 0 ? `, đã xóa ${removed.length} bộ lọc cũ nhất` : '';
+      toast.success(`Theo dõi tối đa ${limit} bộ lọc${suffix}.`);
+      if (removed.length > 0) queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+    onError: (error) => toast.error(error.message || 'Không đổi được giới hạn theo dõi'),
+    onSettled: () => Promise.all([KEY, PROFILE_KEY].map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
   });
 }

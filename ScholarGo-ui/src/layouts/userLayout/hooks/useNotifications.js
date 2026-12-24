@@ -54,9 +54,26 @@ export function useNotifications() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
   });
 
-  const markRead = useMutation({
-    mutationFn: (id) => notificationService.markRead(id),
+  // Bấm vào thông báo: server đánh dấu đã đọc + ghi lượt mở (admin xem tỉ lệ mở từng mức)
+  const open = useMutation({
+    mutationFn: (id) => notificationService.open(id),
     ...optimistic((n, id) => n.id === id),
+  });
+  // "Không quan tâm": gỡ khỏi chuông ngay, lỗi thì trả lại
+  const dismiss = useMutation({
+    mutationFn: (id) => notificationService.dismiss(id),
+    onMutate: async function onMutate(id) {
+      await queryClient.cancelQueries({ queryKey: KEY });
+      const previous = queryClient.getQueryData(KEY);
+      queryClient.setQueryData(KEY, (old) => {
+        if (!old) return old;
+        const items = old.items.filter((n) => n.id !== id);
+        return { items, meta: { ...old.meta, unread: items.filter((n) => !n.read_at).length } };
+      });
+      return { previous };
+    },
+    onError: (_err, _id, context) => queryClient.setQueryData(KEY, context?.previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
   });
   const markAllRead = useMutation({
     mutationFn: () => notificationService.markAllRead(),
@@ -72,11 +89,9 @@ export function useNotifications() {
     isError: query.isError,
     fetchStatus: query.fetchStatus,
     refetch: query.refetch,
-    markRead: (id) => {
-      const current = items.find((n) => n.id === id);
-      if (current?.read_at) return;
-      markRead.mutate(id);
-    },
+    // Mở lần nào cũng ghi (đọc rồi vẫn tính lượt mở), server chỉ giữ lần mở đầu tiên
+    open: (id) => open.mutate(id),
+    dismiss: (id) => dismiss.mutate(id),
     markAllRead: () => markAllRead.mutate(),
   };
 }
