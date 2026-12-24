@@ -2446,5 +2446,37 @@
   "trangThai": "Đã đo",
   "nhanXet": "Lưới đỡ không đổi kết quả nào trên bộ dev, nên ích lợi của nó mới chỉ được chứng minh bằng test với tên tự đặt và phần giả lập này; chưa có số đo trên câu trả lời thật. Bộ dev không có câu nối tiếp nào bị viết lại mất tên, còn bộ test có 1 câu theo lượt rà tay",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 18:31",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Chủ dự án trả lời báo cáo 16:00: nâng hạn mức Groq sau khi kiểm thử và bảo vệ đồ án, các mục còn lại đều duyệt",
+  "lyDo": "Báo cáo 16:00 xin hai việc: cho chi khoảng 0,2 USD Groq để đo nhánh sửa trên 50 câu dev, và trả lời mốc \"sau tháng M\" có tính cả tháng M hay không",
+  "truoc": "Chờ chủ dự án; sổ Groq ghi khoảng 7,7 trên trần 8 USD; cách hiểu \"sau tháng M\" tính cả tháng M là tạm thời",
+  "sau": "Luồng đo hiểu và đã báo lại chủ dự án kèm cách đổi ý: không chạy lượt đo nào trên Groq cho tới khi hạn mức được nâng; cách hiểu \"sau tháng M\" tính cả tháng M được giữ",
+  "soMau": "—",
+  "duLieu": "—",
+  "thamSo": "Trần Groq giữ 8 USD",
+  "commit": "—",
+  "file": "docs/evidence/minutes.json",
+  "trangThai": "Đã quyết định",
+  "nhanXet": "Phần hạn mức còn lại (khoảng 0,3 USD theo sổ, một phần là ước tính) cũng là phần chatbot đang chạy dùng trong buổi kiểm thử và bảo vệ. Chưa có số: câu trả lời của nhánh sửa trên 50 câu dev, tiêu chí 8, độ trễ khi máy rảnh. Cổng 8002 vẫn chạy bản v1",
+  "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 18:38",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Kiểm mọi tài liệu nhánh SQL trả về trong bộ test có ghi được ra JSON như bước đo làm (không gọi model)",
+  "lyDo": "Lệnh eval của nhánh sửa từng dừng vì một trường ngày không ghi được ra JSON; bộ dev không có câu danh sách theo mức tiền hay đã hết hạn nên lượt đo lại trên dev không chạm tới các kiểu danh sách mới",
+  "truoc": "Chỉ một test (test_list_questions) kiểm việc ghi JSON, cho danh sách có mốc ngày",
+  "sau": "340 test có Postgres chạy kèm bước kiểm tạm: 100 lần gọi nhánh SQL, 163 tài liệu (119 có tổng số của danh sách, 6 có mốc ngày) đều ghi được ra JSON; 340 test đạt",
+  "soMau": "340 test, 100 lần gọi run_tool, 163 tài liệu",
+  "duLieu": "Dữ liệu thử của bộ test (tên học bổng tự đặt), Postgres thử trên máy chủ cloud",
+  "thamSo": "Bước kiểm tạm bọc run_tool rồi gọi json.dumps trên model_dump() của từng tài liệu; không commit",
+  "commit": "98cf4f9 (bản code được kiểm; lượt kiểm không sinh commit code)",
+  "file": "chatbot/chatbot/retrieval/sql_tools.py, chatbot/chatbot/evaluation/stages.py",
+  "trangThai": "Đã đo",
+  "nhanXet": "Không thấy trường nào khác gây lỗi ghi file. Lệnh eval trên máy Mac ở 98cf4f9 được chạy lại riêng",
+  "phase": "phan3Benchmark"
  }
 ]
