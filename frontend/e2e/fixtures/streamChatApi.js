@@ -2,7 +2,7 @@
 const CREATED = '2026-12-23T03:00:00.000Z';
 const CONSENT = { chat: true, shareQuestions: false, version: '2026-12-22', consentedAt: CREATED };
 
-function toMessage(id, role, content, extra = {}) {
+export function toMessage(id, role, content, extra = {}) {
   const mode = role === 'user' ? null : 'ai';
   return { id, client_message_id: null, role, content, sources: [], mode, incomplete: false, created_at: CREATED, ...extra };
 }
@@ -37,8 +37,27 @@ function interceptFetch() {
   };
 }
 
-/** `conversations` sửa được trong test (vd. thêm hội thoại vừa tạo); `consent` thay cho trạng thái đã đồng ý. */
-export async function installStreamChatApi(page, { conversations = [], consent = CONSENT } = {}) {
+/** Cổng giữ một response: trả từ `replyTo`, gọi `open()` khi muốn response về; `sent` xong khi response đã tới trang. */
+export function createGate() {
+  let open;
+  let markSent;
+  const hold = new Promise((resolve) => {
+    open = resolve;
+  });
+  const sent = new Promise((resolve) => {
+    markSent = resolve;
+  });
+  return { hold, open, sent, markSent };
+}
+
+/**
+ * `conversations` sửa được trong test (vd. thêm hội thoại vừa tạo); `consent` thay cho trạng thái đã đồng ý.
+ * `replyTo(id, index)` quyết định lần GET thứ `index` (từ 0) của hội thoại `id`: một cổng của `createGate()` giữ response tới khi cổng mở, nội
+ * dung là bản đọc lúc request tới (như server đọc DB trước khi lượt mới được lưu); thêm `status` thì trả mã lỗi đó. Không trả gì thì trả lời ngay như cũ.
+ * Trả về `{ conversationGets }`: id hội thoại của từng lần GET, theo thứ tự request tới.
+ */
+export async function installStreamChatApi(page, { conversations = [], consent = CONSENT, replyTo = () => null } = {}) {
+  const conversationGets = [];
   await page.addInitScript(interceptFetch);
   await page.route('**/api/chatAi/**', async function handleChatRoute(route) {
     const { pathname } = new URL(route.request().url());
@@ -48,8 +67,17 @@ export async function installStreamChatApi(page, { conversations = [], consent =
     if (pathname.endsWith('/status')) return json({ online: true, queueLength: 0, consent });
     if (pathname.endsWith('/conversations')) return json(conversations.map((item) => ({ ...item, messages: undefined })));
     const found = conversations.find((item) => pathname.endsWith(`/${item.id}`));
-    return found ? json(found) : json(null, 404);
+    if (!found || route.request().method() !== 'GET') return found ? json(found) : json(null, 404);
+
+    const index = conversationGets.filter((id) => id === found.id).length;
+    conversationGets.push(found.id);
+    const reply = replyTo(found.id, index) ?? {};
+    const readAtArrival = structuredClone(found);
+    if (reply.hold) await reply.hold;
+    await (reply.status ? json(null, reply.status) : json(readAtArrival));
+    reply.markSent?.();
   });
+  return { conversationGets };
 }
 
 /** Gửi câu hỏi, chờ tới khi lượt thứ `index` (từ 0) mở luồng. */

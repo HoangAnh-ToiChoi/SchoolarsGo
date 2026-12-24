@@ -29,12 +29,28 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  function finish(question, clientMessageId, draft) {
+  /**
+   * Hội thoại đang mở mà cache chưa đủ lịch sử (chưa tải xong, đang tải lại, hoặc lần tải trước hỏng): request chưa về đã đọc DB
+   * trước khi lượt này được lưu, lúc về sẽ đè mất hai tin vừa ghi. Bỏ request đó, ghi lượt vào cache để thứ đang hiện không biến
+   * mất, rồi tải lại ở nền. Bản tải lại thiếu lượt này thì nối lại; tải lại hỏng thì cache vẫn giữ lượt và lượt sau tải lại lần nữa.
+   */
+  async function finish(question, clientMessageId, draft, signal) {
     const id = draft.done.conversationId ?? conversationId;
-    queryClient.setQueryData(CHAT_QUERY_KEYS.conversation(id), (previous) =>
-      appendTurnMessages(previous, { conversationId: id, scholarshipId, question, clientMessageId, draft, now: new Date() })
-    );
+    const queryKey = CHAT_QUERY_KEYS.conversation(id);
+    const state = queryClient.getQueryState(queryKey);
+    const isPartial = id === conversationId && (!state?.data || state.fetchStatus !== 'idle' || state.isInvalidated);
+    const saved = { conversationId: id, scholarshipId, question, clientMessageId, draft, now: new Date() };
+    const conversations = queryClient.getQueryData(CHAT_QUERY_KEYS.conversations);
+
+    if (isPartial) await queryClient.cancelQueries({ queryKey });
+    queryClient.setQueryData(queryKey, (previous) => appendTurnMessages(previous, { ...saved, conversations }));
+    if (isPartial) {
+      const reload = queryClient.invalidateQueries({ queryKey });
+      reload.then(() => queryClient.setQueryData(queryKey, (reloaded) => reloaded && appendTurnMessages(reloaded, saved)));
+    }
     queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversations });
+    // Lượt bị hủy trong lúc chờ (đổi hội thoại, rời trang): cache vẫn được ghi, còn lượt và lỗi đang hiện là của nơi khác
+    if (signal.aborted) return;
     setTurn(null);
     if (draft.error) setFailure({ question, clientMessageId, message: draft.error.message || STREAM_BROKEN_MESSAGE });
     if (id && id !== conversationId) {
@@ -78,7 +94,7 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
       fail(question, clientMessageId, draft, draft.error?.message || STREAM_BROKEN_MESSAGE);
       return;
     }
-    finish(question, clientMessageId, draft);
+    await finish(question, clientMessageId, draft, controller.signal);
   }
 
   return {

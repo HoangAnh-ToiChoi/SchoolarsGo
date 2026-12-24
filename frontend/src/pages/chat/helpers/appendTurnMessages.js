@@ -7,10 +7,13 @@ const LONE_HIGH_SURROGATE = /[\uD800-\uDBFF]$/;
 
 /**
  * Ghi lượt vừa xong (câu hỏi + câu trả lời đã lưu ở server) vào cache hội thoại, không phải tải lại.
- * `previous` là dữ liệu cũ của query hội thoại (undefined khi vừa tạo hội thoại mới).
+ * `previous` là dữ liệu cũ của query hội thoại. Chưa có (hội thoại vừa tạo, hoặc hội thoại cũ chưa tải xong lịch sử) thì dựng vỏ:
+ * tên và học bổng lấy từ dòng cùng id trong danh sách `conversations`, không có dòng đó thì tên tạm là câu hỏi.
  * Bấm "Thử lại" (cùng `clientMessageId`): server không lưu lại câu hỏi nên cache cũng không thêm bản trùng.
+ * Câu trả lời đã nằm trong `previous` (bản tải lại từ server đã gồm lượt này) thì trả `undefined`: `setQueryData` nhận
+ * `undefined` sẽ giữ nguyên cache, kể cả cờ lỗi và cờ cần tải lại của query.
  */
-export function appendTurnMessages(previous, { conversationId, scholarshipId, question, clientMessageId, draft, now }) {
+export function appendTurnMessages(previous, { conversationId, scholarshipId, question, clientMessageId, draft, now, conversations }) {
   const createdAt = now.toISOString();
   const userId = clientMessageId ? getLocalQuestionId(clientMessageId) : `local-${draft.done?.messageId ?? now.getTime()}`;
   const userMessage = {
@@ -32,15 +35,17 @@ export function appendTurnMessages(previous, { conversationId, scholarshipId, qu
     incomplete: Boolean(draft.error),
     created_at: createdAt,
   };
-  const base = previous ?? {
+  const messages = previous?.messages ?? [];
+  if (messages.some((message) => message.id === assistantMessage.id)) return undefined;
+
+  const listed = conversations?.find((item) => item.id === conversationId);
+  const base = previous ?? listed ?? {
     id: conversationId,
     title: question.slice(0, CHAT_TITLE_MAX).replace(LONE_HIGH_SURROGATE, ''),
     scholarship_id: scholarshipId ?? null,
     created_at: createdAt,
     updated_at: createdAt,
   };
-
-  const messages = previous?.messages ?? [];
   const asked = hasQuestion(messages, clientMessageId);
   return { ...base, messages: [...messages, ...(asked ? [] : [userMessage]), assistantMessage] };
 }
