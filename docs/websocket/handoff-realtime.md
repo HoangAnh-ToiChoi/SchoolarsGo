@@ -17,7 +17,7 @@ Ngày: 2026-11-25. Repo: `d:\WorkSpace\SchoolarsGo-main` (nhánh `dev`, remote H
 
 
 ## Phiên "grilling" về Realtime (đang dở, chưa chốt)
-Hiện trạng thật: FE nối Supabase Realtime chỉ bằng anon key (`ScholarGo-ui/src/utils/realtime.js`), nghe kênh `user:<users.realtime_topic>` (UUID do Postgres sinh, `ScholarGo-api/src/services/notification.service.js` `getChannel`). Tín hiệu rỗng, FE nhận xong gọi lại API bằng JWT của BE. Supabase không biết user là ai. Kênh `scholarships` public. Xem `ScholarGo-api/scripts/migrations/010_realtimeSignals.sql`.
+Hiện trạng thật: FE nối Supabase Realtime chỉ bằng anon key (`ScholarGo-ui/src/utils/realtime.js`), nghe kênh `user:<users.realtime_topic>` (UUID do Postgres sinh, `ScholarGo-api/src/services/notification/notification.service.js` `getChannel`). Tín hiệu rỗng, FE nhận xong gọi lại API bằng JWT của BE. Supabase không biết user là ai. Kênh `scholarships` public. Xem `ScholarGo-api/scripts/migrations/010_realtimeSignals.sql`.
 
 Sếp muốn đổi: BE ký token Supabase rồi FE dùng token đó cho websocket (kênh private + RLS trên `realtime.messages`, trigger đổi `realtime.send(..., true)`, cần `SUPABASE_JWT_SECRET`, migration 011, FE `setAuth` và xin token mới khi hết hạn). Rủi ro cần kiểm: dự án Supabase có thể đã dùng signing key bất đối xứng, khi đó BE không tự ký HS256.
 

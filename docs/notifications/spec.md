@@ -1,185 +1,120 @@
-# Spec — Notification Pipeline
+# Spec: thông báo
 
-Bản đọc nhanh cho người: [`overview.md`](overview.md). File này là hợp đồng kỹ thuật để code và review. Code lệch spec thì sửa spec cùng PR.
+Bản đọc nhanh: [`overview.md`](overview.md). Code lệch file này thì sửa file này cùng lúc với code.
 
-## 1. Mục tiêu và phạm vi
+## 1. Lịch chạy
 
-- Gom 4 nguồn thông báo (nhắc hạn, mức 1 bộ lọc, mức 2 hồ sơ, mức 3 thói quen) vào **một luồng**: sự kiện → matcher → gộp (ưu tiên, chống trùng, ngân sách) → `notifications` → giao theo kênh → `email_outbox` → worker gửi.
-- Người dùng chọn kênh cho từng loại (`notification_preferences`).
-- Mọi mail đi qua hàng đợi có thử lại (outbox pattern).
-- Admin mô phỏng bằng **sự kiện giả trên code thật**; gỡ `demoJob.service` (bốc ngẫu nhiên) và mẫu mail demo.
-- Không đổi: realtime chuông (trigger migration 010), luật mức 1 (`alertMatch`), luật điều kiện cứng (`eligibility.service`), dịch vụ AI xếp hạng (`rankClient`).
+Tất cả nằm trong `src/jobs/notificationJobs.js`, giờ Việt Nam.
 
-## 2. Dữ liệu (migration `033_notificationPipeline.sql`, chạy lại nhiều lần không lỗi)
-
-### 2.1 `notification_preferences` (mới)
-
-| Cột | Kiểu | Ràng buộc | Ghi chú |
-|---|---|---|---|
-| user_id | uuid | PK, FK users ON DELETE CASCADE | |
-| deadline | varchar(10) | NOT NULL DEFAULT 'instant', CHECK kênh | Nhắc hạn |
-| filter | varchar(10) | NOT NULL DEFAULT 'digest' | Mức 1 |
-| profile | varchar(10) | NOT NULL DEFAULT 'off' | Mức 2 (cần thêm `profiles.ai_consent`) |
-| interest | varchar(10) | NOT NULL DEFAULT 'digest' | Mức 3 |
-| updated_at | timestamptz | DEFAULT now() | |
-
-- Kênh: `instant` (chuông + mail ngay) · `digest` (chuông + mail tóm tắt thứ Hai) · `bell` (chỉ chuông) · `off` (không tạo thông báo).
-- Không có dòng = dùng mặc định trong `constants/notificationPreference.js` (trùng DEFAULT của bảng).
-- Backfill từ cột cũ rồi **xóa** `profiles.match_alerts`, `profiles.email_digest` (và index `idx_profiles_match_alerts`):
-  - `profile = match_alerts ? (email_digest ? 'digest' : 'bell') : 'off'`
-  - `filter = interest = email_digest ? 'digest' : 'bell'`
-- RLS bật, không policy (chỉ backend service role).
-
-### 2.2 `notifications` (sửa)
-
-- `match_level` CHECK mở thành `IN (1, 2, 3)`; 3 = thói quen (mức 3).
-- Thêm `opened_at timestamptz` (bấm mở từ chuông/mail) và `dismissed_at timestamptz` ("Không quan tâm").
-- `match_reasons` dùng cho mức 2 và 3; `match_score` cho mức 2 và 3.
-- Index mới: `(user_id, dismissed_at) WHERE dismissed_at IS NOT NULL` (đọc tín hiệu âm).
-
-### 2.3 `email_outbox` (mới)
-
-| Cột | Kiểu | Ghi chú |
+| Cron | Việc | Gọi |
 |---|---|---|
-| id | uuid PK | |
-| user_id | uuid FK users ON DELETE CASCADE | |
-| kind | varchar(10) CHECK in ('instant','digest') | |
-| to_email, subject | text NOT NULL | |
-| html, body_text | text NOT NULL | |
-| headers | jsonb | List-Unsubscribe… |
-| dedupe_key | text UNIQUE NOT NULL | Chống xếp trùng |
-| status | varchar(10) DEFAULT 'pending', CHECK in ('pending','sending','sent','failed') | |
-| attempts | smallint DEFAULT 0 | |
-| next_attempt_at | timestamptz DEFAULT now() | |
-| locked_at, sent_at | timestamptz | |
-| last_error | text | |
-| created_at | timestamptz DEFAULT now() | |
+| `0 2 * * *` | Kiểm tra nhắc hạn, xếp mail hẹn gửi 8:00 cùng ngày (`DEADLINE_MAIL_TIME`) | `deadlineReminderService.run({ sendAt })` |
+| `0 8 * * 0` | Báo học bổng mới (mức 1 + 2), xong rồi mời quay lại | `newScholarshipService.run()` → `comebackService.run()` |
+| `0 8 * * 1-6` | Mời quay lại (mức 3) | `comebackService.run()` |
+| `* * * * *` | Gửi hàng đợi mail | `mailService.sendQueued()` |
 
-- Index: `(next_attempt_at) WHERE status IN ('pending','sending')`, `(created_at DESC)`.
-- Hàm `claim_email_outbox(p_limit int)` (SECURITY DEFINER, chỉ service role được EXECUTE): `UPDATE … SET status='sending', attempts=attempts+1, locked_at=now()` cho các dòng `status='pending' AND next_attempt_at<=now()` **hoặc** `status='sending' AND locked_at < now() - 10 phút` (worker chết giữa chừng), chọn bằng `FOR UPDATE SKIP LOCKED`, `RETURNING *`.
+Kéo học bổng (Chủ nhật 2:00, tăng dần mỗi 2 giờ, nút admin) **không** tạo thông báo. Học bổng mới giữ `alerts_checked_at = NULL` tới lượt Chủ nhật 8:00.
 
-## 3. Hằng số
+## 2. Tổ chức file
 
-| Hằng | Giá trị | File |
+```
+ScholarGo-api/src/
+  jobs/notificationJobs.js            mọi lịch của thông báo
+  controllers/notification/           notification · unsubscribe
+  services/notification/
+    newScholarship.service.js         luồng Chủ nhật: gọi mức 1, mức 2, cắt trần tuần, ghi chuông, xếp mail
+    filterMatch.service.js            mức 1: tìm người có bộ lọc khớp
+    profileMatch.service.js           mức 2: luật cứng rồi AI chấm
+    deadlineReminder.service.js       luồng nhắc hạn
+    comeback.service.js               luồng mời quay lại (mức 3)
+    mail.service.js                   xếp mail vào hàng đợi, gửi hàng đợi
+    preference.service.js             kênh người dùng chọn, link hủy
+    notification.service.js           chuông: đọc, đánh dấu, mở, "Không quan tâm"
+    simulation.service.js             nút mô phỏng của admin
+  models/notification/                notification · match · comeback · mail · preference
+  validations/notification/           notification.validation
+  constants/                          để phẳng: notification · notificationPreference · notificationMatching · notificationMail · notificationSimulation
+  utils/notification/                 mailContent · mailLayout · reason · unsubscribeToken · unsubscribePage
+```
+
+Bộ lọc theo dõi (`alert.*`), xét điều kiện (`eligibility.service`), gọi AI (`rankClient`), điểm "Dành cho bạn" (`forYou*.service`) là tính năng riêng, thông báo chỉ gọi lại.
+
+## 3. Dữ liệu
+
+Bảng tạo ở migration 033, sửa ở `034_weeklyNotifications.sql`. Cột đầy đủ: `docs/database.md`.
+
+- **`notification_preferences`**: `deadline`, `filter`, `profile`, `interest`, mỗi cột `instant` (mail + chuông) · `bell` (chỉ chuông) · `off` (không tạo). Không có dòng thì dùng `DEFAULT_PREFERENCES`: `profile` là `off`, còn lại `instant`.
+- **`notifications`**: `type` = `deadline` / `new_match`; `match_level` 1 bộ lọc, 2 hồ sơ, 3 mời quay lại; `mailed_at` = đã xếp mail (NULL = chưa); `opened_at`, `dismissed_at`.
+- **`email_outbox`**: hàng đợi mail; `kind` = `deadline` / `new_match` / `comeback`.
+
+Migration 034 chuyển kênh `digest` cũ thành `instant`, đổi `digest_sent_at` thành `mailed_at` và coi thông báo cũ là đã gửi mail để không gửi dồn. **Chạy 034 ngay trước khi deploy code này**: code đọc cột `mailed_at`.
+
+## 4. Hằng số
+
+| Hằng | Giá trị | File trong `constants/` |
 |---|---|---|
-| `NOTIFICATION_CHANNEL` | instant / digest / bell / off | `constants/notificationPreference.js` |
-| `NOTIFICATION_KIND` | deadline / filter / profile / interest | nt |
-| `DEFAULT_PREFERENCES` | deadline instant, filter digest, profile off, interest digest | nt |
-| `NOTIFY_WEEKLY_BUDGET` | 10 (mọi `new_match` một người một tuần, tính từ 0h thứ Hai giờ VN) | `constants/notificationPipeline.js` |
-| `MATCH_LEVEL.INTEREST` | 3 | `constants/profileMatch.js` |
-| `INTEREST_WEEKLY_LIMIT` | 3 | `constants/interestMatch.js` |
-| `INTEREST_MIN_SCORE` | 0.6 | nt |
-| `INTEREST_MIN_POINTS` | 10 (tổng điểm hành vi dương) | nt |
-| `INTEREST_MAX_USERS` | 200 người mỗi lượt | nt |
-| `FOR_YOU_ACTION_POINTS.dismiss` | −3 | `constants/forYou.js` |
-| `FOR_YOU_HALF_LIFE_DAYS` | 7 | nt |
-| `OUTBOX_BATCH` | 20 | `constants/emailOutbox.js` |
-| `OUTBOX_MAX_ATTEMPTS` | 5 | nt |
-| `OUTBOX_BACKOFF_MINUTES` | [1, 5, 30, 120] | nt |
+| `REMIND_DAYS` (`utils/deadline.js`) | 1, 7 ngày | – |
+| `NOTIFY_WEEKLY_BUDGET` | 10 thông báo mức 1 + 2 mỗi người mỗi tuần (từ 0h thứ Hai) | `notificationMatching.js` |
+| `PROFILE_MATCH_THRESHOLD` | 0.35, điểm xếp hạng tạm, không phải phần trăm | nt |
+| `PROFILE_MATCH_WEEKLY_LIMIT` | 5 mỗi người mỗi tuần | nt |
+| `COMEBACK_AFTER_DAYS` / `COMEBACK_GAP_DAYS` | vắng 3 ngày / cách nhau ít nhất 7 ngày | nt |
+| `COMEBACK_MAX_SCHOLARSHIPS` | 3 mỗi mail | nt |
+| `COMEBACK_MIN_SCORE` / `COMEBACK_MIN_POINTS` | 0.6 / 10 điểm hành vi | nt |
+| `OUTBOX_MAX_ATTEMPTS`, `OUTBOX_BACKOFF_MINUTES` | 5 lần, chờ 1 / 5 / 30 / 120 phút | `notificationMail.js` |
 
-## 4. Luồng backend
+## 5. Ba luồng
 
-### 4.1 Học bổng mới — `notificationPipeline.service.runNewScholarships({ now, userId?, scholarships?, simulate? })`
+### 5.1 Học bổng mới: `NewScholarshipService`
 
-1. `scholarships` = truyền vào (mô phỏng) hoặc `alertMatchModel.findUncheckedByRank()`; rỗng → `{ checked: 0 }`.
-2. Ba matcher trả **ứng viên** `{ user_id, scholarship_id, match_level, …lý do }`, không tự ghi DB:
-   - `alertMatchService.collect(scholarships, now, { userId, ignoreEnabledAt })` — luật cũ (bộ lọc, 10/bộ lọc/tuần, theo dõi tạo trước học bổng).
-   - `profileMatchService.collect(ids, now, { userId, taken })` — `eligibility` loại trượt + `rankClient` chấm, ngưỡng `PROFILE_MATCH_THRESHOLD`, 5/tuần. Người được xét: `notification_preferences.profile != 'off'` **và** `profiles.ai_consent`.
-   - `interestMatchService.collect(scholarships, now, { userId, taken })` — mục 4.2.
-3. Gộp `#merge`: theo thứ tự mức 1 > 2 > 3, mỗi cặp người–học bổng giữ một dòng; bỏ cặp đã báo trước đó; bỏ kênh `off`; cắt theo `NOTIFY_WEEKLY_BUDGET − đã dùng tuần này`.
-4. Ghi `notifications` (upsert ignoreDuplicates, `.select()` trả **chỉ dòng mới**).
-5. `notificationDelivery.dispatch(inserted, now)`.
-6. Không phải mô phỏng → đánh dấu `alerts_checked_at` (như cũ). Mức 2/3 lỗi chỉ bỏ mức đó, không hỏng lượt (giữ hành vi cũ).
+1. `run()` lấy học bổng đang mở có `alerts_checked_at IS NULL`. Không có thì dừng.
+2. `notify()` đọc lịch sử: cặp người–học bổng đã báo, số thông báo mỗi người tuần này.
+3. Mức 1, `filterMatchService.find()`: khớp mọi tiêu chí (`utils/scholarship/scholarshipFilter.js`), học bổng thêm sau `enabled_at` của bộ lọc. Nhiều bộ lọc cùng khớp thì ghi theo bộ lọc tạo trước. Bỏ cặp đã báo và người tắt kênh `filter`.
+4. Mức 2, `profileMatchService.find()`: chỉ người bật kênh `profile` và có `ai_consent`; bỏ cặp vừa báo ở mức 1.
+   - Cửa 1: `eligibilityService.evaluate()` trả `ineligible` (chắc chắn trượt) thì loại; `unknown` đi tiếp.
+   - Cửa 2: `rankClient.rank()`, giữ điểm ≥ ngưỡng, tối đa phần còn lại của 5 mỗi tuần.
+   - AI lỗi: dừng mức 2, giữ dòng đã chấm xong, trả `aiFailed: true`. Mức 1 không bị ảnh hưởng.
+5. Cắt theo trần 10 mỗi tuần, mức 1 đứng trước.
+6. Ghi `notifications` (trùng thì DB bỏ qua), xếp **một** mail mỗi người, rồi mới đánh dấu `alerts_checked_at`. Sập giữa chừng thì lượt sau xét lại, không báo trùng.
 
-### 4.2 Mức 3 — `interestMatch.service`
+### 5.2 Nhắc hạn: `DeadlineReminderService`
 
-- Người được xét: `interest != 'off'`, có hành vi 30 ngày (xem / lưu / nộp đơn / tìm), tối đa `INTEREST_MAX_USERS`.
-- Mỗi người: `forYouService.buildUserContext(userId, now)` (tách từ `getForYou`, dùng chung) → `interests.totalPoints < INTEREST_MIN_POINTS` thì bỏ.
-- Ứng viên: học bổng mới không trượt `eligibility`, chưa lưu / chưa có đơn, chưa báo.
-- Điểm `forYouScoreService.score(context, scholarship)`; giữ điểm ≥ `INTEREST_MIN_SCORE`, xếp giảm dần, lấy `INTEREST_WEEKLY_LIMIT − đã dùng`.
-- Dòng: `match_level 3, match_score, match_reasons [reason]`.
+- `#findDue()` tính lại từ trạng thái hiện tại: học bổng đã lưu, đơn nháp, còn 0–7 ngày. Có đơn đã nộp thì thôi nhắc. Còn 2–7 ngày thuộc mốc 7, còn 0–1 ngày thuộc mốc 1.
+- Ghi chuông và gửi mail tách rời. `refreshForUser()` (lúc lưu / tạo đơn) và `listForUser()` (mở chuông) chỉ ghi chuông. `run()` gửi mail cho mọi mốc hiện tại có `mailed_at IS NULL`. Vì vậy mở chuông trước giờ job chạy không làm mất mail.
+- Mail xếp lúc 2:00, gửi lúc 8:00: nộp đơn hay bỏ lưu trong khoảng này thì mail đã xếp vẫn gửi.
+- Còn 1 ngày thì chỉ gửi mốc 1, không gửi bù mốc 7. Dời hạn thì nhắc lại theo hạn mới (`deadline_day`).
 
-### 4.3 Thay đổi bộ chấm điểm "Dành cho bạn" (ảnh hưởng cả trang Khám phá)
+### 5.3 Mời quay lại: `ComebackService`
 
-- **Phai theo thời gian**: điểm tín hiệu × `0.5^(tuổi ngày / FOR_YOU_HALF_LIFE_DAYS)` (xem dùng `viewed_on`, tìm `searched_on`, lưu/đơn `created_at`).
-- **Tín hiệu âm**: thông báo `dismissed_at` trong 30 ngày → `{ points: −3, scholarship }`.
-- `buildInterests`: `totalPoints` chỉ cộng điểm dương; độ tập trung (`#concentration`) chỉ tính giá trị dương; share âm được phép (kéo điểm xuống), điểm cuối kẹp `[0, 1]`.
+- Người được xét: `max(user_sessions.last_used_at)` cách đây ≥ 3 ngày (tính cả phiên đã thu hồi), tài khoản còn hoạt động, chưa nhận mức 3 nào kể từ lần vào cuối và trong 7 ngày qua. Vừa vắng gần nhất đứng trước, tối đa 200 người mỗi lượt.
+- Phiên hết hạn bị job 3:00 xóa, nên người vắng quá 7 ngày không còn dữ liệu để xét. Họ đã được xét mỗi ngày từ ngày thứ 3 tới ngày thứ 7.
+- Chấm mọi học bổng đang mở bằng `forYouScoreService.score()`; bỏ học bổng đã báo, đã lưu, đã có đơn, chắc chắn trượt điều kiện.
+- Không đủ 10 điểm hành vi, hoặc không học bổng nào ≥ 0.6: không ghi, không gửi. Hôm sau xét lại.
+- Mức 3 không tính vào trần 10 mỗi tuần, vì đã có giới hạn riêng.
 
-### 4.4 Nhắc hạn
+## 6. Mail: `MailService`
 
-- `notificationJob` 7h sáng: `notificationService.generateDeadlineReminders({ now, userId? })` trả **dòng mới ghi** → bỏ người có `deadline = 'off'` trước khi ghi → `dispatch`.
-- Luật lý do giữ nguyên (đã lưu + đơn nháp; đơn đã nộp thì thôi; mốc 14/7/1).
+- `queue(kind, rows, now, { sendAt, resendKey })`: giữ dòng có kênh `instant`, gộp theo người thành một mail, ghi `email_outbox` với `dedupe_key`, đặt `mailed_at`. Có `sendAt` thì ghi vào `next_attempt_at`, worker tới giờ đó mới lấy ra gửi.
+- `sendQueued()`: RPC `claim_email_outbox` lấy mail đến hạn (`FOR UPDATE SKIP LOCKED`), gửi, lỗi thì hẹn lại. Chưa cấu hình mail thì giữ nguyên hàng đợi và trả `skipped: 'mail_off'`.
+- Mail `new_match` và `comeback` có link hủy `/api/notifications/unsubscribe` cùng header `List-Unsubscribe`. Link trong mail cũ (`/api/digest/unsubscribe`) vẫn chạy. Hủy = chuyển `filter`, `profile`, `interest` từ `instant` sang `bell`. Mail `deadline` không có link hủy.
 
-### 4.5 Giao theo kênh — `notificationDelivery.service.dispatch(rows, now)`
+## 7. API
 
-- Đọc `notification_preferences` + email của người trong `rows` (một truy vấn mỗi loại, không N+1).
-- Kênh của dòng: `deadline` cho `type='deadline'`, ngược lại theo `match_level` (1 filter, 2 profile, 3 interest).
-- `instant`: gom theo người → một mail (`utils/notificationMail.js`, có lý do từng dòng) → `emailOutbox.enqueue` với `dedupe_key = instant:<userId>:<id nhỏ nhất>:<số dòng>` → đặt `digest_sent_at = now` cho các dòng đó (mail tóm tắt không lặp lại).
-- `digest` / `bell`: không làm gì thêm (chuông đã có realtime).
+Chi tiết ở `docs/api.md`, mục Notifications. Mọi route của người dùng lọc theo `req.user.id`.
 
-### 4.6 Mail tóm tắt thứ Hai — `weeklyDigest.service`
-
-- Lấy `new_match` 7 ngày, `digest_sent_at IS NULL`, chỉ dòng mà kênh hiện tại của người = `digest`.
-- Gom 3 nhóm: Khớp theo dõi · Hợp hồ sơ · Có thể bạn quan tâm (≤ 10/nhóm), còn mở hạn.
-- `enqueue` (`dedupe_key = digest:<userId>:<ngày thứ Hai>`) rồi đặt `digest_sent_at`. Không gửi trực tiếp nữa (bỏ claim/release cũ).
-- Link hủy: đổi mọi kênh `digest` của người đó thành `bell`.
-- `sendPreview(userId, now)` (mô phỏng): giống trên cho một người, `dedupe_key = digestPreview:<userId>:<epoch ms>`, không đặt `digest_sent_at`.
-
-### 4.7 Hàng đợi — `emailOutbox.service`
-
-- `enqueue(mail)`: upsert ignoreDuplicates theo `dedupe_key`.
-- `processBatch({ limit })`: mail chưa cấu hình → trả `{ skipped: 'mail_off' }`, giữ nguyên hàng đợi. Ngược lại RPC `claim_email_outbox` → gửi song song tối đa `limit` → thành công `sent` + `sent_at`; lỗi → `attempts >= OUTBOX_MAX_ATTEMPTS` ? `failed` : `pending` + `next_attempt_at = now + OUTBOX_BACKOFF_MINUTES[attempts-1]`, ghi `last_error` (cắt 500 ký tự).
-- Job `emailOutboxJob`: `* * * * *` (mỗi phút), single-flight trong tiến trình.
-
-### 4.8 Mô phỏng (thay `demoJob.service`) — `simulation.service`
-
-Route sinh viên `POST /api/jobs/:job/run` (khóa `x-job-key`, body `{ userId }`), `:job`:
+Job gọi từ admin, `POST /api/jobs/<job>`, khóa `x-job-key`, body `{ userId }`:
 
 | job | Làm gì | Trả về |
 |---|---|---|
-| `simulateNewScholarships` | Lấy ≤ 50 học bổng **thật** đang mở mà người này chưa được báo, chạy `runNewScholarships({ userId, scholarships, simulate: true })` (bỏ điều kiện "theo dõi tạo trước học bổng"), rồi `processBatch` | số dòng mỗi mức, số mail xếp hàng |
-| `simulateDeadline` | Học bổng người này đã lưu / đơn nháp có hạn sắp tới gần nhất → `generateDeadlineReminders({ userId, now: hạn − 1 ngày })` → `dispatch` → `processBatch` | học bổng đã tua, số nhắc; không có học bổng đã lưu → `skipped: 'no_saved'` (không tự lưu hộ) |
-| `simulateDigest` | `weeklyDigest.sendPreview` → `processBatch` | số học bổng mỗi nhóm |
-| `flushOutbox` | `processBatch({ limit: 50 })` | đã gửi / lỗi / còn chờ |
+| `simulateSunday` | Tối đa 50 học bổng đang mở chưa báo người này, chạy `notify()`; không tính thông báo đã nhận trong tuần, mỗi lượt tối đa 10 | `candidates, filter, profile, mailed, cut, aiFailed, filterSkipped, profileSkipped, skipped` |
+| `simulateDeadline` | Học bổng đã lưu / đơn nháp có hạn gần nhất chưa gửi mail mốc 1 ngày, chạy `run()` tại ngày hạn − 1 | `created, mailed, deadline, simulatedDay, visibleInBell, skipped` |
+| `simulateComeback` | `comebackService.runForUser()`; không học bổng nào đạt 0.6 thì vẫn lấy 3 cái điểm cao nhất (`SIMULATION_COMEBACK_MIN_SCORE`) | `created, mailed, belowMinScore, skipped` |
+| `flushOutbox` | `sendQueued()` cho **mọi** mail đang chờ | `claimed, sent, retried, failed, skipped` |
 
-### 4.9 API sinh viên mới
+- Hết cái mới (đã báo mọi học bổng khớp bộ lọc, hoặc đã nhắc mọi hạn): `simulateSunday` và `simulateDeadline` gửi lại mail của học bổng đã báo, trả thêm `resent`; không ghi thông báo mới.
+- Ba mô phỏng chỉ ghi cho `userId`, không đánh dấu `alerts_checked_at`, và chỉ xếp mail vào hàng đợi.
+- `skipped`: `channel_off` · `no_alert` · `no_consent` · `ai_off` · `ai_error` · `budget` · `no_match` · `no_new` · `no_saved` · `already` · `few_points` · `mail_off`. Câu hiển thị ở `admin/fe/src/pages/notifications/constants`.
+- Mô phỏng nhắc hạn ghi thật mốc 1 ngày của học bổng đó, nên admin sẽ không được nhắc lại mốc này khi tới hạn thật.
 
-| Method | Path | Body / Trả về |
-|---|---|---|
-| GET | `/api/notifications/preferences` | `{ deadline, filter, profile, interest, ai_consent }` |
-| PUT | `/api/notifications/preferences` | Một phần `{ deadline?, filter?, profile?, interest? }` (enum kênh, `.strict()`) → bản đầy đủ. Bật `profile` khi chưa `ai_consent` → 409 `NOTIFICATION.AI_CONSENT_REQUIRED` |
-| POST | `/api/notifications/:id/open` | Đặt `opened_at` + `read_at` (nếu chưa) |
-| POST | `/api/notifications/:id/dismiss` | Chỉ `match_level` 2/3; đặt `dismissed_at` + `read_at`; trả 200 |
+## 8. Test
 
-`GET /api/notifications` trả thêm `match_level`, `match_reasons`, `match_score`, `opened_at`, `dismissed_at`. Mọi route lọc theo `req.user.id`.
-
-### 4.10 Admin (`admin/be`, đọc DB trực tiếp bằng `pg`)
-
-- `POST /api/jobs/:job/run` nhận 4 job ở 4.8 (thay `deadlineReminders`, `scholarshipAlerts`, `digestPreview`, `all`), ghi nhật ký `job_run`.
-- `GET /api/notifications/outbox?page&status&search` — danh sách `email_outbox` (không trả `html`).
-- `GET /api/notifications/stats` — 30 ngày: theo mức (1/2/3/nhắc hạn) `sent`, `opened`, `dismissed`; outbox theo `status`.
-
-## 5. Frontend
-
-### 5.1 Web sinh viên
-
-- **Hồ sơ → Cài đặt thông báo** (thay `notificationPreferences`): 4 dòng (Nhắc hạn · Khớp bộ lọc · Hợp hồ sơ · Có thể bạn quan tâm), mỗi dòng một nhóm nút 4 kênh; công tắc "Cho phép AI phân tích hồ sơ" giữ nguyên; dòng Hợp hồ sơ khóa và ghi lý do khi chưa đồng ý AI. Hook `useNotificationPreferences` (GET/PUT, cập nhật lạc quan, toast).
-- **Chuông**: mỗi dòng có câu lý do theo mức (mục overview); mức 2/3 có nút "Không quan tâm" (gọi dismiss, ẩn dòng); bấm dòng gọi `open` rồi điều hướng như cũ.
-- Bản demo GitHub Pages (`utils/demo/demoAdapter.js`) trả dữ liệu minh họa cho 2 route preferences và nhận open/dismiss.
-
-### 5.2 Admin
-
-- Trang Thông báo: khối **Mô phỏng** (4 nút ở 4.8, câu kết quả rõ ràng) thay `RunJobPanel`; thẻ **Hiệu quả từng mức** (stats); tab **Nhật ký gửi mail** (outbox) cạnh bảng thông báo; cột "Mức" trong bảng thông báo.
-
-## 6. Gỡ bỏ
-
-- `ScholarGo-api`: `services/demoJob.service.js`, `models/demo.model.js`, `utils/demoMail.js`, hằng `DEMO_*`, job `deadlineReminders/scholarshipAlerts/digestPreview` trong route jobs, test `demoJob.contract.test.js` (thay bằng test `simulation`).
-- Cột `profiles.match_alerts`, `profiles.email_digest` và mọi chỗ đọc/ghi.
-- `admin/fe`: `RunJobPanel`, `RUN_ALL_JOB`, `SOURCE_TEXT`, `SKIP_TEXT` cũ.
-
-## 7. Kiểm thử
-
-- Contract test (không DB): `notificationPipeline` (ưu tiên mức, chống trùng, ngân sách, kênh off), `interestMatch` (ngưỡng điểm, ít dữ liệu, giới hạn tuần), `forYouScore` (phai theo thời gian, điểm âm), `notificationDelivery` (instant tạo một mail/người + đặt digest_sent_at; digest/bell không mail), `emailOutbox` (thành công, thử lại có backoff, quá số lần → failed, mail_off), `weeklyDigest` (chỉ kênh digest, dedupe tuần), `notificationPreference` (mặc định, cập nhật một phần, chặn profile khi chưa đồng ý AI), `simulation` (no_saved, tua hạn), validation enum kênh.
-- Sửa test cũ bị ảnh hưởng: `alertMatch`, `profileMatch`, `notification`, `weeklyDigest`, `forYou`.
-- Lint + build cả 4 phần; `ciConventions`.
-- Trình duyệt (dev server thật, DB `.env.local`): đổi kênh trong Hồ sơ; admin bấm 4 nút mô phỏng → chuông có lý do, "Không quan tâm" ẩn dòng, nhật ký outbox `sent`, mail tới hộp thư; 360/768/1024/1280px không cuộn ngang.
+`ScholarGo-api/tests/contracts/`: `alertMatch` (luồng Chủ nhật, mức 1), `profileMatch` (mức 2), `reminderCycle`, `reminderTriggers`, `notification`, `notificationModel` (nhắc hạn, chuông), `notificationPipeline` (mail, kênh, link hủy, mời quay lại), `simulation`. Trên DB thật: `tests/integration/alerts.test.js`, `reminders.test.js` (cần Supabase local, `docs/lab.md`).
