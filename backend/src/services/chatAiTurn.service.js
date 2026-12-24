@@ -12,6 +12,7 @@ import chatService from '~/services/chat.service.js';
 import chatbotClient from '~/services/chatbotClient.service.js';
 import hasText from '~/utils/hasText.js';
 import RecentTurnCounter from '~/utils/recentTurnCounter.js';
+import toSafeMetrics from '~/utils/toSafeMetrics.js';
 import toSafeSources from '~/utils/toSafeSources.js';
 
 const FORWARDED_EVENTS = new Set(CHAT_AI_EVENTS);
@@ -27,16 +28,20 @@ const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.C
  * Laptop hỏng khi chưa có chữ nào (báo lỗi, đứt kết nối, im lặng, chỉ gửi khoảng trắng) → cũng về chế độ cơ bản, dù đã phát `mode` "ai" và vài
  * `step`: `busy` khi LLM hết hạn mức, còn lại `offline`. Đã có chữ thì giữ phần đã có và báo lỗi.
  * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn.
+ * Trước `done` phát `metrics { mode, reason, serverMs, basicMs, chatbot }` của chính lượt này (không lưu DB): Express đo `serverMs` tới khi đủ câu
+ * trả lời và `basicMs` riêng phần tra cứu theo luật; `chatbot` là số laptop đo (utils/toSafeMetrics.js), laptop không gửi thì null.
  * Luôn kết thúc bằng `done { conversationId, intent, messageId }` sau khi đã lưu câu trả lời.
  */
 class ChatAiTurnService {
   async run(turn, stream, options = {}) {
+    const startedAt = performance.now();
     // try/catch có chủ ý: SSE đã mở nên lỗi (vd. lưu DB) không thành response lỗi được, phải thành sự kiện `error`
     try {
       // Chưa đồng ý dùng AI hoặc hết lượt trong ngày: chỉ chế độ cơ bản, không gọi laptop
       const blocked = this.#blockedReason(turn);
       const reply = blocked ? { basicReason: blocked } : await this.#askChatbot(turn, stream, options);
       const answer = reply.basicReason ? await this.#answerBasic(turn, stream, reply.basicReason) : reply;
+      stream.send('metrics', this.#metrics(answer, startedAt));
       await this.#finish(turn, answer, stream);
     } catch (err) {
       console.error('[ChatAi] lượt chat lỗi:', err.message);
@@ -93,6 +98,11 @@ class ChatAiTurnService {
       stream.send(event, answer.sources);
       return;
     }
+    if (event === 'metrics') {
+      // Giữ lại, phát cùng số đo của Express ở cuối lượt
+      answer.chatbot = toSafeMetrics(data);
+      return;
+    }
     if (event === 'error') {
       answer.errorCode = data?.code;
       // Chưa có chữ nào thì không báo lỗi ra FE: lượt này sẽ được trả lời bằng chế độ cơ bản
@@ -135,11 +145,18 @@ class ChatAiTurnService {
 
   async #answerBasic(turn, stream, reason) {
     const messages = [...turn.history, { role: 'user', content: turn.message }];
+    const startedAt = performance.now();
     const content = await chatService.chat(messages, { userId: turn.userId, guide: CHAT_AI_BASIC_GUIDE[reason] });
+    const basicMs = Math.round(performance.now() - startedAt);
 
     stream.send('mode', { mode: CHAT_AI_MODES.basic, reason });
     stream.send('token', content);
-    return { mode: CHAT_AI_MODES.basic, content, sources: [], intent: null, incomplete: false };
+    return { mode: CHAT_AI_MODES.basic, reason, basicMs, content, sources: [], intent: null, incomplete: false };
+  }
+
+  #metrics(answer, startedAt) {
+    const { mode, reason = null, basicMs = null, chatbot = null } = answer;
+    return { mode, reason, serverMs: Math.round(performance.now() - startedAt), basicMs, chatbot };
   }
 
   async #finish(turn, answer, stream) {
