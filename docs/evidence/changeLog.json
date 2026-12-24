@@ -2409,10 +2409,26 @@
   "soMau": "80 test mới, đều dùng tên học bổng tự đặt; 0 câu của bộ dev hay bộ test",
   "duLieu": "Postgres thử trên máy chủ cloud với dòng dữ liệu tự soạn, model giả",
   "thamSo": "Không gọi Groq, không nạp bge-m3. ruff sạch, lockQuestions.py check: bộ câu khớp bản khóa",
-  "commit": "b72ae91, 5cf64eb (nhánh fix/v2AfterTest, tách từ ff10d3f, chưa ghép vào feat/chatbotV2)",
+  "commit": "b72ae91, 5cf64eb, 98cf4f9 (nhánh fix/v2AfterTest, tách từ ff10d3f, chưa ghép vào feat/chatbotV2)",
   "file": "chatbot/retrieval/amount_words.py, asked_names.py, list_search.py, qdrant_store.py, rag_live.py; chatbot/llm/understand.py, list_lines.py; tests/test_amount_lists.py, test_closed_lists.py, test_follow_up_names.py",
   "trangThai": "Tạm thời",
   "nhanXet": "Chưa sửa: 2 kiểu câu nối tiếp mà tên chỉ có ở lượt trợ lý (\"cái kia\", \"cái còn lại\"), 1 câu cẩm nang không có bộ lọc nước, 1 câu so sánh chỉ tra ra 1 trong 2 học bổng, 5 câu hỏng ở khâu viết câu trả lời. Các bản sửa dựa trên mô tả lỗi của bộ test nên chạy lại 150 câu là lượt thứ hai và 15 câu đã rà không còn là câu chưa từng thấy. Cách hiểu \"sau tháng M\" tính cả tháng M là theo đáp án đã duyệt, đổi lại chỉ cần bỏ một hàm",
+  "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 14:38–14:44",
+  "giaiDoan": "Truy xuất và đánh giá",
+  "thayDoi": "Đo lại riêng bước tìm tài liệu trên 50 câu dev, code cũ so với nhánh sửa (không gọi Groq)",
+  "lyDo": "Bản sửa cho đoạn cẩm nang qua được bộ lọc nước và bậc học có thể làm cẩm nang chen chỗ học bổng; cần một số đo không tốn Groq để biết bước tìm có kém đi không",
+  "truoc": "Code ff10d3f: tìm đúng tài liệu (hit@5) 41/41, MRR@10 0,988, recall@5 0,96; 8 câu có đoạn cẩm nang trong 5 tài liệu đầu (31 đoạn)",
+  "sau": "Nhánh sửa 5cf64eb: hit@5 41/41, MRR@10 0,988, recall@5 0,96; 10 câu có đoạn cẩm nang trong 5 tài liệu đầu (36 đoạn). 4 câu đổi 5 tài liệu đầu (v030, v033, v039, v048), 0 câu đổi kết quả hit@5. Cả 5 câu cẩm nang có đúng bài trong 5 tài liệu đầu ở cả hai lượt",
+  "soMau": "50 câu dev, 41 câu có tài liệu đúng để chấm hit@5 (nối tiếp 10, một dữ kiện 8, còn nộp được 8, danh sách 6, không có đáp án 6, so sánh 3)",
+  "duLieu": "Bản v2Lan3 (382 học bổng, 735 đoạn); kết quả hiểu câu hỏi đã lưu của lượt devV2Final2",
+  "thamSo": "Không gọi Groq; không xếp hạng lại; cổng 8002 tắt hai lần (1 phút 41 giây và 54 giây) rồi bật lại bản v1",
+  "commit": "c39b98f (file số liệu), 98cf4f9 (sửa lỗi ghi JSON lộ ra trong lượt này)",
+  "file": "chatbot/eval/results/retrievalReplay-20261224.json",
+  "trangThai": "Đã đo",
+  "nhanXet": "Bộ dev đã đạt tối đa ở code cũ nên lượt này chỉ cho thấy bản sửa không làm bước tìm kém đi, không chứng minh được nó có ích. Hai câu ngoài nhóm cẩm nang (v030 nối tiếp, v048 không có đáp án) có thêm đoạn cẩm nang trong 5 tài liệu đầu: phải đo câu trả lời trên Groq mới biết có ảnh hưởng. Thay đổi ở bước hiểu câu hỏi không được đo vì dùng lại kết quả đã lưu. Lệnh eval của nhánh sửa dừng ở câu 19 (trường ngày không ghi được ra JSON); 32 câu còn lại chạy qua bản bọc đổi ngày thành chữ khi ghi file, logic tìm giữ nguyên; lỗi sửa ở 98cf4f9, chưa chạy lại lệnh eval trên Mac. Test trên Mac: 1.671 đạt, 83 bỏ qua",
   "phase": "phan3Benchmark"
  }
 ]
