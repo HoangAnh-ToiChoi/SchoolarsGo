@@ -232,7 +232,7 @@ GRAFANA_SETUP = [
     ("RAM", ("Grafana 13.4.0 không khởi động được với giới hạn 200 MB ban đầu. Đổi thành 320 MB và tắt cảnh báo (alerting), "
      "thực dùng khoảng 240 MB. Đo trên máy cloud linux/amd64, chưa đo trên Mac")),
     ("Số lượt đang có", ("49 lượt trong turn_metrics lúc 02:49 ngày 25/12: 20 lượt baseline, 9 lượt noRerank, 20 lượt đánh dấu không hợp lệ (bỏ ra). "
-     "Chỉ 2 lượt là của bản v2 đang demo, còn lại của bản v1. outcome và cost_usd chỉ có ở 6 lượt. index_runs chưa có dòng nào")),
+     "Chỉ 3 lượt do code v2 ghi (có số ở cột wrong_days), trong đó 2 lượt là của bản đang demo; còn lại của bản v1. outcome và cost_usd chỉ có ở 6 lượt. index_runs chưa có dòng nào")),
     ("Trục thời gian", ("Đồng hồ của Postgres trong Docker chậm khoảng 13 giờ lúc 19:40 ngày 24/12, đo lại lúc 02:49 ngày 25/12 thì đã khớp. "
      "Giờ của các lượt ghi trước đó có thể sai; hai lượt thử tối 24/12 bị ghi sớm hơn khoảng 13 giờ")),
 ]
