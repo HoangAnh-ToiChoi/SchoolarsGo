@@ -33,7 +33,7 @@ from chatbot.telemetry.metrics import start_turn  # noqa: E402
 logger = logging.getLogger("scholarsgo.lora")
 NEAR_DUP = 0.7
 # Giá Groq openai/gpt-oss-120b (console.groq.com/docs/pricing), USD / triệu token — cập nhật nếu đổi gói
-DEFAULT_PRICE_IN, DEFAULT_PRICE_OUT = 0.15, 0.75
+DEFAULT_PRICE_IN, DEFAULT_PRICE_OUT = 0.33, 0.71
 
 STYLES = [
     ("plain", 0.45, "Câu hỏi nối tiếp viết bình thường, có dấu, như sinh viên gõ nhanh trên điện thoại."),
@@ -123,13 +123,17 @@ def pick_style(rng: random.Random) -> tuple[str, str]:
 
 async def generate_one(
     chat: OpenAICompatibleChat, rows: list[dict], style_note: str
-) -> tuple[dict, int, int]:
+) -> tuple[dict | Exception, int, int]:
+    """Lỗi được trả về thay vì ném: lần gọi hỏng vẫn tốn token, phải cộng vào chi phí."""
     user = "Học bổng:\n" + "\n".join(facts_block(row) for row in rows)
     system = SYSTEM_PROMPT.format(style_note=style_note)
     metrics = start_turn()
-    data = await chat.complete_json(
-        [{"role": "system", "content": system}, {"role": "user", "content": user}], SCHEMA
-    )
+    try:
+        data = await chat.complete_json(
+            [{"role": "system", "content": system}, {"role": "user", "content": user}], SCHEMA
+        )
+    except (LlmLimited, ValueError, KeyError, httpx.HTTPError) as exc:
+        data = exc
     return data, metrics.tokens_in, metrics.tokens_out
 
 
@@ -159,41 +163,46 @@ async def build(args: argparse.Namespace) -> None:
                 streak, len(kept), wanted,
             )  # fmt: skip
             break
-        n_scholarships = 2 if rng.random() < 0.3 else 1
-        rows = rng.sample(pool, n_scholarships)
-        style_name, style_note = pick_style(rng)
-        try:
-            data, tokens_in, tokens_out = await generate_one(chat, rows, style_note)
-        except LlmLimited as exc:
-            logger.warning("hết hạn mức LLM (%s): dừng, giữ %d/%d mẫu đã sinh", exc, len(kept), wanted)
+        jobs = []
+        for _ in range(min(args.concurrency, wanted - len(kept))):
+            rows = rng.sample(pool, 2 if rng.random() < 0.3 else 1)
+            jobs.append((rows, *pick_style(rng)))
+        results = await asyncio.gather(*(generate_one(chat, rows, note) for rows, _, note in jobs))
+        limited = None
+        for (rows, style_name, _), (data, tokens_in, tokens_out) in zip(jobs, results, strict=True):
+            cost_usd += tokens_in * price_in + tokens_out * price_out
+            if isinstance(data, LlmLimited):
+                limited = data
+                continue
+            if isinstance(data, Exception):
+                logger.warning("lỗi sinh (%s), bỏ qua mẫu", type(data).__name__)
+                rejected, streak = rejected + 1, streak + 1
+                continue
+            calls += 1
+            follow_up, rewritten = data.get("followUp", "").strip(), data.get("rewrittenVi", "").strip()
+            if not follow_up or not rewritten or not data.get("turns"):
+                rejected, streak = rejected + 1, streak + 1
+                continue
+            if any(near_duplicate(rewritten, text) for text in seen_known):
+                rejected, streak = rejected + 1, streak + 1
+                continue
+            if any(near_duplicate(rewritten, item["rewrittenVi"]) for item in kept):
+                rejected, streak = rejected + 1, streak + 1
+                continue
+            streak = 0
+            kept.append({
+                "id": f"lora{len(kept) + 1:04d}",
+                "scholarshipIds": [row["fullId"] for row in rows],
+                "style": style_name,
+                "turns": data["turns"],
+                "followUp": follow_up,
+                "rewrittenVi": rewritten,
+            })  # fmt: skip
+            if len(kept) % 50 == 0:
+                logger.info("%d/%d mẫu, ~%.3f USD, %d lần bị loại", len(kept), wanted, cost_usd, rejected)
+        if limited:
+            logger.warning("hết hạn mức LLM (%s): dừng, giữ %d/%d mẫu đã sinh", limited, len(kept), wanted)
             break
-        except (ValueError, KeyError, httpx.HTTPError) as exc:
-            logger.warning("lỗi sinh (%s), bỏ qua mẫu", type(exc).__name__)
-            rejected, streak = rejected + 1, streak + 1
-            continue
-        calls += 1
-        cost_usd += tokens_in * price_in + tokens_out * price_out
-        follow_up, rewritten = data.get("followUp", "").strip(), data.get("rewrittenVi", "").strip()
-        if not follow_up or not rewritten or not data.get("turns"):
-            rejected, streak = rejected + 1, streak + 1
-            continue
-        if any(near_duplicate(rewritten, text) for text in seen_known):
-            rejected, streak = rejected + 1, streak + 1
-            continue
-        if any(near_duplicate(rewritten, item["rewrittenVi"]) for item in kept):
-            rejected, streak = rejected + 1, streak + 1
-            continue
-        streak = 0
-        kept.append({
-            "id": f"lora{len(kept) + 1:04d}",
-            "scholarshipIds": [row["fullId"] for row in rows],
-            "style": style_name,
-            "turns": data["turns"],
-            "followUp": follow_up,
-            "rewrittenVi": rewritten,
-        })  # fmt: skip
-        if len(kept) % 50 == 0:
-            logger.info("%d/%d mẫu, ~%.3f USD, %d lần bị loại", len(kept), wanted, cost_usd, rejected)
 
     if len(kept) < wanted:
         logger.warning("dừng ở %d/%d mẫu: chạm trần chi phí %.3f USD", len(kept), wanted, args.max_cost_usd)
@@ -220,6 +229,9 @@ def main() -> None:
     parser.add_argument("--max-cost-usd", type=float, default=1.0)
     parser.add_argument("--price-in", type=float, default=DEFAULT_PRICE_IN)
     parser.add_argument("--price-out", type=float, default=DEFAULT_PRICE_OUT)
+    parser.add_argument(
+        "--concurrency", type=int, default=4, help="số lần gọi song song (gói Groq: 250K token / phút)"
+    )
     parser.add_argument("--seed", type=int, default=20261224)
     parser.add_argument("--max-reject-streak", type=int, default=40)
     asyncio.run(build(parser.parse_args()))
