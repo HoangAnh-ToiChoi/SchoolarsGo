@@ -1,19 +1,4 @@
 {
- "023aebcc-142e-5c47-bec1-0d088c3f0fb3": {
-  "deadlines": [
-   {
-    "date": "2026-12-01",
-    "appliesTo": "tân sinh viên mùa thu 2027",
-    "kind": "scholarship"
-   }
-  ],
-  "closed": false,
-  "sources": [
-   "https://www.vanderbilt.edu/scholarships/application/"
-  ],
-  "checkedAt": "2026-12-24",
-  "why": "Trang nộp đơn ghi hạn 01/12/2026 cho mọi học bổng của tân sinh viên, bản cũ ghi chưa có hạn."
- },
  "09549ba9-7a20-4853-b648-f8d5b7a9bab1": {
   "deadlines": [
    {
@@ -28,6 +13,7 @@
    }
   ],
   "closed": false,
+  "decidedBy": "owner",
   "sources": [
    "https://www.cambridgetrust.org/scholarship/cambridge-international-scholarship/",
    "https://www.gatescambridge.org/apply/timeline/"
@@ -147,6 +133,7 @@
    }
   ],
   "closed": false,
+  "decidedBy": "owner",
   "sources": [
    "https://www.nitori-shougakuzaidan.com/application/"
   ],
@@ -188,6 +175,7 @@
   "fields": {
    "officialUrl": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/scholarships"
   },
+  "decidedBy": "owner",
   "sources": [
    "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/scholarships",
    "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants"
@@ -625,6 +613,7 @@
   "fields": {
    "officialUrl": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program"
   },
+  "decidedBy": "owner",
   "sources": [
    "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program"
   ],
@@ -717,6 +706,7 @@
    }
   ],
   "closed": false,
+  "decidedBy": "owner",
   "sources": [
    "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
   ],
@@ -737,24 +727,6 @@
   ],
   "checkedAt": "2026-12-24",
   "why": "Trang của trường ghi hạn 01/05/2027 cho học bổng GREAT dành cho Việt Nam."
- },
- "e8a4415a-64be-55ad-88d9-3c98d21419d8": {
-  "deadlines": [
-   {
-    "date": "2026-10-30",
-    "appliesTo": "nộp qua trường ở Nhật",
-    "kind": "scholarship"
-   }
-  ],
-  "closed": false,
-  "fields": {
-   "officialUrl": "https://www.fujii-zaidan.or.jp/pdf/guidelines2027_International.pdf"
-  },
-  "sources": [
-   "https://www.fujii-zaidan.or.jp/pdf/guidelines2027_International.pdf"
-  ],
-  "checkedAt": "2026-12-24",
-  "why": "Hướng dẫn kỳ 2027 của quỹ nhận hồ sơ 01/09 tới 30/10/2026, bản cũ ghi chưa có hạn."
  },
  "f07e91c3-6cd5-5ed6-9c89-12a831cdc6ff": {
   "deadlines": [
