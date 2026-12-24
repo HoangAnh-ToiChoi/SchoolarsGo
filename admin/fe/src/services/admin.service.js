@@ -4,7 +4,7 @@ const adminService = {
   getSummary: () => api.get('/stats/summary'),
   getCharts: () => api.get('/stats/charts'),
 
-  // resource: users | scholarships | applications | ingestionRuns | notifications | sessions | auditLogs
+  // resource: users | scholarships | applications | ingestionRuns | notifications | notifications/outbox | sessions | auditLogs
   getList: (resource, filters) => api.get(`/${resource}`, { params: filters }),
 
   updateUserRole: (id, role) => api.patch(`/users/${id}/role`, { role }),
@@ -19,8 +19,9 @@ const adminService = {
 
   revokeSession: (id) => api.delete(`/sessions/${id}`),
 
-  // job: deadlineReminders | scholarshipAlerts | digestPreview | all | ingestion (chạy ngay ở ScholarGo-api)
+  // job: simulateNewScholarships | simulateDeadline | simulateDigest | flushOutbox | all | ingestion (chạy ngay ở ScholarGo-api)
   runJob: (job) => api.post(`/jobs/${job}/run`),
+  getNotificationStats: () => api.get('/notifications/stats'),
   getIngestionStatus: () => api.get('/jobs/ingestion/status'),
 };
 
