@@ -660,7 +660,11 @@
    "32 học bổng chỉ có nguồn là trang tổng hợp nên câu trả lời không kèm link trang chính thức.",
    "Đoạn trích chữ cào của các lượt đo cũ đã gỡ khỏi nhánh trên GitHub (commit cd6040b) nhưng vẫn còn trong lịch sử git của fork công khai. Muốn xóa hẳn phải viết lại lịch sử, việc này chờ chủ dự án quyết định.",
    "Buổi dùng thử với 5 tới 8 sinh viên đang bị chặn: chưa có xác nhận đã thu hồi khóa Supabase (docs/pendingWork.md mục 1b).",
-   "Fine-tune (LoRA viết lại câu hỏi) do nhóm tự chạy. Số liệu và ảnh của lượt đó nằm ở file riêng phases/phan5Lora.docx, biên bản này không chép lại."
+   "Fine-tune (LoRA viết lại câu hỏi) do nhóm tự chạy. Số liệu và ảnh của lượt đó nằm ở file riêng phases/phan5Lora.docx, biên bản này không chép lại.",
+   "Bốn dashboard Grafana (nhánh feat/chatbotDashboards, fd1ef09, chưa ghép): ảnh chụp trên máy chủ cloud linux/amd64 với Grafana 13.4.0 lúc 05:06 ngày 25/12, không phải trên máy Mac. Số là dữ liệu thật: bản xuất turn_metrics của máy Mac lúc 02:49 ngày 25/12 và kết quả trong eval/results. Ảnh và ghi chú ở mục K của scholarsgoChatbotEvidence.docx.",
+   "Khi trình số trên dashboard phải kèm nhãn bản đo: số của phần lượt đo là lượt testV2Final ở commit 49f7974, dữ liệu 730 đoạn, chưa phải bản đang demo (ff10d3f, dữ liệu v2Lan3, 735 đoạn; code trả lời giống nhau, dữ liệu khác). Phần lượt chat thật gồm 26 lượt do code v1 ghi và 3 lượt do code v2 ghi, cũng không phải số của riêng bản demo.",
+   "Tỷ lệ lượt rơi về chế độ cơ bản để trống trên dashboard: số này nằm ở cột mode của bảng chat_ai_messages trên Supabase production, laptop và Grafana không đọc được.",
+   "Giao diện chat có số đo (nhánh feat/chatMetrics, c5ffd1f, chưa ghép, chưa deploy) đã đạt test trên máy chủ cloud, chưa có lượt chat thật nào nên chưa có ảnh và số đo thật."
   ]
  },
  "after": {

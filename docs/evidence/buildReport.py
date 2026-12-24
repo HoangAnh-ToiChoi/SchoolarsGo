@@ -204,7 +204,7 @@ PENDING = [
      "Chữ đầu, tổng thời gian, token, chi phí, số lần gọi tool của từng lượt; ảnh màn hình"),
     ("Grafana trên máy Mac", "Đã chạy và chụp trên máy chủ cloud với số thật (mục K), chưa bật trên Mac",
      "Ảnh từ máy Mac, RAM thực dùng"),
-    ("Tỷ lệ lượt rơi về chế độ cơ bản", "Chưa có nguồn số: chỉ Supabase lưu chế độ của từng tin, laptop không đọc được",
+    ("Tỷ lệ lượt rơi về chế độ cơ bản", "Chưa có nguồn số: nằm ở cột mode của bảng chat_ai_messages trên Supabase production, laptop và Grafana không đọc được",
      "Số lượt theo chế độ, theo ngày"),
 ]
 
