@@ -11,9 +11,7 @@ from chatbot.llm.answer import make_complete
 from chatbot.llm.client import OpenAICompatibleChat
 from chatbot.schemas.chat import ChatRequest
 from chatbot.telemetry.metrics import TurnMetrics, start_turn
-from chatbot.telemetry.pricing import PRICES
 from chatbot.telemetry.store import conversation_hash, make_record_turn
-from chatbot.telemetry.turn_report import turn_report
 from tests.conftest import make_app
 from tests.test_api import SSE_BLOCK, contract_text, post_chat
 
@@ -21,7 +19,7 @@ pytestmark = pytest.mark.anyio
 NODES = {"understand", "sql", "rag", "rerank", "generate", "firstToken", "total"}
 
 
-def llm_transport(fail_after: int | None = None, with_usage: bool = True) -> httpx.MockTransport:
+def llm_transport(fail_after: int | None = None) -> httpx.MockTransport:
     """LLM giả kiểu OpenAI: stream 'Xin chào [1].' rồi chunk usage; fail_after: ngắt sau n chữ."""
 
     async def stream():
@@ -30,8 +28,7 @@ def llm_transport(fail_after: int | None = None, with_usage: bool = True) -> htt
                 raise httpx.ReadError("Groq ngắt")
             yield f"data: {json.dumps({'choices': [{'delta': {'content': part}}]})}\n\n".encode()
         usage = {"choices": [], "usage": {"prompt_tokens": 120, "completion_tokens": 3}}
-        last = f"data: {json.dumps(usage)}\n\n" if with_usage else ""
-        yield f"{last}data: [DONE]\n\n".encode()
+        yield f"data: {json.dumps(usage)}\n\ndata: [DONE]\n\n".encode()
 
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, content=stream())
@@ -39,9 +36,8 @@ def llm_transport(fail_after: int | None = None, with_usage: bool = True) -> htt
     return httpx.MockTransport(handler)
 
 
-def live_like_app(recorded: list, fail_after: int | None = None, with_usage: bool = True):
-    transport = llm_transport(fail_after, with_usage)
-    chat = OpenAICompatibleChat("http://llm/v1", "llama-test", transport=transport)
+def live_like_app(recorded: list, fail_after: int | None = None):
+    chat = OpenAICompatibleChat("http://llm/v1", "llama-test", transport=llm_transport(fail_after))
 
     async def record_turn(request, metrics):
         recorded.append((request, metrics))
@@ -66,47 +62,9 @@ async def test_live_like_chat_keeps_event_order_and_records_metrics():
     ((request, metrics),) = recorded
     assert request.conversationId == "c0a8f5e2-1111-4c4c-9a9a-000000000001"
     assert metrics.intent == "hybrid"
-    assert NODES <= set(metrics.latency_ms)
+    # Đúng các khóa đã ghi từ trước: thời gian chờ hàng đợi chỉ đi trong sự kiện metrics (test_turn_report.py)
+    assert set(metrics.latency_ms) == NODES
     assert (metrics.tokens_in, metrics.tokens_out, metrics.tool_calls) == (120, 3, 2)
-
-
-async def test_metrics_event_reports_this_turn_and_matches_contract_keys():
-    recorded: list = []
-    body = contract_text("chatRequest.json").encode()
-    response = await post_chat(live_like_app(recorded), body)
-    (report,) = [json.loads(data) for name, data in SSE_BLOCK.findall(response.text) if name == "metrics"]
-    sample = json.loads(contract_text("turnMetrics.json"))
-    ((_, metrics),) = recorded
-    assert set(report) == set(sample)
-    assert NODES <= set(report["latencyMs"])
-    # Cùng một lần đo với dòng turn_metrics: chỉ total được chốt lại sau khi stream xong
-    stages = {name: ms for name, ms in report["latencyMs"].items() if name != "total"}
-    assert stages == {name: ms for name, ms in metrics.latency_ms.items() if name != "total"}
-    assert report["latencyMs"]["total"] <= metrics.latency_ms["total"]
-    assert (report["tokensIn"], report["tokensOut"]) == (120, 3)
-    assert report["found"] == metrics.found and set(report["found"]) == {"sql", "rag", "rerank"}
-    assert report["sources"] == metrics.sources > 0
-    # Model không có trong bảng giá: để trống, không coi là miễn phí
-    assert (report["model"], report["costUsd"]) == ("mock", None)
-    assert (report["rerank"], report["dataVersion"]) == ("none", "")
-
-
-async def test_metrics_event_leaves_tokens_empty_when_api_reports_no_usage():
-    recorded: list = []
-    body = contract_text("chatRequest.json").encode()
-    response = await post_chat(live_like_app(recorded, with_usage=False), body)
-    (report,) = [json.loads(data) for name, data in SSE_BLOCK.findall(response.text) if name == "metrics"]
-    assert (report["tokensIn"], report["tokensOut"], report["costUsd"]) == (None, None, None)
-    # Dòng turn_metrics giữ nguyên cách ghi cũ (0), chỉ sự kiện cho trang chat mới phân biệt "chưa đo"
-    ((_, metrics),) = recorded
-    assert (metrics.tokens_in, metrics.tokens_out, metrics.usage_reported) == (0, 0, False)
-
-
-def test_turn_report_prices_known_models_from_the_single_price_table():
-    metrics = TurnMetrics(tokens_in=1_000_000, tokens_out=1_000_000, usage_reported=True)
-    report = turn_report(metrics, "openai/gpt-oss-120b", "bge", "v2")
-    assert report["costUsd"] == pytest.approx(sum(PRICES["openai/gpt-oss-120b"]))
-    assert (report["model"], report["rerank"], report["dataVersion"]) == ("openai/gpt-oss-120b", "bge", "v2")
 
 
 async def test_llm_error_mid_stream_becomes_error_event():

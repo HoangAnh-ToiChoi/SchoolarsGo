@@ -22,6 +22,7 @@ from chatbot.llm.prompt import answer_messages
 from chatbot.llm.source_guard import clean_contacts, trusted_contacts
 from chatbot.llm.unsafe_lines import asks_about_scams, without_unsafe
 from chatbot.schemas.chat import ChatRequest, NumberedDoc
+from chatbot.telemetry.metrics import record_answer_by
 
 logger = logging.getLogger("scholarsgo.chatbot")
 # Vẫn gửi từng chữ như lúc stream: giao diện và hợp đồng SSE không phải đổi
@@ -69,10 +70,13 @@ def make_complete(
         # Câu do code viết đều bằng tiếng Việt: hỏi tiếng Anh thì để model viết cả câu trả lời
         speaks_vietnamese = asks_in_vietnamese(request.message)
         if speaks_vietnamese and (ready := list_answer(request.message, docs, today())):
+            # Cả câu do code viết từ dữ liệu, bước này không gọi model
+            record_answer_by("code")
             for word in WORDS.findall(ready):
                 yield word
             return
 
+        record_answer_by("llm")
         trusted = trusted_contacts(request.message, docs)
         about_scams = asks_about_scams(request.message)
         days = known_days(request, docs, today())

@@ -28,13 +28,14 @@ const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.C
  * Laptop hỏng khi chưa có chữ nào (báo lỗi, đứt kết nối, im lặng, chỉ gửi khoảng trắng) → cũng về chế độ cơ bản, dù đã phát `mode` "ai" và vài
  * `step`: `busy` khi LLM hết hạn mức, còn lại `offline`. Đã có chữ thì giữ phần đã có và báo lỗi.
  * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn.
- * Trước `done` phát `metrics { mode, reason, serverMs, basicMs, chatbot }` của chính lượt này (không lưu DB): Express đo `serverMs` tới khi đủ câu
- * trả lời và `basicMs` riêng phần tra cứu theo luật; `chatbot` là số laptop đo (utils/toSafeMetrics.js), laptop không gửi thì null.
- * Luôn kết thúc bằng `done { conversationId, intent, messageId }` sau khi đã lưu câu trả lời.
+ * Lượt có câu trả lời thì trước khi lưu phát `metrics { mode, reason, serverMs, basicMs, sources, chatbot }` của chính lượt này (không lưu DB,
+ * mẫu contracts/chat/turnMetricsPage.json): Express đo `serverMs` từ `options.startedAt` (lúc controller nhận request) tới khi đủ câu trả lời,
+ * `basicMs` riêng phần tra cứu theo luật; `sources` là số thẻ nguồn FE nhận được (sau khi lọc); `chatbot` là số laptop đo (utils/toSafeMetrics.js), không gửi thì null.
+ * Luôn kết thúc bằng `done { conversationId, intent, messageId }`. Lượt hỏng trước khi có câu trả lời chỉ phát `error` rồi `done` (`messageId` null), không có `metrics`.
  */
 class ChatAiTurnService {
   async run(turn, stream, options = {}) {
-    const startedAt = performance.now();
+    const startedAt = options.startedAt ?? performance.now();
     // try/catch có chủ ý: SSE đã mở nên lỗi (vd. lưu DB) không thành response lỗi được, phải thành sự kiện `error`
     try {
       // Chưa đồng ý dùng AI hoặc hết lượt trong ngày: chỉ chế độ cơ bản, không gọi laptop
@@ -156,7 +157,8 @@ class ChatAiTurnService {
 
   #metrics(answer, startedAt) {
     const { mode, reason = null, basicMs = null, chatbot = null } = answer;
-    return { mode, reason, serverMs: Math.round(performance.now() - startedAt), basicMs, chatbot };
+    const serverMs = Math.round(performance.now() - startedAt);
+    return { mode, reason, serverMs, basicMs, sources: answer.sources.length, chatbot };
   }
 
   async #finish(turn, answer, stream) {

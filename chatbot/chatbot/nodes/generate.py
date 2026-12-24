@@ -11,7 +11,7 @@ from chatbot.llm.stray_claims import clean_text
 from chatbot.retrieval.focus import focus
 from chatbot.schemas.chat import MAX_SOURCES_PER_TURN, Doc, NumberedDoc
 from chatbot.schemas.events import event
-from chatbot.telemetry.metrics import record_wrong_days
+from chatbot.telemetry.metrics import record_answer_by, record_found, record_wrong_days
 
 logger = logging.getLogger("scholarsgo.chatbot")
 WORD_WITH_SPACE = re.compile(r"\S+\s*")
@@ -58,11 +58,15 @@ def make_generate_node(deps: Deps):
         writer(event("step", "generate"))
         reply = state.get("reply")
         if reply:
+            record_answer_by("canned")
             for token in WORD_WITH_SPACE.findall(reply):
                 writer(event("token", token))
             return {}
 
         docs = number_docs(focus(state.get("sqlDocs", []), state.get("ragDocs", [])))
+        # Số đoạn thật sự đưa cho bước viết câu trả lời: gộp hai nhánh xong có thể ít hơn (bỏ đoạn của học
+        # bổng khác) hoặc nhiều hơn (thêm trọn mục cẩm nang) tổng số tài liệu hai nhánh trả về
+        record_found("context", len(docs))
         parts = []
         async for token in deps.complete(state["request"], docs):
             parts.append(token)

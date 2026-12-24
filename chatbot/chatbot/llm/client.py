@@ -8,7 +8,7 @@ from typing import Protocol
 
 import httpx
 
-from chatbot.telemetry.metrics import record_rate_limited, record_usage
+from chatbot.telemetry.metrics import record_rate_limited, record_usage, record_usage_missing
 
 Message = dict[str, str]
 # Bài báo Caraman (Phụ lục A): temperature > 0,3 làm giảm điểm
@@ -134,11 +134,16 @@ class OpenAICompatibleChat:
                     continue
                 await raise_if_blocked(response)
                 response.raise_for_status()
+                has_usage = False
                 async for line in response.aiter_lines():
                     if (token := parse_stream_line(line)) is not None:
                         yield token
-                    else:
-                        record_usage(parse_usage_line(line))
+                    elif usage := parse_usage_line(line):
+                        has_usage = True
+                        record_usage(usage)
+                if not has_usage:
+                    # Server không hỗ trợ stream_options: lần gọi này xong mà không biết tốn bao nhiêu token
+                    record_usage_missing()
                 return
 
     def response_format(self, schema: dict) -> dict:
@@ -156,17 +161,24 @@ class OpenAICompatibleChat:
             "response_format": self.response_format(schema),
             **self._options,
         }
-        waited = 0.0
-        for attempt in range(RATE_LIMIT_RETRIES + 1):
-            response = await self._client.post("/chat/completions", json=body)
-            pause = await self._wait_if_rate_limited(response, attempt, waited)
-            if not pause:
-                break
-            waited += pause
-        await raise_if_blocked(response)
-        response.raise_for_status()
-        payload = response.json()
-        record_usage(payload.get("usage"))
+        waited, has_usage = 0.0, False
+        try:
+            for attempt in range(RATE_LIMIT_RETRIES + 1):
+                response = await self._client.post("/chat/completions", json=body)
+                pause = await self._wait_if_rate_limited(response, attempt, waited)
+                if not pause:
+                    break
+                waited += pause
+            await raise_if_blocked(response)
+            response.raise_for_status()
+            payload = response.json()
+            has_usage = bool(payload.get("usage"))
+            record_usage(payload.get("usage"))
+        finally:
+            if not has_usage:
+                # Không trả usage, hoặc hỏng sau khi đã gửi (quá giờ, mã lỗi): model có thể đã chạy mà không
+                # biết tốn bao nhiêu token. Bước understand gặp lỗi này vẫn đi tiếp bằng phân loại từ khóa
+                record_usage_missing()
         content = payload["choices"][0]["message"]["content"]
         data = json.loads(content)
         if not isinstance(data, dict):

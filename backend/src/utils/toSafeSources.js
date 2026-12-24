@@ -5,6 +5,7 @@ import {
   CHAT_AI_SOURCE_URL_MAX,
 } from '~/constants/chat.js';
 import { vnToday } from '~/utils/deadline.js';
+import toDay from '~/utils/toDay.js';
 import truncateText from '~/utils/truncateText.js';
 
 const SOURCE_KINDS = new Set(['scholarship', 'handbook', 'programPage']);
@@ -12,15 +13,6 @@ const DEADLINE_STATES = new Set(['open', 'closed', 'reopening', 'unknown']);
 const DEADLINE_KINDS = new Set(['scholarship', 'admission']);
 const SAFE_URL = /^(https?:\/\/|\/(?!\/))/i;
 const EXTERNAL_URL = /^https?:\/\//i;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-// Ngày phải có thật: '2027-02-30' đúng dạng nhưng làm hỏng trang khi định dạng
-function toDay(value) {
-  if (typeof value !== 'string' || !DAY.test(value)) return null;
-  const time = Date.parse(`${value}T00:00:00Z`);
-  const isReal = !Number.isNaN(time) && new Date(time).toISOString().startsWith(value);
-  return isReal ? value : null;
-}
 
 function toText(value) {
   return typeof value === 'string' ? truncateText(value, CHAT_AI_SOURCE_TITLE_MAX) : '';

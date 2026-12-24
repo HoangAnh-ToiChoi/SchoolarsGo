@@ -102,12 +102,25 @@ docker compose exec -T postgres psql -U chatbot -d chatbot -c \
 
 ## Hợp đồng với Express
 
-File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock). Bản live gửi thêm một sự kiện `metrics` ngay trước `done` (mẫu: `contracts/chat/turnMetrics.json`): độ trễ từng bước, token, số tài liệu mỗi bước, model, chế độ rerank, bản dữ liệu của chính lượt đó, để trang chat hiện; API không trả `usage` thì `tokensIn`, `tokensOut`, `costUsd` là null (chưa đo được), không phải 0. Bản mock không gửi nên các file `sse.*.txt` giữ nguyên.
+File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so từng byte với server mock). Bản live gửi thêm một sự kiện `metrics` ngay trước `done` (mẫu: `contracts/chat/turnMetrics.json`), chỉ gồm số đo của chính lượt đó, để trang chat hiện. Bản mock không gửi nên các file `sse.*.txt` của chatbot giữ nguyên. Lượt hỏng giữa chừng (sự kiện `error`) không có `metrics`.
+
+| Trường của `metrics` | Ý nghĩa |
+|---|---|
+| `latencyMs.queue` | từ lúc nhận lượt tới lúc tới lượt chạy (chờ hàng đợi). Chỉ có trong sự kiện này, không ghi vào `turn_metrics` |
+| `latencyMs.understand`, `sql`, `rag`, `rerank`, `generate` | thời gian từng bước, bước nào không chạy thì không có khóa. `sql` và `rag` chạy song song nên cộng lại có thể lớn hơn `total`. `RERANK=none` vẫn có `rerank`: đó là thời gian cắt bớt danh sách, không xếp hạng lại |
+| `latencyMs.firstToken`, `total` | tính từ lúc nhận lượt (gồm cả chờ hàng đợi) tới chữ đầu tiên / tới lúc gửi sự kiện |
+| `tokensIn`, `tokensOut` | tổng `usage` API của model báo qua mọi lần gọi trong lượt. Null (chưa đo được, không phải 0) khi có lần gọi không trả `usage` hoặc hỏng sau khi đã gửi |
+| `costUsd`, `priceDate` | ước tính theo bảng giá niêm yết `telemetry/pricing.py` của ngày `priceDate`, không phải hóa đơn. Null khi không có số token hoặc model không có trong bảng giá |
+| `found.sql`, `rag`, `rerank` | số tài liệu mỗi bước trả về; `found.context` là số đoạn đưa cho bước viết câu trả lời sau khi gộp hai nhánh: có thể ít hơn tổng (bỏ đoạn của học bổng khác) hoặc nhiều hơn (thêm trọn mục cẩm nang) |
+| `answerBy` | `llm`: model viết câu trả lời; `code`: danh sách do code viết thẳng từ dữ liệu, bước này không gọi model (token của lượt chỉ là của bước understand); `canned`: câu chào / từ chối soạn sẵn |
+| `model`, `rerank`, `dataVersion` | cấu hình đang chạy: `LLM_MODEL`, `RERANK`, `DATA_VERSION` (chuỗi rỗng = bản dữ liệu mặc định) |
+
+Express lọc lại từng trường (`backend/src/utils/toSafeMetrics.js`) rồi phát cho trang chat sự kiện `metrics` của riêng nó (mẫu: `contracts/chat/turnMetricsPage.json`): `mode`, `reason`, `serverMs` (Express đo từ lúc nhận request tới khi đủ câu trả lời), `basicMs` (riêng phần tra cứu của chế độ cơ bản), `sources` (số thẻ nguồn thật sự gửi tới trang, sau khi Express lọc) và `chatbot` (các số ở bảng trên, null khi laptop không gửi).
 
 | Route | Việc |
 |---|---|
 | `GET /health` | `{ ok, queueLength, model }`, không cần chữ ký. `ok: false` khi Postgres hoặc Qdrant không dùng được hay còn trống (kiểm tối đa mỗi 10 s), Express khi đó báo chế độ cơ bản |
-| `POST /v1/chat` | body `chatRequest.json` → SSE: `mode`, `queue`, `step`, `token`, `sources`, `done`, `error` |
+| `POST /v1/chat` | body `chatRequest.json` → SSE: `mode`, `queue`, `step`, `token`, `sources`, `metrics` (chỉ bản live), `done`, `error` |
 
 Chữ ký: header `x-timestamp` (giây Unix), `x-user-id`, `x-signature` = hex HMAC-SHA256(`CHATBOT_KEY`, `"{timestamp}.{userId}.{sha256hex(body)}"`). Thiếu, sai hoặc lệch giờ quá 60 s → 401 `UNAUTHORIZED`.
 
@@ -118,7 +131,7 @@ Chữ ký: header `x-timestamp` (giây Unix), `x-user-id`, `x-signature` = hex H
 | 413 `PAYLOAD_TOO_LARGE` | body > 64 KB |
 | 503 `CHATBOT_QUEUE_FULL` | 1 đang chạy + 3 đang chờ: Express chuyển chế độ cơ bản |
 
-Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", message }` (`sse.error.txt`). LLM hết hạn mức trước chữ đầu tiên: `{ code: "CHATBOT_LLM_LIMITED" }` (`sse.limited.txt`), Express bỏ lượt AI đó và trả lời bằng chế độ cơ bản. `sse.basic.txt` là mẫu Express tự phát ở chế độ cơ bản, chatbot không phát. Đang làm mà chưa có sự kiện mới thì cứ 2 s chatbot gửi một dòng chú thích `: ping` (chuẩn SSE, bên đọc bỏ qua): Express coi 8 s không nhận được gì là laptop đã mất, nên bản chatbot có ping phải chạy trước bản Express này.
+Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", message }` (`sse.error.txt`). LLM hết hạn mức trước chữ đầu tiên: `{ code: "CHATBOT_LLM_LIMITED" }` (`sse.limited.txt`), Express bỏ lượt AI đó và trả lời bằng chế độ cơ bản. `sse.basic.txt` là mẫu Express tự phát ở chế độ cơ bản (kèm `metrics` của Express, `chatbot: null`), chatbot không phát. Đang làm mà chưa có sự kiện mới thì cứ 2 s chatbot gửi một dòng chú thích `: ping` (chuẩn SSE, bên đọc bỏ qua): Express coi 8 s không nhận được gì là laptop đã mất, nên bản chatbot có ping phải chạy trước bản Express này.
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
