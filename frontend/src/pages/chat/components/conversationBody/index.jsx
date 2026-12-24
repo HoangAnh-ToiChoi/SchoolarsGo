@@ -18,7 +18,7 @@ function ConversationMessage({ title, actionLabel, onAction }) {
 
 const AI_WELCOME = 'Trợ lý trả lời dựa trên dữ liệu của ScholarsGo và ghi số nguồn [n] để bạn kiểm tra lại.';
 const BASIC_WELCOME = 'Chế độ cơ bản trả lời bằng tra cứu có sẵn trên ScholarsGo. Bật trợ lý AI để có câu trả lời kèm nguồn.';
-const HISTORY_FAILED = 'Chưa tải được các tin trước đó của hội thoại này.';
+const HISTORY_FAILED = 'Chưa tải được đủ hội thoại này, có thể còn thiếu tin.';
 
 // Thân khung chat theo 4 trạng thái: đang tải, lỗi (thử lại), rỗng (gợi ý câu hỏi), có tin
 export default function ConversationBody({ conversationId, query, chat, scholarship, basic, onStartNew }) {

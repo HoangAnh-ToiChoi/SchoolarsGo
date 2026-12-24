@@ -8,7 +8,7 @@ const NOW = '2026-12-23T03:00:00Z';
 const TITLE = 'Hội thoại một';
 const QUESTION = 'Câu vừa hỏi';
 const ANSWER = 'Trả lời vừa xong';
-const HISTORY_FAILED = 'Chưa tải được các tin trước đó của hội thoại này.';
+const HISTORY_FAILED = 'Chưa tải được đủ hội thoại này, có thể còn thiếu tin.';
 // React Query thử lại lần tải hỏng hai lần, sau 1 rồi 2 giây, rồi mới báo lỗi: một lần tải hỏng hẳn là 3 lần GET, mất hơn 3 giây
 const FAILED_LOAD_GETS = 3;
 const RETRIES_TIMEOUT = 15_000;
