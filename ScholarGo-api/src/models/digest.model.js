@@ -16,6 +16,20 @@ class DigestModel {
       .order('id', { ascending: true }));
   }
 
+  /** Thông báo học bổng mới của một người từ mốc `since`, kể cả đã đưa vào email (bản gửi thử của admin). */
+  async findRecentForUser(userId, since) {
+    const { data, error } = await getSupabase()
+      .from('notifications')
+      .select('id, user_id, match_level, users(email, full_name), scholarships(id, slug, title, provider, deadline, is_active)')
+      .eq('type', NOTIFICATION_TYPE.NEW_MATCH)
+      .eq('user_id', userId)
+      .gte('created_at', since)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+
+    return data || [];
+  }
+
   /** Trong các người dùng cho trước, ai đã tắt email tóm tắt. */
   async findOptedOut(userIds) {
     if (userIds.length === 0) return [];
