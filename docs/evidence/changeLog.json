@@ -2574,5 +2574,21 @@
   "trangThai": "Đã quyết định",
   "nhanXet": "Bản có số đo trong biên bản là bản đã đo (feat/chatbotV2, ff10d3f); luồng đo khuyên dùng bản đó khi bảo vệ. Chuyển cổng 8002 sang v2 và chạy lại 150 câu test vẫn cần chủ dự án đồng ý",
   "phase": "phan3Benchmark"
+ },
+ {
+  "ngayGio": "24/12/2026 19:37",
+  "giaiDoan": "Vận hành",
+  "thayDoi": "Chuyển chatbot ở cổng 8002 trên máy Mac từ bản v1 sang bản v2 đã đo để demo",
+  "lyDo": "Chủ dự án chốt demo bằng bản v2 lúc 19:31 ngày 24/12",
+  "truoc": "Cổng 8002 chạy bản v1 (a194953, dữ liệu v1)",
+  "sau": "Cổng 8002 chạy bản v2: code feat/chatbotV2 ở ff10d3f, dữ liệu v2 (bản v2Lan3: 382 học bổng, 735 đoạn), không xếp hạng lại, model openai/gpt-oss-20b. /health đạt trên máy và qua đường công khai; chữ ký HMAC được nhận; 2 câu hỏi thử trả lời không lỗi (1,6 giây với 9 nguồn; 4,1 giây với 6 nguồn)",
+  "soMau": "2 câu hỏi thử tự đặt",
+  "duLieu": "Bản v2Lan3 (195 còn mở, 71 đã đóng, 116 chưa có hạn); bộ 150 câu test được đo trên bản trước đó (194, 73, 115; 730 đoạn)",
+  "thamSo": "v1 tắt 19:37:15, v2 sẵn sàng 19:37:26, gián đoạn 11 giây; migration 010 trên Postgres local của chatbot; cùng file môi trường với các lượt đo; chi phí Groq khoảng 0,003 USD",
+  "commit": "ff10d3f (bản code đang chạy; không sinh commit code)",
+  "file": "Trên máy Mac: ~/sgV2/chatbot/.data/v2/serveV2.sh (bật v2), ~/sgV2/chatbot/.data/v2/serveUp.sh (quay về v1)",
+  "trangThai": "Xong",
+  "nhanXet": "Chưa thử từ website qua Express. Máy đang dùng 7,5 GB RAM và 7,0 trên 8,2 GB swap; dịch vụ không tự bật sau khi khởi động lại máy; đồng hồ Postgres trong Docker chậm khoảng 13 giờ nên giờ trong turn_metrics lệch, ngày hạn nộp không bị ảnh hưởng",
+  "phase": "vanHanh"
  }
 ]
