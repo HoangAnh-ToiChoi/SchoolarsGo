@@ -55,7 +55,7 @@ def test_grafana_is_opt_in_and_secrets_come_from_env():
     # File riêng: thiếu biến GRAFANA_* không làm hỏng compose chính
     assert "grafana" not in COMPOSE.read_text(encoding="utf-8")
     compose = GRAFANA_COMPOSE.read_text(encoding="utf-8")
-    assert "profiles: [grafana]" in compose and "mem_limit: 200m" in compose
+    assert "profiles: [grafana]" in compose and "mem_limit: 320m" in compose
     assert re.findall(r'"(\S+):\d+:\d+"', compose) == ["127.0.0.1"]
     assert "${GRAFANA_ADMIN_PASSWORD:?" in compose and "${GRAFANA_DB_PASSWORD:?" in compose
 
@@ -69,3 +69,7 @@ def test_grafana_reader_only_selects_turn_metrics():
 def test_grafana_reader_never_reads_question_text():
     later = (MIGRATIONS_DIR / "005_turnOutcome.sql").read_text(encoding="utf-8")
     assert re.findall(r"GRANT (\w+) ON (\S+) TO grafana_reader", later) == [("SELECT", "index_runs")]
+    # Bốn bảng eval_* chỉ có mã câu và con số (test_load_results kiểm), không có chữ câu hỏi hay câu trả lời
+    results = (MIGRATIONS_DIR / "011_evalResults.sql").read_text(encoding="utf-8")
+    grants = re.findall(r"GRANT (\w+) ON (\S+) TO grafana_reader", results)
+    assert grants == [("SELECT", f"eval_{name}") for name in ("runs", "turns", "scores", "gates")]

@@ -5,8 +5,14 @@ services:
   grafana:
     image: grafana/grafana:13.4.0
     profiles: [grafana]
-    mem_limit: 200m
+    # Grafana 13.4 không khởi động nổi trong 200 MB (bị OOM-kill lúc nạp). Tắt alerting và đặt GOMEMLIMIT thì
+    # chạy ổn ở khoảng 240 MB; 320 MB chừa chỗ cho lúc vẽ dashboard
+    mem_limit: 320m
     environment:
+      GF_UNIFIED_ALERTING_ENABLED: "false"
+      GOMEMLIMIT: "240MiB"
+      # Giao diện sáng: ảnh minh chứng in ra giấy, màu biểu đồ được chọn cho nền sáng
+      GF_USERS_DEFAULT_THEME: light
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Thiếu GRAFANA_ADMIN_PASSWORD trong chatbot/.env}
       # Mật khẩu role grafana_reader (migration 003), datasource đọc qua $__env{GRAFANA_DB_PASSWORD}
