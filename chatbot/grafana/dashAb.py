@@ -3,6 +3,7 @@
 from dashKit import (
     BLUE,
     CODE,
+    LIMITED_SINCE,
     LIVE,
     LIVE_CAUTION,
     LIVE_DONE,
@@ -49,16 +50,22 @@ NO_PAIRS = "Chưa có câu nào được chủ dự án chấm ở cả hai bả
 NO_GATES = "Lượt A đang chọn không có ngưỡng nghiệm thu"
 NO_TURNS = "Không có lượt chat thật nào trong khoảng thời gian và variant đang chọn"
 READING = """**A (xanh)** và **B (cam)** là hai lượt đo chọn ở góc trên. Bản code, bản dữ liệu và model của
-từng lượt ghi ở bảng *Lượt đo đang xem*; số ở đây là của đúng các bản đó, không phải của bản đang chạy.
+từng lượt ghi ở bảng *Lượt đo đang xem*; số ở đây là của các bản đó, không phải của bản đang chạy. Lượt
+testV2Rule ghi commit 49f7974 nhưng chạy sau bản sửa một dòng ceb1a92 ở bộ chạy chat theo luật (mục ghi lúc
+05:34 ngày 24/12/2026 của eval/lockTestV2.json); câu hỏi, đáp án và code trả lời của chatbot không đổi.
 
-**Chủ dự án chấm:** chấm mù trên trang trộn câu trả lời của hai bản, chỉ hiện mã câu (eval/humanScore.py).
-Trang gồm mọi câu của lượt chatbot và 50 câu của chat theo luật, nên phép so cùng mẫu là trên các câu chấm cả
-hai bản. **Máy chấm:** giám khảo AI và thước đo tự động của eval, chặt hơn người chấm: ở lượt testV2Final, cả
-40 câu hai bên chấm lệch nhau đều là AI chưa cho đúng còn chủ dự án chấm đúng (human-testV2Final.json)."""
+**Chủ dự án chấm:** trang chấm trộn câu trả lời của hai bản, chỉ hiện mã câu, không hiện tên bản
+(eval/humanScore.py). Chat theo luật trả lời theo vài mẫu cố định (ở lượt testV2Rule, 88/150 câu là câu hướng
+dẫn soạn sẵn) nên người chấm vẫn có thể nhận ra bản nào. Trang gồm mọi câu của lượt chatbot và 50 câu của chat
+theo luật, nên phép so cùng mẫu là trên các câu chấm cả hai bản. **Máy chấm:** giám khảo AI và thước đo tự
+động của eval, chặt hơn người chấm: ở lượt testV2Final, cả 40 câu hai bên chấm lệch nhau đều là AI chưa cho
+đúng còn chủ dự án chấm đúng (human-testV2Final.json)."""
 VARIANTS = """**So theo variant:** `variant` là giá trị CHAT_VARIANT lúc chatbot chạy. Ở đây là so lượt chat
-thật có và không có khâu xếp hạng lại (variant nào chạy khâu đó thì cột *Rerank p50* có số), mẫu nhỏ.
-Đây không phải phép so chatbot với chat theo luật: chat theo luật chạy trong Express, không ghi vào
-turn_metrics."""
+thật có và không có khâu xếp hạng lại (variant nào chạy khâu đó thì cột *Rerank p50* có số), mẫu nhỏ. **Chưa
+đủ để kết luận khâu xếp hạng lại tốn bao nhiêu:** các lượt baseline ghi cùng buổi với 20 lượt đã bị đánh dấu
+`invalid:` vì máy thiếu RAM, khâu tìm tài liệu của chúng cũng chậm hơn hẳn (cột *RAG p50*), và README mục 38
+yêu cầu so A/B bằng số đo lại khi máy rảnh; chưa có số đo lại. Đây cũng không phải phép so chatbot với chat
+theo luật: chat theo luật chạy trong Express, không ghi vào turn_metrics."""
 
 
 def shown(value: str) -> str:
@@ -304,8 +311,9 @@ GROUP BY metric ORDER BY array_position(ARRAY[{order}], metric)"""
             "Câu không có đáp án và từ chối nhầm",
             refusals,
             "Thước đo",
-            f"""{OFFICIAL} Xử lý đúng câu không có đáp án: cao hơn là tốt. Từ chối câu có đáp án là từ chối
-            nhầm: thấp hơn là tốt. Số câu của từng thước đo ở bảng bên phải.""",
+            f"""{OFFICIAL} Xử lý đúng câu không có đáp án: cao hơn là tốt. Từ chối nhầm là câu có đáp án mà
+            câu trả lời có lời từ chối và không được chấm đúng hoàn toàn: thấp hơn là tốt. Số câu của từng
+            thước đo ở bảng bên phải.""",
             w=8,
             h=9,
             unit="percentunit",
@@ -317,8 +325,9 @@ GROUP BY metric ORDER BY array_position(ARRAY[{order}], metric)"""
             "Bảng số của các thước đo máy chấm",
             numbers,
             f"""{OFFICIAL} Cột mẫu ghi số câu đạt trên số câu được tính, hoặc số câu n khi thước đo là một
-            trung bình. Bám nguồn chỉ chấm được trên câu trả lời có trích nguồn, nên mẫu của hai bản rất khác
-            nhau: đọc kèm cột mẫu.""",
+            trung bình. Bám nguồn chỉ có khi giám khảo AI tách được ít nhất một khẳng định để đối chiếu với
+            nguồn: câu mẫu, câu từ chối và câu giám khảo không tách khẳng định nào thì không đo được
+            (report.md của lượt đo). Vì vậy mẫu nhỏ hơn số câu và hai bản rất khác nhau: đọc kèm cột mẫu.""",
             w=10,
             h=9,
             overrides=[override("Thước đo", custom__width=255), *wrapped("Thước đo")],
@@ -345,9 +354,11 @@ GROUP BY run ORDER BY (run <> '$a'), run"""
         sql,
         f"""{OFFICIAL} Chỉ là bảng, không vẽ biểu đồ so sánh: trong lượt đo, chat theo luật chạy ngay trong
         tiến trình (eval/ruleChat.mjs: regex và lọc trên bản chép bảng học bổng trong bộ nhớ), không gọi mạng,
-        không gọi model, nên độ trễ chỉ vài phần nghìn mili giây và không có chi phí model. Chatbot thì gọi
-        model qua API ở khâu hiểu câu hỏi và khâu viết câu trả lời. Chi phí mỗi câu = (hiểu câu hỏi + viết câu
-        trả lời) / số câu, không tính model chấm (chatbot/evaluation/cost.py).""",
+        không gọi model, nên độ trễ tính bằng phần nghìn mili giây và không có chi phí model. Chatbot thì gọi
+        model qua API ở khâu hiểu câu hỏi và khâu viết câu trả lời (trừ câu mẫu và câu danh sách do code
+        dựng). Độ trễ của lượt đo là số ghép từ các bước đo riêng, không phải thời gian bấm liền một lượt
+        chat. Chi phí mỗi câu = (hiểu câu hỏi + viết câu trả lời) / số câu, không tính model chấm
+        (chatbot/evaluation/cost.py).""",
         h=5,
         overrides=[
             override("/\\(ms\\)$/", custom__align="right"),
@@ -376,6 +387,7 @@ def run_panels() -> list[dict]:
 def live_panels() -> list[dict]:
     first = "(latency_ms->>'firstToken')::float8"
     total = "(latency_ms->>'total')::float8"
+    rag = "NULLIF((latency_ms->>'rag')::float8, 0)"
     rerank = "NULLIF((latency_ms->>'rerank')::float8, 0)"
     timed = f"FILTER (WHERE {LIVE_DONE})"
     by_variant = f"""SELECT variant AS "Variant", {CODE} AS "Bản code", count(*) AS "Số lượt",
@@ -383,8 +395,8 @@ def live_panels() -> list[dict]:
        percentile_disc(0.95) WITHIN GROUP (ORDER BY {first}) {timed} AS "Chữ đầu p95 (ms)",
        percentile_disc(0.5) WITHIN GROUP (ORDER BY {total}) {timed} AS "Cả lượt p50 (ms)",
        percentile_disc(0.95) WITHIN GROUP (ORDER BY {total}) {timed} AS "Cả lượt p95 (ms)",
+       percentile_disc(0.5) WITHIN GROUP (ORDER BY {rag}) {timed} AS "RAG p50 (ms)",
        percentile_disc(0.5) WITHIN GROUP (ORDER BY {rerank}) {timed} AS "Rerank p50 (ms)",
-       round(avg(NULLIF(tokens_in, 0))) AS "Token vào TB",
        count(*) FILTER (WHERE {LIVE_FAILED}) AS "Lượt không xong",
        count(*) FILTER (WHERE rate_limited > 0) AS "Lượt dính 429"
 FROM turn_metrics WHERE {LIVE}
@@ -403,7 +415,6 @@ FROM turn_metrics WHERE {LIVE_TIMED} AND latency_ms ? 'total' ORDER BY 1"""
         "Variant": 120,
         "Bản code": 90,
         "Số lượt": 80,
-        "Token vào TB": 115,
         "Lượt không xong": 120,
         "Lượt dính 429": 115,
     }
@@ -411,10 +422,9 @@ FROM turn_metrics WHERE {LIVE_TIMED} AND latency_ms ? 'total' ORDER BY 1"""
         table(
             "Lượt chat thật theo variant và bản code",
             by_variant,
-            f"""Mỗi dòng là một nhóm lượt chat thật trong khoảng thời gian đang xem. {excluded} Rerank p50
-            là khâu xếp hạng lại, bỏ số 0 (lượt không chạy khâu đó). Token vào trung bình không tính lượt
-            không có số token. Nhóm chỉ có vài lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi
-            đọc.""",
+            f"""Mỗi dòng là một nhóm lượt chat thật trong khoảng thời gian đang xem. {excluded} RAG p50 và
+            Rerank p50 là khâu tìm tài liệu và khâu xếp hạng lại, bỏ số 0 (lượt không chạy khâu đó). Nhóm chỉ
+            có vài lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc. {LIMITED_SINCE}""",
             h=6,
             overrides=[override(column, custom__width=width) for column, width in narrow.items()],
         ),
@@ -439,7 +449,7 @@ FROM turn_metrics WHERE {LIVE_TIMED} AND latency_ms ? 'total' ORDER BY 1"""
     ]
     return [
         row("Lượt chat thật trên laptop (bảng turn_metrics): so theo variant"),
-        note("Cách đọc phần lượt chat thật", f"{LIVE_CAUTION}\n\n{VARIANTS}", h=6),
+        note("Cách đọc phần lượt chat thật", f"{LIVE_CAUTION}\n\n{VARIANTS}", h=7),
         *[when_empty(shown_panel, NO_TURNS) for shown_panel in panels],
     ]
 

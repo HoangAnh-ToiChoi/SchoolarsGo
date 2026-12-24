@@ -2,6 +2,7 @@
 
 from dashKit import (
     CODE,
+    LIMITED_SINCE,
     LIVE,
     LIVE_CAUTION,
     LIVE_DONE,
@@ -33,14 +34,23 @@ LIVE_STAGES = """(1, 'Hiểu câu hỏi', NULLIF((latency_ms->>'understand')::fl
   (3, 'Tìm tài liệu (RAG)', NULLIF((latency_ms->>'rag')::float8, 0)),
   (4, 'Xếp hạng lại', NULLIF((latency_ms->>'rerank')::float8, 0)),
   (5, 'Viết câu trả lời', NULLIF((latency_ms->>'generate')::float8, 0))"""
-# Cả lượt của một câu trong lượt đo, đúng công thức turn_ms: tra bảng và tìm tài liệu chạy song song
-RUN_TOTAL = """understand_ms + greatest(coalesce(sql_ms, 0), coalesce(rag_ms, 0) + coalesce(rerank_ms, 0))
-  + coalesce(generate_ms, 0)"""
-# Thiếu retrieve.jsonl thì không có sql_ms, rag_ms: không tính được cả lượt, để trống thay vì ra số thấp giả
-HAS_RETRIEVAL = "(canned OR sql_ms IS NOT NULL OR rag_ms IS NOT NULL)"
+# Cả lượt của một câu trong lượt đo, đúng công thức ghép của eval (metrics.turn_ms): bước nào không chạy là 0
+RUN_TOTAL = """coalesce(understand_ms, 0)
+  + greatest(coalesce(sql_ms, 0), coalesce(rag_ms, 0) + coalesce(rerank_ms, 0)) + coalesce(generate_ms, 0)"""
+# Thiếu retrieve.jsonl thì cả lượt đo không có sql_ms, rag_ms: không tính được cả lượt của từng câu, để trống
+# thay vì ra số thấp giả. Chat theo luật không có hai khâu đó nên vẫn tính được
+HAS_RETRIEVAL = """(EXISTS (SELECT 1 FROM eval_runs WHERE run = '$run' AND system = 'rule')
+  OR EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)))"""
 STAGE_NOTE = """Phân vị theo hạng gần nhất (percentile_disc): luôn là một giá trị đã đo. Không tính lượt lỗi
 và lượt dính 429. Khâu không chạy ở một câu thì câu đó không vào mẫu của khâu ấy."""
 OFFICIAL = "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores)."
+# Eval chạy từng bước cho cả bộ câu rồi mới sang bước sau, nên không có đồng hồ nào bấm suốt một câu
+STITCHED = """Độ trễ của lượt đo là số ghép từ các bước đo riêng (report.md gọi là "ghép từ các bước"): hiểu
+câu hỏi + khâu chậm hơn giữa tra bảng và tìm tài liệu + viết câu trả lời. Không gồm thời gian chuyển giữa các
+bước, nên không phải thời gian bấm liền từ lúc nhận câu hỏi như cột total của lượt chat thật."""
+FORMULA = """Cả lượt của từng câu tính theo đúng công thức ghép của eval (metrics.turn_ms). Câu có ý định sql
+mà tra bảng không ra học bổng nào thì tìm tài liệu chạy sau tra bảng, công thức vẫn chỉ lấy khâu chậm hơn
+nên thấp hơn thực tế vài chục mili giây."""
 BRANCH = """CASE scope WHEN 'all' THEN 'Tất cả' WHEN 'rag' THEN 'Có tìm tài liệu (RAG)'
          WHEN 'sql' THEN 'Chỉ tra bảng (SQL)' ELSE 'Câu trả lời mẫu' END"""
 BRANCH_ORDER = "array_position(ARRAY['all', 'rag', 'sql', 'canned'], scope)"
@@ -66,44 +76,46 @@ def official(metric: str) -> str:
 
 
 def run_stats() -> list[dict]:
-    excluded = (
-        "SELECT count(*) FROM eval_turns WHERE run = '$run' AND (rate_limited > 0 OR error IS NOT NULL)"
-    )
+    # Lượt chưa chạy bước viết thì không có phân vị nào: để trống cả hai ô đếm, không ghi 0
+    excluded = """SELECT CASE WHEN count(canned) > 0
+  THEN count(*) FILTER (WHERE rate_limited > 0 OR error IS NOT NULL) END
+FROM eval_turns WHERE run = '$run'"""
     return [
         stat(
             "Tới chữ đầu tiên, p50",
             official("firstTokenP50"),
-            f"{OFFICIAL} Một nửa số câu có chữ đầu tiên trong thời gian này, tính từ lúc nhận câu hỏi.",
+            f"{OFFICIAL} Một nửa số câu có chữ đầu tiên trong thời gian này. {STITCHED}",
             unit="ms",
         ),
         stat(
             "Tới chữ đầu tiên, p95",
             official("firstTokenP95"),
-            f"{OFFICIAL} 95% số câu có chữ đầu tiên trong thời gian này.",
+            f"{OFFICIAL} 95% số câu có chữ đầu tiên trong thời gian này. {STITCHED}",
             unit="ms",
         ),
         stat(
             "Cả lượt, p50",
             official("totalP50"),
-            f"{OFFICIAL} Từ lúc nhận câu hỏi tới lúc viết xong câu trả lời.",
+            f"{OFFICIAL} Một nửa số câu viết xong câu trả lời trong thời gian này. {STITCHED}",
             unit="ms",
         ),
         stat(
             "Cả lượt, p95",
             official("totalP95"),
-            f"{OFFICIAL} 95% số câu trả lời xong trong thời gian này.",
+            f"{OFFICIAL} 95% số câu viết xong câu trả lời trong thời gian này. {STITCHED}",
             unit="ms",
         ),
         stat(
             "Số câu tính độ trễ",
-            "SELECT n FROM eval_scores WHERE run = '$run' AND metric = 'totalP50' AND scope = 'all'",
-            "Số câu có mặt trong bốn phân vị bên trái.",
+            """SELECT NULLIF(n, 0) FROM eval_scores
+WHERE run = '$run' AND metric = 'totalP50' AND scope = 'all'""",
+            "Số câu có mặt trong bốn phân vị bên trái. Lượt đo chưa chạy bước viết thì để trống.",
         ),
         stat(
             "Câu bị loại khỏi phân vị",
             excluded,
             """Câu lỗi hoặc dính 429 (phải chờ Groq). Thời gian chờ đó không phải độ trễ của chatbot nên không
-            tính vào phân vị.""",
+            tính vào phân vị. Lượt đo chưa chạy bước viết thì để trống.""",
         ),
     ]
 
@@ -116,12 +128,12 @@ def run_panels() -> list[dict]:
        max(value) FILTER (WHERE metric = 'totalP95') AS "Cả lượt p95 (ms)"
 FROM eval_scores
 WHERE run = '$run' AND metric IN ('firstTokenP50', 'firstTokenP95', 'totalP50', 'totalP95')
-GROUP BY scope ORDER BY {BRANCH_ORDER}"""
+GROUP BY scope HAVING max(n) > 0 ORDER BY {BRANCH_ORDER}"""
     branch_bars = f"""SELECT {BRANCH} AS "Nhánh trả lời",
        max(value) FILTER (WHERE metric = 'totalP50') AS "p50",
        max(value) FILTER (WHERE metric = 'totalP95') AS "p95"
 FROM eval_scores WHERE run = '$run' AND metric IN ('totalP50', 'totalP95')
-GROUP BY scope ORDER BY {BRANCH_ORDER}"""
+GROUP BY scope HAVING max(n) > 0 ORDER BY {BRANCH_ORDER}"""
     spread = f'SELECT {RUN_TOTAL} AS "Cả lượt" FROM eval_turns WHERE {RUN_TIMED} AND {HAS_RETRIEVAL}'
     slowest = f"""SELECT question_id AS "Mã câu", {kind_label()} AS "Loại câu", intent AS "Ý định",
        ({RUN_TOTAL}) AS "Cả lượt (ms)", understand_ms AS "Hiểu (ms)", sql_ms AS "SQL (ms)",
@@ -136,8 +148,9 @@ ORDER BY 4 DESC NULLS LAST LIMIT 5"""
             "Độ trễ từng khâu: p50 và p95",
             stage_sql("eval_turns", RUN_STAGES, RUN_TIMED, detail=False),
             "Khâu",
-            f"""Tính từ từng câu của lượt đo (bảng eval_turns). {STAGE_NOTE} Tra bảng và tìm tài liệu chạy
-            song song nên cộng các cột lại không ra thời gian cả lượt.""",
+            f"""Tính từ từng câu của lượt đo (bảng eval_turns). {STAGE_NOTE} Với câu có ý định rag hoặc
+            hybrid, tra bảng và tìm tài liệu chạy song song, nên cộng các cột lại không ra thời gian cả lượt.
+            Khâu viết gồm cả câu trả lời danh sách do code dựng trong vài mili giây, không gọi model.""",
             w=10,
             unit="ms",
             overrides=PERCENTILES,
@@ -146,7 +159,8 @@ ORDER BY 4 DESC NULLS LAST LIMIT 5"""
             "Bảng số của từng khâu",
             stage_sql("eval_turns", RUN_STAGES, RUN_TIMED, detail=True),
             f"""Cùng số với biểu đồ bên trái, thêm số câu và giá trị chậm nhất. {STAGE_NOTE} Dòng trống: lượt
-            đo không chạy khâu đó (RERANK=none), hoặc thư mục kết quả thiếu retrieve.jsonl.""",
+            đo không chạy khâu đó (RERANK=none), hoặc thư mục kết quả thiếu retrieve.jsonl. Khâu viết gồm cả
+            câu trả lời danh sách do code dựng trong vài mili giây, không gọi model.""",
             w=14,
             h=8,
         ),
@@ -154,7 +168,9 @@ ORDER BY 4 DESC NULLS LAST LIMIT 5"""
             "Cả lượt theo nhánh trả lời: p50 và p95",
             branch_bars,
             "Nhánh trả lời",
-            f"{OFFICIAL} Câu có tìm tài liệu đi thêm khâu RAG nên chậm hơn câu chỉ tra bảng.",
+            f"""{OFFICIAL} Ba nhánh: câu có tìm tài liệu (RAG), câu chỉ tra bảng (SQL), câu trả lời mẫu. Hai
+            nhánh đầu khác nhau ở cả khâu viết câu trả lời, không chỉ ở khâu tìm tài liệu: xem bảng từng khâu
+            và 5 câu chậm nhất.""",
             w=10,
             unit="ms",
             overrides=PERCENTILES,
@@ -170,9 +186,8 @@ ORDER BY 4 DESC NULLS LAST LIMIT 5"""
         histogram(
             "Phân bố thời gian cả lượt của từng câu",
             spread,
-            """Mỗi cột là số câu có thời gian cả lượt rơi vào một khoảng 250 ms. Cả lượt = hiểu câu hỏi +
-            nhánh chậm hơn giữa tra bảng và tìm tài liệu + viết câu trả lời (công thức của eval). Trống khi
-            thư mục kết quả thiếu retrieve.jsonl.""",
+            f"""Mỗi cột là số câu có thời gian cả lượt rơi vào một khoảng 250 ms. {FORMULA} Trống khi thư
+            mục kết quả thiếu retrieve.jsonl.""",
             bucket=250,
             w=9,
             unit="ms",
@@ -180,9 +195,9 @@ ORDER BY 4 DESC NULLS LAST LIMIT 5"""
         table(
             "5 câu chậm nhất",
             slowest,
-            """Câu nào kéo dài đuôi phân bố và chậm ở khâu nào: hiểu câu hỏi, tra bảng (SQL), tìm tài liệu
-            (RAG), xếp hạng lại, viết câu trả lời. Chỉ có mã câu, không có chữ của câu hỏi. Trống khi thư mục
-            kết quả thiếu retrieve.jsonl.""",
+            f"""Câu nào kéo dài đuôi phân bố và chậm ở khâu nào: hiểu câu hỏi, tra bảng (SQL), tìm tài liệu
+            (RAG), xếp hạng lại, viết câu trả lời. Chỉ có mã câu, không có chữ của câu hỏi. {FORMULA} Trống
+            khi thư mục kết quả thiếu retrieve.jsonl.""",
             w=15,
             h=8,
             overrides=[
@@ -213,14 +228,14 @@ GROUP BY 1, 2 ORDER BY 1, 2"""
 FROM turn_metrics WHERE {LIVE_TIMED} AND latency_ms ? 'firstToken' ORDER BY 1"""
     return [
         row("Lượt chat thật trên laptop (bảng turn_metrics)"),
-        note("Cách đọc phần lượt chat thật", LIVE_CAUTION, h=4),
+        note("Cách đọc phần lượt chat thật", LIVE_CAUTION, h=5),
         table(
             "Lượt chat thật theo bản code và variant",
             by_code,
-            """Mỗi dòng là một nhóm lượt chat thật. Lượt không xong: có mã lỗi, hoặc dừng trước sự kiện
+            f"""Mỗi dòng là một nhóm lượt chat thật. Lượt không xong: có mã lỗi, hoặc dừng trước sự kiện
             done nên không có ý định. Phân vị không tính lượt không xong và lượt dính 429. Nhóm chỉ có vài
-            lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc.""",
-            h=5,
+            lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc. {LIMITED_SINCE}""",
+            h=6,
         ),
         bars(
             "Độ trễ từng khâu của lượt chat thật: p50 và p95",

@@ -3,6 +3,7 @@
 from dashKit import (
     CODE,
     INTENT,
+    LIMITED_SINCE,
     LIVE,
     LIVE_CAUTION,
     LIVE_FAILED,
@@ -36,6 +37,8 @@ RUN_TOOLS = f"""{TOOLS} Lượt đo không ghi số lần gọi: một câu đư
 thời gian của tool ấy (sql_ms, rag_ms trong eval_turns, lấy từ retrieve.jsonl). Ghi "Chưa có số" khi thư mục
 kết quả thiếu retrieve.jsonl, và ở lượt đo của bản chat theo luật vì bản đó không đi qua hai tool này."""
 COUNTED = "Đếm từ từng câu của lượt đo (bảng eval_turns)."
+# Chat theo luật không gọi model: số đếm về model (dự phòng, 429) của lượt đó là "không áp dụng", không phải 0
+USES_MODEL = f"(SELECT system FROM eval_runs WHERE {RUN}) <> 'rule'"
 OFFICIAL = "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores): số câu và tỷ lệ."
 LAPTOP_ONLY = """Chỉ là phần nhìn thấy từ laptop (bảng turn_metrics, các lượt đang lọc), không phải tỷ lệ rơi
 về chế độ cơ bản."""
@@ -46,9 +49,10 @@ rơi (`noConsent`, `offline`, `busy`, `dailyLimit`) chỉ gửi cho giao diện 
 bảng nào. Chatbot trên laptop không có cấu hình hay khóa Supabase, và Grafana chỉ đọc Postgres local bằng role
 `grafana_reader`.
 
-**Laptop không thể thấy** các lượt sau: người dùng chưa bật trợ lý AI hoặc đã hết 60 lượt AI trong 24 giờ
-(Express không gọi laptop); laptop tắt hoặc mất kết nối; hàng đợi đầy hoặc laptop đã chạm trần số lượt trong
-24 giờ (laptop trả 503 trước khi ghi `turn_metrics`).
+**Laptop không thể thấy** các lượt sau: người dùng chưa bật trợ lý AI hoặc đã hết 60 lượt AI trong 24 giờ,
+hoặc trợ lý AI bị tắt trong cấu hình Express (Express không gọi laptop); laptop tắt hoặc mất kết nối; laptop
+từ chối yêu cầu trước khi vào lượt vì hàng đợi đầy, đã chạm trần số lượt trong 24 giờ, sai chữ ký hoặc sai
+dữ liệu gửi lên (chưa có dòng `turn_metrics` nào được ghi).
 
 **Phần laptop đếm được** là các ô bên dưới: lượt không hoàn tất và lượt không phát ra chữ nào. Lượt đi qua
 Express mà laptop không ra chữ nào (hỏng, hoặc chưa ra chữ khi hết hạn chờ của Express) thì Express trả lời
@@ -56,7 +60,8 @@ bằng chế độ cơ bản, nhưng đó chỉ là một phần của số lư�
 
 **Còn thiếu để có số:** một bản xuất số đếm theo ngày và theo `mode` của các tin `role = 'assistant'` trong
 `chat_ai_messages`, do người có quyền đọc Supabase chạy, nạp vào một bảng Postgres local mà `grafana_reader`
-đọc được. Muốn tách theo lý do thì phải lưu thêm lý do: hiện chưa có cột nào giữ."""
+đọc được. Bản xuất đó chỉ đếm được tin còn lại: xóa hội thoại là xóa cứng tin nhắn, và lượt lưu hỏng không để
+lại dòng nào. Muốn tách theo lý do thì phải lưu thêm lý do: hiện chưa có cột nào giữ."""
 
 
 def run_count(expression: str, known: str = "true") -> str:
@@ -84,6 +89,11 @@ def count_bars(title: str, sql: str, x: str, description: str, w: int = 12, hori
 
 
 def run_stats() -> list[dict]:
+    # Lượt chưa chạy bước viết thì cả hai cột trống ở mọi câu: để trống ô, không ghi 0
+    wrote = "CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE {}) END"
+    not_by_model = f"""SELECT {wrote.format("canned")} AS "Câu mẫu",
+       {wrote.format("code_written")} AS "Code dựng"
+FROM eval_turns WHERE {RUN}"""
     tiles = [
         ("Số câu", run_count("count(*)"), f"{COUNTED} Mọi câu đã chạy bước hiểu câu hỏi."),
         ("Câu gọi tra bảng (SQL)", run_count("count(sql_ms)", HAS_TOOLS), f"Số câu có gọi SQL. {RUN_TOOLS}"),
@@ -98,17 +108,19 @@ def run_stats() -> list[dict]:
             f"Số câu gọi SQL cộng số câu gọi RAG. {RUN_TOOLS}",
         ),
         (
-            "Câu trả lời mẫu",
-            run_count("count(*) FILTER (WHERE canned)", "count(canned) > 0"),
-            f"""{COUNTED} Câu được trả lời bằng câu soạn sẵn, không qua model viết câu trả lời
-            (generate.jsonl, cột canned): ở chatbot RAG là câu chào và câu ngoài phạm vi, ở bản chat theo luật
-            là câu hướng dẫn cố định. Lượt đo chưa chạy bước viết thì ghi "Chưa có số".""",
+            "Câu trả lời không qua model viết",
+            not_by_model,
+            f"""{COUNTED} Câu mẫu: câu soạn sẵn (generate.jsonl, cột canned), ở chatbot RAG là câu chào và
+            câu ngoài phạm vi, ở bản chat theo luật là câu hướng dẫn cố định. Code dựng: câu trả lời danh sách
+            do code dựng từ kết quả tra bảng (chatbot/llm/answer.py), ở chat theo luật là mọi câu còn lại;
+            lệnh nạp nhận ra bằng hai dấu hiệu cùng lúc, bước viết không ghi token nào và xong dưới 50 ms.
+            Lượt đo chưa chạy bước viết thì ghi "Chưa có số".""",
         ),
         (
             "Hiểu câu hỏi bằng dự phòng",
-            run_count("count(*) FILTER (WHERE understand_fallback)"),
+            run_count("count(*) FILTER (WHERE understand_fallback)", USES_MODEL),
             f"""{COUNTED} Câu mà bước hiểu câu hỏi bằng model hỏng nên phải phân loại bằng từ khóa
-            (understand.jsonl, cột fallback).""",
+            (understand.jsonl, cột fallback). Chat theo luật không có bước này nên ghi "Chưa có số".""",
         ),
         (
             "Câu lỗi",
@@ -118,11 +130,17 @@ def run_stats() -> list[dict]:
         ),
         (
             "Câu dính 429",
-            run_count("count(*) FILTER (WHERE rate_limited > 0)"),
-            f"{COUNTED} Câu có ít nhất một lần Groq trả 429 ở bước hiểu câu hỏi hoặc bước viết.",
+            run_count("count(*) FILTER (WHERE rate_limited > 0)", USES_MODEL),
+            f"""{COUNTED} Câu có ít nhất một lần Groq trả 429 trong lần chạy được ghi lại, ở bước hiểu câu hỏi
+            hoặc bước viết. Lần chạy bị dừng vì hết hạn mức rồi chạy lại thì không được ghi, nên 0 nghĩa là
+            không có 429 trong các lần chạy đã ghi. Chat theo luật không gọi model nên ghi "Chưa có số".""",
         ),
     ]
-    return [stat(title, sql, description, w=6, h=3) for title, sql, description in tiles]
+    # Ô có hai số (câu mẫu, code dựng) thì hiện tên từng số; các ô còn lại chỉ có một số
+    return [
+        stat(title, sql, description, w=6, h=3, names=sql is not_by_model)
+        for title, sql, description in tiles
+    ]
 
 
 def refusal_stats() -> list[dict]:
@@ -131,8 +149,9 @@ def refusal_stats() -> list[dict]:
             "Xử lý đúng câu không có đáp án",
             official("handled"),
             f"""{OFFICIAL} Câu không có đáp án được tính là xử lý đúng khi câu trả lời có lời từ chối, hoặc
-            câu thuộc loại "hết hạn" / "không có đáp án" và được giám khảo AI chấm đúng hoàn toàn (nói đúng
-            tình trạng). Lượt đo cũ chưa có thước đo này thì ghi "Chưa có số".""",
+            câu thuộc loại noAnswer (hay loại stale của bộ câu cũ) và được giám khảo AI chấm đúng hoàn toàn,
+            tức nói đúng tình trạng. Câu không có đáp án thuộc loại khác mà trả lời đúng nhưng không từ chối
+            thì không được tính. Lượt đo cũ chưa có thước đo này thì ghi "Chưa có số".""",
         ),
         (
             "Có lời từ chối ở câu không có đáp án",
@@ -170,6 +189,7 @@ FROM eval_turns WHERE {RUN} GROUP BY intent ORDER BY 2 DESC, 1"""
        CASE WHEN {HAS_TOOLS} THEN count(sql_ms) END AS "Gọi SQL",
        CASE WHEN {HAS_TOOLS} THEN count(rag_ms) END AS "Gọi RAG",
        CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE canned) END AS "Câu mẫu",
+       CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE code_written) END AS "Code dựng",
        CASE WHEN count(refused) > 0 THEN count(*) FILTER (WHERE refused) END AS "Từ chối"
 FROM eval_turns WHERE {RUN}
 GROUP BY kind ORDER BY {kind_order()}"""
@@ -214,12 +234,13 @@ GROUP BY expect_refusal, 2, 4 ORDER BY expect_refusal DESC, 3 DESC, 2"""
         table(
             "Nhánh xử lý theo loại câu",
             by_kind,
-            f"""{COUNTED} Chia theo loại câu của bộ câu hỏi. {RUN_TOOLS} Cột Từ chối đếm câu có lời từ chối
-            (cờ refused do giám khảo AI ghi; câu mẫu tính theo ý định outOfScope). Trong bảng, ô chưa có số
-            ghi dấu gạch.""",
-            w=11,
+            f"""{COUNTED} Chia theo loại câu của bộ câu hỏi. {RUN_TOOLS} Cột Code dựng đếm câu trả lời do
+            code dựng, không gọi model viết (xem ô Câu trả lời không qua model viết). Cột Từ chối đếm câu có
+            lời từ chối (cờ refused do giám khảo AI ghi; câu mẫu tính theo ý định outOfScope). Trong bảng, ô
+            chưa có số ghi dấu gạch.""",
+            w=13,
             h=9,
-            overrides=[override("Loại câu", custom__width=270)],
+            overrides=[override("Loại câu", custom__width=265)],
         ),
         when_empty(
             table(
@@ -230,12 +251,12 @@ GROUP BY expect_refusal, 2, 4 ORDER BY expect_refusal DESC, 3 DESC, 2"""
                 lý đúng câu không có đáp án; dòng "từ chối nhầm" ra tử số của ô Từ chối nhầm. Lượt đo cũ có
                 summary.json tính theo luật trước (mọi lời từ chối ở câu có đáp án đều là nhầm) nên ô số
                 chính thức của lượt đó có thể lớn hơn bảng này.""",
-                w=13,
+                w=11,
                 h=9,
                 overrides=[
-                    override("Nhóm câu", custom__width=135),
-                    override("Số câu", custom__width=75),
-                    override("Số chính thức tính là", custom__width=180),
+                    override("Nhóm câu", custom__width=133),
+                    override("Số câu", custom__width=62),
+                    override("Số chính thức tính là", custom__width=150),
                 ],
             )
         ),
@@ -270,13 +291,15 @@ def live_stats() -> list[dict]:
         (
             "Lượt dính 429",
             live_count("count(*) FILTER (WHERE rate_limited > 0)"),
-            f"Lượt có ít nhất một lần LLM trả 429 (cột rate_limited). {LAPTOP_ONLY}",
+            f"Lượt có ít nhất một lần LLM trả 429 (cột rate_limited). {LIMITED_SINCE} {LAPTOP_ONLY}",
         ),
         (
             "Lượt không ra chữ nào",
             live_count("count(*) FILTER (WHERE NOT latency_ms ? 'firstToken')"),
-            f"""Lượt mà latency_ms không có firstToken: laptop không phát ra chữ nào. Lượt như vậy đi qua
-            Express thì được trả lời bằng chế độ cơ bản (chatAiTurn.service.js). {LAPTOP_ONLY}""",
+            f"""Lượt mà latency_ms không có firstToken: laptop không phát sự kiện token nào. Lượt như vậy
+            đi qua Express thì được trả lời bằng chế độ cơ bản (chatAiTurn.service.js). Lượt chỉ phát khoảng
+            trắng vẫn có firstToken dù Express cũng coi là chưa có chữ, nên ô này có thể đếm thiếu.
+            {LAPTOP_ONLY}""",
         ),
     ]
     return [stat(title, sql, description) for title, sql, description in tiles]
@@ -343,7 +366,7 @@ FROM turn_metrics WHERE {LIVE}
 GROUP BY 1, 2 ORDER BY 1, 2"""
     return [
         row("Lượt chat thật trên laptop (bảng turn_metrics)"),
-        note("Cách đọc phần lượt chat thật", LIVE_CAUTION, h=4),
+        note("Cách đọc phần lượt chat thật", LIVE_CAUTION, h=5),
         note("Tỷ lệ rơi về chế độ cơ bản: chưa có nguồn số", BASIC_MODE, h=8),
         *live_stats(),
         count_bars(

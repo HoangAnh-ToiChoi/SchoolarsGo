@@ -23,17 +23,21 @@ RUN_TIMED = "run = '$run' AND rate_limited = 0 AND error IS NULL"
 INTENT = """CASE intent WHEN 'sql' THEN 'sql: tra bảng' WHEN 'rag' THEN 'rag: tìm tài liệu'
   WHEN 'hybrid' THEN 'hybrid: cả hai' WHEN 'outOfScope' THEN 'outOfScope: ngoài phạm vi'
   WHEN 'greeting' THEN 'greeting: chào hỏi' ELSE coalesce(intent, '(trống)') END"""
-# Dòng do code v2 ghi luôn có wrong_days (migration 010); dòng cũ hơn để trống cột này
+# Bảng không ghi mã commit: code v2 luôn ghi wrong_days (migration 010), dòng cũ hơn để trống cột này
 CODE = "CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END"
 SYSTEM = "CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END"
 # Chữ dùng chung cho ô "Cách đọc" của phần lượt chat thật ở cả bốn dashboard
 LIVE_CAUTION = """Lượt chat thật do chatbot trên laptop ghi vào bảng turn_metrics, lọc theo khoảng thời gian
-và variant ở góc trên. **Đây không phải số của riêng bản v2 đang demo:** bảng trộn nhiều bản code. Cột *Bản
-code* tách dòng do code v1 ghi (trước migration 010, cột wrong_days trống) với dòng do code v2 ghi. Số v2 đủ
-mẫu nằm ở phần lượt đo.
+và variant ở góc trên. **Đây không phải số của riêng bản v2 đang demo:** bảng trộn nhiều bản code. Bảng không
+ghi mã commit, nên cột *Bản code* suy ra từ cột wrong_days: code v2 luôn ghi cột này (migration 010), dòng cũ
+hơn để trống. Số v2 đủ mẫu nằm ở phần lượt đo. Dòng có variant bắt đầu bằng `invalid:` (lượt đo hỏng vì
+máy thiếu RAM, README mục 38) không hiện ở đây.
 
-Giờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng chậm khoảng 13 giờ (đo 19:40 ngày 24/12/2026),
-chỉ khớp lại từ 01:53 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù."""
+Giờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng chậm khoảng 13 giờ (đo 19:40 ngày 24/12/2026)
+và đã khớp khi kiểm lại lúc 02:49 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù."""
+# Dùng ở mọi panel đếm lượt dính 429 của turn_metrics
+LIMITED_SINCE = """Cột rate_limited có từ migration 004: dòng ghi trước đó mang giá trị mặc định 0, tức là
+chưa ghi, không phải đã đo và không dính."""
 NO_NUMBER = "Chưa có số"
 WIDTH = 24
 
@@ -144,6 +148,9 @@ def stat(
         "textMode": "value_and_name" if names else "value",
         "wideLayout": False,
     }
+    if names:
+        # Cỡ chữ tự động thu tên cột của ô thấp còn vài pixel; ô cao 3 phải ghim cả cỡ số kẻo số chạm đáy
+        options["text"] = {"titleSize": 14, "valueSize": 32} if h <= 3 else {"titleSize": 14}
     return panel(
         "stat", title, sql, w, h, description, defaults=defaults, options=options, overrides=overrides
     )
@@ -282,13 +289,16 @@ def run_table(runs: str = "'$run'") -> dict:
     """Lượt đo đang xem được đo trên bản code, bản dữ liệu, model nào: số nào cũng phải kèm nguồn gốc này."""
     sql = f"""SELECT run AS "Lượt đo", {SYSTEM} AS "Hệ thống", split AS "Bộ câu", questions AS "Số câu",
        commit_hash AS "Commit", coalesce(data_version, 'v1') AS "Bản dữ liệu",
-       corpus_chunks AS "Số đoạn tài liệu",
+       CASE WHEN system <> 'rule' THEN corpus_chunks END AS "Số đoạn tài liệu",
        CASE system WHEN 'rule' THEN 'không gọi model' ELSE model END AS "Model trả lời",
-       rerank AS "Xếp hạng lại",
+       CASE system WHEN 'rule' THEN 'không dùng' ELSE rerank END AS "Xếp hạng lại",
        judge_model AS "Model chấm", to_char(price_date, 'DD/MM/YYYY') AS "Bảng giá ngày"
 FROM eval_runs WHERE run IN ({runs}) ORDER BY system, run"""
-    description = """Nguồn gốc của lượt đo, chép từ config.json của lượt (eval/results/<lượt>/). Số của lượt
-    đo là số của đúng bản code và bản dữ liệu ghi ở đây, không phải của bản đang chạy."""
+    description = """Nguồn gốc của lượt đo, chép từ config.json và summary.json của lượt
+    (eval/results/<lượt>/). Commit là bản code lúc mở lượt đo; số câu và ngày bảng giá lấy từ summary.json;
+    lượt cũ chưa ghi bản dữ liệu thì hiện v1. Chat theo luật không gọi model, không dùng đoạn tài liệu hay
+    khâu xếp hạng lại. Số của lượt đo là số của bản code và bản dữ liệu ghi ở đây, không phải của bản đang
+    chạy."""
     wide = [override("Model trả lời", custom__width=175), override("Model chấm", custom__width=160)]
     return table("Lượt đo đang xem", sql, description, h=4 if "," not in runs else 5, overrides=wide)
 
@@ -367,7 +377,8 @@ def dashboard(uid: str, title: str, description: str, variables: list[dict], pan
         "graphTooltip": 1,
         "refresh": "",
         "schemaVersion": 41,
-        "time": {"from": "now-7d", "to": "now"},
+        # 30 ngày: lượt chat thật ghi vài ngày trước buổi trình bày vẫn nằm trong khoảng mặc định
+        "time": {"from": "now-30d", "to": "now"},
         "templating": {"list": variables},
         "panels": place(panels),
     }

@@ -12,7 +12,7 @@
   "refresh": "",
   "schemaVersion": 41,
   "time": {
-    "from": "now-7d",
+    "from": "now-30d",
     "to": "now"
   },
   "templating": {
@@ -98,7 +98,7 @@
     {
       "type": "table",
       "title": "Lượt đo đang xem",
-      "description": "Nguồn gốc của lượt đo, chép từ config.json của lượt (eval/results/<lượt>/). Số của lượt đo là số của đúng bản code và bản dữ liệu ghi ở đây, không phải của bản đang chạy.",
+      "description": "Nguồn gốc của lượt đo, chép từ config.json và summary.json của lượt (eval/results/<lượt>/). Commit là bản code lúc mở lượt đo; số câu và ngày bảng giá lấy từ summary.json; lượt cũ chưa ghi bản dữ liệu thì hiện v1. Chat theo luật không gọi model, không dùng đoạn tài liệu hay khâu xếp hạng lại. Số của lượt đo là số của bản code và bản dữ liệu ghi ở đây, không phải của bản đang chạy.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -119,7 +119,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\", split AS \"Bộ câu\", questions AS \"Số câu\",\n       commit_hash AS \"Commit\", coalesce(data_version, 'v1') AS \"Bản dữ liệu\",\n       corpus_chunks AS \"Số đoạn tài liệu\",\n       CASE system WHEN 'rule' THEN 'không gọi model' ELSE model END AS \"Model trả lời\",\n       rerank AS \"Xếp hạng lại\",\n       judge_model AS \"Model chấm\", to_char(price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\"\nFROM eval_runs WHERE run IN ('$a', '$b') ORDER BY system, run"
+          "rawSql": "SELECT run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\", split AS \"Bộ câu\", questions AS \"Số câu\",\n       commit_hash AS \"Commit\", coalesce(data_version, 'v1') AS \"Bản dữ liệu\",\n       CASE WHEN system <> 'rule' THEN corpus_chunks END AS \"Số đoạn tài liệu\",\n       CASE system WHEN 'rule' THEN 'không gọi model' ELSE model END AS \"Model trả lời\",\n       CASE system WHEN 'rule' THEN 'không dùng' ELSE rerank END AS \"Xếp hạng lại\",\n       judge_model AS \"Model chấm\", to_char(price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\"\nFROM eval_runs WHERE run IN ('$a', '$b') ORDER BY system, run"
         }
       ],
       "fieldConfig": {
@@ -206,7 +206,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "**A (xanh)** và **B (cam)** là hai lượt đo chọn ở góc trên. Bản code, bản dữ liệu và model của từng lượt ghi ở bảng *Lượt đo đang xem*; số ở đây là của đúng các bản đó, không phải của bản đang chạy.\n\n**Chủ dự án chấm:** chấm mù trên trang trộn câu trả lời của hai bản, chỉ hiện mã câu (eval/humanScore.py). Trang gồm mọi câu của lượt chatbot và 50 câu của chat theo luật, nên phép so cùng mẫu là trên các câu chấm cả hai bản. **Máy chấm:** giám khảo AI và thước đo tự động của eval, chặt hơn người chấm: ở lượt testV2Final, cả 40 câu hai bên chấm lệch nhau đều là AI chưa cho đúng còn chủ dự án chấm đúng (human-testV2Final.json)."
+        "content": "**A (xanh)** và **B (cam)** là hai lượt đo chọn ở góc trên. Bản code, bản dữ liệu và model của từng lượt ghi ở bảng *Lượt đo đang xem*; số ở đây là của các bản đó, không phải của bản đang chạy. Lượt testV2Rule ghi commit 49f7974 nhưng chạy sau bản sửa một dòng ceb1a92 ở bộ chạy chat theo luật (mục ghi lúc 05:34 ngày 24/12/2026 của eval/lockTestV2.json); câu hỏi, đáp án và code trả lời của chatbot không đổi.\n\n**Chủ dự án chấm:** trang chấm trộn câu trả lời của hai bản, chỉ hiện mã câu, không hiện tên bản (eval/humanScore.py). Chat theo luật trả lời theo vài mẫu cố định (ở lượt testV2Rule, 88/150 câu là câu hướng dẫn soạn sẵn) nên người chấm vẫn có thể nhận ra bản nào. Trang gồm mọi câu của lượt chatbot và 50 câu của chat theo luật, nên phép so cùng mẫu là trên các câu chấm cả hai bản. **Máy chấm:** giám khảo AI và thước đo tự động của eval, chặt hơn người chấm: ở lượt testV2Final, cả 40 câu hai bên chấm lệch nhau đều là AI chưa cho đúng còn chủ dự án chấm đúng (human-testV2Final.json)."
       },
       "id": 3
     },
@@ -439,7 +439,10 @@
         "justifyMode": "center",
         "orientation": "auto",
         "textMode": "value_and_name",
-        "wideLayout": false
+        "wideLayout": false,
+        "text": {
+          "titleSize": 14
+        }
       },
       "id": 8
     },
@@ -1527,7 +1530,7 @@
     {
       "type": "barchart",
       "title": "Câu không có đáp án và từ chối nhầm",
-      "description": "Số chính thức của hai lượt đo, chép từ summary.json (bảng eval_scores). Xử lý đúng câu không có đáp án: cao hơn là tốt. Từ chối câu có đáp án là từ chối nhầm: thấp hơn là tốt. Số câu của từng thước đo ở bảng bên phải.",
+      "description": "Số chính thức của hai lượt đo, chép từ summary.json (bảng eval_scores). Xử lý đúng câu không có đáp án: cao hơn là tốt. Từ chối nhầm là câu có đáp án mà câu trả lời có lời từ chối và không được chấm đúng hoàn toàn: thấp hơn là tốt. Số câu của từng thước đo ở bảng bên phải.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -1637,7 +1640,7 @@
     {
       "type": "table",
       "title": "Bảng số của các thước đo máy chấm",
-      "description": "Số chính thức của hai lượt đo, chép từ summary.json (bảng eval_scores). Cột mẫu ghi số câu đạt trên số câu được tính, hoặc số câu n khi thước đo là một trung bình. Bám nguồn chỉ chấm được trên câu trả lời có trích nguồn, nên mẫu của hai bản rất khác nhau: đọc kèm cột mẫu.",
+      "description": "Số chính thức của hai lượt đo, chép từ summary.json (bảng eval_scores). Cột mẫu ghi số câu đạt trên số câu được tính, hoặc số câu n khi thước đo là một trung bình. Bám nguồn chỉ có khi giám khảo AI tách được ít nhất một khẳng định để đối chiếu với nguồn: câu mẫu, câu từ chối và câu giám khảo không tách khẳng định nào thì không đo được (report.md của lượt đo). Vì vậy mẫu nhỏ hơn số câu và hai bản rất khác nhau: đọc kèm cột mẫu.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -1740,7 +1743,7 @@
     {
       "type": "table",
       "title": "Độ trễ và chi phí của hai lượt đo (không so trực tiếp được)",
-      "description": "Số chính thức của hai lượt đo, chép từ summary.json (bảng eval_scores). Chỉ là bảng, không vẽ biểu đồ so sánh: trong lượt đo, chat theo luật chạy ngay trong tiến trình (eval/ruleChat.mjs: regex và lọc trên bản chép bảng học bổng trong bộ nhớ), không gọi mạng, không gọi model, nên độ trễ chỉ vài phần nghìn mili giây và không có chi phí model. Chatbot thì gọi model qua API ở khâu hiểu câu hỏi và khâu viết câu trả lời. Chi phí mỗi câu = (hiểu câu hỏi + viết câu trả lời) / số câu, không tính model chấm (chatbot/evaluation/cost.py).",
+      "description": "Số chính thức của hai lượt đo, chép từ summary.json (bảng eval_scores). Chỉ là bảng, không vẽ biểu đồ so sánh: trong lượt đo, chat theo luật chạy ngay trong tiến trình (eval/ruleChat.mjs: regex và lọc trên bản chép bảng học bổng trong bộ nhớ), không gọi mạng, không gọi model, nên độ trễ tính bằng phần nghìn mili giây và không có chi phí model. Chatbot thì gọi model qua API ở khâu hiểu câu hỏi và khâu viết câu trả lời (trừ câu mẫu và câu danh sách do code dựng). Độ trễ của lượt đo là số ghép từ các bước đo riêng, không phải thời gian bấm liền một lượt chat. Chi phí mỗi câu = (hiểu câu hỏi + viết câu trả lời) / số câu, không tính model chấm (chatbot/evaluation/cost.py).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -1857,25 +1860,25 @@
         "x": 0,
         "y": 68,
         "w": 24,
-        "h": 6
+        "h": 7
       },
       "options": {
         "mode": "markdown",
-        "content": "Lượt chat thật do chatbot trên laptop ghi vào bảng turn_metrics, lọc theo khoảng thời gian và variant ở góc trên. **Đây không phải số của riêng bản v2 đang demo:** bảng trộn nhiều bản code. Cột *Bản code* tách dòng do code v1 ghi (trước migration 010, cột wrong_days trống) với dòng do code v2 ghi. Số v2 đủ mẫu nằm ở phần lượt đo.\n\nGiờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng chậm khoảng 13 giờ (đo 19:40 ngày 24/12/2026), chỉ khớp lại từ 01:53 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù.\n\n**So theo variant:** `variant` là giá trị CHAT_VARIANT lúc chatbot chạy. Ở đây là so lượt chat thật có và không có khâu xếp hạng lại (variant nào chạy khâu đó thì cột *Rerank p50* có số), mẫu nhỏ. Đây không phải phép so chatbot với chat theo luật: chat theo luật chạy trong Express, không ghi vào turn_metrics."
+        "content": "Lượt chat thật do chatbot trên laptop ghi vào bảng turn_metrics, lọc theo khoảng thời gian và variant ở góc trên. **Đây không phải số của riêng bản v2 đang demo:** bảng trộn nhiều bản code. Bảng không ghi mã commit, nên cột *Bản code* suy ra từ cột wrong_days: code v2 luôn ghi cột này (migration 010), dòng cũ hơn để trống. Số v2 đủ mẫu nằm ở phần lượt đo. Dòng có variant bắt đầu bằng `invalid:` (lượt đo hỏng vì máy thiếu RAM, README mục 38) không hiện ở đây.\n\nGiờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng chậm khoảng 13 giờ (đo 19:40 ngày 24/12/2026) và đã khớp khi kiểm lại lúc 02:49 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù.\n\n**So theo variant:** `variant` là giá trị CHAT_VARIANT lúc chatbot chạy. Ở đây là so lượt chat thật có và không có khâu xếp hạng lại (variant nào chạy khâu đó thì cột *Rerank p50* có số), mẫu nhỏ. **Chưa đủ để kết luận khâu xếp hạng lại tốn bao nhiêu:** các lượt baseline ghi cùng buổi với 20 lượt đã bị đánh dấu `invalid:` vì máy thiếu RAM, khâu tìm tài liệu của chúng cũng chậm hơn hẳn (cột *RAG p50*), và README mục 38 yêu cầu so A/B bằng số đo lại khi máy rảnh; chưa có số đo lại. Đây cũng không phải phép so chatbot với chat theo luật: chat theo luật chạy trong Express, không ghi vào turn_metrics."
       },
       "id": 24
     },
     {
       "type": "table",
       "title": "Lượt chat thật theo variant và bản code",
-      "description": "Mỗi dòng là một nhóm lượt chat thật trong khoảng thời gian đang xem. Phân vị theo hạng gần nhất (percentile_disc), không tính lượt không xong (có mã lỗi, hoặc dừng trước sự kiện done) và lượt dính 429. Rerank p50 là khâu xếp hạng lại, bỏ số 0 (lượt không chạy khâu đó). Token vào trung bình không tính lượt không có số token. Nhóm chỉ có vài lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc.",
+      "description": "Mỗi dòng là một nhóm lượt chat thật trong khoảng thời gian đang xem. Phân vị theo hạng gần nhất (percentile_disc), không tính lượt không xong (có mã lỗi, hoặc dừng trước sự kiện done) và lượt dính 429. RAG p50 và Rerank p50 là khâu tìm tài liệu và khâu xếp hạng lại, bỏ số 0 (lượt không chạy khâu đó). Nhóm chỉ có vài lượt thì p50, p95 chỉ để tham khảo: xem cột Số lượt trước khi đọc. Cột rate_limited có từ migration 004: dòng ghi trước đó mang giá trị mặc định 0, tức là chưa ghi, không phải đã đo và không dính.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
       },
       "gridPos": {
         "x": 0,
-        "y": 74,
+        "y": 75,
         "w": 24,
         "h": 6
       },
@@ -1889,7 +1892,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT variant AS \"Variant\", CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END AS \"Bản code\", count(*) AS \"Số lượt\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Chữ đầu p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Chữ đầu p95 (ms)\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Cả lượt p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Cả lượt p95 (ms)\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY NULLIF((latency_ms->>'rerank')::float8, 0)) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Rerank p50 (ms)\",\n       round(avg(NULLIF(tokens_in, 0))) AS \"Token vào TB\",\n       count(*) FILTER (WHERE (error_code IS NOT NULL OR intent IS NULL)) AS \"Lượt không xong\",\n       count(*) FILTER (WHERE rate_limited > 0) AS \"Lượt dính 429\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1, 2 ORDER BY 1, 2"
+          "rawSql": "SELECT variant AS \"Variant\", CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END AS \"Bản code\", count(*) AS \"Số lượt\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Chữ đầu p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'firstToken')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Chữ đầu p95 (ms)\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Cả lượt p50 (ms)\",\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY (latency_ms->>'total')::float8) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Cả lượt p95 (ms)\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY NULLIF((latency_ms->>'rag')::float8, 0)) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"RAG p50 (ms)\",\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY NULLIF((latency_ms->>'rerank')::float8, 0)) FILTER (WHERE rate_limited = 0 AND NOT (error_code IS NOT NULL OR intent IS NULL)) AS \"Rerank p50 (ms)\",\n       count(*) FILTER (WHERE (error_code IS NOT NULL OR intent IS NULL)) AS \"Lượt không xong\",\n       count(*) FILTER (WHERE rate_limited > 0) AS \"Lượt dính 429\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1, 2 ORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -1972,18 +1975,6 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Token vào TB"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 115
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "Lượt không xong"
             },
             "properties": [
@@ -2035,7 +2026,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 80,
+        "y": 81,
         "w": 8,
         "h": 8
       },
@@ -2136,7 +2127,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 80,
+        "y": 81,
         "w": 16,
         "h": 8
       },

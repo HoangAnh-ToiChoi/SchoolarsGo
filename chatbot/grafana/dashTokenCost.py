@@ -39,6 +39,10 @@ ANSWERING = "scope IN ('understand', 'generate')"
 PRICED = """Chi phí = số token × giá niêm yết trong chatbot/telemetry/pricing.py (ngày bảng giá ở bảng Lượt đo
 đang xem), không phải số trên hóa đơn Groq."""
 OFFICIAL = "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores)."
+CODE_WRITTEN = """Câu trả lời do code dựng, không gọi model viết: câu danh sách của chatbot
+(chatbot/llm/answer.py), và mọi câu không phải câu mẫu của chat theo luật. File kết quả không ghi riêng điều
+này: lệnh nạp nhận ra bằng hai dấu hiệu cùng lúc, bước viết không ghi token nào và xong dưới 50 ms."""
+USES_MODEL = "(SELECT system FROM eval_runs WHERE run = '$run') <> 'rule'"
 LIVE_COST = """Cột cost_usd có từ migration 005. Dòng ghi trước đó để trống và dashboard không tính lại: chi
 phí ở đây chỉ là của các lượt có ghi, còn số token thì lượt nào cũng có."""
 
@@ -54,10 +58,11 @@ WHERE run = '$run' AND metric = '{metric}' AND {ANSWERING}"""
 
 
 def run_stats() -> list[dict]:
-    missing = f"""SELECT sum(s.value) FROM eval_scores s JOIN eval_runs r USING (run)
-WHERE s.run = '$run' AND r.system <> 'rule' AND s.metric = 'noTokens' AND s.{ANSWERING}"""
-    complete = """SELECT count(tokens_in) || '/' || count(*) FROM eval_turns WHERE run = '$run'
-HAVING count(*) > 0"""
+    # Lượt chưa chạy bước viết thì cột code_written trống ở mọi câu: để trống ô, không ghi 0
+    by_code = """SELECT CASE WHEN count(code_written) > 0 THEN count(*) FILTER (WHERE code_written) END
+FROM eval_turns WHERE run = '$run'"""
+    complete = """SELECT count(t.tokens_in) || '/' || count(*) FROM eval_turns t JOIN eval_runs r USING (run)
+WHERE t.run = '$run' AND r.system <> 'rule' HAVING count(*) > 0"""
     return [
         stat(
             "Chi phí mỗi câu trả lời",
@@ -79,29 +84,33 @@ HAVING count(*) > 0"""
         stat(
             "Token vào (hiểu + viết)",
             answering_tokens("tokensIn"),
-            f"""{OFFICIAL} Token gửi lên model ở hai bước phục vụ người dùng, không gồm model chấm. Chỉ cộng
-            các lần gọi mà Groq trả số token. Chat theo luật không gọi model nên để trống.""",
+            f"""{OFFICIAL} Token gửi lên model ở hai bước phục vụ người dùng, không gồm model chấm. Câu mẫu
+            và câu trả lời do code dựng không gọi model ở bước viết nên không có token ở bước đó. Chat theo
+            luật không gọi model nên để trống.""",
             unit="locale",
         ),
         stat(
             "Token ra (hiểu + viết)",
             answering_tokens("tokensOut"),
-            f"""{OFFICIAL} Token model sinh ra ở hai bước phục vụ người dùng, không gồm model chấm. Chỉ cộng
-            các lần gọi mà Groq trả số token. Chat theo luật không gọi model nên để trống.""",
+            f"""{OFFICIAL} Token model sinh ra ở hai bước phục vụ người dùng, không gồm model chấm. Câu mẫu
+            và câu trả lời do code dựng không gọi model ở bước viết nên không có token ở bước đó. Chat theo
+            luật không gọi model nên để trống.""",
             unit="locale",
         ),
         stat(
-            "Lần gọi thiếu số token",
-            missing,
-            f"""{OFFICIAL} Số lần gọi model ở hai bước hiểu và viết mà Groq không trả số token. Các lần đó
-            không vào chi phí, nên chi phí của lượt đo là mức tối thiểu. Chat theo luật không gọi model nên để
-            trống.""",
+            "Câu do code dựng",
+            by_code,
+            f"""Tính từ từng câu (bảng eval_turns). {CODE_WRITTEN} Các câu này chỉ tốn token ở bước hiểu câu
+            hỏi; summary.json đếm chúng vào số dòng không ghi token của bước viết. Lượt đo chưa chạy bước viết
+            thì để trống.""",
         ),
         stat(
             "Câu có đủ số token",
             complete,
-            """Tính từ từng câu (bảng eval_turns): số câu mà cả bước hiểu và bước viết đều có số token, trên
-            tổng số câu. Các panel theo từng câu bên dưới chỉ tính những câu này.""",
+            """Tính từ từng câu (bảng eval_turns): số câu biết đủ số token của mọi bước có gọi model, trên
+            tổng số câu. Câu mẫu và câu do code dựng chỉ gọi model ở bước hiểu câu hỏi. Câu thiếu là câu có
+            bước gọi model mà API không trả số token; các panel theo từng câu bên dưới không tính những câu
+            đó. Chat theo luật không gọi model nên để trống.""",
             text=True,
         ),
     ]
@@ -117,12 +126,12 @@ ORDER BY {STEP_ORDER}"""
     by_step = f"""SELECT {STEP} AS "Bước",
        CASE WHEN s.scope = 'judge' THEN r.judge_model WHEN r.system = 'rule' THEN 'không gọi model'
             ELSE r.model END AS "Model",
-       CASE WHEN {called} THEN max(s.n) END AS "Số lần gọi",
+       CASE WHEN {called} THEN max(s.n) END AS "Số dòng",
        NULLIF(max(s.value) FILTER (WHERE s.metric = 'tokensIn'), 0) AS "Token vào",
        NULLIF(max(s.value) FILTER (WHERE s.metric = 'tokensOut'), 0) AS "Token ra",
        {usd} AS "Chi phí (USD)",
        {usd} / sum({usd}) OVER () AS "Tỷ trọng (%)",
-       CASE WHEN {called} THEN max(s.value) FILTER (WHERE s.metric = 'noTokens') END AS "Thiếu token"
+       CASE WHEN {called} THEN max(s.value) FILTER (WHERE s.metric = 'noTokens') END AS "Không ghi token"
 FROM eval_scores s JOIN eval_runs r USING (run)
 WHERE s.run = '$run' AND s.metric IN ('tokensIn', 'tokensOut', 'usd', 'noTokens')
 GROUP BY s.scope, r.system, r.model, r.judge_model
@@ -131,7 +140,9 @@ ORDER BY array_position(ARRAY['understand', 'generate', 'judge'], s.scope)"""
        round(avg(tokens_out)) AS "Token ra"
 FROM eval_turns WHERE run = '$run' AND tokens_in IS NOT NULL
 GROUP BY kind ORDER BY avg(tokens_in) DESC"""
-    by_kind = f"""SELECT {kind_label()} AS "Loại câu", count(*) AS "Số câu", count(tokens_in) AS "Đủ token",
+    # Chat theo luật không gọi model: cột Đủ token để trống, không ghi 0 như thể câu nào cũng thiếu số
+    by_kind = f"""SELECT {kind_label()} AS "Loại câu", count(*) AS "Số câu",
+       CASE WHEN {USES_MODEL} THEN count(tokens_in) END AS "Đủ token",
        round(avg(tokens_in)) AS "Token vào TB", round(avg(tokens_out)) AS "Token ra TB",
        avg(cost_usd)::float8 AS "Mỗi câu (USD)", sum(cost_usd)::float8 AS "Tổng (USD)"
 FROM eval_turns WHERE run = '$run'
@@ -163,16 +174,22 @@ ORDER BY cost_usd DESC LIMIT 5"""
         table(
             "Token và chi phí theo bước",
             by_step,
-            f"""{OFFICIAL} Cùng số với biểu đồ bên trái. Số lần gọi tính cả lần chạy lại. Thiếu token: số lần
-            gọi mà Groq không trả số token, các lần đó không vào chi phí. {PRICED}""",
+            f"""{OFFICIAL} Cùng số với biểu đồ bên trái. Số dòng: số dòng kết quả của bước, tính cả dòng
+            của lần chạy lại; bước viết không tính câu mẫu. Không ghi token: số dòng mà bước đó không ghi
+            token nào (noTokens). Ở bước viết đó là câu trả lời do code dựng không gọi model, hoặc lần gọi mà
+            API không trả số token: so với ô Câu do code dựng ở trên. Lần gọi hỏng phải chạy lại
+            không được ghi dòng nào, nên chi phí ở đây chưa gồm các lần đó. {PRICED}""",
             w=14,
             h=8,
             overrides=[
                 USD_COLUMNS,
                 COUNT_COLUMNS,
-                override("Bước", custom__width=125),
+                override("Bước", custom__width=120),
                 override("Model", custom__width=160),
-                override("/^(Số lần gọi|Thiếu token|Tỷ trọng \\(%\\))$/", custom__width=100),
+                override("Số dòng", custom__width=80),
+                override("Chi phí (USD)", custom__width=115),
+                override("Tỷ trọng (%)", custom__width=100),
+                override("Không ghi token", custom__width=120),
             ],
         ),
         bars(
@@ -190,7 +207,8 @@ ORDER BY cost_usd DESC LIMIT 5"""
             "Bảng số theo loại câu",
             by_kind,
             f"""{per_turn} Cột Đủ token là số câu được tính trung bình; loại câu có ít câu đủ token thì trung
-            bình chỉ đại diện cho các câu đó.""",
+            bình chỉ đại diện cho các câu đó. Chat theo luật không gọi model nên các cột token và chi phí để
+            trống.""",
             w=14,
             h=9,
             overrides=[
@@ -223,6 +241,16 @@ def all_runs_panels() -> list[dict]:
     counted = """SELECT count(s.value) || '/' || count(*)
 FROM eval_runs r LEFT JOIN eval_scores s ON s.run = r.run AND s.metric = 'totalUsd' AND s.scope = 'all'
 HAVING count(*) > 0"""
+    # Lượt dùng lại kết quả một bước của lượt khác (file jsonl giống hệt) có cùng số token và chi phí ở bước
+    # đó: tiền chỉ trả một lần nên chỉ cộng một lần
+    paid_once = """SELECT sum(usd) FROM (
+  SELECT DISTINCT scope, tokens_in, tokens_out, usd FROM (
+    SELECT run, scope, max(value) FILTER (WHERE metric = 'tokensIn') AS tokens_in,
+           max(value) FILTER (WHERE metric = 'tokensOut') AS tokens_out,
+           max(value) FILTER (WHERE metric = 'usd') AS usd
+    FROM eval_scores WHERE metric IN ('tokensIn', 'tokensOut', 'usd') GROUP BY run, scope
+  ) stage WHERE usd IS NOT NULL
+) once"""
     step_usd = "max(s.value) FILTER (WHERE s.metric = 'usd' AND s.scope = '{}')"
     runs = f"""SELECT r.run AS "Lượt đo", {SYSTEM} AS "Hệ thống",
        to_char(r.price_date, 'DD/MM/YYYY') AS "Bảng giá ngày", r.questions AS "Số câu",
@@ -247,11 +275,13 @@ ORDER BY 9 DESC NULLS LAST, 1"""
     return [
         row("Mọi lượt đo đã nạp (không theo ô Lượt đo)"),
         stat(
-            "Tổng chi phí các lượt có tổng",
-            "SELECT sum(value) FROM eval_scores WHERE metric = 'totalUsd' AND scope = 'all'",
-            f"""Cộng cột Cả lượt của bảng bên dưới: chi phí cả lượt (summary.json) của mọi lượt đo có tổng.
-            Tổng của mỗi lượt chỉ gồm các bước lượt đó có chạy. {PRICED}""",
-            w=8,
+            "Tổng chi phí mọi bước có số token, bước dùng lại tính một lần",
+            paid_once,
+            f"""Cộng ba cột Hiểu, Viết, Chấm của bảng bên dưới, kể cả ở lượt không có tổng (ví dụ bước chấm
+            của lượt chat theo luật). Lượt đo dùng lại kết quả một bước của lượt khác thì bước đó có cùng số
+            token và chi phí ở cả hai dòng của bảng, ở đây chỉ tính một lần. Lần gọi hỏng phải chạy lại không
+            được ghi, nên số thực chi trên hóa đơn Groq có thể cao hơn. {PRICED}""",
+            w=12,
             unit="currencyUSD",
             decimals=4,
         ),
@@ -261,17 +291,8 @@ ORDER BY 9 DESC NULLS LAST, 1"""
             """Lượt đo không có tổng khi một bước đã chạy mà không ghi được số token: chat theo luật (không
             gọi model), lượt cũ chưa ghi token của giám khảo AI, hoặc lượt chưa có phần chi phí trong
             summary.json. Các lượt đó nằm cuối bảng bên dưới.""",
-            w=8,
+            w=12,
             text=True,
-        ),
-        stat(
-            "Tổng chi phí mọi bước có số token",
-            "SELECT sum(value) FROM eval_scores WHERE metric = 'usd'",
-            f"""Cộng ba cột Hiểu, Viết, Chấm của bảng bên dưới: chi phí mọi bước có số token của mọi lượt
-            đo, kể cả ở lượt không có tổng (ví dụ bước chấm của lượt chat theo luật). {PRICED}""",
-            w=8,
-            unit="currencyUSD",
-            decimals=4,
         ),
         # Đang nạp 34 lượt: cao 2 + số dòng để ảnh chụp thấy đủ mọi lượt; nạp thêm lượt thì bảng cuộn
         table(
@@ -280,7 +301,9 @@ ORDER BY 9 DESC NULLS LAST, 1"""
             f"""{OFFICIAL} Mỗi dòng một lượt trong eval_runs, xếp từ tốn nhất; thanh là chi phí cả lượt. Ba
             cột Hiểu, Viết, Chấm là chi phí từng bước. Ô bước để trống: lượt không chạy bước đó, hoặc bước
             có chạy nhưng không ghi được số token. Cả lượt là tổng các bước đã chạy, để trống khi có bước
-            đã chạy mà thiếu số token; chỉ so hai lượt với nhau khi chúng chạy cùng các bước. {PRICED}""",
+            đã chạy mà thiếu số token; chỉ so hai lượt với nhau khi chúng chạy cùng các bước. Lượt dùng lại
+            kết quả một bước của lượt khác vẫn ghi chi phí bước đó ở dòng của mình, nên cộng cả cột sẽ tính
+            lặp: tổng đúng là ô bên trên. {PRICED}""",
             h=36,
             overrides=[
                 USD_COLUMNS,
@@ -359,7 +382,7 @@ FROM turn_metrics WHERE {LIVE} ORDER BY 1"""
     lượt model không trả lời được thì token bằng 0."""
     return [
         row("Lượt chat thật trên laptop (bảng turn_metrics)"),
-        note("Cách đọc phần lượt chat thật", f"{LIVE_CAUTION}\n\n{LIVE_COST}", h=5),
+        note("Cách đọc phần lượt chat thật", f"{LIVE_CAUTION}\n\n{LIVE_COST}", h=6),
         *live_stats(),
         table(
             "Token và chi phí theo bản code và variant",

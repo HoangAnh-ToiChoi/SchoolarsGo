@@ -12,7 +12,7 @@
   "refresh": "",
   "schemaVersion": 41,
   "time": {
-    "from": "now-7d",
+    "from": "now-30d",
     "to": "now"
   },
   "templating": {
@@ -79,7 +79,7 @@
     {
       "type": "table",
       "title": "Lượt đo đang xem",
-      "description": "Nguồn gốc của lượt đo, chép từ config.json của lượt (eval/results/<lượt>/). Số của lượt đo là số của đúng bản code và bản dữ liệu ghi ở đây, không phải của bản đang chạy.",
+      "description": "Nguồn gốc của lượt đo, chép từ config.json và summary.json của lượt (eval/results/<lượt>/). Commit là bản code lúc mở lượt đo; số câu và ngày bảng giá lấy từ summary.json; lượt cũ chưa ghi bản dữ liệu thì hiện v1. Chat theo luật không gọi model, không dùng đoạn tài liệu hay khâu xếp hạng lại. Số của lượt đo là số của bản code và bản dữ liệu ghi ở đây, không phải của bản đang chạy.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -100,7 +100,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\", split AS \"Bộ câu\", questions AS \"Số câu\",\n       commit_hash AS \"Commit\", coalesce(data_version, 'v1') AS \"Bản dữ liệu\",\n       corpus_chunks AS \"Số đoạn tài liệu\",\n       CASE system WHEN 'rule' THEN 'không gọi model' ELSE model END AS \"Model trả lời\",\n       rerank AS \"Xếp hạng lại\",\n       judge_model AS \"Model chấm\", to_char(price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\"\nFROM eval_runs WHERE run IN ('$run') ORDER BY system, run"
+          "rawSql": "SELECT run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\", split AS \"Bộ câu\", questions AS \"Số câu\",\n       commit_hash AS \"Commit\", coalesce(data_version, 'v1') AS \"Bản dữ liệu\",\n       CASE WHEN system <> 'rule' THEN corpus_chunks END AS \"Số đoạn tài liệu\",\n       CASE system WHEN 'rule' THEN 'không gọi model' ELSE model END AS \"Model trả lời\",\n       CASE system WHEN 'rule' THEN 'không dùng' ELSE rerank END AS \"Xếp hạng lại\",\n       judge_model AS \"Model chấm\", to_char(price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\"\nFROM eval_runs WHERE run IN ('$run') ORDER BY system, run"
         }
       ],
       "fieldConfig": {
@@ -398,8 +398,8 @@
     },
     {
       "type": "stat",
-      "title": "Câu trả lời mẫu",
-      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu được trả lời bằng câu soạn sẵn, không qua model viết câu trả lời (generate.jsonl, cột canned): ở chatbot RAG là câu chào và câu ngoài phạm vi, ở bản chat theo luật là câu hướng dẫn cố định. Lượt đo chưa chạy bước viết thì ghi \"Chưa có số\".",
+      "title": "Câu trả lời không qua model viết",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu mẫu: câu soạn sẵn (generate.jsonl, cột canned), ở chatbot RAG là câu chào và câu ngoài phạm vi, ở bản chat theo luật là câu hướng dẫn cố định. Code dựng: câu trả lời danh sách do code dựng từ kết quả tra bảng (chatbot/llm/answer.py), ở chat theo luật là mọi câu còn lại; lệnh nạp nhận ra bằng hai dấu hiệu cùng lúc, bước viết không ghi token nào và xong dưới 50 ms. Lượt đo chưa chạy bước viết thì ghi \"Chưa có số\".",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -420,7 +420,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE canned) END FROM eval_turns WHERE run = '$run'"
+          "rawSql": "SELECT CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE canned) END AS \"Câu mẫu\",\n       CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE code_written) END AS \"Code dựng\"\nFROM eval_turns WHERE run = '$run'"
         }
       ],
       "fieldConfig": {
@@ -446,15 +446,19 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "textMode": "value",
-        "wideLayout": false
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 32
+        }
       },
       "id": 7
     },
     {
       "type": "stat",
       "title": "Hiểu câu hỏi bằng dự phòng",
-      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu mà bước hiểu câu hỏi bằng model hỏng nên phải phân loại bằng từ khóa (understand.jsonl, cột fallback).",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu mà bước hiểu câu hỏi bằng model hỏng nên phải phân loại bằng từ khóa (understand.jsonl, cột fallback). Chat theo luật không có bước này nên ghi \"Chưa có số\".",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -475,7 +479,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT CASE WHEN true THEN count(*) FILTER (WHERE understand_fallback) END FROM eval_turns WHERE run = '$run'"
+          "rawSql": "SELECT CASE WHEN (SELECT system FROM eval_runs WHERE run = '$run') <> 'rule' THEN count(*) FILTER (WHERE understand_fallback) END FROM eval_turns WHERE run = '$run'"
         }
       ],
       "fieldConfig": {
@@ -564,7 +568,7 @@
     {
       "type": "stat",
       "title": "Câu dính 429",
-      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu có ít nhất một lần Groq trả 429 ở bước hiểu câu hỏi hoặc bước viết.",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu có ít nhất một lần Groq trả 429 trong lần chạy được ghi lại, ở bước hiểu câu hỏi hoặc bước viết. Lần chạy bị dừng vì hết hạn mức rồi chạy lại thì không được ghi, nên 0 nghĩa là không có 429 trong các lần chạy đã ghi. Chat theo luật không gọi model nên ghi \"Chưa có số\".",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -585,7 +589,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT CASE WHEN true THEN count(*) FILTER (WHERE rate_limited > 0) END FROM eval_turns WHERE run = '$run'"
+          "rawSql": "SELECT CASE WHEN (SELECT system FROM eval_runs WHERE run = '$run') <> 'rule' THEN count(*) FILTER (WHERE rate_limited > 0) END FROM eval_turns WHERE run = '$run'"
         }
       ],
       "fieldConfig": {
@@ -761,7 +765,7 @@
     {
       "type": "stat",
       "title": "Xử lý đúng câu không có đáp án",
-      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores): số câu và tỷ lệ. Câu không có đáp án được tính là xử lý đúng khi câu trả lời có lời từ chối, hoặc câu thuộc loại \"hết hạn\" / \"không có đáp án\" và được giám khảo AI chấm đúng hoàn toàn (nói đúng tình trạng). Lượt đo cũ chưa có thước đo này thì ghi \"Chưa có số\".",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores): số câu và tỷ lệ. Câu không có đáp án được tính là xử lý đúng khi câu trả lời có lời từ chối, hoặc câu thuộc loại noAnswer (hay loại stale của bộ câu cũ) và được giám khảo AI chấm đúng hoàn toàn, tức nói đúng tình trạng. Câu không có đáp án thuộc loại khác mà trả lời đúng nhưng không từ chối thì không được tính. Lượt đo cũ chưa có thước đo này thì ghi \"Chưa có số\".",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -826,7 +830,10 @@
         "justifyMode": "center",
         "orientation": "auto",
         "textMode": "value_and_name",
-        "wideLayout": false
+        "wideLayout": false,
+        "text": {
+          "titleSize": 14
+        }
       },
       "id": 13
     },
@@ -898,7 +905,10 @@
         "justifyMode": "center",
         "orientation": "auto",
         "textMode": "value_and_name",
-        "wideLayout": false
+        "wideLayout": false,
+        "text": {
+          "titleSize": 14
+        }
       },
       "id": 14
     },
@@ -970,14 +980,17 @@
         "justifyMode": "center",
         "orientation": "auto",
         "textMode": "value_and_name",
-        "wideLayout": false
+        "wideLayout": false,
+        "text": {
+          "titleSize": 14
+        }
       },
       "id": 15
     },
     {
       "type": "table",
       "title": "Nhánh xử lý theo loại câu",
-      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Chia theo loại câu của bộ câu hỏi. Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG). Lượt đo không ghi số lần gọi: một câu được tính là có gọi tool nào khi câu đó có thời gian của tool ấy (sql_ms, rag_ms trong eval_turns, lấy từ retrieve.jsonl). Ghi \"Chưa có số\" khi thư mục kết quả thiếu retrieve.jsonl, và ở lượt đo của bản chat theo luật vì bản đó không đi qua hai tool này. Cột Từ chối đếm câu có lời từ chối (cờ refused do giám khảo AI ghi; câu mẫu tính theo ý định outOfScope). Trong bảng, ô chưa có số ghi dấu gạch.",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Chia theo loại câu của bộ câu hỏi. Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG). Lượt đo không ghi số lần gọi: một câu được tính là có gọi tool nào khi câu đó có thời gian của tool ấy (sql_ms, rag_ms trong eval_turns, lấy từ retrieve.jsonl). Ghi \"Chưa có số\" khi thư mục kết quả thiếu retrieve.jsonl, và ở lượt đo của bản chat theo luật vì bản đó không đi qua hai tool này. Cột Code dựng đếm câu trả lời do code dựng, không gọi model viết (xem ô Câu trả lời không qua model viết). Cột Từ chối đếm câu có lời từ chối (cờ refused do giám khảo AI ghi; câu mẫu tính theo ý định outOfScope). Trong bảng, ô chưa có số ghi dấu gạch.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
@@ -985,7 +998,7 @@
       "gridPos": {
         "x": 0,
         "y": 23,
-        "w": 11,
+        "w": 13,
         "h": 9
       },
       "targets": [
@@ -998,7 +1011,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT CASE kind WHEN 'oneFact' THEN 'Hỏi một dữ kiện'\n  WHEN 'stillOpen' THEN 'Còn kịp nộp hay không' WHEN 'listQuery' THEN 'Danh sách và lọc'\n  WHEN 'compare' THEN 'So sánh hai học bổng' WHEN 'followUp' THEN 'Câu hỏi nối tiếp'\n  WHEN 'handbook' THEN 'Cẩm nang' WHEN 'noAnswer' THEN 'Không có đáp án hoặc ngoài phạm vi'\n  WHEN 'all' THEN 'Cả bộ câu' ELSE coalesce(kind, 'chưa phân loại') END AS \"Loại câu\", count(*) AS \"Số câu\",\n       CASE WHEN EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)) THEN count(sql_ms) END AS \"Gọi SQL\",\n       CASE WHEN EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)) THEN count(rag_ms) END AS \"Gọi RAG\",\n       CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE canned) END AS \"Câu mẫu\",\n       CASE WHEN count(refused) > 0 THEN count(*) FILTER (WHERE refused) END AS \"Từ chối\"\nFROM eval_turns WHERE run = '$run'\nGROUP BY kind ORDER BY array_position(ARRAY['all', 'oneFact', 'stillOpen', 'listQuery', 'compare', 'followUp', 'handbook', 'noAnswer'], kind) NULLS LAST, kind"
+          "rawSql": "SELECT CASE kind WHEN 'oneFact' THEN 'Hỏi một dữ kiện'\n  WHEN 'stillOpen' THEN 'Còn kịp nộp hay không' WHEN 'listQuery' THEN 'Danh sách và lọc'\n  WHEN 'compare' THEN 'So sánh hai học bổng' WHEN 'followUp' THEN 'Câu hỏi nối tiếp'\n  WHEN 'handbook' THEN 'Cẩm nang' WHEN 'noAnswer' THEN 'Không có đáp án hoặc ngoài phạm vi'\n  WHEN 'all' THEN 'Cả bộ câu' ELSE coalesce(kind, 'chưa phân loại') END AS \"Loại câu\", count(*) AS \"Số câu\",\n       CASE WHEN EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)) THEN count(sql_ms) END AS \"Gọi SQL\",\n       CASE WHEN EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)) THEN count(rag_ms) END AS \"Gọi RAG\",\n       CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE canned) END AS \"Câu mẫu\",\n       CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE code_written) END AS \"Code dựng\",\n       CASE WHEN count(refused) > 0 THEN count(*) FILTER (WHERE refused) END AS \"Từ chối\"\nFROM eval_turns WHERE run = '$run'\nGROUP BY kind ORDER BY array_position(ARRAY['all', 'oneFact', 'stillOpen', 'listQuery', 'compare', 'followUp', 'handbook', 'noAnswer'], kind) NULLS LAST, kind"
         }
       ],
       "fieldConfig": {
@@ -1050,7 +1063,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 270
+                "value": 265
               }
             ]
           }
@@ -1071,9 +1084,9 @@
         "uid": "chatbotPostgres"
       },
       "gridPos": {
-        "x": 11,
+        "x": 13,
         "y": 23,
-        "w": 13,
+        "w": 11,
         "h": 9
       },
       "targets": [
@@ -1138,7 +1151,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 135
+                "value": 133
               }
             ]
           },
@@ -1150,7 +1163,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 75
+                "value": 62
               }
             ]
           },
@@ -1162,7 +1175,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 180
+                "value": 150
               }
             ]
           },
@@ -1206,11 +1219,11 @@
         "x": 0,
         "y": 33,
         "w": 24,
-        "h": 4
+        "h": 5
       },
       "options": {
         "mode": "markdown",
-        "content": "Lượt chat thật do chatbot trên laptop ghi vào bảng turn_metrics, lọc theo khoảng thời gian và variant ở góc trên. **Đây không phải số của riêng bản v2 đang demo:** bảng trộn nhiều bản code. Cột *Bản code* tách dòng do code v1 ghi (trước migration 010, cột wrong_days trống) với dòng do code v2 ghi. Số v2 đủ mẫu nằm ở phần lượt đo.\n\nGiờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng chậm khoảng 13 giờ (đo 19:40 ngày 24/12/2026), chỉ khớp lại từ 01:53 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù."
+        "content": "Lượt chat thật do chatbot trên laptop ghi vào bảng turn_metrics, lọc theo khoảng thời gian và variant ở góc trên. **Đây không phải số của riêng bản v2 đang demo:** bảng trộn nhiều bản code. Bảng không ghi mã commit, nên cột *Bản code* suy ra từ cột wrong_days: code v2 luôn ghi cột này (migration 010), dòng cũ hơn để trống. Số v2 đủ mẫu nằm ở phần lượt đo. Dòng có variant bắt đầu bằng `invalid:` (lượt đo hỏng vì máy thiếu RAM, README mục 38) không hiện ở đây.\n\nGiờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng chậm khoảng 13 giờ (đo 19:40 ngày 24/12/2026) và đã khớp khi kiểm lại lúc 02:49 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù."
       },
       "id": 19
     },
@@ -1219,13 +1232,13 @@
       "title": "Tỷ lệ rơi về chế độ cơ bản: chưa có nguồn số",
       "gridPos": {
         "x": 0,
-        "y": 37,
+        "y": 38,
         "w": 24,
         "h": 8
       },
       "options": {
         "mode": "markdown",
-        "content": "**Dashboard này chưa tính được tỷ lệ lượt rơi về chế độ cơ bản.** Trả lời bằng chế độ cơ bản là quyết định của Express (`backend/src/services/chatAiTurn.service.js`), không phải của chatbot trên laptop. Dấu vết duy nhất được lưu là cột `mode` (`ai` hoặc `basic`) của bảng `chat_ai_messages` trên Supabase. Lý do rơi (`noConsent`, `offline`, `busy`, `dailyLimit`) chỉ gửi cho giao diện trong sự kiện `mode`, không lưu vào bảng nào. Chatbot trên laptop không có cấu hình hay khóa Supabase, và Grafana chỉ đọc Postgres local bằng role `grafana_reader`.\n\n**Laptop không thể thấy** các lượt sau: người dùng chưa bật trợ lý AI hoặc đã hết 60 lượt AI trong 24 giờ (Express không gọi laptop); laptop tắt hoặc mất kết nối; hàng đợi đầy hoặc laptop đã chạm trần số lượt trong 24 giờ (laptop trả 503 trước khi ghi `turn_metrics`).\n\n**Phần laptop đếm được** là các ô bên dưới: lượt không hoàn tất và lượt không phát ra chữ nào. Lượt đi qua Express mà laptop không ra chữ nào (hỏng, hoặc chưa ra chữ khi hết hạn chờ của Express) thì Express trả lời bằng chế độ cơ bản, nhưng đó chỉ là một phần của số lượt rơi về chế độ cơ bản.\n\n**Còn thiếu để có số:** một bản xuất số đếm theo ngày và theo `mode` của các tin `role = 'assistant'` trong `chat_ai_messages`, do người có quyền đọc Supabase chạy, nạp vào một bảng Postgres local mà `grafana_reader` đọc được. Muốn tách theo lý do thì phải lưu thêm lý do: hiện chưa có cột nào giữ."
+        "content": "**Dashboard này chưa tính được tỷ lệ lượt rơi về chế độ cơ bản.** Trả lời bằng chế độ cơ bản là quyết định của Express (`backend/src/services/chatAiTurn.service.js`), không phải của chatbot trên laptop. Dấu vết duy nhất được lưu là cột `mode` (`ai` hoặc `basic`) của bảng `chat_ai_messages` trên Supabase. Lý do rơi (`noConsent`, `offline`, `busy`, `dailyLimit`) chỉ gửi cho giao diện trong sự kiện `mode`, không lưu vào bảng nào. Chatbot trên laptop không có cấu hình hay khóa Supabase, và Grafana chỉ đọc Postgres local bằng role `grafana_reader`.\n\n**Laptop không thể thấy** các lượt sau: người dùng chưa bật trợ lý AI hoặc đã hết 60 lượt AI trong 24 giờ, hoặc trợ lý AI bị tắt trong cấu hình Express (Express không gọi laptop); laptop tắt hoặc mất kết nối; laptop từ chối yêu cầu trước khi vào lượt vì hàng đợi đầy, đã chạm trần số lượt trong 24 giờ, sai chữ ký hoặc sai dữ liệu gửi lên (chưa có dòng `turn_metrics` nào được ghi).\n\n**Phần laptop đếm được** là các ô bên dưới: lượt không hoàn tất và lượt không phát ra chữ nào. Lượt đi qua Express mà laptop không ra chữ nào (hỏng, hoặc chưa ra chữ khi hết hạn chờ của Express) thì Express trả lời bằng chế độ cơ bản, nhưng đó chỉ là một phần của số lượt rơi về chế độ cơ bản.\n\n**Còn thiếu để có số:** một bản xuất số đếm theo ngày và theo `mode` của các tin `role = 'assistant'` trong `chat_ai_messages`, do người có quyền đọc Supabase chạy, nạp vào một bảng Postgres local mà `grafana_reader` đọc được. Bản xuất đó chỉ đếm được tin còn lại: xóa hội thoại là xóa cứng tin nhắn, và lượt lưu hỏng không để lại dòng nào. Muốn tách theo lý do thì phải lưu thêm lý do: hiện chưa có cột nào giữ."
       },
       "id": 20
     },
@@ -1239,7 +1252,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 45,
+        "y": 46,
         "w": 4,
         "h": 4
       },
@@ -1294,7 +1307,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 45,
+        "y": 46,
         "w": 4,
         "h": 4
       },
@@ -1349,7 +1362,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 45,
+        "y": 46,
         "w": 4,
         "h": 4
       },
@@ -1404,7 +1417,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 45,
+        "y": 46,
         "w": 4,
         "h": 4
       },
@@ -1452,14 +1465,14 @@
     {
       "type": "stat",
       "title": "Lượt dính 429",
-      "description": "Lượt có ít nhất một lần LLM trả 429 (cột rate_limited). Chỉ là phần nhìn thấy từ laptop (bảng turn_metrics, các lượt đang lọc), không phải tỷ lệ rơi về chế độ cơ bản.",
+      "description": "Lượt có ít nhất một lần LLM trả 429 (cột rate_limited). Cột rate_limited có từ migration 004: dòng ghi trước đó mang giá trị mặc định 0, tức là chưa ghi, không phải đã đo và không dính. Chỉ là phần nhìn thấy từ laptop (bảng turn_metrics, các lượt đang lọc), không phải tỷ lệ rơi về chế độ cơ bản.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
       },
       "gridPos": {
         "x": 16,
-        "y": 45,
+        "y": 46,
         "w": 4,
         "h": 4
       },
@@ -1507,14 +1520,14 @@
     {
       "type": "stat",
       "title": "Lượt không ra chữ nào",
-      "description": "Lượt mà latency_ms không có firstToken: laptop không phát ra chữ nào. Lượt như vậy đi qua Express thì được trả lời bằng chế độ cơ bản (chatAiTurn.service.js). Chỉ là phần nhìn thấy từ laptop (bảng turn_metrics, các lượt đang lọc), không phải tỷ lệ rơi về chế độ cơ bản.",
+      "description": "Lượt mà latency_ms không có firstToken: laptop không phát sự kiện token nào. Lượt như vậy đi qua Express thì được trả lời bằng chế độ cơ bản (chatAiTurn.service.js). Lượt chỉ phát khoảng trắng vẫn có firstToken dù Express cũng coi là chưa có chữ, nên ô này có thể đếm thiếu. Chỉ là phần nhìn thấy từ laptop (bảng turn_metrics, các lượt đang lọc), không phải tỷ lệ rơi về chế độ cơ bản.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "chatbotPostgres"
       },
       "gridPos": {
         "x": 20,
-        "y": 45,
+        "y": 46,
         "w": 4,
         "h": 4
       },
@@ -1569,7 +1582,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 50,
         "w": 7,
         "h": 8
       },
@@ -1640,7 +1653,7 @@
       },
       "gridPos": {
         "x": 7,
-        "y": 49,
+        "y": 50,
         "w": 7,
         "h": 8
       },
@@ -1711,7 +1724,7 @@
       },
       "gridPos": {
         "x": 14,
-        "y": 49,
+        "y": 50,
         "w": 10,
         "h": 8
       },
@@ -1811,7 +1824,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 57,
+        "y": 58,
         "w": 14,
         "h": 6
       },
@@ -1899,7 +1912,7 @@
       },
       "gridPos": {
         "x": 14,
-        "y": 57,
+        "y": 58,
         "w": 10,
         "h": 6
       },
@@ -1987,7 +2000,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 64,
         "w": 24,
         "h": 7
       },
