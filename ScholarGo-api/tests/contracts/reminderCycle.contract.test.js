@@ -8,6 +8,14 @@ import { NOTIFICATION_INSERT_CHUNK } from '~/constants/notification.js';
 import { addDays, vnToday } from '~/utils/deadline.js';
 
 const modelRef = mockService(srcUrl('models/notification.model.js'));
+// Kênh thông báo mặc định (nhắc hạn bật) và không gửi mail: test riêng ở notificationPreference / notificationDelivery
+const preferenceRef = mockService(srcUrl('services/notificationPreference.service.js'));
+const deliveryRef = mockService(srcUrl('services/notificationDelivery.service.js'));
+preferenceRef.current = {
+  dropMuted: async (rows) => rows,
+  channelsFor: async (userIds) => new Map(userIds.map((id) => [id, { deadline: 'instant', filter: 'digest', profile: 'off', interest: 'digest' }])),
+};
+deliveryRef.current = { dispatch: async () => ({ instant: 0 }) };
 const { default: notificationService } = await import('~/services/notification.service.js');
 
 const NOW = new Date('2026-11-10T03:00:00Z'); // 10:00 ngày 10/11 giờ VN

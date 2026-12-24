@@ -6,7 +6,7 @@ import { RECOMMEND_KEY } from '~/hooks/useRecommend';
 import { profileService } from '~/services/profile.service';
 import { toPayload } from '~/utils/apiPayload';
 
-/** Lưu riêng từng công tắc thông báo và quyền AI qua PUT /profile, khóa đúng công tắc đang gửi. */
+/** Lưu công tắc hồ sơ (quyền AI) qua PUT /profile, khóa đúng công tắc đang gửi. */
 export function useNotificationPreferences() {
   const queryClient = useQueryClient();
   const [pendingKey, setPendingKey] = useState(null);
@@ -22,8 +22,9 @@ export function useNotificationPreferences() {
         // Giữ nguyên documents trong cache ['profile'] vì PUT /profile chỉ trả các cột bảng profiles
         queryClient.setQueryData(['profile'], (prev) => (prev ? { ...prev, ...updated } : updated));
       }
-      // Đổi ai_consent làm đổi nguồn xếp hạng (ai/rules) của trang Gợi ý cho bạn
+      // Đổi ai_consent làm đổi nguồn xếp hạng (ai/rules) của trang Gợi ý cho bạn và lưu ý ở Cài đặt thông báo
       queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
+      queryClient.invalidateQueries({ queryKey: ['notificationPreferences'] });
       toast.success(value ? item.onToast : item.offToast);
     },
     onError: (error) => {

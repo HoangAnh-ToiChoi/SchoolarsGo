@@ -1,11 +1,11 @@
 import weeklyDigestService from '~/services/weeklyDigest.service.js';
 import { scheduleVn } from '~/utils/scheduleVn.js';
 
-/** Gửi email tóm tắt học bổng mới trong tuần. Lỗi chỉ ghi log: thông báo chưa đánh dấu nên lượt sau gửi lại. */
+/** Xếp email tóm tắt học bổng mới trong tuần vào hàng đợi (worker mỗi phút gửi). Lỗi chỉ ghi log: lượt sau làm lại. */
 async function runWeeklyDigest() {
   try {
-    const { users, sent } = await weeklyDigestService.sendWeeklyDigest();
-    console.info(`[Digest] Đã xét ${users} người, gửi ${sent} email`);
+    const { users, queued } = await weeklyDigestService.sendWeeklyDigest();
+    console.info(`[Digest] Đã xét ${users} người, xếp ${queued} email vào hàng đợi`);
   } catch (e) {
     console.error('[Digest] Lỗi khi gửi email tóm tắt:', e.message);
   }

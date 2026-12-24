@@ -17,8 +17,6 @@ export const DEMO_PROFILE = {
   target_degree: 'Master',
   nationality: 'VN',
   birth_year: 2000,
-  match_alerts: false,
-  email_digest: true,
   ai_consent: false,
 };
 

@@ -46,6 +46,7 @@ const fakeForYouModel = ({ profile = CV_PROFILE, views = [], searches = [], save
     findSearchesSince: async (userId, sinceDay) => { calls.searchSinceDay = sinceDay; return searches; },
     findSavedSince: async (userId, sinceIso) => { calls.sinceIso = sinceIso; return saved; },
     findApplicationsSince: async () => applications,
+    findDismissedSince: async () => [],
     findTakenScholarshipIds: async () => taken,
     findCandidates: async (filters, limit) => { calls.filters = filters; calls.poolLimit = limit; return candidates; },
   };
@@ -156,8 +157,8 @@ test('forYou: hồ sơ trống, tìm "Nhật" 2 lần + xem 1 học bổng Đứ
   const japanPartial = { ...JAPAN_CS, id: 'jp2', coverage: 'Partial' };
   const otherGermany = { ...GERMANY_MBA, id: 'de2', provider: 'Other' };
   const searches = [
-    { countries: ['Japan'], degrees: [], coverages: [] },
-    { countries: ['Japan'], degrees: ['Master'], coverages: [] },
+    { searched_on: vnToday(), countries: ['Japan'], degrees: [], coverages: [] },
+    { searched_on: vnToday(), countries: ['Japan'], degrees: ['Master'], coverages: [] },
   ];
   const views = [{ viewed_on: vnToday(), scholarships: GERMANY_MBA }];
   const calls = fakeForYouModel({ profile: null, searches, views, candidates: [otherGermany, japanPartial] });
@@ -173,7 +174,7 @@ test('forYou: tìm nhiều nước một lúc thì chia đều điểm, không t
   const korea = { ...JAPAN_CS, id: 'kr', country: 'South Korea' };
   fakeForYouModel({
     profile: CV_PROFILE,
-    searches: [{ countries: ['Japan', 'South Korea'], degrees: [], coverages: [] }],
+    searches: [{ searched_on: vnToday(), countries: ['Japan', 'South Korea'], degrees: [], coverages: [] }],
     candidates: [JAPAN_CS, korea],
   });
   fakeCards([JAPAN_CS, korea]);

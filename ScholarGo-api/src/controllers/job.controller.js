@@ -1,22 +1,25 @@
 import { getIngestionStatus, triggerIngestion } from '~/jobs/scholarshipScraper.js';
-import demoJobService from '~/services/demoJob.service.js';
-import weeklyDigestService from '~/services/weeklyDigest.service.js';
+import simulationService from '~/services/simulation.service.js';
 
-// Nút "Chạy ngay" ở trang admin: bản demo cho đúng người bấm, trả kết quả và lỗi về cho người bấm thay vì chỉ ghi log
+// Nút ở trang admin: mô phỏng chạy code thật cho đúng người bấm, trả kết quả về cho người bấm thay vì chỉ ghi log
 class JobController {
-  async runDeadlineReminders(req, res) {
-    return res.success(await demoJobService.remindDeadline(req.body.userId), 'Đã chạy nhắc hạn');
+  async simulateNewScholarships(req, res) {
+    return res.success(await simulationService.newScholarships(req.body.userId), 'Đã mô phỏng học bổng mới');
   }
 
-  async runScholarshipAlerts(req, res) {
-    return res.success(await demoJobService.alertNewScholarships(req.body.userId), 'Đã chạy báo học bổng mới');
+  async simulateDeadline(req, res) {
+    return res.success(await simulationService.deadline(req.body.userId), 'Đã mô phỏng tới hạn');
   }
 
-  async sendDigestPreview(req, res) {
-    return res.success(await weeklyDigestService.sendPreview(req.body.userId), 'Đã chạy gửi email tóm tắt');
+  async simulateDigest(req, res) {
+    return res.success(await simulationService.digest(req.body.userId), 'Đã mô phỏng mail tóm tắt');
   }
 
-  // Kéo học bổng là lượt thật (không phải bản demo): chạy nền, trang admin hỏi tiến độ qua getIngestionStatus
+  async flushOutbox(req, res) {
+    return res.success(await simulationService.flushOutbox(), 'Đã gửi hàng đợi mail');
+  }
+
+  // Kéo học bổng là lượt thật: chạy nền, trang admin hỏi tiến độ qua getIngestionStatus
   triggerIngestion(req, res) {
     return res.success(triggerIngestion(), 'Đã nhận yêu cầu kéo học bổng');
   }

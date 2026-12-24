@@ -5,10 +5,9 @@ import {
   DEMO_SCHOLARSHIPS,
   DEMO_USER,
 } from '~/utils/demo/demoData';
-import { demoAlertResponse, demoNewMatches } from '~/utils/demo/demoAlerts';
+import { demoAlertResponse } from '~/utils/demo/demoAlerts';
+import { demoNotificationResponse } from '~/utils/demo/demoNotifications';
 import { evaluateDemoEligibility } from '~/utils/demo/evaluateDemoEligibility';
-import { NOTIFICATION_TYPE } from '~/utils/constants';
-import { getDeadlineInfo, sortByDeadline } from '~/utils/scholarship';
 import { buildDemoRecommendations } from '~/utils/demo/demoRecommend';
 import { buildDemoSimilarScholarships } from '~/utils/demo/demoSimilar';
 import { filterDemoScholarships } from '~/utils/demo/filterDemoScholarships';
@@ -16,24 +15,6 @@ import { filterDemoScholarships } from '~/utils/demo/filterDemoScholarships';
 // Axios adapter giả lập API cho bản demo tĩnh. Chỉ dùng khi VITE_DEMO_MODE=true.
 // Dữ liệu sửa tại chỗ nên luôn trả bản sao: trả lại cùng một đối tượng thì React Query coi như không đổi.
 const savedIds = new Set(['d1', 'd2', 'd3', 'd5']);
-const readNotificationIds = new Set();
-
-// Giả lập GET /notifications của backend: nhắc hạn ≤ 14 ngày cho học bổng đã lưu và đơn nháp
-function demoNotifications() {
-  const drafts = DEMO_APPLICATIONS.filter((a) => a.status === 'draft').map((a) => ({ scholarship: a.scholarships, application_id: a.id }));
-  const draftIds = new Set(drafts.map((d) => d.scholarship.id));
-  const saved = DEMO_SCHOLARSHIPS.filter((s) => savedIds.has(s.id) && !draftIds.has(s.id)).map((s) => ({ scholarship: s, application_id: null }));
-
-  const items = [...drafts, ...saved]
-    .map((item) => ({ ...item, days_left: getDeadlineInfo(item.scholarship.deadline).daysLeft }))
-    .filter((item) => item.days_left !== null && item.days_left >= 0 && item.days_left <= 14)
-    .map((item) => ({ id: `n-${item.scholarship.id}`, type: NOTIFICATION_TYPE.deadline, alert: null, ...item }));
-  const sorted = sortByDeadline(items, (n) => n.scholarship.deadline);
-  const withReadState = (n) => ({ ...n, read_at: readNotificationIds.has(n.id) ? new Date().toISOString() : null });
-
-  return [...demoNewMatches(), ...sorted].map(withReadState);
-}
-
 // Giả lập độ trễ mạng. Thêm ?demoDelay=7000 vào URL để xem trạng thái tải chậm (> 5 giây).
 const DELAY_MS = Number(new URLSearchParams(window.location.search).get('demoDelay')) || 600;
 const wait = () => new Promise((resolve) => setTimeout(resolve, DELAY_MS));
@@ -140,21 +121,8 @@ export function demoAdapter(config) {
     return ok(config, { success: true, data: doc });
   }
 
-  if (method === 'GET' && url === '/notifications') {
-    const data = demoNotifications();
-    return ok(config, { success: true, data, meta: { unread: data.filter((n) => !n.read_at).length } });
-  }
-
-  if (method === 'PATCH' && url === '/notifications/readAll') {
-    demoNotifications().forEach((n) => readNotificationIds.add(n.id));
-    return ok(config, { success: true });
-  }
-
-  const notification = url.match(/^\/notifications\/([\w-]+)\/read$/);
-  if (method === 'PATCH' && notification) {
-    readNotificationIds.add(notification[1]);
-    return ok(config, { success: true });
-  }
+  const notificationResult = demoNotificationResponse(method, url, parseBody(config.data), savedIds);
+  if (notificationResult) return ok(config, { success: true, ...notificationResult });
 
   const alertResult = demoAlertResponse(method, url, parseBody(config.data));
   if (alertResult?.error) return fail(config, alertResult.error, alertResult.status);

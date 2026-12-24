@@ -20,7 +20,7 @@ import { ROUTES } from '~/utils/routes';
 export default function NotificationMenu() {
   const isAuthLoading = useSelector(selectAuthLoading);
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const { items, unreadCount, isLoading, isError, fetchStatus, refetch, markRead, markAllRead } = useNotifications();
+  const { items, unreadCount, isLoading, isError, fetchStatus, refetch, open, dismiss, markAllRead } = useNotifications();
   const state = getNotificationMenuState({ isAuthLoading, isAuthenticated, isLoading, isError, fetchStatus, count: items.length });
 
   return (
@@ -94,7 +94,7 @@ export default function NotificationMenu() {
         {state === 'data' && (
           <div className="max-h-[min(420px,calc(100dvh-188px))] overflow-y-auto py-1">
             {items.map((item) => (
-              <NotificationItem key={item.id} item={item} onRead={() => markRead(item.id)} />
+              <NotificationItem key={item.id} item={item} onOpen={() => open(item.id)} onDismiss={() => dismiss(item.id)} />
             ))}
           </div>
         )}
@@ -105,7 +105,7 @@ export default function NotificationMenu() {
             <DropdownMenuItem asChild className="h-9 justify-center gap-2 rounded-control font-semibold text-brand-600 focus:bg-brand-50 focus:text-brand-600">
               <Link to={ROUTES.scholarshipAlerts}>
                 <Cog6ToothIcon className="size-4" aria-hidden="true" />
-                Quản lý theo dõi
+                Cài đặt thông báo
               </Link>
             </DropdownMenuItem>
           </>

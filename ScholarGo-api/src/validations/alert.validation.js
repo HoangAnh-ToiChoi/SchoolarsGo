@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ALERT_FILTER_KEYS, ALERT_TEXT_MAX } from '~/constants/alert.js';
+import { ALERT_FILTER_KEYS, ALERT_LIMIT_OPTIONS, ALERT_TEXT_MAX } from '~/constants/alert.js';
 import { compactFilters } from '~/utils/alertFilter.js';
 import { scholarshipQuerySchema } from '~/validations/scholarship.validation.js';
 
@@ -42,4 +42,9 @@ const alertUpdateSchema = z.object({ enabled: z.boolean({ message: 'enabled ph�
 
 const alertIdSchema = z.object({ id: z.string().uuid('id theo dõi không hợp lệ') });
 
-export { alertCreateSchema, alertUpdateSchema, alertIdSchema };
+// Số thật (không coerce), chỉ các nấc cho phép
+const alertLimitSchema = z.object({
+  limit: z.number().int().refine(value => ALERT_LIMIT_OPTIONS.includes(value), { message: `limit phải là một trong: ${ALERT_LIMIT_OPTIONS.join(', ')}` }),
+}).strict();
+
+export { alertCreateSchema, alertUpdateSchema, alertIdSchema, alertLimitSchema };

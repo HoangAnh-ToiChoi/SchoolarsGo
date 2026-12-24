@@ -1,11 +1,11 @@
 import notificationService from '~/services/notification.service.js';
 import { scheduleVn } from '~/utils/scheduleVn.js';
 
-/** Tạo thông báo nhắc hạn cho mọi người dùng. Chạy lại cùng ngày không tạo trùng. */
+/** Tạo nhắc hạn cho mọi người dùng và gửi mail cho ai chọn "Mail ngay". Chạy lại cùng ngày không tạo trùng. */
 async function runDeadlineReminders() {
   try {
-    const count = await notificationService.generateDeadlineReminders();
-    console.log(`[Notification] Đã xét ${count} nhắc hạn (bản ghi trùng tự bỏ qua)`);
+    const count = await notificationService.generateDeadlineReminders({ deliver: true });
+    console.info(`[Notification] Đã xét ${count} nhắc hạn (bản ghi trùng tự bỏ qua)`);
   } catch (e) {
     console.error('[Notification] Lỗi khi tạo nhắc hạn:', e.message);
   }

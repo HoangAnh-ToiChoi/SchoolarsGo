@@ -275,8 +275,8 @@ Update profile (auth required).
 ```
 
 - `gpa`, `target_degree`, `nationality`, `birth_year` nhận `null` để xóa giá trị (không đổi thành 0 / chuỗi rỗng).
-- `ai_consent` (boolean, mặc định `false`): đồng ý gửi hồ sơ sang dịch vụ AI. Chưa bật thì `/recommend` chấm theo luật và không có thông báo mức 2. Cần migration 025.
-- `match_alerts` (boolean, mặc định `false`): bật thông báo mức 2 "học bổng mới hợp hồ sơ". `email_digest` (boolean, mặc định `true`): nhận email tóm tắt 8:00 thứ Hai. Chỉ nhận `true` / `false`, chuỗi → 400. Cần migration 023.
+- `ai_consent` (boolean, mặc định `false`): đồng ý gửi hồ sơ sang dịch vụ AI. Chưa bật thì `/recommend` chấm theo luật và không có thông báo mức 2. Chỉ nhận `true` / `false`, chuỗi → 400. Cần migration 025.
+- Kênh nhận thông báo không nằm ở đây nữa (migration 033 bỏ `match_alerts`, `email_digest`): xem `GET / PUT /api/notifications/preferences`.
 - `certificates` (tối đa 10): mỗi mục có `score` hoặc `level`. Điểm theo thang của loại: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120; ngoài thang → 400.
 
 ---
@@ -590,7 +590,9 @@ Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông
 
 `type`: `deadline` (nhắc hạn) hoặc `new_match` (học bổng mới khớp theo dõi). Hai loại được lấy riêng rồi trộn theo thời gian mới nhất: `deadline` theo `limit`, `new_match` tối đa 50 trong 30 ngày gần nhất, nên học bổng mới về nhiều không đẩy nhắc hạn ra ngoài. `new_match` không cần hạn nộp; ẩn khi học bổng quá hạn hoặc `is_active = false`. `alert` = `{ "id", "filters" }` của theo dõi đã tạo thông báo, `null` nếu là nhắc hạn hoặc theo dõi đã bị xóa.
 
-`new_match` có thêm `match_level`: `1` = khớp theo dõi (bộ lọc), `2` = hợp hồ sơ (AI chấm, chỉ khi người dùng bật `match_alerts`); `match_reasons` là mảng câu lý do của mức 2 (FE hiện như chữ thường, không render HTML), `null` ở mức 1 và nhắc hạn. Một học bổng đã báo ở mức 1 thì không báo lại ở mức 2; mức 2 tối đa 5 thông báo / tuần / người.
+`new_match` có thêm `match_level`: `1` = khớp theo dõi (bộ lọc), `2` = hợp hồ sơ (AI chấm, cần kênh `profile` khác `off` và `ai_consent`), `3` = có thể bạn quan tâm (chấm theo thói quen xem / lưu / tìm, như trang "Dành cho bạn"); `match_reasons` là mảng câu lý do của mức 2, 3 (FE hiện như chữ thường, không render HTML), `null` ở mức 1 và nhắc hạn; `match_score` là điểm mức 2, 3; `opened_at` là lúc người dùng bấm mở. Một học bổng chỉ báo một lần, theo mức nhỏ nhất. Mức 2 tối đa 5, mức 3 tối đa 3, cả ba mức cộng lại tối đa 10 thông báo / tuần / người. Thông báo đã bấm "Không quan tâm" không trả về. Loại nào người dùng đặt kênh `off` thì không tạo (nhắc hạn `off` thì chuông không hiện nhắc hạn).
+
+Cả luồng: `docs/notifications/spec.md` (kỹ thuật) · `docs/notifications/overview.md` (đọc nhanh).
 
 `application_id` lấy theo trạng thái hiện tại: có đơn nháp → id đơn (FE mở `/applications/:id`, kể cả khi lưu trước rồi mới tạo nháp); `null` → nhắc học bổng đã lưu (FE mở trang học bổng).
 
@@ -604,7 +606,23 @@ Trang chủ nghe kênh công khai `scholarships`, event `inserted`, payload `{ "
 
 ### PATCH /api/notifications/:id/read
 
-Đánh dấu một thông báo đã đọc. 404 nếu thông báo không thuộc người dùng.
+Đánh dấu một thông báo đã đọc. 404 nếu thông báo không thuộc người dùng. FE chuông dùng `POST /:id/open` thay cho route này.
+
+### POST /api/notifications/:id/open
+
+Người dùng bấm vào thông báo: đánh dấu đã đọc (nếu chưa) và ghi `opened_at` lần mở đầu tiên (admin xem tỉ lệ mở từng mức). Trả `{ "id" }`. 404 nếu không thuộc người dùng.
+
+### POST /api/notifications/:id/dismiss
+
+"Không quan tâm": ghi `dismissed_at` (ẩn khỏi chuông, thành điểm âm cho bộ chấm thói quen mức 3). Chỉ cho `new_match` mức 2, 3; mức 1 / nhắc hạn → 400 `NOTIFICATION_NOT_DISMISSIBLE`. 404 nếu không thuộc người dùng.
+
+### GET /api/notifications/preferences
+
+Kênh nhận của 4 loại: `{ "deadline", "filter", "profile", "interest", "ai_consent" }`, mỗi loại một trong `instant` (mail ngay + chuông) · `digest` (gom mail 8:00 thứ Hai + chuông) · `bell` (chỉ chuông) · `off` (không tạo). Chưa đổi lần nào thì là mặc định: `deadline: instant`, `filter: digest`, `profile: off`, `interest: digest`.
+
+### PUT /api/notifications/preferences
+
+Body đổi một phần, ít nhất một loại: `{ "profile": "digest" }`. Giá trị ngoài 4 kênh hoặc khóa lạ → 400 `VALIDATION_ERROR`. Bật `profile` khác `off` khi `ai_consent = false` → 409 `NOTIFICATION_AI_CONSENT_REQUIRED`. Trả cả bộ như GET. Link hủy trong mail tóm tắt chuyển mọi loại đang `digest` sang `bell`.
 
 ### PATCH /api/notifications/readAll
 
@@ -624,13 +642,17 @@ Người dùng lưu một bộ lọc; khi có học bổng **mới** khớp (k�
 
 ### POST /api/alerts
 
-Body `{ "filters": { "country": "Japan", "degree": "Master" } }` → 201 trả theo dõi vừa tạo.
+Body `{ "filters": { "country": "Japan", "degree": "Master" } }` → 201 trả theo dõi vừa tạo, kèm `replaced`: đã đủ giới hạn người dùng chọn (`profiles.alert_limit`: 1 / 3 / 5, mặc định 5; theo dõi đang tắt vẫn tính) thì theo dõi cũ nhất bị xóa để nhường chỗ, `replaced` là mảng `{ id, filters }` các theo dõi đã xóa; chưa đủ thì `[]`.
 
 | Status | `error` | Khi |
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | Không có tiêu chí hợp lệ |
 | 409 | `ALERT_ALREADY_EXISTS` | Đã theo dõi đúng bộ lọc này (khác thứ tự khóa vẫn là trùng), kể cả khi đã đủ 5 |
-| 409 | `ALERT_LIMIT_REACHED` | Đã có 5 theo dõi (theo dõi đang tắt vẫn tính) |
+| 409 | `ALERT_LIMIT_REACHED` | Hiếm: request khác chen vào đúng lúc thay theo dõi cũ nhất, DB (trigger migration 017) chặn quá 5 |
+
+### PUT /api/alerts/limit
+
+Body `{ "limit": 1 | 3 | 5 }` (số, không nhận chuỗi) → 200 `{ limit, removed }`. Lưu vào `profiles.alert_limit` (migration 032). Đang theo dõi nhiều hơn `limit` thì xóa ngay các theo dõi cũ nhất cho vừa, `removed` là mảng `{ id, filters }` đã xóa. `GET /api/profile` trả `alert_limit` để FE hiện "2/3".
 
 ### PATCH /api/alerts/:id
 
@@ -777,7 +799,8 @@ Get scholarship recommendations based on user profile (auth required).
 | PATCH | /api/notifications/readAll | ✅ Implemented (10/11/2026) | — |
 | GET | /api/channels/user | ✅ Implemented (03/12/2026) | Vé nghe kênh realtime riêng tư (thay `/notifications/channel`) |
 | GET | /api/alerts | ✅ Implemented (12/2026) | Theo dõi của người dùng |
-| POST | /api/alerts | ✅ Implemented (12/2026) | Tối đa 5; 409 trùng / đủ giới hạn |
+| POST | /api/alerts | ✅ Implemented (12/2026) | Tối đa theo `alert_limit` (1/3/5), đủ thì xóa theo dõi cũ nhất; 409 trùng |
+| PUT | /api/alerts/limit | ✅ Implemented (12/2026) | Chọn 1 / 3 / 5; hạ thì xóa theo dõi cũ nhất |
 | PATCH | /api/alerts/:id | ✅ Implemented (12/2026) | Bật / tắt; 404 nếu không phải của người dùng |
 | DELETE | /api/alerts/:id | ✅ Implemented (12/2026) | Giữ thông báo đã tạo |
 | GET | /api/saved | Chưa implement | — |

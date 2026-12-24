@@ -15,7 +15,15 @@ describe('getNotificationView', () => {
       text: "Học bổng mới khớp 'Thạc sĩ · Nhật Bản'",
       note: 'MEXT · hạn 15/01/2027',
       reasons: [],
+      dismissible: false,
     });
+  });
+
+  it('học bổng mới mức 3: "Có thể bạn quan tâm" kèm lý do, có nút "Không quan tâm"', () => {
+    const view = getNotificationView({ type: 'new_match', match_level: 3, match_reasons: ['Bạn hay xem học bổng Nhật Bản'], scholarship, alert: null });
+    assert.equal(view.text, 'Có thể bạn quan tâm');
+    assert.deepEqual(view.reasons, ['Bạn hay xem học bổng Nhật Bản']);
+    assert.equal(view.dismissible, true);
   });
 
   it('học bổng mới mức 2: hiện tiêu đề hợp hồ sơ kèm tối đa 3 lý do đã làm sạch', () => {
@@ -32,6 +40,7 @@ describe('getNotificationView', () => {
     assert.equal(view.text, 'Học bổng mới hợp với hồ sơ của bạn');
     assert.equal(view.note, 'MEXT · hạn 15/01/2027');
     assert.deepEqual(view.reasons, ['GPA đạt yêu cầu', 'Khớp ngành Khoa học máy tính', 'Đúng bậc Thạc sĩ']);
+    assert.equal(view.dismissible, true);
   });
 
   it('theo dõi đã xóa hoặc hạn nộp null hoặc match_reasons null đều không vỡ', () => {
@@ -64,6 +73,7 @@ describe('getNotificationView', () => {
       text: 'còn 7 ngày là hết hạn',
       note: 'Học bổng đã lưu · hạn 15/01/2027',
       reasons: [],
+      dismissible: false,
     });
 
     const draft = getNotificationView({ type: 'deadline', scholarship, application_id: 'd1', days_left: 0 });

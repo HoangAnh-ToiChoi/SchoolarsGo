@@ -1,13 +1,13 @@
-import alertMatchService from '~/services/alertMatch.service.js';
+import notificationPipelineService from '~/services/notificationPipeline.service.js';
 import { scheduleVn } from '~/utils/scheduleVn.js';
 
-/** Báo học bổng mới cho người theo dõi. Lỗi chỉ ghi log: học bổng chưa đánh dấu nên lượt sau xét lại. */
+/** Đưa học bổng mới qua luồng thông báo (mức 1, 2, 3). Lỗi chỉ ghi log: học bổng chưa đánh dấu nên lượt sau xét lại. */
 async function runScholarshipAlerts() {
   try {
-    const { checked, notified } = await alertMatchService.notifyNewScholarships();
-    console.info(`[Alert] Đã xét ${checked} học bổng mới, tạo ${notified} thông báo`);
+    const { checked, filter, profile, interest } = await notificationPipelineService.runScheduled();
+    console.info(`[Pipeline] Đã xét ${checked} học bổng mới: ${filter} khớp bộ lọc, ${profile} hợp hồ sơ, ${interest} theo thói quen`);
   } catch (e) {
-    console.error('[Alert] Lỗi khi so khớp theo dõi:', e.message);
+    console.error('[Pipeline] Lỗi khi chạy luồng thông báo:', e.message);
   }
 }
 

@@ -204,6 +204,11 @@ Migration `005_notifications.sql`. Thông báo trên chuông header.
 | alert_id | uuid | FK → scholarship_alerts.id, NULLABLE, ON DELETE SET NULL | Theo dõi đã tạo thông báo (migration 017); xóa theo dõi thì giữ thông báo |
 | alert_filters | jsonb | NULLABLE | Bộ lọc lúc báo: đếm lượt trong tuần theo người + bộ lọc, xóa rồi tạo lại không đặt lại lượt |
 | read_at | timestamptz | NULLABLE | Thời điểm đọc; NULL = chưa đọc |
+| match_level | smallint | NOT NULL DEFAULT 1, CHECK 1 / 2 / 3 | `new_match`: 1 khớp bộ lọc, 2 hợp hồ sơ, 3 theo thói quen (migration 023, mức 3 từ 033). Nhắc hạn cũng mang 1, đọc theo `type` trước |
+| match_reasons / match_score | jsonb / real | NULLABLE | Lý do và điểm của mức 2, 3 (migration 023) |
+| opened_at | timestamptz | NULLABLE | Lần đầu người dùng bấm mở (migration 033): admin đo tỉ lệ mở từng mức |
+| dismissed_at | timestamptz | NULLABLE | "Không quan tâm" (migration 033): ẩn khỏi chuông, điểm âm cho mức 3 |
+| digest_sent_at | timestamptz | NULLABLE | Đã vào mail (tóm tắt tuần hoặc "mail ngay"), không gom lại |
 | created_at | timestamptz | DEFAULT now() | |
 
 **Unique constraint:** `UNIQUE NULLS NOT DISTINCT (user_id, type, scholarship_id, milestone, deadline_day)` (migration 020; `NULLS NOT DISTINCT` cần PostgreSQL 15+, máy local / CI / cloud đều chạy PostgreSQL 17) — mỗi mốc của mỗi ngày hạn chỉ nhắc một lần; `new_match` (deadline_day NULL) vẫn chỉ một dòng mỗi cặp. Dòng nhắc hạn chỉ là "đã báo mốc này": chuông tính lại lý do từ trạng thái hiện tại (đang lưu / đơn nháp / đơn đã nộp / hạn hiện tại), không dọn dòng cũ.
@@ -223,9 +228,36 @@ Migration `017_scholarshipAlerts.sql`. Bộ lọc người dùng theo dõi để
 | enabled_at | timestamptz | DEFAULT now() | Chỉ báo học bổng có `created_at` từ mốc này; bật lại thì dời tới hiện tại |
 | created_at | timestamptz | DEFAULT now() | Theo dõi tạo sớm được ưu tiên khi một học bổng khớp nhiều theo dõi |
 
-**Unique:** `UNIQUE(user_id, filters)` (jsonb không phụ thuộc thứ tự khóa). **Trigger** `trg_limit_scholarship_alerts`: khóa theo người dùng rồi đếm, quá 5 thì bỏ dòng (chặn nhiều request song song). **Index:** `(created_at, id) WHERE enabled`. RLS bật, không policy.
+**Unique:** `UNIQUE(user_id, filters)` (jsonb không phụ thuộc thứ tự khóa). **Trigger** `trg_limit_scholarship_alerts`: khóa theo người dùng rồi đếm, quá 5 thì bỏ dòng (chặn nhiều request song song). Giới hạn người dùng tự chọn nằm ở `profiles.alert_limit` (SMALLINT, mặc định 5, CHECK 1 / 3 / 5, migration 032); trigger vẫn là trần cứng 5. **Index:** `(created_at, id) WHERE enabled`. RLS bật, không policy.
 
 **Cột mới ở `scholarships`:** `alerts_checked_at timestamptz` — NULL = chưa xét với các theo dõi (học bổng có sẵn lúc migrate coi như đã xét). Index `(relevance_score DESC, deadline) WHERE alerts_checked_at IS NULL AND is_active`. Lưu ý `scholarships.created_at` không có múi giờ (UTC) còn `enabled_at` có múi giờ: so sánh qua `parseUtc()`.
+
+### 7c. notification_preferences
+
+Migration `033_notificationPipeline.sql`. Kênh nhận của từng loại thông báo, thay `profiles.match_alerts` / `profiles.email_digest` (đã chép sang rồi bỏ cột).
+
+| Column | Type | Constraints | Mô tả |
+|--------|------|-------------|-------|
+| user_id | uuid | PK, FK → users.id, ON DELETE CASCADE | Không có dòng = dùng mặc định |
+| deadline / filter / profile / interest | varchar(10) | NOT NULL, CHECK in ('instant', 'digest', 'bell', 'off') | Mặc định instant / digest / off / digest |
+| updated_at | timestamptz | DEFAULT now() | |
+
+RLS bật, không policy.
+
+### 7d. email_outbox
+
+Migration `033_notificationPipeline.sql`. Hàng đợi mail (outbox pattern): nơi tạo mail chỉ ghi vào đây, worker mỗi phút lấy ra gửi.
+
+| Column | Type | Mô tả |
+|--------|------|-------|
+| id, user_id | uuid | `user_id` FK → users.id ON DELETE CASCADE |
+| kind | varchar | `instant` (mail ngay) / `digest` (tóm tắt tuần) |
+| to_email, subject, html, body_text, headers | | Nội dung đã dựng sẵn; `headers` jsonb (List-Unsubscribe) |
+| dedupe_key | text UNIQUE | Chống xếp trùng (vd. `digest:<user>:<thứ Hai>`) |
+| status | varchar | `pending` → `sending` → `sent`, lỗi quá 5 lần → `failed` |
+| attempts, next_attempt_at, locked_at, sent_at, last_error | | Thử lại sau 1 / 5 / 30 / 120 phút; `sending` kẹt quá 10 phút được lấy lại |
+
+**Hàm** `claim_email_outbox(p_limit)`: lấy dòng đến hạn bằng `FOR UPDATE SKIP LOCKED` (nhiều server không gửi trùng), chỉ `service_role` gọi được. RLS bật, không policy.
 
 ### 8. user_sessions
 

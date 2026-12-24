@@ -1,7 +1,9 @@
 import { OVERALL } from '~/constants/eligibility.js';
-import { FOR_YOU_POOL, FOR_YOU_WINDOW_DAYS, FOR_YOU_ACTION_POINTS, FOR_YOU_MIN_SCORE } from '~/constants/forYou.js';
+import {
+  FOR_YOU_POOL, FOR_YOU_WINDOW_DAYS, FOR_YOU_HALF_LIFE_DAYS, FOR_YOU_ACTION_POINTS, FOR_YOU_MIN_SCORE,
+} from '~/constants/forYou.js';
 import { ANY_DEGREE } from '~/constants/scholarshipVocabulary.js';
-import { addDays, vnToday } from '~/utils/deadline.js';
+import { addDays, daysBetween, toVnDate, vnToday } from '~/utils/deadline.js';
 import forYouModel from '~/models/forYou.model.js';
 import scholarshipModel from '~/models/scholarship.model.js';
 import eligibilityService from '~/services/eligibility.service.js';
@@ -16,50 +18,76 @@ class ForYouService {
    * Loại học bổng trượt điều kiện cứng và học bổng đã lưu / đã tạo đơn. Không có tín hiệu nào → danh sách rỗng.
    */
   async getForYou(userId, { limit, ...filters }) {
-    const today = vnToday();
+    const [context, candidates] = await Promise.all([
+      this.buildUserContext(userId),
+      forYouModel.findCandidates(filters, FOR_YOU_POOL),
+    ]);
+
+    const ranked = this.#rank(context, this.eligibleCandidates(context, candidates));
+    const items = await this.#toCards(ranked.slice(0, limit));
+    return { items, meta: { has_cv: context.hasCv, total: items.length } };
+  }
+
+  /**
+   * Ngữ cảnh chấm điểm của một người (dùng chung với thông báo mức 3, interestMatch.service): hồ sơ, sở thích từ
+   * hành vi 30 ngày (phai theo thời gian, "Không quan tâm" là điểm âm), học bổng đã lưu / có đơn.
+   */
+  async buildUserContext(userId, now = new Date()) {
+    const today = vnToday(now);
     const sinceDay = addDays(today, 1 - FOR_YOU_WINDOW_DAYS);
     const sinceIso = `${sinceDay}T00:00:00+07:00`;
 
-    const [profile, views, searches, saved, applications, takenIds, candidates] = await Promise.all([
+    const [profile, views, searches, saved, applications, dismissed, takenIds] = await Promise.all([
       forYouModel.findProfile(userId),
       forYouModel.findViewsSince(userId, sinceDay),
       forYouModel.findSearchesSince(userId, sinceDay),
       forYouModel.findSavedSince(userId, sinceIso),
       forYouModel.findApplicationsSince(userId, sinceIso),
+      forYouModel.findDismissedSince(userId, sinceIso),
       forYouModel.findTakenScholarshipIds(userId),
-      forYouModel.findCandidates(filters, FOR_YOU_POOL),
     ]);
 
-    const context = this.#buildContext(profile, { views, searches, saved, applications });
-    const ranked = this.#rank(context, this.#eligibleCandidates(context.profile, candidates, takenIds, today));
-    const items = await this.#toCards(ranked.slice(0, limit));
-    return { items, meta: { has_cv: context.hasCv, total: items.length } };
+    const context = this.#buildContext(profile, { views, searches, saved, applications, dismissed }, today);
+    return { ...context, takenIds: new Set(takenIds), today };
+  }
+
+  // Hệ số phai: hành động hôm nay = 1, mỗi FOR_YOU_HALF_LIFE_DAYS ngày giảm một nửa
+  #decay(day, today) {
+    const age = Math.max(0, daysBetween(day, today));
+    return 0.5 ** (age / FOR_YOU_HALF_LIFE_DAYS);
+  }
+
+  #signal(points, scholarship, day, today) {
+    return { points: points * this.#decay(day, today), scholarship };
   }
 
   // Một lượt tìm thành học bổng "ảo" mang giá trị đã nhận ra; tìm nhiều nước một lúc thì chia đều điểm cho từng nước
-  #searchSignals(row) {
+  #searchSignals(row, today) {
     const countries = row.countries.length ? row.countries : [null];
     const points = FOR_YOU_ACTION_POINTS.search / countries.length;
     const shared = { degree: row.degrees[0] ?? null, coverage: row.coverages[0] ?? null };
 
-    return countries.map(country => ({ points, scholarship: { ...shared, country } }));
+    return countries.map(country => this.#signal(points, { ...shared, country }, row.searched_on, today));
   }
 
-  #toSignals({ views, searches, saved, applications }) {
-    const viewSignals = views.map(row => ({ points: FOR_YOU_ACTION_POINTS.view, scholarship: row.scholarships }));
-    const searchSignals = searches.flatMap(row => this.#searchSignals(row));
-    const savedSignals = saved.map(row => ({ points: FOR_YOU_ACTION_POINTS.save, scholarship: row.scholarships }));
-    const applySignals = applications.map(row => ({ points: FOR_YOU_ACTION_POINTS.apply, scholarship: row.scholarships }));
+  #toSignals({ views, searches, saved, applications, dismissed }, today) {
+    const points = FOR_YOU_ACTION_POINTS;
+    const at = row => toVnDate(row.created_at);
+    const viewSignals = views.map(row => this.#signal(points.view, row.scholarships, row.viewed_on, today));
+    const searchSignals = searches.flatMap(row => this.#searchSignals(row, today));
+    const savedSignals = saved.map(row => this.#signal(points.save, row.scholarships, at(row), today));
+    const applySignals = applications.map(row => this.#signal(points.apply, row.scholarships, at(row), today));
+    const dismissSignals = dismissed.map(row => this.#signal(points.dismiss, row.scholarships, toVnDate(row.dismissed_at), today));
 
-    return [...viewSignals, ...searchSignals, ...savedSignals, ...applySignals];
+    return [...viewSignals, ...searchSignals, ...savedSignals, ...applySignals, ...dismissSignals];
   }
 
-  #buildContext(rawProfile, actions) {
+  #buildContext(rawProfile, actions, today) {
     const profile = { ...EMPTY_PROFILE, ...rawProfile };
     const hasCv = Boolean(profile.cv_updated_at) && (profile.cv_fields.length > 0 || profile.cv_skills.length > 0);
     const hasBase = hasCv || this.#hasTargets(profile);
 
-    const interests = forYouScoreService.buildInterests(this.#toSignals(actions));
+    const interests = forYouScoreService.buildInterests(this.#toSignals(actions, today));
     const weights = forYouScoreService.groupWeights(interests);
     const clickShare = forYouScoreService.clickShare(interests, hasBase);
     return { profile, hasCv, interests, weights, clickShare };
@@ -71,13 +99,12 @@ class ForYouService {
     return Boolean(profile.target_country) || Boolean(profile.target_major) || hasDegree;
   }
 
-  // Cùng luật với /recommend và chuông báo: chỉ loại khi chắc chắn trượt (thiếu thông tin thì vẫn giữ)
-  #eligibleCandidates(profile, candidates, takenIds, today) {
-    const taken = new Set(takenIds);
-    const fresh = candidates.filter(scholarship => !taken.has(scholarship.id));
+  /** Cùng luật với /recommend và chuông báo: bỏ học bổng đã lưu / có đơn, chỉ loại khi chắc chắn trượt điều kiện. */
+  eligibleCandidates(context, candidates) {
+    const fresh = candidates.filter(scholarship => !context.takenIds.has(scholarship.id));
 
     return fresh.filter(scholarship => {
-      const { overall } = eligibilityService.evaluate(profile, scholarship, today);
+      const { overall } = eligibilityService.evaluate(context.profile, scholarship, context.today);
       return overall !== OVERALL.INELIGIBLE;
     });
   }

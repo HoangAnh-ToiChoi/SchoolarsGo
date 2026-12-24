@@ -1,31 +1,41 @@
-// Khớp PROFILE_MATCH_WEEKLY_LIMIT ở ScholarGo-api/src/constants/profileMatch.js
+// Khớp ScholarGo-api: PROFILE_MATCH_WEEKLY_LIMIT (constants/profileMatch.js), INTEREST_WEEKLY_LIMIT (constants/interestMatch.js),
+// NOTIFY_WEEKLY_BUDGET (constants/notificationPipeline.js)
 export const PROFILE_MATCH_WEEKLY_LIMIT = 5;
+export const INTEREST_WEEKLY_LIMIT = 3;
+export const NOTIFY_WEEKLY_BUDGET = 10;
 
-// Danh sách công tắc thông báo & quyền AI ở trang Hồ sơ (OCP). Giá trị mặc định khớp migration 023 & 025.
-export const NOTIFICATION_PREFERENCE_ITEMS = [
+// Kênh nhận một loại thông báo (NOTIFICATION_CHANNEL của ScholarGo-api)
+export const NOTIFICATION_CHANNEL_OPTIONS = [
+  { value: 'instant', label: 'Mail ngay + chuông' },
+  { value: 'digest', label: 'Gom mail sáng thứ Hai + chuông' },
+  { value: 'bell', label: 'Chỉ chuông' },
+  { value: 'off', label: 'Tắt' },
+];
+
+// 4 loại thông báo, mỗi loại chọn một kênh (GET / PUT /notifications/preferences)
+export const NOTIFICATION_KIND_ITEMS = [
+  { key: 'deadline', label: 'Nhắc hạn nộp', description: 'Học bổng đã lưu và đơn đang nháp còn 14, 7 và 1 ngày tới hạn.' },
+  { key: 'filter', label: 'Học bổng mới khớp bộ lọc', description: 'Học bổng mới khớp bộ lọc bạn đang theo dõi bên dưới.' },
   {
-    key: 'match_alerts',
-    label: 'Gợi ý học bổng mới theo hồ sơ',
-    description: `Tự động báo vào chuông khi có học bổng mới đủ điều kiện và phù hợp hồ sơ của bạn (tối đa ${PROFILE_MATCH_WEEKLY_LIMIT} thông báo/tuần).`,
-    defaultValue: false,
-    onToast: 'Đã bật gợi ý học bổng mới theo hồ sơ',
-    offToast: 'Đã tắt gợi ý học bổng mới theo hồ sơ',
+    key: 'profile',
+    label: 'Học bổng mới hợp hồ sơ',
+    description: `AI chấm học bổng mới với hồ sơ của bạn, tối đa ${PROFILE_MATCH_WEEKLY_LIMIT} mỗi tuần. Cần cho phép AI phân tích hồ sơ.`,
+    needsAi: true,
   },
   {
-    key: 'ai_consent',
-    label: 'Cho phép AI phân tích hồ sơ',
-    description:
-      'Gửi thông tin học thuật (GPA, chứng chỉ, ngành, bậc học, kinh nghiệm — không gửi tên, email hay SĐT) cho dịch vụ AI để xếp hạng gợi ý và chạy thông báo theo hồ sơ.',
-    defaultValue: false,
-    onToast: 'Đã bật phân tích hồ sơ bằng AI',
-    offToast: 'Đã tắt phân tích hồ sơ bằng AI',
-  },
-  {
-    key: 'email_digest',
-    label: 'Email tóm tắt học bổng hằng tuần',
-    description: 'Nhận một email lúc 8:00 sáng thứ Hai tổng hợp học bổng mới khớp theo dõi và phù hợp hồ sơ.',
-    defaultValue: true,
-    onToast: 'Đã bật email tóm tắt hằng tuần',
-    offToast: 'Đã tắt email tóm tắt hằng tuần',
+    key: 'interest',
+    label: 'Có thể bạn quan tâm',
+    description: `Đoán từ học bổng bạn hay xem, lưu, tìm (tối đa ${INTEREST_WEEKLY_LIMIT} mỗi tuần). Bấm "Không quan tâm" ở chuông để gợi ý đúng hơn.`,
   },
 ];
+
+// Quyền AI vẫn là công tắc của hồ sơ (PUT /profile), giá trị mặc định khớp migration 025
+export const AI_CONSENT_ITEM = {
+  key: 'ai_consent',
+  label: 'Cho phép AI phân tích hồ sơ',
+  description:
+    'Gửi thông tin học thuật (GPA, chứng chỉ, ngành, bậc học, kinh nghiệm — không gửi tên, email hay SĐT) cho dịch vụ AI để xếp hạng gợi ý và báo học bổng hợp hồ sơ.',
+  defaultValue: false,
+  onToast: 'Đã bật phân tích hồ sơ bằng AI',
+  offToast: 'Đã tắt phân tích hồ sơ bằng AI',
+};

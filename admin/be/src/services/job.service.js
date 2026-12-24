@@ -4,12 +4,12 @@ import { AppError, job as jobErrors } from '~/constants/errors.js';
 import { ADMIN_JOB, ADMIN_JOB_LABEL, ALL_JOB_STEPS, JOB_KEY_HEADER, JOB_TIMEOUT_MS } from '~/constants/job.js';
 import auditLogModel from '~/models/auditLog.model.js';
 
-/** Bảo ScholarGo-api chạy ngay một job (bản demo cho riêng admin đang bấm, hoặc lượt kéo học bổng thật) rồi ghi nhật ký admin. */
+/** Bảo ScholarGo-api chạy ngay một job (mô phỏng cho riêng admin đang bấm, gửi hàng đợi mail, hoặc lượt kéo học bổng thật) rồi ghi nhật ký admin. */
 class JobService {
   async run(job, actor) {
     const config = this.#getConfig();
 
-    // Chỉ cho chính người bấm: người dùng thật không nhận thông báo hay mail mỗi lần demo
+    // Mô phỏng chỉ cho chính người bấm: người dùng thật không nhận thông báo hay mail mỗi lần trình bày
     const body = { userId: actor.id };
     const result = job === ADMIN_JOB.ALL ? await this.#runAll(config, body) : await this.#call(config, job, body);
 

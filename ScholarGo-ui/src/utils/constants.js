@@ -24,10 +24,12 @@ export const REALTIME_RECONNECT_MAX_MS = 5 * 60 * 1000;
 // Loại thông báo trên chuông
 export const NOTIFICATION_TYPE = { deadline: 'deadline', newMatch: 'new_match' };
 // Mức của thông báo new_match (khớp ScholarGo-api/src/constants/profileMatch.js: 1 = bộ lọc, 2 = hợp hồ sơ)
-export const MATCH_LEVEL = Object.freeze({ filter: 1, profile: 2 });
+export const MATCH_LEVEL = Object.freeze({ filter: 1, profile: 2, interest: 3 });
 
 // Số theo dõi học bổng tối đa mỗi người (giống backend)
 export const ALERT_MAX_PER_USER = 5;
+// Người dùng tự chọn số bộ lọc theo dõi tối đa (backend: ALERT_LIMIT_OPTIONS, profiles.alert_limit)
+export const ALERT_LIMIT_OPTIONS = [1, 3, 5];
 // Độ dài tối đa mỗi tiêu chí chữ của theo dõi (giống backend)
 export const ALERT_TEXT_MAX = 100;
 

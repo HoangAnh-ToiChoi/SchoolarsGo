@@ -11,6 +11,9 @@ const APPLICATION_VALID_TRANSITIONS = Object.freeze({
   withdrawn: [],
 });
 
+// Đơn đang nháp (chưa nộp): vẫn được nhắc hạn
+const APPLICATION_DRAFT = 'draft';
+
 // Mọi trạng thái của đơn (thống kê admin đếm đủ, kể cả trạng thái bằng 0)
 const APPLICATION_STATUSES = Object.freeze(Object.keys(APPLICATION_VALID_TRANSITIONS));
 
@@ -24,6 +27,7 @@ const APPLICATION_NOTES_MAX_LENGTH = 5000;
 const APPLICATION_DOCUMENTS_USED_MAX = 20;
 
 export {
+  APPLICATION_DRAFT,
   APPLICATION_VALID_TRANSITIONS,
   APPLICATION_STATUSES,
   APPLICATION_UNDELETABLE_STATUSES,

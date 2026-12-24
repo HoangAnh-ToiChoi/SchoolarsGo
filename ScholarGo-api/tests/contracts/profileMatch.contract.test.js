@@ -3,15 +3,23 @@ import assert from 'node:assert/strict';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
 
-// Thông báo mức 2 (B10): bỏ học bổng không đủ điều kiện / đã báo ở mức 1, AI chấm phần còn lại, ghi new_match
-// cho điểm ≥ ngưỡng, tối đa 5 / người / tuần. AI tắt hoặc lỗi thì bỏ qua, không làm hỏng lượt.
+// Bộ so khớp mức 2 (B10): bỏ học bổng không đủ điều kiện / đã báo ở mức 1, AI chấm phần còn lại, trả ứng viên
+// new_match cho điểm ≥ ngưỡng, tối đa 5 / người / tuần (notificationPipeline ghi). AI tắt hoặc lỗi thì bỏ qua.
 // eligibility.service dùng bản thật (evaluate là hàm thuần).
 const profileMatchModelRef = mockService(srcUrl('models/profileMatch.model.js'));
 const alertMatchModelRef = mockService(srcUrl('models/alertMatch.model.js'));
 const notificationModelRef = mockService(srcUrl('models/notification.model.js'));
 const rankClientRef = mockService(srcUrl('services/rankClient.js'));
+const preferenceRef = mockService(srcUrl('services/notificationPreference.service.js'));
 
 const { default: profileMatchService } = await import('~/services/profileMatch.service.js');
+
+// Gom ứng viên như luồng thật sẽ ghi, trả số dòng
+async function notify(ids, now) {
+  const rows = await profileMatchService.collect(ids, now);
+  inserted.push(...rows);
+  return rows.length;
+}
 
 const NOW = new Date('2026-12-15T03:00:00Z');
 const profile = (userId) => ({ user_id: userId, gpa: 3.0, target_degree: 'Master' });
@@ -57,9 +65,11 @@ beforeEach(() => {
       return [{ user_id: 'u1', scholarship_id: 'da-bao' }];
     },
   };
-  notificationModelRef.current = {
-    async insertIgnoreDuplicates(rows) {
-      inserted.push(...rows);
+  notificationModelRef.current = {};
+  // Chỉ người bật "báo theo hồ sơ" ở Cài đặt thông báo mới được xét
+  preferenceRef.current = {
+    async findEnabledUserIds() {
+      return ['u1'];
     },
   };
   rankClientRef.current = {
@@ -76,7 +86,7 @@ beforeEach(() => {
 const allIds = SCHOLARSHIPS.map(s => s.id);
 
 test('ghi new_match mức 2 cho học bổng đủ điều kiện, chưa báo, điểm AI ≥ ngưỡng; ghi mốc đã xét', async () => {
-  const count = await profileMatchService.notify(allIds, NOW);
+  const count = await notify(allIds, NOW);
 
   assert.equal(count, 1);
   assert.deepEqual(rankCalls[0].items.map(item => item.id), ['hop', 'thap-diem']);
@@ -91,7 +101,7 @@ test('không gửi tên / email / user_id cho AI', async () => {
   profileMatchModelRef.current.findOptedInProfiles = async function findOptedInProfiles() {
     return [{ ...profile('u1'), full_name: 'Nguyễn A', email: 'a@b.com' }];
   };
-  await profileMatchService.notify(allIds, NOW);
+  await notify(allIds, NOW);
   const sent = JSON.stringify(rankCalls[0].rankProfile);
   assert.ok(!sent.includes('u1') && !sent.includes('Nguyễn') && !sent.includes('a@b.com'));
 });
@@ -100,7 +110,7 @@ test('đã đủ 5 thông báo mức 2 trong tuần: không gọi AI cho ngườ
   profileMatchModelRef.current.findUsedSince = async function findUsedSince() {
     return Array.from({ length: 5 }, () => ({ user_id: 'u1' }));
   };
-  assert.equal(await profileMatchService.notify(allIds, NOW), 0);
+  assert.equal(await notify(allIds, NOW), 0);
   assert.equal(rankCalls.length, 0);
 });
 
@@ -110,9 +120,9 @@ test('AI tắt hoặc không có học bổng: trả 0, không đọc DB', async
     reads += 1;
     return [];
   };
-  assert.equal(await profileMatchService.notify([], NOW), 0);
+  assert.equal(await notify([], NOW), 0);
   rankClientRef.current.isEnabled = () => false;
-  assert.equal(await profileMatchService.notify(allIds, NOW), 0);
+  assert.equal(await notify(allIds, NOW), 0);
   assert.equal(reads, 0);
 });
 
@@ -120,7 +130,7 @@ test('không có hồ sơ nào bật (không tìm thấy): trả 0, không gọi
   profileMatchModelRef.current.findOptedInProfiles = async function findOptedInProfiles() {
     return [];
   };
-  assert.equal(await profileMatchService.notify(allIds, NOW), 0);
+  assert.equal(await notify(allIds, NOW), 0);
   assert.equal(rankCalls.length, 0);
 });
 
@@ -138,7 +148,7 @@ test('AI lỗi giữa chừng: giữ dòng đã chấm, dừng lượt, hồ sơ
     return call === 2 ? null : rankReply(items);
   };
 
-  const count = await profileMatchService.notify(['hop'], NOW);
+  const count = await notify(['hop'], NOW);
   // Nhóm đầu 5 hồ sơ chạy song song, hồ sơ thứ 2 lỗi → dừng trước nhóm sau
   assert.equal(count, 4);
   assert.equal(touched.length, 4);

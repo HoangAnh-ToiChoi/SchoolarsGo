@@ -1,22 +1,26 @@
 import { getFrontendUrl } from '~/configs/app.config.js';
-import { isMailConfigured, sendMail } from '~/configs/email.js';
 import { ALERT_ID_CHUNK } from '~/constants/alert.js';
-import {
-  DIGEST_PREVIEW_SKIP, DIGEST_WINDOW_DAYS, DIGEST_MAX_EMAILS, DIGEST_SEND_CONCURRENCY, DIGEST_MAX_PER_GROUP, DIGEST_SUBJECT,
-} from '~/constants/digest.js';
+import { DIGEST_WINDOW_DAYS, DIGEST_MAX_EMAILS, DIGEST_MAX_PER_GROUP, DIGEST_SUBJECT } from '~/constants/digest.js';
+import { OUTBOX_KIND } from '~/constants/emailOutbox.js';
+import { NOTIFICATION_CHANNEL } from '~/constants/notificationPreference.js';
+import { SIMULATION_SKIP } from '~/constants/notificationPipeline.js';
 import { MATCH_LEVEL } from '~/constants/profileMatch.js';
 import { DAY_MS } from '~/constants/time.js';
 import { chunk } from '~/utils/chunk.js';
-import { vnToday } from '~/utils/deadline.js';
+import { vnToday, vnWeekStart } from '~/utils/deadline.js';
 import { buildDigestMail } from '~/utils/digestMail.js';
 import { createSingleFlight } from '~/utils/singleFlight.js';
 import { createUnsubscribeToken, readUnsubscribeToken } from '~/utils/unsubscribeToken.js';
 import digestModel from '~/models/digest.model.js';
+import emailOutboxService from '~/services/emailOutbox.service.js';
+import notificationPreferenceService from '~/services/notificationPreference.service.js';
+
+const GROUP_BY_LEVEL = Object.freeze({ [MATCH_LEVEL.FILTER]: 'filter', [MATCH_LEVEL.PROFILE]: 'profile', [MATCH_LEVEL.INTEREST]: 'interest' });
 
 /**
- * Email tóm tắt hằng tuần (B11): mỗi người một email gồm 2 nhóm "Khớp theo dõi" (mức 1) và "Hợp hồ sơ" (mức 2).
- * Không có học bổng còn mở thì không gửi. Giành quyền gửi (đánh dấu digest_sent_at có điều kiện) TRƯỚC khi gửi, nên
- * chạy nhiều server không gửi trùng; gửi lỗi thì trả lại quyền để lượt sau gửi lại.
+ * Email tóm tắt hằng tuần (8h sáng thứ Hai): mỗi người một email, 3 nhóm theo mức, CHỈ gồm loại người dùng chọn kênh
+ * "gom mail thứ Hai". Giành quyền (đánh dấu digest_sent_at có điều kiện) rồi xếp vào hàng đợi email_outbox; worker
+ * gửi và tự thử lại khi lỗi. dedupe_key theo tuần: chạy lại cùng tuần không xếp trùng.
  */
 class WeeklyDigestService {
   #flight = createSingleFlight();
@@ -27,88 +31,87 @@ class WeeklyDigestService {
   }
 
   /**
-   * Gửi thử ngay email tóm tắt cho một người (admin bấm "Chạy ngay" để trình bày). Lấy thông báo 7 ngày qua kể cả
-   * đã gửi và không đánh dấu gì, nên bấm lại được và không ảnh hưởng lượt gửi thật sáng thứ Hai.
-   * Gửi nền (không await): trả kết quả ngay, #send tự bắt lỗi và ghi log.
+   * Mô phỏng (trang admin): xếp ngay mail tóm tắt của một người, lấy thông báo 7 ngày qua kể cả đã gửi và không đánh
+   * dấu gì, nên bấm lại được và không ảnh hưởng lượt thật sáng thứ Hai.
    */
   async sendPreview(userId, { now = new Date() } = {}) {
-    if (!isMailConfigured()) return { mailQueued: false, skipped: DIGEST_PREVIEW_SKIP.MAIL_OFF };
-
-    const since = new Date(now.getTime() - DIGEST_WINDOW_DAYS * DAY_MS).toISOString();
-    const rows = this.#groupByUser(await digestModel.findRecentForUser(userId, since)).get(userId) ?? [];
+    const rows = await digestModel.findRecentForUser(userId, this.#since(now));
     const groups = this.#buildGroups(rows, vnToday(now));
-    const counts = { filter: groups.filter.length, profile: groups.profile.length };
+    const counts = { filter: groups.filter.length, profile: groups.profile.length, interest: groups.interest.length };
     const recipient = rows[0]?.users;
-    const isEmpty = counts.filter + counts.profile === 0 || !recipient?.email;
-    if (isEmpty) return { mailQueued: false, skipped: DIGEST_PREVIEW_SKIP.EMPTY, ...counts };
+    if (this.#isEmpty(groups) || !recipient?.email) return { queued: 0, skipped: SIMULATION_SKIP.EMPTY, ...counts };
 
-    this.#send(userId, recipient, groups);
-    return { mailQueued: true, skipped: null, ...counts };
+    const mail = this.#toMail(userId, recipient, groups, `digestPreview:${userId}:${now.getTime()}`);
+    return { queued: await emailOutboxService.enqueue([mail]), skipped: null, ...counts };
   }
 
   async #run(now) {
-    // Chưa cấu hình mail thì không đánh dấu gì: cấu hình xong lượt sau gửi đủ
-    if (!isMailConfigured()) return { users: 0, sent: 0, skipped: 'mail chưa cấu hình' };
-
-    const since = new Date(now.getTime() - DIGEST_WINDOW_DAYS * DAY_MS).toISOString();
-    const rows = await digestModel.findPending(since);
+    const rows = await digestModel.findPending(this.#since(now));
     const byUser = this.#groupByUser(rows);
     const userIds = [...byUser.keys()].slice(0, DIGEST_MAX_EMAILS);
-    const optedOut = await this.#findOptedOut(userIds);
+    const channels = await notificationPreferenceService.channelsFor(userIds);
 
     const claimedAt = now.toISOString();
-    const today = vnToday(now);
-    let sent = 0;
-    // Gửi theo nhóm nhỏ (await trong vòng lặp có chủ ý: giới hạn số request gửi mail cùng lúc)
-    for (const group of chunk(userIds, DIGEST_SEND_CONCURRENCY)) {
-      const results = await Promise.all(group.map(userId => this.#handleUser(byUser.get(userId), optedOut.has(userId), today, claimedAt)));
-      sent += results.filter(Boolean).length;
-    }
+    const context = { channels, claimedAt, today: vnToday(now), week: vnWeekStart(now).slice(0, 10) };
+    const prepared = await Promise.all(userIds.map(userId => this.#prepareUser(byUser.get(userId), context)));
+    const ready = prepared.filter(Boolean);
 
-    return { users: userIds.length, sent };
+    const queued = await this.#enqueueOrRelease(ready, claimedAt);
+    return { users: userIds.length, queued };
   }
 
-  // Một người: giành quyền trước. Tắt email / không còn học bổng mở thì giữ dấu đã giành (không gửi). Trả true khi đã gửi
-  async #handleUser(rows, isOptedOut, today, claimedAt) {
-    const claimed = new Set(await this.#claim(rows.map(row => row.id), claimedAt));
-    if (claimed.size === 0) return false;
+  // Một người: chỉ dòng thuộc loại "gom mail thứ Hai", giành quyền trước. Không còn học bổng mở thì giữ dấu, không gửi
+  async #prepareUser(rows, { channels, claimedAt, today, week }) {
+    const digestRows = rows.filter(row => notificationPreferenceService.channelOf(channels, row) === NOTIFICATION_CHANNEL.DIGEST);
+    const claimed = new Set(await this.#claim(digestRows.map(row => row.id), claimedAt));
+    if (claimed.size === 0) return null;
 
-    const mine = rows.filter(row => claimed.has(row.id));
+    const mine = digestRows.filter(row => claimed.has(row.id));
     const { user_id: userId, users } = mine[0];
     const groups = this.#buildGroups(mine, today);
-    const isEmpty = groups.filter.length === 0 && groups.profile.length === 0;
-    if (isOptedOut || isEmpty || !users?.email) return false;
+    if (this.#isEmpty(groups) || !users?.email) return null;
 
-    const sent = await this.#send(userId, users, groups);
-    if (!sent) await this.#release([...claimed], claimedAt);
-    return sent;
+    return { mail: this.#toMail(userId, users, groups, `digest:${userId}:${week}`), claimedIds: [...claimed] };
   }
 
-  // try/catch có chủ ý: một người gửi lỗi (hộp thư sai, Brevo từ chối) không chặn người khác; không ghi địa chỉ ra log
-  async #send(userId, { email, full_name: name }, groups) {
+  // Xếp hàng lỗi (DB tạm lỗi) thì trả lại quyền để lượt sau làm lại, không ai mất mail tuần này
+  async #enqueueOrRelease(ready, claimedAt) {
+    try {
+      return await emailOutboxService.enqueue(ready.map(item => item.mail));
+    } catch (err) {
+      await this.#release(ready.flatMap(item => item.claimedIds), claimedAt);
+      throw err;
+    }
+  }
+
+  #toMail(userId, { email, full_name: name }, groups, dedupeKey) {
     const unsubscribeUrl = this.#unsubscribeUrl(userId);
     const { html, text } = buildDigestMail({ name, ...groups, frontendUrl: getFrontendUrl(), unsubscribeUrl });
     // RFC 8058: Gmail / Outlook hiện nút "Hủy đăng ký" ngay đầu thư, bấm là gửi POST tới link (không cần mở trang)
     const headers = { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
-    try {
-      return await sendMail({ to: email, subject: DIGEST_SUBJECT, html, text, headers });
-    } catch (err) {
-      console.warn('[Digest] Gửi một email thất bại, lượt sau gửi lại:', err.code ?? err.message);
-      return false;
-    }
+
+    return { user_id: userId, kind: OUTBOX_KIND.DIGEST, to_email: email, subject: DIGEST_SUBJECT, html, body_text: text, headers, dedupe_key: dedupeKey };
   }
 
-  // Bỏ học bổng đã tắt / quá hạn, mỗi học bổng một lần (đã ở mức 1 thì không lặp ở mức 2)
+  #since(now) {
+    return new Date(now.getTime() - DIGEST_WINDOW_DAYS * DAY_MS).toISOString();
+  }
+
+  #isEmpty(groups) {
+    return Object.values(groups).every(list => list.length === 0);
+  }
+
+  // Mỗi học bổng một lần, vào nhóm của mức nhỏ nhất (rows đã xếp mức tăng dần)
   #buildGroups(rows, today) {
     const seen = new Set();
-    const groups = { filter: [], profile: [] };
+    const groups = { filter: [], profile: [], interest: [] };
     for (const row of rows) {
       const scholarship = row.scholarships;
       if (!this.#isOpen(scholarship, today) || seen.has(scholarship.id)) continue;
 
       seen.add(scholarship.id);
-      const target = row.match_level === MATCH_LEVEL.PROFILE ? groups.profile : groups.filter;
-      if (target.length < DIGEST_MAX_PER_GROUP) target.push(scholarship);
+      const target = groups[GROUP_BY_LEVEL[row.match_level ?? MATCH_LEVEL.FILTER]];
+      if (target.length < DIGEST_MAX_PER_GROUP) target.push(row);
     }
 
     return groups;
@@ -120,23 +123,12 @@ class WeeklyDigestService {
     return deadlineDay === null || deadlineDay >= today;
   }
 
-  // Mức 1 đứng trước mức 2 để một học bổng có cả hai mức luôn vào nhóm "Khớp theo dõi"
   #groupByUser(rows) {
     const sorted = [...rows].sort((a, b) => (a.match_level ?? 1) - (b.match_level ?? 1));
     const byUser = new Map();
-    for (const row of sorted) {
-      const list = byUser.get(row.user_id) ?? [];
-      list.push(row);
-      byUser.set(row.user_id, list);
-    }
+    for (const row of sorted) byUser.set(row.user_id, [...(byUser.get(row.user_id) ?? []), row]);
 
     return byUser;
-  }
-
-  async #findOptedOut(userIds) {
-    const parts = chunk(userIds, ALERT_ID_CHUNK);
-    const results = await Promise.all(parts.map(part => digestModel.findOptedOut(part)));
-    return new Set(results.flat());
   }
 
   // Link đi qua FRONTEND_URL/api: Vercel (production) và Vite (local) đều chuyển /api về backend
@@ -156,12 +148,12 @@ class WeeklyDigestService {
     await Promise.all(parts.map(part => digestModel.release(part, claimedAt)));
   }
 
-  /** Link hủy trong email: token đúng thì tắt email tóm tắt. Trả true khi đã tắt (token sai / không có hồ sơ → false). */
+  /** Link hủy trong email: token đúng thì mọi loại đang "gom mail thứ Hai" chuyển sang "chỉ chuông". */
   async unsubscribe(token) {
     const userId = readUnsubscribeToken(token);
     if (!userId) return false;
 
-    return digestModel.disableDigest(userId);
+    return notificationPreferenceService.stopDigest(userId);
   }
 }
 

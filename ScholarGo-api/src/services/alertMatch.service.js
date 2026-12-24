@@ -1,67 +1,31 @@
-import { ALERT_ID_CHUNK, ALERT_INSERT_CHUNK, ALERT_WEEKLY_LIMIT } from '~/constants/alert.js';
+import { ALERT_ID_CHUNK, ALERT_WEEKLY_LIMIT } from '~/constants/alert.js';
 import { NOTIFICATION_TYPE } from '~/constants/notification.js';
+import { MATCH_LEVEL } from '~/constants/profileMatch.js';
 import alertModel from '~/models/alert.model.js';
 import alertMatchModel from '~/models/alertMatch.model.js';
-import notificationModel from '~/models/notification.model.js';
-import profileMatchService from '~/services/profileMatch.service.js';
 import { alertFilterKey, isFilterError } from '~/utils/alertFilter.js';
 import { chunk } from '~/utils/chunk.js';
 import { parseUtc, vnWeekStart } from '~/utils/deadline.js';
-import { createSingleFlight } from '~/utils/singleFlight.js';
 
+/**
+ * Bộ so khớp mức 1 (bộ lọc theo dõi). Chỉ trả ứng viên thông báo, không ghi DB: notificationPipeline.service gộp
+ * với mức 2, 3 (ưu tiên, chống trùng, ngân sách tuần) rồi mới ghi.
+ */
 class AlertMatchService {
-  #flight = createSingleFlight();
-
-  /** Báo học bổng mới cho người theo dõi. Trong một tiến trình, lần gọi chồng dùng chung lượt đang chạy. */
-  async notifyNewScholarships({ now = new Date() } = {}) {
-    return this.#flight.run('notify', () => this.#run(now));
-  }
-
-  // Ghi thông báo trước, đánh dấu đã xét sau: sập giữa chừng thì lượt sau xét lại, UNIQUE chặn báo trùng
-  async #run(now) {
-    const scholarships = await alertMatchModel.findUncheckedByRank();
-    if (scholarships.length === 0) return { checked: 0, notified: 0 };
-
-    const rows = await this.#buildNotifications(scholarships, now);
-    const parts = chunk(rows, ALERT_INSERT_CHUNK);
-
-    await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)));
-    const profileMatched = await this.#notifyProfileMatches(scholarships, now);
-    await this.#markChecked(scholarships, now);
-
-    return { checked: scholarships.length, notified: rows.length + profileMatched };
-  }
-
-  // Mức 2 chạy sau mức 1 (cặp đã báo ở mức 1 không báo lại). try/catch có chủ ý: mức 2 lỗi chỉ bỏ mức 2,
-  // mức 1 đã ghi và học bổng vẫn được đánh dấu đã xét
-  async #notifyProfileMatches(scholarships, now) {
-    const ids = scholarships.map(scholarship => scholarship.id);
-    try {
-      return await profileMatchService.notify(ids, now);
-    } catch (err) {
-      console.warn('[Alert] Bỏ qua thông báo mức 2:', err.message);
-      return 0;
-    }
-  }
-
-  async #markChecked(scholarships, now) {
-    const ids = scholarships.map(scholarship => scholarship.id);
-    const parts = chunk(ids, ALERT_ID_CHUNK);
-    const checkedAt = now.toISOString();
-
-    await Promise.all(parts.map(part => alertMatchModel.markChecked(part, checkedAt)));
-  }
-
-  async #buildNotifications(scholarships, now) {
+  /**
+   * Ứng viên mức 1 cho các học bổng mới. userId: chỉ xét theo dõi của người đó (mô phỏng).
+   * ignoreEnabledAt: mô phỏng coi học bổng thật đang mở là "vừa thêm", nên bỏ luật "thêm sau lúc bật theo dõi".
+   */
+  async collect(scholarships, now, { userId = null, ignoreEnabledAt = false } = {}) {
     const [alerts, state] = await Promise.all([
-      alertModel.findEnabled(),
+      alertModel.findEnabled(userId),
       this.#loadSentState(scholarships, now),
     ]);
     const matchedByFilter = await this.#matchFilters(alerts, scholarships);
 
     const rows = [];
     for (const scholarship of scholarships) {
-      const matching = alerts.filter(alert => this.#isMatch(alert, scholarship, matchedByFilter));
+      const matching = alerts.filter(alert => this.#isMatch(alert, scholarship, matchedByFilter, ignoreEnabledAt));
       const taken = this.#takeRows(matching, scholarship.id, state);
       rows.push(...taken);
     }
@@ -107,10 +71,10 @@ class AlertMatchService {
     return parts.flat();
   }
 
-  #isMatch(alert, scholarship, matchedByFilter) {
+  #isMatch(alert, scholarship, matchedByFilter, ignoreEnabledAt) {
     const key = alertFilterKey(alert.filters);
     const matchedIds = matchedByFilter.get(key);
-    const addedAfterEnabled = parseUtc(scholarship.created_at) >= parseUtc(alert.enabled_at);
+    const addedAfterEnabled = ignoreEnabledAt || parseUtc(scholarship.created_at) >= parseUtc(alert.enabled_at);
 
     return addedAfterEnabled && Boolean(matchedIds?.has(scholarship.id));
   }
@@ -169,6 +133,7 @@ class AlertMatchService {
       user_id: alert.user_id,
       type: NOTIFICATION_TYPE.NEW_MATCH,
       scholarship_id: scholarshipId,
+      match_level: MATCH_LEVEL.FILTER,
       alert_id: alert.id,
       alert_filters: alert.filters,
       milestone: 0,

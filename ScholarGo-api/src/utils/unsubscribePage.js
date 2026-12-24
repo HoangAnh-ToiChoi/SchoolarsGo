@@ -1,4 +1,4 @@
-import { escapeHtml } from '~/utils/digestMail.js';
+import { escapeHtml } from '~/utils/mailLayout.js';
 
 // Trang HTML nhỏ cho link "Hủy nhận email tóm tắt" (mở từ hộp thư, người nhận có thể chưa đăng nhập, không qua FE).
 // GET chỉ hiện nút xác nhận (trình quét link của hộp thư mở GET không làm tắt nhầm); bấm nút mới gửi POST.

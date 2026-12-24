@@ -4,6 +4,7 @@ import { APPLICATION_STATUSES } from '~/constants/application.js';
 import { AUDIT_ACTIONS } from '~/constants/audit.js';
 import { USER_ROLES } from '~/constants/auth.js';
 import { NOTIFICATION_TYPES, PAGE_MAX, PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX, SEARCH_MAX_LENGTH } from '~/constants/list.js';
+import { OUTBOX_STATUSES } from '~/constants/notification.js';
 import { SCHOLARSHIP_STATUS } from '~/constants/scholarship.js';
 
 const emptyToUndefined = value => (value === '' ? undefined : value);
@@ -23,6 +24,7 @@ const userListSchema = pageSchema.extend({
 const scholarshipListSchema = pageSchema.extend({ status: optionalEnum(SCHOLARSHIP_STATUS), search });
 const applicationListSchema = pageSchema.extend({ status: optionalEnum(APPLICATION_STATUSES), search });
 const notificationListSchema = pageSchema.extend({ type: optionalEnum(NOTIFICATION_TYPES), search });
+const outboxListSchema = pageSchema.extend({ status: optionalEnum(OUTBOX_STATUSES), search });
 const ingestionRunListSchema = pageSchema.extend({ result: optionalEnum(['ok', 'failed']) });
 const sessionListSchema = pageSchema.extend({ search });
 const auditLogListSchema = pageSchema.extend({ action: optionalEnum(AUDIT_ACTIONS) });
@@ -30,6 +32,6 @@ const auditLogListSchema = pageSchema.extend({ action: optionalEnum(AUDIT_ACTION
 const idParamsSchema = z.object({ id: z.uuid('id phải là UUID hợp lệ') });
 
 export {
-  userListSchema, scholarshipListSchema, applicationListSchema, notificationListSchema, ingestionRunListSchema,
+  userListSchema, scholarshipListSchema, applicationListSchema, notificationListSchema, outboxListSchema, ingestionRunListSchema,
   sessionListSchema, auditLogListSchema, idParamsSchema,
 };

@@ -7,6 +7,14 @@ import { NEW_MATCH_LIMIT } from '~/constants/notification.js';
 import { vnToday, addDays, toVnDate, daysBetween, milestoneFor } from '~/utils/deadline.js';
 
 const modelRef = mockService(srcUrl('models/notification.model.js'));
+// Kênh thông báo mặc định (nhắc hạn bật) và không gửi mail: test riêng ở notificationPreference / notificationDelivery
+const preferenceRef = mockService(srcUrl('services/notificationPreference.service.js'));
+const deliveryRef = mockService(srcUrl('services/notificationDelivery.service.js'));
+preferenceRef.current = {
+  dropMuted: async (rows) => rows,
+  channelsFor: async (userIds) => new Map(userIds.map((id) => [id, { deadline: 'instant', filter: 'digest', profile: 'off', interest: 'digest' }])),
+};
+deliveryRef.current = { dispatch: async () => ({ instant: 0 }) };
 const { default: notificationService } = await import('~/services/notification.service.js');
 
 // Model giả chạy trên thế giới trong bộ nhớ; `rows` là thông báo có sẵn, `seedDeadline` thêm cả lý do nhắc (đã lưu)
