@@ -20,6 +20,10 @@ test('câu hỏi của người dùng → chuỗi rỗng, không có gì để c
   assert.equal(getCopyText(answer('Học bổng nào còn mở?', { role: 'user' })), '');
 });
 
-test('câu trả lời đang chạy hoặc hỏng giữa chừng (chưa thành tin, không có id) → chuỗi rỗng', () => {
+test('câu trả lời bị ngắt giữa chừng nhưng đã lưu (có id) → vẫn chép được phần đã có', () => {
+  assert.equal(getCopyText(answer('Nửa câu', { incomplete: true })), 'Nửa câu');
+});
+
+test('câu trả lời đang chạy, hoặc đứt trước khi lưu (chưa có id) → chuỗi rỗng', () => {
   assert.equal(getCopyText({ role: 'assistant', content: 'Nửa câu' }), '');
 });
