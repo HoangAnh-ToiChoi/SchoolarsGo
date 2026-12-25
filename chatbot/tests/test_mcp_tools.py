@@ -423,3 +423,55 @@ def test_match_by_initials_asks_to_confirm_the_title():
     assert "scholarship" not in found and [item["id"] for item in found["candidates"]] == ["a"]
     notes = " ".join(found["notes"])
     assert "chữ cái đầu" in notes and "id" in notes and "tên ngành" not in notes
+
+
+LEEDS = {"title": "Leeds Masters International Excellence Scholarships 2027", "degree": "Master"}
+
+
+@pytest.mark.parametrize(
+    ("name", "record", "expected"),
+    [
+        ("leeds PhD", LEEDS, ("Tiến sĩ", "Thạc sĩ")),
+        ("leeds tien si", LEEDS, ("Tiến sĩ", "Thạc sĩ")),
+        (
+            "học bổng NTU undergraduate",
+            {"title": "NTU Nanyang Business School PhD Scholarship 2027", "degree": "PhD"},
+            ("Đại học", "Tiến sĩ"),
+        ),
+        ("gks undergraduate", {"title": "Global Korea (GKS)", "degree": None}, ("Đại học", "chưa rõ")),
+        # Tên đủ chữ mà vẫn nêu bậc khác
+        ("KAIST KPS bachelor", {"title": "KAIST KPS", "degree": "Master, PhD"}, ("Đại học", "Thạc sĩ")),
+    ],
+)
+def test_other_degree_in_the_name_is_told(name, record, expected):
+    found = get_scholarship(FakeStore(row("a", **record)), None, name, None, TODAY)
+    assert "scholarship" not in found and [item["id"] for item in found["candidates"]] == ["a"]
+    notes = " ".join(found["notes"])
+    assert all(word in notes for word in expected), notes
+
+
+@pytest.mark.parametrize(
+    ("name", "record"),
+    [
+        ("leeds master", LEEDS),
+        ("thạc sĩ leeds", LEEDS),
+        ("leeds sau đại học", LEEDS),
+        ("leeds", LEEDS),
+        ("leeds PhD", {**LEEDS, "degree": "Any"}),
+        ("đại học leeds", LEEDS),
+        # Cột bậc trống hoặc thiếu nhưng chính tiêu đề ghi bậc đó
+        ("exeter undergraduate", {"title": "Exeter Undergraduate Scholarship", "degree": None}),
+        ("wwf phd", {"title": "WWF Funding for Master's and PhD Students", "degree": "Master"}),
+    ],
+)
+def test_same_degree_in_the_name_stays_direct(name, record):
+    found = get_scholarship(FakeStore(row("a", **record)), None, name, None, TODAY)
+    assert found["scholarship"]["id"] == "a" and found["notes"] == []
+
+
+def test_degree_doubt_is_not_raised_when_one_of_the_group_matches():
+    rows = [row("a", title="KDI Alpha"), row("b", title="KDI Beta", degree="PhD")]
+    notes = get_scholarship(FakeStore(*rows), None, "KDI phd", None, TODAY)["notes"]
+    assert not any("bậc" in note for note in notes)
+    notes = get_scholarship(FakeStore(*rows), None, "KDI undergraduate", None, TODAY)["notes"]
+    assert any("Đại học" in note and "Thạc sĩ" in note and "Tiến sĩ" in note for note in notes)

@@ -3,6 +3,7 @@
 from datetime import date
 
 from chatbot.mcp.cards import OPEN_STATES, Scholarship, read_scholarship, to_card
+from chatbot.mcp.degrees import degrees_in
 from chatbot.mcp.eligibility import (
     ANY_DEGREE,
     DEGREE_LABELS,
@@ -80,12 +81,30 @@ def _detail(store: Store, scholarship_id: str, profile: dict | None, today: date
     return result
 
 
+def _degree_labels(degrees: set[str]) -> str:
+    return " / ".join(DEGREE_LABELS.get(degree, degree) for degree in sorted(degrees))
+
+
+def _degree_doubt(name: str, found: list[Scholarship]) -> list[str]:
+    """Tên nêu một bậc mà không bản nào có: "leeds PhD" không phải là học bổng thạc sĩ của Leeds."""
+    asked = set(degrees_in(name))
+    # Tiêu đề ghi đủ bậc hơn cột: "... for Master's and PhD Students" mà cột chỉ có Master
+    offered = [{*degrees_of(item.record), *degrees_in(item.record["title"])} for item in found]
+    if not asked or any(degrees & (asked | {ANY_DEGREE}) for degrees in offered):
+        return []
+    wanted = f"Tên được hỏi nêu bậc {_degree_labels(asked)}"
+    if not (listed := set().union(*offered)):
+        return [f"{wanted} nhưng dữ liệu chưa ghi bậc học: chưa rõ có nhận bậc đó không, xem ở sourceUrl."]
+    return [
+        f"{wanted}, khác bậc dữ liệu ghi ({_degree_labels(listed)}): nói rõ điều này và hỏi lại người dùng "
+        "trước khi gọi bằng id."
+    ]
+
+
 def _doubts(name: str, found: list[Scholarship], sure: bool) -> list[str]:
     """Vì sao chưa chắc đây là học bổng được hỏi. Rỗng thì một bản tìm được có thể trả thẳng."""
-    if sure:
-        return []
     guessed = any(by_initials(name, item.record["title"]) for item in found)
-    return [INITIALS if guessed else UNSURE]
+    return [*([] if sure else [INITIALS if guessed else UNSURE]), *_degree_doubt(name, found)]
 
 
 def _choices(items: list[Scholarship], doubts: list[str], today: date, degree: str | None) -> dict:
