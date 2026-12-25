@@ -101,7 +101,7 @@ test('lượt AI có số đo: bảng hiện khi lượt xong, mở ra thấy đ
   expect(await readRows(page, CHATBOT_TIME)).toEqual([
     ['Cả lượt, gồm chờ hàng đợi', '2,90 s'],
     ['Tới chữ đầu tiên, gồm chờ hàng đợi', '2,88 s'],
-    ['Chờ trong hàng đợi', '0,4 ms'],
+    ['Trước bước đầu tiên (chờ hàng đợi và khởi động lượt)', '0,4 ms'],
     ['Hiểu câu hỏi', '612 ms'],
     ['Tra cứu SQL', '18 ms'],
     ['Tìm tài liệu', '342 ms'],
@@ -241,7 +241,7 @@ test('câu trả lời do code soạn rồi câu chào soạn sẵn: bảng ghi 
   expect(await readRows(page, CHATBOT_TIME)).toEqual([
     ['Cả lượt, gồm chờ hàng đợi', '590 ms'],
     ['Tới chữ đầu tiên, gồm chờ hàng đợi', '570 ms'],
-    ['Chờ trong hàng đợi', '0,2 ms'],
+    ['Trước bước đầu tiên (chờ hàng đợi và khởi động lượt)', '0,2 ms'],
     ['Hiểu câu hỏi', '540 ms'],
     ['Tra cứu SQL', '23 ms'],
     ['Tìm tài liệu', 'không chạy'],
@@ -280,7 +280,7 @@ test('câu trả lời do code soạn rồi câu chào soạn sẵn: bảng ghi 
   expect(await readRows(page, CHATBOT_TIME)).toEqual([
     ['Cả lượt, gồm chờ hàng đợi', '484 ms'],
     ['Tới chữ đầu tiên, gồm chờ hàng đợi', '481 ms'],
-    ['Chờ trong hàng đợi', '0,3 ms'],
+    ['Trước bước đầu tiên (chờ hàng đợi và khởi động lượt)', '0,3 ms'],
     ['Hiểu câu hỏi', '480 ms'],
     ['Tra cứu SQL', 'không chạy'],
     ['Tìm tài liệu', 'không chạy'],

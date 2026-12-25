@@ -55,9 +55,11 @@ export const METRIC_RERANK_STEP_FALLBACK_LABEL = Object.freeze({
 });
 
 // Các bước chatbot đo độ trễ trước bước xếp hạng và bước viết (khóa của `latencyMs`), theo thứ tự chạy.
-// `always`: lượt nào cũng qua bước này, thiếu số là "chưa đo được" chứ không phải "không chạy"
+// `always`: lượt nào cũng qua bước này, thiếu số là "chưa đo được" chứ không phải "không chạy".
+// `queue` bấm giờ từ lúc chatbot nhận câu hỏi tới lúc bước đầu tiên bắt đầu: không ai chờ trước vẫn có thời gian khởi động lượt
+// (lượt chạy thật 25/12/2026: 99 ms ở lượt đầu sau khi bật dịch vụ, 6 ms ở lượt sau), nên nhãn không gọi cả khoảng đó là chờ hàng đợi
 export const METRIC_STEPS = Object.freeze([
-  { key: 'queue', label: 'Chờ trong hàng đợi', always: true },
+  { key: 'queue', label: 'Trước bước đầu tiên (chờ hàng đợi và khởi động lượt)', always: true },
   { key: 'understand', label: 'Hiểu câu hỏi', always: true },
   { key: 'sql', label: 'Tra cứu SQL', always: false },
   { key: 'rag', label: 'Tìm tài liệu', always: false },

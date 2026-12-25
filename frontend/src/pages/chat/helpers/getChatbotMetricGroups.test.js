@@ -27,7 +27,7 @@ test('lượt đúng mẫu hợp đồng: ba nhóm, mỗi số của mẫu hiệ
       rows: [
         { label: 'Cả lượt, gồm chờ hàng đợi', value: '2,90 s' },
         { label: 'Tới chữ đầu tiên, gồm chờ hàng đợi', value: '2,88 s' },
-        { label: 'Chờ trong hàng đợi', value: '0,4 ms' },
+        { label: 'Trước bước đầu tiên (chờ hàng đợi và khởi động lượt)', value: '0,4 ms' },
         { label: 'Hiểu câu hỏi', value: '612 ms' },
         { label: 'Tra cứu SQL', value: '18 ms' },
         { label: 'Tìm tài liệu', value: '342 ms' },
@@ -89,13 +89,13 @@ test('mẫu hợp đồng không có khóa nào bảng chưa biết: đổi bấ
 
 test('hàng đợi: lượt phải chờ thì hiện đúng thời gian chờ; chatbot bản cũ không gửi → "chưa đo được", không ghi 0', () => {
   const waited = getChatbotMetricGroups(toChatbot({ latencyMs: { ...SAMPLE.latencyMs, queue: 4210.6 } }), 'hybrid');
-  assert.equal(valueOf(waited, TIME, 'Chờ trong hàng đợi'), '4,21 s');
+  assert.equal(valueOf(waited, TIME, 'Trước bước đầu tiên (chờ hàng đợi và khởi động lượt)'), '4,21 s');
 
   const old = getChatbotMetricGroups(toChatbot({ latencyMs: omit(SAMPLE.latencyMs, 'queue') }), 'hybrid');
-  assert.equal(valueOf(old, TIME, 'Chờ trong hàng đợi'), 'chưa đo được');
+  assert.equal(valueOf(old, TIME, 'Trước bước đầu tiên (chờ hàng đợi và khởi động lượt)'), 'chưa đo được');
 
   const none = getChatbotMetricGroups(toChatbot({ latencyMs: { ...SAMPLE.latencyMs, queue: 0 } }), 'hybrid');
-  assert.equal(valueOf(none, TIME, 'Chờ trong hàng đợi'), '0 ms');
+  assert.equal(valueOf(none, TIME, 'Trước bước đầu tiên (chờ hàng đợi và khởi động lượt)'), '0 ms');
 });
 
 test('xếp hạng lại: RERANK=bge gọi là xếp hạng lại, RERANK=none gọi là cắt bớt, giá trị lạ thì nói chưa rõ kiểu', () => {
@@ -273,7 +273,7 @@ test('thiếu hẳn latencyMs và found (chatbot gửi object rỗng): mọi dò
     groups.map((item) => item.title),
     [TIME, DOCS, TOKENS]
   );
-  assert.equal(valueOf(groups, TIME, 'Chờ trong hàng đợi'), 'chưa đo được');
+  assert.equal(valueOf(groups, TIME, 'Trước bước đầu tiên (chờ hàng đợi và khởi động lượt)'), 'chưa đo được');
   assert.equal(valueOf(groups, TIME, 'Tra cứu SQL'), 'không chạy');
   assert.equal(valueOf(groups, DOCS, 'Tra cứu SQL trả về'), 'không chạy');
   assert.equal(valueOf(groups, TOKENS, 'Chi phí ước tính'), 'chưa đo được');

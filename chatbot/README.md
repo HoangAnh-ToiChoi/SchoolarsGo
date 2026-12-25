@@ -106,7 +106,7 @@ File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so t�
 
 | Trường của `metrics` | Ý nghĩa |
 |---|---|
-| `latencyMs.queue` | từ lúc nhận lượt tới lúc tới lượt chạy (chờ hàng đợi). Chỉ có trong sự kiện này, không ghi vào `turn_metrics` |
+| `latencyMs.queue` | từ lúc nhận lượt tới lúc bước đầu tiên bắt đầu: chờ hàng đợi cộng thời gian khởi động lượt (không ai chờ vẫn có vài ms, lượt đầu sau khi bật dịch vụ khoảng 100 ms). Chỉ có trong sự kiện này, không ghi vào `turn_metrics` |
 | `latencyMs.understand`, `sql`, `rag`, `rerank`, `generate` | thời gian từng bước, bước nào không chạy thì không có khóa. `sql` và `rag` chạy song song nên cộng lại có thể lớn hơn `total`. `RERANK=none` vẫn có `rerank`: đó là thời gian cắt bớt danh sách, không xếp hạng lại |
 | `latencyMs.firstToken`, `total` | tính từ lúc nhận lượt (gồm cả chờ hàng đợi) tới chữ đầu tiên / tới lúc gửi sự kiện |
 | `tokensIn`, `tokensOut` | tổng `usage` API của model báo qua mọi lần gọi trong lượt. Null (chưa đo được, không phải 0) khi có lần gọi không trả `usage` hoặc hỏng sau khi đã gửi |
