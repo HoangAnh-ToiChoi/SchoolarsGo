@@ -26,7 +26,35 @@ uvicorn app.main:create_app_from_env --factory --port 8001 --limit-concurrency 2
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `RANK_KEY` | (bắt buộc) | khóa nội bộ; thiếu thì không khởi động |
-| `RANK_MODEL` | `mock` | `mock` (chấm theo từ trùng) hoặc `tfidf` (cosine TF-IDF, IDF cố định). Cả hai không tải model |
+| `RANK_MODEL` | `mock` | `mock` (chấm theo từ trùng), `tfidf` (cosine TF-IDF, IDF cố định) hoặc `embed` (vector e5, cần cài và tải trước, xem dưới) |
+
+### `RANK_MODEL=embed`
+
+Model `intfloat/multilingual-e5-small` chạy bằng ONNX, ghim revision trong `app/rankers/embed_model.py`. Hiểu được nghĩa giữa tiếng Việt và tiếng Anh. Cài và tải một lần (khoảng 490 MB, vào bộ nhớ đệm của Hugging Face):
+
+```bash
+uv sync --extra embed
+uv run --extra embed python -m scripts.download_embed
+```
+
+- Lúc khởi động và lúc chạy test không tự tải. Đang nạp, chưa cài hoặc chưa tải thì `/health` trả `ready: false`, `/v1/rank` trả 503 và bên gọi dùng cách dự phòng.
+- `uv run` không kèm `--extra embed` có thể gỡ nhóm này ra; chạy lại `uv sync --extra embed`.
+- Vector được nhớ theo `contentHash` và ghi sau mỗi 16 mục, nên lượt đầu bị cắt giờ thì lượt sau làm tiếp phần còn lại.
+
+## Bảng đo xếp hạng (`experiments/`)
+
+So bốn cách chấm trên cùng tập ứng viên của công cụ `recommendScholarships`. Quy tắc: `docs/build/mcpServer/spec.md` mục 4.6. Ảnh chụp học bổng và trang gán nhãn nằm ở `data/`, git bỏ qua.
+
+```bash
+(cd ../chatbot && uv run --env-file .env.mcp python -m scripts.rank_snapshot)   # 1. chụp học bổng, chỉ đọc
+(cd ../backend && node --import ./register.js --experimental-test-module-mocks \
+  ../ai/experiments/rulesTop5.mjs > ../ai/data/rulesTop5.json)                  # 2. phương án 0
+uv run --extra embed python -m experiments.run_top5                             # 3. top5.json, config.json
+uv run python -m experiments.build_page                                         # 4. data/ganNhan.html
+uv run python experiments/report.py --top5 experiments/top5.json --labels experiments/labels.json
+```
+
+Bước 1–3 khóa cấu hình và phải commit trước khi gán nhãn. Đổi cấu hình sau khi có nhãn thì phải bổ sung nhãn cho học bổng mới lọt top 5.
 
 ## Test
 

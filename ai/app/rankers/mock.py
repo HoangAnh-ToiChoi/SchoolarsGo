@@ -22,5 +22,5 @@ class MockRanker(Ranker):
             return 0.0
         return len(left & right) / math.sqrt(len(left) * len(right))
 
-    def reason_words(self, profile: Profile, item: frozenset[str]) -> frozenset[str]:
+    def reason_words(self, profile: Profile, item: frozenset[str], score: float) -> frozenset[str]:
         return item

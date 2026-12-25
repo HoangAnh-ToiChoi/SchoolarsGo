@@ -1,8 +1,9 @@
 from app.rankers.base import Ranker
+from app.rankers.embed import EmbedRanker
 from app.rankers.mock import MockRanker
 from app.rankers.tfidf import TfidfRanker
 
-RANKERS: dict[str, type[Ranker]] = {"mock": MockRanker, "tfidf": TfidfRanker}
+RANKERS: dict[str, type[Ranker]] = {"mock": MockRanker, "tfidf": TfidfRanker, "embed": EmbedRanker}
 
 
 def build_ranker(name: str) -> Ranker:

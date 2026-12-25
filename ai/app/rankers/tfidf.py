@@ -5,13 +5,11 @@ from collections import Counter
 from pathlib import Path
 
 from app.cache import VectorCache
-from app.rankers.base import Ranker
+from app.rankers.base import Ranker, weighted_parts
 from app.schemas import Profile
 from app.text import TOKEN, tokenize
 
 IDF_FILE = Path(__file__).with_name("tfidfIdf.json")
-# Mục tiêu nặng hơn hiện tại (docs/rankContract.md); kinh nghiệm và giới thiệu lẫn nhiều chữ không liên quan
-TARGET_WEIGHT, CURRENT_WEIGHT, FREE_TEXT_WEIGHT = 3.0, 1.0, 0.5
 # Từ có trong hơn 1/10 số tiêu đề ("scholarship", "of", "master") không đủ riêng để viết lý do
 COMMON_SHARE = 0.1
 # Tên ngành nào cũng có thể chứa các từ này: data science không gần political science. Đã về gốc từ
@@ -64,16 +62,10 @@ class TfidfRanker(Ranker):
         return self._unit({word: (1 + math.log(count)) * self._idf(word) for word, count in counts.items()})
 
     def read_profile(self, profile: Profile) -> Vector:
-        parts = (
-            (profile.target.field, TARGET_WEIGHT),
-            (profile.current.field, CURRENT_WEIGHT),
-            (profile.experience, FREE_TEXT_WEIGHT),
-            (profile.bio, FREE_TEXT_WEIGHT),
-        )
         # Từ có ở nhiều trường thì lấy trường nặng nhất
         weights: Vector = {}
-        for text, weight in parts:
-            for word in roots(text or ""):
+        for text, weight in weighted_parts(profile):
+            for word in roots(text):
                 weights[word] = max(weights.get(word, 0.0), weight)
         return self._unit({word: weight * self._idf(word) for word, weight in weights.items()})
 
@@ -97,7 +89,7 @@ class TfidfRanker(Ranker):
         shared = math.fsum(self._idf(root) for root in field.values() if root in item)
         return total > 0 and shared >= FIELD_SHARE * total
 
-    def reason_words(self, profile: Profile, item: Vector) -> frozenset[str]:
+    def reason_words(self, profile: Profile, item: Vector, score: float) -> frozenset[str]:
         # Lý do so theo chữ nguyên dạng trong hồ sơ, nên trả lại chữ đó thay vì gốc từ
         field = self._specific(profile.target.field)
         # Chưa đủ gần ngành thì bỏ hẳn các từ của ngành, kể cả khi kinh nghiệm cũng nhắc tới
