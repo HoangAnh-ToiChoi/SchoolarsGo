@@ -6,6 +6,7 @@
  *   node scripts/exportScholarships.js --env=<file env LAB> --out=../chatbot/data/scholarships.jsonl
  *   ... --since=2026-12-01T00:00:00Z                     -- chỉ bản ghi updated_at sau mốc (cập nhật tăng dần)
  *   ... --env=.env.production --allow-remote             -- DB ngoài localhost
+ * --env tính từ thư mục ScholarGo-api/ (scripts/lib/cli.js), dù chạy lệnh ở đâu; đường dẫn tuyệt đối không dùng được.
  *
  * Chỉ đọc. Xuất cả học bổng đã tắt (is_active = false) để chatbot gỡ khỏi chỉ mục.
  */
