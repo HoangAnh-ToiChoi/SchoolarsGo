@@ -410,6 +410,21 @@ jobs:
           CHATBOT_MODE: mock # không gọi Ollama, Qdrant hay mạng ngoài
         run: uv run pytest -q --junitxml="$RUNNER_TEMP/testReports/chatbot.xml"
 
+      # PR sửa một trong 5 file luật ở trên sẽ đỏ ở test_ac_eligibility.py, mà người sửa có thể chưa từng mở chatbot/: in luôn cách xử lý
+      # (lấy lệnh từ đầu script để không có hai bản). Phải ghi failure(): điều kiện không có hàm trạng thái thì GitHub tự thêm success()
+      # và bỏ qua bước này đúng lúc cần
+      - name: Cách sinh lại file chuẩn của luật xét điều kiện
+        if: ${{ failure() && steps.pytest.outcome == 'failure' }}
+        run: |
+          {
+            echo "Nếu test đỏ là test_ac_eligibility.py: luật xét điều kiện ở ScholarGo-api/ đã đổi mà bản Python trong chatbot/ còn theo luật cũ."
+            echo
+            sed -n -e '/^\/\//!q' -e 's|^// \{0,1\}||p' chatbot/scripts/eligibilityGolden.mjs
+            echo
+            echo "Sau đó chạy lại trong chatbot/: uv run pytest -q tests/acceptance/test_ac_eligibility.py"
+            echo "Còn ca đỏ thì sửa chatbot/chatbot/mcp/eligibility.py cho khớp luật mới, đừng sửa file chuẩn bằng tay."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Chỉ đẩy báo cáo test, không đẩy chatbot/.data/ (dữ liệu chỉ mục)
       - name: Lưu báo cáo pytest Chatbot (JUnit)
         if: ${{ !cancelled() && steps.changes.outputs.run == 'true' && steps.pytest.outcome != 'skipped' }}
