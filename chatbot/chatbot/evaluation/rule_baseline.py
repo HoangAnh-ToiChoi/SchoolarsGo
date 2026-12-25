@@ -18,7 +18,7 @@ from chatbot.retrieval.sql_docs import to_doc
 from chatbot.retrieval.sql_queries import by_ids_query
 
 SCRIPT = Path(__file__).resolve().parents[2] / "eval" / "ruleChat.mjs"
-BACKEND = Path(__file__).resolve().parents[3] / "backend"
+BACKEND = Path(__file__).resolve().parents[3] / "ScholarGo-api"
 ROWS_SQL = (
     "SELECT id::text AS id, title, slug, provider, country, degree, amount, currency, deadline, min_gpa, "
     "min_ielts, application_url, is_active FROM scholarships ORDER BY id"

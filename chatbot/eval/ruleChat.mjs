@@ -1,4 +1,4 @@
-// Chạy chat cũ (backend/src/services/chat.service.js: regex + truy vấn DB, không LLM) trên bộ câu eval.
+// Chạy chat cũ (ScholarGo-api/src/services/chat/chat.service.js: regex + truy vấn DB, không LLM) trên bộ câu eval.
 // stdin { rows, items, asOf } → stdout [{ id, ids, answer, kind, ms }]. Gọi từ chatbot/evaluation/rule_baseline.py.
 //
 // Logic chat giữ nguyên bản: chỉ thay hàm truy vấn của model bằng lọc trên bản chép scholarships ở Postgres
@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 
 import { CHAT_REPLY } from '~/constants/chat.js';
-import chatModel from '~/models/chat.model.js';
-import chatService from '~/services/chat.service.js';
+import chatModel from '~/models/chat/chat.model.js';
+import chatService from '~/services/chat/chat.service.js';
 
 const { rows, items, asOf } = JSON.parse(readFileSync(0, 'utf8'));
 let lastIds = [];

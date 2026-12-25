@@ -66,7 +66,7 @@ def test_fact_score_needs_the_right_source():
 NODE_READY = shutil.which("node") and (BACKEND / "node_modules").exists()
 
 
-@pytest.mark.skipif(not NODE_READY, reason="cần node + backend/node_modules")
+@pytest.mark.skipif(not NODE_READY, reason="cần node + ScholarGo-api/node_modules")
 def test_rule_chat_runs_the_real_service():
     def row(key: str, **fields) -> dict:
         base = {

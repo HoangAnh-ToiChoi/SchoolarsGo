@@ -1,5 +1,5 @@
 // Phương án 0: 5 học bổng đầu theo RecommendService thật của backend, model giả lập đọc từ ai/data/snapshot.json.
-// Chạy trong backend/ (không cần node_modules):
+// Chạy trong ScholarGo-api/ (không cần node_modules):
 //   node --import ./register.js --experimental-test-module-mocks ../ai/experiments/rulesTop5.mjs > ../ai/data/rulesTop5.json
 import { readFileSync } from 'node:fs';
 import { mock } from 'node:test';
@@ -38,11 +38,11 @@ const recommendModel = {
   },
   findByIds: async function findByIds(ids) { return ids.map(id => ({ id })); },
 };
-mock.module(new URL('backend/src/models/recommend.model.js', REPO).href, { defaultExport: recommendModel });
-for (const name of ['models/scholarship.model', 'models/profile.model', 'services/rankClient']) {
-  mock.module(new URL(`backend/src/${name}.js`, REPO).href, { defaultExport: {} });
+mock.module(new URL('ScholarGo-api/src/models/recommend/recommend.model.js', REPO).href, { defaultExport: recommendModel });
+for (const name of ['models/scholarship/scholarship.model', 'models/profile/profile.model', 'services/recommend/rankClient']) {
+  mock.module(new URL(`ScholarGo-api/src/${name}.js`, REPO).href, { defaultExport: {} });
 }
-const { default: recommendService } = await import('~/services/recommend.service.js');
+const { default: recommendService } = await import('~/services/recommend/recommend.service.js');
 
 const top5 = {};
 for (const [id, profile] of Object.entries(snapshot.profiles)) {
