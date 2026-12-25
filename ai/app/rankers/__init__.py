@@ -1,11 +1,13 @@
+from app.rankers.base import Ranker
 from app.rankers.mock import MockRanker
+from app.rankers.tfidf import TfidfRanker
 
-RANKERS = {"mock": MockRanker}
+RANKERS: dict[str, type[Ranker]] = {"mock": MockRanker, "tfidf": TfidfRanker}
 
 
-def build_ranker(name: str) -> MockRanker:
+def build_ranker(name: str) -> Ranker:
     ranker_class = RANKERS.get(name)
-    # tfidf / embed thêm ở Phần 4; tên lạ thì dừng lúc khởi động thay vì chạy nhầm model
+    # Tên lạ thì dừng lúc khởi động thay vì chạy nhầm model
     if ranker_class is None:
         raise ValueError(f"RANK_MODEL không hỗ trợ: {name}")
     return ranker_class()

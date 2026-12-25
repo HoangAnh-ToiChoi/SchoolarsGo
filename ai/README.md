@@ -19,7 +19,7 @@ uvicorn app.main:create_app_from_env --factory --port 8001 --limit-concurrency 2
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `RANK_KEY` | (bắt buộc) | khóa nội bộ; thiếu thì không khởi động |
-| `RANK_MODEL` | `mock` | `mock` (chấm theo từ trùng, không tải model). `tfidf`, `embed` thêm ở Phần 4 |
+| `RANK_MODEL` | `mock` | `mock` (chấm theo từ trùng) hoặc `tfidf` (cosine TF-IDF, IDF cố định). Cả hai không tải model |
 
 ## Test
 
@@ -32,5 +32,6 @@ uv run ruff check . && uv run ruff format --check .
 
 - Python theo PEP 8. Tên trường Pydantic giữ đúng tên JSON của hợp đồng (`contentHash`, `minGpa4`).
 - Không ghi nội dung hồ sơ vào log (có test `test_log_has_request_id_but_no_profile_text`).
-- Ranker mới: một file trong `app/rankers/`, có `name`, `ready`, `rank()`, `similar()`, đăng ký trong `app/rankers/__init__.py`. Dùng lại `profile_query`, `skip_code`, `build_reasons`, `VectorCache`.
+- Ranker mới: một file trong `app/rankers/`, kế thừa `Ranker` (`base.py`), đăng ký trong `app/rankers/__init__.py`.
+- `app/rankers/tfidfIdf.json` là file sinh ra bởi `uv run python -m scripts.build_idf`, không sửa tay. Dựng lại thì điểm đổi: tăng số trong tên model. `tfidf` không hiểu nghĩa giữa tiếng Việt và tiếng Anh, bên gọi nên gửi ngành bằng tiếng Anh.
 - File mẫu trong `contracts/rank/` chỉ đổi khi hợp đồng đổi (xem `docs/rankContract.md`).
