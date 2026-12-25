@@ -6,6 +6,7 @@ import { SESSION_REVOKE_REASON } from '~/constants/auth.js';
 import { AppError, authorization } from '~/constants/errors.js';
 import authModel from '~/models/auth/auth.model.js';
 import hashService from '~/utils/hash.js';
+import disabledAccountService from './disabledAccount.service.js';
 import loginLockService from './loginLock.service.js';
 import sessionService from './session.service.js';
 
@@ -24,7 +25,7 @@ class GoogleAuthService {
 
     const profile = await this.#verify(credential, clientId);
     const user = await this.#findOrCreate(profile, password);
-    if (user.is_active === false) throw new AppError(authorization.ACCOUNT_LOCKED);
+    if (user.is_active === false) disabledAccountService.reject(user);
 
     await authModel.updateLastLogin(user.id);
     return sessionService.start(user, userAgent);
@@ -50,13 +51,13 @@ class GoogleAuthService {
   async #findOrCreate(profile, password) {
     const linked = await authModel.findByGoogleSub(profile.sub);
     if (linked) {
-      if (linked.is_active === false) throw new AppError(authorization.ACCOUNT_LOCKED);
+      if (linked.is_active === false) disabledAccountService.reject(linked);
       return this.#refreshProfile(linked, profile);
     }
 
     const existing = await authModel.findGoogleCandidateByEmail(profile.email);
     if (existing?.google_sub) throw new AppError(authorization.GOOGLE_ACCOUNT_MISMATCH);
-    if (existing?.is_active === false) throw new AppError(authorization.ACCOUNT_LOCKED);
+    if (existing?.is_active === false) disabledAccountService.reject(existing);
     if (existing && !existing.email_verified_at) return this.#takeOverUnverified(existing, profile);
     if (existing) return this.#linkWithPassword(existing, profile, password);
 

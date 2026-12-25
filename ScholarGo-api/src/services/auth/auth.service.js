@@ -9,6 +9,7 @@ import authModel from '~/models/auth/auth.model.js';
 import hashService from '~/utils/hash.js';
 import sessionService from './session.service.js';
 import loginLockService from './loginLock.service.js';
+import disabledAccountService from './disabledAccount.service.js';
 import tokenService from './token.service.js';
 import { getFrontendUrl } from '~/configs/app.config.js';
 
@@ -77,7 +78,7 @@ class AuthService {
     const user = await authModel.findByEmailWithCredentials(email);
     if (user) loginLockService.assertCanTry(user);
     await this.#verifyPassword(user, password);
-    if (user.is_active === false) throw new AppError(authorization.ACCOUNT_LOCKED);
+    if (user.is_active === false) disabledAccountService.reject(user);
     // Chỉ báo sau khi đúng mật khẩu: người không biết mật khẩu không dò được email nào chưa xác minh
     if (!isEmailVerified(user)) throw new AppError(authorization.EMAIL_NOT_VERIFIED);
 
@@ -143,7 +144,7 @@ class AuthService {
     const user = await authModel.findByResetToken(tokenHash);
     if (!user) throw new AppError(authorization.INVALID_RESET_TOKEN);
     if (new Date(user.reset_token_expires) < new Date()) throw new AppError(authorization.EXPIRED_RESET_TOKEN);
-    if (user.is_active === false) throw new AppError(authorization.ACCOUNT_LOCKED);
+    if (user.is_active === false) disabledAccountService.reject(user);
 
     const passwordHash = await hashService.hash(newPassword);
     await authModel.updatePasswordHash(user.id, passwordHash);

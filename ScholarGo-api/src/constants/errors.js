@@ -14,7 +14,7 @@ const authorization = Object.freeze({
   REFRESH_RACE: { statusCode: 409, code: 'REFRESH_RACE', message: 'Phiên đăng nhập đang được làm mới ở tab khác.' },
   SESSION_REVOKED: { statusCode: 401, code: 'SESSION_REVOKED', message: 'Phiên đăng nhập đã bị thu hồi.' },
   SESSION_NOT_FOUND: { statusCode: 404, code: 'SESSION_NOT_FOUND', message: 'Không tìm thấy thiết bị.' },
-  ACCOUNT_LOCKED: { statusCode: 403, code: 'ACCOUNT_LOCKED', message: 'Tài khoản đã bị khóa.' },
+  ACCOUNT_LOCKED: { statusCode: 403, code: 'ACCOUNT_LOCKED', message: 'Tài khoản đã bị vô hiệu hóa. Bạn cần liên hệ admin để mở lại, hệ thống cũng đã báo cho admin.' },
   WRONG_CURRENT_PASSWORD: { statusCode: 400, code: 'WRONG_CURRENT_PASSWORD', message: 'Mật khẩu hiện tại không đúng.' },
   INVALID_CREDENTIALS: { statusCode: 401, code: 'INVALID_CREDENTIALS', message: 'Email hoặc mật khẩu không đúng.' },
   LOGIN_BLOCKED: { statusCode: 403, code: 'LOGIN_BLOCKED', message: 'Email này đã bị khóa do nhập sai mật khẩu quá nhiều lần. Hãy bấm "Quên mật khẩu" để đặt lại và mở khóa.' },

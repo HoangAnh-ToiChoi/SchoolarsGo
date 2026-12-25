@@ -27,11 +27,11 @@ async function runNotificationCleanup() {
 
 async function runAbandonedUserCleanup() {
   try {
-    const removed = await cleanupService.removeAbandonedUsers();
-    console.info(`[Cleanup] Đã xóa ${removed} tài khoản bỏ dở`);
+    const disabled = await cleanupService.disableAbandonedUsers();
+    console.info(`[Cleanup] Đã vô hiệu hóa ${disabled} tài khoản bỏ dở`);
     return true;
   } catch (e) {
-    console.error('[Cleanup] Lỗi khi xóa tài khoản bỏ dở:', e.message);
+    console.error('[Cleanup] Lỗi khi vô hiệu hóa tài khoản bỏ dở:', e.message);
     return false;
   }
 }

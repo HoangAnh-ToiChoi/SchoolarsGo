@@ -333,17 +333,17 @@ test('mời quay lại: không gửi khi ít hành vi / đã tắt / đã báo h
 // Dọn dữ liệu cũ mỗi đêm
 // ---------------------------------------------------------------------------
 
-test('cleanup: mail và thông báo giữ 90 ngày, tài khoản bỏ dở giữ 30 ngày, trả số dòng đã xóa', async () => {
+test('cleanup: mail và thông báo giữ 90 ngày, tài khoản bỏ dở sau 30 ngày thì tắt, trả số dòng', async () => {
   const cutoffs = {};
   cleanupModelRef.current = {
     deleteFinishedMails: async before => { cutoffs.mails = before; return 4; },
     deleteClosedNotifications: async before => { cutoffs.notifications = before; return 3; },
-    deleteAbandonedUsers: async before => { cutoffs.users = before; return 2; },
+    disableAbandonedUsers: async before => { cutoffs.users = before; return 2; },
   };
 
   assert.equal(await cleanupService.removeOldMails(NOW), 4);
   assert.equal(await cleanupService.removeOldNotifications(NOW), 3);
-  assert.equal(await cleanupService.removeAbandonedUsers(NOW), 2);
+  assert.equal(await cleanupService.disableAbandonedUsers(NOW), 2);
   assert.deepEqual(cutoffs, {
     mails: '2026-09-16T03:00:00.000Z',
     notifications: '2026-09-16T03:00:00.000Z',
@@ -353,9 +353,9 @@ test('cleanup: mail và thông báo giữ 90 ngày, tài khoản bỏ dở giữ
 
 test('cleanup: DB lỗi thì ném lỗi ra cho job, không báo đã xóa 0', async () => {
   const fail = async () => { throw new Error('db down'); };
-  cleanupModelRef.current = { deleteFinishedMails: fail, deleteClosedNotifications: fail, deleteAbandonedUsers: fail };
+  cleanupModelRef.current = { deleteFinishedMails: fail, deleteClosedNotifications: fail, disableAbandonedUsers: fail };
 
   await assert.rejects(cleanupService.removeOldMails(NOW), /db down/);
   await assert.rejects(cleanupService.removeOldNotifications(NOW), /db down/);
-  await assert.rejects(cleanupService.removeAbandonedUsers(NOW), /db down/);
+  await assert.rejects(cleanupService.disableAbandonedUsers(NOW), /db down/);
 });
