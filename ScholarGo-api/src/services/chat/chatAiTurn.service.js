@@ -30,7 +30,7 @@ const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.C
  * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn.
  * Lượt có câu trả lời thì trước khi lưu phát `metrics { mode, reason, serverMs, basicMs, sources, chatbot }` của chính lượt này (không lưu DB; mẫu
  * contracts/chat/turnMetricsPage.json): `serverMs` đo từ `options.startedAt` (lúc controller nhận request) tới khi đủ câu trả lời, `basicMs` riêng
- * phần tra cứu theo luật, `sources` là số thẻ nguồn FE nhận được, `chatbot` là số laptop đo đã lọc (utils/toSafeMetrics.js), laptop không gửi thì null.
+ * phần tra cứu theo luật, `sources` là số thẻ nguồn FE nhận được, `chatbot` là số laptop đo đã lọc (utils/chat/toSafeMetrics.js), laptop không gửi thì null.
  * Luôn kết thúc bằng `done { conversationId, intent, messageId }`. Lượt hỏng trước khi có câu trả lời chỉ phát `error` rồi `done`, không có `metrics`.
  */
 class ChatAiTurnService {

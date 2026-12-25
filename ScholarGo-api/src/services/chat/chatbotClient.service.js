@@ -37,7 +37,7 @@ class ChatbotClient {
   /**
    * Gửi một lượt tới /v1/chat, gọi `onEvent(event, data)` cho từng sự kiện SSE.
    * Trả { started: false, reason } khi chưa có sự kiện nào (nơi gọi dùng chế độ cơ bản),
-   * { started: true, interrupted } khi đã stream; interrupted = kết nối đứt hoặc quá hạn chờ (utils/chatDeadline.js).
+   * { started: true, interrupted } khi đã stream; interrupted = kết nối đứt hoặc quá hạn chờ (utils/chat/chatDeadline.js).
    */
   async streamChat({ userId, payload, signal, onEvent, limits }) {
     const config = getChatbotConfig();

@@ -9,7 +9,7 @@ const { default: chatAiController } = await import('~/controllers/chat/chatAi.co
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-// Vừa đủ cho utils/sse.js openSse: đặt header, ghi, đóng
+// Vừa đủ cho utils/chat/sse.js openSse: đặt header, ghi, đóng
 function fakeRes() {
   const res = { writableEnded: false, destroyed: false, statusCode: null };
   res.status = code => Object.assign(res, { statusCode: code });

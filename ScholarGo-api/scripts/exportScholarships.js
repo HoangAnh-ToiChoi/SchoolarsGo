@@ -2,7 +2,7 @@
  * Xuất học bổng (chỉ cột công khai) ra JSONL cho chatbot RAG: chatbot/ đọc file này để làm sạch, chunk, encode.
  * Nguồn tạm của Phần 1; Phần 2 thay bằng route nội bộ Express /internal/scholarships/changes, cùng định dạng dòng.
  *
- * Cách dùng (trong backend/):
+ * Cách dùng (trong ScholarGo-api/):
  *   node scripts/exportScholarships.js --env=<file env LAB> --out=../chatbot/data/scholarships.jsonl
  *   ... --since=2026-12-01T00:00:00Z                     -- chỉ bản ghi updated_at sau mốc (cập nhật tăng dần)
  *   ... --env=.env.production --allow-remote             -- DB ngoài localhost

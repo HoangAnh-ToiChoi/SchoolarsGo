@@ -83,7 +83,7 @@ const CHAT_AI_CONSENT_VERSION = '2026-12-22';
 // ngrok free chỉ 20.000 request/tháng: chỉ hỏi /health khi có người dùng, cache 60 s, không poll
 const CHAT_AI_HEALTH_CACHE_MS = 60 * 1000;
 const CHAT_AI_HEALTH_TIMEOUT_MS = 5000;
-// Laptop phát `mode` ngay khi nhận tin, rồi cứ 2 s một dòng `: ping`. Hạn chờ byte kế tiếp, tính bằng ms (utils/chatDeadline.js):
+// Laptop phát `mode` ngay khi nhận tin, rồi cứ 2 s một dòng `: ping`. Hạn chờ byte kế tiếp, tính bằng ms (utils/chat/chatDeadline.js):
 // - startMs: chưa quá mốc này từ lúc gửi thì chưa kết luận laptop đã mất;
 // - byte cuối tới trước earlyMs: chỉ chờ thêm earlyGapMs, để kịp về chế độ cơ bản trong 10 s từ lúc gửi;
 // - byte cuối tới sau đó: lượt đã chậm, chờ gapMs để không ngắt nhầm laptop đang nạp lại model;

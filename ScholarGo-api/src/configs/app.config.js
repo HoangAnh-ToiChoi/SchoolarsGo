@@ -17,12 +17,12 @@ function getSentryDsn() {
   return process.env.SENTRY_DSN || null;
 }
 
-// Gốc URL của FE, dùng để dựng link trong email (đặt lại mật khẩu)
 // Bản preview dùng chung DB production đặt JOBS_ENABLED=false để không chạy cron lần hai; thiếu biến = bật
 function isJobsEnabled() {
   return process.env.JOBS_ENABLED !== 'false';
 }
 
+// Gốc URL của FE, dùng để dựng link trong email (đặt lại mật khẩu)
 function getFrontendUrl() {
   return process.env.FRONTEND_URL || 'http://localhost:5173';
 }
