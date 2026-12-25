@@ -20,11 +20,11 @@ SCRIPT = CHATBOT / "scripts" / "eligibilityGolden.mjs"
 CASES = json.loads(CASES_FILE.read_text(encoding="utf-8"))["cases"]
 # Mọi file có luật hoặc bảng số mà evaluate() dùng tới
 SOURCES = {
-    "backend/src/services/eligibility.service.js",
-    "backend/src/constants/eligibility.js",
-    "backend/src/constants/recommend.js",
-    "backend/src/utils/eligibility.js",
-    "backend/src/utils/helpers.js",
+    "ScholarGo-api/src/services/eligibility/eligibility.service.js",
+    "ScholarGo-api/src/constants/eligibility.js",
+    "ScholarGo-api/src/constants/recommend.js",
+    "ScholarGo-api/src/utils/eligibility/eligibility.js",
+    "ScholarGo-api/src/utils/helpers.js",
 }
 
 
@@ -73,7 +73,7 @@ def test_ac7_golden_comes_from_backend_rules(golden):
         pytest.skip("máy không có node để chạy luật của backend")
     flags = ["--import", "./register.js", "--experimental-test-module-mocks"]
     done = subprocess.run(
-        ["node", *flags, str(SCRIPT)], cwd=REPO / "backend", capture_output=True, text=True, timeout=60
+        ["node", *flags, str(SCRIPT)], cwd=REPO / "ScholarGo-api", capture_output=True, text=True, timeout=60
     )
     assert done.returncode == 0, done.stderr[-600:]
     assert json.loads(done.stdout) == golden

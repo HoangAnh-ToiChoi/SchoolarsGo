@@ -107,7 +107,8 @@ def test_ac9_contract_files_are_unchanged():
 
     if git("cat-file", "-e", f"{BASE_COMMIT}^{{commit}}").returncode:
         pytest.skip(f"bản clone này không có commit {BASE_COMMIT} để so")
-    assert git("diff", BASE_COMMIT, "--", "contracts/").stdout == ""
+    # Chỉ hợp đồng xếp hạng: contracts/chat/ là của trang chat, đổi theo việc khác
+    assert git("diff", BASE_COMMIT, "--", "contracts/rank/").stdout == ""
 
 
 # --- AC-10 ---

@@ -42,18 +42,18 @@ Spec không ghi những điểm này nên test phải tự chọn. Muốn đổi
 
 **AC-7**
 
-- `chatbot/scripts/eligibilityGolden.mjs` in file chuẩn ra stdout, không in gì khác. Test chạy nó trong `backend/` bằng `node --import ./register.js --experimental-test-module-mocks <script>`. Không cần `node_modules` nếu giả lập hai model `scholarship` và `profile`.
+- `chatbot/scripts/eligibilityGolden.mjs` in file chuẩn ra stdout, không in gì khác. Test chạy nó trong `ScholarGo-api/` bằng `node --import ./register.js --experimental-test-module-mocks <script>`. Không cần `node_modules` nếu giả lập hai model `scholarship` và `profile`.
 - `chatbot/tests/fixtures/eligibilityGolden.json` là đúng kết quả đó:
 
   ```json
   {
-    "sources": { "backend/src/services/eligibility.service.js": "<sha256 của file>" },
+    "sources": { "ScholarGo-api/src/services/eligibility/eligibility.service.js": "<sha256 của file>" },
     "casesSha256": "<sha256 của eligibilityCases.json>",
     "results": { "<id của ca>": "giá trị luật trả về" }
   }
   ```
 
-  `sources` có ít nhất: `services/eligibility.service.js`, `constants/eligibility.js`, `constants/recommend.js`, `utils/eligibility.js`, `utils/helpers.js`.
+  `sources` có ít nhất: `services/eligibility/eligibility.service.js`, `constants/eligibility.js`, `constants/recommend.js`, `utils/eligibility/eligibility.js`, `utils/helpers.js`.
 - Bản Python ở `chatbot.mcp.eligibility`: `evaluate(profile, scholarship, today)`, `to_gpa4(value, scale)`, `to_ielts(type, score)`. Tham số và tên cột như backend, `today` là chuỗi `YYYY-MM-DD`. Mỗi check được có thêm trường (nhãn).
 - Bộ ca `eligibilityCases.json`: mỗi ca có `id`, `note`, `rule`. `evaluate` dùng `profile`, `scholarship`, `today`; `toGpa4` dùng `value`, `scale`; `toIelts` dùng `type`, `score`.
 
@@ -84,7 +84,7 @@ Ghi kết quả pass / fail / not_tested kèm bằng chứng (lệnh, kết qu�
 
 | Mã | Cách kiểm |
 |---|---|
-| AC-9 | `git diff 595dfdcb -- contracts/` trống (có test, nhưng skip khi clone nông) |
+| AC-9 | `git diff 595dfdcb -- contracts/rank/` trống (có test, nhưng skip khi clone nông) |
 | AC-13 | Chạy với `ai/` thật: gọi công cụ 3, tắt `ai/`, gọi lại. Lần hai có `rankedBy = "deadline"` và lời báo |
 | AC-14 | Cài nhóm tùy chọn, tải model, chạy `RANK_MODEL=embed`. Hỏi `/health` liên tục từ lúc bật: `false` rồi `true`. Gửi `contracts/rank/rankRequest.json`, so cấu trúc với `rankResponse.json`. Đối chiếu revision của thư mục đã tải. Đổi `HF_HOME` sang thư mục trống, chạy trọn `uv run pytest`: thư mục vẫn trống |
 | AC-15 | `/usr/bin/time -l` với `ai/` ở chế độ `embed`, gửi 2 lô 200 mục, đọc `maximum resident set size`. Ghi máy, ngày, số mục. Trước đó xem RAM còn trống; `ps` không có tiến trình nào nạp bge-m3 |
