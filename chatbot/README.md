@@ -132,6 +132,28 @@ Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", m
 | `WARM_WINDOW_SECONDS` | `1800` | giữ ấm bao lâu sau lượt chat gần nhất |
 | `ENCODE_DEVICE` | tự chọn | `mps` trên M2, `cuda:0` trên Colab |
 
+## MCP server (tra học bổng từ Claude)
+
+Claude gọi hai công cụ chỉ đọc `searchScholarships`, `getScholarship` trên bản dữ liệu v2; server không gọi LLM. Spec: `docs/build/mcpServer/spec.md`. Chuẩn bị một lần: tạo role `mcp_reader` và file `.env.mcp` theo `docs/build/mcpServer/chayRole.md`. Postgres phải đang chạy.
+
+```bash
+# Claude Code (thay đường dẫn bằng thư mục chatbot/ trên máy)
+claude mcp add scholarsgo -- uv run --directory /duong/dan/chatbot --env-file .env.mcp python -m chatbot.cli mcp
+```
+
+Claude Desktop: Settings → Developer → Edit Config, thêm khối dưới rồi mở lại app. `command` cần đường dẫn đầy đủ của `uv` (xem bằng `which uv`).
+
+```json
+{ "mcpServers": { "scholarsgo": {
+  "command": "/duong/dan/uv",
+  "args": ["run", "--directory", "/duong/dan/chatbot", "--env-file", ".env.mcp", "python", "-m", "chatbot.cli", "mcp"]
+} } }
+```
+
+- Claude tự bật và tắt server theo phiên. Gỡ: `claude mcp remove scholarsgo`, hoặc xóa khối trên.
+- Dữ liệu người dùng đưa vào công cụ (GPA, chứng chỉ, nước) đi qua Claude. Server không lưu; log ở stderr chỉ có tên công cụ, mã kết quả, thời gian.
+- Luật xét điều kiện (`chatbot/mcp/eligibility.py`) chép từ backend. Backend đổi luật thì `test_ac_eligibility.py` đỏ: sinh lại file chuẩn bằng lệnh ở đầu `scripts/eligibilityGolden.mjs` rồi sửa bản Python.
+
 ## Eval (benchmark theo goldset)
 
 Bộ câu `eval/goldset.jsonl` (cách soạn, cách chấm danh sách: `eval/goldset.review.md`). `dev` để tinh chỉnh; `test` chỉ chạy **một lần** sau khi đã chốt cấu hình và commit.
