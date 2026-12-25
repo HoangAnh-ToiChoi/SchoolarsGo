@@ -117,6 +117,64 @@ test('T2: locked accounts cannot log in or create sessions', async () => {
   assert.equal(started, false);
 });
 
+test('T2b: chủ tài khoản bị vô hiệu hóa đăng nhập thì mọi admin nhận mail, mỗi ngày một lần; sai mật khẩu thì không', async () => {
+  const mails = [];
+  const realFetch = globalThis.fetch;
+  const realLoginLock = loginLockRef.current;
+  Object.assign(process.env, { BREVO_API_KEY: 'k', BREVO_SENDER_EMAIL: 'sender@x.test' });
+  globalThis.fetch = async (_url, { body }) => { mails.push(JSON.parse(body)); return { ok: true }; };
+  let isPasswordRight = false;
+  hashRef.current = { compare: async () => isPasswordRight };
+  loginLockRef.current = { addFailure: async () => ({ failed_login_count: 1, login_lock_level: 0 }) };
+  authModelRef.current = {
+    findByEmailWithCredentials: async () => ({ id: 'off1', email: 'lan@x.test', is_active: false, password_hash: 'h' }),
+    findActiveAdminEmails: async () => ['ad1@x.test', 'ad2@x.test'],
+  };
+  const attempt = async () => {
+    await assert.rejects(auth.login('lan@x.test', 'pass'));
+    await new Promise(resolve => { setImmediate(resolve); });
+  };
+
+  try {
+    await attempt();
+    assert.equal(mails.length, 0, 'người không biết mật khẩu không làm admin nhận mail');
+    isPasswordRight = true;
+    await attempt();
+    await attempt();
+    assert.deepEqual(mails.map(mail => mail.to[0].email), ['ad1@x.test', 'ad2@x.test']);
+    assert.match(mails[0].htmlContent, /lan@x\.test/);
+  } finally {
+    globalThis.fetch = realFetch;
+    loginLockRef.current = realLoginLock;
+    delete process.env.BREVO_API_KEY;
+    delete process.env.BREVO_SENDER_EMAIL;
+  }
+});
+
+test('T2c: disabledAccount.reject luôn báo ACCOUNT_LOCKED; không có admin hoặc đọc DB lỗi cũng không đổi câu báo, lỗi thì lần sau báo lại', async () => {
+  const { default: disabledAccountService } = await import('~/services/auth/disabledAccount.service.js');
+  let reads = 0;
+  let isDbDown = true;
+  authModelRef.current = {
+    findActiveAdminEmails: async () => {
+      reads += 1;
+      if (isDbDown) throw new Error('db down');
+      return [];
+    },
+  };
+  const attempt = async () => {
+    assert.throws(() => disabledAccountService.reject({ id: 'off2', email: 'minh@x.test' }), error => error.code === 'ACCOUNT_LOCKED');
+    await new Promise(resolve => { setImmediate(resolve); });
+  };
+
+  await attempt();
+  isDbDown = false;
+  await attempt();
+  assert.equal(reads, 2, 'lần trước lỗi thì lần sau phải thử báo lại');
+  await attempt();
+  assert.equal(reads, 2, 'đã xử lý trong ngày thì không làm lại');
+});
+
 test('T6: refresh tokens expire after seven days', () => {
   const expired = jwt.sign({ sub: 'u1', sid: 's1', exp: Math.floor(Date.now() / 1000) - 1 }, JWT_REFRESH_SECRET, { algorithm: 'HS256' });
   assert.throws(() => tokens.verifyRefresh(expired), error => error.code === 'REFRESH_TOKEN_EXPIRED');

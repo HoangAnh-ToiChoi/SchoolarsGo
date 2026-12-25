@@ -1,7 +1,7 @@
 import * as database from '~/configs/database.config.js';
 import { OUTBOX_STATUS } from '~/constants/notificationMail.js';
 
-/** Các câu xóa dữ liệu cũ của mọi người dùng (chỉ job gọi). Mỗi hàm trả số dòng đã xóa. */
+/** Các câu dọn dữ liệu cũ của mọi người dùng (chỉ job gọi). Mỗi hàm trả số dòng đã xóa hoặc đã tắt. */
 class CleanupModel {
   /** Mail đã gửi / đã bỏ hẳn tạo trước `before`. Mail còn chờ gửi giữ nguyên dù cũ. */
   async deleteFinishedMails(before) {
@@ -27,15 +27,18 @@ class CleanupModel {
   }
 
   /**
-   * Tài khoản đăng ký rồi bỏ dở: chưa xác minh email, chưa từng đăng nhập, link xác minh hết hạn trước `before`.
-   * Giữ tài khoản bị admin khóa (is_active = false): xóa đi là đăng ký lại được bằng email đó.
+   * Vô hiệu hóa (không xóa) tài khoản đăng ký rồi bỏ dở: chưa xác minh email, chưa từng đăng nhập, link xác minh hết hạn
+   * trước `before`. Admin mở lại được ở trang Người dùng.
+   * - verify_token_expires trống là tài khoản có từ trước khi có bước xác minh email (dùng web được ngay, lúc đó đăng ký
+   *   không ghi last_login_at): không đụng tới.
+   * - updated_at: admin vừa mở lại thì người đó có đủ thời gian xác minh, đêm sau không bị tắt lại.
    */
-  async deleteAbandonedUsers(before) {
+  async disableAbandonedUsers(before) {
     const result = await database.query(
-      `DELETE FROM users
+      `UPDATE users SET is_active = false
        WHERE email_verified_at IS NULL AND last_login_at IS NULL AND google_sub IS NULL
          AND role = 'user' AND is_active
-         AND COALESCE(verify_token_expires, created_at AT TIME ZONE 'UTC') < $1`,
+         AND verify_token_expires < $1 AND updated_at AT TIME ZONE 'UTC' < $1`,
       [before]
     );
     return result.rowCount;

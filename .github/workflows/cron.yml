@@ -15,7 +15,7 @@ name: Cron (việc định kỳ)
 on:
   schedule:
     - cron: '5 19 * * *' # 2:05 mỗi ngày: kiểm tra nhắc hạn, mail hẹn 8:00
-    - cron: '10 20 * * *' # 3:10 mỗi ngày: tắt học bổng quá hạn, dọn phiên, lượt xem, mail, thông báo cũ, tài khoản bỏ dở
+    - cron: '10 20 * * *' # 3:10 mỗi ngày: tắt học bổng quá hạn, dọn phiên, lượt xem, mail, thông báo cũ, vô hiệu hóa tài khoản bỏ dở
     - cron: '5 1 * * 0' # 8:05 Chủ nhật: báo học bổng mới, mời quay lại, gửi mail
     - cron: '5 1 * * 1-6' # 8:05 các ngày khác: mời quay lại, gửi mail
     - cron: '35 * * * *' # mỗi giờ: gửi lại mail lỗi tới hạn thử

@@ -1,4 +1,5 @@
 import getSupabase from '~/configs/supabase.js';
+import { ADMIN_ROLE } from '~/constants/auth.js';
 
 // Cột cần để đăng nhập bằng Google rồi mở phiên (toSessionUser, isEmailVerified, khóa tài khoản)
 const GOOGLE_USER_COLUMNS = 'id, email, full_name, avatar_url, role, is_active, email_verified_at, google_sub';
@@ -151,6 +152,13 @@ class AuthModel {
       .single();
     if (error) throw error;
     return data;
+  }
+
+  /** Email các admin đang hoạt động, để báo việc cần admin xử lý. */
+  async findActiveAdminEmails() {
+    const { data, error } = await getSupabase().from('users').select('email').eq('role', ADMIN_ROLE).eq('is_active', true);
+    if (error) throw error;
+    return data.map(row => row.email);
   }
 
   async saveResetToken(userId, tokenHash, expiresAt) {

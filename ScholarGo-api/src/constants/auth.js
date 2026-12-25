@@ -11,6 +11,7 @@ const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 // Link xác minh email sống 24 giờ
 const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_MIN_LENGTH = 8;
+const ADMIN_ROLE = 'admin';
 // aud riêng để access và refresh token không dùng lẫn được (token Realtime dùng aud 'authenticated' của Supabase)
 const ACCESS_AUDIENCE = 'scholarsgo:access';
 const REFRESH_AUDIENCE = 'scholarsgo:refresh';
@@ -62,6 +63,7 @@ const SESSION_REVOKE_REASON = Object.freeze({
 });
 
 export {
+  ADMIN_ROLE,
   GRAVATAR_BASE_URL,
   GRAVATAR_SIZE,
   GRAVATAR_DEFAULT,

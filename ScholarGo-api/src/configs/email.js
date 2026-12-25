@@ -1,4 +1,5 @@
 import { isProduction } from '~/configs/app.config.js';
+import { escapeHtml } from '~/utils/notification/mailLayout.js';
 import { BREVO_SEND_URL, MAIL_SENDER_NAME, MAIL_TIMEOUT_MS } from '~/constants/mail.js';
 
 /**
@@ -101,4 +102,16 @@ async function sendAccountExistsEmail(email, forgotLink) {
   await sendAccountMail(email, 'Email của bạn đã có tài khoản ScholarsGo', html, forgotLink);
 }
 
-export { sendResetEmail, sendVerifyEmail, sendAccountExistsEmail, sendMail, isMailConfigured };
+/** Báo admin: chủ một tài khoản đang bị vô hiệu hóa vừa đăng nhập và cần mở lại. */
+async function sendDisabledLoginEmail(adminEmail, userEmail) {
+  const email = escapeHtml(userEmail);
+  const html = `<div style="font-family:'Be Vietnam Pro',Arial,sans-serif;max-width:480px;margin:auto;color:#3F3F46">
+    <h2 style="color:#4F46E5;margin:0 0 12px">ScholarsGo</h2>
+    <p style="line-height:1.6">Tài khoản <strong>${email}</strong> đang bị vô hiệu hóa và chủ tài khoản vừa đăng nhập.</p>
+    <p style="line-height:1.6">Muốn mở lại: vào trang quản trị, mục Người dùng, tìm email này rồi bấm "Mở tài khoản". Sau đó trả lời cho người dùng qua email trên.</p>
+  </div>`;
+  const sent = await sendMail({ to: adminEmail, subject: 'Có người cần mở lại tài khoản ScholarsGo', html });
+  if (!sent) console.warn('[Mailer] Mail chưa cấu hình, không báo được admin về tài khoản bị vô hiệu hóa');
+}
+
+export { sendDisabledLoginEmail, sendResetEmail, sendVerifyEmail, sendAccountExistsEmail, sendMail, isMailConfigured };
