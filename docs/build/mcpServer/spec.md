@@ -1,6 +1,6 @@
 # MCP server của ScholarsGo: spec
 
-Ngày viết: 2026-12-25. Nhánh: `feat/mcpServer`, gốc `595dfdcb`. Trạng thái: **chờ duyệt**.
+Ngày viết: 2026-12-25. Nhánh: `feat/mcpServer`, gốc `595dfdcb`. Trạng thái: **đã duyệt 2026-12-25**, Q1 và Q2 theo mặc định.
 
 ## 1. Mục tiêu
 
@@ -195,9 +195,9 @@ Kết quả từng tiêu chí: pass / fail / not_tested, kèm bằng chứng. Te
 6. Nhãn do một người gán trên 10 hồ sơ nên precision@5 còn nhiễu; báo cáo phải nói rõ.
 7. Tunnel chỉ bật trong lúc kiểm chứng hoặc demo, tắt ngay sau đó.
 
-## 7. Cần chủ dự án quyết
+## 7. Chủ dự án đã quyết
 
-| # | Câu hỏi | Mặc định nếu trả lời "duyệt" |
+| # | Câu hỏi | Quyết định |
 |---|---|---|
 | Q1 | Bậc học trong bản v2 có đủ tin để báo "thiếu" không? Bản local không lưu nguồn của giá trị này | **Có.** Người tìm Bachelor sẽ không thấy học bổng chỉ dành cho Master. Rủi ro: bậc học giữ từ v1 mà sai thì loại nhầm. Chọn "không" thì các bản đó là "chưa rõ" và vẫn được gợi ý |
 | Q2 | Nước mục tiêu ở công cụ 3 là bộ lọc hay chỉ cộng điểm? | **Bộ lọc**, kèm bản chỉ ghi khu vực và có đánh dấu |
