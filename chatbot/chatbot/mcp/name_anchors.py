@@ -38,6 +38,8 @@ LEADING = re.compile(r"^(học bổng|the) ", re.IGNORECASE)
 
 
 class Anchors(NamedTuple):
+    # Chữ viết tắt ghi nguyên trong tiêu đề, từ hai chữ cái: "SI", "ANU"
+    acronyms: frozenset[str]
     # Đã bỏ dấu
     names: frozenset[str]
     # Chữ không dấu có viết hoa: tên riêng hoặc ngành viết bằng tiếng Anh, chưa đủ để chắc
@@ -57,7 +59,7 @@ def _first_name(tokens: list[str]) -> set[str]:
 @lru_cache(maxsize=4096)
 def read_anchors(title: str) -> Anchors:
     head, *_ = title.split(":")
-    names = _first_name(words(SEGMENTS.split(head)[0]))
+    names, short = _first_name(words(SEGMENTS.split(head)[0])), set()
     for segment in SEGMENTS.split(LEADING.sub("", title)):
         # "(Chính phủ Anh)", "– Đề án 89": cụm tiếng Việt viết hoa ở đầu một phần
         first = next(iter(words(segment)), "")
@@ -66,13 +68,20 @@ def read_anchors(title: str) -> Anchors:
     for segment in SEGMENTS.split(head):
         tokens = words(segment)
         # Sau chữ thường thì đó là vật được nhắc tới: "theo điểm JLPT", "Women in STEM"
-        names |= {
+        short |= {
             plain(word)
             for before, word in zip(["", *tokens], tokens, strict=False)
             if _is_acronym(word) and not before[:1].islower()
         }
     capital = {word.lower() for word in words(title) if word.isascii() and not word.islower()}
-    return Anchors(frozenset(names - DULL - PLACES - PEOPLE_OF), frozenset(capital - DULL))
+    # "SI" là tên riêng dù "sĩ" bỏ dấu là chữ chung
+    names = (names - DULL) | (short - (DULL - VIETNAMESE_COMMON))
+    acronyms = {word.lower() for word in words(title) if word.isascii() and _is_acronym(word)}
+    return Anchors(
+        frozenset(acronyms - (DULL - VIETNAMESE_COMMON) - PLACES),
+        frozenset(names - PLACES - PEOPLE_OF),
+        frozenset(capital - DULL),
+    )
 
 
 def _same(asked: str, name: str) -> bool:
@@ -80,7 +89,7 @@ def _same(asked: str, name: str) -> bool:
     return asked == name or (len(asked) >= MIN_PREFIX and name.startswith(asked))
 
 
-def _starts(asked: str, title: str) -> bool:
+def starts(asked: str, title: str) -> bool:
     """Trùng phần đầu tiêu đề từ hai chữ ("Danish Government"), hoặc cả tiêu đề bỏ phần trong ngoặc."""
     core, whole = read_title(title).core, phrase(YEAR.sub(" ", asked))
     if whole == core:
@@ -98,15 +107,20 @@ def is_named(asked: str, title: str) -> bool:
     """Trong chữ được hỏi có tên riêng của học bổng này."""
     in_places = {word for group in places_in(words(asked)) for word in group}
     tokens = [word for word in words(asked) if word not in in_places]
-    names = read_anchors(title).names
-    if any(_same(plain(word), name) for word in tokens if plain(word) not in DULL for name in names):
+    acronyms, names, _ = read_anchors(title)
+    # Chữ có dấu không phải là chữ viết tắt: "sĩ" khác "SI"
+    kept = [plain(word) for word in tokens if plain(word) not in DULL or word.lower() in acronyms]
+    if any(_same(word, name) for word in kept for name in names):
         return True
-    short = (word.lower() for word in tokens if word.isupper() and len(word) >= MIN_ACRONYM)
-    return any(abbreviates(word, title) for word in short) or _starts(asked, title)
+    short = (word for word in kept if len(word) >= MIN_ACRONYM)
+    return any(abbreviates(word, title) for word in short) or starts(asked, title)
 
 
 def may_be_named(asked: str, title: str) -> bool:
     """Trùng một chữ tiếng Anh viết hoa trong tiêu đề: có thể là tên, có thể là ngành."""
-    capital = read_anchors(title).capital
-    tokens = {word.lower() for word in words(asked) if len(word) >= MIN_EVIDENCE}
-    return any(_same(word, name) for word in tokens for name in capital)
+    acronyms, _, capital = read_anchors(title)
+    tokens = {word.lower() for word in words(asked)}
+    # Hai chữ cái ("AI") mà không ở chỗ của tên thì thường là ngành
+    return any(len(word) >= MIN_ACRONYM for word in tokens & acronyms) or any(
+        _same(word, name) for word in tokens if len(word) >= MIN_EVIDENCE for name in capital
+    )
