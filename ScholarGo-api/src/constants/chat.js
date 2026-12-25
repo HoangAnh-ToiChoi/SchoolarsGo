@@ -71,7 +71,7 @@ const CHAT_REPLY = {
     'Trợ lý AI đang tạm dừng để nâng cấp. Mình vẫn tìm được học bổng trong hệ thống: hãy hỏi kiểu "học bổng Nhật thạc sĩ GPA 3.2" hoặc "học bổng Úc IELTS 6.5".',
 };
 
-// Các mục người hỏi riêng một học bổng cần biết: không có dữ liệu thì câu trả lời ghi "Chưa rõ"
+// Các mục người hỏi riêng một học bổng cần biết: không có dữ liệu thì câu trả lời ghi "Chưa rõ" (giá trị: thiếu cả số tiền lẫn mức tài trợ)
 const CHAT_ABOUT_FIELDS = Object.freeze({ min_gpa: 'GPA tối thiểu', min_ielts: 'IELTS tối thiểu', amount: 'giá trị' });
 
 // ─── Chatbot RAG (/chatAi, docs/plans/ragChatbot.md mục 3, 4, 7) ───

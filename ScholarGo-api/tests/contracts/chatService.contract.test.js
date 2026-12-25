@@ -105,6 +105,7 @@ const CHEVENING = {
   min_ielts: 6.5,
   amount: 18000,
   currency: 'GBP',
+  coverage: null,
   application_url: 'https://www.chevening.org/apply',
 };
 
@@ -132,6 +133,32 @@ test('hỏi riêng một học bổng: mục không có dữ liệu ghi "Chưa r
 
   modelRef.current = { findOpenById: async () => ({ ...CHEVENING, min_gpa: 3 }) };
   assert.doesNotMatch((await chatService.answerAbout(SCHOLARSHIP_ID)).content, /Chưa rõ/);
+});
+
+// Module kéo học bổng ghi `coverage`, không ghi `amount`: trang chi tiết hiện "Giá trị: Toàn phần" thì chat không được nói chưa rõ
+test('hỏi riêng một học bổng chỉ có mức tài trợ → in nhãn như trang chi tiết, không nói chưa rõ giá trị', async () => {
+  const answerFor = async (extra) => {
+    modelRef.current = { findOpenById: async () => ({ ...CHEVENING, ...extra }) };
+    return (await chatService.answerAbout(SCHOLARSHIP_ID)).content;
+  };
+  const cases = { Full: 'Toàn phần', Partial: 'Bán phần', Tuition: 'Học phí', Stipend: 'Sinh hoạt phí', Accommodation: 'Chỗ ở', 'Tuition Only': 'Học phí', 'Full Tuition': 'Full Tuition' };
+  for (const [coverage, label] of Object.entries(cases)) {
+    const content = await answerFor({ amount: null, coverage });
+    assert.ok(content.includes(`\n  Mức tài trợ: ${label}\n`), `${coverage}: ${content}`);
+    assert.match(content, /^ {2}Chưa rõ: GPA tối thiểu$/m);
+  }
+
+  const both = await answerFor({ coverage: 'Full' });
+  assert.match(both, /Giá trị: 18\.000 GBP/);
+  assert.match(both, /Mức tài trợ: Toàn phần/);
+});
+
+// Danh sách này dùng chung cho /api/chat và mốc so sánh A/B (chatbot/eval/ruleChat.mjs): đổi chữ là khác bản đã chấm
+test('danh sách tìm theo bộ lọc không in mức tài trợ', async () => {
+  fakeModel({ scholarships: [{ ...CHEVENING, coverage: 'Full' }] });
+  const reply = await chatService.chat([user('tìm học bổng Anh')], { userId: 'u1' });
+  assert.match(reply, /Chevening/);
+  assert.doesNotMatch(reply, /Mức tài trợ|Toàn phần/);
 });
 
 test('hỏi riêng một học bổng đã hết hạn hoặc không còn → nói rõ, không đưa học bổng khác thay vào', async () => {

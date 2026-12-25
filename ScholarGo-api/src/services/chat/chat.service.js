@@ -1,7 +1,8 @@
 import chatModel from '~/models/chat/chat.model.js';
 import toSafeSources from '~/utils/chat/toSafeSources.js';
 import { extractIeltsScore } from '~/utils/helpers.js';
-import { canonicalCountry } from '~/utils/scholarship/scholarshipVocabulary.js';
+import { canonicalCountry, canonicalCoverage } from '~/utils/scholarship/scholarshipVocabulary.js';
+import { FOR_YOU_COVERAGE_LABELS } from '~/constants/forYou.js';
 import {
   CHAT_ABOUT_FIELDS,
   CHAT_COUNTRY_PATTERNS,
@@ -52,8 +53,11 @@ class ChatService {
     if (!scholarship) return { content: CHAT_REPLY.aboutClosed, sources: [] };
 
     const { title, slug, application_url: officialUrl } = scholarship;
-    const unknown = Object.keys(CHAT_ABOUT_FIELDS).filter((field) => !scholarship[field]).map((field) => CHAT_ABOUT_FIELDS[field]);
+    const coverage = this.#coverageLabel(scholarship.coverage);
+    const known = { ...scholarship, amount: scholarship.amount || coverage };
+    const unknown = Object.keys(CHAT_ABOUT_FIELDS).filter((field) => !known[field]).map((field) => CHAT_ABOUT_FIELDS[field]);
     const lines = [this.#formatScholarship(scholarship)];
+    if (coverage) lines.push(`  Mức tài trợ: ${coverage}`);
     if (unknown.length > 0) lines.push(`  Chưa rõ: ${unknown.join(', ')}`);
 
     const card = { n: 1, title, url: `/scholarships/${slug || scholarshipId}`, kind: 'scholarship', scholarshipId, officialUrl };
@@ -164,6 +168,13 @@ class ChatService {
     return this.#toCountry(`ở ${targetCountry}`) || targetCountry;
   }
 
+  // Mức tài trợ như trang chi tiết ("Toàn phần"); cách viết không nhận ra thì giữ nguyên chữ trong dữ liệu
+  #coverageLabel(coverage) {
+    const label = FOR_YOU_COVERAGE_LABELS[canonicalCoverage(coverage)];
+    return label ? label[0].toUpperCase() + label.slice(1) : coverage;
+  }
+
+  // Dùng chung cho danh sách của /api/chat và mốc so sánh A/B (chatbot/eval/ruleChat.mjs): đổi chữ ở đây là khác bản đã chấm
   #formatScholarship(s) {
     const deadline = s.deadline ? new Date(s.deadline).toLocaleDateString('vi-VN') : 'Chưa rõ';
     const lines = [`• **${s.title}** (${s.provider}) — ${s.country} — Hạn nộp: ${deadline}`];

@@ -30,7 +30,9 @@ test('findOpenById: đúng một học bổng theo id, chỉ khi còn mở, ch�
   assert.deepEqual(await chatModel.findOpenById(ID), { title: 'Chevening' });
 
   assert.deepEqual(calls[0], ['from', 'scholarships']);
-  assert.doesNotMatch(calls.find(([method]) => method === 'select')[1], /\*/);
+  const columns = calls.find(([method]) => method === 'select')[1];
+  assert.doesNotMatch(columns, /\*/);
+  assert.match(columns, /\bcoverage\b/);
   const equals = calls.filter(([method]) => method === 'eq').map(([, column, value]) => [column, value]);
   assert.deepEqual(equals, [['is_active', true], ['id', ID]]);
   assert.match(calls.find(([method]) => method === 'or')[1], /^deadline\.is\.null,deadline\.gte\.\d{4}-\d{2}-\d{2}$/);
