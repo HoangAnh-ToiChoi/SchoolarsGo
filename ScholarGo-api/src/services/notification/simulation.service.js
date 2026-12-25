@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 
 import { APPLICATION_DRAFT } from '~/constants/application.js';
+import { NOTIFICATION_TYPE } from '~/constants/notification.js';
 import { MAIL_KIND } from '~/constants/notificationMail.js';
 import { NOTIFICATION_CHANNEL } from '~/constants/notificationPreference.js';
 import {
@@ -13,6 +14,7 @@ import matchModel from '~/models/notification/match.model.js';
 import notificationModel from '~/models/notification/notification.model.js';
 import comebackService from '~/services/notification/comeback.service.js';
 import deadlineReminderService from '~/services/notification/deadlineReminder.service.js';
+import filterMatchService from '~/services/notification/filterMatch.service.js';
 import mailService from '~/services/notification/mail.service.js';
 import newScholarshipService from '~/services/notification/newScholarship.service.js';
 import preferenceService from '~/services/notification/preference.service.js';
@@ -25,8 +27,8 @@ const DUE_LOOKAHEAD_DAYS = 366;
  * Các nút mô phỏng ở trang admin: chạy ĐÚNG code của ba luồng thật nhưng chỉ cho một người (admin đang bấm). Không tạo
  * thông báo cho ai khác, không đánh dấu học bổng đã xét. Mail vào hàng đợi như thật, controller gọi gửi ngay.
  *
- * Mail có nhãn [Test]. Chủ nhật và nhắc hạn không ra mail thì bốc ngẫu nhiên học bổng đang mở để gửi thử;
- * mời quay lại chỉ gửi học bổng đạt luật: đã báo hết thì gửi lại chính các học bổng đó, không có cái nào thì báo lý do.
+ * Mail có nhãn [Test]. Học bổng đúng luật đã báo hết (bấm nhiều lần) thì gửi lại chính các học bổng đó.
+ * Không có cái nào đúng luật: Chủ nhật và nhắc hạn bốc ngẫu nhiên học bổng đang mở để gửi thử, mời quay lại chỉ báo lý do.
  */
 class SimulationService {
   /** Luồng Chủ nhật: coi học bổng đang mở mà người này chưa được báo là "vừa thêm". */
@@ -36,15 +38,27 @@ class SimulationService {
       notificationModel.findNotifiedScholarshipIds(userId),
     ]);
     const notified = new Set(notifiedIds);
-    const fresh = open.filter(scholarship => !notified.has(scholarship.id)).slice(0, SIMULATION_CANDIDATE_LIMIT);
-    if (fresh.length === 0) {
-      return this.#ensureMail(MAIL_KIND.NEW_MATCH, userId, { candidates: 0, mailed: 0, skipped: SIMULATION_SKIP.NO_NEW }, now);
-    }
+    const matched = await filterMatchService.find(open, { userId, simulate: true });
+    const matchedIds = new Set(matched.map(row => row.scholarship_id));
+
+    // Xếp học bổng khớp bộ lọc lên trước rồi mới cắt, không thì cái khớp nằm sau vị trí giới hạn bị bỏ sót
+    const unseen = open.filter(scholarship => !notified.has(scholarship.id));
+    const inFilter = unseen.filter(scholarship => matchedIds.has(scholarship.id));
+    const others = unseen.filter(scholarship => !matchedIds.has(scholarship.id));
+    const fresh = [...inFilter, ...others].slice(0, SIMULATION_CANDIDATE_LIMIT);
+
+    const outcome = await this.#runSunday(userId, fresh, now);
+    // Kênh bộ lọc tắt hay chỉ chuông thì không gửi lại: người này đã chọn không nhận mail loại đó
+    const repeated = await this.#repeat(MAIL_KIND.NEW_MATCH, userId, matched, outcome, now);
+    return this.#ensureMail(MAIL_KIND.NEW_MATCH, userId, repeated, now);
+  }
+
+  async #runSunday(userId, fresh, now) {
+    if (fresh.length === 0) return { candidates: 0, mailed: 0, skipped: SIMULATION_SKIP.NO_NEW };
 
     const result = await newScholarshipService.notify(fresh, now, { userId, simulate: true });
     const [filterSkipped, profileSkipped] = await this.#whyNothing(userId, result);
-    const outcome = { candidates: fresh.length, ...result, filterSkipped, profileSkipped, skipped: null };
-    return this.#ensureMail(MAIL_KIND.NEW_MATCH, userId, outcome, now);
+    return { candidates: fresh.length, ...result, filterSkipped, profileSkipped, skipped: null };
   }
 
   /** Luồng nhắc hạn: lấy học bổng có hạn gần nhất chưa gửi mail nhắc mốc 1 ngày, tua tới 1 ngày trước hạn. */
@@ -79,7 +93,7 @@ class SimulationService {
     const keyOf = (scholarshipId, day) => `${scholarshipId}:${day}`;
     const mailedKeys = new Set(mailed.map(row => keyOf(row.scholarship_id, row.deadline_day)));
     const target = dueList.find(item => !mailedKeys.has(keyOf(item.scholarship_id, toVnDate(item.deadline))));
-    if (!target) return { created: 0, mailed: 0, skipped: await this.#whyNoReminder(userId) };
+    if (!target) return this.#remindAgain(userId, dueList[0]);
 
     const deadline = toVnDate(target.deadline);
     const simulatedDay = addDays(deadline, -SIMULATION_DAYS_BEFORE_DEADLINE);
@@ -91,6 +105,32 @@ class SimulationService {
     const visibleInBell = daysLeft(deadline, now) <= REMIND_DAYS.at(-1);
     const skipped = result.created + result.mailed > 0 ? null : await this.#whyNoReminder(userId);
     return { ...result, deadline, simulatedDay, visibleInBell, skipped };
+  }
+
+  // Mọi học bổng đã lưu đều nhắc rồi: gửi lại cái có hạn gần nhất, cũng tua tới 1 ngày trước hạn
+  async #remindAgain(userId, item) {
+    const deadline = toVnDate(item.deadline);
+    const simulatedDay = addDays(deadline, -SIMULATION_DAYS_BEFORE_DEADLINE);
+    const row = { ...item, type: NOTIFICATION_TYPE.DEADLINE, deadline_day: deadline };
+    const result = { created: 0, mailed: 0, deadline, simulatedDay, skipped: await this.#whyNoReminder(userId) };
+    return this.#repeat(MAIL_KIND.DEADLINE, userId, [row], result, new Date(`${simulatedDay}T02:00:00+07:00`));
+  }
+
+  // Lượt này không ra mail nhưng có học bổng đúng luật đã báo từ trước: gửi lại, `repeated` là số học bổng
+  async #repeat(kind, userId, rows, result, now) {
+    if (result.mailed > 0 || rows.length === 0) return result;
+    const preferences = await preferenceService.getForUser(userId);
+    const channel = kind === MAIL_KIND.DEADLINE ? preferences.deadline : preferences.filter;
+    if (channel !== NOTIFICATION_CHANNEL.INSTANT) return result;
+
+    const picked = rows.slice(0, SIMULATION_SAMPLE_SIZE);
+    const ids = picked.map(row => row.scholarship_id);
+    const found = await matchModel.findMailScholarships(ids);
+    const ordered = found.sort((left, right) => ids.indexOf(left.id) - ids.indexOf(right.id));
+    const details = new Map(picked.map(row => [row.scholarship_id, row]));
+
+    const mailed = await mailService.queueSample(kind, userId, ordered, now, { isRandom: false, details });
+    return mailed > 0 ? { ...result, mailed, skipped: null, repeated: ordered.length } : result;
   }
 
   // Luồng thật đã có mail thì giữ nguyên. Chưa có thì gửi mail thử, `sampled` là số học bổng đã bốc

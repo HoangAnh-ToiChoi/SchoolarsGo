@@ -12,6 +12,7 @@ const alertModelRef = mockService(srcUrl('models/alert/alert.model.js'));
 const mailRef = mockService(srcUrl('services/notification/mail.service.js'));
 const reminderRef = mockService(srcUrl('services/notification/deadlineReminder.service.js'));
 const newScholarshipRef = mockService(srcUrl('services/notification/newScholarship.service.js'));
+const filterMatchRef = mockService(srcUrl('services/notification/filterMatch.service.js'));
 const comebackRef = mockService(srcUrl('services/notification/comeback.service.js'));
 const preferenceRef = mockService(srcUrl('services/notification/preference.service.js'));
 const rankClientRef = mockService(srcUrl('services/recommend/rankClient.js'));
@@ -33,6 +34,7 @@ beforeEach(() => {
   preferenceRef.current = { getForUser: async () => preferences };
   alertModelRef.current = { findEnabled: async () => alerts };
   rankClientRef.current = { isEnabled: () => true };
+  filterMatchRef.current = { find: async () => [] };
   mailRef.current = { queueSample: async () => 0, sendQueued: async () => { throw new Error('mô phỏng không được gửi hàng đợi của người khác'); } };
   newScholarshipRef.current = {
     async notify(scholarships, now, options) {
@@ -59,6 +61,29 @@ test('Chủ nhật: chỉ đưa học bổng chưa từng báo cho người này
   assert.equal(calls[0].ids.includes('s0'), false, 'học bổng đã báo không đưa lại');
   assert.deepEqual(calls[0].options, { userId: U1, simulate: true });
   assert.deepEqual([result.filter, result.profile, result.mailed, result.filterSkipped, result.profileSkipped], [1, 1, 1, null, null]);
+});
+
+test('Chủ nhật: học bổng khớp bộ lọc nằm cuối danh sách vẫn được xét; đã báo rồi thì gửi lại đúng nó, không bốc ngẫu nhiên', async () => {
+  const last = `s${SIMULATION_CANDIDATE_LIMIT + 9}`;
+  const row = { user_id: U1, scholarship_id: last, match_level: 1 };
+  filterMatchRef.current = { find: async () => [row] };
+  matchModelRef.current.findOpen = async () => Array.from({ length: SIMULATION_CANDIDATE_LIMIT + 10 }, (_, i) => ({ id: `s${i}` }));
+  await simulationService.sunday(U1, NOW);
+  assert.equal(calls[0].ids[0], last);
+  assert.equal(calls[0].ids.length, SIMULATION_CANDIDATE_LIMIT);
+
+  const samples = [];
+  mailRef.current = { queueSample: async (kind, userId, picked, now, options) => { samples.push({ kind, picked, options }); return 1; } };
+  matchModelRef.current.findMailScholarships = async (ids) => ids.map((id) => ({ id }));
+  notificationModelRef.current = { findNotifiedScholarshipIds: async () => [last] };
+  notified = { filter: 0, profile: 0, mailed: 0, cut: 0, aiFailed: false };
+  const again = await simulationService.sunday(U1, NOW);
+  assert.deepEqual([again.mailed, again.repeated, again.sampled], [1, 1, undefined]);
+  assert.deepEqual(samples, [{ kind: 'new_match', picked: [{ id: last }], options: { isRandom: false, details: new Map([[last, row]]) } }]);
+
+  // Chỉ nhận chuông: không gửi lại mail bộ lọc, rơi về mail thử ngẫu nhiên có ghi rõ
+  preferences = { ...preferences, filter: 'bell' };
+  assert.equal((await simulationService.sunday(U1, NOW)).repeated, undefined);
 });
 
 test('Chủ nhật: đã báo hết học bổng đang mở thì báo rỗng, không chạy luồng', async () => {
@@ -149,6 +174,14 @@ test('nhắc hạn: học bổng gần nhất đã gửi mail nhắc thì lấy 
   setupDue(saved, [], [...mailed, { scholarship_id: 'ke', deadline_day: '2026-12-31' }]);
   assert.equal((await simulationService.deadline(U1, NOW)).skipped, 'already');
   assert.equal(calls.length, 1, 'đã nhắc hết thì không chạy luồng');
+
+  // Gửi được thì gửi lại nhắc hạn gần nhất, lời mail tính từ 1 ngày trước hạn
+  const samples = [];
+  mailRef.current = { queueSample: async (kind, userId, picked, now, options) => { samples.push({ kind, picked, now: now.toISOString(), day: options.details.get('gan').deadline_day }); return 1; } };
+  matchModelRef.current.findMailScholarships = async (ids) => ids.map((id) => ({ id }));
+  const again = await simulationService.deadline(U1, NOW);
+  assert.deepEqual([again.mailed, again.repeated, again.sampled], [1, 1, undefined]);
+  assert.deepEqual(samples, [{ kind: 'deadline', picked: [{ id: 'gan' }], now: '2026-12-18T19:00:00.000Z', day: '2026-12-20' }]);
 });
 
 test('nhắc hạn: chưa lưu gì → no_saved; đã nhắc rồi → already; tắt loại này → channel_off', async () => {

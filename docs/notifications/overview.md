@@ -77,7 +77,7 @@ Gửi lỗi thì thử lại sau 1, 5, 30 rồi 120 phút, đủ 5 lần thì đ
 
 Trang Thông báo của admin có ba nút, đúng ba luồng ở trên, chạy code thật nhưng **chỉ cho tài khoản admin đang bấm**:
 
-- **Báo học bổng mới:** coi các học bổng đang mở mà admin chưa được báo là học bổng vừa thêm. Nút này bỏ qua số thông báo đã nhận trong tuần để bấm thử được nhiều lần (mỗi lượt vẫn tối đa 10).
+- **Báo học bổng mới:** coi các học bổng đang mở mà admin chưa được báo là học bổng vừa thêm. Nút này bỏ qua số thông báo đã nhận trong tuần để bấm thử được nhiều lần (mỗi lượt vẫn tối đa 10). Học bổng khớp bộ lọc được xét trước; đã báo hết thì gửi lại chính chúng.
 - **Nhắc hạn nộp:** tua tới 1 ngày trước hạn của học bổng gần nhất admin đã lưu mà chưa gửi mail nhắc mốc này.
 - **Nghỉ 3 ngày, mời quay lại:** coi như admin vừa vắng 3 ngày. Chọn học bổng đúng luật của lịch thật: không cái nào khớp đủ thì không gửi; khớp đủ nhưng đã báo hết thì gửi lại chính các học bổng đó để bấm lại được nhiều lần.
 

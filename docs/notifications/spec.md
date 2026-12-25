@@ -4,7 +4,7 @@ Bản đọc nhanh: [`overview.md`](overview.md). Code lệch file này thì s�
 
 ## 1. Lịch chạy
 
-Tất cả nằm trong `src/jobs/notificationJobs.js`, giờ Việt Nam. Production (Render free) đặt `IN_APP_CRON=false`: `.github/workflows/cron.yml` gọi cùng các hàm này qua `POST /api/jobs/cron/:task` (`src/jobs/cronTasks.js`), hàng đợi mail gửi mỗi giờ và ngay sau lượt 8:05.
+Tất cả nằm trong `src/jobs/notificationJobs.js`, giờ Việt Nam. Production (Render free) đặt `IN_APP_CRON=false`: Supabase (`035_backendCron.sql`) gọi cùng các hàm này qua `POST /api/jobs/cron/:task` (`src/jobs/cronTasks.js`), hàng đợi mail kiểm mỗi 5 phút và gửi ngay sau lượt 8:00.
 
 | Cron | Việc | Gọi |
 |---|---|---|
@@ -114,7 +114,7 @@ Job gọi từ admin, `POST /api/jobs/<job>`, khóa `x-job-key`, body `{ userId 
 | `simulateComeback` | `comebackService.runForUser()`; cùng luật chọn với lịch thật, không học bổng nào khớp đủ thì không gửi; khớp đủ nhưng đã báo hết thì gửi lại, trả thêm `repeated` | `created, mailed, skipped` |
 | `flushOutbox` | `sendQueued()` cho **mọi** mail đang chờ | `claimed, sent, retried, failed, skipped` |
 
-- Mail mô phỏng có nhãn `[Test]`. Riêng `simulateSunday` và `simulateDeadline`: luồng thật không ra mail (kể cả vì kênh tắt / chỉ chuông) thì `mailService.queueSample()` gửi 5 học bổng đang mở bốc ngẫu nhiên (`SIMULATION_SAMPLE_SIZE`), trả thêm `sampled`; không ghi thông báo.
+- Mail mô phỏng có nhãn `[Test]`. `simulateSunday` xét học bổng khớp bộ lọc trước; khớp nhưng đã báo hết thì gửi lại chính chúng, trả thêm `repeated`; `simulateDeadline` nhắc hết rồi thì gửi lại cái hạn gần nhất. Riêng `simulateSunday` và `simulateDeadline`: luồng thật không ra mail (kể cả vì kênh tắt / chỉ chuông) thì `mailService.queueSample()` gửi 5 học bổng đang mở bốc ngẫu nhiên (`SIMULATION_SAMPLE_SIZE`), trả thêm `sampled`; không ghi thông báo.
 - `all` (admin/be) chạy lần lượt cả ba; bước nào lỗi thì trả `skipped: 'failed'`, hai bước còn lại vẫn chạy.
 - Ba mô phỏng chỉ ghi cho `userId`, không đánh dấu `alerts_checked_at`, và xếp mail vào hàng đợi rồi gọi `mailService.sendSoon()` gửi nền ngay, không chờ lượt mỗi phút.
 - `skipped`: `channel_off` · `no_alert` · `no_consent` · `ai_off` · `ai_error` · `budget` · `no_match` · `no_new` · `no_saved` · `already` · `few_points` · `mail_off`. Câu hiển thị ở `admin/fe/src/pages/notifications/constants`.
