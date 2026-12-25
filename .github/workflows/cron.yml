@@ -1,0 +1,80 @@
+name: Cron (việc định kỳ)
+
+# Gọi backend chạy việc định kỳ. Render gói free ngủ sau 15 phút vắng khách nên lịch node-cron trong server không
+# chạy được: backend đặt IN_APP_CRON=false, workflow này đánh thức server rồi gọi POST /api/jobs/cron/<task>.
+# Kéo học bổng ở ingest.yml (chạy thẳng trên runner, không qua backend).
+#
+# Cần khai báo ở Settings → Secrets and variables → Actions:
+#   Secret:   JOB_TRIGGER_KEY    trùng giá trị đặt ở backend trên Render
+#   Variable: SMOKE_BACKEND_URL  gốc URL backend, vd. https://<api>.onrender.com (không có / cuối; release.yml dùng chung)
+# Thiếu một trong hai thì bỏ qua, không báo lỗi.
+#
+# Giờ cron là UTC (giờ VN trừ 7), lệch vài phút khỏi đầu giờ vì GitHub hay trễ lúc đó. GitHub chỉ chạy lịch của nhánh
+# mặc định (main) và tự tắt lịch khi repo public không có commit trong 60 ngày.
+
+on:
+  schedule:
+    - cron: '5 19 * * *' # 2:05 mỗi ngày: kiểm tra nhắc hạn, mail hẹn 8:00
+    - cron: '10 20 * * *' # 3:10 mỗi ngày: tắt học bổng quá hạn, dọn phiên + lượt xem cũ
+    - cron: '5 1 * * 0' # 8:05 Chủ nhật: báo học bổng mới, mời quay lại, gửi mail
+    - cron: '5 1 * * 1-6' # 8:05 các ngày khác: mời quay lại, gửi mail
+    - cron: '35 * * * *' # mỗi giờ: gửi lại mail lỗi tới hạn thử
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Việc cần chạy ngay (gửi mail thật cho người dùng)'
+        type: choice
+        options: [mailQueue, deadlineReminders, nightlyCleanup, comeback, sundayMorning]
+        default: mailQueue
+
+concurrency:
+  group: cron-${{ inputs.task || github.event.schedule }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  run:
+    name: Gọi backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BACKEND_URL: ${{ vars.SMOKE_BACKEND_URL }}
+      JOB_KEY: ${{ secrets.JOB_TRIGGER_KEY }}
+      SCHEDULE: ${{ github.event.schedule }}
+      INPUT_TASK: ${{ inputs.task }}
+    steps:
+      - name: Chọn việc theo lịch
+        id: pick
+        run: |
+          if [ -z "$BACKEND_URL" ] || [ -z "$JOB_KEY" ]; then
+            echo "::notice::Chưa có SMOKE_BACKEND_URL hoặc JOB_TRIGGER_KEY, bỏ qua."
+            exit 0
+          fi
+          case "$SCHEDULE" in
+            '') task="$INPUT_TASK" ;;
+            '5 19 * * *') task=deadlineReminders ;;
+            '10 20 * * *') task=nightlyCleanup ;;
+            '5 1 * * 0') task=sundayMorning ;;
+            '5 1 * * 1-6') task=comeback ;;
+            '35 * * * *') task=mailQueue ;;
+            *) echo "::error::Lịch '$SCHEDULE' chưa gắn việc nào"; exit 1 ;;
+          esac
+          echo "task=$task" >> "$GITHUB_OUTPUT"
+
+      # Server free mất khoảng một phút để thức. Chỉ thử lại bước này, không thử lại bước chạy việc
+      - name: Đánh thức backend
+        if: steps.pick.outputs.task != ''
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS --max-time 90 -o /dev/null "$BACKEND_URL/api/health"; then exit 0; fi
+            echo "Lần $i: backend chưa sẵn sàng, chờ 15 giây"; sleep 15
+          done
+          echo "::error::Backend không thức dậy"; exit 1
+
+      - name: Chạy việc
+        if: steps.pick.outputs.task != ''
+        env:
+          TASK: ${{ steps.pick.outputs.task }}
+        run: |
+          curl -sS --fail-with-body --max-time 1500 -X POST -H "x-job-key: $JOB_KEY" "$BACKEND_URL/api/jobs/cron/$TASK"

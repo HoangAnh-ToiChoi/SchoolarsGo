@@ -11,7 +11,7 @@
 
 | Environment | URL |
 |-------------|-----|
-| Local backend (with `backend/.env.example`) | `http://localhost:3000/api` |
+| Local backend (with `ScholarGo-api/.env.example`) | `http://localhost:3000/api` |
 | Local frontend | `/api` (Vite proxies to `http://localhost:3000`) |
 | Deployed frontend | `/api` (Vercel proxies to the configured `BACKEND_URL`) |
 
@@ -61,8 +61,8 @@ Body `{ "token": "<64 ký tự hex>" }`. Đúng → 200, xóa token (dùng một
 ### POST /api/auth/resendVerification
 Body `{ "email" }`. Luôn 200 cùng một câu; chỉ gửi mail khi email có tài khoản, đang hoạt động và chưa xác minh. Giới hạn 3 lần / 15 phút / IP + email.
 
-### GET / POST /api/digest/unsubscribe?token=…
-Link hủy trong email tóm tắt (công khai, token `<userId>.<HMAC>`). GET trả trang HTML có nút xác nhận (trình quét link không tắt nhầm); POST tắt `email_digest` và trả trang HTML kết quả. POST cũng là đích của header `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. Token sai → trang báo link không hợp lệ (không lỗi JSON). 20 lần / 15 phút / IP.
+### GET / POST /api/notifications/unsubscribe?token=…
+Link hủy trong mail gợi ý (học bổng mới, mời quay lại; công khai, token `<userId>.<HMAC>`). GET trả trang HTML có nút xác nhận (trình quét link không tắt nhầm); POST chuyển `filter`, `profile`, `interest` đang `instant` sang `bell` và trả trang HTML kết quả; nhắc hạn giữ nguyên. Đường dẫn cũ `/api/digest/unsubscribe` vẫn chạy cho mail đã gửi trước đây. POST cũng là đích của header `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. Token sai → trang báo link không hợp lệ (không lỗi JSON). 20 lần / 15 phút / IP.
 
 ### POST /api/auth/google
 Đăng nhập bằng Google. Body `{ "credential": "<ID token từ nút Đăng nhập với Google>", "password"?: "<chỉ khi nối lần đầu>" }`. BE kiểm token bằng `google-auth-library` (chữ ký, hạn, `aud` = `GOOGLE_CLIENT_ID`, `email_verified`), rồi mở phiên bằng cookie của app y hệt `/auth/login`; token Google không lưu lại.
@@ -128,7 +128,7 @@ Wrong passwords for a real email are counted in the `users` table (migration `02
 - A correct login or a password reset sets the counter, level and block back to zero.
 - Emails that do not exist are not counted and always get the plain `INVALID_CREDENTIALS`.
 - Trade-off, chosen on purpose: anyone can type wrong passwords for someone else's email and lock them out. Two ways out: the real owner uses "Forgot password" (the reset link goes to the email, so only the owner can use it), or an admin unlocks it.
-- **Admin unlock:** `POST /api/admin/users/:id/unlockLogin` (admin only) clears the counter, level, temporary lock and block, and returns the user. `GET /api/admin/users` and `GET /api/admin/users/:id` now include `login_lock_level`, `login_locked_until`, `login_blocked_at`. On the admin Users page a user who is locked or blocked shows a badge and a key button to unlock. This is separate from the existing Lock/Unlock button, which switches the whole account on or off (`is_active`).
+- **Admin unlock:** `POST /api/users/:id/unlockLogin` on the admin server clears the counter, level, temporary lock and block, and returns the user. `GET /api/users` there includes `login_lock_level`, `login_locked_until`, `login_blocked_at`. On the admin Users page a user who is locked or blocked shows a badge and a key button to unlock. This is separate from the existing Lock/Unlock button, which switches the whole account on or off (`is_active`).
 
 ---
 
@@ -232,7 +232,7 @@ Xét hồ sơ người đang đăng nhập với 5 điều kiện cứng của h
 - `ielts`: điểm cao nhất từ `certificates` và `english_level`. Chỉ quy đổi tên chứng chỉ khớp chính xác (IELTS / IELTS Academic, TOEFL / TOEFL iBT, TOEIC / TOEIC L&R / TOEIC Listening & Reading); TOEIC Speaking, TOEFL ITP… và TOEFL ≤ 6 (có thể là thang 1–6) không quy đổi.
 - `nationality`: `need` là các mã ISO nối bằng `", "`, `have` là mã ISO; FE tự hiện tên nước.
 - Lỗi: 400 `VALIDATION_ERROR` (id không phải UUID), 401, 404 `SCHOLARSHIP_NOT_FOUND` (không có, đã tắt hoặc đã hết hạn).
-- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`): admin nhập qua `POST` / `PATCH /api/admin/scholarships`; bộ kéo học bổng chỉ điền khi bài ghi rõ bằng nhãn (học bổng thêm từ lượt kéo sau B15), còn lại để trống là "Chưa rõ". Mã quốc tịch phải có trong ISO 3166-1 alpha-2 (`UK` tự đổi thành `GB`), sai → 400. `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
+- Quốc tịch / tuổi tối đa của học bổng (`eligible_nationalities`, `max_age`): admin nhập qua `POST` / `PATCH /api/scholarships` của `admin/be`; bộ kéo học bổng chỉ điền khi bài ghi rõ bằng nhãn (học bổng thêm từ lượt kéo sau B15), còn lại để trống là "Chưa rõ". Mã quốc tịch phải có trong ISO 3166-1 alpha-2 (`UK` tự đổi thành `GB`), sai → 400. `PUT /api/profile` nhận `nationality: null`, `birth_year: null` để xóa giá trị.
 - Thay đổi có chủ ý của phần này: C26–C28 trong `docs/intentionalChanges.md`.
 
 ---
@@ -275,8 +275,8 @@ Update profile (auth required).
 ```
 
 - `gpa`, `target_degree`, `nationality`, `birth_year` nhận `null` để xóa giá trị (không đổi thành 0 / chuỗi rỗng).
-- `ai_consent` (boolean, mặc định `false`): đồng ý gửi hồ sơ sang dịch vụ AI. Chưa bật thì `/recommend` chấm theo luật và không có thông báo mức 2. Cần migration 025.
-- `match_alerts` (boolean, mặc định `false`): bật thông báo mức 2 "học bổng mới hợp hồ sơ". `email_digest` (boolean, mặc định `true`): nhận email tóm tắt 8:00 thứ Hai. Chỉ nhận `true` / `false`, chuỗi → 400. Cần migration 023.
+- `ai_consent` (boolean, mặc định `false`): đồng ý gửi hồ sơ sang dịch vụ AI. Chưa bật thì `/recommend` chấm theo luật và không có thông báo mức 2. Chỉ nhận `true` / `false`, chuỗi → 400. Cần migration 025.
+- Kênh nhận thông báo không nằm ở đây nữa (migration 033 bỏ `match_alerts`, `email_digest`): xem `GET / PUT /api/notifications/preferences`.
 - `certificates` (tối đa 10): mỗi mục có `score` hoặc `level`. Điểm theo thang của loại: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120; ngoài thang → 400.
 
 ---
@@ -562,7 +562,7 @@ Unsave a scholarship (auth required).
 
 ## Notifications (chuông trên header)
 
-Server tự tạo **nhắc hạn nộp** ở các mốc 14 / 7 / 1 ngày cho học bổng đã lưu và đơn còn nháp: job chạy 7:00 mỗi sáng (GMT+7), lưu học bổng / tạo đơn ghi ngay, và `GET` ghi bù mốc còn thiếu (không tạo trùng). Mốc tính theo **ngày hạn hiện tại**: admin dời hạn hoặc học bổng gia hạn sang đợt mới thì nhắc lại 14 / 7 / 1 ngày, mốc của hạn cũ không hiện. Cần đăng nhập.
+Server tự tạo **nhắc hạn nộp** ở hai mốc 7 ngày và 1 ngày cho học bổng đã lưu và đơn còn nháp: job kiểm tra 2:00 mỗi ngày (GMT+7), mail gửi lúc 8:00, lưu học bổng / tạo đơn ghi chuông ngay, và `GET` ghi bù mốc còn thiếu (không tạo trùng). Mốc tính theo **ngày hạn hiện tại**: admin dời hạn hoặc học bổng gia hạn sang đợt mới thì nhắc lại từ đầu, mốc của hạn cũ không hiện. Cần đăng nhập.
 
 ### GET /api/notifications
 
@@ -590,7 +590,9 @@ Query: `limit` (1–50, mặc định 30). Mỗi học bổng chỉ trả thông
 
 `type`: `deadline` (nhắc hạn) hoặc `new_match` (học bổng mới khớp theo dõi). Hai loại được lấy riêng rồi trộn theo thời gian mới nhất: `deadline` theo `limit`, `new_match` tối đa 50 trong 30 ngày gần nhất, nên học bổng mới về nhiều không đẩy nhắc hạn ra ngoài. `new_match` không cần hạn nộp; ẩn khi học bổng quá hạn hoặc `is_active = false`. `alert` = `{ "id", "filters" }` của theo dõi đã tạo thông báo, `null` nếu là nhắc hạn hoặc theo dõi đã bị xóa.
 
-`new_match` có thêm `match_level`: `1` = khớp theo dõi (bộ lọc), `2` = hợp hồ sơ (AI chấm, chỉ khi người dùng bật `match_alerts`); `match_reasons` là mảng câu lý do của mức 2 (FE hiện như chữ thường, không render HTML), `null` ở mức 1 và nhắc hạn. Một học bổng đã báo ở mức 1 thì không báo lại ở mức 2; mức 2 tối đa 5 thông báo / tuần / người.
+`new_match` có thêm `match_level`: `1` = khớp theo dõi (bộ lọc), `2` = hợp hồ sơ (AI chấm, cần kênh `profile` khác `off` và `ai_consent`), `3` = mời quay lại (gửi khi vắng 3 ngày, chấm theo thói quen xem / lưu / tìm như trang "Dành cho bạn"); `match_reasons` là mảng câu lý do của mức 2, 3 (FE hiện như chữ thường, không render HTML), `null` ở mức 1 và nhắc hạn; `match_score` là điểm mức 2, 3; `opened_at` là lúc người dùng bấm mở. Một học bổng chỉ báo một lần, theo mức nhỏ nhất. Mức 1 và 2 cộng lại tối đa 10 thông báo / tuần / người (riêng mức 2 tối đa 5); mức 3 tối đa 3 học bổng mỗi lần, nhiều nhất một lần / tuần. Thông báo đã bấm "Không quan tâm" không trả về. Loại nào người dùng đặt kênh `off` thì không tạo (nhắc hạn `off` thì chuông không hiện nhắc hạn).
+
+Cả luồng: `docs/notifications/spec.md` (kỹ thuật) · `docs/notifications/overview.md` (đọc nhanh).
 
 `application_id` lấy theo trạng thái hiện tại: có đơn nháp → id đơn (FE mở `/applications/:id`, kể cả khi lưu trước rồi mới tạo nháp); `null` → nhắc học bổng đã lưu (FE mở trang học bổng).
 
@@ -604,7 +606,23 @@ Trang chủ nghe kênh công khai `scholarships`, event `inserted`, payload `{ "
 
 ### PATCH /api/notifications/:id/read
 
-Đánh dấu một thông báo đã đọc. 404 nếu thông báo không thuộc người dùng.
+Đánh dấu một thông báo đã đọc. 404 nếu thông báo không thuộc người dùng. FE chuông dùng `POST /:id/open` thay cho route này.
+
+### POST /api/notifications/:id/open
+
+Người dùng bấm vào thông báo: đánh dấu đã đọc (nếu chưa) và ghi `opened_at` lần mở đầu tiên (admin xem tỉ lệ mở từng mức). Trả `{ "id" }`. 404 nếu không thuộc người dùng.
+
+### POST /api/notifications/:id/dismiss
+
+"Không quan tâm": ghi `dismissed_at` (ẩn khỏi chuông, thành điểm âm cho bộ chấm thói quen mức 3). Chỉ cho `new_match` mức 2, 3; mức 1 / nhắc hạn → 400 `NOTIFICATION_NOT_DISMISSIBLE`. 404 nếu không thuộc người dùng.
+
+### GET /api/notifications/preferences
+
+Kênh nhận của 4 loại: `{ "deadline", "filter", "profile", "interest", "ai_consent" }`, mỗi loại một trong `instant` (mail + chuông) · `bell` (chỉ chuông) · `off` (không tạo). Chưa đổi lần nào thì là mặc định: `deadline: instant`, `filter: instant`, `profile: off`, `interest: instant`.
+
+### PUT /api/notifications/preferences
+
+Body đổi một phần, ít nhất một loại: `{ "profile": "bell" }`. Giá trị ngoài 3 kênh hoặc khóa lạ → 400 `VALIDATION_ERROR`. Bật `profile` khác `off` khi `ai_consent = false` → 409 `NOTIFICATION_AI_CONSENT_REQUIRED`. Trả cả bộ như GET. Link hủy trong mail gợi ý chuyển `filter`, `profile`, `interest` đang `instant` sang `bell`.
 
 ### PATCH /api/notifications/readAll
 
@@ -624,13 +642,17 @@ Người dùng lưu một bộ lọc; khi có học bổng **mới** khớp (k�
 
 ### POST /api/alerts
 
-Body `{ "filters": { "country": "Japan", "degree": "Master" } }` → 201 trả theo dõi vừa tạo.
+Body `{ "filters": { "country": "Japan", "degree": "Master" } }` → 201 trả theo dõi vừa tạo, kèm `replaced`: đã đủ giới hạn người dùng chọn (`profiles.alert_limit`: 1 / 3 / 5, mặc định 5; theo dõi đang tắt vẫn tính) thì theo dõi cũ nhất bị xóa để nhường chỗ, `replaced` là mảng `{ id, filters }` các theo dõi đã xóa; chưa đủ thì `[]`.
 
 | Status | `error` | Khi |
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | Không có tiêu chí hợp lệ |
 | 409 | `ALERT_ALREADY_EXISTS` | Đã theo dõi đúng bộ lọc này (khác thứ tự khóa vẫn là trùng), kể cả khi đã đủ 5 |
-| 409 | `ALERT_LIMIT_REACHED` | Đã có 5 theo dõi (theo dõi đang tắt vẫn tính) |
+| 409 | `ALERT_LIMIT_REACHED` | Hiếm: request khác chen vào đúng lúc thay theo dõi cũ nhất, DB (trigger migration 017) chặn quá 5 |
+
+### PUT /api/alerts/limit
+
+Body `{ "limit": 1 | 3 | 5 }` (số, không nhận chuỗi) → 200 `{ limit, removed }`. Lưu vào `profiles.alert_limit` (migration 032). Đang theo dõi nhiều hơn `limit` thì xóa ngay các theo dõi cũ nhất cho vừa, `removed` là mảng `{ id, filters }` đã xóa. `GET /api/profile` trả `alert_limit` để FE hiện "2/3".
 
 ### PATCH /api/alerts/:id
 
@@ -640,7 +662,7 @@ Body `{ "enabled": true | false }`. Bật lại dời mốc `enabled_at` tới h
 
 Xóa theo dõi; thông báo đã tạo còn trong chuông (chỉ mất `alert`).
 
-**Quy tắc báo:** mỗi học bổng báo 1 lần cho mỗi người (khớp nhiều theo dõi thì tính cho theo dõi tạo sớm nhất còn lượt); tối đa 10 thông báo mỗi theo dõi mỗi **tuần** (từ 0h thứ Hai giờ VN), phần dư bỏ; hết lượt theo dõi này thì báo theo theo dõi khác của người đó. Job chạy mỗi giờ (phút 40) và sau mỗi lượt kéo học bổng.
+**Quy tắc báo:** mỗi học bổng báo 1 lần cho mỗi người (khớp nhiều theo dõi thì tính cho theo dõi tạo sớm nhất); tối đa 10 thông báo mỗi người mỗi **tuần** (từ 0h thứ Hai giờ VN), phần dư bỏ. Job chạy 8:00 sáng Chủ nhật; kéo học bổng xong không báo ngay.
 
 ---
 
@@ -772,12 +794,13 @@ Get scholarship recommendations based on user profile (auth required).
 | POST | /api/v2/applications | ✅ Implemented (17/4/2026) | VÙNG 2: Tạo đơn mới (status='draft'). Bắt lỗi UNIQUE constraint ở Repository. |
 | PATCH | /api/v2/applications/:id | ✅ Implemented (17/4/2026) | VÙNG 2: Validate status enum + status transition. Auto-set applied_at khi draft→submitted. |
 | DELETE | /api/v2/applications/:id | ✅ Implemented (17/4/2026) | VÙNG 2: Chặn xóa đơn đã submitted/under_review. |
-| GET | /api/notifications | ✅ Implemented (10/11/2026) | Nhắc hạn 14/7/1 ngày + `new_match` (tối đa 20, ẩn sau 30 ngày) + meta.unread |
+| GET | /api/notifications | ✅ Implemented (10/11/2026) | Nhắc hạn 7 và 1 ngày + `new_match` (tối đa 20, ẩn sau 30 ngày) + meta.unread |
 | PATCH | /api/notifications/:id/read | ✅ Implemented (10/11/2026) | 404 nếu không phải của người dùng |
 | PATCH | /api/notifications/readAll | ✅ Implemented (10/11/2026) | — |
 | GET | /api/channels/user | ✅ Implemented (03/12/2026) | Vé nghe kênh realtime riêng tư (thay `/notifications/channel`) |
 | GET | /api/alerts | ✅ Implemented (12/2026) | Theo dõi của người dùng |
-| POST | /api/alerts | ✅ Implemented (12/2026) | Tối đa 5; 409 trùng / đủ giới hạn |
+| POST | /api/alerts | ✅ Implemented (12/2026) | Tối đa theo `alert_limit` (1/3/5), đủ thì xóa theo dõi cũ nhất; 409 trùng |
+| PUT | /api/alerts/limit | ✅ Implemented (12/2026) | Chọn 1 / 3 / 5; hạ thì xóa theo dõi cũ nhất |
 | PATCH | /api/alerts/:id | ✅ Implemented (12/2026) | Bật / tắt; 404 nếu không phải của người dùng |
 | DELETE | /api/alerts/:id | ✅ Implemented (12/2026) | Giữ thông báo đã tạo |
 | GET | /api/saved | Chưa implement | — |
@@ -786,3 +809,21 @@ Get scholarship recommendations based on user profile (auth required).
 | POST | /api/recommend | Chưa implement | — |
 | GET | /api/forYou | ✅ Implemented (22/12/2026) | 10 học bổng hợp nhất theo CV + click, cùng bộ lọc danh sách |
 | POST | /api/interactions/views | ✅ Implemented (22/12/2026) | Ghi lượt mở trang chi tiết |
+
+---
+
+## Admin server (`admin/be`, cổng 3001)
+
+Server riêng, cùng database. Cookie `adminAccessToken` / `adminRefreshToken` (httpOnly), token của web sinh viên không dùng được ở đây. Trừ `/api/auth/*` và `/api/health`, mọi route cần quyền admin: chưa đăng nhập → 401, mất quyền → 403. `/api/admin/*` ở `ScholarGo-api/` đã bỏ.
+
+| Route | Việc |
+|---|---|
+| `POST /api/auth/login`, `/refresh`, `/logout` · `GET /api/auth/me` | Phiên admin. Tài khoản không phải admin nhận đúng lỗi "Email hoặc mật khẩu không đúng" |
+| `GET /api/stats/summary`, `/charts` | 4 ô số · dữ liệu 5 biểu đồ |
+| `GET /api/users` (`role`, `status`, `search`) | Danh sách người dùng, kèm trạng thái khóa đăng nhập |
+| `PATCH /api/users/:id/role`, `/status` · `POST /api/users/:id/unlockLogin` | Đổi quyền, khóa / mở, mở khóa đăng nhập. Không tự sửa mình; không bỏ được admin cuối cùng |
+| `GET` / `POST /api/scholarships` · `GET` / `PATCH` / `DELETE /api/scholarships/:id` · `PATCH …/featured` | Quản lý học bổng; xóa là ẩn |
+| `GET /api/applications`, `/notifications`, `/ingestionRuns`, `/auditLogs` | Chỉ xem |
+| `GET /api/sessions` · `DELETE /api/sessions/:id` | Ai đang đăng nhập · đăng xuất từ xa |
+
+Danh sách nhận `page`, `limit` và trả `meta: { page, limit, total, totalPages }`. Mọi thao tác ghi thêm một dòng vào `admin_audit_logs` trong cùng transaction.

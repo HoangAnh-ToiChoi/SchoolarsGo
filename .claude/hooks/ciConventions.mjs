@@ -2,7 +2,7 @@
 // Cách dùng (ở gốc repo, cần lịch sử git đủ để tìm merge-base): node .claude/hooks/ciConventions.mjs <nhánh hoặc commit gốc>
 //   PR vào dev: origin/dev · push vào dev: commit trước lần push (github.event.before)
 import { changedFileProblems, readBackendTestSources, readFrontendSources, sourceFiles } from './lib/changeCheck.mjs';
-import { git, readWorking, REPO_ROOT } from './lib/hookIo.mjs';
+import { changedPaths, git, readAtCommit, readWorking, REPO_ROOT } from './lib/hookIo.mjs';
 
 const baseRef = process.argv[2];
 if (!baseRef) {
@@ -16,10 +16,9 @@ if (!mergeBase) {
   process.exit(2);
 }
 
-const changed = git(['diff', '--name-only', '--diff-filter=ACMR', mergeBase, 'HEAD']).split('\n').filter(Boolean);
-const files = sourceFiles(changed);
+const files = sourceFiles(changedPaths([mergeBase, 'HEAD']));
 
-const readBase = (relPath) => git(['show', `${mergeBase}:${relPath}`]);
+const readBase = (relPath) => readAtCommit(mergeBase, relPath);
 const testSources = readBackendTestSources(REPO_ROOT);
 const frontendSources = readFrontendSources(REPO_ROOT);
 const problems = changedFileProblems(files, { readBase, readHead: readWorking, testSources, frontendSources });

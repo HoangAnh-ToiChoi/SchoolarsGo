@@ -17,7 +17,7 @@ export function fileDecision(relPath, { existsAtHead }) {
     return { action: 'ask', reason: 'Sửa cấu hình lint/format: thường nên sửa code cho qua lint thay vì nới luật. Người dùng xác nhận?' };
   }
 
-  if (/^backend\/scripts\/migrations\/.+\.sql$/.test(relPath) && existsAtHead) {
+  if (/^ScholarGo-api\/scripts\/migrations\/.+\.sql$/.test(relPath) && existsAtHead) {
     return {
       action: 'ask',
       reason: 'Migration đã commit có thể đã chạy trên DB: thay đổi schema nên tạo file migration mới (số tiếp theo). Người dùng xác nhận sửa file cũ?',

@@ -57,7 +57,7 @@ Cái giá: mỗi request có đăng nhập tốn thêm 1 query tra theo khóa ch
 - **Lưu trong DB, không trong RAM:** migration `021_loginLockout.sql` thêm 4 cột vào `users`. pm2 restart không xóa trạng thái khóa; block "luôn" cũng cần bền.
 - **Không dùng thư viện:** `rate-limiter-flexible` chỉ lo phần "đếm rồi khóa N phút", còn mức 3 block hẳn và mở bằng đặt lại mật khẩu vẫn phải tự viết. Tự viết ít code hơn và dùng chung bảng `users`.
 - **Cập nhật nguyên tử:** `loginLock.model.js` tăng bộ đếm bằng một câu UPDATE, đổi mức khóa bằng so sánh mức cũ (`WHERE login_lock_level = $cũ`), nên nhiều request sai cùng lúc chỉ khóa một lần và không lọt đếm.
-- **Luật nằm ở `utils/loginLockout.js`** (hàm thuần, có test), hằng số ở `constants/auth.js` (`LOGIN_*`), nghiệp vụ ở `services/loginLock.service.js`.
+- **Luật nằm ở `utils/auth/loginLockout.js`** (hàm thuần, có test), hằng số ở `constants/auth.js` (`LOGIN_*`), nghiệp vụ ở `services/auth/loginLock.service.js`.
 - **Bỏ hai bộ đếm RAM cũ** (`loginLimiter` 5 lần / IP + email, và `loginEmailLimiter` dự kiến ở bản plan trước): bộ 5 lần chặn người dùng sớm hơn ngưỡng 10 của luật mới. Còn `loginIpLimiter` (50 lần / 15 phút / IP) chống dò nhiều email từ một IP.
 - **Email không tồn tại** không có dòng để đếm, luôn báo sai chung.
 - **Đánh đổi có chủ ý:** ai cũng gõ sai được để khóa email của người khác. Lối thoát cho chủ thật là Quên mật khẩu (link gửi về email nên chỉ chủ mở được), hoặc admin bấm nút chìa khóa ở trang Quản lý người dùng (`POST /admin/users/:id/unlockLogin`).
@@ -66,40 +66,40 @@ Cái giá: mỗi request có đăng nhập tốn thêm 1 query tra theo khóa ch
 ## Cấu trúc thư mục
 
 ```
-backend/src/
+ScholarGo-api/src/
   middlewares/auth.js               ✎ auth, optionalAuth thành async, chỉ gọi sessionService.authenticate(token)
                                        bỏ try/catch/next; optionalAuth: token hỏng hoặc phiên chết thì coi như khách
-  services/session.service.js       ✎ + authenticate(token) → { id, sid, role }
+  services/auth/session.service.js       ✎ + authenticate(token) → { id, sid, role }
                                        + requireActive(sessionId)   (nếu PR 1 chưa làm)
                                        + endOthers(userId, currentSessionId)
                                        #deviceName bỏ ternary lồng; số ma thuật chuyển sang constants
-  models/session.model.js           ✎ + findActiveWithUser(sessionId)   (nếu PR 1 chưa làm)
+  models/auth/session.model.js           ✎ + findActiveWithUser(sessionId)   (nếu PR 1 chưa làm)
                                        + revokeOthersForUser(userId, sessionId, reason)
                                        findById bỏ SELECT *, rotate bỏ RETURNING *
-  services/token.service.js         ✎ aud cho access / refresh   (nếu PR 1 chưa làm)
-  services/auth.service.js          ✎ + changePassword(userId, sessionId, currentPassword, newPassword)
+  services/auth/token.service.js         ✎ aud cho access / refresh   (nếu PR 1 chưa làm)
+  services/auth/auth.service.js          ✎ + changePassword(userId, sessionId, currentPassword, newPassword)
                                        sha256 → tokenService.hashToken; resetPassword kiểm is_active
-  controllers/auth.controller.js    ✎ + changePassword
+  controllers/auth/auth.controller.js    ✎ + changePassword
   routes/auth.routes.js             ✎ + PATCH /auth/password (auth, changePasswordLimiter, validate)
-  validations/auth.validation.js    ✎ mật khẩu tối thiểu 8 ký tự; + changePasswordSchema
+  validations/auth/auth.validation.js    ✎ mật khẩu tối thiểu 8 ký tự; + changePasswordSchema
   middlewares/rateLimiter.js        ✎ + changePasswordLimiter; bỏ loginLimiter (thay bằng khóa tăng dần trong DB)
-  services/loginLock.service.js     ★ khóa đăng nhập tăng dần (mục "Khóa đăng nhập tăng dần")
-  models/loginLock.model.js         ★ đếm / đổi mức khóa nguyên tử trên bảng users
-  utils/loginLockout.js             ★ hàm thuần: ngưỡng, thời gian khóa gấp đôi, giây còn lại
+  services/auth/loginLock.service.js     ★ khóa đăng nhập tăng dần (mục "Khóa đăng nhập tăng dần")
+  models/auth/loginLock.model.js         ★ đếm / đổi mức khóa nguyên tử trên bảng users
+  utils/auth/loginLockout.js             ★ hàm thuần: ngưỡng, thời gian khóa gấp đôi, giây còn lại
   scripts/migrations/021_loginLockout.sql ★ 4 cột khóa đăng nhập ở users
   constants/auth.js                 ★ SESSION_TTL_MS, REFRESH_RACE_WINDOW_MS, MAX_ACTIVE_SESSIONS,
                                        RESET_TOKEN_TTL_MS, PASSWORD_MIN_LENGTH
   constants/errors.js               ✎ + WRONG_CURRENT_PASSWORD
-  controllers/authCookie.controller.js ✎ dùng SESSION_TTL_MS thay 7 * 86400000
+  controllers/auth/authCookie.controller.js ✎ dùng SESSION_TTL_MS thay 7 * 86400000
   docs/swagger/auth.paths.js        ✎ + PATCH /auth/password
-backend/tests/contracts/
+ScholarGo-api/tests/contracts/
   session.service.contract.test.js  ✎ authenticate: phiên sống / bị thu hồi / user bị khóa / role vừa đổi / token hỏng
   auth.service.contract.test.js     ✎ changePassword: đúng / sai mật khẩu cũ / không thấy user
 
-frontend/src/
+ScholarGo-ui/src/
   pages/profile/components/changePasswordForm/   ★ form đổi mật khẩu (index.jsx)
   pages/profile/hooks/useChangePassword.js       ★ mutation + toast, đăng ký trong hooks/index.js
-  services/auth.service.js          ✎ + changePassword
+  services/auth/auth.service.js          ✎ + changePassword
   utils/apiClient.js                (kiểm) nhận SESSION_REVOKED / ACCOUNT_LOCKED thì đăng xuất hẳn, không refresh lặp
   pages/register, pages/resetPassword (sửa câu chữ + kiểm phía FE) tối thiểu 8 ký tự
 ```

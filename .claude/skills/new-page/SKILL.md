@@ -6,10 +6,10 @@ argument-hint: "<tênTrang> — mô tả"
 
 # Trang mới — ScholarsGo
 
-Đọc `frontend/CLAUDE.md` (mục 5) và `docs/frontendRules/frontendRules.md` (R1–R11) trước. Mẫu tham chiếu: `frontend/src/pages/deadlines/` (khung thư mục), `pages/saved/index.jsx` (4 trạng thái), `frontend/tests/pages/scholarshipDetail/helpers/*.test.js` (test hàm thuần), `hooks/useNotifications.js`, `services/saved.service.js`, `utils/routes.js`, `pageLoaders.js`, `App.jsx`.
+Đọc `ScholarGo-ui/CLAUDE.md` (mục 5) và `docs/frontendRules/frontendRules.md` (R1–R11) trước. Mẫu tham chiếu: `ScholarGo-ui/src/pages/deadlines/` (khung thư mục), `pages/saved/index.jsx` (4 trạng thái), `ScholarGo-ui/tests/pages/scholarshipDetail/helpers/*.test.js` (test hàm thuần), `hooks/useNotifications.js`, `services/saved.service.js`, `utils/routes.js`, `pageLoaders.js`, `App.jsx`.
 
 ## 0. Làm rõ
-- URL (camelCase, vd. `/forgotPassword`), cần đăng nhập (`guard(...)`)? userLayout hay adminLayout? Có trong menu sidebar?
+- URL (camelCase, vd. `/forgotPassword`), cần đăng nhập (`guard(...)`)? Trang quản trị thì làm ở `admin/fe`. Có trong menu sidebar?
 - API đã có chưa? Chưa → `/new-endpoint` trước (hoặc dữ liệu minh họa cho `build:pages` trong `utils/demo/`).
 
 ## 1. Khung thư mục (R10 — tạo thư mục chỉ khi có thứ bỏ vào)
@@ -19,7 +19,7 @@ pages/<trang>/
   index.jsx                 export default function TenPage() — chỉ ghép component + hook
   components/<tên>/index.jsx
   hooks/      index.js + useXxx.js          một hook một file (gọi API, điều hướng, toast)
-  helpers/    index.js + tenHam.js                    một hàm thuần một file, có test (R9) ở frontend/tests/pages/<trang>/helpers/tenHam.test.js
+  helpers/    index.js + tenHam.js                    một hàm thuần một file, có test (R9) ở ScholarGo-ui/tests/pages/<trang>/helpers/tenHam.test.js
   constants/  index.js + tenNhom.js         nhãn, số ma thuật (R3)
 ```
 - `index.js` chỉ re-export; nơi dùng import qua thư mục (`~/pages/<trang>/helpers`). Trong cùng thư mục dùng `./tenFile`; `helpers/` được import `'../constants'`.
