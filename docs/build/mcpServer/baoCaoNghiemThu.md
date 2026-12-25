@@ -74,22 +74,22 @@ Ngày 26/12/2026 · nhánh `feat/mcpServer`, gốc `595dfdcb`, chưa push, chưa
 
 ## 3. Cách nối vào Claude
 
-Chi tiết ở `chatbot/README.md`, mục "MCP server". Trên máy này:
+Chi tiết ở `chatbot/README.md`, mục "MCP server". Thay `/duong/dan/…` bằng đường dẫn trên máy:
 
 ```bash
 # Claude Code
-claude mcp add scholarsgo -- uv run --directory /Users/hosynguyen/sgMcp/chatbot --env-file .env.mcp python -m chatbot.cli mcp
+claude mcp add scholarsgo -- uv run --directory /duong/dan/chatbot --env-file .env.mcp python -m chatbot.cli mcp
 
 # Dịch vụ xếp hạng cho công cụ gợi ý (để chạy ở một cửa sổ riêng)
-cd /Users/hosynguyen/sgMcp/ai && uv run --no-sync --env-file ../chatbot/.env.mcp uvicorn app.main:create_app_from_env --factory --host 127.0.0.1 --port 8001
+cd /duong/dan/ai && uv run --no-sync --env-file ../chatbot/.env.mcp uvicorn app.main:create_app_from_env --factory --host 127.0.0.1 --port 8001
 ```
 
 Claude Desktop: Settings → Developer → Edit Config, thêm khối dưới rồi mở lại app.
 
 ```json
 { "mcpServers": { "scholarsgo": {
-  "command": "/Users/hosynguyen/.local/bin/uv",
-  "args": ["run", "--directory", "/Users/hosynguyen/sgMcp/chatbot", "--env-file", ".env.mcp", "python", "-m", "chatbot.cli", "mcp"]
+  "command": "/duong/dan/uv",
+  "args": ["run", "--directory", "/duong/dan/chatbot", "--env-file", ".env.mcp", "python", "-m", "chatbot.cli", "mcp"]
 } } }
 ```
 

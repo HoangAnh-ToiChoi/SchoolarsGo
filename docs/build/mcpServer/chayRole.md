@@ -5,7 +5,7 @@ Chủ dự án chạy một lần, trong **cùng một cửa sổ terminal**, th
 ## 1. Bật Docker Desktop, rồi bật Postgres của chatbot
 
 ```bash
-cd /Users/hosynguyen/sgMcp/chatbot
+cd /duong/dan/chatbot
 docker start scholarsgochatbot-postgres-1
 docker exec scholarsgochatbot-postgres-1 sh -c 'until pg_isready -q -U chatbot -d chatbot; do sleep 1; done; echo san sang'
 ```
