@@ -94,5 +94,5 @@ Ghi kết quả pass / fail / not_tested kèm bằng chứng (lệnh, kết qu�
 | AC-19 | `lsof -nP -iTCP:8010 -iTCP:8001 -sTCP:LISTEN`: chỉ `127.0.0.1`. Qua URL tunnel: `/`, `/health`, `/v1/rank`, `/docs` đều 404. Lệnh `cloudflared` chỉ có một `--url`, trỏ cổng 8010. Tắt tunnel, URL không còn trả lời |
 | AC-21 | Vượt 120 lượt / phút, đợi 60 giây, gọi lại phải được (test không đợi) |
 | AC-23 | Sau khi thử qua tunnel, tìm giá trị đánh dấu trong log của MCP, `ai/` và `cloudflared` |
-| AC-25 | Chạy lệnh kiểm tra ở cả hai thư mục. `git diff --stat 595dfdcb` chỉ có `chatbot/`, `ai/`, `docs/build/mcpServer/`. `git diff <commit của Tester> -- chatbot/tests/acceptance ai/tests/acceptance` trống |
+| AC-25 | Chạy lệnh kiểm tra ở cả hai thư mục. Phạm vi thay đổi chỉ xét trên nhánh `feat/mcpServer`: `git diff --stat 595dfdcb c79841b9` chỉ có `chatbot/`, `ai/`, `docs/build/mcpServer/` (sau khi gộp với việc khác thì không xét). `git diff <mốc gần nhất của Tester> -- chatbot/tests/acceptance ai/tests/acceptance` trống |
 | AC-26 | Làm theo README từ đầu với Claude Desktop, Claude Code và URL; đọc phần dữ liệu đi qua Claude và Cloudflare |
