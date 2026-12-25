@@ -221,3 +221,130 @@ def test_deadline_today_is_still_open():
     yesterday = (TODAY - timedelta(days=1)).isoformat()
     closed = card(row("a", deadlines=[milestone(yesterday)]))
     assert (closed["state"], closed["deadline"]) == ("closed", yesterday)
+
+
+HSP = "DAAD Helmut-Schmidt-Programme"
+FAMILIES = {
+    "passau": f"{HSP} (Đại học Passau)",
+    "erfurt": f"{HSP} – MPP, Willy Brandt School, Đại học Erfurt",
+    "hbrs": f"{HSP} – Thạc sĩ Social Protection, H-BRS",
+    "kaist": "KAIST Scholarship (sau đại học)",
+    "kps": "KAIST KPS (tiến sĩ và thạc sĩ–tiến sĩ tích hợp)",
+    "si": "Swedish Institute Scholarships 2027-2028",
+    "women": "Swedish Institute Pioneering Women in STEM Scholarship 2027-2028",
+    "chevening": "Chevening (Chính phủ Anh)",
+    "italy": "Học bổng Chính phủ Ý (MAECI)",
+    "india": "Học bổng ICCR (Chính phủ Ấn Độ)",
+    "treaty": "Học bổng Hiệp định đi Trung Quốc 2027 (Bộ GD&ĐT)",
+    "rmit": "RMIT Top-up Scholarship – Đề án 89 (tiến sĩ)",
+    "full": "KAIST – hỗ trợ toàn phần cho sinh viên quốc tế bậc đại học",
+    "uts": "UTS – Đề án 89 (tiến sĩ)",
+    "sghMaster": "Học bổng SGH Foundation cho du học sinh Đông Nam Á, bậc thạc sĩ",
+    "sghBachelor": "Học bổng SGH Foundation cho du học sinh Đông Nam Á, bậc đại học",
+    "globe": "Erasmus Mundus GLOBE: Global Change Ecology",
+    "globed": "Erasmus Mundus GLOBED: Education Policies",
+}
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        # Phần trong ngoặc và năm là chỗ phân biệt các bản cùng tên
+        (HSP, {"passau", "erfurt", "hbrs"}),
+        (f"{HSP} Passau", {"passau"}),
+        (f"{HSP} Leipzig", set()),
+        ("KAIST Scholarship", {"kaist", "kps", "full"}),
+        ("Swedish Institute Scholarships", {"si", "women"}),
+        ("UK Government Chevening Scholarship", {"chevening"}),
+        ("Erasmus Mundus GLOBE", {"globe"}),
+        ("SGH Foundation", {"sghMaster", "sghBachelor"}),
+        ("SGH Foundation bậc thạc sĩ", {"sghMaster"}),
+        # Tên tiếng Việt
+        ("Đề án 89", {"rmit", "uts"}),
+        ("de an 89", {"rmit", "uts"}),
+        ("Đề án 89 scholarship", {"rmit", "uts"}),
+        ("Chính phủ Ý", {"italy"}),
+        ("học bổng chính phủ Ấn Độ", {"india"}),
+        ("Chính phủ Anh", {"chevening"}),
+        ("Học bổng Hiệp định", {"treaty"}),
+        ("Hiệp định Trung Quốc", {"treaty"}),
+        # Có chữ không nằm trong tiêu đề nào thì là học bổng khác
+        ("Chính phủ Nhật", set()),
+        ("Chính phủ Trung Quốc", set()),
+        ("Đề án 322", set()),
+        # Chỉ có tên nước thì không phải là tên học bổng
+        ("Trung Quốc", set()),
+        # Chữ chỉ bậc học, đối tượng, mức hỗ trợ cũng không phải là tên
+        ("học bổng toàn phần", set()),
+        ("tiến sĩ", set()),
+        ("học bổng sau đại học", set()),
+    ],
+)
+def test_names_shared_by_a_family(name, expected):
+    assert set(find_by_name(name, FAMILIES)) == expected
+
+
+def test_full_title_gives_exactly_one():
+    for key, title in FAMILIES.items():
+        assert find_by_name(title, FAMILIES) == [key]
+
+
+def test_cut_candidates_say_how_many_and_put_open_first():
+    closed = [row(f"c{n}", title=f"DAAD Lorem {n}", deadlines=[milestone("2026-01-01")]) for n in range(6)]
+    still_open = [
+        row(f"o{n}", title=f"DAAD Ipsum {n}", deadlines=[milestone("2027-03-01")]) for n in range(2)
+    ]
+    found = get_scholarship(FakeStore(*closed, *still_open), None, "DAAD", None, TODAY)
+    assert [item["state"] for item in found["candidates"]] == ["open"] * 2 + ["closed"] * 3
+    notes = " ".join(found["notes"])
+    assert "8 học bổng" in notes and "searchScholarships" in notes
+    few = get_scholarship(FakeStore(*still_open), None, "DAAD", None, TODAY)
+    assert "searchScholarships" not in " ".join(few["notes"])
+
+
+@pytest.mark.parametrize(
+    ("asked", "country"),
+    [
+        ("Anh Quốc", "United Kingdom"),
+        ("Vương quốc Liên hiệp Anh và Bắc Ireland", "United Kingdom"),
+        ("CHLB Đức", "Germany"),
+        ("Cộng hòa Liên bang Đức", "Germany"),
+        ("Sing", "Singapore"),
+        ("Xin-ga-po", "Singapore"),
+        ("Hung-ga-ri", "Hungary"),
+        ("Ai Len", "Ireland"),
+        ("Thụy Sỹ", "Switzerland"),
+        ("Hợp chủng quốc Hoa Kỳ", "United States"),
+        ("Ca-na-đa", "Canada"),
+        ("Nga", "Russia"),
+        ("Republic of Korea", "South Korea"),
+        ("The Netherlands", "Netherlands"),
+    ],
+)
+def test_more_vietnamese_country_names(asked, country):
+    assert read_place(asked).match(country) == "exact"
+
+
+@pytest.mark.parametrize("asked", ["Atlantis", "Germany, France", "Đức và Pháp", "zxqv"])
+def test_unknown_country_is_not_zero_scholarships(asked):
+    found = search(row("a"), row("b", country="International"), place=read_place(asked))
+    # total = 0 dễ bị đọc thành "không có học bổng ở nước này"
+    assert (found["total"], found["items"]) == (None, [])
+    assert "Không nhận ra tên nước" in found["notes"][0] and "tiếng Anh" in found["notes"][0]
+
+
+@pytest.mark.parametrize("asked", ["Kenya", "Ai Cập", "Brazil", "Iceland"])
+def test_real_country_without_data_still_answers(asked):
+    found = search(row("a"), row("b", country="International"), place=read_place(asked))
+    assert found["total"] == 1 and "0 bản ghi đúng nước" in " ".join(found["notes"])
+
+
+def test_country_only_in_the_data_is_known():
+    assert search(row("a", country="Wakanda"), place=read_place("wakanda"))["total"] == 1
+
+
+def test_age_note_points_to_web_text():
+    profile = {"gpa": 3.0, "certificates": [], "target_degree": "Master"}
+    notes = " ".join(get_scholarship(FakeStore(row("a")), "a", None, profile, TODAY)["notes"])
+    assert "Dữ liệu chưa có" not in notes
+    assert "webText" in notes and "quốc tịch" in notes and "tuổi" in notes

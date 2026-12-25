@@ -13,11 +13,12 @@ from chatbot.mcp.eligibility import (
     evaluate,
 )
 from chatbot.mcp.find_name import find_by_name
-from chatbot.mcp.search import degrees_of
+from chatbot.mcp.search import OPEN_STATES, degrees_of
 from chatbot.mcp.store import PROSE_COLUMNS, Store
 from chatbot.mcp.web_text import facts_text, prose, trusted_by
 from chatbot.retrieval.deadlines import MAX_ENTRIES, entry_text
 
+MAX_CANDIDATES = 5
 LABELS = {PASS: "đạt", FAIL: "thiếu", UNKNOWN: "chưa rõ"}
 NOT_FOUND = (
     "Không tìm thấy học bổng này trong dữ liệu ScholarsGo. Đừng đoán thông tin: kiểm lại tên, hoặc dùng "
@@ -25,8 +26,8 @@ NOT_FOUND = (
 )
 CHOOSE = "Tên này khớp nhiều học bổng. Hỏi lại người dùng muốn bản nào rồi gọi lại bằng id."
 WHY_UNKNOWN = (
-    "Dữ liệu chưa có yêu cầu về quốc tịch và tuổi nên hai mục này luôn là chưa rõ, và overall không bao giờ "
-    "là đủ điều kiện. Kiểm hai mục này ở sourceUrl trước khi kết luận."
+    "Công cụ chưa tự xét được quốc tịch và tuổi nên hai mục này luôn là chưa rõ, và overall không bao giờ là "
+    "đủ điều kiện. Xem yêu cầu về hai mục này trong webText và ở sourceUrl trước khi kết luận."
 )
 
 
@@ -69,6 +70,18 @@ def _detail(store: Store, scholarship_id: str, profile: dict | None, today: date
     return result
 
 
+def _choices(items: list[Scholarship], today: date) -> dict:
+    """Bản còn mở đứng trước, trong mỗi nhóm giữ thứ tự gần tên nhất."""
+    shown = sorted(items, key=lambda item: item.facts.state not in OPEN_STATES)[:MAX_CANDIDATES]
+    notes = [CHOOSE]
+    if len(items) > len(shown):
+        notes.append(
+            f"Có {len(items)} học bổng khớp tên này, mới hiện {len(shown)} bản, bản còn mở đứng trước. Gọi "
+            "lại với tên đầy đủ hơn, hoặc dùng searchScholarships để lọc theo nước và bậc học."
+        )
+    return {"candidates": [to_card(item, today) for item in shown], "notes": notes}
+
+
 def get_scholarship(
     store: Store, scholarship_id: str | None, name: str | None, profile: dict | None, today: date
 ) -> dict:
@@ -80,6 +93,6 @@ def get_scholarship(
         }
         ids = find_by_name(name, {key: item.record["title"] for key, item in items.items()})
         if len(ids) > 1:
-            return {"candidates": [to_card(items[key], today) for key in ids], "notes": [CHOOSE]}
+            return _choices([items[key] for key in ids], today)
         scholarship_id = ids[0] if ids else ""
     return _detail(store, scholarship_id.lower(), profile, today) or {"notes": [NOT_FOUND]}
