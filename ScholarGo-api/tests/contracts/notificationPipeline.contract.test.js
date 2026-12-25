@@ -198,7 +198,7 @@ test('mail Chủ nhật: mức 1 và mức 2 gộp MỘT mail, chia hai nhóm, c
 
   const [mailOut] = queued;
   assert.equal(mailOut.kind, 'new_match');
-  assert.equal(mailOut.subject, 'Tuần này có 2 học bổng mới hợp với bạn');
+  assert.equal(mailOut.subject, 'Học bổng mới');
   assert.match(mailOut.body_text, /Khớp bộ lọc bạn theo dõi[\s\S]*Japan[\s\S]*Hợp với hồ sơ của bạn[\s\S]*Đúng ngành/);
   assert.match(mailOut.html, /&lt;b&gt;HB a/);
   assert.match(mailOut.headers['List-Unsubscribe'], /\/api\/notifications\/unsubscribe\?token=/);
@@ -209,7 +209,7 @@ test('mail Chủ nhật: mức 1 và mức 2 gộp MỘT mail, chia hai nhóm, c
 test('mail nhắc hạn: ghi số ngày còn lại thật (không phải mốc), không có link hủy', async () => {
   setupQueue();
   await mailService.queue('deadline', [mailRow('a', { type: 'deadline', milestone: 7, deadline_day: '2026-12-20' })], NOW);
-  assert.equal(queued[0].subject, 'Còn 5 ngày để nộp học bổng của bạn (hạn 20/12)');
+  assert.equal(queued[0].subject, 'Học bổng sắp tới hạn');
   assert.match(queued[0].body_text, /Còn 5 ngày tới hạn/);
   assert.equal(queued[0].headers, null);
   assert.doesNotMatch(queued[0].body_text, /unsubscribe/);
@@ -217,6 +217,18 @@ test('mail nhắc hạn: ghi số ngày còn lại thật (không phải mốc),
 
   await mailService.queue('deadline', [mailRow('b', { type: 'deadline', milestone: 7, deadline_day: '2026-12-20' })], NOW, { sendAt: new Date('2026-12-15T08:00:00+07:00') });
   assert.equal(queued[1].next_attempt_at, '2026-12-15T01:00:00.000Z', 'job 2:00 hẹn mail tới 8:00 giờ VN');
+});
+
+test('mail thử: có nhãn [Test], gửi cả khi kênh đang tắt, không đánh dấu thông báo nào', async () => {
+  stored = { user_id: U1, filter: 'off' };
+  setupQueue();
+  assert.equal(await mailService.queueSample('new_match', U1, [scholarship('a'), scholarship('b')], NOW), 1);
+  assert.equal(queued[0].subject, '[Test] Học bổng mới');
+  assert.match(queued[0].body_text, /HB a[\s\S]*HB b/);
+  assert.deepEqual(mailedIds, []);
+
+  await mailService.queue('deadline', [mailRow('c', { type: 'deadline', milestone: 1, deadline_day: '2026-12-20' })], NOW, { isTest: true });
+  assert.equal(queued[1].subject, '[Test] Học bổng sắp tới hạn');
 });
 
 test('kênh "chỉ chuông" thì không xếp mail và không đánh dấu đã gửi', async () => {
@@ -279,7 +291,7 @@ test('mời quay lại: hay xem học bổng Nhật thì gợi ý học bổng N
   assert.ok(inserted.every((row) => row.match_score >= COMEBACK_MIN_SCORE && row.match_reasons.length === 1));
   assert.equal(queued[0].kind, 'comeback');
   assert.match(queued[0].headers['List-Unsubscribe'], /unsubscribe/);
-  assert.equal(queued[0].subject, '3 học bổng có thể bạn quan tâm');
+  assert.equal(queued[0].subject, 'Học bổng bạn có thể quan tâm');
   assert.doesNotMatch(queued[0].body_text, /Vì bạn/);
 });
 

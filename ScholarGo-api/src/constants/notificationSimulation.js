@@ -7,6 +7,8 @@ const SIMULATION_DAYS_BEFORE_DEADLINE = 1;
 // Mời quay lại: không học bổng nào đạt COMEBACK_MIN_SCORE thì mô phỏng lấy các học bổng điểm cao nhất từ mức này trở lên,
 // để bấm là thấy mail. Job thật vẫn theo COMEBACK_MIN_SCORE
 const SIMULATION_COMEBACK_MIN_SCORE = 0.05;
+// Luồng thật không ra mail nào thì bốc ngẫu nhiên bấy nhiêu học bổng đang mở để gửi mail thử
+const SIMULATION_SAMPLE_SIZE = 5;
 // Các nút ở trang admin, cũng là đường dẫn /api/jobs/<job> (phải trùng ADMIN_JOB ở admin/be/src/constants/job.js)
 const SIMULATION_JOB = Object.freeze({
   SUNDAY: 'simulateSunday',
@@ -30,5 +32,6 @@ const SIMULATION_SKIP = Object.freeze({
 });
 
 export {
-  SIMULATION_CANDIDATE_LIMIT, SIMULATION_DAYS_BEFORE_DEADLINE, SIMULATION_COMEBACK_MIN_SCORE, SIMULATION_JOB, SIMULATION_SKIP,
+  SIMULATION_CANDIDATE_LIMIT, SIMULATION_DAYS_BEFORE_DEADLINE, SIMULATION_COMEBACK_MIN_SCORE, SIMULATION_SAMPLE_SIZE,
+  SIMULATION_JOB, SIMULATION_SKIP,
 };

@@ -83,19 +83,7 @@ class NotificationModel {
     if (error) throw error;
   }
 
-  /** Thông báo đã có của một người cho các học bổng này, đủ cột để dựng lại mail (mô phỏng gửi lại). */
-  async findMailRows(userId, type, scholarshipIds) {
-    const { data, error } = await getSupabase()
-      .from('notifications')
-      .select(MAIL_ROW_COLUMNS)
-      .eq('user_id', userId)
-      .eq('type', type)
-      .in('scholarship_id', scholarshipIds);
-    if (error) throw error;
-    return data || [];
-  }
-
-  /** Nhắc hạn đã có mail ở một mốc của một người, đủ cột để dựng lại mail (mô phỏng bỏ qua hoặc gửi lại các dòng này). */
+  /** Nhắc hạn đã có mail ở một mốc của một người, mô phỏng bỏ qua các dòng này. */
   async findMailedDeadlines(userId, milestone) {
     const { data, error } = await getSupabase()
       .from('notifications')

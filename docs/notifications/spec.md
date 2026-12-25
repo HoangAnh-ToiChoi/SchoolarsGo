@@ -93,7 +93,8 @@ Migration 034 chuyển kênh `digest` cũ thành `instant`, đổi `digest_sent_
 
 ## 6. Mail: `MailService`
 
-- `queue(kind, rows, now, { sendAt, resendKey })`: giữ dòng có kênh `instant`, gộp theo người thành một mail, ghi `email_outbox` với `dedupe_key`, đặt `mailed_at`. Có `sendAt` thì ghi vào `next_attempt_at`, worker tới giờ đó mới lấy ra gửi.
+- Tiêu đề cố định theo `kind` (`MAIL_SUBJECT`): `new_match` "Học bổng mới" · `deadline` "Học bổng sắp tới hạn" · `comeback` "Học bổng bạn có thể quan tâm".
+- `queue(kind, rows, now, { sendAt, isTest })`: giữ dòng có kênh `instant`, gộp theo người thành một mail, ghi `email_outbox` với `dedupe_key`, đặt `mailed_at`. Có `sendAt` thì ghi vào `next_attempt_at`, worker tới giờ đó mới lấy ra gửi.
 - `sendQueued()`: RPC `claim_email_outbox` lấy mail đến hạn (`FOR UPDATE SKIP LOCKED`), gửi, lỗi thì hẹn lại. Chưa cấu hình mail thì giữ nguyên hàng đợi và trả `skipped: 'mail_off'`.
 - Mail `new_match` và `comeback` có link hủy `/api/notifications/unsubscribe` cùng header `List-Unsubscribe`. Link trong mail cũ (`/api/digest/unsubscribe`) vẫn chạy. Hủy = chuyển `filter`, `profile`, `interest` từ `instant` sang `bell`. Mail `deadline` không có link hủy.
 
@@ -110,7 +111,8 @@ Job gọi từ admin, `POST /api/jobs/<job>`, khóa `x-job-key`, body `{ userId 
 | `simulateComeback` | `comebackService.runForUser()`; không học bổng nào đạt 0.6 thì vẫn lấy 3 cái điểm cao nhất (`SIMULATION_COMEBACK_MIN_SCORE`) | `created, mailed, belowMinScore, skipped` |
 | `flushOutbox` | `sendQueued()` cho **mọi** mail đang chờ | `claimed, sent, retried, failed, skipped` |
 
-- Hết cái mới (đã báo mọi học bổng khớp bộ lọc, hoặc đã nhắc mọi hạn): `simulateSunday` và `simulateDeadline` gửi lại mail của học bổng đã báo, trả thêm `resent`; không ghi thông báo mới.
+- Mỗi mô phỏng ra đúng một mail, tiêu đề có nhãn `[Test]`. Luồng thật không ra mail (kể cả vì kênh tắt / chỉ chuông) thì `mailService.queueSample()` gửi 5 học bổng đang mở bốc ngẫu nhiên (`SIMULATION_SAMPLE_SIZE`), trả thêm `sampled`; không ghi thông báo.
+- `all` (admin/be) chạy lần lượt cả ba; bước nào lỗi thì trả `skipped: 'failed'`, hai bước còn lại vẫn chạy.
 - Ba mô phỏng chỉ ghi cho `userId`, không đánh dấu `alerts_checked_at`, và xếp mail vào hàng đợi rồi gọi `mailService.sendSoon()` gửi nền ngay, không chờ lượt mỗi phút.
 - `skipped`: `channel_off` · `no_alert` · `no_consent` · `ai_off` · `ai_error` · `budget` · `no_match` · `no_new` · `no_saved` · `already` · `few_points` · `mail_off`. Câu hiển thị ở `admin/fe/src/pages/notifications/constants`.
 - Mô phỏng nhắc hạn ghi thật mốc 1 ngày của học bổng đó, nên admin sẽ không được nhắc lại mốc này khi tới hạn thật.

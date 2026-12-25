@@ -12,7 +12,6 @@ const alertModelRef = mockService(srcUrl('models/alert/alert.model.js'));
 const mailRef = mockService(srcUrl('services/notification/mail.service.js'));
 const reminderRef = mockService(srcUrl('services/notification/deadlineReminder.service.js'));
 const newScholarshipRef = mockService(srcUrl('services/notification/newScholarship.service.js'));
-const filterMatchRef = mockService(srcUrl('services/notification/filterMatch.service.js'));
 const comebackRef = mockService(srcUrl('services/notification/comeback.service.js'));
 const preferenceRef = mockService(srcUrl('services/notification/preference.service.js'));
 const rankClientRef = mockService(srcUrl('services/recommend/rankClient.js'));
@@ -32,10 +31,9 @@ beforeEach(() => {
   preferences = { deadline: 'instant', filter: 'instant', profile: 'instant', interest: 'instant', ai_consent: true };
   notified = { filter: 1, profile: 1, mailed: 1, cut: 0, aiFailed: false };
   preferenceRef.current = { getForUser: async () => preferences };
-  filterMatchRef.current = { find: async () => [] };
   alertModelRef.current = { findEnabled: async () => alerts };
   rankClientRef.current = { isEnabled: () => true };
-  mailRef.current = { sendQueued: async () => { throw new Error('mô phỏng không được gửi hàng đợi của người khác'); } };
+  mailRef.current = { queueSample: async () => 0, sendQueued: async () => { throw new Error('mô phỏng không được gửi hàng đợi của người khác'); } };
   newScholarshipRef.current = {
     async notify(scholarships, now, options) {
       calls.push({ ids: scholarships.map((s) => s.id), options });
@@ -49,7 +47,7 @@ beforeEach(() => {
     },
   };
   // Không có markChecked: gọi tới là test hỏng
-  matchModelRef.current = { findOpen: async () => [{ id: 's0' }, { id: 's1' }] };
+  matchModelRef.current = { findOpen: async () => [{ id: 's0' }, { id: 's1' }], findMailScholarships: async () => [] };
   notificationModelRef.current = { findNotifiedScholarshipIds: async () => ['s0'] };
 });
 
@@ -65,25 +63,24 @@ test('Chủ nhật: chỉ đưa học bổng chưa từng báo cho người này
 
 test('Chủ nhật: đã báo hết học bổng đang mở thì báo rỗng, không chạy luồng', async () => {
   matchModelRef.current.findOpen = async () => [{ id: 's0' }];
-  assert.deepEqual(await simulationService.sunday(U1, NOW), { candidates: 0, skipped: 'no_new' });
+  assert.deepEqual(await simulationService.sunday(U1, NOW), { candidates: 0, mailed: 0, skipped: 'no_new' });
   assert.equal(calls.length, 0);
 });
 
-test('hết cái mới: gửi lại mail của học bổng đã báo (khóa chống trùng khác), không ghi thêm thông báo', async () => {
-  const queued = [];
-  mailRef.current = { queue: async (kind, rows, now, options) => { queued.push({ kind, rows, options }); return 1; } };
-  matchModelRef.current.findOpen = async () => [{ id: 's0' }];
-  filterMatchRef.current = { find: async () => [{ scholarship_id: 's0', alert_filters: { country: 'Germany' } }] };
-  notificationModelRef.current.findMailRows = async () => [{ id: 'n0', scholarship_id: 's0', match_level: 3, alert_filters: null }];
-  assert.deepEqual(await simulationService.sunday(U1, NOW), { candidates: 0, mailed: 1, resent: 1, skipped: null });
-  assert.deepEqual([queued[0].rows[0].match_level, queued[0].rows[0].alert_filters], [1, { country: 'Germany' }]);
+test('không có gì để báo: cả ba nút đều gửi một mail thử với 5 học bổng khác nhau, vẫn trả lý do', async () => {
+  const samples = [];
+  mailRef.current = { queueSample: async (kind, userId, picked) => { samples.push({ kind, userId, ids: picked.map((s) => s.id) }); return 1; } };
+  const open = Array.from({ length: 9 }, (_, i) => ({ id: `s${i}`, deadline: i < 6 ? '2027-01-10' : null }));
+  matchModelRef.current = { findOpen: async () => open, findMailScholarships: async (ids) => ids.map((id) => ({ id })) };
+  setupDue([], []);
+  notificationModelRef.current.findNotifiedScholarshipIds = async () => open.map((s) => s.id);
+  comebackRef.current = { runForUser: async () => ({ created: 0, mailed: 0, skipped: 'few_points' }) };
 
-  const due = { scholarship_id: 's0', deadline: '2026-12-20' };
-  setupDue([due], [], [{ id: 'n1', scholarship_id: 's0', deadline_day: '2026-12-20' }]);
-  const result = await simulationService.deadline(U1, NOW);
-  assert.deepEqual([result.mailed, result.resent, result.skipped], [1, 1, null]);
-  assert.deepEqual(queued.map(({ kind, options }) => [kind, Boolean(options.resendKey)]), [['new_match', true], ['deadline', true]]);
-  assert.equal(calls.length, 0);
+  const results = [await simulationService.sunday(U1, NOW), await simulationService.deadline(U1, NOW), await simulationService.comeback(U1, NOW)];
+  assert.deepEqual(results.map((r) => [r.mailed, r.sampled, r.skipped]), [[1, 5, 'no_new'], [1, 5, 'no_saved'], [1, 5, 'few_points']]);
+  assert.deepEqual(samples.map((s) => s.kind), ['new_match', 'deadline', 'comeback']);
+  assert.ok(samples.every((s) => s.userId === U1 && new Set(s.ids).size === 5));
+  assert.ok(samples[1].ids.every((id) => Number(id.slice(1)) < 6), 'mail hạn nộp chỉ lấy học bổng có hạn');
 });
 
 test('Chủ nhật: mức nào không tạo được gì thì nói rõ vì sao', async () => {
@@ -144,7 +141,6 @@ test('nhắc hạn: học bổng gần nhất đã gửi mail nhắc thì lấy 
   assert.equal(calls[0].scholarshipId, 'ke');
 
   setupDue(saved, [], [...mailed, { scholarship_id: 'ke', deadline_day: '2026-12-31' }]);
-  mailRef.current = { queue: async () => 0 };
   assert.equal((await simulationService.deadline(U1, NOW)).skipped, 'already');
   assert.equal(calls.length, 1, 'đã nhắc hết thì không chạy luồng');
 });

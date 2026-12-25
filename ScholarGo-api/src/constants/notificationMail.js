@@ -3,6 +3,16 @@
 // Loại mail theo luồng: nhắc hạn · học bổng mới Chủ nhật (mức 1 + 2) · mời quay lại (mức 3)
 const MAIL_KIND = Object.freeze({ DEADLINE: 'deadline', NEW_MATCH: 'new_match', COMEBACK: 'comeback' });
 
+// Tiêu đề mail cố định theo loại (chủ dự án quy định); số lượng và hạn nộp ghi trong nội dung
+const MAIL_SUBJECT = Object.freeze({
+  [MAIL_KIND.NEW_MATCH]: 'Học bổng mới',
+  [MAIL_KIND.DEADLINE]: 'Học bổng sắp tới hạn',
+  [MAIL_KIND.COMEBACK]: 'Học bổng bạn có thể quan tâm',
+});
+
+// Mail từ nút mô phỏng ở trang admin: nhãn đứng trước tiêu đề để phân biệt với mail chạy theo lịch thật
+const TEST_MAIL_PREFIX = '[Test] ';
+
 // Nhắc hạn kiểm tra lúc 2:00 sáng nhưng mail hẹn tới giờ này (giờ VN) mới gửi, không gửi giữa đêm
 const DEADLINE_MAIL_TIME = '08:00:00+07:00';
 
@@ -21,6 +31,6 @@ const OUTBOX_ERROR_MAX = 500;
 const OUTBOX_SKIP = Object.freeze({ MAIL_OFF: 'mail_off' });
 
 export {
-  MAIL_KIND, DEADLINE_MAIL_TIME, OUTBOX_STATUS, OUTBOX_BATCH, OUTBOX_DRAIN_MAX_BATCHES, OUTBOX_SEND_CONCURRENCY,
+  MAIL_KIND, MAIL_SUBJECT, TEST_MAIL_PREFIX, DEADLINE_MAIL_TIME, OUTBOX_STATUS, OUTBOX_BATCH, OUTBOX_DRAIN_MAX_BATCHES, OUTBOX_SEND_CONCURRENCY,
   OUTBOX_MAX_ATTEMPTS, OUTBOX_BACKOFF_MINUTES, OUTBOX_ERROR_MAX, OUTBOX_SKIP,
 };

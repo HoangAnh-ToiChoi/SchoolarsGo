@@ -2,7 +2,7 @@ import { getFrontendUrl } from '~/configs/app.config.js';
 import { isMailConfigured, sendMail } from '~/configs/email.js';
 import { ALERT_ID_CHUNK } from '~/constants/alert.js';
 import {
-  MAIL_KIND, OUTBOX_BACKOFF_MINUTES, OUTBOX_BATCH, OUTBOX_ERROR_MAX, OUTBOX_MAX_ATTEMPTS, OUTBOX_SEND_CONCURRENCY,
+  MAIL_KIND, TEST_MAIL_PREFIX, OUTBOX_BACKOFF_MINUTES, OUTBOX_BATCH, OUTBOX_ERROR_MAX, OUTBOX_MAX_ATTEMPTS, OUTBOX_SEND_CONCURRENCY,
   OUTBOX_SKIP, OUTBOX_STATUS,
 } from '~/constants/notificationMail.js';
 import { chunk } from '~/utils/chunk.js';
@@ -26,19 +26,31 @@ class MailService {
 
   /**
    * Gộp các thông báo của mỗi người thành MỘT mail (chỉ loại người đó chọn nhận mail). Trả số mail đã xếp hàng.
-   * sendAt: hẹn giờ gửi; không truyền thì gửi ở lượt worker kế tiếp. resendKey: chỉ mô phỏng dùng, để gửi lại mail đã gửi.
+   * sendAt: hẹn giờ gửi; không truyền thì gửi ở lượt worker kế tiếp. isTest: mail từ nút mô phỏng, tiêu đề có nhãn.
    */
-  async queue(kind, rows, now = new Date(), { sendAt = null, resendKey = null } = {}) {
+  async queue(kind, rows, now = new Date(), { sendAt = null, isTest = false } = {}) {
     const [wanted, users] = await Promise.all([preferenceService.keepMailed(rows), this.#findUsers(rows)]);
     const recipients = this.#groupByUser(wanted, users);
     if (recipients.length === 0) return 0;
 
-    const mails = recipients.map(recipient => this.#toMail(kind, recipient, now, resendKey));
+    const mails = recipients.map(recipient => this.#toMail(kind, recipient, now, { isTest }));
     // Không hẹn giờ thì bỏ trống cột: DB tự điền giờ hiện tại
     const scheduled = sendAt ? mails.map(mail => ({ ...mail, next_attempt_at: sendAt.toISOString() })) : mails;
     const queued = await mailModel.enqueue(scheduled);
     await this.#markMailed(recipients.flatMap(recipient => recipient.rows), now);
     return queued;
+  }
+
+  /**
+   * Mail thử với học bổng cho trước (mô phỏng, khi luồng thật không ra mail). Không gắn với thông báo nào nên không xét
+   * kênh, không ghi chuông, không đánh dấu đã gửi. Trả số mail đã xếp hàng.
+   */
+  async queueSample(kind, userId, scholarships, now = new Date()) {
+    const [user] = await mailModel.findRecipients([userId]);
+    if (!user?.email || scholarships.length === 0) return 0;
+
+    const rows = scholarships.map(scholarship => ({ id: scholarship.id, scholarships: scholarship }));
+    return mailModel.enqueue([this.#toMail(kind, { ...user, rows }, now, { isTest: true, isSample: true })]);
   }
 
   /**
@@ -71,23 +83,23 @@ class MailService {
     return recipients.filter(({ email, rows: ownRows }) => email && ownRows.length > 0);
   }
 
-  // dedupe_key theo tập thông báo: chạy lại cùng lượt không xếp trùng mail
-  #toMail(kind, { id: userId, email, full_name: name, rows }, now, resendKey) {
+  // dedupe_key theo tập thông báo: chạy lại cùng lượt không xếp trùng mail. Mail thử thì mỗi lần bấm là một mail mới
+  #toMail(kind, { id: userId, email, full_name: name, rows }, now, { isTest, isSample = false }) {
     const unsubscribeUrl = kind === MAIL_KIND.DEADLINE ? null : this.#unsubscribeUrl(userId);
-    const content = { name, rows, unsubscribeUrl, frontendUrl: getFrontendUrl(), today: vnToday(now) };
+    const content = { name, rows, unsubscribeUrl, frontendUrl: getFrontendUrl(), today: vnToday(now), isSample };
     const { subject, html, text } = buildMail(kind, content);
     const [firstId] = rows.map(row => row.id).sort();
-    const resendSuffix = resendKey ? `:${resendKey}` : '';
+    const testSuffix = isTest ? `:test:${Date.now()}` : '';
 
     return {
       user_id: userId,
       kind,
       to_email: email,
-      subject,
+      subject: isTest ? `${TEST_MAIL_PREFIX}${subject}` : subject,
       html,
       body_text: text,
       headers: this.#unsubscribeHeaders(unsubscribeUrl),
-      dedupe_key: `${kind}:${userId}:${firstId}:${rows.length}${resendSuffix}`,
+      dedupe_key: `${kind}:${userId}:${firstId}:${rows.length}${testSuffix}`,
     };
   }
 
