@@ -8,21 +8,25 @@ from chatbot.mcp.cards import to_card
 from chatbot.mcp.detail import check_profile
 from chatbot.mcp.limits import SqlThreads
 from chatbot.mcp.log import log_rank_failure
-from chatbot.mcp.places import Place
+from chatbot.mcp.places import UNKNOWN_PLACE, Place, UnknownPlace, check_place
 from chatbot.mcp.rank_client import RankClient, Ranking, RankUnavailable, to_rank_item, to_rank_profile
 from chatbot.mcp.search import country_note, degrees_of, open_scholarships, reading_notes
 from chatbot.mcp.store import RANK_COLUMNS, Store
 
-NOTHING = "Không có học bổng còn mở nào phù hợp. Thử bỏ nước hoặc bậc học mục tiêu."
+NOTHING = "Không có học bổng còn mở nào qua được các điều kiện đã nêu. Thử bỏ nước hoặc bậc học mục tiêu."
 BY_DEADLINE = (
     "Hiện chưa chấm được mức hợp ngành: danh sách xếp theo hạn nộp gần nhất, KHÔNG phải theo mức phù hợp với "
     "ngành. Nói rõ điều này với người dùng."
 )
+NO_FIELD_MATCH = (
+    "Không tìm được học bổng nào khớp ngành này: mọi score đều bằng 0. Nói thẳng điều đó; danh sách chỉ là "
+    "học bổng còn mở, đừng giới thiệu là hợp ngành. Có thể thử tên ngành rộng hơn bằng tiếng Anh."
+)
 NO_MATCH = "score = 0: tên và tóm tắt không có chữ nào về ngành này, cần xem trang nguồn."
 SEE_COUNTRY = "Muốn xem riêng nước đó thì gọi searchScholarships với cùng nước và bậc học."
 WHY_UNKNOWN = (
-    "checks có unknown nghĩa là dữ liệu hoặc hồ sơ còn thiếu, đừng nói là đủ điều kiện. Quốc tịch và tuổi "
-    "luôn là chưa rõ, cần kiểm ở sourceUrl."
+    "checks có unknown nghĩa là dữ liệu hoặc hồ sơ còn thiếu, đừng nói là đủ điều kiện. Công cụ chưa "
+    "tự xét được quốc tịch và tuổi: xem webText của getScholarship và sourceUrl."
 )
 
 
@@ -37,8 +41,10 @@ class Candidate(NamedTuple):
 
 
 def find_candidates(store: Store, place: Place | None, profile: dict, today: date) -> list[Candidate]:
+    scholarships = open_scholarships(store, today, RANK_COLUMNS)
+    check_place(place, (item.record["country"] for item in scholarships))
     found = []
-    for scholarship in open_scholarships(store, today, RANK_COLUMNS):
+    for scholarship in scholarships:
         record = scholarship.record
         match = place.match(record["country"]) if place else None
         if place and not match:
@@ -69,10 +75,13 @@ def _unscored(candidate: Candidate) -> dict:
 
 def _answer(items: list[dict], limit: int, model: str | None) -> dict:
     shown = items[:limit]
-    notes = [] if model else [BY_DEADLINE]
+    # Xếp theo điểm nên bản đầu không có điểm nghĩa là không bản nào có
+    no_match = bool(model) and not items[0]["score"]
+    notes = [NO_FIELD_MATCH] if no_match else [] if model else [BY_DEADLINE]
     if len(items) > len(shown):
         notes.append(
-            f"Hiện {len(shown)} trên {len(items)} học bổng phù hợp. Tăng limit (tối đa 10) để xem thêm."
+            f"Hiện {len(shown)} trên {len(items)} học bổng còn mở và không có điều kiện nào chắc chắn thiếu. "
+            f"{len(items)} KHÔNG phải số học bổng hợp ngành. Tăng limit (tối đa 10) để xem thêm."
         )
     # Thẻ chỉ có countryMatch khi người hỏi có chọn nước
     if any(item["countryMatch"] for item in items):
@@ -80,9 +89,13 @@ def _answer(items: list[dict], limit: int, model: str | None) -> dict:
         notes.append(country_note([item["countryMatch"] for item in items]))
         notes.append(f"Đang hiện {exact} bản ghi đúng nước. {SEE_COUNTRY}")
     notes += [*reading_notes(shown), WHY_UNKNOWN]
-    if any(item["score"] == 0 for item in shown):
+    if not no_match and any(item["score"] == 0 for item in shown):
         notes.append(NO_MATCH)
     return {"items": shown, "rankedBy": "score" if model else "deadline", "model": model, "notes": notes}
+
+
+def _empty(note: str) -> dict:
+    return {"items": [], "rankedBy": "deadline", "model": None, "notes": [note]}
 
 
 async def recommend_scholarships(
@@ -97,9 +110,12 @@ async def recommend_scholarships(
 ) -> dict:
     """`profile`: tên cột như bảng profiles, GPA đã về thang 4."""
     find = partial(find_candidates, store, place, profile, today)
-    candidates = await threads.run(find)
+    try:
+        candidates = await threads.run(find)
+    except UnknownPlace:
+        return _empty(UNKNOWN_PLACE)
     if not candidates:
-        return {"items": [], "rankedBy": "deadline", "model": None, "notes": [NOTHING]}
+        return _empty(NOTHING)
 
     try:
         ranking = await ranker.rank(to_rank_profile(field, profile), [each.item for each in candidates])

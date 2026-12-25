@@ -79,7 +79,7 @@ async def test_country_is_a_filter(serve):
     found = await recommend(ranker, *rows, place=read_place("Đức"))
     assert {item["id"]: item["countryMatch"] for item in found["items"]} == {"de": "exact", "eu": "region"}
     notes = " ".join(found["notes"])
-    assert "Trong 2 học bổng khớp, 1 bản ghi đúng nước" in notes
+    assert "Trong 2 học bổng này, 1 bản ghi đúng nước" in notes
     assert "Đang hiện 1 bản ghi đúng nước" in notes and "searchScholarships" in notes
     assert "đúng nước" not in " ".join((await recommend(ranker, *rows))["notes"])
 
@@ -214,3 +214,29 @@ async def test_today_closed_scholarship_is_not_recommended(serve):
     ranker = serve(lambda request: httpx.Response(200, json=answer(json.loads(request.content), {})))
     closed = record("old", deadlines=[milestone(date(2026, 12, 1).isoformat())])
     assert [item["id"] for item in (await recommend(ranker, closed, record("new")))["items"]] == ["new"]
+
+
+async def test_count_is_not_called_a_field_match(serve):
+    rows = [record(f"r{number}") for number in range(4)]
+    for ranker in (serve(lambda request: httpx.Response(200, json=answer(json.loads(request.content), {}))),
+                   RankClient(URL, "")):  # fmt: skip
+        notes = " ".join((await recommend(ranker, *rows, limit=2))["notes"])
+        assert "2 trên 4 học bổng còn mở" in notes and "KHÔNG phải số học bổng hợp ngành" in notes
+        assert "học bổng phù hợp" not in notes
+
+
+async def test_strange_field_says_nothing_matches(serve):
+    def scored(scores):
+        return serve(lambda request: httpx.Response(200, json=answer(json.loads(request.content), scores)))
+
+    rows = [record("a"), record("b")]
+    notes = " ".join((await recommend(scored({"a": 0, "b": 0}), *rows))["notes"])
+    assert "Không tìm được học bổng nào khớp ngành" in notes
+    notes = " ".join((await recommend(scored({"a": 0, "b": 0.4}), *rows))["notes"])
+    assert "Không tìm được" not in notes
+
+
+async def test_unknown_country_gives_no_list():
+    asked = {"place": read_place("Atlantis")}
+    found = await recommend(RankClient(URL, ""), record("a", country="International"), **asked)
+    assert found["items"] == [] and "Không nhận ra tên nước" in found["notes"][0]

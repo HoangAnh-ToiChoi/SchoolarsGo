@@ -5,7 +5,7 @@ from typing import NamedTuple
 
 from chatbot.mcp.cards import Days, Scholarship, coming_days, read_scholarship, to_card
 from chatbot.mcp.eligibility import ANY_DEGREE, positive_or_none
-from chatbot.mcp.places import CountryMatch, Place
+from chatbot.mcp.places import UNKNOWN_PLACE, CountryMatch, Place, UnknownPlace, check_place
 from chatbot.mcp.store import Store
 from chatbot.schemas.data import DEGREE_SEPARATOR
 
@@ -85,7 +85,7 @@ def country_note(matches: list[CountryMatch | None]) -> str:
     """Không nêu riêng thì tổng số dễ bị đọc thành số học bổng ở đúng nước được hỏi."""
     exact = matches.count("exact")
     return (
-        f"Trong {len(matches)} học bổng khớp, {exact} bản ghi đúng nước được hỏi, "
+        f"Trong {len(matches)} học bổng này, {exact} bản ghi đúng nước được hỏi, "
         f"{len(matches) - exact} bản chỉ ghi khu vực hoặc quốc tế. Khi nói số học bổng ở nước này, chỉ dùng "
         "số bản ghi đúng nước."
     )
@@ -109,7 +109,12 @@ def _notes(found: list[Found], shown: list[Found], filters: Filters) -> list[str
 
 
 def search_scholarships(store: Store, filters: Filters, limit: int, today: date) -> dict:
-    checked = (_check(item, filters, today) for item in open_scholarships(store, today))
+    scholarships = open_scholarships(store, today)
+    try:
+        check_place(filters.place, (item.record["country"] for item in scholarships))
+    except UnknownPlace:
+        return {"total": None, "items": [], "notes": [UNKNOWN_PLACE]}
+    checked = (_check(item, filters, today) for item in scholarships)
     found = sorted((each for each in checked if each), key=Found.rank)
     shown = found[:limit]
     items = [
