@@ -2,6 +2,8 @@
 
 Ngày 26/12/2026 · nhánh `feat/mcpServer`, gốc `595dfdcb`, chưa push, chưa mở PR. Spec: `spec.md` cùng thư mục. Test nghiệm thu do Tester viết ở commit `53dac1f7`, không đổi từ đó.
 
+> Báo cáo này ghi lại lần nghiệm thu trên nhánh `feat/mcpServer` (commit `c79841b9`). Sau đó nhánh được gom với các nhánh chatbot khác và gộp code mới của nhóm: `backend/` và `frontend/` nay là `ScholarGo-api/` và `ScholarGo-ui/`, và test nghiệm thu được cập nhật đường dẫn (mốc mới `b8b3c553`). Mã commit, tên thư mục và số test bên dưới là của thời điểm nghiệm thu.
+
 ## Kết quả
 
 - 26/26 tiêu chí đạt, sau 5 vòng sửa. Hai việc chưa ai thử vì cần tài khoản của chủ dự án: thêm URL vào giao diện Claude (thuộc AC-18) và mở Claude Desktop (thuộc AC-26).
