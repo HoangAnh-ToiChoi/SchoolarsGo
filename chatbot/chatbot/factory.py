@@ -6,7 +6,7 @@ from functools import partial
 import psycopg
 from qdrant_client import QdrantClient
 
-from chatbot.config.settings import Settings, require
+from chatbot.config.settings import McpSettings, Settings, require
 from chatbot.graph.deps import Deps
 from chatbot.graph.live import LiveParts, build_live_deps
 from chatbot.graph.mock import MOCK_DEPS
@@ -84,10 +84,11 @@ def make_qdrant(settings: Settings) -> QdrantClient:
     return QdrantClient(url=settings.qdrant_url)
 
 
-def connector(settings: Settings, **options) -> Callable[[], psycopg.Connection]:
+def connector(settings: Settings | McpSettings, **options) -> Callable[[], psycopg.Connection]:
     """Hàm mở kết nối đúng bản dữ liệu: bảng của bản đó đứng trước, số đo và nhật ký vẫn ở schema chung."""
     if settings.data_version:
-        options["options"] = f"-c search_path={settings.data_version},public"
+        extra = options.get("options", "")
+        options["options"] = f"{extra} -c search_path={settings.data_version},public".strip()
     return partial(psycopg.connect, require(settings.database_url, "DATABASE_URL"), **options)
 
 

@@ -34,6 +34,15 @@ def _dated(entries: list[DeadlineEntry], kind: str) -> list[date]:
     return sorted(date.fromisoformat(e.date) for e in entries if e.date and e.kind == kind)
 
 
+def _ours(entries: list[DeadlineEntry]) -> list[DeadlineEntry]:
+    return [e for e in entries if e.kind == "scholarship" and not only_europeans(e.appliesTo)]
+
+
+def scholarship_days(entries: list[DeadlineEntry]) -> list[date]:
+    """Các ngày hạn nộp học bổng, tăng dần, bỏ mốc chỉ dành cho người châu Âu khi còn mốc khác."""
+    return _dated(_ours(entries) or entries, "scholarship")
+
+
 def _entry(item: dict) -> DeadlineEntry:
     # Phạm vi và ghi chú cào từ web, hiện ở cả prompt lẫn thẻ nguồn: bỏ câu ra lệnh ngay từ đây
     entry = DeadlineEntry(**item)
@@ -50,8 +59,7 @@ def facts_of(record: dict, today: date) -> ScholarshipFacts:
         # Bản v1 chỉ có một cột hạn
         entries = [DeadlineEntry(date=last.isoformat())]
 
-    ours = [e for e in entries if e.kind == "scholarship" and not only_europeans(e.appliesTo)]
-    days = _dated(ours or entries, "scholarship")
+    ours, days = _ours(entries), scholarship_days(entries)
     if not record["is_active"] or (last and last < today):
         state = "closed"
     elif ROUND_CLOSED.search(record["key_info"] or ""):
@@ -109,11 +117,11 @@ def status_text(facts: ScholarshipFacts, today: date) -> str:
     if len(facts.deadlines) > MAX_ENTRIES:
         parts.append(f"còn {len(facts.deadlines) - MAX_ENTRIES} mốc khác trên trang chính thức")
     if facts.state in ("open", "unknown"):
-        parts += _admission_warning(facts.deadlines, today)
+        parts += admission_warning(facts.deadlines, today)
     return "; ".join(parts)
 
 
-def _admission_warning(entries: list[DeadlineEntry], today: date) -> list[str]:
+def admission_warning(entries: list[DeadlineEntry], today: date) -> list[str]:
     """Phải nộp đơn vào trường trước: hạn học bổng còn mà hạn trường đã qua thì cũng không kịp nữa."""
     schools = _dated(entries, "admission")
     if not schools:

@@ -71,6 +71,17 @@ class Settings(BaseSettings):
         return value or None
 
 
+class McpSettings(BaseSettings):
+    """Cấu hình riêng của MCP server, mẫu ở .env.mcp.example. Tách khỏi Settings để tiến trình có thể mở ra
+    Internet không cầm khóa LLM hay tài khoản Postgres có quyền ghi."""
+
+    model_config = SettingsConfigDict(extra="ignore", populate_by_name=True)
+
+    database_url: str = Field(default="", validation_alias=AliasChoices("database_url", "MCP_DATABASE_URL"))
+    # Role mcp_reader chỉ đọc được bản v2
+    data_version: str = Field(default="v2", pattern=r"^[a-z][a-z0-9]{0,15}$")
+
+
 def get_settings() -> Settings:
     return Settings()
 
