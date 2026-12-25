@@ -205,7 +205,11 @@ Kết quả từng tiêu chí: pass / fail / not_tested, kèm bằng chứng. Te
 3. Model e5 được tải một lần từ Hugging Face khi tới phần 3.
 4. Công cụ không hỏi quốc tịch và năm sinh, vì dữ liệu local chưa có cột để so.
 5. Claude truyền ngành học bằng tiếng Anh khi được mô tả công cụ hướng dẫn; `tfidf` không hiểu nghĩa giữa hai ngôn ngữ.
-6. Nhãn do một người gán trên 10 hồ sơ nên precision@5 còn nhiễu; báo cáo phải nói rõ.
+6. Nhãn do AI (Claude) gán trên 10 hồ sơ giả; chủ dự án chấp nhận dùng nguyên bản, chưa soát từng dòng. Khoảng 19 trong 125 dòng là ngành gần chứ không trùng nên precision@5 còn nhiễu; báo cáo phải nói rõ cả hai điều. Quy tắc đã dùng khi gán:
+   - Erasmus Mundus ghi "Europe" là đúng nước khi nước muốn học ở châu Âu (18 dòng phù hợp ở p02, p04, p07, p08).
+   - Quỹ Nhật đòi đang học sẵn ở Nhật vẫn phù hợp nếu đúng ngành và bậc.
+   - Điều kiện ngoài ngành, bậc, nước (chỉ cho giảng viên, chỉ cho nữ, cần kinh nghiệm) không làm mất điểm.
+   - Hạn nộp vào trường đã qua không làm mất điểm.
 7. Tunnel chỉ bật trong lúc kiểm chứng hoặc demo, tắt ngay sau đó.
 
 ## 7. Chủ dự án đã quyết
