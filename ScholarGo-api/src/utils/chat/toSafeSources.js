@@ -13,9 +13,15 @@ const DEADLINE_STATES = new Set(['open', 'closed', 'reopening', 'unknown']);
 const DEADLINE_KINDS = new Set(['scholarship', 'admission']);
 const SAFE_URL = /^(https?:\/\/|\/(?!\/))/i;
 const EXTERNAL_URL = /^https?:\/\//i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function toText(value) {
   return typeof value === 'string' ? truncateText(value, CHAT_AI_SOURCE_TITLE_MAX) : '';
+}
+
+// Web ghép mã này vào đường dẫn API của nút Lưu (/saved/<id>): chuỗi lạ như "../auth/logout" sẽ gọi sang route khác
+function toScholarshipId(value) {
+  return typeof value === 'string' && UUID.test(value) ? value : null;
 }
 
 // Trang chính thức của học bổng (nút "Trang chính thức" dưới câu trả lời): không có thì bỏ hẳn khóa
@@ -61,7 +67,7 @@ function keepUsefulDeadlines(entries) {
   return entries.filter(entry => kept.has(entry));
 }
 
-/** Thẻ nguồn chatbot gửi → phần an toàn để lưu và hiện: tối đa 10 nguồn, url chỉ http(s) hoặc đường dẫn nội bộ, kind trong danh sách. */
+/** Thẻ nguồn chatbot gửi → phần an toàn để lưu và hiện: tối đa 10 nguồn, url chỉ http(s) hoặc đường dẫn nội bộ, kind trong danh sách, mã học bổng phải là UUID. */
 function toSafeSources(data) {
   if (!Array.isArray(data)) return [];
   return data
@@ -73,7 +79,7 @@ function toSafeSources(data) {
       url: item.url.slice(0, CHAT_AI_SOURCE_URL_MAX),
       updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : null,
       kind: item.kind,
-      scholarshipId: typeof item.scholarshipId === 'string' ? item.scholarshipId : null,
+      scholarshipId: toScholarshipId(item.scholarshipId),
       ...toOfficialUrl(item.officialUrl),
       ...toDeadlines(item),
     }));

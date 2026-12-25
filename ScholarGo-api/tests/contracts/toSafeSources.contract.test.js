@@ -71,3 +71,15 @@ test('ngày không có thật (30/02, tháng 13) → coi như không có ngày, 
   assert.deepEqual(source.deadlines, [{ date: null, kind: 'admission', appliesTo: '', note: 'cuối tháng 2' }]);
   assert.equal(source.checkedAt, null);
 });
+
+// Web ghép mã này vào đường dẫn API (/saved/<id>): "../auth/logout" sẽ biến nút Lưu thành lệnh đăng xuất
+test('scholarshipId không phải UUID → null, thẻ nguồn vẫn giữ', () => {
+  const id = '9b1f0c2e-2027-4c4c-8a8a-00000000c027';
+  assert.equal(toSource([], { scholarshipId: id }).scholarshipId, id);
+
+  for (const scholarshipId of ['../auth/logout', 's1', '', `${id}/../x`, `${id}\n`, 42, null, undefined, [id]]) {
+    const source = toSource([], { scholarshipId });
+    assert.equal(source.scholarshipId, null, String(scholarshipId));
+    assert.equal(source.title, 'Stirling');
+  }
+});

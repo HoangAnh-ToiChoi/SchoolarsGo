@@ -21,7 +21,7 @@ const TURN = {
   history: [{ role: 'user', content: 'Chevening là gì?' }],
   profile: { gpa: 3.4 },
 };
-const SOURCES = [{ n: 1, title: 'Chevening', url: '/scholarships/chevening', updatedAt: null, kind: 'scholarship', scholarshipId: 's1' }];
+const SOURCES = [{ n: 1, title: 'Chevening', url: '/scholarships/chevening', updatedAt: null, kind: 'scholarship', scholarshipId: '9b1f0c2e-2027-4c4c-8a8a-00000000c027' }];
 
 function fakeStream() {
   const sent = [];
