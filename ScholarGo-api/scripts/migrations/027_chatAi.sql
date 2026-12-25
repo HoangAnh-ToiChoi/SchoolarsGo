@@ -5,8 +5,8 @@
 --   chat_ai_messages      tin nhắn của hội thoại: câu hỏi, câu trả lời đã gộp token, nguồn trích dẫn,
 --                         chế độ trả lời (ai = chatbot trên laptop, basic = regex khi laptop tắt),
 --                         incomplete = chatbot lỗi giữa chừng, chỉ lưu phần đã sinh
---   profiles.chat_consent_at / chat_consent_version   lúc người dùng đồng ý lưu hội thoại + phiên bản nội dung đồng ý.
---                         NULL = chưa đồng ý: /chatAi/messages trả 403 CHAT_CONSENT_REQUIRED
+--   profiles.chat_consent_at / chat_consent_version   lúc người dùng đồng ý dùng trợ lý AI + phiên bản nội dung đồng ý.
+--                         NULL = chưa đồng ý: /chatAi/messages vẫn trả lời ở chế độ cơ bản, không gửi gì cho chatbot
 --   profiles.chat_share_questions   ô đồng ý thứ hai, riêng biệt: cho dùng câu hỏi (đã che PII) làm bộ câu hỏi chuẩn
 --   idx_scholarships_updated_id     route nội bộ /internal/scholarships/changes phân trang theo (updated_at, id)
 -- Laptop không giữ trạng thái người dùng: lịch sử, đồng ý đều ở đây (docs/plans/ragChatbot.md, cập nhật 21/12/2026).
