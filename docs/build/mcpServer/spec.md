@@ -140,6 +140,7 @@ Tên trường là hợp đồng để Tester viết test trước. Mọi công 
 - Link nguồn lấy link http/https hợp lệ đầu tiên trong `source_url`, `public_url`, `application_url`. Không có link nào hợp lệ thì công cụ 1 và 3 bỏ bản đó, công cụ 2 trả "không tìm thấy".
 - Trần số lượt (theo phút, theo IP) chỉ áp cho HTTP và chỉ đếm lượt gọi công cụ. Trần thời gian, kích thước và số lượt cùng lúc áp cho cả stdio.
 - Một lô `/v1/rank` hỏng thì cả danh sách xếp theo hạn. Hỏi nước ngoài châu Âu chỉ kèm bản `International`.
+- Sau phần 1: lọc theo bậc thì bản không ghi bậc vẫn giữ, xếp sau và có ghi chú. `min_gpa` / `min_ielts` bằng 0 coi như không ghi. `provider` dài hơn 80 ký tự là đoạn mô tả nên trả `null`. Phạm vi và ghi chú của mốc hạn chỉ nằm trong `webText.deadlines`. Tham số lạ bị từ chối.
 - Giao diện chi tiết test dựa vào: `chatbot/tests/acceptance/README.md`, mục "Giao diện ngoài spec".
 
 ## 5. Tiêu chí nghiệm thu
