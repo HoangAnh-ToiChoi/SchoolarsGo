@@ -16,6 +16,7 @@ from chatbot.factory import connector
 from chatbot.mcp.inputs import InputError, input_error_text
 from chatbot.mcp.limits import CALL_SECONDS, CONNECT_SECONDS, SQL_SECONDS, Busy, Gate
 from chatbot.mcp.log import log_call, log_failure
+from chatbot.mcp.quota import IP_HEADER, Quota, TooMany
 from chatbot.mcp.rank_client import RankClient
 from chatbot.mcp.result import failure
 from chatbot.mcp.store import Store
@@ -38,6 +39,8 @@ def _explain(tool: str, error: Exception) -> tuple[str, str]:
         return "invalidInput", input_error_text(cause)
     if isinstance(cause, InputError):
         return "invalidInput", str(cause)
+    if isinstance(cause, TooMany):
+        return "tooMany", f"Đã hết số lượt gọi trong một phút. Hãy thử lại sau {cause.seconds} giây."
     if isinstance(cause, Busy):
         return "busy", "Đang có quá nhiều lượt gọi cùng lúc. Hãy thử lại sau vài giây."
     if isinstance(cause, TimeoutError):
@@ -52,10 +55,19 @@ def _explain(tool: str, error: Exception) -> tuple[str, str]:
 class ScholarsGoServer(MCPServer):
     """Thêm trần số lượt, trần thời gian, log và lời báo lỗi không chép dữ liệu người dùng."""
 
-    def __init__(self, gate: Gate) -> None:
-        # log_level=None: giữ cấu hình log riêng ở log.py, không để SDK gắn thêm handler
-        super().__init__("scholarsgo", title="ScholarsGo", instructions=INSTRUCTIONS, log_level=None)
-        self._gate = gate
+    def __init__(self, gate: Gate, quota: Quota | None = None) -> None:
+        # log_level=None: giữ cấu hình log riêng ở log.py, không để SDK gắn thêm handler.
+        # subscriptions=False: danh sách công cụ không đổi, và luồng SSE của nó giữ kết nối mãi
+        super().__init__(
+            "scholarsgo", title="ScholarsGo", instructions=INSTRUCTIONS, log_level=None, subscriptions=False
+        )
+        self._gate, self._quota = gate, quota
+
+    def _admit(self, context: Context | None) -> None:
+        """Đếm ở đây thì mọi lượt gọi công cụ đều bị tính, dù body hay phiên bản giao thức thế nào."""
+        if self._quota:
+            headers = context.headers if context else None
+            self._quota.admit(headers.getlist(IP_HEADER) if headers else [])
 
     async def call_tool(self, name: str, arguments: dict, context: Context | None = None) -> CallToolResult:
         started = time.monotonic()
@@ -63,6 +75,7 @@ class ScholarsGoServer(MCPServer):
         # Tên lạ là chữ người gọi tự đặt, không đưa vào log
         tool, code = name if name in parameters else "unknown", "cancelled"
         try:
+            self._admit(context)
             if tool == "unknown":
                 code, message = "unknownTool", f"Không có công cụ này. Hiện có: {', '.join(parameters)}."
                 return failure(message)
@@ -83,8 +96,9 @@ class ScholarsGoServer(MCPServer):
             log_call(tool, code, time.monotonic() - started)
 
 
-def create_server(settings: McpSettings) -> ScholarsGoServer:
+def create_server(settings: McpSettings, quota: Quota | None = None) -> ScholarsGoServer:
+    """`quota` chỉ dùng cho HTTP: qua stdio thì chỉ có một người dùng, là chủ máy."""
     connect = connector(settings, connect_timeout=CONNECT_SECONDS, options=SESSION_OPTIONS)
-    server = ScholarsGoServer(Gate())
+    server = ScholarsGoServer(Gate(), quota)
     add_tools(server, Store(connect), RankClient(settings.rank_url, settings.rank_key))
     return server

@@ -28,6 +28,10 @@ def setup_logging() -> None:
     logger.setLevel(logging.INFO)
 
 
+def log_listening(url: str) -> None:
+    logger.info("đang nghe %s", url)
+
+
 def log_call(tool: str, code: str, seconds: float) -> None:
     logger.info("tool=%s code=%s ms=%d", tool, code, seconds * 1000)
 

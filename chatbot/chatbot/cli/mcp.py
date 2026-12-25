@@ -29,14 +29,18 @@ def load_settings() -> McpSettings:
 def run(args: argparse.Namespace) -> None:
     setup_logging()
     settings = load_settings()
-    if args.http:
-        raise SystemExit("Chế độ HTTP chưa làm xong (phần 4 của docs/build/mcpServer/spec.md)")
 
     # Import ở đây: SDK mcp chỉ cần cho lệnh này, các lệnh khác không phải chờ nạp
     from chatbot.mcp.server import create_server
 
     try:
-        create_server(settings).run("stdio")
+        if args.http:
+            from chatbot.mcp.http_server import serve
+            from chatbot.mcp.quota import Quota
+
+            serve(create_server(settings, Quota()), args.port)
+        else:
+            create_server(settings).run("stdio")
     except KeyboardInterrupt:
         pass
     except Exception as error:
