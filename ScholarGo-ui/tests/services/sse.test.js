@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { parseSseBlock, readSseStream, splitSseBuffer } from '~/utils/sse';
+import { parseSseBlock, readSseStream, splitSseBuffer } from '~/services/sse';
 
 function streamOf(chunks) {
   const encoder = new TextEncoder();

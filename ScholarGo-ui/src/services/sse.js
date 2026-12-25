@@ -1,5 +1,6 @@
 // Đọc Server-Sent Events từ body của fetch (POST /chatAi/messages). EventSource không gửi được POST nên tự đọc stream.
-// Định dạng mỗi khối: "event: <tên>\ndata: <JSON>\n\n" (backend utils/sse.js, contracts/chat/sse.*.txt)
+// Định dạng mỗi khối: "event: <tên>\ndata: <JSON>\n\n" (ScholarGo-api/src/utils/chat/sse.js, contracts/chat/sse.*.txt).
+// Nằm cạnh chatAi.service.js vì chỉ service đó dùng (R11); có nơi thứ hai dùng thì chuyển sang utils/
 
 const BLOCK_SEPARATOR = /\r?\n\r?\n/;
 

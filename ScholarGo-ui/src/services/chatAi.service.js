@@ -1,6 +1,6 @@
 import api, { REFRESHABLE_CODES } from '~/utils/apiClient';
 import { API_BASE_URL } from '~/utils/constants';
-import { readSseStream } from '~/utils/sse';
+import { readSseStream } from './sse';
 
 async function readErrorBody(response) {
   try {
