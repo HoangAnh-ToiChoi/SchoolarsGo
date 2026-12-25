@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { CHAT_QUERY_KEYS, STREAM_BROKEN_MESSAGE } from '~/pages/chat/constants';
-import { addTurnMetrics, appendTurnMessages, applyChatEvent, createDraft, getSendErrorMessage } from '~/pages/chat/helpers';
+import { addTurnMetrics, appendTurnMessages, applyChatEvent, createDraft, getSendErrorMessage, isStatusOutdated } from '~/pages/chat/helpers';
 import { chatAiService } from '~/services/chatAi.service';
 
 /**
@@ -58,6 +58,12 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
     }
   }
 
+  // Trợ lý vừa bật hoặc vừa tắt: hỏi lại để lời mời, nhãn và gợi ý trên trang khớp với câu trả lời
+  function refreshStatus(draft) {
+    const status = queryClient.getQueryData(CHAT_QUERY_KEYS.status);
+    if (isStatusOutdated(status, draft)) queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.status });
+  }
+
   function fail(question, clientMessageId, draft, message) {
     setTurn({ question, clientMessageId, draft, streaming: false });
     setFailure({ question, clientMessageId, message });
@@ -80,6 +86,7 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
     const body = { conversationId, scholarshipId: conversationId ? null : scholarshipId, message: question, clientMessageId };
     const onEvent = (event, data) => {
       draft = applyChatEvent(draft, event, data, performance.now() - startedAt);
+      if (event === 'mode') refreshStatus(draft);
       // Server không lưu số đo: giữ theo id tin trả lời để bảng số đo còn đó khi lượt đã thành tin đã lưu
       if (event === 'done') queryClient.setQueryData(CHAT_QUERY_KEYS.turnMetrics, (store) => addTurnMetrics(store, draft));
       setTurn({ question, clientMessageId, draft, streaming: true });

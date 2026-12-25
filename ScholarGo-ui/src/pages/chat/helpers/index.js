@@ -27,5 +27,6 @@ export { groupSources } from './groupSources';
 export { getLocalQuestionId, hasQuestion } from './hasQuestion';
 export { isCount, isMeasured } from './isMeasured';
 export { isObject } from './isObject';
+export { isStatusOutdated } from './isStatusOutdated';
 export { pickLabel } from './pickLabel';
 export { splitAnswerText } from './splitAnswerText';
