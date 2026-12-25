@@ -31,8 +31,9 @@ export const GROQ_PRIVACY_URL = 'https://groq.com/privacy-policy';
 // Tên tạm của hội thoại chưa có tin, cũng là chữ trên nút tạo hội thoại
 export const NEW_CONVERSATION_LABEL = 'Hội thoại mới';
 
-export const CHAT_MESSAGE_MAX = 2000; // khớp CHAT_AI_MESSAGE_MAX của backend
-export const CHAT_TITLE_MAX = 80; // backend đặt tên hội thoại = 80 ký tự đầu của câu hỏi đầu tiên
+// Dòng nhắc dưới ô nhập
+export const COMPOSER_HINT = 'Nhấn Enter để gửi, Shift+Enter để xuống dòng · Trả lời chỉ dựa trên dữ liệu học bổng có trên ScholarsGo';
+export const COPY_FAILED_MESSAGE = 'Trình duyệt không cho sao chép. Bạn bôi chọn câu trả lời rồi chép tay nhé.';
 
 export const STREAM_BROKEN_MESSAGE = 'Mất kết nối khi đang nhận câu trả lời. Bạn thử gửi lại nhé.';
 export const TURN_IN_PROGRESS_MESSAGE = 'Câu hỏi trước vẫn đang được trả lời (có thể ở một tab khác). Chờ xong rồi gửi lại nhé.';

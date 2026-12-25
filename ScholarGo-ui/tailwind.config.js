@@ -108,7 +108,7 @@ export default {
         content: '1200px', // chiều rộng tối đa khung nội dung trang
         search: '520px',   // ô tìm kiếm viên thuốc trên Header
         auth: '420px',     // cột form Auth
-        bubble: '42rem',   // bong bóng tin nhắn chat
+        bubble: 'min(42rem, 100%)', // bong bóng tin nhắn chat; 100% để từ quá dài phải xuống dòng, không đẩy khung rộng ra
       },
       gridTemplateColumns: {
         chat: '18rem minmax(0, 1fr)', // trang /chat: cột hội thoại + khung chat

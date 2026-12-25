@@ -1,10 +1,11 @@
 import { InformationCircleIcon } from '@heroicons/react/20/solid';
 import { useId } from 'react';
 
+import CopyButton from '~/pages/chat/components/copyButton';
 import MessageText from '~/pages/chat/components/messageText';
 import SourceList from '~/pages/chat/components/sourceList';
 import TurnMetrics from '~/pages/chat/components/turnMetrics';
-import { getBasicModeLabel } from '~/pages/chat/helpers';
+import { getBasicModeLabel, getCopyText } from '~/pages/chat/helpers';
 import { cn } from '~/utils/cn';
 
 function BasicModeLabel({ reason }) {
@@ -24,6 +25,7 @@ export default function MessageBubble({ message, today, progress, metrics }) {
   const isUser = message.role === 'user';
   const baseId = useId();
   const getSourceId = (number) => `${baseId}-source-${number}`;
+  const copyText = getCopyText(message);
 
   const showSource = (number) => {
     const card = document.getElementById(getSourceId(number));
@@ -32,7 +34,7 @@ export default function MessageBubble({ message, today, progress, metrics }) {
   };
 
   return (
-    <li data-role={message.role} className={cn('flex min-w-0', isUser ? 'justify-end' : 'justify-start')}>
+    <li data-role={message.role} className={cn('flex min-w-0 flex-col', isUser ? 'items-end' : 'items-start')}>
       <div
         className={cn(
           'min-w-0 max-w-bubble rounded-tile px-4 py-3',
@@ -49,6 +51,7 @@ export default function MessageBubble({ message, today, progress, metrics }) {
         {!isUser && <SourceList sources={message.sources} content={message.content} today={today} getSourceId={getSourceId} />}
         {!isUser && <TurnMetrics metrics={metrics} />}
       </div>
+      {copyText && <CopyButton text={copyText} />}
     </li>
   );
 }
