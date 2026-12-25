@@ -73,6 +73,8 @@ Link hủy trong mail gợi ý (học bổng mới, mời quay lại; công khai
 - `user.avatar_url` ở mọi response phiên: ảnh tự đặt / ảnh Google; chưa có thì Gravatar theo email (`?d=404`, FE tự hiện chữ cái đầu khi không có ảnh).
 
 ### POST /api/auth/login
+
+Tài khoản bị vô hiệu hóa (`is_active = false`): 403 `ACCOUNT_LOCKED`, câu báo liên hệ admin; mọi admin đang hoạt động nhận mail báo (mỗi người dùng tối đa một mail mỗi ngày). Áp dụng cả `/auth/google` và đặt lại mật khẩu. Lượt dọn đêm tự vô hiệu hóa tài khoản đăng ký quá 30 ngày mà không xác minh email.
 Body `{ "email", "password" }`. Trả `{ user }` (`id`, `full_name`, `avatar_url`, `role`), phiên đặt bằng cookie httpOnly. Đúng mật khẩu nhưng chưa xác minh email → 403 `EMAIL_NOT_VERIFIED` (FE hiện nút gửi lại); sai mật khẩu vẫn chỉ báo `INVALID_CREDENTIALS`.
 
 ### Chưa xác minh email

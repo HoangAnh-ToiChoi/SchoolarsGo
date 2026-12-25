@@ -50,6 +50,31 @@ describe('Đăng ký / đăng nhập', () => {
     assert.equal(login.status, 200, `đăng nhập bằng email chữ hoa: ${login.status}`);
   });
 
+  it('lượt dọn đêm chỉ vô hiệu hóa tài khoản đăng ký bỏ dở quá 30 ngày, không xóa ai', async () => {
+    const old = "now() - interval '60 days'";
+    // Chèn thẳng: trigger updated_at chỉ chạy khi UPDATE nên đặt được ngày cũ
+    const insert = async (name, expires, updated, verified = 'NULL') => {
+      const email = uniqueEmail(name);
+      await sql(`INSERT INTO users (email, password_hash, full_name, created_at, updated_at, verify_token_expires, email_verified_at)
+                 VALUES ($1, 'x', 'Dọn', ${old}, ${updated}, ${expires}, ${verified})`, [email]);
+      return email;
+    };
+    const abandoned = await insert('abandoned', old, old);
+    const kept = [
+      await insert('beforeVerify', 'NULL', old), // có từ trước khi có bước xác minh
+      await insert('reopened', old, 'now()'), // admin vừa mở lại
+      await insert('newLink', 'now()', old),
+      await insert('verified', old, old, 'now()'),
+    ];
+
+    const { default: cleanupService } = await import('~/services/cleanup/cleanup.service.js');
+    assert.ok((await cleanupService.disableAbandonedUsers()) >= 1);
+
+    const rows = await sql('SELECT email, is_active FROM users WHERE email = ANY($1)', [[abandoned, ...kept]]);
+    assert.equal(rows.length, 5, 'không được xóa tài khoản nào');
+    assert.deepEqual(rows.filter(row => !row.is_active).map(row => row.email), [abandoned]);
+  });
+
   it('sai mật khẩu và email không tồn tại trả cùng mã + thông báo', async () => {
     const u = await registerUser('enum');
     const wrongPass = await createClient().request('POST', '/api/auth/login', {
