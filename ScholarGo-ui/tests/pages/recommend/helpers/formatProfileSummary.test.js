@@ -14,12 +14,12 @@ describe('formatProfileSummary', () => {
       major: 'Khoa học máy tính',
       gpa: 3.85,
       english_level: 'IELTS 7.0',
-      target_countries: ['Japan', 'Australia'],
-      degree_level: 'Master',
+      target_country: 'Japan',
+      target_degree: 'Master',
     });
     assert.equal(
       summary,
-      'Dựa trên hồ sơ: Khoa học máy tính · GPA 3.85 · IELTS 7.0 · muốn đi Nhật Bản, Úc · Thạc sĩ'
+      'Dựa trên hồ sơ: Khoa học máy tính · GPA 3.85 · IELTS 7.0 · muốn đi Nhật Bản · Thạc sĩ'
     );
   });
 });
