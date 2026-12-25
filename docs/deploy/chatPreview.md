@@ -2,6 +2,9 @@
 
 Để thử `/chat` mới (nhánh `feat/chatAiExpress`) qua Internet trước khi merge. Backend preview **dùng chung Supabase production**, nên preview không được làm gì ngoài trả lời request của người thử.
 
+> Cập nhật 26/12/2026: `render.yaml` ở gốc repo nay là cấu hình **production** của nhóm (`docs/release.md`), không có service preview.
+> Cấu hình preview mô tả dưới đây chỉ còn trên nhánh `feat/chatAiExpress`, nơi thư mục API vẫn tên `backend/`.
+
 ## Render — service backend `scholarsgo-chat-preview` (gói free)
 
 Railway hết trial nên preview chạy trên Render free (quyết định 22/12). Cấu hình nằm ở `render.yaml` gốc repo:
@@ -46,7 +49,7 @@ Không cần cho luồng chat: `GEMINI_*`, `INGESTION_USE_AI` (chỉ job kéo h�
 
 ## Vercel — project `scholarsgo-chat-preview`
 
-`BACKEND_URL` / `RAILWAY_API_ORIGIN` trỏ domain Railway ở trên (xem `frontend/.env.production.example`).
+`BACKEND_URL` trỏ domain của backend preview ở trên (xem `ScholarGo-ui/.env.production.example`).
 
 ## Xong khi
 

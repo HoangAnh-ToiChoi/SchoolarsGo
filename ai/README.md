@@ -48,7 +48,7 @@ So bốn cách chấm trên cùng tập ứng viên của công cụ `recommendS
 
 ```bash
 (cd ../chatbot && uv run --env-file .env.mcp python -m scripts.rank_snapshot)   # 1. chụp học bổng, chỉ đọc
-(cd ../backend && node --import ./register.js --experimental-test-module-mocks \
+(cd ../ScholarGo-api && node --import ./register.js --experimental-test-module-mocks \
   ../ai/experiments/rulesTop5.mjs > ../ai/data/rulesTop5.json)                  # 2. phương án 0
 uv run --extra embed python -m experiments.run_top5                             # 3. top5.json, config.json
 uv run python -m experiments.build_page                                         # 4. data/ganNhan.html

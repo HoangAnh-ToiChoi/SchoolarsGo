@@ -1,7 +1,7 @@
 """Gọi route nội bộ của Express `GET /api/internal/scholarships/changes` (thay cho đọc DB production).
 
-Hợp đồng (backend/src/routes/internal.routes.js): header `x-internal-key`; query `since` (ISO có múi giờ),
-`afterId` (uuid, chỉ đi kèm since), `limit` (1–1000); trả `{ success, data: { items, next } }`, `next` =
+Hợp đồng (ScholarGo-api/src/routes/internal.routes.js): header `x-internal-key`; query `since` (ISO có múi
+giờ), `afterId` (uuid, chỉ đi kèm since), `limit` (1–1000); trả `{ success, data: { items, next } }`, `next` =
 `{ since, afterId }` cho trang sau hoặc null khi hết. Item cùng định dạng một dòng JSONL của
 exportScholarships.js, kể cả học bổng đã tắt (is_active false). Học bổng bị xóa hẳn thì route không báo.
 """

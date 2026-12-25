@@ -1,8 +1,9 @@
 """Xét 5 điều kiện cứng của học bổng với hồ sơ, chép từ backend để hai nơi trả lời giống nhau.
 
-Nguồn: backend/src/services/eligibility.service.js, constants/eligibility.js, constants/recommend.js,
-utils/eligibility.js, utils/helpers.js. Backend đổi luật thì test_ac_eligibility.py báo: sinh lại file chuẩn
-bằng scripts/eligibilityGolden.mjs rồi sửa file này. Đừng sửa riêng một bên.
+Nguồn, trong ScholarGo-api/src/: services/eligibility/eligibility.service.js, constants/eligibility.js,
+constants/recommend.js, utils/eligibility/eligibility.js, utils/helpers.js. Backend đổi luật thì
+test_ac_eligibility.py báo: sinh lại file chuẩn bằng scripts/eligibilityGolden.mjs rồi sửa file này. Đừng sửa
+riêng một bên.
 """
 
 import math

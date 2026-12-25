@@ -8,7 +8,7 @@ DEGREE_SEPARATOR = ", "
 
 
 class ScholarshipRow(ContractModel):
-    """Một dòng JSONL của backend/scripts/exportScholarships.js (cùng định dạng route nội bộ Phần 2)."""
+    """Một dòng JSONL của ScholarGo-api/scripts/exportScholarships.js (cùng định dạng route nội bộ Phần 2)."""
 
     id: str
     slug: str | None = None

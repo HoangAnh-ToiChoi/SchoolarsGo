@@ -1,9 +1,9 @@
 """Luật "học bổng còn mở" chép từ backend, phải giữ đúng như bản gốc.
 
-Nguồn: backend/src/utils/scholarshipFilter.js `onlyOpen` (is_active = true VÀ hạn còn mở) và
-backend/src/utils/deadline.js `openDeadlineFilter` / `toVnDate`: hạn là NGÀY lịch giờ VN, còn mở khi hạn
-NULL hoặc ngày hạn >= hôm nay giờ VN ("hạn 10/12" nhận đơn tới hết 23:59 ngày 10/12). So ngày với ngày,
-không so thời điểm. Backend đổi luật thì sửa file này và test_open_filter.py cùng lúc.
+Nguồn, trong ScholarGo-api/src/utils/: scholarship/scholarshipFilter.js `onlyOpen` (is_active = true VÀ hạn
+còn mở) và deadline.js `openDeadlineFilter` / `toVnDate`: hạn là NGÀY lịch giờ VN, còn mở khi hạn NULL hoặc
+ngày hạn >= hôm nay giờ VN ("hạn 10/12" nhận đơn tới hết 23:59 ngày 10/12). So ngày với ngày, không so thời
+điểm. Backend đổi luật thì sửa file này và test_open_filter.py cùng lúc.
 """
 
 import re

@@ -43,7 +43,8 @@ OFFICIAL = "Số chính thức của lượt đo, chép từ summary.json (bản
 LAPTOP_ONLY = """Chỉ là phần nhìn thấy từ laptop (bảng turn_metrics, các lượt đang lọc), không phải tỷ lệ rơi
 về chế độ cơ bản."""
 BASIC_MODE = """**Dashboard này chưa tính được tỷ lệ lượt rơi về chế độ cơ bản.** Trả lời bằng chế độ cơ bản
-là quyết định của Express (`backend/src/services/chatAiTurn.service.js`), không phải của chatbot trên laptop.
+là quyết định của Express (`ScholarGo-api/src/services/chat/chatAiTurn.service.js`), không phải của chatbot
+trên laptop.
 Dấu vết duy nhất được lưu là cột `mode` (`ai` hoặc `basic`) của bảng `chat_ai_messages` trên Supabase. Lý do
 rơi (`noConsent`, `offline`, `busy`, `dailyLimit`) chỉ gửi cho giao diện trong sự kiện `mode`, không lưu vào
 bảng nào. Chatbot trên laptop không có cấu hình hay khóa Supabase, và Grafana chỉ đọc Postgres local bằng role

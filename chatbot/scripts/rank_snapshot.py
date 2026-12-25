@@ -22,7 +22,8 @@ from chatbot.mcp.web_text import prose
 
 AI = Path(__file__).resolve().parents[2] / "ai"
 OUTPUT = AI / "data" / "snapshot.json"
-# Cột mà cách chấm theo luật của backend đọc (backend/src/models/recommend.model.js, findCandidates)
+# Cột mà cách chấm theo luật của backend đọc: findCandidates ở
+# ScholarGo-api/src/models/recommend/recommend.model.js
 RULE_COLUMNS = (*RANK_COLUMNS, "intake", "benefits", "requirements", "eligibility")
 KEPT_COLUMNS = ("id", "title", "provider", "country", "degree", *RULE_COLUMNS)
 

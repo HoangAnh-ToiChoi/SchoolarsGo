@@ -57,7 +57,7 @@ Panel A/B của bản tổng quan chỉ hiện khi khoảng thời gian có từ
 ## Dữ liệu: export → prepare → encode → load
 
 ```bash
-# 1. backend/: xuất học bổng (chỉ cột công khai) ra thư mục đã .gitignore
+# 1. ScholarGo-api/: xuất học bổng (chỉ cột công khai) ra thư mục đã .gitignore
 node scripts/exportScholarships.js --env=<file env> --out=../chatbot/.data/scholarships.jsonl
 # 2. chatbot/: lọc còn mở, làm sạch, chunk (+ cẩm nang) → .data/chunks.parquet, .data/prepare.report.json
 uv run python -m chatbot.cli prepare --in .data/scholarships.jsonl
@@ -129,7 +129,7 @@ File mẫu: `contracts/chat/` (chỉ đổi khi hợp đồng đổi; test so t�
 | `answerBy` | `llm`: model viết câu trả lời; `code`: danh sách do code viết thẳng từ dữ liệu, bước này không gọi model (token của lượt chỉ là của bước understand); `canned`: câu chào / từ chối soạn sẵn |
 | `model`, `rerank`, `dataVersion` | cấu hình đang chạy: `LLM_MODEL`, `RERANK`, `DATA_VERSION` (chuỗi rỗng = bản dữ liệu mặc định) |
 
-Express lọc lại từng trường (`backend/src/utils/toSafeMetrics.js`) rồi phát cho trang chat sự kiện `metrics` của riêng nó (mẫu: `contracts/chat/turnMetricsPage.json`): `mode`, `reason`, `serverMs` (Express đo từ lúc nhận request tới khi đủ câu trả lời), `basicMs` (riêng phần tra cứu của chế độ cơ bản), `sources` (số thẻ nguồn thật sự gửi tới trang, sau khi Express lọc) và `chatbot` (các số ở bảng trên, null khi laptop không gửi).
+Express lọc lại từng trường (`ScholarGo-api/src/utils/chat/toSafeMetrics.js`) rồi phát cho trang chat sự kiện `metrics` của riêng nó (mẫu: `contracts/chat/turnMetricsPage.json`): `mode`, `reason`, `serverMs` (Express đo từ lúc nhận request tới khi đủ câu trả lời), `basicMs` (riêng phần tra cứu của chế độ cơ bản), `sources` (số thẻ nguồn thật sự gửi tới trang, sau khi Express lọc) và `chatbot` (các số ở bảng trên, null khi laptop không gửi).
 
 | Route | Việc |
 |---|---|
