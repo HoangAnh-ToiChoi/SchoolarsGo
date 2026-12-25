@@ -142,6 +142,9 @@ Tên trường là hợp đồng để Tester viết test trước. Mọi công 
 - Một lô `/v1/rank` hỏng thì cả danh sách xếp theo hạn. Hỏi nước ngoài châu Âu chỉ kèm bản `International`.
 - Sau phần 1: lọc theo bậc thì bản không ghi bậc vẫn giữ, xếp sau và có ghi chú. `min_gpa` / `min_ielts` bằng 0 coi như không ghi. `provider` dài hơn 80 ký tự là đoạn mô tả nên trả `null`. Phạm vi và ghi chú của mốc hạn chỉ nằm trong `webText.deadlines`. Tham số lạ bị từ chối.
 - Sau vòng sửa 1: không nhận ra tên nước thì `items` rỗng, công cụ 1 trả `total = null` và ghi chú nói rõ chưa tìm gì, thay vì báo 0 học bổng. Tên chung của nhiều học bổng luôn trả `candidates`.
+- Sau vòng sửa 2 đến 4 (tìm theo tên): chữ chung (bậc học, đối tượng, mức hỗ trợ) và tên nước không được thu một nhóm nhiều bản thành một bản trả thẳng; gõ không dấu, chữ hoa hay chữ thường cho cùng kết quả; tên chỉ là ngành hoặc kèm sai nước thì "không tìm thấy".
+- Sau review (vòng sửa 5): thẻ của bản đang mở mà có mốc hạn học bổng đã qua, hoặc các mốc có phạm vi khác nhau, thì `deadlineText` có câu `LƯU Ý` do code viết, và công cụ 1, 3 thêm một dòng `notes`. Khi người gọi nêu bậc, mốc ghi rõ cho bậc đó đã qua và mọi mốc còn lại đều ghi rõ cho bậc khác, thì `deadline = null` dù `state = open` và `deadlineText` nói mốc của bậc đó đã qua. Phạm vi không nêu bậc hoặc đọc không chắc thì chỉ dùng câu chung; học bổng vẫn ở trong danh sách. Phạm vi của mốc vẫn chỉ nằm trong `webText.deadlines`.
+- Sau review: tên chỉ khớp theo chữ cái đầu của tiêu đề, hoặc nêu bậc khác bậc dữ liệu ghi, thì trả `candidates` (kể cả khi chỉ có một bản) kèm ghi chú. Dòng dữ liệu có mốc hạn hỏng bị bỏ qua, log chỉ ghi id và loại lỗi. `dataNotice` nêu cả `title`, `provider`, `country`, `degree` là chữ từ web.
 - Giao diện chi tiết test dựa vào: `chatbot/tests/acceptance/README.md`, mục "Giao diện ngoài spec".
 
 ## 5. Tiêu chí nghiệm thu
