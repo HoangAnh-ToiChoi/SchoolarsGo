@@ -1,7 +1,7 @@
 import { getStudentApiConfig } from '~/configs/studentApi.config.js';
 import { AUDIT_ACTION, AUDIT_TARGET } from '~/constants/audit.js';
 import { AppError, job as jobErrors } from '~/constants/errors.js';
-import { ADMIN_JOB, ADMIN_JOB_LABEL, ALL_JOB_STEPS, JOB_KEY_HEADER, JOB_TIMEOUT_MS } from '~/constants/job.js';
+import { ADMIN_JOB, ADMIN_JOB_LABEL, ALL_JOB_STEPS, JOB_KEY_HEADER, JOB_STEP_FAILED, JOB_TIMEOUT_MS } from '~/constants/job.js';
 import auditLogModel from '~/models/auditLog.model.js';
 
 /** Bảo ScholarGo-api chạy ngay một job (mô phỏng cho riêng admin đang bấm, gửi hàng đợi mail, hoặc lượt kéo học bổng thật) rồi ghi nhật ký admin. */
@@ -32,8 +32,20 @@ class JobService {
   // Lần lượt (không song song): "mời quay lại" bỏ qua học bổng vừa báo ở lượt Chủ nhật
   async #runAll(config, body) {
     const result = {};
-    for (const step of ALL_JOB_STEPS) result[step] = await this.#call(config, step, body);
+    for (const step of ALL_JOB_STEPS) result[step] = await this.#runStep(config, step, body);
+
+    const isAllFailed = ALL_JOB_STEPS.every(step => result[step]?.skipped === JOB_STEP_FAILED);
+    if (isAllFailed) throw new AppError(jobErrors.RUN_FAILED);
     return result;
+  }
+
+  // try/catch có chủ ý: một bước lỗi (vd. dịch vụ AI đang ngủ làm hết giờ) không được làm mất mail của hai bước còn lại
+  async #runStep(config, step, body) {
+    try {
+      return await this.#call(config, step, body);
+    } catch {
+      return { skipped: JOB_STEP_FAILED };
+    }
   }
 
   // Có body là POST (chạy job), không có là GET (hỏi trạng thái).

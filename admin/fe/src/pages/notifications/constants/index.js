@@ -58,5 +58,6 @@ export const SKIP_TEXT = {
   no_saved: 'bạn chưa lưu học bổng nào còn hạn (lưu 1 học bổng ở web sinh viên rồi bấm lại)',
   already: 'mốc này đã nhắc bạn rồi',
   few_points: 'bạn xem, lưu, tìm chưa đủ nhiều để đoán (cần từ 10 điểm hành vi)',
+  failed: 'bước này bị lỗi hoặc quá lâu không xong, thử bấm lại',
   mail_off: 'server chưa cấu hình gửi mail (BREVO_API_KEY / BREVO_SENDER_EMAIL)',
 };

@@ -18,16 +18,16 @@ import preferenceService from '~/services/notification/preference.service.js';
 class DeadlineReminderService {
   /**
    * Job 2:00 mỗi ngày: ghi mốc còn thiếu rồi xếp mail, hẹn gửi lúc sendAt. userId + scholarshipId (mô phỏng): chỉ một
-   * người, một học bổng, mail gửi ngay.
+   * người, một học bổng, mail gửi ngay, isTest gắn nhãn lên tiêu đề.
    * Trả số thông báo mới và số mail.
    */
-  async run({ now = new Date(), userId = null, scholarshipId = null, sendAt = null } = {}) {
+  async run({ now = new Date(), userId = null, scholarshipId = null, sendAt = null, isTest = false } = {}) {
     const today = vnToday(now);
     const allDue = await this.#findDue(today, userId);
     const due = scholarshipId ? allDue.filter(row => row.scholarship_id === scholarshipId) : allDue;
 
     const created = await this.#insert(due);
-    const mailed = await this.#mail(due, { now, today, userId, sendAt });
+    const mailed = await this.#mail(due, { now, today, userId, sendAt, isTest });
     return { created: created.length, mailed };
   }
 
@@ -96,10 +96,10 @@ class DeadlineReminderService {
     return (await Promise.all(parts.map(part => notificationModel.insertIgnoreDuplicates(part)))).flat();
   }
 
-  async #mail(due, { now, today, userId, sendAt }) {
+  async #mail(due, { now, today, userId, sendAt, isTest }) {
     const unmailed = await notificationModel.findUnmailedDeadlines(today, this.#windowEnd(today), userId);
     const current = this.#keepCurrentMilestone(unmailed, due);
-    return mailService.queue(MAIL_KIND.DEADLINE, current, now, { sendAt });
+    return mailService.queue(MAIL_KIND.DEADLINE, current, now, { sendAt, isTest });
   }
 
   // Còn 1 ngày thì chỉ gửi mốc 1, không gửi bù mốc 7

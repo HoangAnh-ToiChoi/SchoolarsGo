@@ -14,11 +14,11 @@ Thông báo nào cũng hiện ở chuông. Có mail kèm theo hay không là do 
 
 ## Người dùng thấy gì
 
-**Lan theo dõi bộ lọc "Nhật Bản · Thạc sĩ".** Thứ Tư, admin thêm một học bổng Nhật. Lan chưa thấy gì. Sáng Chủ nhật, chuông của Lan có dòng "Học bổng mới khớp 'Thạc sĩ · Nhật Bản'" và hộp thư có một mail "Tuần này có 1 học bổng mới hợp với bạn".
+**Lan theo dõi bộ lọc "Nhật Bản · Thạc sĩ".** Thứ Tư, admin thêm một học bổng Nhật. Lan chưa thấy gì. Sáng Chủ nhật, chuông của Lan có dòng "Học bổng mới khớp 'Thạc sĩ · Nhật Bản'" và hộp thư có một mail "Học bổng mới".
 
 **Lan lưu học bổng MEXT còn 5 ngày.** Chuông có dòng nhắc ngay lúc lưu. 8:00 sáng hôm sau, mail nhắc hạn tới, ghi đúng số ngày còn lại hôm đó. Khi còn 1 ngày, Lan được nhắc thêm lần nữa. Nộp đơn rồi thì hết nhắc.
 
-**Lan bận, 3 ngày không vào web.** 8:00 sáng, Lan nhận mail "3 học bổng có thể bạn quan tâm" với tối đa 3 học bổng. Lan vẫn chưa quay lại thì cũng không có mail thứ hai cho đợt vắng này.
+**Lan bận, 3 ngày không vào web.** 8:00 sáng, Lan nhận mail "Học bổng bạn có thể quan tâm" với tối đa 3 học bổng. Lan vẫn chưa quay lại thì cũng không có mail thứ hai cho đợt vắng này.
 
 Trong **Hồ sơ → Cài đặt thông báo**, mỗi loại có ba lựa chọn:
 
@@ -83,7 +83,7 @@ Trang Thông báo của admin có ba nút, đúng ba luồng ở trên, chạy c
 
 Bấm xong có câu báo tạo được gì, hoặc vì sao không tạo ("bạn chưa bật bộ lọc theo dõi nào", "mốc này đã nhắc bạn rồi"…). Sinh viên khác không nhận gì, và học bổng không bị đánh dấu đã xét nên Chủ nhật vẫn báo bình thường.
 
-Bấm "Mô phỏng cả 3" ra ba mail riêng, tiêu đề theo chức năng: "Tuần này có 4 học bổng mới hợp với bạn", "Còn 1 ngày để nộp học bổng của bạn (hạn 07/01)", "3 học bổng có thể bạn quan tâm". Đã báo hết học bổng phù hợp thì hai nút đầu gửi lại mail cũ, để bấm thử được nhiều lần.
+Bấm "Mô phỏng cả 3" ra ba mail riêng: "[Test] Học bổng mới", "[Test] Học bổng sắp tới hạn", "[Test] Học bổng bạn có thể quan tâm". Không có học bổng phù hợp thì nút đó bốc ngẫu nhiên 5 học bổng đang mở, nên bấm lần nào cũng có mail. Mail chạy theo lịch thật không có nhãn [Test].
 
 Nút **Gửi hàng đợi mail** thì khác: nó gửi ngay mọi mail thật đang chờ, thay vì đợi tới phút kế tiếp.
 

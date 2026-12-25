@@ -51,7 +51,7 @@ class ComebackService {
     const scholarships = await comebackModel.findOpenScholarships();
     const { rows, skipped } = await this.#suggest(userId, scholarships, now, SIMULATION_COMEBACK_MIN_SCORE);
     const belowMinScore = rows.some(row => row.match_score < COMEBACK_MIN_SCORE);
-    return { ...await this.#save(rows, now), belowMinScore, skipped };
+    return { ...await this.#save(rows, now, { isTest: true }), belowMinScore, skipped };
   }
 
   // Các học bổng đáng mời nhất cho một người: chưa báo bao giờ, chưa lưu / nộp, không trượt điều kiện, đủ điểm
@@ -72,9 +72,9 @@ class ComebackService {
     return { rows, skipped: rows.length === 0 ? SIMULATION_SKIP.NO_MATCH : null };
   }
 
-  async #save(rows, now) {
+  async #save(rows, now, { isTest = false } = {}) {
     const inserted = await notificationModel.insertIgnoreDuplicates(rows);
-    const mailed = await mailService.queue(MAIL_KIND.COMEBACK, inserted, now);
+    const mailed = await mailService.queue(MAIL_KIND.COMEBACK, inserted, now, { isTest });
     return { created: inserted.length, mailed };
   }
 
