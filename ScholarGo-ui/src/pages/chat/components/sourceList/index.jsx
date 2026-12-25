@@ -40,7 +40,7 @@ export default function SourceList({ sources, content, today, getSourceId }) {
       <SourceCards sources={cited} today={today} getSourceId={getSourceId} />
       {others.length > 0 && (
         <details className="group mt-2">
-          <summary className="flex min-h-control cursor-pointer list-none items-center gap-1 rounded-control text-label font-semibold text-fg-muted hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-control text-label font-semibold text-fg-muted hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
             Nguồn khác đã đọc ({others.length})
             <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
           </summary>
