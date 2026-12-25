@@ -178,6 +178,7 @@ cloudflared tunnel --url http://127.0.0.1:8010 --http-host-header 127.0.0.1:8010
 ### Bật, tắt và dữ liệu
 
 - Qua stdio, Claude tự bật và tắt server theo phiên. Gỡ: `claude mcp remove scholarsgo`, hoặc xóa khối trên.
+- Role `mcp_reader` có 5 kết nối Postgres dùng chung cho mọi tiến trình MCP, mà mỗi tiến trình mở tới 4 lúc đông. Chạy cùng lúc Claude Desktop, Claude Code và bản HTTP thì có lúc công cụ báo "Chưa đọc được dữ liệu học bổng. Hãy thử lại sau ít phút.": gọi lại là được, hoặc tắt bớt tiến trình không dùng.
 - Dữ liệu người dùng đưa vào công cụ (GPA, chứng chỉ, nước) đi qua Claude, rồi tới `ai/` trên máy này (`RANK_URL` chỉ nhận loopback). Server không lưu; log ở stderr chỉ có tên công cụ, mã kết quả, thời gian, không có IP.
 - Luật xét điều kiện (`chatbot/mcp/eligibility.py`) chép từ backend. Backend đổi luật thì `test_ac_eligibility.py` đỏ: sinh lại file chuẩn bằng lệnh ở đầu `scripts/eligibilityGolden.mjs` rồi sửa bản Python.
 

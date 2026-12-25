@@ -61,4 +61,5 @@ Không mở, in hay gửi `.env.mcp` cho ai, kể cả trợ lý AI.
 | Đổi mật khẩu | chạy lại bước 3, rồi khởi động lại MCP server và `ai/` (vì `RANK_KEY` cũng đổi) |
 | Khóa role tạm thời | `docker exec scholarsgochatbot-postgres-1 psql -U chatbot -d chatbot -c 'ALTER ROLE mcp_reader NOLOGIN'` |
 | Mở lại, hoặc bảng v2 vừa được tạo lại | chạy lại bước 2 |
+| Công cụ hay báo "Chưa đọc được dữ liệu học bổng" lúc đông | role có 5 kết nối, mỗi tiến trình MCP dùng tới 4. Đang chạy cùng lúc Claude Desktop, Claude Code và bản HTTP thì tắt bớt, hoặc gọi lại sau ít phút |
 | Tắt Postgres | `docker stop scholarsgochatbot-postgres-1` (chatbot ở cổng 8002 cũng dùng Postgres này) |

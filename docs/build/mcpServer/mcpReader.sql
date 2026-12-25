@@ -11,7 +11,8 @@ BEGIN
 END
 $$;
 
--- Đặt lại từ đầu mỗi lần chạy: role đã có sẵn mà lỡ mang quyền rộng hơn thì bị thu về
+-- Đặt lại mỗi lần chạy: thuộc tính của role, và quyền trên bảng, schema của public và v2. KHÔNG gỡ tư cách
+-- thành viên của role khác hay quyền ở schema khác: role có sẵn mà lỡ được cấp những thứ đó thì phải tự thu
 ALTER ROLE mcp_reader LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 5;
 REVOKE ALL ON ALL TABLES IN SCHEMA public, v2 FROM mcp_reader;
 REVOKE ALL ON SCHEMA public, v2 FROM mcp_reader;
