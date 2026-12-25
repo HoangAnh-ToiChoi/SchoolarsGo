@@ -5,7 +5,6 @@ from datetime import date
 from functools import partial
 from typing import Annotated
 
-import anyio
 from mcp.server import MCPServer
 from mcp.types import CallToolResult, ToolAnnotations
 from pydantic import Field
@@ -25,6 +24,7 @@ from chatbot.mcp.inputs import (
     Text,
     gpa4_of,
 )
+from chatbot.mcp.limits import SqlThreads
 from chatbot.mcp.places import read_place
 from chatbot.mcp.rank_client import RankClient
 from chatbot.mcp.recommend import recommend_scholarships
@@ -53,14 +53,11 @@ RECOMMEND_ABOUT = (
 FIELD_ABOUT = 'Ngành muốn học, LUÔN dịch sang tiếng Anh, ví dụ "data science", "public health"'
 
 
-async def _in_thread(work: Callable[[], dict]) -> CallToolResult:
-    # Quá giờ thì trả lời ngay; luồng bị bỏ lại tự hết vì kết nối và câu SQL đều có trần thời gian
-    return success(await anyio.to_thread.run_sync(work, abandon_on_cancel=True))
-
-
 def add_tools(
     server: MCPServer, store: Store, ranker: RankClient, today: Callable[[], date] = vn_today
 ) -> None:
+    threads = SqlThreads()
+
     @server.tool(description=SEARCH_ABOUT, annotations=READ_ONLY)
     async def searchScholarships(
         country: Annotated[Text | None, Field(description='Nước muốn học, ví dụ "Germany", "Anh"')] = None,
@@ -82,7 +79,7 @@ def add_tools(
             ielts=ielts,
             days=(deadlineFrom or date.min, deadlineTo or date.max) if dated else None,
         )
-        return await _in_thread(partial(search_scholarships, store, filters, limit, today()))
+        return success(await threads.run(partial(search_scholarships, store, filters, limit, today())))
 
     @server.tool(description=GET_ABOUT, annotations=READ_ONLY)
     async def getScholarship(
@@ -93,7 +90,7 @@ def add_tools(
         if (id is None) == (name is None):
             raise InputError("Đưa đúng một trong hai: id hoặc name.")
         columns = profile.to_columns() if profile else None
-        return await _in_thread(partial(get_scholarship, store, id, name, columns, today()))
+        return success(await threads.run(partial(get_scholarship, store, id, name, columns, today())))
 
     @server.tool(description=RECOMMEND_ABOUT, annotations=READ_ONLY)
     async def recommendScholarships(
@@ -114,6 +111,6 @@ def add_tools(
             gpa=gpa, gpaScale=gpaScale, certificates=certificates or [], targetDegree=targetDegree
         )
         found = await recommend_scholarships(
-            store, ranker, field.strip(), place, profile.to_columns(), limit, today()
+            threads, store, ranker, field.strip(), place, profile.to_columns(), limit, today()
         )
         return success(found)

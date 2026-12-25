@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from chatbot.config.settings import McpSettings
 from chatbot.mcp import rank_client
+from chatbot.mcp.limits import SqlThreads
 from chatbot.mcp.places import read_place
 from chatbot.mcp.rank_client import RankClient, RankUnavailable, to_rank_item, to_rank_profile
 from chatbot.mcp.recommend import recommend_scholarships
@@ -53,7 +54,7 @@ def serve(monkeypatch):
 
 async def recommend(ranker: RankClient, *rows: dict, place=None, limit: int = 10) -> dict:
     return await recommend_scholarships(
-        FakeStore(*rows), ranker, "Data Science", place, PROFILE, limit, TODAY
+        SqlThreads(), FakeStore(*rows), ranker, "Data Science", place, PROFILE, limit, TODAY
     )
 
 

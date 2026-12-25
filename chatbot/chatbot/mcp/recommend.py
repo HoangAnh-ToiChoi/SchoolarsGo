@@ -4,10 +4,9 @@ from datetime import date
 from functools import partial
 from typing import NamedTuple
 
-import anyio
-
 from chatbot.mcp.cards import to_card
 from chatbot.mcp.detail import check_profile
+from chatbot.mcp.limits import SqlThreads
 from chatbot.mcp.log import log_rank_failure
 from chatbot.mcp.places import Place
 from chatbot.mcp.rank_client import RankClient, Ranking, RankUnavailable, to_rank_item, to_rank_profile
@@ -87,11 +86,18 @@ def _answer(items: list[dict], limit: int, model: str | None) -> dict:
 
 
 async def recommend_scholarships(
-    store: Store, ranker: RankClient, field: str, place: Place | None, profile: dict, limit: int, today: date
+    threads: SqlThreads,
+    store: Store,
+    ranker: RankClient,
+    field: str,
+    place: Place | None,
+    profile: dict,
+    limit: int,
+    today: date,
 ) -> dict:
     """`profile`: tên cột như bảng profiles, GPA đã về thang 4."""
     find = partial(find_candidates, store, place, profile, today)
-    candidates = await anyio.to_thread.run_sync(find, abandon_on_cancel=True)
+    candidates = await threads.run(find)
     if not candidates:
         return {"items": [], "rankedBy": "deadline", "model": None, "notes": [NOTHING]}
 
