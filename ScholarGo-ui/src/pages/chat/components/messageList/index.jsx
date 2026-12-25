@@ -46,7 +46,8 @@ export default function MessageList({ messages, turn, footer }) {
   const isAsked = hasQuestion(messages, turn?.clientMessageId);
 
   return (
-    <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4">
+    // relative: chữ sr-only trong tin nhắn là absolute, không có khung neo thì vị trí tính theo cả trang và hội thoại dài làm trang dư khoảng trắng
+    <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto p-4">
       <ol aria-live="polite" aria-label="Tin nhắn" className="flex flex-col gap-3">
         {messages.map((message) => (
           <MessageBubble key={message.id} message={message} today={today} metrics={turnMetrics[message.id]} />

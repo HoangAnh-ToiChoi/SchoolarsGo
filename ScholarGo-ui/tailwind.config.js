@@ -88,9 +88,10 @@ export default {
         nav: '38px',       // mục sidebar admin, điều hướng phụ
         filter: '36px',    // nút lọc phụ
         calendar: '460px', // chiều cao khối lịch / sự kiện hạn nộp
-        // Khung /chat lấp đầy màn hình: trừ header 2 tầng, padding <main>, thanh tab đáy (< md)
+        // Khung /chat lấp đầy màn hình: trừ header 2 tầng, padding <main>, thanh tab đáy (< md). Bản md chừa thêm 6px:
+        // khoảng 768px dải tab của header dài hơn màn hình nên hiện thanh cuộn ngang
         chat: 'calc(100dvh - 15rem)',
-        'chat-md': 'calc(100dvh - 11rem)',
+        'chat-md': 'calc(100dvh - 11.5rem)',
       },
       width: {
         sidebar: '240px',
