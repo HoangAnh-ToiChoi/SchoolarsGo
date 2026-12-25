@@ -223,3 +223,25 @@ def test_opening_of_a_title_with_its_country_stays_direct(name):
 
 def test_topic_match_is_not_widened():
     assert len(find("food technology").ids) == 1
+
+
+INITIALS_ONLY = ["AIT", "ait", "VUB", "vub", "học bổng VUB", "nus", "NUS", "nus singapore", "uwa", "hkpfs"]
+
+
+@pytest.mark.parametrize("name", INITIALS_ONLY)
+def test_initials_alone_are_only_a_guess(name):
+    """ "AIT" là Viện Công nghệ Châu Á, không phải "ARES International Training"."""
+    ids, sure = find(name)
+    assert len(ids) == 1 and not sure
+
+
+@pytest.mark.parametrize("name", ["SI", "GKS", "gks", "KAIST KPS", "KOICA", "IBK", "SISF", "MAECI", "AEON"])
+def test_acronym_written_in_the_title_is_direct(name):
+    ids, sure = find(name)
+    assert len(ids) == 1 and sure
+
+
+def test_initials_never_mix_with_a_written_acronym():
+    # "NTU", "SNU" có ghi trong tiêu đề nên không cần đoán theo chữ cái đầu
+    assert all("NTU" in TITLES[key] for key in find("ntu").ids)
+    assert all("SNU" in TITLES[key] for key in find("snu").ids)

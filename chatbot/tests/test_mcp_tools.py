@@ -415,3 +415,11 @@ def test_one_match_without_a_proper_name_is_only_a_candidate():
 def test_name_with_another_country_is_another_scholarship(name, country, found):
     titles, countries = {"a": "Chevening (Chính phủ Anh)"}, {"a": country}
     assert find_by_name(name, titles, countries).ids == (["a"] if found else [])
+
+
+def test_match_by_initials_asks_to_confirm_the_title():
+    store = FakeStore(row("a", title="ARES International Training Scholarships"))
+    found = get_scholarship(store, None, "AIT", None, TODAY)
+    assert "scholarship" not in found and [item["id"] for item in found["candidates"]] == ["a"]
+    notes = " ".join(found["notes"])
+    assert "chữ cái đầu" in notes and "id" in notes and "tên ngành" not in notes

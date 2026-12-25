@@ -13,6 +13,7 @@ from chatbot.mcp.eligibility import (
     evaluate,
 )
 from chatbot.mcp.find_name import find_by_name
+from chatbot.mcp.name_anchors import by_initials
 from chatbot.mcp.search import degrees_of
 from chatbot.mcp.store import PROSE_COLUMNS, Store
 from chatbot.mcp.web_text import facts_text, prose, trusted_by
@@ -29,6 +30,10 @@ UNSURE = (
     "recommendScholarships."
 )
 CHOOSE = "Tên này khớp nhiều học bổng. Hỏi lại người dùng muốn bản nào rồi gọi lại bằng id."
+INITIALS = (
+    "Tên này chỉ khớp theo chữ cái đầu của tiêu đề, chưa chắc là học bổng được hỏi: xác nhận tiêu đề với "
+    "người dùng rồi gọi lại bằng id."
+)
 WHY_UNKNOWN = (
     "Công cụ chưa tự xét được quốc tịch và tuổi nên hai mục này luôn là chưa rõ, và overall không bao giờ là "
     "đủ điều kiện. Xem yêu cầu về hai mục này trong webText và ở sourceUrl trước khi kết luận."
@@ -75,12 +80,18 @@ def _detail(store: Store, scholarship_id: str, profile: dict | None, today: date
     return result
 
 
-def _choices(items: list[Scholarship], sure: bool, today: date, degree: str | None) -> dict:
+def _doubts(name: str, found: list[Scholarship], sure: bool) -> list[str]:
+    """Vì sao chưa chắc đây là học bổng được hỏi. Rỗng thì một bản tìm được có thể trả thẳng."""
+    if sure:
+        return []
+    guessed = any(by_initials(name, item.record["title"]) for item in found)
+    return [INITIALS if guessed else UNSURE]
+
+
+def _choices(items: list[Scholarship], doubts: list[str], today: date, degree: str | None) -> dict:
     """Bản còn mở đứng trước, trong mỗi nhóm giữ thứ tự gần tên nhất."""
     shown = sorted(items, key=lambda item: item.facts.state not in OPEN_STATES)[:MAX_CANDIDATES]
-    notes = [CHOOSE] if len(items) > 1 else []
-    if not sure:
-        notes.append(UNSURE)
+    notes = [*([CHOOSE] if len(items) > 1 else []), *doubts]
     if len(items) > len(shown):
         notes.append(
             f"Có {len(items)} học bổng khớp tên này, mới hiện {len(shown)} bản, bản còn mở đứng trước. Gọi "
@@ -101,7 +112,9 @@ def get_scholarship(
         titles = {key: item.record["title"] for key, item in items.items()}
         countries = {key: item.record["country"] for key, item in items.items()}
         ids, sure = find_by_name(name, titles, countries)
-        if len(ids) > 1 or (ids and not sure):
-            return _choices([items[key] for key in ids], sure, today, (profile or {}).get("target_degree"))
+        found = [items[key] for key in ids]
+        doubts = _doubts(name, found, sure) if found else []
+        if len(found) > 1 or doubts:
+            return _choices(found, doubts, today, (profile or {}).get("target_degree"))
         scholarship_id = ids[0] if ids else ""
     return _detail(store, scholarship_id.lower(), profile, today) or {"notes": [NOT_FOUND]}

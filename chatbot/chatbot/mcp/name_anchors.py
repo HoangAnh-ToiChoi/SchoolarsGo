@@ -133,24 +133,34 @@ def starts(asked: str, title: str) -> bool:
     return phrase(begins).startswith(phrase(" ".join(start))) or core.startswith(phrase(" ".join(start)))
 
 
-def is_named(asked: str, title: str) -> bool:
-    """Trong chữ được hỏi có tên riêng của học bổng này."""
+def _own_words(asked: str, acronyms: frozenset[str]) -> list[str]:
+    """Chữ của riêng cái tên, đã bỏ dấu: không phải chữ chung, không phải tên nước đi kèm."""
     in_places = place_words(asked)
     tokens = [word for word in words(asked) if plain(word) not in in_places]
-    acronyms, names, _ = read_anchors(title)
     # Chữ có dấu không phải là chữ viết tắt: "sĩ" khác "SI"
-    kept = [plain(word) for word in tokens if plain(word) not in DULL or word.lower() in acronyms]
-    if any(_same(word, name) for word in kept for name in names):
-        return True
-    short = (word for word in kept if len(word) >= MIN_ACRONYM)
-    return any(abbreviates(word, title) for word in short) or starts(asked, title)
+    return [plain(word) for word in tokens if plain(word) not in DULL or word.lower() in acronyms]
+
+
+def is_named(asked: str, title: str) -> bool:
+    """Trong chữ được hỏi có tên riêng của học bổng này."""
+    acronyms, names, _ = read_anchors(title)
+    own = _own_words(asked, acronyms)
+    return any(_same(word, name) for word in own for name in names) or starts(asked, title)
+
+
+def by_initials(asked: str, title: str) -> bool:
+    """Chỉ trùng chữ cái đầu, tiêu đề không ghi chữ viết tắt đó: "AIT" với "ARES International Training"."""
+    own = (word for word in _own_words(asked, frozenset()) if len(word) >= MIN_ACRONYM)
+    return any(abbreviates(word, title) and word not in spellings(title)[1] for word in own)
 
 
 def may_be_named(asked: str, title: str) -> bool:
-    """Trùng một chữ tiếng Anh viết hoa trong tiêu đề: có thể là tên, có thể là ngành."""
+    """Có thể là học bổng này: trùng một chữ tiếng Anh viết hoa (là tên, hoặc là ngành), hay chữ cái đầu."""
     acronyms, _, capital = read_anchors(title)
     tokens = {word.lower() for word in words(asked)}
     # Hai chữ cái ("AI") mà không ở chỗ của tên thì thường là ngành
-    return any(len(word) >= MIN_ACRONYM for word in tokens & acronyms) or any(
+    if any(len(word) >= MIN_ACRONYM for word in tokens & acronyms):
+        return True
+    return by_initials(asked, title) or any(
         _same(word, name) for word in tokens if len(word) >= MIN_EVIDENCE for name in capital
     )
