@@ -5,8 +5,9 @@ import { Button } from '~/components/ui/button';
 import { Dialog } from '~/components/ui/dialog';
 import ConsentForm from '~/pages/chat/components/consentForm';
 
-// Chưa đồng ý dùng AI: vẫn hỏi được ở chế độ cơ bản (không gửi gì cho AI); thanh này mời bật trợ lý, không chặn ô nhập
-export default function EnableAiBar({ hadOldVersion }) {
+// Chưa đồng ý dùng AI: vẫn hỏi được ở chế độ cơ bản (không gửi gì cho AI); thanh này mời bật trợ lý, không chặn ô nhập.
+// Trợ lý đang tắt (`canEnable` false) thì chỉ còn câu thông báo: bật xong người dùng cũng chưa hỏi AI được
+export default function EnableAiBar({ canEnable, hadOldVersion }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -16,11 +17,13 @@ export default function EnableAiBar({ hadOldVersion }) {
         Hội thoại vẫn được lưu để bạn xem lại và xóa được bất cứ lúc nào.
       </p>
       {/* Không dùng màu đỏ: nút đỏ duy nhất của khung chat là nút gửi câu hỏi */}
-      <Button type="button" variant="secondary" onClick={() => setOpen(true)} className="shrink-0">
-        <SparklesIcon aria-hidden="true" />
-        Bật trợ lý AI
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen} className="max-w-2xl">
+      {canEnable && (
+        <Button type="button" variant="secondary" onClick={() => setOpen(true)} className="shrink-0">
+          <SparklesIcon aria-hidden="true" />
+          Bật trợ lý AI
+        </Button>
+      )}
+      <Dialog open={open && canEnable} onOpenChange={setOpen} className="max-w-2xl">
         {open && <ConsentForm hadOldVersion={hadOldVersion} onCancel={() => setOpen(false)} />}
       </Dialog>
     </div>

@@ -44,10 +44,11 @@ function fakeModel({ failInsert = false } = {}) {
   return saved;
 }
 
-// Laptop giả: phát lần lượt các sự kiện rồi trả kết quả như chatbotClient thật
-function fakeChatbot(events, result = { started: true, interrupted: false }) {
+// Laptop giả: phát lần lượt các sự kiện rồi trả kết quả như chatbotClient thật. `online` là trạng thái getStatus trả về
+function fakeChatbot(events, result = { started: true, interrupted: false }, { online = true } = {}) {
   const calls = [];
   clientRef.current = {
+    getStatus: async () => ({ online, queueLength: 0 }),
     streamChat: async options => {
       calls.push(options);
       events.forEach(([event, data]) => options.onEvent(event, data));
@@ -288,6 +289,23 @@ test('chưa đồng ý dùng AI → không gọi laptop, chế độ cơ bản l
     ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
   ]);
   assert.equal(saved[0].mode, 'basic');
+});
+
+// Trang chat không mời bật trợ lý khi trợ lý tắt; câu trả lời của API cũng không được mời: bật xong người dùng vẫn chỉ nhận "đang tắt"
+test('chưa đồng ý mà trợ lý đang tắt → lý do offline, câu trả lời không mời bật trợ lý', async () => {
+  fakeModel();
+  const calls = fakeChatbot([['token', 'không được gọi']], undefined, { online: false });
+  chatRef.current = { chat: async (messages, { guide }) => guide };
+  const stream = fakeStream();
+
+  await chatAiTurnService.run({ ...TURN, consented: false, profile: null }, stream);
+
+  assert.equal(calls.length, 0);
+  assert.deepEqual(stream.sent.slice(0, 2), [
+    ['mode', { mode: 'basic', reason: 'offline' }],
+    ['token', CHAT_AI_BASIC_GUIDE.offline],
+  ]);
+  assert.doesNotMatch(CHAT_AI_BASIC_GUIDE.offline, /bật trợ lý/i);
 });
 
 // Trước đây chế độ cơ bản bỏ qua scholarshipId: khung ghi "Về: Chevening" mà câu trả lời nói về học bổng khác

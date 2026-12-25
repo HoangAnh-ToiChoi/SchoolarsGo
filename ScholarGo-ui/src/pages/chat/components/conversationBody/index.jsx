@@ -3,17 +3,14 @@ import { Button } from '~/components/ui/button';
 import ChatFailure from '~/pages/chat/components/chatFailure';
 import ChatWelcome from '~/pages/chat/components/chatWelcome';
 import MessageList, { MessageListSkeleton } from '~/pages/chat/components/messageList';
-import { SCHOLARSHIP_QUESTIONS, SUGGESTED_QUESTIONS } from '~/pages/chat/constants';
-import { getConversationView } from '~/pages/chat/helpers';
+import { getChatWelcome, getConversationView } from '~/pages/chat/helpers';
 
 // Khối thông báo nằm giữa khung chat
 const NOTICE_CLASS = 'm-auto max-w-md';
-const AI_WELCOME = 'Trợ lý trả lời dựa trên dữ liệu của ScholarsGo và ghi số nguồn [n] để bạn kiểm tra lại.';
-const BASIC_WELCOME = 'Chế độ cơ bản trả lời bằng tra cứu có sẵn trên ScholarsGo. Bật trợ lý AI để có câu trả lời kèm nguồn.';
 const HISTORY_FAILED = 'Chưa tải được đủ hội thoại này, có thể còn thiếu tin.';
 
 // Thân khung chat theo 5 trạng thái: đang tải, mất mạng, lỗi (thử lại), rỗng (gợi ý câu hỏi), có tin
-export default function ConversationBody({ conversationId, query, chat, scholarship, basic, onStartNew }) {
+export default function ConversationBody({ conversationId, query, chat, scholarship, mode, onStartNew }) {
   const view = getConversationView({ conversationId, query, hasTurn: Boolean(chat.turn) });
   const failure = chat.failure && <ChatFailure message={chat.failure.message} onRetry={chat.retry} disabled={chat.isStreaming} />;
 
@@ -36,13 +33,7 @@ export default function ConversationBody({ conversationId, query, chat, scholars
   if (view === 'empty') {
     return (
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        <ChatWelcome
-          title={scholarship ? `Hỏi về ${scholarship.title}` : 'Bạn muốn hỏi gì về học bổng?'}
-          description={basic ? BASIC_WELCOME : AI_WELCOME}
-          questions={scholarship ? SCHOLARSHIP_QUESTIONS : SUGGESTED_QUESTIONS}
-          onAsk={chat.send}
-          disabled={chat.isStreaming}
-        />
+        <ChatWelcome {...getChatWelcome({ mode, scholarship })} onAsk={chat.send} disabled={chat.isStreaming} />
         {failure}
       </div>
     );

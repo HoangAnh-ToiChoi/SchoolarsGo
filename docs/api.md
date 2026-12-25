@@ -766,7 +766,7 @@ Trả **Server-Sent Events** (`text/event-stream`), mẫu ở `contracts/chat/ss
 
 | Sự kiện | `data` |
 |---|---|
-| `mode` | `"ai"`, hoặc `{ "mode": "basic", "reason" }` với `reason`: `noConsent`, `offline`, `busy`, `dailyLimit` (60 lượt AI / 24 giờ / người) |
+| `mode` | `"ai"`, hoặc `{ "mode": "basic", "reason" }` với `reason`: `noConsent` (chưa đồng ý, trợ lý đang chạy), `offline` (trợ lý tắt, dù đã đồng ý hay chưa), `busy`, `dailyLimit` (60 lượt AI / 24 giờ / người) |
 | `queue` | `{ "position": 1 }` khi phải chờ |
 | `step` | `"understand"`, `"retrieve"`, `"rerank"`, `"generate"` |
 | `token` | một đoạn chữ của câu trả lời |

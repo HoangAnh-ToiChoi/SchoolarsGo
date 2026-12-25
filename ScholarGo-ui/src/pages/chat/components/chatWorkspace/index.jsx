@@ -10,7 +10,7 @@ import EnableAiBar from '~/pages/chat/components/enableAiBar';
 import { useScholarship } from '~/hooks/useScholarship';
 import { NEW_CONVERSATION_LABEL } from '~/pages/chat/constants';
 import { useChatSelection, useChatTurn, useConversation, useConversations, useDeleteConversation } from '~/pages/chat/hooks';
-import { canLoadConversation } from '~/pages/chat/helpers';
+import { canLoadConversation, getAssistantMode } from '~/pages/chat/helpers';
 
 // Cột hội thoại (lg+) hoặc menu trượt (màn hẹp) + khung chat
 export default function ChatWorkspace({ status }) {
@@ -24,7 +24,7 @@ export default function ChatWorkspace({ status }) {
   const scholarshipId = selection.scholarshipId ?? conversation.data?.scholarship_id ?? null;
   const { data: scholarship } = useScholarship(scholarshipId);
   const chat = useChatTurn({ conversationId, scholarshipId: selection.scholarshipId, onCreated: selection.openCreated });
-  const consented = Boolean(status.consent?.chat);
+  const mode = getAssistantMode(status);
   const [listOpen, setListOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null);
   const removal = useDeleteConversation({
@@ -39,7 +39,7 @@ export default function ChatWorkspace({ status }) {
     query: conversations,
     activeId: conversationId,
     disabled: chat.isStreaming,
-    consented,
+    consented: mode.isConsented,
     onSelect: (id) => {
       setListOpen(false);
       selection.select(id);
@@ -73,13 +73,13 @@ export default function ChatWorkspace({ status }) {
           status={status}
           onOpenList={() => setListOpen(true)}
         />
-        {!consented && <EnableAiBar hadOldVersion={Boolean(status.consent?.version)} />}
+        {!mode.isConsented && <EnableAiBar canEnable={mode.canEnable} hadOldVersion={Boolean(status.consent?.version)} />}
         <ConversationBody
           conversationId={conversationId}
           query={conversation}
           chat={chat}
           scholarship={scholarship}
-          basic={!consented}
+          mode={mode}
           onStartNew={selection.startNew}
         />
         <ChatComposer onSend={chat.send} disabled={chat.isStreaming} />

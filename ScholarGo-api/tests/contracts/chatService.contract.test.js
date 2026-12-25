@@ -80,6 +80,21 @@ test('có học bổng → trả danh sách chữ kèm hạn nộp và link', as
   assert.match(reply, /Link: https:\/\/x\.jp/);
 });
 
+// Ba câu gợi ý của trang chat ở chế độ cơ bản (BASIC_QUESTIONS, ScholarGo-ui/src/pages/chat/constants/chatWelcome.js): phải tra cứu được thật
+test('mỗi câu gợi ý của chế độ cơ bản đều ra đúng bộ lọc, không rơi vào câu hướng dẫn', async () => {
+  const profile = { target_country: 'Germany', target_degree: 'PhD', gpa: '3.5', english_level: null };
+  const expected = {
+    'Học bổng Nhật thạc sĩ GPA 3.2': { country: 'Japan', degree: 'Master', min_gpa: 3.2 },
+    'Học bổng Úc IELTS 6.5': { country: 'Australia', min_ielts: 6.5, degree: 'PhD', min_gpa: 3.5 },
+    'Gợi ý học bổng theo hồ sơ của mình': { country: 'Germany', degree: 'PhD', min_gpa: 3.5 },
+  };
+  for (const [question, filters] of Object.entries(expected)) {
+    const calls = fakeModel({ profile });
+    await chatService.chat([user(question)], { userId: 'u1' });
+    assert.deepEqual(calls.filters.map((c) => c.filters), [filters], question);
+  }
+});
+
 const CHEVENING = {
   title: 'Chevening',
   slug: 'chevening-2027',

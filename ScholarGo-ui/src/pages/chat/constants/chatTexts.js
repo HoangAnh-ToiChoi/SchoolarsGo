@@ -38,15 +38,3 @@ export const COPY_FAILED_MESSAGE = 'Trình duyệt không cho sao chép. Bạn b
 export const STREAM_BROKEN_MESSAGE = 'Mất kết nối khi đang nhận câu trả lời. Bạn thử gửi lại nhé.';
 export const TURN_IN_PROGRESS_MESSAGE = 'Câu hỏi trước vẫn đang được trả lời (có thể ở một tab khác). Chờ xong rồi gửi lại nhé.';
 export const SEND_FAILED_MESSAGE = 'Không gửi được câu hỏi, vui lòng thử lại.';
-
-export const SUGGESTED_QUESTIONS = Object.freeze([
-  'Học bổng thạc sĩ ở Nhật cần GPA bao nhiêu?',
-  'Học bổng nào ở Úc còn hạn nộp trong 3 tháng tới?',
-  'Viết bài luận xin học bổng cần chuẩn bị gì?',
-]);
-
-export const SCHOLARSHIP_QUESTIONS = Object.freeze([
-  'Học bổng này cần những giấy tờ gì?',
-  'Hạn nộp và giá trị học bổng là bao nhiêu?',
-  'Mình có đủ điều kiện IELTS và GPA không?',
-]);
