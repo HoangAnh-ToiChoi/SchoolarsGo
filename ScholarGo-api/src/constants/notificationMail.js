@@ -9,6 +9,8 @@ const DEADLINE_MAIL_TIME = '08:00:00+07:00';
 const OUTBOX_STATUS = Object.freeze({ PENDING: 'pending', SENDING: 'sending', SENT: 'sent', FAILED: 'failed' });
 // Số mail lấy ra gửi mỗi lượt worker (mỗi phút): Brevo free ~300 mail/ngày nên lô nhỏ là đủ
 const OUTBOX_BATCH = 20;
+// Lượt gọi từ GitHub Actions gửi tối đa bấy nhiêu lô (300 mail, bằng hạn mức một ngày của Brevo free)
+const OUTBOX_DRAIN_MAX_BATCHES = 15;
 // Số mail gửi cùng lúc trong một lượt
 const OUTBOX_SEND_CONCURRENCY = 5;
 // Thử tối đa 5 lần; lần thứ n lỗi thì chờ OUTBOX_BACKOFF_MINUTES[n-1] phút rồi thử lại
@@ -19,6 +21,6 @@ const OUTBOX_ERROR_MAX = 500;
 const OUTBOX_SKIP = Object.freeze({ MAIL_OFF: 'mail_off' });
 
 export {
-  MAIL_KIND, DEADLINE_MAIL_TIME, OUTBOX_STATUS, OUTBOX_BATCH, OUTBOX_SEND_CONCURRENCY, OUTBOX_MAX_ATTEMPTS, OUTBOX_BACKOFF_MINUTES,
-  OUTBOX_ERROR_MAX, OUTBOX_SKIP,
+  MAIL_KIND, DEADLINE_MAIL_TIME, OUTBOX_STATUS, OUTBOX_BATCH, OUTBOX_DRAIN_MAX_BATCHES, OUTBOX_SEND_CONCURRENCY,
+  OUTBOX_MAX_ATTEMPTS, OUTBOX_BACKOFF_MINUTES, OUTBOX_ERROR_MAX, OUTBOX_SKIP,
 };

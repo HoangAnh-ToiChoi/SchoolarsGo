@@ -39,7 +39,7 @@ test('ngoài production (dev, test) vẫn nhận chuỗi mẫu để chạy loca
   assert.doesNotThrow(() => getAuthSecrets(env));
 });
 
-test('thiếu NODE_ENV thì không chặn chuỗi mẫu: Railway phải đặt NODE_ENV=production (docs/pendingWork.md)', () => {
+test('thiếu NODE_ENV thì không chặn chuỗi mẫu: Render phải đặt NODE_ENV=production (docs/pendingWork.md)', () => {
   const env = { JWT_ACCESS_SECRET: 'your-super-secret-jwt-secret-with-at-least-32-characters-long', JWT_REFRESH_SECRET: random() };
   assert.doesNotThrow(() => getAuthSecrets(env));
 });

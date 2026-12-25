@@ -4,7 +4,7 @@ Bản đọc nhanh: [`overview.md`](overview.md). Code lệch file này thì s�
 
 ## 1. Lịch chạy
 
-Tất cả nằm trong `src/jobs/notificationJobs.js`, giờ Việt Nam.
+Tất cả nằm trong `src/jobs/notificationJobs.js`, giờ Việt Nam. Production (Render free) đặt `IN_APP_CRON=false`: `.github/workflows/cron.yml` gọi cùng các hàm này qua `POST /api/jobs/cron/:task` (`src/jobs/cronTasks.js`), hàng đợi mail gửi mỗi giờ và ngay sau lượt 8:05.
 
 | Cron | Việc | Gọi |
 |---|---|---|

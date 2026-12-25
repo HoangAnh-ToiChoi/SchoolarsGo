@@ -2,7 +2,7 @@ import healthService from '~/services/health.service.js';
 import { health as healthErrors } from '~/constants/errors.js';
 
 class HealthController {
-  // Railway chỉ xem mã HTTP: 200 khi DB trả lời, 503 khi không. Không trả chi tiết lỗi DB (endpoint công khai)
+  // Render chỉ xem mã HTTP: 200 khi DB trả lời, 503 khi không. Không trả chi tiết lỗi DB (endpoint công khai)
   async check(req, res) {
     const result = await healthService.check();
     const { statusCode, code, message } = healthErrors.DB_DOWN;

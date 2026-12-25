@@ -29,7 +29,7 @@ process.on('SIGTERM', shutdownServer);
 process.on('SIGINT', shutdownServer);
 
 // Ngừng nhận request mới, chờ request đang chạy xong rồi đóng pool DB. Kết nối keep-alive đang rảnh
-// giữ server.close() chờ mãi nên đóng ngay; quá SHUTDOWN_TIMEOUT_MS thì thoát hẳn để Railway không phải kill
+// giữ server.close() chờ mãi nên đóng ngay; quá SHUTDOWN_TIMEOUT_MS thì thoát hẳn để Render không phải kill
 function shutdownServer() {
   const forceExit = setTimeout(function onShutdownTimeout() {
     console.error('Shutdown quá hạn, thoát ngay');

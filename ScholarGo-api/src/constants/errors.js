@@ -69,6 +69,10 @@ const common = Object.freeze({
   TOKEN_EXPIRED: { statusCode: 401, code: 'TOKEN_EXPIRED', message: 'Phiên đăng nhập đã hết hạn' },
 });
 
+const job = Object.freeze({
+  cronFailed: (steps) => ({ statusCode: 500, code: 'CRON_FAILED', message: `Việc định kỳ lỗi ở bước: ${steps.join(', ')}` }),
+});
+
 // Mã lỗi của Postgres/Supabase (khóa là SQLSTATE)
 const postgres = Object.freeze({
   23505: { statusCode: 409, code: 'DUPLICATE_ENTRY', message: 'Dữ liệu đã tồn tại (unique constraint violation)' },
@@ -204,4 +208,4 @@ class AppError extends Error {
 }
 
 // AppError cần `new` ở mọi nơi nên xuất theo tên (ngoại lệ của quy ước "chỉ export default bản dùng chung")
-export { authorization, common, postgres, multer, cv, application, scholarship, saved, notification, channel, alert, document, upload, health, profile, recommend, AppError };
+export { authorization, common, job, postgres, multer, cv, application, scholarship, saved, notification, channel, alert, document, upload, health, profile, recommend, AppError };

@@ -73,7 +73,7 @@ Khi server chạy: kéo học bổng **Chủ nhật 2:00**, tắt học bổng q
 
 **Kéo ngay từ trang admin** (nút ở trang Kéo học bổng): gọi `triggerIngestion` trong `src/jobs/scholarshipScraper.js`, kéo tăng dần đúng như lượt mỗi 2 giờ dưới đây. Kéo xong không báo ai: học bổng mới chờ tới lượt thông báo 8:00 sáng Chủ nhật (`docs/notifications/overview.md`). Dùng chung khóa với cron Chủ nhật nên không chạy chồng trên cùng server.
 
-**Kéo tăng dần mỗi 2 giờ** (`.github/workflows/ingest.yml`, chạy trên GitHub Actions, không phụ thuộc server Railway ngủ hay thức):
+**Kéo tăng dần mỗi 2 giờ** (`.github/workflows/ingest.yml`, chạy trên GitHub Actions, không phụ thuộc server Render ngủ hay thức):
 
 - Mốc của mỗi nguồn = `started_at` của lượt **thành công** gần nhất (không lỗi, không chạy thử) trong `ingestion_runs`. Nguồn chưa có lượt nào thì chạy đầy đủ. Lượt lỗi không dời mốc, nên lượt sau lấy bù.
 - Gọi WordPress với `orderby=modified` và `modified_after` = mốc lùi 1 ngày (tham số ngày của WordPress tính theo múi giờ của trang). Sau đó lọc chính xác bằng `modified_gmt` và dừng ở bài đầu tiên cũ hơn mốc. Nhờ vậy bài đã xử lý không đi qua Gemini lần nữa, và trang chạy WordPress cũ (bỏ qua `modified_after`) vẫn đúng.

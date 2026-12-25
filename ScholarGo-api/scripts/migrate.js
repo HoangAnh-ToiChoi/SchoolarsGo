@@ -6,8 +6,8 @@
  *   npm run migrate -- --dry-run                           -- chỉ liệt kê file sẽ chạy, không ghi gì vào DB
  *   npm run migrate -- --env=.env.production --allow-remote     -- DB production
  *
- * Railway chạy script này trước mỗi lần deploy (railway.json: preDeployCommand, cờ --if-auto). Chỉ chạy khi biến
- * AUTO_MIGRATE=true: bật sau khi đã chạy tay lần đầu và kiểm schema production. Lỗi thì Railway không deploy bản mới.
+ * Render chạy script này cuối bước build (render.yaml: buildCommand, cờ --if-auto). Chỉ chạy khi biến
+ * AUTO_MIGRATE=true: bật sau khi đã chạy tay lần đầu và kiểm schema production. Lỗi thì Render không deploy bản mới.
  *
  * Mọi file migration viết dạng chạy lại không lỗi, nên lần đầu chạy trên DB đã dựng tay (chưa có schema_migrations)
  * cứ chạy thường: file nào đã áp thì không đổi gì, file thiếu (vd. index của 001, cột của 007) sẽ được bù.

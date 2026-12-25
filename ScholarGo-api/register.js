@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMainThread } from 'node:worker_threads';
 
 // Cho Node hiểu `~/` = thư mục src/ (giống alias `~/` của frontend).
-// Chạy: node --import ./register.js src/server.js (các lệnh trong package.json, railway.json đã có sẵn).
+// Chạy: node --import ./register.js src/server.js (các lệnh trong package.json, render.yaml đã có sẵn).
 // Một file làm hai việc: luồng chính đăng ký chính file này làm hook; Node chạy hook ở luồng riêng (không phải luồng chính)
 // nên ở đó chỉ dùng hàm resolve bên dưới, không đăng ký lại.
 const srcDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'src');

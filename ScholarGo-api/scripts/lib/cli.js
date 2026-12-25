@@ -1,6 +1,6 @@
 /**
  * Phần dùng chung của các script chạy tay: đọc tham số dòng lệnh, nạp file env, chạy main.
- * Import tương đối, không dùng ~/: migrate.js chạy bằng `node` thường (railway.json), không có register.js.
+ * Import tương đối, không dùng ~/: migrate.js chạy bằng `node` thường (render.yaml), không có register.js.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

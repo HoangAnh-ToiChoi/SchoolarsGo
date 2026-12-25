@@ -21,7 +21,7 @@ const MOMENTS = [
 ];
 // Dạng chuẩn (admin, Supabase trả về), dạng pg, và dạng cũ ingestion ghi trên máy UTC: cùng nghĩa là ngày D
 const STORED = ['2026-12-10T00:00:00', '2026-12-10 00:00:00', '2026-12-10T23:59:59', DAY];
-// Múi giờ máy chạy: kết quả phải giống nhau trên máy UTC (CI, Railway) và máy dev +7
+// Múi giờ máy chạy: kết quả phải giống nhau trên máy UTC (CI, Render) và máy dev +7
 const MACHINE_ZONES = ['UTC', 'Asia/Ho_Chi_Minh', 'Asia/Tokyo', 'America/New_York'];
 
 /** Mô phỏng phép so của Postgres: cột TIMESTAMP >= 'YYYY-MM-DD' (ngày được hiểu là 00:00:00). */
