@@ -85,8 +85,9 @@ def country_note(matches: list[CountryMatch | None]) -> str:
     """Không nêu riêng thì tổng số dễ bị đọc thành số học bổng ở đúng nước được hỏi."""
     exact = matches.count("exact")
     return (
-        f"Trong {len(matches)} học bổng khớp, {exact} bản ghi đúng nước được hỏi, {len(matches) - exact} bản chỉ "
-        "ghi khu vực hoặc quốc tế. Khi nói số học bổng ở nước này, chỉ dùng số bản ghi đúng nước."
+        f"Trong {len(matches)} học bổng khớp, {exact} bản ghi đúng nước được hỏi, "
+        f"{len(matches) - exact} bản chỉ ghi khu vực hoặc quốc tế. Khi nói số học bổng ở nước này, chỉ dùng "
+        "số bản ghi đúng nước."
     )
 
 
