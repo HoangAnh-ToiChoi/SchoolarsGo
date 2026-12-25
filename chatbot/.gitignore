@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+.env.mcp
 .data/
 # Chữ cào từ web trong mỗi lượt đo: giữ trên máy để chấm, không đưa lên GitHub
 eval/results/*/retrieve.jsonl
