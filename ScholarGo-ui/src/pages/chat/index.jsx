@@ -6,7 +6,7 @@ import ChatSkeleton from '~/pages/chat/components/chatSkeleton';
 import ChatWorkspace from '~/pages/chat/components/chatWorkspace';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
 import { useChatAiStatus } from '~/pages/chat/hooks';
-import { isQueryOffline } from '~/utils/queryStatus';
+import { isQueryFailed, isQueryOffline } from '~/utils/queryStatus';
 
 // Trợ lý AI (/chat): hỏi trạng thái + đồng ý trước; chưa đồng ý (hoặc đồng ý bản cũ) vẫn chat ở chế độ cơ bản
 export default function ChatPage() {
@@ -18,7 +18,7 @@ export default function ChatPage() {
   if (isQueryOffline(status, Boolean(status.data))) {
     return <StateNotice tone="offline" description="Trợ lý sẽ mở lại ngay khi có mạng." onRetry={status.refetch} />;
   }
-  if (status.isError) {
+  if (isQueryFailed(status, Boolean(status.data))) {
     return (
       <StateNotice tone="error" title="Không mở được trợ lý" description={status.error?.message || 'Có lỗi khi kết nối máy chủ, vui lòng thử lại.'}>
         <Button type="button" variant="outline" onClick={() => status.refetch()} loading={status.isFetching} className="mt-4">

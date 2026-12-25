@@ -7,10 +7,10 @@ import WithdrawConsentButton from '~/pages/chat/components/withdrawConsentButton
 import { NEW_CONVERSATION_LABEL } from '~/pages/chat/constants';
 import { cn } from '~/utils/cn';
 import { formatDate } from '~/utils/format';
-import { isQueryOffline } from '~/utils/queryStatus';
+import { isQueryFailed, isQueryOffline } from '~/utils/queryStatus';
 
 function ListBody({ query, activeId, onSelect, onDelete, disabled }) {
-  const { data, isLoading, isError, refetch } = query;
+  const { data, isLoading, refetch } = query;
 
   if (isLoading) {
     return (
@@ -24,7 +24,8 @@ function ListBody({ query, activeId, onSelect, onDelete, disabled }) {
   if (isQueryOffline(query, Boolean(data))) {
     return <StateNotice tone="offline" flat description="Danh sách sẽ tải lại khi có mạng." onRetry={refetch} className="p-4" />;
   }
-  if (isError) {
+  // Danh sách tải lại sau mỗi lượt hỏi: lần đó hỏng thì vẫn hiện danh sách cũ
+  if (isQueryFailed(query, Boolean(data))) {
     return <StateNotice tone="error" flat title="Không tải được danh sách hội thoại." onRetry={refetch} className="p-4" />;
   }
   if (!data?.length) {
