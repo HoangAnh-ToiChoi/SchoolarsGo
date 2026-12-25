@@ -18,6 +18,7 @@ function ConversationMessage({ title, actionLabel, onAction }) {
 
 const AI_WELCOME = 'Trợ lý trả lời dựa trên dữ liệu của ScholarsGo và ghi số nguồn [n] để bạn kiểm tra lại.';
 const BASIC_WELCOME = 'Chế độ cơ bản trả lời bằng tra cứu có sẵn trên ScholarsGo. Bật trợ lý AI để có câu trả lời kèm nguồn.';
+const HISTORY_FAILED = 'Chưa tải được đủ hội thoại này, có thể còn thiếu tin.';
 
 // Thân khung chat theo 4 trạng thái: đang tải, lỗi (thử lại), rỗng (gợi ý câu hỏi), có tin
 export default function ConversationBody({ conversationId, query, chat, scholarship, basic, onStartNew }) {
@@ -45,5 +46,15 @@ export default function ConversationBody({ conversationId, query, chat, scholars
       </div>
     );
   }
-  return <MessageList messages={query.data?.messages ?? []} turn={chat.turn} footer={failure} />;
+
+  // Khung đang hiện tin (lượt vừa hỏi, hoặc tin đã có) mà lịch sử tải hỏng: không im lặng, báo còn thiếu tin cũ kèm nút tải lại.
+  // 404 thì không có gì để tải lại: lượt chạy xong khung chuyển sang "Không tìm thấy hội thoại này"
+  const isHistoryMissing = Boolean(conversationId) && query.isError && query.error?.status !== 404;
+  const footer = (isHistoryMissing || failure) && (
+    <div className="flex flex-col gap-2">
+      {isHistoryMissing && <ChatFailure message={HISTORY_FAILED} onRetry={() => query.refetch()} disabled={query.isFetching} />}
+      {failure}
+    </div>
+  );
+  return <MessageList messages={query.data?.messages ?? []} turn={chat.turn} footer={footer} />;
 }

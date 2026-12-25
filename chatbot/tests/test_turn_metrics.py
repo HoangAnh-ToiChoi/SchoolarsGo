@@ -55,12 +55,15 @@ async def test_live_like_chat_keeps_event_order_and_records_metrics():
     body = contract_text("chatRequest.json").encode()
     response = await post_chat(live_like_app(recorded), body)
     expected = [name for name in events_of(contract_text("sse.ai.txt")) if name != "token"]
+    # Bản live thêm đúng một sự kiện metrics ngay trước done
+    expected.insert(-1, "metrics")
     assert [name for name in events_of(response.text) if name != "token"] == expected
     assert "Xin " in response.text
     ((request, metrics),) = recorded
     assert request.conversationId == "c0a8f5e2-1111-4c4c-9a9a-000000000001"
     assert metrics.intent == "hybrid"
-    assert NODES <= set(metrics.latency_ms)
+    # Đúng các khóa đã ghi từ trước: thời gian chờ hàng đợi chỉ đi trong sự kiện metrics (test_turn_report.py)
+    assert set(metrics.latency_ms) == NODES
     assert (metrics.tokens_in, metrics.tokens_out, metrics.tool_calls) == (120, 3, 2)
 
 

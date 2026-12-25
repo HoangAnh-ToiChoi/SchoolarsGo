@@ -20,6 +20,7 @@ from chatbot.llm.client import LlmLimited
 from chatbot.schemas.chat import ChatRequest, HealthResponse
 from chatbot.schemas.events import ErrorCode, event, stream_error
 from chatbot.telemetry.metrics import start_turn
+from chatbot.telemetry.turn_report import turn_report
 
 logger = logging.getLogger("scholarsgo.chatbot")
 
@@ -96,6 +97,10 @@ def create_app(
                     if limit.when() is None and item["event"] != "queue":
                         limit.reschedule(asyncio.get_running_loop().time() + settings.turn_timeout_seconds)
                     metrics.observe(item)
+                    if item["event"] == "done" and deps.report_turn:
+                        # Trước done: Express ngừng đọc ngay khi thấy done
+                        report = turn_report(metrics, deps.model, settings.rerank, settings.data_version)
+                        yield format_sse(event("metrics", report))
                     yield format_sse(item)
         except Exception as exc:
             # Lỗi giữa chừng thành sự kiện error, không cắt ngang stream. Chỉ ghi loại lỗi, không ghi câu hỏi

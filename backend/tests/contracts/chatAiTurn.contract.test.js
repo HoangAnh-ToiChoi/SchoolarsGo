@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mock } from 'node:test';
+import fs from 'node:fs';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
 
@@ -24,7 +25,10 @@ const SOURCES = [{ n: 1, title: 'Chevening', url: '/scholarships/chevening', upd
 
 function fakeStream() {
   const sent = [];
-  return { sent, signal: new AbortController().signal, send: (event, data) => sent.push([event, data]) };
+  // Sự kiện metrics để riêng: số đo đổi theo từng lần chạy, các test bên dưới so nguyên chuỗi sự kiện còn lại
+  const metrics = [];
+  const send = (event, data) => (event === 'metrics' ? metrics : sent).push(event === 'metrics' ? data : [event, data]);
+  return { sent, metrics, signal: new AbortController().signal, send };
 }
 
 function fakeModel({ failInsert = false } = {}) {
@@ -358,4 +362,197 @@ test('lượt cũ hơn 24 giờ không tính nữa', () => {
   assert.equal(counter.count('u1', 24 * 3_600_000), 1);
   assert.equal(counter.count('u1', 24 * 3_600_000 + 1000), 0);
   assert.equal(counter.count('u2', 0), 0);
+});
+
+const readContract = name => fs.readFileSync(new URL(`../../../contracts/chat/${name}`, import.meta.url), 'utf8');
+const LAPTOP_METRICS = JSON.parse(readContract('turnMetrics.json'));
+const PAGE_METRICS = JSON.parse(readContract('turnMetricsPage.json'));
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+test('chế độ AI: metrics phát một lần ngay trước done, gồm số laptop đo và thời gian Express đo', async () => {
+  fakeModel();
+  fakeChatbot([['mode', 'ai'], ['token', 'Cần IELTS 6.5 [1].'], ['sources', SOURCES], ['metrics', LAPTOP_METRICS], ['done', { intent: 'sql' }]]);
+  const order = [];
+  const stream = { signal: new AbortController().signal, send: (event, data) => order.push([event, data]) };
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.deepEqual(order.map(([event]) => event), ['mode', 'token', 'sources', 'metrics', 'done']);
+  const { serverMs, ...rest } = order.at(-2)[1];
+  assert.deepEqual(rest, { mode: 'ai', reason: null, basicMs: null, sources: 1, chatbot: LAPTOP_METRICS });
+  assert.ok(Number.isInteger(serverMs) && serverMs >= 0);
+});
+
+test('lượt AI đủ bước phát đúng mẫu gửi trang chat (turnMetricsPage.json), chỉ khác thời gian Express đo', async () => {
+  fakeModel();
+  const cards = [1, 2, 3, 4].map(n => ({ ...SOURCES[0], n, url: `/scholarships/s${n}` }));
+  fakeChatbot([['mode', 'ai'], ['token', 'Cần IELTS 6.5 [1].'], ['sources', cards], ['metrics', LAPTOP_METRICS], ['done', { intent: 'hybrid' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  const [payload] = stream.metrics;
+  assert.deepEqual({ ...payload, serverMs: PAGE_METRICS.serverMs }, PAGE_METRICS);
+  // Phần `chatbot` của mẫu gửi trang chat phải đúng là mẫu laptop gửi: hai file không được lệch nhau
+  assert.deepEqual(PAGE_METRICS.chatbot, LAPTOP_METRICS);
+});
+
+test('số đo từ laptop được lọc trước khi tới FE: chữ lạ, khóa lạ, số âm, số lẻ, ngày sai đều bị bỏ', async () => {
+  fakeModel();
+  const dirty = {
+    ...LAPTOP_METRICS,
+    latencyMs: { ...LAPTOP_METRICS.latencyMs, generate: -4, '<img src=x onerror=alert(1)>': 1 },
+    tokensIn: -5,
+    tokensOut: 186.5,
+    priceDate: '2026-02-30',
+    answerBy: 'human',
+    model: '<img src=x onerror=alert(1)>',
+    note: '<script>alert(1)</script>',
+    sources: 99,
+  };
+  fakeChatbot([['mode', 'ai'], ['token', 'x'], ['metrics', dirty], ['done', { intent: 'rag' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  const latencyMs = { ...LAPTOP_METRICS.latencyMs };
+  delete latencyMs.generate;
+  const clean = { ...LAPTOP_METRICS, latencyMs, tokensIn: null, tokensOut: null, priceDate: null, answerBy: null, model: null };
+  assert.deepEqual(stream.metrics[0].chatbot, clean);
+  assert.equal(/[<>]/.test(JSON.stringify(stream.metrics[0])), false);
+});
+
+test('metrics.sources là số thẻ nguồn FE thật sự nhận, sau khi Express lọc; không có thẻ thì là 0', async () => {
+  fakeModel();
+  const cards = [
+    ...SOURCES,
+    { n: 2, title: 'x', url: 'javascript:alert(1)', kind: 'scholarship' },
+    { n: 3, title: 'y', url: 'https://ok.example/a', kind: 'lạ' },
+  ];
+  fakeChatbot([['mode', 'ai'], ['token', 'A [1].'], ['sources', cards], ['metrics', { ...LAPTOP_METRICS, sources: 3 }], ['done', { intent: 'rag' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  const [, sentCards] = stream.sent.find(([event]) => event === 'sources');
+  assert.equal(sentCards.length, 1);
+  assert.equal(stream.metrics[0].sources, 1);
+  assert.equal('sources' in stream.metrics[0].chatbot, false);
+
+  fakeChatbot([['mode', 'ai'], ['token', 'Không trích nguồn.'], ['done', { intent: 'rag' }]]);
+  const plain = fakeStream();
+  await chatAiTurnService.run(TURN, plain);
+  assert.equal(plain.metrics[0].sources, 0);
+});
+
+test('laptop bản cũ không gửi metrics → chatbot null, không tự điền số', async () => {
+  fakeModel();
+  fakeChatbot([['mode', 'ai'], ['token', 'x'], ['done', { intent: 'rag' }]]);
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.equal(stream.metrics.length, 1);
+  assert.equal(stream.metrics[0].chatbot, null);
+  assert.equal(stream.metrics[0].mode, 'ai');
+});
+
+test('chế độ cơ bản: basicMs và serverMs là thời gian đo thật của lượt này, không có số của chatbot', async () => {
+  fakeModel();
+  fakeChatbot([], { started: false, reason: 'CHATBOT_OFFLINE' });
+  chatRef.current = {
+    chat: async () => {
+      await sleep(30);
+      return 'Danh sách học bổng';
+    },
+  };
+  const stream = fakeStream();
+  const before = performance.now();
+
+  await chatAiTurnService.run(TURN, stream);
+  const elapsed = performance.now() - before;
+
+  const [{ serverMs, basicMs, ...rest }] = stream.metrics;
+  assert.deepEqual(rest, { mode: 'basic', reason: 'offline', sources: 0, chatbot: null });
+  // Tra cứu giả chờ 30 ms (đồng hồ hẹn giờ có thể báo sớm vài ms): số đo không nhỏ hơn thế, cũng không dài hơn cả lượt
+  assert.ok(Number.isInteger(basicMs) && basicMs >= 25, `basicMs ${basicMs}`);
+  assert.ok(Number.isInteger(serverMs) && serverMs >= basicMs, `serverMs ${serverMs} < basicMs ${basicMs}`);
+  assert.ok(serverMs <= Math.ceil(elapsed), `serverMs ${serverMs} dài hơn cả lượt (${elapsed} ms)`);
+});
+
+test('serverMs tính từ mốc controller đưa vào (options.startedAt), gồm cả phần chuẩn bị lượt trước đó', async () => {
+  fakeModel();
+  fakeChatbot([['mode', 'ai'], ['token', 'x'], ['done', { intent: 'rag' }]]);
+  const stream = fakeStream();
+  // Mốc lùi về trước 5 phút: không trùng được với thời gian chạy test hay tuổi của tiến trình
+  const startedAt = performance.now() - 300_000;
+
+  await chatAiTurnService.run(TURN, stream, { startedAt });
+  const longest = performance.now() - startedAt;
+
+  const [{ serverMs }] = stream.metrics;
+  assert.ok(serverMs >= 300_000 && serverMs <= Math.ceil(longest), `serverMs ${serverMs}`);
+});
+
+test('chế độ cơ bản phát đúng chuỗi sự kiện và các khóa của mẫu contracts/chat/sse.basic.txt', async () => {
+  fakeModel();
+  fakeChatbot([], { started: false, reason: 'CHATBOT_OFFLINE' });
+  chatRef.current = { chat: async () => 'Danh sách học bổng' };
+  const order = [];
+  const stream = { signal: new AbortController().signal, send: (event, data) => order.push([event, data]) };
+
+  await chatAiTurnService.run(TURN, stream);
+
+  const blocks = [...readContract('sse.basic.txt').matchAll(/event: (\w+)\ndata: (.+)\n\n/g)];
+  const sample = blocks.map(([, event, data]) => [event, JSON.parse(data)]);
+  const shapeOf = ([event, data]) => [event, typeof data === 'object' ? Object.keys(data).sort() : typeof data];
+  assert.deepEqual(order.map(shapeOf), sample.map(shapeOf));
+  // Phần không đổi theo lần chạy thì trùng mẫu từng giá trị
+  const fixedOf = ([, { mode, reason, sources, chatbot }]) => ({ mode, reason, sources, chatbot });
+  assert.deepEqual(order[0], sample[0]);
+  assert.deepEqual(fixedOf(order[2]), fixedOf(sample[2]));
+});
+
+test('laptop hỏng trước chữ đầu → về chế độ cơ bản thì bỏ số đo laptop đã gửi', async () => {
+  fakeModel();
+  fakeChatbot([['mode', 'ai'], ['metrics', LAPTOP_METRICS], ['done', { intent: 'rag' }]]);
+  chatRef.current = { chat: async () => 'Danh sách học bổng' };
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.equal(stream.metrics[0].mode, 'basic');
+  assert.equal(stream.metrics[0].chatbot, null);
+});
+
+test('lưu câu trả lời lỗi → vẫn chỉ một metrics, done là sự kiện cuối', async () => {
+  fakeModel({ failInsert: true });
+  fakeChatbot([['mode', 'ai'], ['token', 'x'], ['done', { intent: 'rag' }]]);
+  mock.method(console, 'error', () => {});
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.equal(stream.metrics.length, 1);
+  assert.equal(stream.sent.at(-1)[0], 'done');
+  mock.restoreAll();
+});
+
+test('tra cứu chế độ cơ bản lỗi (chưa có câu trả lời) → chỉ error rồi done, không có metrics', async () => {
+  fakeModel();
+  fakeChatbot([], { started: false, reason: 'CHATBOT_OFFLINE' });
+  chatRef.current = {
+    chat: async () => {
+      throw new Error('db down');
+    },
+  };
+  mock.method(console, 'error', () => {});
+  const stream = fakeStream();
+
+  await chatAiTurnService.run(TURN, stream);
+
+  assert.equal(stream.metrics.length, 0);
+  assert.deepEqual(stream.sent.map(([event]) => event), ['error', 'done']);
+  assert.deepEqual(stream.sent.at(-1)[1], { conversationId: 'c1', intent: null, messageId: null });
+  mock.restoreAll();
 });

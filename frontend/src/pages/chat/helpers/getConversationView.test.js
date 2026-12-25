@@ -20,3 +20,10 @@ test('có tin → messages', () => {
   const query = { ...idle, data: { messages: [{ id: 'm1' }] } };
   assert.equal(getConversationView({ conversationId: 'c1', query, hasTurn: false }), 'messages');
 });
+
+test('tải lại ở nền hỏng khi đã có tin → vẫn messages; 404 (hội thoại đã bị xóa) → missing', () => {
+  const loaded = { ...idle, isError: true, data: { messages: [{ id: 'm1' }] } };
+  assert.equal(getConversationView({ conversationId: 'c1', query: { ...loaded, error: { status: 500 } }, hasTurn: false }), 'messages');
+  assert.equal(getConversationView({ conversationId: 'c1', query: { ...loaded, error: { status: 404 } }, hasTurn: false }), 'missing');
+  assert.equal(getConversationView({ conversationId: 'c1', query: { ...loaded, data: { messages: [] }, error: { status: 500 } }, hasTurn: false }), 'error');
+});

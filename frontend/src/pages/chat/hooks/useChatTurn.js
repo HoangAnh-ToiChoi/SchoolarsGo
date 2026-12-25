@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { CHAT_QUERY_KEYS, STREAM_BROKEN_MESSAGE } from '~/pages/chat/constants';
-import { appendTurnMessages, applyChatEvent, createDraft, getSendErrorMessage } from '~/pages/chat/helpers';
+import { addTurnMetrics, appendTurnMessages, applyChatEvent, createDraft, getSendErrorMessage } from '~/pages/chat/helpers';
 import { chatAiService } from '~/services/chatAi.service';
 
 /**
@@ -29,15 +29,30 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  /**
+   * Hội thoại đang mở mà cache chưa đủ lịch sử (chưa tải xong, đang tải lại, hoặc lần tải trước hỏng): request chưa về đã đọc DB
+   * trước khi lượt này được lưu, lúc về sẽ đè mất hai tin vừa ghi. Ghi lượt vào cache để thứ đang hiện không biến mất rồi tải lại
+   * ở nền: cache đã có dữ liệu nên `invalidateQueries` tự bỏ request đang chạy và gọi lại. Bản tải lại thiếu lượt này thì nối lại;
+   * hội thoại bị xóa trong lúc chờ (cache không còn) thì thôi. Tải lại hỏng thì cache vẫn giữ lượt, khung chat báo còn thiếu tin cũ.
+   */
   function finish(question, clientMessageId, draft) {
     const id = draft.done.conversationId ?? conversationId;
-    queryClient.setQueryData(CHAT_QUERY_KEYS.conversation(id), (previous) =>
-      appendTurnMessages(previous, { conversationId: id, scholarshipId, question, clientMessageId, draft, now: new Date() })
-    );
+    const queryKey = CHAT_QUERY_KEYS.conversation(id);
+    const state = queryClient.getQueryState(queryKey);
+    const isNew = id !== conversationId;
+    const isPartial = !isNew && (!state?.data || state.fetchStatus !== 'idle' || state.isInvalidated);
+    const saved = { conversationId: id, isNew, scholarshipId, question, clientMessageId, draft, now: new Date() };
+    const conversations = queryClient.getQueryData(CHAT_QUERY_KEYS.conversations);
+
+    queryClient.setQueryData(queryKey, (previous) => appendTurnMessages(previous, { ...saved, conversations }));
+    if (isPartial) {
+      const reload = queryClient.invalidateQueries({ queryKey });
+      reload.then(() => queryClient.setQueryData(queryKey, (reloaded) => reloaded && appendTurnMessages(reloaded, saved)));
+    }
     queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversations });
     setTurn(null);
     if (draft.error) setFailure({ question, clientMessageId, message: draft.error.message || STREAM_BROKEN_MESSAGE });
-    if (id && id !== conversationId) {
+    if (id && isNew) {
       createdIdRef.current = id;
       onCreated(id);
     }
@@ -57,12 +72,16 @@ export function useChatTurn({ conversationId, scholarshipId, onCreated }) {
     const controller = new AbortController();
     abortRef.current = controller;
     let draft = createDraft();
+    // Trình duyệt tự bấm giờ từ lúc gửi: số này gồm cả đường mạng, khác số Express và chatbot tự đo
+    const startedAt = performance.now();
     setFailure(null);
     setTurn({ question, clientMessageId, draft, streaming: true });
 
     const body = { conversationId, scholarshipId: conversationId ? null : scholarshipId, message: question, clientMessageId };
     const onEvent = (event, data) => {
-      draft = applyChatEvent(draft, event, data);
+      draft = applyChatEvent(draft, event, data, performance.now() - startedAt);
+      // Server không lưu số đo: giữ theo id tin trả lời để bảng số đo còn đó khi lượt đã thành tin đã lưu
+      if (event === 'done') queryClient.setQueryData(CHAT_QUERY_KEYS.turnMetrics, (store) => addTurnMetrics(store, draft));
       setTurn({ question, clientMessageId, draft, streaming: true });
     };
 

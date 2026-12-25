@@ -3,6 +3,7 @@ import { useId } from 'react';
 
 import MessageText from '~/pages/chat/components/messageText';
 import SourceList from '~/pages/chat/components/sourceList';
+import TurnMetrics from '~/pages/chat/components/turnMetrics';
 import { getBasicModeLabel } from '~/pages/chat/helpers';
 import { cn } from '~/utils/cn';
 
@@ -15,8 +16,11 @@ function BasicModeLabel({ reason }) {
   );
 }
 
-/** Một tin nhắn. `progress` (lượt đang chạy) hiện dưới chữ đang nối dần; `today` để thẻ nguồn so hạn nộp. */
-export default function MessageBubble({ message, today, progress }) {
+/**
+ * Một tin nhắn. `progress` (lượt đang chạy) hiện dưới chữ đang nối dần; `today` để thẻ nguồn so hạn nộp;
+ * `metrics` là số đo của lượt tạo ra tin này, chỉ có ở lượt hỏi trong phiên hiện tại.
+ */
+export default function MessageBubble({ message, today, progress, metrics }) {
   const isUser = message.role === 'user';
   const baseId = useId();
   const getSourceId = (number) => `${baseId}-source-${number}`;
@@ -43,6 +47,7 @@ export default function MessageBubble({ message, today, progress }) {
           <p className="mt-2 text-label text-soon-fg">Câu trả lời bị ngắt giữa chừng, có thể chưa đầy đủ.</p>
         )}
         {!isUser && <SourceList sources={message.sources} content={message.content} today={today} getSourceId={getSourceId} />}
+        {!isUser && <TurnMetrics metrics={metrics} />}
       </div>
     </li>
   );

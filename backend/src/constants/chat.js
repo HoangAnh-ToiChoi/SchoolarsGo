@@ -91,7 +91,16 @@ const CHAT_AI_HEALTH_TIMEOUT_MS = 5000;
 // - totalMs: còn ping nhưng chưa có chữ (vd. LLM treo). Dài hơn lượt đầu phải nạp lại model (p95 18,6 s).
 const CHAT_AI_WAIT = Object.freeze({ startMs: 8000, earlyMs: 6500, earlyGapMs: 2800, gapMs: 5000, textGapMs: 8000, totalMs: 30_000 });
 // Chỉ chuyển cho FE đúng các sự kiện của hợp đồng (contracts/chat/sse.*.txt)
-const CHAT_AI_EVENTS = Object.freeze(['mode', 'queue', 'step', 'token', 'sources', 'done', 'error']);
+const CHAT_AI_EVENTS = Object.freeze(['mode', 'queue', 'step', 'token', 'sources', 'metrics', 'done', 'error']);
+// Số đo một lượt laptop gửi trong sự kiện `metrics` (contracts/chat/turnMetrics.json): chỉ nhận đúng các khóa này, số ngoài khoảng thì bỏ
+const CHAT_AI_METRIC_STAGES = Object.freeze(['queue', 'understand', 'sql', 'rag', 'rerank', 'generate', 'firstToken', 'total']);
+const CHAT_AI_METRIC_FOUND = Object.freeze(['sql', 'rag', 'rerank', 'context']);
+const CHAT_AI_METRIC_RERANKS = Object.freeze(['none', 'bge']);
+// Ai viết câu trả lời: model, code (danh sách viết thẳng từ dữ liệu) hay câu soạn sẵn (chào, từ chối)
+const CHAT_AI_METRIC_WRITERS = Object.freeze(['llm', 'code', 'canned']);
+// Tên model / bản dữ liệu: chỉ chữ, số và vài dấu nối, không đưa chữ tự do từ laptop tới người dùng
+const CHAT_AI_METRIC_NAME = /^[\w.\-/:@]+$/;
+const CHAT_AI_METRIC_MAX = Object.freeze({ ms: 10 * 60 * 1000, count: 10_000_000, usd: 100, name: 80 });
 const CHAT_AI_MODES = Object.freeze({ ai: 'ai', basic: 'basic' });
 // Lý do trả lời chế độ cơ bản, gửi FE trong sự kiện `mode` để hiện đúng nhãn (không phải lúc nào cũng là "AI tắt")
 const CHAT_AI_BASIC_REASONS = Object.freeze({ noConsent: 'noConsent', offline: 'offline', busy: 'busy', dailyLimit: 'dailyLimit' });
@@ -141,6 +150,12 @@ export {
   CHAT_AI_HEALTH_TIMEOUT_MS,
   CHAT_AI_WAIT,
   CHAT_AI_EVENTS,
+  CHAT_AI_METRIC_STAGES,
+  CHAT_AI_METRIC_FOUND,
+  CHAT_AI_METRIC_RERANKS,
+  CHAT_AI_METRIC_WRITERS,
+  CHAT_AI_METRIC_NAME,
+  CHAT_AI_METRIC_MAX,
   CHAT_AI_MODES,
   CHAT_AI_BASIC_REASONS,
   CHAT_AI_DAILY_LIMIT,

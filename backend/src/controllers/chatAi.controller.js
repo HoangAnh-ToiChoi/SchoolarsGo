@@ -10,10 +10,12 @@ class ChatAiController {
 
   // Lỗi hội thoại / lượt đang chạy ném ở startTurn, trước khi mở SSE, nên vẫn là response lỗi chuẩn
   async sendMessage(req, res) {
+    // Mốc của `serverMs` trong sự kiện metrics: tính cả phần chuẩn bị lượt ở startTurn (đọc hội thoại, hồ sơ, lưu câu hỏi)
+    const startedAt = performance.now();
     const turn = await chatAiService.startTurn(req.user.id, req.body);
     const stream = openSse(res);
 
-    await chatAiTurnService.run(turn, stream);
+    await chatAiTurnService.run(turn, stream, { startedAt });
     stream.end();
   }
 

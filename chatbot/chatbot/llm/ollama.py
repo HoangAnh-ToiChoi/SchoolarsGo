@@ -10,6 +10,7 @@ from collections.abc import AsyncIterator
 import httpx
 
 from chatbot.llm.client import TEMPERATURE, TIMEOUT_SECONDS, Message
+from chatbot.telemetry.metrics import record_usage_missing
 
 # Thiết kế mục 8 + prompt T9: ngữ cảnh 4096 token, câu trả lời khoảng 300 token
 NUM_CTX = 4096
@@ -62,6 +63,9 @@ class OllamaChat:
         async for chunk in self.chunks(messages):
             if text := chunk.get("message", {}).get("content"):
                 yield text
+        # Số token nằm ở dòng cuối của chunks() (spike tự đọc), không ghi vào số đo của lượt chat: chạy trong
+        # một lượt thì token của lượt đó là "chưa đo được", không phải tổng thiếu lần gọi này
+        record_usage_missing()
 
     async def unload(self) -> None:
         # keep_alive 0: gỡ model khỏi RAM để model sau đo lại từ đầu

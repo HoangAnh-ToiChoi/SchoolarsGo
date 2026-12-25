@@ -43,7 +43,7 @@ class LiveParts:
 
 
 def with_metrics(deps: Deps) -> Deps:
-    """Bọc từng bước để đo độ trễ (time.perf_counter) và đếm lần gọi tool vào turn_metrics."""
+    """Bọc từng bước để đo độ trễ (time.perf_counter), đếm lần gọi tool và số tài liệu vào turn_metrics."""
     return dataclasses.replace(
         deps,
         understand=timed("understand", deps.understand),
@@ -51,6 +51,7 @@ def with_metrics(deps: Deps) -> Deps:
         search_rag=timed("rag", deps.search_rag, tool=True),
         rerank=timed("rerank", deps.rerank),
         complete=timed_stream("generate", deps.complete),
+        report_turn=True,
     )
 
 

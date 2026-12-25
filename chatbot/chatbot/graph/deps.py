@@ -19,6 +19,8 @@ class Deps:
     complete: Callable[[ChatRequest, list[NumberedDoc]], AsyncIterator[str]]
     # Ghi số đo cuối lượt (turn_metrics). Bản mock không ghi
     record_turn: Callable[[ChatRequest, TurnMetrics], Awaitable[None]] | None = None
+    # Gửi sự kiện `metrics` trước `done`. Bản mock không gửi: chuỗi sự kiện mẫu giữ nguyên từng byte
+    report_turn: bool = False
     # Giữ ấm model encode. None: bản mock, eval, hoặc WARM_INTERVAL_SECONDS=0
     warmer: Warmer | None = None
     # Kho tra cứu có dùng được không, cho /health. None: bản mock, luôn sẵn sàng
