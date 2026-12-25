@@ -2,7 +2,7 @@
 
 ## Bối cảnh
 
-Hiện FE nối Supabase Realtime chỉ bằng **anon key** (`frontend/src/utils/realtime.js`) và nghe kênh `user:<users.realtime_topic>`. Supabase không biết người đang nghe là ai. Ai biết được tên kênh là nghe được. Kênh `scholarships` đang public. Chi tiết: `docs/websocket/handoff-realtime.md`, `backend/scripts/migrations/010_realtimeSignals.sql`.
+Hiện FE nối Supabase Realtime chỉ bằng **anon key** (`ScholarGo-ui/src/utils/realtime.js`) và nghe kênh `user:<users.realtime_topic>`. Supabase không biết người đang nghe là ai. Ai biết được tên kênh là nghe được. Kênh `scholarships` đang public. Chi tiết: `docs/websocket/handoff-realtime.md`, `ScholarGo-api/scripts/migrations/010_realtimeSignals.sql`.
 
 ## Việc cần làm: BE cấp token Supabase cho websocket
 

@@ -20,7 +20,7 @@ Bỏ `realtime` khỏi `-x` nếu cần thử chuông thông báo realtime (migr
 
 ## 2. File env riêng cho LAB
 
-Tạo file **ngoài repo** (ví dụ `~/scholarsgo-lab.env`), không dùng `backend/.env.local`:
+Tạo file **ngoài repo** (ví dụ `~/scholarsgo-lab.env`), không dùng `ScholarGo-api/.env.local`:
 
 ```bash
 NODE_ENV=test
@@ -43,25 +43,26 @@ CORS_ORIGINS=http://localhost:5173
 
 ## 3. Dựng DB và chạy test
 
-Trong `backend/`:
+Trong `ScholarGo-api/`:
 
 ```bash
-export DOTENV_CONFIG_PATH=~/scholarsgo-lab.env   # chặn app nạp backend/.env.local thật
+export DOTENV_CONFIG_PATH=~/scholarsgo-lab.env   # chặn app nạp ScholarGo-api/.env.local thật
 set -a; . "$DOTENV_CONFIG_PATH"; set +a
 
+(cd ../admin/be && npm ci)                    # test tích hợp tự bật admin/be
 npm run migrate -- --env="$DOTENV_CONFIG_PATH"   # 000 → mới nhất; chạy lại phải báo "0 migration chưa áp"
 npm run test:integration                          # app thật qua HTTP: auth, IDOR, admin, upload, đầu vào, nghiệp vụ, RLS
 ```
 
-`test:integration` tự bỏ qua khi thiếu biến Supabase, khi DB không phải localhost, hoặc khi có `backend/.env.local` mà chưa đặt `DOTENV_CONFIG_PATH`.
+`test:integration` tự bỏ qua khi thiếu biến Supabase, khi DB không phải localhost, hoặc khi có `ScholarGo-api/.env.local` mà chưa đặt `DOTENV_CONFIG_PATH`.
 
 Test gắn `todo: 'R## …'` là **lỗi đã biết** (danh sách ở `docs/pendingWork.md`): vẫn chạy, in kết quả, nhưng không làm lệnh thất bại. Sửa xong lỗi nào thì gỡ `todo` của test đó để nó thành test bắt buộc.
 
 ## 4. Chạy app trên LAB
 
 ```bash
-cd backend && npm run dev              # cùng shell đã export DOTENV_CONFIG_PATH ở bước 3
-cd frontend && npm run dev             # Vite chuyển /api tới http://localhost:3001 — đổi PORT=3001 trong file env nếu muốn dùng proxy mặc định
+cd ScholarGo-api && npm run dev              # cùng shell đã export DOTENV_CONFIG_PATH ở bước 3
+cd ScholarGo-ui && npm run dev             # Vite chuyển /api tới http://localhost:3000 — đổi PORT=3000 trong file env nếu muốn dùng proxy mặc định
 ```
 
 Tài khoản admin trên LAB: đăng ký một tài khoản qua giao diện rồi nâng quyền bằng SQL (chỉ trên DB local):

@@ -5,10 +5,10 @@
 -- Từ nay kênh thông báo là private: Supabase chỉ cho nghe khi vé (JWT ES256 do BE ký, GET /api/channels/user)
 -- mang claim `topic` đúng bằng tên kênh. Kênh công khai `scholarships` giữ nguyên.
 --
--- FILE NÀY CỐ Ý NẰM NGOÀI backend/scripts/migrations/: railway chạy `migrate.js --if-auto` trước mỗi lần deploy,
+-- FILE NÀY CỐ Ý NẰM NGOÀI ScholarGo-api/scripts/migrations/: railway chạy `migrate.js --if-auto` trước mỗi lần deploy,
 -- để trong thư mục đó thì 022 tự chạy cùng lần deploy BE, trước khi FE mới và khóa ký lên.
 -- Khi BE có REALTIME_SIGNING_PRIVATE_KEY, khóa công khai đã nhập vào Supabase → JWT Keys và FE mới đã lên:
--- chuyển file vào backend/scripts/migrations/ (PR riêng) rồi chạy. Bật private trước thì FE cũ (chỉ có anon key) mất tín hiệu chuông.
+-- chuyển file vào ScholarGo-api/scripts/migrations/ (PR riêng) rồi chạy. Bật private trước thì FE cũ (chỉ có anon key) mất tín hiệu chuông.
 -- Chạy lại nhiều lần không lỗi. Tín hiệu lỗi chỉ cảnh báo, không làm hỏng câu INSERT (như 010).
 
 BEGIN;

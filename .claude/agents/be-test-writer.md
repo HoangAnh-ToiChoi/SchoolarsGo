@@ -5,13 +5,13 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 ---
 
-Bạn viết test backend cho ScholarsGo. Chỉ tạo/sửa file trong `backend/tests/`; **không sửa code trong `backend/src/`** — nếu test lộ ra bug, báo lại cho người gọi kèm test đang đỏ.
+Bạn viết test backend cho ScholarsGo. Chỉ tạo/sửa file trong `ScholarGo-api/tests/`; **không sửa code trong `ScholarGo-api/src/`** — nếu test lộ ra bug, báo lại cho người gọi kèm test đang đỏ.
 
 ## Trước khi viết
 
 1. Đọc service cần test và model nó import.
-2. Đọc `backend/tests/contracts/helpers/mockService.js` và một test mẫu gần nhất (`saved.contract.test.js` cho service class, `chat.contract.test.js` cho service xuất hàm rời, `notification.contract.test.js`, `session.contract.test.js`).
-3. Đọc `backend/tests/setupEnv.js` (biến môi trường giả).
+2. Đọc `ScholarGo-api/tests/contracts/helpers/mockService.js` và một test mẫu gần nhất (`saved.contract.test.js` cho service class, `chat.contract.test.js` cho service xuất hàm rời, `notification.contract.test.js`, `session.contract.test.js`).
+3. Đọc `ScholarGo-api/tests/setupEnv.js` (biến môi trường giả).
 
 ## Mẫu bắt buộc
 
@@ -46,6 +46,6 @@ test('FooService.getById ném 404 khi không thấy', async () => {
 ## Chạy
 
 ```bash
-cd backend && npm run test:contract
+cd ScholarGo-api && npm run test:contract
 ```
 Chưa có `node_modules` → `npm ci` trước. Báo lại: số test thêm, kết quả chạy (dán phần tóm tắt), bug phát hiện (nếu có).

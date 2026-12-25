@@ -4,12 +4,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { checkFile, formatFindings, newFindings } from './conventions.mjs';
 
-const SOURCE_FILE = /^(backend|frontend)\/src\//;
-const SERVICE_FILE = /^backend\/src\/services\/(.+)\.js$/;
-const HELPER_FILE = /^(frontend\/src\/.+\/helpers\/)(?!index\.js$)([^/]+?)(?<!\.test)\.js$/;
-const SHARED_FE_FILE = /^frontend\/src\/(utils|hooks)\/([^/]+?)(?<!\.test)\.js$/;
+const SOURCE_FILE = /^(ScholarGo-api|ScholarGo-ui)\/src\//;
+const SERVICE_FILE = /^ScholarGo-api\/src\/services\/(.+)\.js$/;
+// Test FE nằm ở ScholarGo-ui/tests/, cùng đường dẫn như trong src (helpers/ chỉ chứa hàm, không để file test)
+const HELPER_FILE = /^ScholarGo-ui\/src\/(.+\/helpers\/)(?!index\.js$)([^/]+?)\.js$/;
+const MISPLACED_TEST = /^ScholarGo-ui\/src\/.+\.test\.js$/;
+const SHARED_FE_FILE = /^ScholarGo-ui\/src\/(utils|hooks)\/([^/]+?)(?<!\.test)\.js$/;
 // Hạ tầng toàn app dùng trực tiếp từ main.jsx (không thuộc trang hay layout nào)
-const SINGLE_USE_INFRA = new Set(['frontend/src/utils/sentry.js']);
+const SINGLE_USE_INFRA = new Set(['ScholarGo-ui/src/utils/sentry.js']);
 
 export function sourceFiles(files) {
   return files.filter((f) => SOURCE_FILE.test(f));
@@ -28,7 +30,7 @@ export function conventionProblems(files, { readBase, readHead }) {
   return problems;
 }
 
-/** Service BE mới phải có test nhắc tới nó; hàm mới trong helpers/ FE phải có .test.js cạnh nó (R9). */
+/** Service BE mới phải có test nhắc tới nó; hàm mới trong helpers/ FE phải có test cùng đường dẫn trong ScholarGo-ui/tests/ (R9). */
 export function missingTestProblems(files, { readBase, readHead, testSources }) {
   const problems = [];
   for (const relPath of files) {
@@ -37,18 +39,25 @@ export function missingTestProblems(files, { readBase, readHead, testSources }) 
 
     const service = relPath.match(SERVICE_FILE);
     if (service && !testSources.includes(`services/${service[1]}.js`)) {
-      problems.push(`- ${relPath} [service-test] Service mới chưa có test trong backend/tests/contracts/ (đúng, đầu vào sai, không tìm thấy).`);
+      problems.push(`- ${relPath} [service-test] Service mới chưa có test trong ScholarGo-api/tests/contracts/ (đúng, đầu vào sai, không tìm thấy).`);
+    }
+
+    if (MISPLACED_TEST.test(relPath)) {
+      problems.push(`- ${relPath} [test-location] Test FE đặt ở ScholarGo-ui/tests/ cùng đường dẫn như trong src, không để trong src/.`);
+      continue;
     }
 
     const helper = relPath.match(HELPER_FILE);
-    if (helper && readHead(`${helper[1]}${helper[2]}.test.js`) === null) {
-      problems.push(`- ${relPath} [helper-test] R9: hàm thuần mới chưa có ${helper[2]}.test.js cạnh nó.`);
+    if (!helper) continue;
+    const testPath = `ScholarGo-ui/tests/${helper[1]}${helper[2]}.test.js`;
+    if (readHead(testPath) === null) {
+      problems.push(`- ${relPath} [helper-test] R9: hàm thuần mới chưa có test ở ${testPath}.`);
     }
   }
   return problems;
 }
 
-/** R11: file mới trong frontend/src/utils/ hoặc hooks/ gốc phải có ≥ 2 nơi import, trừ hạ tầng gốc app. */
+/** R11: file mới trong ScholarGo-ui/src/utils/ hoặc hooks/ gốc phải có ≥ 2 nơi import, trừ hạ tầng gốc app. */
 export function sharedScopeProblems(files, { readBase, readHead, frontendSources }) {
   if (!Array.isArray(frontendSources)) return [];
   const problems = [];
@@ -63,14 +72,14 @@ export function sharedScopeProblems(files, { readBase, readHead, frontendSources
     const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const aliasRe = new RegExp(`['"]~/${folder}/${escaped}(?:\\.js)?['"]`);
     const relativeRe = new RegExp(`['"]\\./${escaped}(?:\\.js)?['"]`);
-    const sameFolderPrefix = `frontend/src/${folder}/`;
+    const sameFolderPrefix = `ScholarGo-ui/src/${folder}/`;
 
     const importers = [];
     for (const src of frontendSources) {
       if (src.relPath === relPath) continue;
       const inSameFolder = src.relPath.startsWith(sameFolderPrefix) && !src.relPath.slice(sameFolderPrefix.length).includes('/');
       if (aliasRe.test(src.content) || (inSameFolder && relativeRe.test(src.content))) {
-        importers.push(src.relPath.replace(/^frontend\/src\//, ''));
+        importers.push(src.relPath.replace(/^ScholarGo-ui\/src\//, ''));
       }
     }
 
@@ -107,7 +116,7 @@ function remember(read) {
 
 /** Gộp nội dung mọi file test backend để tra service nào đã có test. */
 export function readBackendTestSources(repoRoot) {
-  const dir = path.join(repoRoot, 'backend/tests');
+  const dir = path.join(repoRoot, 'ScholarGo-api/tests');
   try {
     return readdirSync(dir, { recursive: true })
       .filter((f) => f.endsWith('.test.js'))
@@ -118,14 +127,14 @@ export function readBackendTestSources(repoRoot) {
   }
 }
 
-/** Đọc mọi file nguồn non-test trong frontend/src để kiểm tra số nơi import cho luật R11. */
+/** Đọc mọi file nguồn non-test trong ScholarGo-ui/src để kiểm tra số nơi import cho luật R11. */
 export function readFrontendSources(repoRoot) {
-  const dir = path.join(repoRoot, 'frontend/src');
+  const dir = path.join(repoRoot, 'ScholarGo-ui/src');
   try {
     return readdirSync(dir, { recursive: true })
       .filter((f) => /\.(js|jsx)$/.test(f) && !f.endsWith('.test.js'))
       .map((f) => ({
-        relPath: `frontend/src/${f.replace(/\\/g, '/')}`,
+        relPath: `ScholarGo-ui/src/${f.replace(/\\/g, '/')}`,
         content: readFileSync(path.join(dir, f), 'utf8'),
       }));
   } catch {

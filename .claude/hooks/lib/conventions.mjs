@@ -5,12 +5,12 @@
 import { importOrderProblems } from './importOrder.mjs';
 
 const LINE_LIMITS = [
-  { test: (p) => /^backend\/src\/controllers\/.+\.js$/.test(p), limit: 100, kind: 'controller' },
-  { test: (p) => /^backend\/src\/services\/.+\.js$/.test(p), limit: 200, kind: 'service' },
-  { test: (p) => /^backend\/src\/models\/.+\.js$/.test(p), limit: 250, kind: 'model' },
-  { test: (p) => /^frontend\/src\/(hooks\/.+|.*\/use[A-Z]\w*)\.js$/.test(p), limit: 150, kind: 'hook' },
-  { test: (p) => /^frontend\/src\/services\/.+\.js$/.test(p), limit: 200, kind: 'service FE' },
-  { test: (p) => /^frontend\/src\/(components|pages|layouts)\/.+\.jsx$/.test(p), limit: 200, kind: 'component' },
+  { test: (p) => /^ScholarGo-api\/src\/controllers\/.+\.js$/.test(p), limit: 100, kind: 'controller' },
+  { test: (p) => /^ScholarGo-api\/src\/services\/.+\.js$/.test(p), limit: 200, kind: 'service' },
+  { test: (p) => /^ScholarGo-api\/src\/models\/.+\.js$/.test(p), limit: 250, kind: 'model' },
+  { test: (p) => /^ScholarGo-ui\/src\/(hooks\/.+|.*\/use[A-Z]\w*)\.js$/.test(p), limit: 150, kind: 'hook' },
+  { test: (p) => /^ScholarGo-ui\/src\/services\/.+\.js$/.test(p), limit: 200, kind: 'service FE' },
+  { test: (p) => /^ScholarGo-ui\/src\/(components|pages|layouts)\/.+\.jsx$/.test(p), limit: 200, kind: 'component' },
 ];
 
 const TAILWIND_PALETTE =
@@ -18,12 +18,12 @@ const TAILWIND_PALETTE =
 
 // File trong pages|layouts/<...>/(helpers|hooks|constants)/
 const ERROR_BOUNDARY_CLASS = /class\s+\w+\s+extends\s+(?:React\.)?Component\b[\s\S]*getDerivedStateFromError/;
-const isPageSubfolderFile = (p) => /^frontend\/src\/(pages|layouts)\/.+\/(helpers|hooks|constants)\/[^/]+\.js$/.test(p);
-const isBackendSrc = (p) => p.startsWith('backend/src/') && p.endsWith('.js');
-const isFrontendSrc = (p) => p.startsWith('frontend/src/') && /\.(js|jsx)$/.test(p);
+const isPageSubfolderFile = (p) => /^ScholarGo-ui\/src\/(pages|layouts)\/.+\/(helpers|hooks|constants)\/[^/]+\.js$/.test(p);
+const isBackendSrc = (p) => p.startsWith('ScholarGo-api/src/') && p.endsWith('.js');
+const isFrontendSrc = (p) => p.startsWith('ScholarGo-ui/src/') && /\.(js|jsx)$/.test(p);
 // shadcn và legacy giữ nguyên kiểu gốc; không bắt theo luật màu/kiểu export
 const isFrontendOwned = (p) =>
-  isFrontendSrc(p) && !p.startsWith('frontend/src/components/ui/') && !p.startsWith('frontend/src/components/legacy/');
+  isFrontendSrc(p) && !p.startsWith('ScholarGo-ui/src/components/ui/') && !p.startsWith('ScholarGo-ui/src/components/legacy/');
 
 const LINE_RULES = [
   {
@@ -65,19 +65,19 @@ const LINE_RULES = [
   },
   {
     id: 'controller-try',
-    applies: (p) => /^backend\/src\/controllers\/(?!errorHandle|response).+\.js$/.test(p),
+    applies: (p) => /^ScholarGo-api\/src\/controllers\/(?!errorHandle|response).+\.js$/.test(p),
     re: /\btry\s*\{/,
     message: 'Controller không try/catch: Express 5 tự chuyển lỗi sang errorHandle.controller.',
   },
   {
     id: 'controller-raw-json',
-    applies: (p) => /^backend\/src\/controllers\/(?!errorHandle|response).+\.js$/.test(p),
+    applies: (p) => /^ScholarGo-api\/src\/controllers\/(?!errorHandle|response).+\.js$/.test(p),
     re: /res\.status\([^)]*\)\.json\(|res\.json\(/,
     message: 'Trả response bằng res.success / res.created / res.error, không tự viết JSON.',
   },
   {
     id: 'service-db-client',
-    applies: (p) => /^backend\/src\/services\/.+\.js$/.test(p),
+    applies: (p) => /^ScholarGo-api\/src\/services\/.+\.js$/.test(p),
     re: /getSupabase\(|from\s+['"]@supabase\/|from\s+['"]pg['"]|configs\/database/,
     message: 'Service không gọi DB client trực tiếp: đưa truy vấn vào models/.',
   },
@@ -89,19 +89,19 @@ const LINE_RULES = [
   },
   {
     id: 'process-env',
-    applies: (p) => /^backend\/src\/(services|middlewares|controllers|models)\/.+\.js$/.test(p),
+    applies: (p) => /^ScholarGo-api\/src\/(services|middlewares|controllers|models)\/.+\.js$/.test(p),
     re: /process\.env\b/,
     message: 'Không đọc process.env ở đây: thêm hàm trong configs/<dịchVụ>.config.js rồi gọi.',
   },
   {
     id: 'arbitrary-px',
-    applies: (p) => isFrontendOwned(p) && /^frontend\/src\/(pages|layouts|components)\//.test(p),
+    applies: (p) => isFrontendOwned(p) && /^ScholarGo-ui\/src\/(pages|layouts|components)\//.test(p),
     re: /\[-?[0-9.]+px\]/,
     message: 'R4: không dùng [Npx] — thêm token vào tailwind.config.js rồi dùng tên.',
   },
   {
     id: 'hardcoded-route',
-    applies: (p) => /^frontend\/src\/(pages|layouts|components)\/.+\.jsx?$/.test(p) && isFrontendOwned(p),
+    applies: (p) => /^ScholarGo-ui\/src\/(pages|layouts|components)\/.+\.jsx?$/.test(p) && isFrontendOwned(p),
     re: /navigate\(\s*['"`]\/|\bto=["']\//,
     message: "R6: điều hướng qua ROUTES (utils/routes.js), không gõ tay '/…'.",
   },
@@ -119,13 +119,13 @@ const LINE_RULES = [
   },
   {
     id: 'axios-outside-services',
-    applies: (p) => isFrontendSrc(p) && !/^frontend\/src\/(services|utils)\//.test(p),
+    applies: (p) => isFrontendSrc(p) && !/^ScholarGo-ui\/src\/(services|utils)\//.test(p),
     re: /from\s+['"]axios['"]|from\s+['"]~\/utils\/apiClient/,
     message: 'Gọi API qua services/ + hook TanStack Query, không gọi axios/apiClient trong component.',
   },
   {
     id: 'page-imports-service',
-    applies: (p) => /^frontend\/src\/pages\/(?:[^/]+\/)*index\.jsx$/.test(p) && !p.includes('/components/'),
+    applies: (p) => /^ScholarGo-ui\/src\/pages\/(?:[^/]+\/)*index\.jsx$/.test(p) && !p.includes('/components/'),
     re: /from\s+['"]~\/services\//,
     message: 'Trang chỉ ghép component, không gọi service: dùng hook trong hooks/.',
   },
@@ -158,7 +158,7 @@ function fileRuleFindings(relPath, content, lines) {
   }
 
   // Bản dùng chung phải export thẳng `export default new X();`
-  if (/^backend\/src\/(models|services|controllers)\/.+\.js$/.test(relPath)) {
+  if (/^ScholarGo-api\/src\/(models|services|controllers)\/.+\.js$/.test(relPath)) {
     const assigned = content.match(/const\s+(\w+)\s*=\s*new\s+\w+\([^)]*\);?[\s\S]*export\s+default\s+(\w+)\s*;/);
     if (assigned && assigned[1] === assigned[2]) {
       findings.push({
@@ -236,7 +236,7 @@ function fileRuleFindings(relPath, content, lines) {
     }
   }
 
-  const loose = relPath.match(/^frontend\/src\/(?:pages|layouts)\/(?:.+\/)?([^/]+)\/(helper|helpers|constants|navConfig|use[A-Z]\w*)\.js$/);
+  const loose = relPath.match(/^ScholarGo-ui\/src\/(?:pages|layouts)\/(?:.+\/)?([^/]+)\/(helper|helpers|constants|navConfig|use[A-Z]\w*)\.js$/);
   if (loose && !['hooks', 'helpers', 'constants'].includes(loose[1])) {
     findings.push({
       rule: 'loose-page-file',

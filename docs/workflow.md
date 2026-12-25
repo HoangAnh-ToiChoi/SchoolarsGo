@@ -70,7 +70,7 @@ Mỗi PR vào `dev`/`main`:
    ▼
  CI xanh + người duyệt   → merge PR vào dev
    ▼
- Định kỳ                 dev → main · build:pages → nhánh gh-pages (bản demo)
+ Định kỳ                 dev → main (xem docs/release.md) · build:pages → nhánh gh-pages (bản demo)
 ```
 
 Ba điểm hay quên:
@@ -89,7 +89,7 @@ Ba điểm hay quên:
 | `main` | Bản ổn định | Không commit, không push thẳng |
 | `dev` | Nơi gom việc của team | Không commit thẳng, không force-push. Chỉ nhận merge `--no-ff` hoặc PR |
 | `feat/…` `fix/…` `refactor/…` `docs/…` `chore/…` | Mỗi việc một nhánh, tách từ `dev` | Tên camelCase sau dấu `/`: `fix/uploadSafety` |
-| `gh-pages` | Bản demo FE build sẵn | Chỉ đẩy `frontend/dist/` sau `npm run build:pages` |
+| `gh-pages` | Bản demo FE build sẵn | Chỉ đẩy `ScholarGo-ui/dist/` sau `npm run build:pages` |
 
 Trên remote còn nhánh cũ `feature/…` và `update_auth/…` từ trước khi chốt quy ước. Nhánh mới dùng đúng bảng trên.
 
@@ -197,8 +197,8 @@ Trùng thì `git stash` trước khi kéo về.
 ### Chạy kiểm tra như CI
 
 ```bash
-cd backend  && npm run lint && npm run test:contract && npm run test:ingestion
-cd frontend && npm run lint && npm test && npm run build
+cd ScholarGo-api  && npm run lint && npm run test:contract && npm run test:ingestion
+cd ScholarGo-ui && npm run lint && npm test && npm run build
 node --test .claude/hooks/tests/*.test.mjs                  # ở gốc repo
 node .claude/hooks/ciConventions.mjs origin/dev             # luật CLAUDE.md trên file đã đổi (có từ PR #59)
 ```

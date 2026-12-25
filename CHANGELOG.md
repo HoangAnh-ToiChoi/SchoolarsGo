@@ -2,6 +2,14 @@
 
 Mục mới thêm ở trên cùng. Các phần "Lịch sử" bên dưới là nhật ký cũ gộp từ `DEVLOG.md`, `CHANGELOG.md` và `frontend/CHANGES.md`, giữ nguyên nội dung gốc.
 
+## 12/2026 — Tách khối quản trị thành `admin/`
+
+- Đổi tên thư mục: `backend/` → `ScholarGo-api/`, `frontend/` → `ScholarGo-ui/`. Railway và Vercel phải đổi Root Directory theo.
+- Trang quản trị chạy riêng: `admin/fe` (cổng 5174) gọi `admin/be` (cổng 3001), chung database. Bỏ `/admin` khỏi web sinh viên và `/api/admin/*` khỏi `backend/`; `recharts` chuyển sang `admin/fe`.
+- Giao diện mới: sidebar 8 mục, 4 ô số, 5 biểu đồ. Thêm trang Đơn ứng tuyển, Kéo học bổng, Thông báo, Phiên đăng nhập, Nhật ký.
+- Đăng nhập admin riêng (cookie và khóa JWT khác web sinh viên), chặn bỏ admin cuối cùng, danh sách cột ghi được, CSP.
+- Migration 031 `admin_audit_logs`: phải chạy trước khi deploy `admin/be`.
+
 ## 12/2026 — Xét điều kiện học bổng (AI gợi ý, Phần 2)
 
 - API mới `GET /api/scholarships/:id/eligibility` (cần đăng nhập): xét bậc học, GPA, IELTS, quốc tịch, tuổi tối đa; mỗi tiêu chí `pass` / `fail` / `unknown`, kèm `overall`.

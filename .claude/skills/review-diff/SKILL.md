@@ -18,8 +18,8 @@ Chuyển thể từ ECC `review-pr`: chia theo vùng code thay vì một reviewe
 
 | Điều kiện | Agent |
 |---|---|
-| Có file `backend/` | `be-reviewer` |
-| Có file `frontend/` | `fe-reviewer` |
+| Có file `ScholarGo-api/` | `be-reviewer` |
+| Có file `ScholarGo-ui/` | `fe-reviewer` |
 | Chạm auth/session/token, route mới, upload, chat/LLM, ingestion, `app.js`, `configs/`, `utils/security`, hoặc diff > 300 dòng | `security-reviewer` |
 | Thêm hàm service mà thiếu test | gợi ý chạy `be-test-writer` sau review |
 

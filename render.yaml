@@ -1,58 +1,80 @@
-# Bản preview backend chat AI trên Render (gói free). Dùng CHUNG DB Supabase production: không cron, không migrate,
-# không gửi mail. Xem docs/deploy/chatPreview.md. Giá trị bí mật (sync: false) người giữ khóa tự dán trên dashboard.
+# Render Blueprint: hai server Node, web tĩnh nằm ở Vercel. Cách dựng: docs/release.md
+# sync: false = Render hỏi giá trị lúc tạo Blueprint, không lưu trong repo. Ý nghĩa từng biến: .env.production.example
 services:
   - type: web
+    name: scholarsgo-api
     runtime: node
-    name: scholarsgo-chat-preview
     plan: free
-    # Gần Supabase (ap-south-1) nhất trong các vùng của Render
     region: singapore
-    branch: feat/chatAiExpress
-    rootDir: backend
-    buildCommand: npm ci
-    # Không chạy migrate / seed: chỉ mở server
+    branch: main
+    rootDir: ScholarGo-api
+    # Gói free không có preDeployCommand nên migration chạy cuối bước build: lỗi thì build hỏng, bản cũ vẫn chạy
+    buildCommand: npm ci && node scripts/migrate.js --allow-remote --if-auto
     startCommand: node --import ./register.js src/server.js
     healthCheckPath: /api/health
-    autoDeployTrigger: 'off'
+    autoDeployTrigger: checksPass
     envVars:
-      - key: NODE_VERSION
-        value: '22'
-      - key: NODE_ENV
-        value: production
-      - key: JOBS_ENABLED
-        value: 'false'
-      - key: COOKIE_SAME_SITE
-        value: none
-      - key: TRUST_PROXY
-        value: '1'
-      - key: JWT_ACCESS_SECRET
-        generateValue: true
-      - key: JWT_REFRESH_SECRET
-        generateValue: true
-      - key: INTERNAL_KEY
-        generateValue: true
-      # Repo public: domain ngrok, DB, khóa không ghi ở đây
-      - key: CHATBOT_URL
-        sync: false
-      - key: CHATBOT_KEY
-        sync: false
-      - key: FRONTEND_URL
-        sync: false
-      - key: CORS_ORIGINS
-        sync: false
-      - key: PG_HOST
-        sync: false
-      - key: PG_PORT
-        sync: false
-      - key: PG_DATABASE
-        sync: false
-      - key: PG_USER
-        sync: false
-      - key: PG_PASSWORD
-        sync: false
-      - key: PG_SSL
-        value: 'true'
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
+      - { key: NODE_VERSION, value: '22' }
+      - { key: NODE_ENV, value: production }
+      - { key: AUTO_MIGRATE, value: 'true' }
+      - { key: IN_APP_CRON, value: 'false' } # .github/workflows/cron.yml gọi thay
+      - { key: COOKIE_SAME_SITE, value: lax } # trình duyệt gọi /api qua Vercel nên cùng site
+      - { key: TRUST_PROXY, value: '1' }
+      - { key: PG_PORT, value: '6543' }
+      - { key: PG_DATABASE, value: postgres }
+      - { key: PG_SSL, value: 'true' }
+      - { key: GEMINI_MODEL, value: gemini-flash-lite-latest }
+      - { key: INGESTION_USE_AI, value: 'true' }
+      - { key: RANK_ENABLED, value: 'true' }
+      - { key: RANK_TIMEOUT_MS, value: '8000' }
+      - { key: JWT_ACCESS_SECRET, generateValue: true }
+      - { key: JWT_REFRESH_SECRET, generateValue: true }
+      - { key: JOB_TRIGGER_KEY, generateValue: true } # chép giá trị này sang GitHub Actions
+      - { key: SUPABASE_URL, sync: false }
+      - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
+      - { key: PG_HOST, sync: false }
+      - { key: PG_USER, sync: false }
+      - { key: PG_PASSWORD, sync: false }
+      - { key: FRONTEND_URL, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: BREVO_API_KEY, sync: false }
+      - { key: BREVO_SENDER_EMAIL, sync: false }
+      - { key: GOOGLE_CLIENT_ID, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: RANK_URL, sync: false }
+      - { key: RANK_KEY, sync: false }
+      - { key: REALTIME_SIGNING_PRIVATE_KEY, sync: false }
+      - { key: REALTIME_SIGNING_KEY_ID, sync: false }
+      - { key: SENTRY_DSN, sync: false }
+
+  - type: web
+    name: scholarsgo-admin-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: admin/be
+    buildCommand: npm ci
+    startCommand: node --import ./register.js src/server.js
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - { key: NODE_VERSION, value: '22' }
+      - { key: NODE_ENV, value: production }
+      - { key: COOKIE_SAME_SITE, value: strict }
+      - { key: TRUST_PROXY, value: '1' }
+      - { key: PG_PORT, value: '6543' }
+      - { key: PG_DATABASE, value: postgres }
+      - { key: PG_SSL, value: 'true' }
+      - { key: JWT_ACCESS_SECRET, generateValue: true } # khóa riêng, không dùng chung với scholarsgo-api
+      - { key: JWT_REFRESH_SECRET, generateValue: true }
+      - key: JOB_TRIGGER_KEY
+        fromService: { type: web, name: scholarsgo-api, envVarKey: JOB_TRIGGER_KEY }
+      - key: STUDENT_API_URL
+        fromService: { type: web, name: scholarsgo-api, envVarKey: RENDER_EXTERNAL_URL }
+      - { key: PG_HOST, sync: false }
+      - { key: PG_USER, sync: false }
+      - { key: PG_PASSWORD, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: GOOGLE_CLIENT_ID, sync: false }
+      - { key: SENTRY_DSN, sync: false }

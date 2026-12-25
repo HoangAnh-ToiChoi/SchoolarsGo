@@ -1,0 +1,81 @@
+name: Release
+
+# Quy trình (docs/release.md): PR dev → main, CI xanh, merge, gắn tag vX.Y.Z trên main rồi push tag.
+# Vercel (FE) và Render (BE) tự deploy từ main; workflow này chỉ KIỂM bản đã deploy rồi tạo GitHub Release.
+# Cần 2 repo variable (Settings → Secrets and variables → Actions → Variables):
+#   SMOKE_FRONTEND_URL  ví dụ https://<app>.vercel.app   (không có / ở cuối)
+#   SMOKE_BACKEND_URL   ví dụ https://<api>.onrender.com
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch: # chạy tay smoke test bất kỳ lúc nào, không tạo Release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Smoke test sau deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FRONTEND_URL: ${{ vars.SMOKE_FRONTEND_URL }}
+      BACKEND_URL: ${{ vars.SMOKE_BACKEND_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag phải nằm trên main
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::Tag $GITHUB_REF_NAME không nằm trên main"; exit 1; }
+
+      - name: Kiểm biến cấu hình
+        run: |
+          [ -n "$FRONTEND_URL" ] && [ -n "$BACKEND_URL" ] \
+            || { echo "::error::Thiếu repo variable SMOKE_FRONTEND_URL hoặc SMOKE_BACKEND_URL"; exit 1; }
+
+      # Render cần vài phút để build + deploy sau khi main đổi: thử lại tối đa ~10 phút.
+      # Giới hạn đã biết: /api/health chưa trả phiên bản, nên bước này xác nhận "đang chạy và nối được DB",
+      # chưa xác nhận đúng commit của tag.
+      - name: Backend /api/health trả db = ok
+        run: |
+          for i in $(seq 1 20); do
+            if body=$(curl -fsS --max-time 15 "$BACKEND_URL/api/health") \
+              && echo "$body" | jq -e '.data.db == "ok"' > /dev/null; then
+              echo "OK: $body"; exit 0
+            fi
+            echo "Lần $i: backend chưa sẵn sàng, chờ 30 giây"; sleep 30
+          done
+          echo "::error::$BACKEND_URL/api/health không trả db = ok sau 10 phút"; exit 1
+
+      - name: Frontend trả trang chủ
+        run: |
+          curl -fsS --max-time 15 "$FRONTEND_URL/" | grep -q 'id="root"' \
+            || { echo "::error::$FRONTEND_URL không trả index.html của Vite"; exit 1; }
+
+      # Kiểm luôn rewrite /api của Vercel: thiếu BACKEND_URL ở môi trường Production thì mọi lời gọi API hỏng
+      - name: Proxy /api của Vercel tới backend
+        run: |
+          body=$(curl -fsS --max-time 15 "$FRONTEND_URL/api/health") \
+            && echo "$body" | jq -e '.data.db == "ok"' > /dev/null \
+            || { echo "::error::$FRONTEND_URL/api/health không tới được backend (kiểm biến BACKEND_URL trên Vercel)"; exit 1; }
+
+  release:
+    name: Tạo GitHub Release
+    needs: smoke
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
