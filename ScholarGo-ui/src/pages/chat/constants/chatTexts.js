@@ -31,8 +31,10 @@ export const GROQ_PRIVACY_URL = 'https://groq.com/privacy-policy';
 // Tên tạm của hội thoại chưa có tin, cũng là chữ trên nút tạo hội thoại
 export const NEW_CONVERSATION_LABEL = 'Hội thoại mới';
 
-// Dòng nhắc dưới ô nhập
-export const COMPOSER_HINT = 'Nhấn Enter để gửi, Shift+Enter để xuống dòng · Trả lời chỉ dựa trên dữ liệu học bổng có trên ScholarsGo';
+// Dòng nhắc dưới ô nhập. Trợ lý AI còn dùng tài liệu ngoài ScholarsGo nên chỉ chế độ cơ bản được nói "chỉ dựa trên dữ liệu… ScholarsGo"
+export const KEYS_HINT = 'Nhấn Enter để gửi, Shift+Enter để xuống dòng';
+export const BASIC_HINT = 'Trả lời chỉ dựa trên dữ liệu học bổng có trên ScholarsGo';
+export const AI_HINT = 'Trợ lý AI trả lời kèm nguồn, bạn nên kiểm lại ở trang chính thức';
 export const COPY_FAILED_MESSAGE = 'Trình duyệt không cho sao chép. Bạn bôi chọn câu trả lời rồi chép tay nhé.';
 
 export const STREAM_BROKEN_MESSAGE = 'Mất kết nối khi đang nhận câu trả lời. Bạn thử gửi lại nhé.';

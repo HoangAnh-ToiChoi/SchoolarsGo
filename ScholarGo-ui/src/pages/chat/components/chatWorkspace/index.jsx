@@ -82,7 +82,7 @@ export default function ChatWorkspace({ status }) {
           mode={mode}
           onStartNew={selection.startNew}
         />
-        <ChatComposer onSend={chat.send} disabled={chat.isStreaming} />
+        <ChatComposer onSend={chat.send} disabled={chat.isStreaming} isBasic={mode.isBasic} />
       </section>
 
       <DeleteConversationDialog

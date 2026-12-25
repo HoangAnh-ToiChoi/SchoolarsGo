@@ -1,4 +1,5 @@
 import animate from 'tailwindcss-animate';
+import plugin from 'tailwindcss/plugin';
 
 // Pha một màu gốc: pct% màu gốc + phần còn lại là trắng; dark > 0 thì pha thêm đen.
 // Trả về hàm để Tailwind vẫn dùng được độ mờ (VD bg-primary/10).
@@ -215,5 +216,9 @@ export default {
       },
     },
   },
-  plugins: [animate],
+  plugins: [
+    animate,
+    // mouse: chỉ khi thiết bị có chuột hoặc bàn di, cùng điều kiện với pages/chat/hooks/useReturnFocus
+    plugin(({ addVariant }) => addVariant('mouse', '@media (hover: hover) and (pointer: fine)')),
+  ],
 };

@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { PaperAirplaneIcon } from '@heroicons/react/20/solid';
 
 import { Button } from '~/components/ui/button';
-import { CHAT_MAX_LENGTH, COMPOSER_HINT } from '~/pages/chat/constants';
+import { AI_HINT, BASIC_HINT, CHAT_MAX_LENGTH, KEYS_HINT } from '~/pages/chat/constants';
 import { getLengthCounter } from '~/pages/chat/helpers';
 import { useReturnFocus } from '~/pages/chat/hooks';
 
@@ -11,7 +11,7 @@ const FIELD_CLASS = 'col-start-1 row-start-1 max-h-40 min-h-11 min-w-0 rounded-i
 const COUNTER_CLASS = { count: '', warn: 'font-semibold text-soon-fg', full: 'font-semibold text-danger-600' };
 
 // Enter gửi, Shift+Enter xuống dòng. Đang trả lời (`disabled`) thì khóa gửi: backend chỉ chạy một lượt mỗi người
-export default function ChatComposer({ onSend, disabled }) {
+export default function ChatComposer({ onSend, disabled, isBasic }) {
   const inputId = useId();
   const hintId = useId();
   const [text, setText] = useState('');
@@ -70,7 +70,9 @@ export default function ChatComposer({ onSend, disabled }) {
 
       <div className="mt-1.5 flex items-start gap-3 text-label-sm text-fg-muted">
         <p id={hintId} className="min-w-0 flex-1 text-center">
-          {COMPOSER_HINT}
+          {/* Điện thoại, máy tính bảng không có Shift+Enter để nhắc */}
+          <span className="hidden mouse:inline">{KEYS_HINT} · </span>
+          {isBasic ? BASIC_HINT : AI_HINT}
         </p>
         {counter && <span className={`shrink-0 tabular-nums ${COUNTER_CLASS[counter.level]}`}>{counter.label}</span>}
       </div>
