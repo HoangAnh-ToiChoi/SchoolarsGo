@@ -1,0 +1,2250 @@
+{
+  "uid": "chatbotTokenCost",
+  "title": "2. Token và chi phí",
+  "description": "Token và chi phí LLM: lượt đo có kiểm soát (eval_*) và lượt chat thật (turn_metrics).",
+  "tags": [
+    "chatbot",
+    "minhChung"
+  ],
+  "timezone": "Asia/Ho_Chi_Minh",
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "run",
+        "label": "Lượt đo",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "chatbotPostgres"
+        },
+        "query": "SELECT CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END || ' · ' || run AS __text, run AS __value FROM eval_runs WHERE true ORDER BY run",
+        "definition": "SELECT CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END || ' · ' || run AS __text, run AS __value FROM eval_runs WHERE true ORDER BY run",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "selected": true,
+          "text": "Chatbot RAG · testV2Final",
+          "value": "testV2Final"
+        }
+      },
+      {
+        "name": "variant",
+        "label": "Variant",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "chatbotPostgres"
+        },
+        "query": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%' ORDER BY 1",
+        "definition": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%' ORDER BY 1",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%'",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Lượt đo có kiểm soát: $run",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 1
+    },
+    {
+      "type": "table",
+      "title": "Lượt đo đang xem",
+      "description": "Nguồn gốc của lượt đo, chép từ config.json và summary.json của lượt (eval/results/<lượt>/). Commit là bản code lúc mở lượt đo; số câu và ngày bảng giá lấy từ summary.json; lượt cũ chưa ghi bản dữ liệu thì hiện v1. Chat theo luật không gọi model, không dùng đoạn tài liệu hay khâu xếp hạng lại. Số của lượt đo là số của bản code và bản dữ liệu ghi ở đây, không phải của bản đang chạy.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 24,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\", split AS \"Bộ câu\", questions AS \"Số câu\",\n       commit_hash AS \"Commit\", coalesce(data_version, 'v1') AS \"Bản dữ liệu\",\n       CASE WHEN system <> 'rule' THEN corpus_chunks END AS \"Số đoạn tài liệu\",\n       CASE system WHEN 'rule' THEN 'không gọi model' ELSE model END AS \"Model trả lời\",\n       CASE system WHEN 'rule' THEN 'không dùng' ELSE rerank END AS \"Xếp hạng lại\",\n       judge_model AS \"Model chấm\", to_char(price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\"\nFROM eval_runs WHERE run IN ('$run') ORDER BY system, run"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model trả lời"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 175
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model chấm"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Chi phí mỗi câu trả lời",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Bằng chi phí hai bước hiểu câu hỏi và viết câu trả lời chia cho số câu, không gồm model chấm (chatbot/evaluation/cost.py). Trống khi một trong hai bước không có số token. Chi phí = số token × giá niêm yết trong chatbot/telemetry/pricing.py (ngày bảng giá ở bảng Lượt đo đang xem), không phải số trên hóa đơn Groq.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value FROM eval_scores WHERE run = '$run' AND metric = 'perAnswerUsd' AND scope = 'all'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 5
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Chi phí cả lượt đo",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Tổng các bước lượt này có chạy (hiểu câu hỏi, viết câu trả lời, chấm điểm bằng giám khảo AI), tính cả lần chạy lại. Trống khi có bước đã chạy mà không ghi được số token. Chi phí = số token × giá niêm yết trong chatbot/telemetry/pricing.py (ngày bảng giá ở bảng Lượt đo đang xem), không phải số trên hóa đơn Groq.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value FROM eval_scores WHERE run = '$run' AND metric = 'totalUsd' AND scope = 'all'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Token vào (hiểu + viết)",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Token gửi lên model ở hai bước phục vụ người dùng, không gồm model chấm. Câu mẫu và câu trả lời do code dựng không gọi model ở bước viết nên không có token ở bước đó. Chat theo luật không gọi model nên để trống.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT NULLIF(sum(value), 0) FROM eval_scores\nWHERE run = '$run' AND metric = 'tokensIn' AND scope IN ('understand', 'generate')"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Token ra (hiểu + viết)",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Token model sinh ra ở hai bước phục vụ người dùng, không gồm model chấm. Câu mẫu và câu trả lời do code dựng không gọi model ở bước viết nên không có token ở bước đó. Chat theo luật không gọi model nên để trống.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT NULLIF(sum(value), 0) FROM eval_scores\nWHERE run = '$run' AND metric = 'tokensOut' AND scope IN ('understand', 'generate')"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Câu do code dựng",
+      "description": "Tính từ từng câu (bảng eval_turns). Câu trả lời do code dựng, không gọi model viết: câu danh sách của chatbot (chatbot/llm/answer.py), và mọi câu không phải câu mẫu của chat theo luật. File kết quả không ghi riêng điều này: lệnh nạp nhận ra bằng hai dấu hiệu cùng lúc, bước viết không ghi token nào và xong dưới 50 ms. Các câu này chỉ tốn token ở bước hiểu câu hỏi; summary.json đếm chúng vào số dòng không ghi token của bước viết. Lượt đo chưa chạy bước viết thì để trống.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(code_written) > 0 THEN count(*) FILTER (WHERE code_written) END\nFROM eval_turns WHERE run = '$run'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Câu có đủ số token",
+      "description": "Tính từ từng câu (bảng eval_turns): số câu biết đủ số token của mọi bước có gọi model, trên tổng số câu. Câu mẫu và câu do code dựng chỉ gọi model ở bước hiểu câu hỏi. Câu thiếu là câu có bước gọi model mà API không trả số token; các panel theo từng câu bên dưới không tính những câu đó. Chat theo luật không gọi model nên để trống.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(t.tokens_in) || '/' || count(*) FROM eval_turns t JOIN eval_runs r USING (run)\nWHERE t.run = '$run' AND r.system <> 'rule' HAVING count(*) > 0"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 8
+    },
+    {
+      "type": "barchart",
+      "title": "Chi phí theo bước",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Chi phí = số token × giá niêm yết trong chatbot/telemetry/pricing.py (ngày bảng giá ở bảng Lượt đo đang xem), không phải số trên hóa đơn Groq. Bước chấm điểm do giám khảo AI (model chấm) làm và chỉ chạy khi đo, người dùng thật không tốn bước này. Bước lượt này không chạy thì không có cột; cột trống là bước có chạy nhưng không có số token (chat theo luật không gọi model).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE scope WHEN 'understand' THEN 'Hiểu câu hỏi' WHEN 'generate' THEN 'Viết câu trả lời'\n       ELSE 'Chấm điểm' END AS \"Bước\", value AS \"USD\"\nFROM eval_scores WHERE run = '$run' AND metric = 'usd'\nORDER BY array_position(ARRAY['understand', 'generate', 'judge'], scope)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          },
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "Bước",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "table",
+      "title": "Token và chi phí theo bước",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Cùng số với biểu đồ bên trái. Số dòng: số dòng kết quả của bước, tính cả dòng của lần chạy lại; bước viết không tính câu mẫu. Không ghi token: số dòng mà bước đó không ghi token nào (noTokens). Ở bước viết đó là câu trả lời do code dựng không gọi model, hoặc lần gọi mà API không trả số token: so với ô Câu do code dựng ở trên. Lần gọi hỏng phải chạy lại không được ghi dòng nào, nên chi phí ở đây chưa gồm các lần đó. Chi phí = số token × giá niêm yết trong chatbot/telemetry/pricing.py (ngày bảng giá ở bảng Lượt đo đang xem), không phải số trên hóa đơn Groq.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 9,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE scope WHEN 'understand' THEN 'Hiểu câu hỏi' WHEN 'generate' THEN 'Viết câu trả lời'\n       ELSE 'Chấm điểm' END AS \"Bước\",\n       CASE WHEN s.scope = 'judge' THEN r.judge_model WHEN r.system = 'rule' THEN 'không gọi model'\n            ELSE r.model END AS \"Model\",\n       CASE WHEN s.scope = 'judge' OR r.system <> 'rule' THEN max(s.n) END AS \"Số dòng\",\n       NULLIF(max(s.value) FILTER (WHERE s.metric = 'tokensIn'), 0) AS \"Token vào\",\n       NULLIF(max(s.value) FILTER (WHERE s.metric = 'tokensOut'), 0) AS \"Token ra\",\n       max(s.value) FILTER (WHERE s.metric = 'usd') AS \"Chi phí (USD)\",\n       max(s.value) FILTER (WHERE s.metric = 'usd') / sum(max(s.value) FILTER (WHERE s.metric = 'usd')) OVER () AS \"Tỷ trọng (%)\",\n       CASE WHEN s.scope = 'judge' OR r.system <> 'rule' THEN max(s.value) FILTER (WHERE s.metric = 'noTokens') END AS \"Không ghi token\"\nFROM eval_scores s JOIN eval_runs r USING (run)\nWHERE s.run = '$run' AND s.metric IN ('tokensIn', 'tokensOut', 'usd', 'noTokens')\nGROUP BY s.scope, r.system, r.model, r.judge_model\nORDER BY array_position(ARRAY['understand', 'generate', 'judge'], s.scope)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/USD/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Token /"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bước"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Số dòng"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Chi phí (USD)"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tỷ trọng (%)"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Không ghi token"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 10
+    },
+    {
+      "type": "barchart",
+      "title": "Token trung bình mỗi câu theo loại câu",
+      "description": "Tính từ từng câu (bảng eval_turns): token và chi phí của bước hiểu cộng bước viết, không gồm model chấm. Chỉ tính câu có đủ số token. Token vào gồm câu hỏi, chỉ dẫn và các đoạn nguồn đưa cho model.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE kind WHEN 'oneFact' THEN 'Hỏi một dữ kiện'\n  WHEN 'stillOpen' THEN 'Còn kịp nộp hay không' WHEN 'listQuery' THEN 'Danh sách và lọc'\n  WHEN 'compare' THEN 'So sánh hai học bổng' WHEN 'followUp' THEN 'Câu hỏi nối tiếp'\n  WHEN 'handbook' THEN 'Cẩm nang' WHEN 'noAnswer' THEN 'Không có đáp án hoặc ngoài phạm vi'\n  WHEN 'all' THEN 'Cả bộ câu' ELSE coalesce(kind, 'chưa phân loại') END AS \"Loại câu\", round(avg(tokens_in)) AS \"Token vào\",\n       round(avg(tokens_out)) AS \"Token ra\"\nFROM eval_turns WHERE run = '$run' AND tokens_in IS NOT NULL\nGROUP BY kind ORDER BY avg(tokens_in) DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Token vào"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Token ra"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Loại câu",
+        "orientation": "horizontal",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "table",
+      "title": "Bảng số theo loại câu",
+      "description": "Tính từ từng câu (bảng eval_turns): token và chi phí của bước hiểu cộng bước viết, không gồm model chấm. Chỉ tính câu có đủ số token. Cột Đủ token là số câu được tính trung bình; loại câu có ít câu đủ token thì trung bình chỉ đại diện cho các câu đó. Chat theo luật không gọi model nên các cột token và chi phí để trống.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 17,
+        "w": 14,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE kind WHEN 'oneFact' THEN 'Hỏi một dữ kiện'\n  WHEN 'stillOpen' THEN 'Còn kịp nộp hay không' WHEN 'listQuery' THEN 'Danh sách và lọc'\n  WHEN 'compare' THEN 'So sánh hai học bổng' WHEN 'followUp' THEN 'Câu hỏi nối tiếp'\n  WHEN 'handbook' THEN 'Cẩm nang' WHEN 'noAnswer' THEN 'Không có đáp án hoặc ngoài phạm vi'\n  WHEN 'all' THEN 'Cả bộ câu' ELSE coalesce(kind, 'chưa phân loại') END AS \"Loại câu\", count(*) AS \"Số câu\",\n       CASE WHEN (SELECT system FROM eval_runs WHERE run = '$run') <> 'rule' THEN count(tokens_in) END AS \"Đủ token\",\n       round(avg(tokens_in)) AS \"Token vào TB\", round(avg(tokens_out)) AS \"Token ra TB\",\n       avg(cost_usd)::float8 AS \"Mỗi câu (USD)\", sum(cost_usd)::float8 AS \"Tổng (USD)\"\nFROM eval_turns WHERE run = '$run'\nGROUP BY kind ORDER BY avg(tokens_in) DESC NULLS LAST"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/USD/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Token /"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Loại câu"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 270
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(Số câu|Đủ token)$/"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 12
+    },
+    {
+      "type": "histogram",
+      "title": "Phân bố chi phí mỗi câu (USD)",
+      "description": "Mỗi cột là số câu có chi phí rơi vào một khoảng 0,00025 USD. Tính từ từng câu (bảng eval_turns): token và chi phí của bước hiểu cộng bước viết, không gồm model chấm. Chỉ tính câu có đủ số token. Chi phí = số token × giá niêm yết trong chatbot/telemetry/pricing.py (ngày bảng giá ở bảng Lượt đo đang xem), không phải số trên hóa đơn Groq.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT cost_usd::float8 AS \"Chi phí mỗi câu\" FROM eval_turns\nWHERE run = '$run' AND cost_usd IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "bucketSize": 0.00025,
+        "combine": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "table",
+      "title": "5 câu tốn nhất",
+      "description": "Câu nào kéo dài đuôi phân bố bên trái. Chỉ có mã câu, không có chữ của câu hỏi. Tính từ từng câu (bảng eval_turns): token và chi phí của bước hiểu cộng bước viết, không gồm model chấm. Chỉ tính câu có đủ số token.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 26,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT question_id AS \"Mã câu\", CASE kind WHEN 'oneFact' THEN 'Hỏi một dữ kiện'\n  WHEN 'stillOpen' THEN 'Còn kịp nộp hay không' WHEN 'listQuery' THEN 'Danh sách và lọc'\n  WHEN 'compare' THEN 'So sánh hai học bổng' WHEN 'followUp' THEN 'Câu hỏi nối tiếp'\n  WHEN 'handbook' THEN 'Cẩm nang' WHEN 'noAnswer' THEN 'Không có đáp án hoặc ngoài phạm vi'\n  WHEN 'all' THEN 'Cả bộ câu' ELSE coalesce(kind, 'chưa phân loại') END AS \"Loại câu\", intent AS \"Ý định\",\n       tokens_in AS \"Token vào\", tokens_out AS \"Token ra\", cost_usd::float8 AS \"Chi phí (USD)\"\nFROM eval_turns WHERE run = '$run' AND cost_usd IS NOT NULL\nORDER BY cost_usd DESC LIMIT 5"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/USD/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Token /"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Loại câu"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 270
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 14
+    },
+    {
+      "type": "row",
+      "title": "Lượt chat thật trên laptop (bảng turn_metrics)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 15
+    },
+    {
+      "type": "text",
+      "title": "Cách đọc phần lượt chat thật",
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Lượt chat thật do chatbot trên laptop ghi vào bảng turn_metrics, lọc theo khoảng thời gian và variant ở góc trên. **Đây không phải số của riêng bản v2 đang demo:** bảng trộn nhiều bản code. Bảng không ghi mã commit, nên cột *Bản code* suy ra từ cột wrong_days: code v2 luôn ghi cột này (migration 010), dòng cũ hơn để trống. Số v2 đủ mẫu nằm ở phần lượt đo. Dòng có variant bắt đầu bằng `invalid:` (lượt đo hỏng vì máy thiếu RAM, README mục 38) không hiện ở đây.\n\nGiờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng chậm khoảng 13 giờ (đo 19:40 ngày 24/12/2026) và đã khớp khi kiểm lại lúc 02:49 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù.\n\nCột cost_usd có từ migration 005. Dòng ghi trước đó để trống và dashboard không tính lại: chi phí ở đây chỉ là của các lượt có ghi, còn số token thì lượt nào cũng có."
+      },
+      "id": 16
+    },
+    {
+      "type": "stat",
+      "title": "Số lượt",
+      "description": "Tính từ các lượt chat thật đang lọc (bảng turn_metrics), kể cả lượt lỗi và lượt dính 429.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "Token vào",
+      "description": "Tính từ các lượt chat thật đang lọc (bảng turn_metrics), kể cả lượt lỗi và lượt dính 429. Tổng token gửi lên model ở mọi bước của lượt.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 41,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT sum(tokens_in) FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "Token ra",
+      "description": "Tính từ các lượt chat thật đang lọc (bảng turn_metrics), kể cả lượt lỗi và lượt dính 429. Tổng token model sinh ra ở mọi bước của lượt.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 41,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT sum(tokens_out) FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 19
+    },
+    {
+      "type": "stat",
+      "title": "Lượt có ghi chi phí",
+      "description": "Số lượt có cost_usd trên số lượt đang lọc. Cột cost_usd có từ migration 005. Dòng ghi trước đó để trống và dashboard không tính lại: chi phí ở đây chỉ là của các lượt có ghi, còn số token thì lượt nào cũng có.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(cost_usd) || '/' || count(*) FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nHAVING count(*) > 0"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 20
+    },
+    {
+      "type": "stat",
+      "title": "Chi phí đã ghi",
+      "description": "Tổng cost_usd của các lượt có ghi, không phải của mọi lượt đang lọc. cost_usd tính lúc ghi theo bảng giá chatbot/telemetry/pricing.py. Cột cost_usd có từ migration 005. Dòng ghi trước đó để trống và dashboard không tính lại: chi phí ở đây chỉ là của các lượt có ghi, còn số token thì lượt nào cũng có.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 41,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT sum(cost_usd)::float8 FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 5
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "Chi phí mỗi lượt có ghi",
+      "description": "Trung bình cost_usd trên các lượt có ghi. Cột cost_usd có từ migration 005. Dòng ghi trước đó để trống và dashboard không tính lại: chi phí ở đây chỉ là của các lượt có ghi, còn số token thì lượt nào cũng có.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 41,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT avg(cost_usd)::float8 FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 5
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 22
+    },
+    {
+      "type": "table",
+      "title": "Token và chi phí theo bản code và variant",
+      "description": "Tính từ các lượt chat thật đang lọc (bảng turn_metrics), kể cả lượt lỗi và lượt dính 429: lượt model không trả lời được thì token bằng 0. Mỗi dòng là một nhóm lượt. Hai cột USD chỉ tính lượt có ghi chi phí: xem cột Lượt có chi phí trước khi đọc.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END AS \"Bản code\", variant AS \"Variant\", count(*) AS \"Số lượt\",\n       round(avg(tokens_in)) AS \"Token vào TB\", round(avg(tokens_out)) AS \"Token ra TB\",\n       sum(tokens_in) AS \"Token vào\", sum(tokens_out) AS \"Token ra\",\n       count(cost_usd) AS \"Lượt có chi phí\", sum(cost_usd)::float8 AS \"Tổng (USD)\",\n       avg(cost_usd)::float8 AS \"Mỗi lượt (USD)\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1, 2 ORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/USD/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Token /"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 23
+    },
+    {
+      "type": "barchart",
+      "title": "Token trung bình mỗi lượt theo ý định",
+      "description": "Tính từ các lượt chat thật đang lọc (bảng turn_metrics), kể cả lượt lỗi và lượt dính 429: lượt model không trả lời được thì token bằng 0. Ý định là kết quả bước hiểu câu hỏi; (trống) là lượt không hoàn tất.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE intent WHEN 'sql' THEN 'sql: tra bảng' WHEN 'rag' THEN 'rag: tìm tài liệu'\n  WHEN 'hybrid' THEN 'hybrid: cả hai' WHEN 'outOfScope' THEN 'outOfScope: ngoài phạm vi'\n  WHEN 'greeting' THEN 'greeting: chào hỏi' ELSE coalesce(intent, '(trống)') END AS \"Ý định\", round(avg(tokens_in)) AS \"Token vào\",\n       round(avg(tokens_out)) AS \"Token ra\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1 ORDER BY count(*) DESC, 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Token vào"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Token ra"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Ý định",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 24
+    },
+    {
+      "type": "table",
+      "title": "Bảng số theo ý định",
+      "description": "Tính từ các lượt chat thật đang lọc (bảng turn_metrics), kể cả lượt lỗi và lượt dính 429: lượt model không trả lời được thì token bằng 0. Cột USD chỉ tính lượt có ghi chi phí. Nhóm chỉ có vài lượt thì trung bình chỉ để tham khảo.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 51,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE intent WHEN 'sql' THEN 'sql: tra bảng' WHEN 'rag' THEN 'rag: tìm tài liệu'\n  WHEN 'hybrid' THEN 'hybrid: cả hai' WHEN 'outOfScope' THEN 'outOfScope: ngoài phạm vi'\n  WHEN 'greeting' THEN 'greeting: chào hỏi' ELSE coalesce(intent, '(trống)') END AS \"Ý định\", count(*) AS \"Số lượt\",\n       round(avg(tokens_in)) AS \"Token vào TB\", round(avg(tokens_out)) AS \"Token ra TB\",\n       count(cost_usd) AS \"Lượt có chi phí\", avg(cost_usd)::float8 AS \"Mỗi lượt (USD)\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1 ORDER BY count(*) DESC, 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/USD/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Token /"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ý định"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 215
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 25
+    },
+    {
+      "type": "timeseries",
+      "title": "Token của từng lượt",
+      "description": "Mỗi lượt chat thật là hai điểm: token vào và token ra. Không nối đường vì các lượt thưa. Tính từ các lượt chat thật đang lọc (bảng turn_metrics), kể cả lượt lỗi và lượt dính 429: lượt model không trả lời được thì token bằng 0.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT created_at AS time, tokens_in AS \"Token vào\", tokens_out AS \"Token ra\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "points",
+            "lineWidth": 0,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 8,
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisWidth": 60,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Token vào"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Token ra"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 26
+    },
+    {
+      "type": "row",
+      "title": "Mọi lượt đo đã nạp (không theo ô Lượt đo)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 67,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 27
+    },
+    {
+      "type": "stat",
+      "title": "Tổng chi phí mọi bước có số token, bước dùng lại tính một lần",
+      "description": "Cộng ba cột Hiểu, Viết, Chấm của bảng bên dưới, kể cả ở lượt không có tổng (ví dụ bước chấm của lượt chat theo luật). Lượt đo dùng lại kết quả một bước của lượt khác thì bước đó có cùng số token và chi phí ở cả hai dòng của bảng, ở đây chỉ tính một lần. Lần gọi hỏng phải chạy lại không được ghi, nên số thực chi trên hóa đơn Groq có thể cao hơn. Chi phí = số token × giá niêm yết trong chatbot/telemetry/pricing.py (ngày bảng giá ở bảng Lượt đo đang xem), không phải số trên hóa đơn Groq.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 68,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT sum(usd) FROM (\n  SELECT DISTINCT scope, tokens_in, tokens_out, usd FROM (\n    SELECT run, scope, max(value) FILTER (WHERE metric = 'tokensIn') AS tokens_in,\n           max(value) FILTER (WHERE metric = 'tokensOut') AS tokens_out,\n           max(value) FILTER (WHERE metric = 'usd') AS usd\n    FROM eval_scores WHERE metric IN ('tokensIn', 'tokensOut', 'usd') GROUP BY run, scope\n  ) stage WHERE usd IS NOT NULL\n) once"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 28
+    },
+    {
+      "type": "stat",
+      "title": "Số lượt có tổng trên số lượt đã nạp",
+      "description": "Lượt đo không có tổng khi một bước đã chạy mà không ghi được số token: chat theo luật (không gọi model), lượt cũ chưa ghi token của giám khảo AI, hoặc lượt chưa có phần chi phí trong summary.json. Các lượt đó nằm cuối bảng bên dưới.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 68,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(s.value) || '/' || count(*)\nFROM eval_runs r LEFT JOIN eval_scores s ON s.run = r.run AND s.metric = 'totalUsd' AND s.scope = 'all'\nHAVING count(*) > 0"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 29
+    },
+    {
+      "type": "table",
+      "title": "Chi phí của từng lượt đo",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores). Mỗi dòng một lượt trong eval_runs, xếp từ tốn nhất; thanh là chi phí cả lượt. Ba cột Hiểu, Viết, Chấm là chi phí từng bước. Ô bước để trống: lượt không chạy bước đó, hoặc bước có chạy nhưng không ghi được số token. Cả lượt là tổng các bước đã chạy, để trống khi có bước đã chạy mà thiếu số token; chỉ so hai lượt với nhau khi chúng chạy cùng các bước. Lượt dùng lại kết quả một bước của lượt khác vẫn ghi chi phí bước đó ở dòng của mình, nên cộng cả cột sẽ tính lặp: tổng đúng là ô bên trên. Chi phí = số token × giá niêm yết trong chatbot/telemetry/pricing.py (ngày bảng giá ở bảng Lượt đo đang xem), không phải số trên hóa đơn Groq.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 24,
+        "h": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT r.run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\",\n       to_char(r.price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\", r.questions AS \"Số câu\",\n       max(s.value) FILTER (WHERE s.metric = 'perAnswerUsd') AS \"Mỗi câu (USD)\",\n       max(s.value) FILTER (WHERE s.metric = 'usd' AND s.scope = 'understand') AS \"Hiểu (USD)\",\n       max(s.value) FILTER (WHERE s.metric = 'usd' AND s.scope = 'generate') AS \"Viết (USD)\",\n       max(s.value) FILTER (WHERE s.metric = 'usd' AND s.scope = 'judge') AS \"Chấm (USD)\",\n       max(s.value) FILTER (WHERE s.metric = 'totalUsd') AS \"Cả lượt (USD)\"\nFROM eval_runs r LEFT JOIN eval_scores s\n  ON s.run = r.run AND s.metric IN ('perAnswerUsd', 'usd', 'totalUsd')\nGROUP BY r.run, r.system, r.questions, r.price_date\nORDER BY 9 DESC NULLS LAST, 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/USD/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cả lượt (USD)"
+            },
+            "properties": [
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "fieldMinMax",
+                "value": true
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lượt đo"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(Hệ thống|Bảng giá ngày)$/"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Số câu"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(Mỗi câu|Hiểu|Viết|Chấm) \\(USD\\)$/"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 30
+    }
+  ]
+}
