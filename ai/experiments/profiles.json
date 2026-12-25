@@ -1,0 +1,12 @@
+[
+  { "id": "p01", "field": "data science", "targetDegree": "Master", "targetCountry": null, "gpa": 3.4, "gpaScale": 4, "certificates": [{ "type": "IELTS", "score": 7.0 }] },
+  { "id": "p02", "field": "public health", "targetDegree": "Master", "targetCountry": "United Kingdom", "gpa": 3.1, "gpaScale": 4, "certificates": [{ "type": "IELTS", "score": 6.5 }] },
+  { "id": "p03", "field": "computer science", "targetDegree": "Bachelor", "targetCountry": "Japan", "gpa": 8.5, "gpaScale": 10, "certificates": [{ "type": "IELTS", "score": 6.0 }] },
+  { "id": "p04", "field": "mechanical engineering", "targetDegree": "Master", "targetCountry": "Germany", "gpa": 7.8, "gpaScale": 10, "certificates": [{ "type": "IELTS", "score": 6.5 }] },
+  { "id": "p05", "field": "economics", "targetDegree": "PhD", "targetCountry": null, "gpa": 3.7, "gpaScale": 4, "certificates": [{ "type": "TOEFL iBT", "score": 105 }] },
+  { "id": "p06", "field": "business administration", "targetDegree": "Bachelor", "targetCountry": "Australia", "gpa": 8.0, "gpaScale": 10, "certificates": [{ "type": "IELTS", "score": 6.5 }] },
+  { "id": "p07", "field": "international law", "targetDegree": "Master", "targetCountry": "France", "gpa": 3.3, "gpaScale": 4, "certificates": [{ "type": "IELTS", "score": 7.0 }] },
+  { "id": "p08", "field": "environmental science", "targetDegree": "Master", "targetCountry": "Netherlands", "gpa": 3.5, "gpaScale": 4, "certificates": [{ "type": "IELTS", "score": 7.0 }] },
+  { "id": "p09", "field": "biotechnology", "targetDegree": "PhD", "targetCountry": "South Korea", "gpa": 3.6, "gpaScale": 4, "certificates": [{ "type": "IELTS", "score": 6.5 }] },
+  { "id": "p10", "field": "education", "targetDegree": "Master", "targetCountry": null, "gpa": 3.0, "gpaScale": 4, "certificates": [] }
+]
