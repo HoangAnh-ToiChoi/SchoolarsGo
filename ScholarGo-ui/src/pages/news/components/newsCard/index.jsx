@@ -9,7 +9,7 @@ export default function NewsCard({ item }) {
 
   return (
     <NewsLink href={link} className="flex">
-      <article className="group flex h-full flex-col overflow-hidden rounded-tile border border-line bg-surface shadow-tile transition-[box-shadow,border-color] duration-200 hover:border-line-strong hover:shadow-tile-hover">
+      <article className="group flex h-full w-full flex-col overflow-hidden rounded-tile border border-line bg-surface shadow-tile transition-[box-shadow,border-color] duration-200 hover:border-line-strong hover:shadow-tile-hover">
         <div className="relative h-44 overflow-hidden bg-canvas">
           <NewsImage src={imageSrc} alt={item.title} />
         </div>
