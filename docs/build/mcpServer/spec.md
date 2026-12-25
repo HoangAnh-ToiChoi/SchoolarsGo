@@ -84,7 +84,7 @@ Tên trường là hợp đồng để Tester viết test trước. Mọi công 
 
 **`getScholarship`**
 - Vào: `id` hoặc `name` (đúng một trong hai); `profile` tùy chọn: `gpa`, `gpaScale`, `certificates[{type, score}]`, `targetDegree`.
-- Ra: `{ scholarship, eligibility?, candidates?, dataNotice }`. `eligibility = { overall, checks[{criterion, status, need, have}] }`, `status` ∈ `pass` / `fail` / `unknown`, kèm nhãn `đạt` / `thiếu` / `chưa rõ`.
+- Ra: `{ scholarship, eligibility?, candidates?, notes[], dataNotice }`. `eligibility = { overall, checks[{criterion, status, need, have}] }`, `status` ∈ `pass` / `fail` / `unknown`, kèm nhãn `đạt` / `thiếu` / `chưa rõ`.
 - Tên khớp nhiều học bổng thì trả `candidates` (tối đa 5) để Claude hỏi lại, không tự chọn. Học bổng đã đóng vẫn xem được, `state` ghi rõ.
 
 **`recommendScholarships`**
@@ -129,6 +129,18 @@ Tên trường là hợp đồng để Tester viết test trước. Mọi công 
 - precision@5 = số bản phù hợp trong 5 bản đầu / 5; ít hơn 5 kết quả vẫn chia cho 5.
 - `embed` thành mặc định khi trung bình hơn phương án 0 ít nhất 0,1 **và** không hồ sơ nào kém quá 0,2. Không đạt thì `tfidf` là mặc định và báo đúng số đo.
 - Đổi cấu hình sau khi có nhãn thì phải bổ sung nhãn cho bản mới lọt top 5 và ghi rõ trong báo cáo.
+
+### 4.7 Làm rõ khi viết test (Planner chốt 2026-12-25)
+
+- `overall` là `unknown` khi quốc tịch và tuổi chưa có dữ liệu, dù ba tiêu chí còn lại đều đạt. `notes` của `getScholarship` giải thích điều này.
+- Trần 40.000 ký tự tính cho **tổng** khối chữ và `structuredContent` của một kết quả.
+- Thiếu `RANK_KEY`: server vẫn chạy, công cụ 3 lùi về xếp theo hạn như khi `ai/` tắt.
+- Học bổng bị tắt (`is_active = false`): công cụ 2 trả "không tìm thấy". Bản quá hạn vẫn xem được.
+- `countryMatch` là `null` khi không hỏi nước. `total` đếm mọi bản khớp, gồm bản khu vực.
+- Link nguồn lấy link http/https hợp lệ đầu tiên trong `source_url`, `public_url`, `application_url`. Không có link nào hợp lệ thì công cụ 1 và 3 bỏ bản đó, công cụ 2 trả "không tìm thấy".
+- Trần số lượt (theo phút, theo IP) chỉ áp cho HTTP và chỉ đếm lượt gọi công cụ. Trần thời gian, kích thước và số lượt cùng lúc áp cho cả stdio.
+- Một lô `/v1/rank` hỏng thì cả danh sách xếp theo hạn. Hỏi nước ngoài châu Âu chỉ kèm bản `International`.
+- Giao diện chi tiết test dựa vào: `chatbot/tests/acceptance/README.md`, mục "Giao diện ngoài spec".
 
 ## 5. Tiêu chí nghiệm thu
 
