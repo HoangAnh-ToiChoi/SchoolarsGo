@@ -19,7 +19,7 @@ export default function ToastHost() {
               {t.type !== 'loading' && (
                 <button
                   type="button"
-                  onClick={() => toast.dismiss(t.id)}
+                  onClick={() => toast.remove(t.id)}
                   aria-label="Đóng thông báo"
                   className="-mr-1.5 -mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-pill text-white/75 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                 >
