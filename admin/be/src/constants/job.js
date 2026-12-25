@@ -13,6 +13,9 @@ const ADMIN_JOB = Object.freeze({
 const ADMIN_JOBS = Object.freeze(Object.values(ADMIN_JOB));
 const ALL_JOB_STEPS = Object.freeze([ADMIN_JOB.SUNDAY, ADMIN_JOB.DEADLINE, ADMIN_JOB.COMEBACK]);
 
+// Một bước của ALL bị lỗi; FE admin hiện câu tương ứng (SKIP_TEXT ở admin/fe pages/notifications/constants)
+const JOB_STEP_FAILED = 'failed';
+
 // Tên ghi vào nhật ký admin
 const ADMIN_JOB_LABEL = Object.freeze({
   [ADMIN_JOB.SUNDAY]: 'Mô phỏng: báo học bổng mới Chủ nhật (mức 1 + 2)',
@@ -28,4 +31,4 @@ const JOB_KEY_HEADER = 'x-job-key';
 // Báo Chủ nhật gọi AI chấm hồ sơ, gửi hàng đợi thì đợi Brevo: cho rộng hơn request thường
 const JOB_TIMEOUT_MS = 60_000;
 
-export { ADMIN_JOB, ADMIN_JOBS, ALL_JOB_STEPS, ADMIN_JOB_LABEL, JOB_KEY_HEADER, JOB_TIMEOUT_MS };
+export { ADMIN_JOB, ADMIN_JOBS, ALL_JOB_STEPS, ADMIN_JOB_LABEL, JOB_STEP_FAILED, JOB_KEY_HEADER, JOB_TIMEOUT_MS };

@@ -33,8 +33,18 @@ class MatchModel {
 
   /** Học bổng đang mở, thứ tự như trang chủ (mô phỏng coi chúng là "vừa thêm"). */
   async findOpen(limit) {
-    const query = getSupabase().from('scholarships').select('id, created_at');
+    const query = getSupabase().from('scholarships').select('id, created_at, deadline');
     const { data, error } = await orderByRelevance(onlyOpen(query)).limit(limit);
+    if (error) throw error;
+    return data;
+  }
+
+  /** Học bổng theo id, đủ cột để viết mail thử (mô phỏng). */
+  async findMailScholarships(ids) {
+    const { data, error } = await getSupabase()
+      .from('scholarships')
+      .select('id, slug, title, provider, deadline')
+      .in('id', ids);
     if (error) throw error;
     return data;
   }

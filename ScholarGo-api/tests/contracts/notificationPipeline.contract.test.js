@@ -11,6 +11,7 @@ const mailModelRef = mockService(srcUrl('models/notification/mail.model.js'));
 const preferenceModelRef = mockService(srcUrl('models/notification/preference.model.js'));
 const notificationModelRef = mockService(srcUrl('models/notification/notification.model.js'));
 const comebackModelRef = mockService(srcUrl('models/notification/comeback.model.js'));
+const cleanupModelRef = mockService(srcUrl('models/cleanup/cleanup.model.js'));
 const forYouModelRef = mockService(srcUrl('models/forYou/forYou.model.js'));
 const mailRef = mockServiceFunctions(srcUrl('configs/email.js'), ['isMailConfigured', 'sendMail']);
 
@@ -18,6 +19,7 @@ const { default: mailService } = await import('~/services/notification/mail.serv
 const { default: preferenceService } = await import('~/services/notification/preference.service.js');
 const { default: notificationService } = await import('~/services/notification/notification.service.js');
 const { default: comebackService } = await import('~/services/notification/comeback.service.js');
+const { default: cleanupService } = await import('~/services/cleanup/cleanup.service.js');
 const { createUnsubscribeToken } = await import('~/utils/notification/unsubscribeToken.js');
 const { vnToday } = await import('~/utils/deadline.js');
 
@@ -198,7 +200,7 @@ test('mail Chủ nhật: mức 1 và mức 2 gộp MỘT mail, chia hai nhóm, c
 
   const [mailOut] = queued;
   assert.equal(mailOut.kind, 'new_match');
-  assert.equal(mailOut.subject, 'Tuần này có 2 học bổng mới hợp với bạn');
+  assert.equal(mailOut.subject, 'Học bổng mới');
   assert.match(mailOut.body_text, /Khớp bộ lọc bạn theo dõi[\s\S]*Japan[\s\S]*Hợp với hồ sơ của bạn[\s\S]*Đúng ngành/);
   assert.match(mailOut.html, /&lt;b&gt;HB a/);
   assert.match(mailOut.headers['List-Unsubscribe'], /\/api\/notifications\/unsubscribe\?token=/);
@@ -209,7 +211,7 @@ test('mail Chủ nhật: mức 1 và mức 2 gộp MỘT mail, chia hai nhóm, c
 test('mail nhắc hạn: ghi số ngày còn lại thật (không phải mốc), không có link hủy', async () => {
   setupQueue();
   await mailService.queue('deadline', [mailRow('a', { type: 'deadline', milestone: 7, deadline_day: '2026-12-20' })], NOW);
-  assert.equal(queued[0].subject, 'Còn 5 ngày để nộp học bổng của bạn (hạn 20/12)');
+  assert.equal(queued[0].subject, 'Học bổng sắp tới hạn');
   assert.match(queued[0].body_text, /Còn 5 ngày tới hạn/);
   assert.equal(queued[0].headers, null);
   assert.doesNotMatch(queued[0].body_text, /unsubscribe/);
@@ -217,6 +219,18 @@ test('mail nhắc hạn: ghi số ngày còn lại thật (không phải mốc),
 
   await mailService.queue('deadline', [mailRow('b', { type: 'deadline', milestone: 7, deadline_day: '2026-12-20' })], NOW, { sendAt: new Date('2026-12-15T08:00:00+07:00') });
   assert.equal(queued[1].next_attempt_at, '2026-12-15T01:00:00.000Z', 'job 2:00 hẹn mail tới 8:00 giờ VN');
+});
+
+test('mail thử: có nhãn [Test], gửi cả khi kênh đang tắt, không đánh dấu thông báo nào', async () => {
+  stored = { user_id: U1, filter: 'off' };
+  setupQueue();
+  assert.equal(await mailService.queueSample('new_match', U1, [scholarship('a'), scholarship('b')], NOW), 1);
+  assert.equal(queued[0].subject, '[Test] Học bổng mới');
+  assert.match(queued[0].body_text, /HB a[\s\S]*HB b/);
+  assert.deepEqual(mailedIds, []);
+
+  await mailService.queue('deadline', [mailRow('c', { type: 'deadline', milestone: 1, deadline_day: '2026-12-20' })], NOW, { isTest: true });
+  assert.equal(queued[1].subject, '[Test] Học bổng sắp tới hạn');
 });
 
 test('kênh "chỉ chuông" thì không xếp mail và không đánh dấu đã gửi', async () => {
@@ -279,7 +293,7 @@ test('mời quay lại: hay xem học bổng Nhật thì gợi ý học bổng N
   assert.ok(inserted.every((row) => row.match_score >= COMEBACK_MIN_SCORE && row.match_reasons.length === 1));
   assert.equal(queued[0].kind, 'comeback');
   assert.match(queued[0].headers['List-Unsubscribe'], /unsubscribe/);
-  assert.equal(queued[0].subject, '3 học bổng có thể bạn quan tâm');
+  assert.equal(queued[0].subject, 'Học bổng bạn có thể quan tâm');
   assert.doesNotMatch(queued[0].body_text, /Vì bạn/);
 });
 
@@ -313,4 +327,35 @@ test('mời quay lại: không gửi khi ít hành vi / đã tắt / đã báo h
     assert.equal((await comebackService.run(NOW)).created, 0);
     assert.deepEqual([inserted, queued], [[], []]);
   }
+});
+
+// ---------------------------------------------------------------------------
+// Dọn dữ liệu cũ mỗi đêm
+// ---------------------------------------------------------------------------
+
+test('cleanup: mail và thông báo giữ 90 ngày, tài khoản bỏ dở giữ 30 ngày, trả số dòng đã xóa', async () => {
+  const cutoffs = {};
+  cleanupModelRef.current = {
+    deleteFinishedMails: async before => { cutoffs.mails = before; return 4; },
+    deleteClosedNotifications: async before => { cutoffs.notifications = before; return 3; },
+    deleteAbandonedUsers: async before => { cutoffs.users = before; return 2; },
+  };
+
+  assert.equal(await cleanupService.removeOldMails(NOW), 4);
+  assert.equal(await cleanupService.removeOldNotifications(NOW), 3);
+  assert.equal(await cleanupService.removeAbandonedUsers(NOW), 2);
+  assert.deepEqual(cutoffs, {
+    mails: '2026-09-16T03:00:00.000Z',
+    notifications: '2026-09-16T03:00:00.000Z',
+    users: '2026-11-15T03:00:00.000Z',
+  });
+});
+
+test('cleanup: DB lỗi thì ném lỗi ra cho job, không báo đã xóa 0', async () => {
+  const fail = async () => { throw new Error('db down'); };
+  cleanupModelRef.current = { deleteFinishedMails: fail, deleteClosedNotifications: fail, deleteAbandonedUsers: fail };
+
+  await assert.rejects(cleanupService.removeOldMails(NOW), /db down/);
+  await assert.rejects(cleanupService.removeOldNotifications(NOW), /db down/);
+  await assert.rejects(cleanupService.removeAbandonedUsers(NOW), /db down/);
 });

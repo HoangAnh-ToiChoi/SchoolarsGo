@@ -47,7 +47,7 @@ class NewScholarshipService {
     // Mô phỏng không tính thông báo đã nhận trong tuần, để bấm thử được nhiều lần; mỗi lượt vẫn tối đa bằng trần tuần
     const allowed = this.#capPerWeek(candidates, simulate ? new Map() : history.usedTotal);
     const inserted = await this.#insert(allowed);
-    const mailed = await mailService.queue(MAIL_KIND.NEW_MATCH, inserted, now);
+    const mailed = await mailService.queue(MAIL_KIND.NEW_MATCH, inserted, now, { isTest: simulate });
 
     const count = level => inserted.filter(row => row.match_level === level).length;
     const counts = { filter: count(MATCH_LEVEL.FILTER), profile: count(MATCH_LEVEL.PROFILE) };
