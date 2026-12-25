@@ -11,12 +11,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import dotenv from 'dotenv';
-import pg from 'pg';
+import { pathToFileURL } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
+import { argValue, loadEnv, runMain } from './lib/cli.js';
+import { createPool } from './lib/db.js';
 
 // Cột công khai (kế hoạch Phần 1, T5). Không có cột nào chứa dữ liệu người dùng
 const TEXT_COLUMNS = [
@@ -37,16 +35,6 @@ const EXPORT_SQL = `
   WHERE $1::timestamp IS NULL OR updated_at > $1::timestamp
   ORDER BY updated_at, id
 `;
-
-function argValue(name) {
-  const prefix = `--${name}=`;
-  const arg = process.argv.find((a) => a.startsWith(prefix));
-  return arg ? arg.slice(prefix.length) : undefined;
-}
-
-function hasFlag(name) {
-  return process.argv.includes(`--${name}`);
-}
 
 /** Dòng DB → object xuất: đúng thứ tự cột, numeric (pg trả chuỗi) thành số, thiếu thì null. */
 function toExportRow(row) {
@@ -70,24 +58,8 @@ function parseSince(since) {
   return new Date(time).toISOString().replace('Z', '');
 }
 
-function createPool() {
-  const host = process.env.PG_HOST || 'localhost';
-  if (!LOCAL_HOSTS.includes(host) && !hasFlag('allow-remote')) {
-    throw new Error(`PG_HOST là "${host}", không phải localhost. Thêm --allow-remote nếu thật sự muốn.`);
-  }
-  return new pg.Pool({
-    host,
-    port: parseInt(process.env.PG_PORT || '5432', 10),
-    database: process.env.PG_DATABASE || 'postgres',
-    user: process.env.PG_USER || 'postgres',
-    password: process.env.PG_PASSWORD,
-    ssl: process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : false,
-  });
-}
-
 async function main() {
-  // Biến đã export trong shell thắng file env (dotenv không ghi đè)
-  dotenv.config({ path: path.resolve(__dirname, '..', argValue('env') || '.env.local') });
+  loadEnv();
   const since = parseSince(argValue('since'));
   const out = path.resolve(argValue('out') || 'scholarships.jsonl');
   const pool = createPool();
@@ -102,11 +74,6 @@ async function main() {
 }
 
 // Chạy trực tiếp mới kết nối DB; test chỉ import các hàm dựng dòng
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  main().catch((error) => {
-    console.error('❌ Lỗi:', error.message);
-    process.exit(1);
-  });
-}
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) runMain(main);
 
 export { EXPORT_COLUMNS, toExportRow, toJsonl, parseSince };

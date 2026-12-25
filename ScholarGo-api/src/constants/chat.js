@@ -1,6 +1,8 @@
 // Chat tạm chạy KHÔNG qua LLM: tìm học bổng trong DB theo bộ lọc rút từ câu hỏi.
 // Khi có dịch vụ RAG riêng, chỉ thay phần trả lời trong ChatService (#answer).
 
+import { DAY_MS } from '~/constants/time.js';
+
 const CHAT_MAX_MESSAGES = 50; // client gửi cả phiên; chỉ giữ CHAT_HISTORY_KEPT tin gần nhất
 const CHAT_HISTORY_KEPT = 20;
 const CHAT_USER_MESSAGE_MAX = 1000;
@@ -106,7 +108,7 @@ const CHAT_AI_MODES = Object.freeze({ ai: 'ai', basic: 'basic' });
 const CHAT_AI_BASIC_REASONS = Object.freeze({ noConsent: 'noConsent', offline: 'offline', busy: 'busy', dailyLimit: 'dailyLimit' });
 // Mỗi người tối đa chừng này lượt hỏi AI trong 24 giờ (lượt laptop hỏng không tính), hết thì về chế độ cơ bản. Laptop có thêm trần cho cả hệ thống
 const CHAT_AI_DAILY_LIMIT = 60;
-const CHAT_AI_DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
+const CHAT_AI_DAILY_WINDOW_MS = DAY_MS;
 const BASIC_EXAMPLES = 'hãy hỏi kiểu "học bổng Nhật thạc sĩ GPA 3.2" hoặc "học bổng Úc IELTS 6.5".';
 // Câu hướng dẫn chế độ cơ bản khi câu hỏi không về học bổng, theo lý do
 const CHAT_AI_BASIC_GUIDE = Object.freeze({

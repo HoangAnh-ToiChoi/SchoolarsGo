@@ -109,6 +109,24 @@ test('getStatus: ký /health với body rỗng để laptop làm ấm model, kh�
   assert.equal(caller, 'express-health');
 });
 
+test('getStatus: nhiều người mở /chat cùng lúc khi hết cache → chỉ một request /health', async () => {
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  handler = async (req, res) => {
+    healthHits += 1;
+    await hold;
+    res.setHeader('content-type', 'application/json');
+    res.end(readContract('health.json'));
+  };
+
+  const now = Date.now() + 90 * 60 * 1000;
+  const calls = Array.from({ length: 3 }, () => chatbotClient.getStatus({ now }));
+  release();
+
+  assert.deepEqual(await Promise.all(calls), Array(3).fill({ online: true, queueLength: 0 }));
+  assert.equal(healthHits, 1);
+});
+
 test('getStatus: thiếu CHATBOT_URL / CHATBOT_KEY thì offline, không gọi mạng', async () => {
   delete process.env.CHATBOT_KEY;
 

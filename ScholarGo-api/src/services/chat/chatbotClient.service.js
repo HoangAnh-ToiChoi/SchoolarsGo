@@ -6,6 +6,7 @@ import { chatAi as chatAiErrors } from '~/constants/errors.js';
 import createChatDeadline from '~/utils/chat/chatDeadline.js';
 import hasText from '~/utils/chat/hasText.js';
 import { readSse } from '~/utils/chat/sse.js';
+import { createSingleFlight } from '~/utils/singleFlight.js';
 
 const OFFLINE = Object.freeze({ online: false, queueLength: 0 });
 const HTTP_QUEUE_FULL = 503;
@@ -22,16 +23,15 @@ const LAST_EVENTS = new Set(['done', 'error']);
 class ChatbotClient {
   #health = null;
   #checkedAt = 0;
+  #flight = createSingleFlight();
 
-  /** { online, queueLength } từ /health, cache 60 s. Chỉ gọi khi có người mở /chat hoặc gửi tin (không poll). */
+  /** { online, queueLength } từ /health, cache 60 s; các lần gọi chồng nhau dùng chung một request. Chỉ gọi khi có người mở /chat hoặc gửi tin (không poll). */
   async getStatus({ now = Date.now() } = {}) {
     const config = getChatbotConfig();
     if (!config.enabled) return OFFLINE;
     if (this.#health && now - this.#checkedAt < CHAT_AI_HEALTH_CACHE_MS) return this.#health;
 
-    const health = await this.#fetchHealth(config);
-    this.#remember(health, now);
-    return health;
+    return this.#flight.run('health', () => this.#refreshHealth(config, now));
   }
 
   /**
@@ -110,6 +110,12 @@ class ChatbotClient {
       // Gọi từ server thì ngrok không chèn trang cảnh báo, vẫn gửi cho chắc
       'ngrok-skip-browser-warning': 'true',
     };
+  }
+
+  async #refreshHealth(config, now) {
+    const health = await this.#fetchHealth(config);
+    this.#remember(health, now);
+    return health;
   }
 
   // Có ký thì laptop làm ấm model ngay (có người vừa mở /chat); gọi không ký vẫn trả lời nhưng không làm ấm
