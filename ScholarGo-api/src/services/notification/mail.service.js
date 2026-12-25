@@ -43,14 +43,15 @@ class MailService {
 
   /**
    * Mail thử với học bổng cho trước (mô phỏng, khi luồng thật không ra mail). Không gắn với thông báo nào nên không xét
-   * kênh, không ghi chuông, không đánh dấu đã gửi. Trả số mail đã xếp hàng.
+   * kênh, không ghi chuông, không đánh dấu đã gửi. isRandom = false: học bổng đạt luật nên dùng lời của mail thật.
+   * Trả số mail đã xếp hàng.
    */
-  async queueSample(kind, userId, scholarships, now = new Date()) {
+  async queueSample(kind, userId, scholarships, now = new Date(), { isRandom = true } = {}) {
     const [user] = await mailModel.findRecipients([userId]);
     if (!user?.email || scholarships.length === 0) return 0;
 
     const rows = scholarships.map(scholarship => ({ id: scholarship.id, scholarships: scholarship }));
-    return mailModel.enqueue([this.#toMail(kind, { ...user, rows }, now, { isTest: true, isSample: true })]);
+    return mailModel.enqueue([this.#toMail(kind, { ...user, rows }, now, { isTest: true, isSample: isRandom })]);
   }
 
   /**

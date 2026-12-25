@@ -25,7 +25,8 @@ const DUE_LOOKAHEAD_DAYS = 366;
  * Các nút mô phỏng ở trang admin: chạy ĐÚNG code của ba luồng thật nhưng chỉ cho một người (admin đang bấm). Không tạo
  * thông báo cho ai khác, không đánh dấu học bổng đã xét. Mail vào hàng đợi như thật, controller gọi gửi ngay.
  *
- * Mỗi lần bấm ra đúng một mail có nhãn [Test]: luồng thật không ra mail thì bốc ngẫu nhiên học bổng đang mở để gửi thử.
+ * Mail có nhãn [Test]. Chủ nhật và nhắc hạn không ra mail thì bốc ngẫu nhiên học bổng đang mở để gửi thử;
+ * mời quay lại chỉ gửi học bổng đạt luật: đã báo hết thì gửi lại chính các học bổng đó, không có cái nào thì báo lý do.
  */
 class SimulationService {
   /** Luồng Chủ nhật: coi học bổng đang mở mà người này chưa được báo là "vừa thêm". */
@@ -54,8 +55,13 @@ class SimulationService {
 
   /** Luồng mời quay lại: coi như người này vừa nghỉ đủ 3 ngày. */
   async comeback(userId, now = new Date()) {
-    const result = await comebackService.runForUser(userId, now);
-    return this.#ensureMail(MAIL_KIND.COMEBACK, userId, result, now);
+    const { repeatIds = [], ...result } = await comebackService.runForUser(userId, now);
+    if (repeatIds.length === 0) return result;
+
+    const found = await matchModel.findMailScholarships(repeatIds);
+    const ordered = found.sort((left, right) => repeatIds.indexOf(left.id) - repeatIds.indexOf(right.id));
+    const mailed = await mailService.queueSample(MAIL_KIND.COMEBACK, userId, ordered, now, { isRandom: false });
+    return mailed > 0 ? { ...result, mailed, skipped: null, repeated: ordered.length } : result;
   }
 
   /** Gửi hàng đợi mail ngay, không chờ worker mỗi phút (của mọi người, vì đây là mail thật đang chờ gửi). */

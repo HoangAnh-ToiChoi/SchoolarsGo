@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+const { similarity } = await import('~/utils/recommend/textSimilarity.js');
 const { default: recommendMatchService } = await import('~/services/recommend/recommendMatch.service.js');
 
 const PROFILE = { gpa: 3.6, english_level: 'IELTS 7.0', target_country: 'Japan', target_degree: 'Master', target_major: 'Computer Science', nationality: 'VN', birth_year: 2000 };
@@ -51,8 +52,12 @@ test('GPA / IELTS thấp hơn yêu cầu vẫn là blocker như trước', () =>
 });
 
 test('similarity: nhóm từ cùng nghĩa giúp "AI" khớp "Computer Science"', () => {
-  assert.ok(recommendMatchService.similarity('AI', 'Computer Science') > 0);
-  assert.equal(recommendMatchService.similarity('', 'Computer Science'), 0);
+  assert.ok(similarity('AI', 'Computer Science') > 0);
+  assert.equal(similarity('', 'Computer Science'), 0);
+  // Từ ngắn phải trùng nguyên từ, đại từ "it" không phải ngành IT
+  assert.equal(similarity('Computer Science', 'Climate change mitigation'), 0);
+  assert.equal(similarity('IT', 'Make it happen in Arts'), 0);
+  assert.equal(similarity('IT', 'Computer Science'), 1);
 });
 
 test('R20 bậc học: chỉ loại khi bậc lấy từ chuyên mục, tiêu đề hoặc admin xác nhận', () => {

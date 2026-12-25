@@ -67,7 +67,7 @@ test('Chủ nhật: đã báo hết học bổng đang mở thì báo rỗng, kh
   assert.equal(calls.length, 0);
 });
 
-test('không có gì để báo: cả ba nút đều gửi một mail thử với 5 học bổng khác nhau, vẫn trả lý do', async () => {
+test('không có gì để báo: Chủ nhật và nhắc hạn gửi mail thử 5 học bổng khác nhau, mời quay lại thì không gửi; đều trả lý do', async () => {
   const samples = [];
   mailRef.current = { queueSample: async (kind, userId, picked) => { samples.push({ kind, userId, ids: picked.map((s) => s.id) }); return 1; } };
   const open = Array.from({ length: 9 }, (_, i) => ({ id: `s${i}`, deadline: i < 6 ? '2027-01-10' : null }));
@@ -77,10 +77,16 @@ test('không có gì để báo: cả ba nút đều gửi một mail thử vớ
   comebackRef.current = { runForUser: async () => ({ created: 0, mailed: 0, skipped: 'few_points' }) };
 
   const results = [await simulationService.sunday(U1, NOW), await simulationService.deadline(U1, NOW), await simulationService.comeback(U1, NOW)];
-  assert.deepEqual(results.map((r) => [r.mailed, r.sampled, r.skipped]), [[1, 5, 'no_new'], [1, 5, 'no_saved'], [1, 5, 'few_points']]);
-  assert.deepEqual(samples.map((s) => s.kind), ['new_match', 'deadline', 'comeback']);
+  assert.deepEqual(results.map((r) => [r.mailed, r.sampled, r.skipped]), [[1, 5, 'no_new'], [1, 5, 'no_saved'], [0, undefined, 'few_points']]);
+  assert.deepEqual(samples.map((s) => s.kind), ['new_match', 'deadline']);
   assert.ok(samples.every((s) => s.userId === U1 && new Set(s.ids).size === 5));
   assert.ok(samples[1].ids.every((id) => Number(id.slice(1)) < 6), 'mail hạn nộp chỉ lấy học bổng có hạn');
+
+  // Mời quay lại: học bổng đạt luật đã báo hết thì gửi lại đúng các học bổng đó, giữ thứ tự khớp nhiều đứng trước
+  comebackRef.current = { runForUser: async () => ({ created: 0, mailed: 0, skipped: 'no_match', repeatIds: ['s7', 's2'] }) };
+  matchModelRef.current.findMailScholarships = async () => [{ id: 's2' }, { id: 's7' }];
+  assert.deepEqual(await simulationService.comeback(U1, NOW), { created: 0, mailed: 1, skipped: null, repeated: 2 });
+  assert.deepEqual(samples[2], { kind: 'comeback', userId: U1, ids: ['s7', 's2'] });
 });
 
 test('Chủ nhật: mức nào không tạo được gì thì nói rõ vì sao', async () => {

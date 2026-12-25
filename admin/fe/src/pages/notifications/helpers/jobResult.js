@@ -37,9 +37,10 @@ function describeDeadline({ created, mailed, simulatedDay, deadline, visibleInBe
   return { ok: true, text: `Tua tới ${simulatedDay} (hạn ${deadline}): tạo ${created} nhắc hạn, ${bell}; ${mailText(mailed)}` };
 }
 
-function describeComeback({ created, mailed, belowMinScore }) {
-  const note = belowMinScore ? ' (có học bổng chưa đủ điểm, lịch thật sẽ không gửi)' : '';
-  return { ok: true, text: `Gợi ý ${created} học bổng trên chuông${note}; ${mailText(mailed)}` };
+function describeComeback({ created, mailed, repeated }) {
+  if (repeated) return { ok: true, text: `Gửi lại ${repeated} học bổng đạt luật đã báo trước đó; ${mailText(mailed)}` };
+
+  return { ok: true, text: `Gợi ý ${created} học bổng trên chuông; ${mailText(mailed)}` };
 }
 
 function describeFlush({ claimed, sent, retried, failed }) {

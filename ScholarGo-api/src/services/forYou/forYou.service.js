@@ -29,8 +29,9 @@ class ForYouService {
   }
 
   /**
-   * Ngữ cảnh chấm điểm của một người (dùng chung với mail mời quay lại, notification/comeback.service): hồ sơ, sở thích từ
-   * hành vi 30 ngày (phai theo thời gian, "Không quan tâm" là điểm âm), học bổng đã lưu / có đơn.
+   * Ngữ cảnh của một người (mail mời quay lại cũng dùng, nhưng so theo luật riêng ở notification/comebackMatch.service): hồ sơ, sở thích từ
+   * hành vi 30 ngày (phai theo thời gian, "Không quan tâm" là điểm âm), học bổng đã lưu / có đơn,
+   * học bổng đã mở xem trong 30 ngày đó (`viewedIds`: chỉ mail mời quay lại dùng để loại, trang Khám phá vẫn hiện).
    */
   async buildUserContext(userId, now = new Date()) {
     const today = vnToday(now);
@@ -48,7 +49,8 @@ class ForYouService {
     ]);
 
     const context = this.#buildContext(profile, { views, searches, saved, applications, dismissed }, today);
-    return { ...context, takenIds: new Set(takenIds), today };
+    const viewedIds = new Set(views.map(row => row.scholarships?.id));
+    return { ...context, takenIds: new Set(takenIds), viewedIds, today };
   }
 
   // Hệ số phai: hành động hôm nay = 1, mỗi FOR_YOU_HALF_LIFE_DAYS ngày giảm một nửa
