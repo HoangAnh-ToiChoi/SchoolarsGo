@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from chatbot.mcp.cards import Scholarship, read_scholarship, to_card
+from chatbot.mcp.cards import OPEN_STATES, Scholarship, read_scholarship, to_card
 from chatbot.mcp.eligibility import (
     ANY_DEGREE,
     DEGREE_LABELS,
@@ -13,7 +13,7 @@ from chatbot.mcp.eligibility import (
     evaluate,
 )
 from chatbot.mcp.find_name import find_by_name
-from chatbot.mcp.search import OPEN_STATES, degrees_of
+from chatbot.mcp.search import degrees_of
 from chatbot.mcp.store import PROSE_COLUMNS, Store
 from chatbot.mcp.web_text import facts_text, prose, trusted_by
 from chatbot.retrieval.deadlines import MAX_ENTRIES, entry_text
@@ -67,14 +67,15 @@ def _detail(store: Store, scholarship_id: str, profile: dict | None, today: date
     item = read_scholarship(record, today) if record else None
     if not item:
         return None
-    result = {"scholarship": {**to_card(item, today), "webText": _web_text(item, today)}, "notes": []}
+    card = to_card(item, today, degree=(profile or {}).get("target_degree"))
+    result = {"scholarship": {**card, "webText": _web_text(item, today)}, "notes": []}
     if profile is not None:
         result["eligibility"] = check_profile(profile, record, today)
         result["notes"].append(WHY_UNKNOWN)
     return result
 
 
-def _choices(items: list[Scholarship], sure: bool, today: date) -> dict:
+def _choices(items: list[Scholarship], sure: bool, today: date, degree: str | None) -> dict:
     """Bản còn mở đứng trước, trong mỗi nhóm giữ thứ tự gần tên nhất."""
     shown = sorted(items, key=lambda item: item.facts.state not in OPEN_STATES)[:MAX_CANDIDATES]
     notes = [CHOOSE] if len(items) > 1 else []
@@ -85,7 +86,7 @@ def _choices(items: list[Scholarship], sure: bool, today: date) -> dict:
             f"Có {len(items)} học bổng khớp tên này, mới hiện {len(shown)} bản, bản còn mở đứng trước. Gọi "
             "lại với tên đầy đủ hơn, hoặc dùng searchScholarships để lọc theo nước và bậc học."
         )
-    return {"candidates": [to_card(item, today) for item in shown], "notes": notes}
+    return {"candidates": [to_card(item, today, degree=degree) for item in shown], "notes": notes}
 
 
 def get_scholarship(
@@ -101,6 +102,6 @@ def get_scholarship(
         countries = {key: item.record["country"] for key, item in items.items()}
         ids, sure = find_by_name(name, titles, countries)
         if len(ids) > 1 or (ids and not sure):
-            return _choices([items[key] for key in ids], sure, today)
+            return _choices([items[key] for key in ids], sure, today, (profile or {}).get("target_degree"))
         scholarship_id = ids[0] if ids else ""
     return _detail(store, scholarship_id.lower(), profile, today) or {"notes": [NOT_FOUND]}

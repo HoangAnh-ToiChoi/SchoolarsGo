@@ -53,7 +53,8 @@ def find_candidates(store: Store, place: Place | None, profile: dict, today: dat
         if result["overall"] == "ineligible":
             continue
         item = to_rank_item(record, degrees_of(record))
-        found.append(Candidate(to_card(scholarship, today, match), result["checks"], item))
+        card = to_card(scholarship, today, match, degree=profile["target_degree"])
+        found.append(Candidate(card, result["checks"], item))
     return sorted(found, key=Candidate.by_deadline)
 
 

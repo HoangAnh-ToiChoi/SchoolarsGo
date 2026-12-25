@@ -3,14 +3,20 @@
 from datetime import date
 from typing import NamedTuple
 
-from chatbot.mcp.cards import Days, Scholarship, coming_days, read_scholarship, to_card
+from chatbot.mcp.cards import (
+    OPEN_STATES,
+    Days,
+    Scholarship,
+    coming_days,
+    passed_round,
+    read_scholarship,
+    to_card,
+)
 from chatbot.mcp.eligibility import ANY_DEGREE, positive_or_none
+from chatbot.mcp.milestones import READ_SCOPES
 from chatbot.mcp.places import UNKNOWN_PLACE, CountryMatch, Place, UnknownPlace, check_place
 from chatbot.mcp.store import Store
 from chatbot.schemas.data import DEGREE_SEPARATOR
-
-# facts_of còn biết những bản mà luật SQL coi là mở nhưng kỳ gần nhất đã đóng
-OPEN_STATES = ("open", "unknown")
 
 
 class Filters(NamedTuple):
@@ -66,6 +72,9 @@ def _check(item: Scholarship, filters: Filters, today: date) -> Found | None:
     day = next(iter(coming_days(item, today, filters.days)), None)
     if filters.days and not day:
         return None
+    if passed_round(item, today, filters.degree):
+        # Vẫn giữ trong danh sách, nhưng không để hạn của bậc khác đưa nó lên đầu
+        day = None
     return Found(item, match, unknown, bool(filters.degree and not degrees), day)
 
 
@@ -78,6 +87,8 @@ def reading_notes(cards: list[dict]) -> list[str]:
         )
     if any(card["state"] == "unknown" for card in cards):
         notes.append("state = unknown: chưa rõ hạn nộp, đừng nói là chắc chắn còn kịp.")
+    if any(READ_SCOPES in card["deadlineText"] for card in cards):
+        notes.append(f"Có thẻ mang LƯU Ý trong deadlineText vì hạn tùy đợt, bậc hoặc nhóm: {READ_SCOPES}.")
     return notes
 
 
@@ -118,7 +129,10 @@ def search_scholarships(store: Store, filters: Filters, limit: int, today: date)
     found = sorted((each for each in checked if each), key=Found.rank)
     shown = found[:limit]
     items = [
-        {**to_card(each.item, today, each.match, filters.days), "unknownCriteria": each.unknown}
+        {
+            **to_card(each.item, today, each.match, filters.days, filters.degree),
+            "unknownCriteria": each.unknown,
+        }
         for each in shown
     ]
     return {
