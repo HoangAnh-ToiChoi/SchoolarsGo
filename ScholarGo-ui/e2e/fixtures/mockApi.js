@@ -547,8 +547,12 @@ export async function installMockApi(page, { authenticated = false, withAlerts =
       return json(route, { success: true, data: E2E_NEWS });
     }
 
-    // Chat history
-    if (method === 'GET' && path === '/chat/history') {
+    // Trợ lý AI (/chat): đã đồng ý, chưa có hội thoại. Kịch bản hỏi đáp nằm ở mockChatApi.js, streamChatApi.js
+    if (method === 'GET' && path === '/chatAi/status') {
+      const consent = { chat: true, shareQuestions: false, version: '2026-12-22', consentedAt: now };
+      return json(route, { success: true, data: { online: true, queueLength: 0, consent } });
+    }
+    if (method === 'GET' && path === '/chatAi/conversations') {
       return json(route, { success: true, data: [] });
     }
 

@@ -394,7 +394,7 @@ test('đăng xuất rồi đăng nhập lại trong cùng tab, không tải lạ
   await page.getByRole('button', { name: 'Tài khoản' }).click();
   await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
   // Trang chat cần đăng nhập nên app tự đưa sang trang đăng nhập
-  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chào mừng quay lại' })).toBeVisible();
   await page.getByLabel('Email').fill(E2E_USER.email);
   await page.getByLabel('Mật khẩu').fill('MatKhauTest#2026');
   await page.getByRole('button', { name: 'Đăng nhập' }).click();

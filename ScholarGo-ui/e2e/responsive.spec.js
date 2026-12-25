@@ -47,7 +47,7 @@ const APP_PAGES = [
   },
   { name: 'deadlines', path: '/deadlines', waitForHeading: /Lịch (deadline|hạn nộp)/ },
   { name: 'profile', path: '/profile', waitForHeading: /Thông tin cá nhân|Hồ sơ|Nguyễn Minh Anh|Tài khoản/ },
-  { name: 'chat', path: '/chat', waitForHeading: /Hỏi AI|ScholarsBot/ },
+  { name: 'chat', path: '/chat', waitForHeading: /Hội thoại mới/ },
 ];
 
 async function collectOverflowReport(page) {
