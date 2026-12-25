@@ -28,7 +28,7 @@ export default function ScreenSearch() {
   const rows = cards.slice(0, 4);
 
   return (
-    <div className="mx-auto grid h-full max-w-2xl grid-cols-1 content-center items-center gap-5 px-5 pr-11 pb-4 pt-header md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 lg:pb-16 xl:gap-12 xl:px-8">
+    <div className="mx-auto grid h-full max-w-2xl grid-cols-1 content-center items-center gap-5 px-5 py-4 pr-11 md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 lg:pb-16 xl:gap-12 xl:px-8">
       <div className="relative order-2 lg:order-1 lg:h-[min(66vh,540px)]">
         <ul aria-hidden="true" className="hidden lg:block">
           {SCATTER_SOURCES.map((source, index) => (

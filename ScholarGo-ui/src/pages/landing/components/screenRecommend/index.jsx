@@ -30,7 +30,7 @@ function ProfileCard() {
 // Màn 2: hồ sơ mẫu bên trái, AI trả về 3 học bổng kèm vòng % phù hợp và lý do (thẻ hiện lần lượt)
 export default function ScreenRecommend() {
   return (
-    <div className="mx-auto grid h-full max-w-2xl grid-cols-1 content-center items-center gap-5 px-5 pr-11 pb-4 pt-header md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 lg:pb-16 xl:gap-12 xl:px-8">
+    <div className="mx-auto grid h-full max-w-2xl grid-cols-1 content-center items-center gap-5 px-5 py-4 pr-11 md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 lg:pb-16 xl:gap-12 xl:px-8">
       <ScreenText id="goi-y-ai" />
 
       <div className="flex min-w-0 flex-col items-stretch gap-3 xl:flex-row xl:items-center xl:gap-6">

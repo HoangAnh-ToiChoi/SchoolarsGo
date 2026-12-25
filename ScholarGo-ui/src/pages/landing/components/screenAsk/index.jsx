@@ -21,7 +21,7 @@ function Suggestion({ item }) {
 export default function ScreenAsk() {
   return (
     <div className="flex h-full flex-col">
-      <div className="mx-auto grid min-h-0 w-full max-w-2xl flex-1 grid-cols-1 content-center items-center gap-5 px-5 pr-11 pt-header md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 xl:gap-12 xl:px-8">
+      <div className="mx-auto grid min-h-0 w-full max-w-2xl flex-1 grid-cols-1 content-center items-center gap-5 px-5 py-4 pr-11 md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 xl:gap-12 xl:px-8">
         {/* Cả khung chat là một mảng bay. Trước đây chỉ nội dung bên trong bay còn khung viền đứng yên:
             khung hiện ngay lúc đổi màn và che các mảng của màn trước đang bay đi */}
         <LiftItem order={3} className="order-2 flex min-w-0 flex-col gap-3 rounded-panel border border-line bg-white p-4 shadow-tile lg:order-1 lg:p-5" aria-label="Hỏi đáp AI (minh họa)">

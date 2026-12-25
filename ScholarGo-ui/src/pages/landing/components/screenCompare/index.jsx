@@ -29,7 +29,7 @@ function CompareColumn({ column, offset }) {
 // Màn 3: ba học bổng đã lưu xếp cạnh nhau, ô có lợi nhất mỗi dòng tô hồng; khay so sánh nổi bên dưới
 export default function ScreenCompare() {
   return (
-    <div className="mx-auto grid h-full max-w-2xl grid-cols-1 content-center items-center gap-5 px-5 pr-11 pb-4 pt-header md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 lg:pb-16 xl:gap-12 xl:px-8">
+    <div className="mx-auto grid h-full max-w-2xl grid-cols-1 content-center items-center gap-5 px-5 py-4 pr-11 md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 lg:pb-16 xl:gap-12 xl:px-8">
       <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1">
         <div className="flex gap-2 md:gap-3">
           {/* Cột nhãn cũng phải là một mảng bay: để đứng yên thì nó nằm lại đè lên màn sau tới khi màn này gỡ hẳn */}
