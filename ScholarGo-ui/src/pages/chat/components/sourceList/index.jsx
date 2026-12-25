@@ -5,7 +5,8 @@ import { groupSources } from '~/pages/chat/helpers';
 
 const BLOCK_CLASS = 'mt-3 border-t border-line pt-3';
 const HEADING_CLASS = 'text-label font-semibold text-fg-muted';
-const LIST_CLASS = 'mt-1.5 flex flex-col gap-3';
+// Dòng tiêu đề của mỗi thẻ đã cao 44px (sourceItem) nên khoảng cách giữa các thẻ chỉ cần nhỏ
+const LIST_CLASS = 'flex flex-col gap-1';
 
 // Thẻ hiện đủ kèm nút Lưu, Trang chính thức; `id` để số [n] trong câu trả lời cuộn tới
 function SourceCards({ sources, today, getSourceId }) {

@@ -7,15 +7,16 @@ import { Button } from '~/components/ui/button';
 import { getDeadlineView, getSourceActions, getSourceLink } from '~/pages/chat/helpers';
 import { formatDate } from '~/utils/format';
 
-// relative: chữ sr-only của link ngoài nằm sau tiêu đề không xuống dòng, phải bị cắt cùng tiêu đề, không thì khung tin nhắn cuộn ngang
-const LINK_CLASS = 'relative min-w-0 truncate font-semibold text-heading underline-offset-2 hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-control';
+// Dòng tiêu đề cao 44px để dễ bấm. relative + overflow-hidden: chữ sr-only của link ngoài là absolute, không bị cắt ở đây thì khung tin nhắn cuộn ngang
+const TITLE_CLASS = 'relative flex min-h-11 min-w-0 items-center overflow-hidden rounded-control font-semibold text-heading';
+const LINK_CLASS = `${TITLE_CLASS} underline-offset-2 hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40`;
 
 function SourceTitle({ source }) {
   const link = getSourceLink(source);
-  const title = source.title || 'Nguồn';
+  const title = <span className="min-w-0 truncate">{source.title || 'Nguồn'}</span>;
   if (link?.to) return <Link to={link.to} className={LINK_CLASS}>{title}</Link>;
   if (link?.href) return <ExternalLink href={link.href} className={LINK_CLASS}>{title}</ExternalLink>;
-  return <span className="min-w-0 truncate font-semibold text-heading">{title}</span>;
+  return <span className={TITLE_CLASS}>{title}</span>;
 }
 
 function SourceDeadlines({ view }) {

@@ -68,6 +68,10 @@ for (const width of [360, 768, 1024, 1280]) {
     for (const control of await page.getByRole('group', { name: /Việc tiếp theo/ }).locator('a, button').all()) {
       expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(40);
     }
+    // Tên học bổng trên thẻ nguồn là link tới trang chi tiết hoặc trang ngoài (tên dài bị cắt): vùng bấm cũng phải đủ 44px
+    for (const name of [inApp.title, /^Học bổng toàn phần dành cho nghiên cứu sinh/]) {
+      expect((await page.getByRole('link', { name }).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
     expect(errors).toEqual([]);
   });
 }
