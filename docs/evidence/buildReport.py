@@ -200,8 +200,8 @@ LATENCY_TABLE = [
 
 PENDING = [
     ("Mục", "Tình trạng", "Khi chạy sẽ ghi"),
-    ("Giao diện chat có số đo", "Code xong (c5ffd1f) và đạt test, chưa chạy thật nên chưa có ảnh và số. Khung ghi chú ở mục J",
-     "Chữ đầu, tổng thời gian, token, chi phí, số lần gọi tool của từng lượt; ảnh màn hình"),
+    ("Giao diện chat có số đo trên website thật", "Đã chụp trên laptop với website chạy tại máy (mục J). Website thật chưa có bảng này vì chưa deploy",
+     "Ảnh và số của lượt chat trên website thật, gồm cả đường mạng"),
     ("Grafana trên máy Mac", "Đã chạy và chụp trên máy chủ cloud với số thật (mục K), chưa bật trên Mac",
      "Ảnh từ máy Mac, RAM thực dùng"),
     ("Tỷ lệ lượt rơi về chế độ cơ bản", "Chưa có nguồn số: nằm ở cột mode của bảng chat_ai_messages trên Supabase production, laptop và Grafana không đọc được",
@@ -227,10 +227,45 @@ PAGE_METRICS_READING = [
     "Số không đo được thì bảng ghi \"chưa đo được\" hoặc \"không chạy\", không ghi 0.",
 ]
 
-# (tiêu đề, tên file trong images/ hoặc None khi chưa có ảnh, ghi chú theo NOTE_FIELDS; {} = khung trống)
+CHAT_UI_COMMON = {
+    "Notebook / commit": "Chatbot, Express và frontend cùng ở c5ffd1f (feat/chatMetrics). Số thô: 2026-12-25-laptop-chatMetrics.json",
+    "GPU / runtime": ("MacBook M2 8 GB, không GPU rời. Express, frontend và Supabase chạy tại máy, tài khoản thử; "
+                      "Google Chrome qua Playwright, rộng 1280 px"),
+    "Model / revision": "openai/gpt-oss-20b qua Groq; không xếp hạng lại (RERANK=none)",
+    "Snapshot dữ liệu": "v2 (v2Lan3): 382 học bổng, 735 đoạn. Khác bản 730 đoạn dùng khi đo 150 câu test",
+}
+
+# (tiêu đề, các ảnh trong images/ kèm chú thích và bề rộng cm, ghi chú theo NOTE_FIELDS)
 CHAT_UI_FIGURES = [
-    ("Ảnh 1. Một lượt hỏi danh sách học bổng (nhánh SQL), có số đo", None, {}),
-    ("Ảnh 2. Một lượt hỏi cần tra tài liệu (nhánh RAG), có nguồn và số đo", None, {}),
+    ("Lượt 1. Hỏi danh sách học bổng (nhánh SQL)", [
+        ("2026-12-25-laptop-chatMetrics-01-danhSach.png", "Ảnh 1. Trang chat sau câu hỏi danh sách: câu trả lời, nguồn và bảng số đo", 14.0),
+        ("2026-12-25-laptop-chatMetrics-01-danhSach-bang.png", "Ảnh 2. Bảng số đo của lượt 1, phóng to", 11.0),
+    ], {
+        **CHAT_UI_COMMON,
+        "Ngày giờ": "25/12/2026 08:32:25 giờ VN",
+        "Việc đang chạy": "Hỏi một lần: \"Có những học bổng thạc sĩ nào ở Đức còn hạn nộp?\"",
+        "Tham số chính": "Chế độ Trợ lý AI; phân loại: hỏi danh sách; câu trả lời do code soạn từ kết quả SQL, không gọi model",
+        "Số liệu": ("Trình duyệt: cả lượt 2,14 s, chữ đầu 2,02 s. Express: 2,06 s. Chatbot: cả lượt 1,77 s, gồm hàng đợi 99 ms, hiểu câu hỏi 1,17 s, "
+                    "SQL 494 ms, viết 3,1 ms. SQL trả về 3 học bổng, 3 thẻ tài liệu. Token vào 1.200, ra 584; khoảng 0,000414 USD"),
+        "Thời gian chạy": "2,14 s",
+        "Nhận xét": ("Bước hiểu câu hỏi chiếm 66% thời gian của chatbot. Trình duyệt đo dài hơn chatbot 0,37 s vì tính cả Express và đường mạng trong máy. "
+                     "Chỉ là một lượt, không dùng thay số p50, p95 của lượt đo 150 câu"),
+    }),
+    ("Lượt 2. Hỏi cần tra tài liệu (nhánh RAG)", [
+        ("2026-12-25-laptop-chatMetrics-02-traTaiLieu.png", "Ảnh 3. Trang chat sau câu hỏi cẩm nang: câu trả lời có trích nguồn, nguồn và bảng số đo", 12.0),
+        ("2026-12-25-laptop-chatMetrics-02-traTaiLieu-bang.png", "Ảnh 4. Bảng số đo của lượt 2, phóng to", 11.0),
+    ], {
+        **CHAT_UI_COMMON,
+        "Ngày giờ": "25/12/2026 08:32:31 giờ VN",
+        "Việc đang chạy": "Hỏi một lần: \"Cần chuẩn bị những gì khi xin học bổng du học?\"",
+        "Tham số chính": "Chế độ Trợ lý AI; phân loại: hỏi cần tra tài liệu; tìm 20 đoạn, giữ 5, đưa 7 đoạn vào bước viết; model viết câu trả lời",
+        "Số liệu": ("Trình duyệt: cả lượt 4,86 s, chữ đầu 4,10 s. Express: 4,82 s. Chatbot: cả lượt 4,74 s, chữ đầu 4,02 s, gồm hàng đợi 6,3 ms, "
+                    "hiểu câu hỏi 1,15 s, SQL 50 ms, tìm tài liệu 1,48 s, viết 2,09 s. 5 thẻ tài liệu. Token vào 7.065, ra 3.846; khoảng 0,00259 USD"),
+        "Thời gian chạy": "4,86 s",
+        "Nhận xét": ("Bước tìm tài liệu mất 1,48 s, chậm hơn p50 99 ms của lượt đo 150 câu; đây là lượt tìm đầu tiên sau khi bật và máy đang dùng 5,8 GB swap, "
+                     "chưa đo riêng để biết nguyên nhân nào chính. Lỗi thấy trong ảnh: câu trả lời trích [1] nhưng mục Nguồn chỉ có [2] tới [6]. "
+                     "Nguồn [1] là một mục cẩm nang chưa có trang web, địa chỉ ghi \"handbook/…\" nên Express lọc bỏ (toSafeSources.js); lỗi có từ trước nhánh này, chưa sửa"),
+    }),
 ]
 
 GRAFANA_SETUP = [
@@ -247,9 +282,9 @@ GRAFANA_SETUP = [
 ]
 
 GRAFANA_READING = [
-    "Số của phần lượt đo thuộc bản v2 ở commit 49f7974 trên dữ liệu 730 đoạn. Bản đang demo (ff10d3f) có cùng code trả lời "
+    "Số của phần lượt đo thuộc bản v2 ở commit 49f7974 trên dữ liệu 730 đoạn. Bản đang demo (c5ffd1f) có cùng code trả lời "
     "nhưng chạy dữ liệu mới hơn (735 đoạn, sau lần sửa 5 hạn nộp) và chưa có lượt đo riêng.",
-    "Phần lượt chat thật trộn v1 và v2, không phải số của riêng bản đang demo. Giờ trên trục thời gian có thể lệch vì đồng hồ của "
+    "Phần lượt chat thật trộn v1 và v2, xuất trước hai lượt ở mục J, không phải số của riêng bản đang demo. Giờ trên trục thời gian có thể lệch vì đồng hồ của "
     "Postgres trong Docker từng chậm khoảng 13 giờ.",
     "p50, p95 của lượt chat thật bỏ lượt chưa xong và lượt bị Groq giới hạn (429).",
     "Độ trễ của lượt đo là số ghép: hiểu câu hỏi, cộng khâu chậm hơn giữa tra bảng và tìm tài liệu, cộng viết câu trả lời. "
@@ -706,12 +741,16 @@ def noted_figures(doc, items: list[tuple]):
 def chat_ui(doc):
     doc.add_paragraph("Dưới mỗi câu trả lời, trang chat có bảng \"Số đo lượt này\", gập sẵn, ghi rõ lớp nào đo từng số. "
                       "Code ở nhánh feat/chatMetrics, commit c5ffd1f, đã đạt test trên máy chủ cloud (chi tiết ở phases/phan2KetNoi.docx). "
-                      "Chưa có lượt chat thật nào qua giao diện này nên hai khung ảnh dưới còn trống. "
+                      "Các ảnh dưới là hai lượt chat thật trên laptop sáng 25/12, đúng bản chatbot đang demo. "
                       "Ảnh giao diện chat trước khi có số đo ở mục G.")
     grid_table(doc, PAGE_METRICS, (4.2, 3.2, 9.6))
     for line in PAGE_METRICS_READING:
         doc.add_paragraph(line, style="List Bullet")
-    noted_figures(doc, CHAT_UI_FIGURES)
+    for title, images, note in CHAT_UI_FIGURES:
+        doc.add_heading(title, 2)
+        for image, caption, width_cm in images:
+            figure(doc, HERE / "images" / image, caption, width_cm)
+        key_value_table(doc, note_rows(note))
 
 
 def grafana(doc):

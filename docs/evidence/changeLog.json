@@ -2646,13 +2646,13 @@
   "lyDo": "Chủ dự án yêu cầu lúc 02:23 ngày 25/12 bổ sung giao diện chat có số đo cho file minh chứng",
   "truoc": "Trang chat không hiện số đo nào; số đo từng lượt chỉ nằm trong bảng turn_metrics. Câu vừa hỏi biến mất khi hội thoại cũ tải chậm; câu không trích nguồn vẫn ghi \"Nguồn\"",
   "sau": "Chatbot gửi thêm sự kiện metrics ngay trước done, Express lọc rồi thêm số do Express đo, trang chat hiện bảng gập sẵn và ghi rõ lớp nào đo từng số. Số nào không đo được thì ghi \"chưa đo được\" hoặc \"không chạy\", không ghi 0. Hai lỗi giao diện đã sửa",
-  "soMau": "Chưa có lượt chat thật nào qua giao diện mới",
+  "soMau": "Lúc 04:41 chưa có lượt chat thật; 08:32 ngày 25/12 có 2 lượt (xem dòng chuyển cổng 8002)",
   "duLieu": "Không đổi dữ liệu, không có migration, số đo của trang không lưu vào DB",
   "thamSo": "17 commit tách từ ff10d3f. Đối chiếu phần khác nhau của chatbot: prompt, bước tìm và bước viết câu trả lời không đổi, chỉ thêm việc ghi số",
   "commit": "c5ffd1f (nhánh feat/chatMetrics)",
   "file": "contracts/chat/turnMetrics.json, contracts/chat/turnMetricsPage.json; chatbot/chatbot/telemetry/turn_report.py; backend/src/utils/toSafeMetrics.js; trang chat của frontend",
-  "trangThai": "Đã kiểm bằng test, chưa có số đo thật",
-  "nhanXet": "Chưa ghép dev, chưa deploy. Cổng 8002 vẫn chạy ff10d3f nên chưa chụp được ảnh có đủ số từng bước. Chi phí trên trang là ước tính theo bảng giá ngày 22/12/2026, không phải hóa đơn",
+  "trangThai": "Đã kiểm bằng test và chạy thật trên laptop",
+  "nhanXet": "Chưa ghép dev, chưa deploy nên website thật chưa có bảng này. Chi phí trên trang là ước tính theo bảng giá ngày 22/12/2026, không phải hóa đơn",
   "phase": "phan2KetNoi"
  },
  {
@@ -2669,6 +2669,22 @@
   "file": "chatbot/grafana/dash*.py, chatbot/eval/loadResults.py, chatbot/chatbot/db/migrations/011_evalResults.sql; docs/evidence/images/2026-12-25-cloud-grafana-*.png",
   "trangThai": "Đã chạy trên cloud, chưa bật trên Mac",
   "nhanXet": "Bảy lượt dev dùng chung một file hiểu câu hỏi, nên tổng chi phí tính mỗi bước một lần là 4,1776 USD; cộng thẳng ra 4,2693 USD là tính lặp. 11 câu danh sách của testV2Final do code soạn, không phải thiếu số token. Tỷ lệ rơi về chế độ cơ bản chưa có nguồn số",
+  "phase": "vanHanh"
+ },
+ {
+  "ngayGio": "25/12/2026 08:29–08:33",
+  "giaiDoan": "Vận hành",
+  "thayDoi": "Chuyển cổng 8002 (bản demo) sang bản chat có số đo, chụp hai lượt chat thật",
+  "lyDo": "Chủ dự án chọn \"Đổi hẳn sang bản có số đo\" lúc 08:25 ngày 25/12",
+  "truoc": "Cổng 8002 chạy ff10d3f, chưa gửi số đo từng bước về trang chat",
+  "sau": "Cổng 8002 chạy c5ffd1f với cùng file môi trường. Có 4 ảnh và số thô của hai lượt chat (mục J của file minh chứng chính)",
+  "soMau": "2 lượt chat, mỗi câu hỏi một lần, không lỗi: danh sách 2,14 s; tra tài liệu 4,86 s (trình duyệt đo)",
+  "duLieu": "v2Lan3: 382 học bổng, 735 đoạn, không đổi. Lượt chat thử lưu ở Supabase chạy tại máy, không ghi DB production",
+  "thamSo": "openai/gpt-oss-20b, RERANK=none, DATA_VERSION=v2. Hai lượt tốn khoảng 0,003 USD",
+  "commit": "c5ffd1f (nhánh feat/chatMetrics); ảnh và số ở 46cd6bf",
+  "file": "docs/evidence/2026-12-25-laptop-chatMetrics.json; docs/evidence/images/2026-12-25-laptop-chatMetrics-*.png",
+  "trangThai": "Đang chạy",
+  "nhanXet": "Gián đoạn 08:29:52–08:33:14, trong đó 08:30:05–08:33:05 chạy với khóa tạm để chụp. Phần trả lời không đổi so với ff10d3f. Thấy một lỗi có từ trước: nguồn là mục cẩm nang chưa có trang web bị Express lọc, nên câu trả lời trích [1] mà mục Nguồn không có [1]; chưa sửa",
   "phase": "vanHanh"
  }
 ]

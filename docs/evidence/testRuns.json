@@ -457,5 +457,14 @@
   "commit": "fd1ef09",
   "ketQua": "1.693 test đạt, 1 bỏ qua; ruff sạch. Hai lượt kiểm độc lập: không ô nào lệch",
   "ghiChu": "hit@5, MRR@10, recall@5 của testV2Final chỉ đối chiếu được với summary.json vì retrieve.jsonl đầy đủ chỉ có trên máy Mac"
+ },
+ {
+  "phase": "phan2KetNoi",
+  "ngayGio": "25/12/2026 08:32",
+  "kiemThu": "Hai lượt chat thật qua trang chat có số đo",
+  "moiTruong": "MacBook M2 8 GB; Express, frontend, Supabase tại máy; Chrome qua Playwright; model thật qua Groq",
+  "commit": "c5ffd1f",
+  "ketQua": "2/2 lượt không lỗi, bảng số đo đủ ba lớp. Danh sách: cả lượt 2,14 s, chữ đầu 2,02 s, 1.784 token. Tra tài liệu: cả lượt 4,86 s, chữ đầu 4,10 s, 10.911 token",
+  "ghiChu": "Mỗi câu hỏi một lần, không phải số đo độ trễ đại diện. Lượt 2 thiếu thẻ nguồn [1] (mục cẩm nang chưa có trang web bị Express lọc), chưa sửa"
  }
 ]
