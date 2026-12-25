@@ -475,3 +475,57 @@ def test_degree_doubt_is_not_raised_when_one_of_the_group_matches():
     assert not any("bậc" in note for note in notes)
     notes = get_scholarship(FakeStore(*rows), None, "KDI undergraduate", None, TODAY)["notes"]
     assert any("Đại học" in note and "Thạc sĩ" in note and "Tiến sĩ" in note for note in notes)
+
+
+CONTACTS = {
+    "Lorem Award, liên hệ Zalo 0912345678": "0912345678",
+    "Lorem Award: apply at evil.com/apply": "evil.com",
+    "Lorem Award (write to pay@evil-site.com)": "evil-site",
+}
+
+
+@pytest.mark.parametrize("column", ["title", "provider", "country", "degree"])
+@pytest.mark.parametrize(("text", "contact"), CONTACTS.items())
+def test_contacts_in_names_are_removed(column, text, contact):
+    shown = card(row("a", **{column: text}))
+    assert contact not in str(shown) and shown[column].startswith("Lorem Award")
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "TU/e Scholarship for Excellence (vi mạch)",
+        "DAAD Helmut-Schmidt-Programme – Thạc sĩ Social Protection, H-BRS",
+        "Học bổng AEON cho sinh viên Trường Đại học Sư phạm TP.HCM",
+        "WWF Russell E. Train Fellowships 2027: Funding of Up to $30,000 Per Year for Master's Students",
+        "Global Futures Scholarships 2027: More Than £6 Million in Funding",
+        "University of Glasgow Global Leadership Scholarship 2026/2027 in UK (281 Scholarships)",
+        "Erasmus Mundus DENSYS 2.0: Decentralised Smart Energy Systems 2.0",
+        "IUJ Nakayama 90, 70, 50, 30",
+        "UNODC YouthLED Integrity Advisory Board 2026-2028",
+        "Ph.D. Programme, St. Gallen",
+    ],
+)
+def test_real_names_are_not_cut(title):
+    assert card(row("a", title=title))["title"] == title
+
+
+def test_search_by_name_reads_the_original_title():
+    title = "Lorem Award 0912345678"
+    found = get_scholarship(FakeStore(row("a", title=title)), None, title, None, TODAY)
+    assert found["scholarship"]["id"] == "a" and "0912345678" not in found["scholarship"]["title"]
+
+
+def test_notice_names_every_field_copied_from_the_web():
+    notice = success({"items": [], "notes": []}).structured_content["dataNotice"]
+    assert all(name in notice for name in ("title", "provider", "country", "degree", "webText"))
+
+
+@pytest.mark.parametrize(("text", "contact"), CONTACTS.items())
+def test_degree_column_is_never_copied_into_checks_or_notes(text, contact):
+    record = row("a", title="Lorem Prize", degree=f"Master, {text}")
+    profile = {"gpa": None, "certificates": [], "target_degree": "Master"}
+    detail = get_scholarship(FakeStore(record), "a", None, profile, TODAY)
+    doubt = get_scholarship(FakeStore(record), None, "Lorem PhD", None, TODAY)
+    assert detail["eligibility"]["checks"][0]["status"] == "pass" and "Thạc sĩ" in doubt["notes"][0]
+    assert contact not in str((detail, doubt))

@@ -2,8 +2,8 @@
 
 from datetime import date
 
-from chatbot.mcp.cards import OPEN_STATES, Scholarship, read_scholarship, to_card
-from chatbot.mcp.degrees import degrees_in
+from chatbot.mcp.cards import MAX_PLACE_CHARS, OPEN_STATES, Scholarship, read_scholarship, to_card
+from chatbot.mcp.degrees import degree_labels, degrees_in
 from chatbot.mcp.eligibility import (
     ANY_DEGREE,
     DEGREE_LABELS,
@@ -17,7 +17,7 @@ from chatbot.mcp.find_name import find_by_name
 from chatbot.mcp.name_anchors import by_initials
 from chatbot.mcp.search import degrees_of
 from chatbot.mcp.store import PROSE_COLUMNS, Store
-from chatbot.mcp.web_text import facts_text, prose, trusted_by
+from chatbot.mcp.web_text import facts_text, label, prose, trusted_by
 from chatbot.retrieval.deadlines import MAX_ENTRIES, entry_text
 
 MAX_CANDIDATES = 5
@@ -52,7 +52,9 @@ def check_profile(profile: dict, record: dict, today: date) -> dict:
 
     checks = [{**check, "label": LABELS[check["status"]]} for check in result["checks"]]
     if degrees:
-        checks[0]["need"] = ", ".join(DEGREE_LABELS.get(name, name) for name in degrees)
+        checks[0]["need"] = label(
+            ", ".join(DEGREE_LABELS.get(name, name) for name in degrees), MAX_PLACE_CHARS
+        )
     return {"overall": result["overall"], "checks": checks}
 
 
@@ -81,10 +83,6 @@ def _detail(store: Store, scholarship_id: str, profile: dict | None, today: date
     return result
 
 
-def _degree_labels(degrees: set[str]) -> str:
-    return " / ".join(DEGREE_LABELS.get(degree, degree) for degree in sorted(degrees))
-
-
 def _degree_doubt(name: str, found: list[Scholarship]) -> list[str]:
     """Tên nêu một bậc mà không bản nào có: "leeds PhD" không phải là học bổng thạc sĩ của Leeds."""
     asked = set(degrees_in(name))
@@ -92,11 +90,11 @@ def _degree_doubt(name: str, found: list[Scholarship]) -> list[str]:
     offered = [{*degrees_of(item.record), *degrees_in(item.record["title"])} for item in found]
     if not asked or any(degrees & (asked | {ANY_DEGREE}) for degrees in offered):
         return []
-    wanted = f"Tên được hỏi nêu bậc {_degree_labels(asked)}"
-    if not (listed := set().union(*offered)):
+    wanted = f"Tên được hỏi nêu bậc {degree_labels(asked)}"
+    if not (listed := degree_labels(set().union(*offered))):
         return [f"{wanted} nhưng dữ liệu chưa ghi bậc học: chưa rõ có nhận bậc đó không, xem ở sourceUrl."]
     return [
-        f"{wanted}, khác bậc dữ liệu ghi ({_degree_labels(listed)}): nói rõ điều này và hỏi lại người dùng "
+        f"{wanted}, khác bậc dữ liệu ghi ({listed}): nói rõ điều này và hỏi lại người dùng "
         "trước khi gọi bằng id."
     ]
 

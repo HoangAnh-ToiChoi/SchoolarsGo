@@ -2,10 +2,12 @@
 
 import re
 
+from chatbot.mcp.eligibility import DEGREE_LABELS
 from chatbot.retrieval.name_match import phrase
 from chatbot.retrieval.unfiltered import DEGREE_OF
 
 MASTER, PHD = "Master", "PhD"
+LABELS = {**DEGREE_LABELS, "Postdoc": "Sau tiến sĩ", "NonDegree": "Khóa không cấp bằng"}
 # Chữ đã bỏ dấu. "đại học" đứng một mình thường là tên trường ("Đại học Stirling") nên không tính là bậc
 NAMED = {
     **{word: (degree,) for word, degree in DEGREE_OF.items()},
@@ -28,3 +30,8 @@ def degrees_in(text: str) -> frozenset[str]:
     if EXCLUDED.search(said):
         return frozenset()
     return frozenset(degree for word in DEGREE.findall(said) for degree in NAMED[word])
+
+
+def degree_labels(degrees: set[str]) -> str:
+    """Tên tiếng Việt để đưa vào câu do code viết. Bậc lạ bị bỏ: cột bậc cũng là chữ chép từ web."""
+    return " / ".join(LABELS[degree] for degree in sorted(degrees & LABELS.keys()))

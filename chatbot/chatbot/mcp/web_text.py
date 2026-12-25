@@ -18,9 +18,12 @@ def shorten(text: str, limit: int) -> str:
 
 
 def label(text: str | None, limit: int) -> str | None:
-    """Tên gọi trên một dòng. Không còn chữ nào sau khi lọc thì None."""
-    clean = " ".join(LINK.sub("", without_orders(text or "")).split())
-    return shorten(clean, limit) or None
+    """Tên gọi trên một dòng, lọc như `prose`. Tên không cần liên hệ nào, kể cả của trang nguồn.
+
+    Không còn chữ nào sau khi lọc thì None.
+    """
+    clean = LINK.sub("", without_fake_facts(without_orders(text or "")))
+    return shorten(" ".join(_without_strange_contacts(clean, set()).split()), limit) or None
 
 
 def trusted_by(record: dict, facts, source_url: str) -> set[str]:
