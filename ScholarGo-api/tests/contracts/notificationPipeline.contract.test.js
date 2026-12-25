@@ -2,11 +2,12 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { mockService, mockServiceFunctions, srcUrl } from './helpers/mockService.js';
-import { COMEBACK_MAX_SCHOLARSHIPS, COMEBACK_MIN_SCORE } from '~/constants/notificationMatching.js';
+import { COMEBACK_MAX_SCHOLARSHIPS } from '~/constants/notificationMatching.js';
 
 // Các mảnh dùng chung của thông báo (docs/notifications/spec.md): mail, kênh, link hủy, "Không quan tâm" / bấm mở, mời quay lại.
 // Chỉ giả DB và nơi gửi mail; service chạy bản thật: services/notification/mail.service.js, services/notification/preference.service.js,
-// services/notification/notification.service.js, services/notification/comeback.service.js
+// services/notification/notification.service.js, services/notification/comeback.service.js,
+// services/notification/comebackMatch.service.js
 const mailModelRef = mockService(srcUrl('models/notification/mail.model.js'));
 const preferenceModelRef = mockService(srcUrl('models/notification/preference.model.js'));
 const notificationModelRef = mockService(srcUrl('models/notification/notification.model.js'));
@@ -19,6 +20,7 @@ const { default: mailService } = await import('~/services/notification/mail.serv
 const { default: preferenceService } = await import('~/services/notification/preference.service.js');
 const { default: notificationService } = await import('~/services/notification/notification.service.js');
 const { default: comebackService } = await import('~/services/notification/comeback.service.js');
+const { default: comebackMatchService } = await import('~/services/notification/comebackMatch.service.js');
 const { default: cleanupService } = await import('~/services/cleanup/cleanup.service.js');
 const { createUnsubscribeToken } = await import('~/utils/notification/unsubscribeToken.js');
 const { vnToday } = await import('~/utils/deadline.js');
@@ -229,6 +231,11 @@ test('mail thử: có nhãn [Test], gửi cả khi kênh đang tắt, không đ�
   assert.match(queued[0].body_text, /HB a[\s\S]*HB b/);
   assert.deepEqual(mailedIds, []);
 
+  await mailService.queueSample('comeback', U1, [scholarship('a')], NOW, { isRandom: false });
+  const repeated = queued.pop();
+  assert.equal(repeated.subject, '[Test] Học bổng bạn có thể quan tâm');
+  assert.notEqual(repeated.body_text.split('\n').slice(0, 4).join(), queued[0].body_text.split('\n').slice(0, 4).join());
+
   await mailService.queue('deadline', [mailRow('c', { type: 'deadline', milestone: 1, deadline_day: '2026-12-20' })], NOW, { isTest: true });
   assert.equal(queued[1].subject, '[Test] Học bổng sắp tới hạn');
 });
@@ -290,19 +297,80 @@ test('mời quay lại: hay xem học bổng Nhật thì gợi ý học bổng N
   const inserted = setupComeback();
   assert.deepEqual(await comebackService.run(NOW), { checked: 1, created: COMEBACK_MAX_SCHOLARSHIPS, mailed: 1 });
   assert.ok(inserted.every((row) => row.scholarship_id.startsWith('jp') && row.match_level === 3));
-  assert.ok(inserted.every((row) => row.match_score >= COMEBACK_MIN_SCORE && row.match_reasons.length === 1));
+  assert.ok(inserted.every((row) => row.match_score === 1 && row.match_reasons[0] === 'Khớp 5/5 tiêu chí'));
   assert.equal(queued[0].kind, 'comeback');
   assert.match(queued[0].headers['List-Unsubscribe'], /unsubscribe/);
   assert.equal(queued[0].subject, 'Học bổng bạn có thể quan tâm');
   assert.doesNotMatch(queued[0].body_text, /Vì bạn/);
 });
 
-test('mời quay lại: mô phỏng lấy cả học bổng chưa đủ điểm (có báo belowMinScore), job thật thì không gửi', async () => {
+test('mời quay lại: học bổng đã mở xem trong 30 ngày không vào mail (cả job thật lẫn mô phỏng) nhưng vẫn tính là thói quen', async () => {
+  const setupViewed = () => {
+    const inserted = setupComeback();
+    comebackModelRef.current.findOpenScholarships = async () => [candidate(JAPAN.id), candidate('jp1')];
+    return inserted;
+  };
+
+  const fromJob = setupViewed();
+  await comebackService.run(NOW);
+  assert.deepEqual(fromJob.map((row) => row.scholarship_id), ['jp1']);
+
+  const fromSimulation = setupViewed();
+  await comebackService.runForUser(U1, NOW);
+  assert.deepEqual(fromSimulation.map((row) => row.scholarship_id), ['jp1']);
+});
+
+test('mời quay lại: học bổng chưa khớp đủ thì cả mô phỏng lẫn job thật đều không gửi', async () => {
   const options = { notified: ['jp1', 'jp2', 'jp3', 'jp4'] };
   setupComeback(options);
   assert.equal((await comebackService.run(NOW)).created, 0);
   setupComeback(options);
-  assert.deepEqual(await comebackService.runForUser(U1, NOW), { created: 1, mailed: 1, belowMinScore: true, skipped: null });
+  assert.deepEqual(await comebackService.runForUser(U1, NOW), { created: 0, mailed: 0, skipped: 'no_match', repeatIds: ['jp1', 'jp2', 'jp3'] });
+});
+
+test('mời quay lại: Lan hay xem Nhật + IT, hồ sơ muốn Đức + Computer Science: khớp cả hai phía mới gửi', async () => {
+  const lan = { target_country: 'Germany', target_major: 'Computer Science', target_degree: 'Master', cv_fields: ['IT'], cv_skills: ['Python'], cv_updated_at: NOW.toISOString(), certificates: [] };
+  const other = { university: 'Khác' };
+  const setupLan = (profile) => {
+    const inserted = setupComeback();
+    forYouModelRef.current.findProfile = async () => profile;
+    comebackModelRef.current.findOpenScholarships = async () => [
+      candidate('jpBusiness', { ...other, field_of_study: 'Business' }),
+      candidate('jpPronoun', { ...other, field_of_study: 'Make it happen in Arts' }),
+      candidate('deIt', { ...other, country: 'Germany' }),
+      candidate('jpIt', other),
+    ];
+    return inserted;
+  };
+
+  const inserted = setupLan(lan);
+  await comebackService.run(NOW);
+  // Cùng 7/10 tiêu chí: Nhật + IT khớp thói quen nhiều hơn nên đứng trước
+  assert.deepEqual(inserted.map((row) => row.scholarship_id), ['jpIt', 'deIt']);
+
+  const onlyCountry = setupLan({ target_country: 'Germany', cv_fields: [], cv_skills: [], cv_updated_at: null, certificates: [] });
+  await comebackService.run(NOW);
+  assert.deepEqual(onlyCountry.map((row) => row.scholarship_id), ['deIt']);
+});
+
+test('luật 10 tiêu chí: khớp hết, hồ sơ trống, "Không quan tâm" hết, học bổng thiếu thông tin', () => {
+  const habits = (points) => ({
+    groups: { country: new Map([['japan', points]]), condition: new Map([['master', points]]), coverage: new Map([['full', points]]), school: new Map([['tokyo', points]]) },
+    fields: new Map([['IT', points]]),
+  });
+  const match = (points, scholarship) => comebackMatchService.match({ profile: { cv_fields: [], cv_skills: [] }, hasCv: false, interests: habits(points) }, scholarship);
+
+  assert.deepEqual(match(5, JAPAN), { matched: 5, habitCount: 5, score: 1, passed: true, reason: 'Khớp 5/5 tiêu chí' });
+  assert.deepEqual(match(-3, JAPAN), { matched: 0, habitCount: 0, score: 0, passed: false, reason: 'Khớp 0/0 tiêu chí' });
+  assert.equal(match(5, { country: null, degree: null, coverage: null, field_of_study: null }).matched, 0);
+
+  // Đúng mốc 3 thói quen + 2 hồ sơ thì gửi; đủ thói quen mà hồ sơ chỉ khớp 1 thì không
+  const profile = { target_country: 'Germany', target_major: 'Computer Science', target_degree: 'Master', cv_fields: ['IT'], cv_skills: ['Python'] };
+  const matchFull = (country) => comebackMatchService.match({ profile, hasCv: true, interests: habits(5) }, { ...JAPAN, country, field_of_study: 'Business' });
+  const enough = matchFull('Germany');
+  const lacking = matchFull('France');
+  assert.deepEqual([enough.habitCount, enough.matched, enough.passed], [3, 5, true]);
+  assert.deepEqual([lacking.habitCount, lacking.matched, lacking.passed], [3, 4, false]);
 });
 
 test('mời quay lại: chỉ chuông thì có dòng trên chuông, không mail; không ai nghỉ đủ lâu thì không làm gì', async () => {

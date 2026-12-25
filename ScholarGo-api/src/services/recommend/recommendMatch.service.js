@@ -1,7 +1,8 @@
 import { extractIeltsScore } from '~/utils/helpers.js';
 import { daysLeft, vnToday } from '~/utils/deadline.js';
 import { degreeSatisfies, isSameCountry } from '~/utils/scholarship/scholarshipVocabulary.js';
-import { RECOMMEND_SEMANTIC_TERMS, RECOMMEND_ANY_DEGREE, RECOMMEND_TRUSTED_DEGREE_SOURCES } from '~/constants/recommend.js';
+import { similarity } from '~/utils/recommend/textSimilarity.js';
+import { RECOMMEND_ANY_DEGREE, RECOMMEND_TRUSTED_DEGREE_SOURCES } from '~/constants/recommend.js';
 
 // Trọng số điểm luật: học lực và bậc học nặng nhất, thời hạn nhẹ nhất
 const RULE_WEIGHTS = Object.freeze({ academic: 0.22, degree: 0.18, country: 0.16, field: 0.16, language: 0.14, timing: 0.05, profile: 0.09 });
@@ -12,34 +13,6 @@ const SEMANTIC_WEIGHTS = Object.freeze({ field: 0.35, goals: 0.3, intake: 0.1, p
  * và điều kiện cứng (blocker). recommend.service dùng để lọc và xếp hạng.
  */
 class RecommendMatchService {
-  #normalizeText(value) {
-    const unaccented = String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const lettersOnly = unaccented.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
-    return lettersOnly.replace(/\s+/g, ' ').trim();
-  }
-
-  #tokenize(value) {
-    const normalized = this.#normalizeText(value);
-    const expanded = new Set(normalized.split(' ').filter(token => token.length > 2));
-
-    for (const group of RECOMMEND_SEMANTIC_TERMS) {
-      if (!group.some(term => normalized.includes(this.#normalizeText(term)))) continue;
-      const words = group.flatMap(term => this.#normalizeText(term).split(' '));
-      words.filter(word => word.length > 2).forEach(word => expanded.add(word));
-    }
-
-    return expanded;
-  }
-
-  similarity(left, right) {
-    const leftTokens = this.#tokenize(left);
-    const rightTokens = this.#tokenize(right);
-    if (!leftTokens.size || !rightTokens.size) return 0;
-
-    const overlap = [...leftTokens].filter(token => rightTokens.has(token)).length;
-    return Math.min(1, overlap / Math.max(3, Math.min(leftTokens.size, rightTokens.size)));
-  }
-
   #academic(fit, profile, scholarship) {
     if (!scholarship.min_gpa) {
       fit.breakdown.academic = 0.7;
@@ -108,7 +81,7 @@ class RecommendMatchService {
 
   #field(fit, profile, scholarship) {
     if (!profile.target_major || !scholarship.field_of_study) return;
-    fit.breakdown.field = this.similarity(profile.target_major, scholarship.field_of_study);
+    fit.breakdown.field = similarity(profile.target_major, scholarship.field_of_study);
     if (fit.breakdown.field >= 0.5) fit.reasons.push(`Ngành ${scholarship.field_of_study} liên quan đến mục tiêu học tập`);
   }
 
@@ -179,11 +152,11 @@ class RecommendMatchService {
     const details = [scholarship.summary, scholarship.benefits, scholarship.requirements, scholarship.eligibility].filter(Boolean).join(' ');
     const eligibilityText = [scholarship.requirements, scholarship.eligibility].filter(Boolean).join(' ');
     const signals = {
-      field: this.similarity(profile.target_major, scholarship.field_of_study),
-      goals: this.similarity(profile.intent_summary, details),
-      intake: this.similarity(profile.target_intake, scholarship.intake),
-      provider: this.similarity(profile.bio, [scholarship.title, scholarship.provider].join(' ')),
-      document: profile.document_count > 0 ? this.similarity(profile.document_types.join(' '), eligibilityText) : 0,
+      field: similarity(profile.target_major, scholarship.field_of_study),
+      goals: similarity(profile.intent_summary, details),
+      intake: similarity(profile.target_intake, scholarship.intake),
+      provider: similarity(profile.bio, [scholarship.title, scholarship.provider].join(' ')),
+      document: profile.document_count > 0 ? similarity(profile.document_types.join(' '), eligibilityText) : 0,
     };
 
     const score = this.#weighted(signals, SEMANTIC_WEIGHTS);

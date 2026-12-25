@@ -18,7 +18,9 @@ function sampledText({ sampled, mailed, skipped, filterSkipped }) {
   return `Bốc ngẫu nhiên ${sampled} học bổng để gửi thử (lý do: ${reason}); ${mailText(mailed)}`;
 }
 
-function describeSunday({ candidates, filter, profile, mailed, cut, filterSkipped, profileSkipped }) {
+function describeSunday({ repeated, candidates, filter, profile, mailed, cut, filterSkipped, profileSkipped }) {
+  if (repeated) return { ok: true, text: `Gửi lại ${repeated} học bổng khớp bộ lọc đã báo trước đó; ${mailText(mailed)}` };
+
   const created = filter + profile;
   // Mức 2 còn trần riêng 5 gợi ý / tuần: chạm trần thì cũng về mã no_match
   const profileNote = profileSkipped === 'no_match' ? ' hoặc đã đủ 5 gợi ý tuần này' : '';
@@ -32,14 +34,17 @@ function describeSunday({ candidates, filter, profile, mailed, cut, filterSkippe
   return { ok: created > 0, text: parts.join('. ') + mail };
 }
 
-function describeDeadline({ created, mailed, simulatedDay, deadline, visibleInBell }) {
+function describeDeadline({ repeated, created, mailed, simulatedDay, deadline, visibleInBell }) {
+  if (repeated) return { ok: true, text: `Gửi lại nhắc hạn đã báo trước đó (hạn ${deadline}); ${mailText(mailed)}` };
+
   const bell = visibleInBell ? 'chuông đã hiện' : 'chuông chưa hiện vì hạn thật còn xa';
   return { ok: true, text: `Tua tới ${simulatedDay} (hạn ${deadline}): tạo ${created} nhắc hạn, ${bell}; ${mailText(mailed)}` };
 }
 
-function describeComeback({ created, mailed, belowMinScore }) {
-  const note = belowMinScore ? ' (có học bổng chưa đủ điểm, lịch thật sẽ không gửi)' : '';
-  return { ok: true, text: `Gợi ý ${created} học bổng trên chuông${note}; ${mailText(mailed)}` };
+function describeComeback({ created, mailed, repeated }) {
+  if (repeated) return { ok: true, text: `Gửi lại ${repeated} học bổng đạt luật đã báo trước đó; ${mailText(mailed)}` };
+
+  return { ok: true, text: `Gợi ý ${created} học bổng trên chuông; ${mailText(mailed)}` };
 }
 
 function describeFlush({ claimed, sent, retried, failed }) {

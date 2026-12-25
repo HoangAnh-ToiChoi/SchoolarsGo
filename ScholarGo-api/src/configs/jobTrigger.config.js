@@ -7,7 +7,7 @@ function getJobTriggerKey() {
 }
 
 // Render gói free ngủ khi vắng khách nên lịch trong tiến trình không đáng tin: ở đó đặt IN_APP_CRON=false,
-// GitHub Actions gọi thay (.github/workflows/cron.yml). Bật cả hai nơi là chạy trùng
+// Supabase gọi thay (scripts/migrations/035_backendCron.sql). Bật cả hai nơi là chạy trùng
 function isInAppCronEnabled() {
   return process.env.IN_APP_CRON !== 'false';
 }

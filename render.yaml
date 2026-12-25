@@ -17,7 +17,7 @@ services:
       - { key: NODE_VERSION, value: '22' }
       - { key: NODE_ENV, value: production }
       - { key: AUTO_MIGRATE, value: 'true' }
-      - { key: IN_APP_CRON, value: 'false' } # .github/workflows/cron.yml gọi thay
+      - { key: IN_APP_CRON, value: 'false' } # Supabase gọi thay (migration 035)
       - { key: COOKIE_SAME_SITE, value: lax } # trình duyệt gọi /api qua Vercel nên cùng site
       - { key: TRUST_PROXY, value: '1' }
       - { key: PG_PORT, value: '6543' }

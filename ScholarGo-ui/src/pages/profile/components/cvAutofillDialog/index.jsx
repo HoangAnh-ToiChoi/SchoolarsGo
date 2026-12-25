@@ -91,6 +91,9 @@ export default function CvAutofillDialog({ controller }) {
             Đã cập nhật hồ sơ từ CV
           </p>
           <CvSavedSummary summary={summary} />
+          <p className="text-ui text-fg-muted">
+            CV không cho biết bạn muốn học ở đâu. Hãy chọn quốc gia, ngành và bậc học ở phần “Mong muốn du học” rồi bấm Lưu.
+          </p>
           <DialogFooter>
             <Button type="button" onClick={close}>
               Xong
