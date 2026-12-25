@@ -224,7 +224,10 @@ PAGE_METRICS_READING = [
     "Tra cứu SQL và tìm tài liệu chạy song song, nên cộng các bước không ra thời gian cả lượt.",
     "Ba mốc cả lượt của trình duyệt, Express và chatbot khác nhau vì mỗi lớp tính thêm một đoạn đường.",
     "Câu hỏi danh sách thường do code soạn từ dữ liệu, không gọi model ở bước viết; token khi đó là của bước hiểu câu hỏi.",
-    "Số không đo được thì bảng ghi \"chưa đo được\" hoặc \"không chạy\", không ghi 0.",
+    "Số không đo được thì bảng ghi \"chưa đo được\" hoặc \"không chạy\", không ghi 0. Dòng \"Cắt bớt tài liệu\" ghi 0 ms ở lượt 2 là số đo thật "
+    "đã làm tròn: bước đó chỉ cắt danh sách.",
+    "Dòng \"Chờ trong hàng đợi\" trong ảnh là thời gian trước bước đầu tiên, gồm cả khởi động lượt. Hai lượt này không có ai chờ trước. "
+    "Nhãn trên giao diện đã sửa lại cho rõ sau khi chụp (4faa7cf, chỉ đổi chữ).",
 ]
 
 CHAT_UI_COMMON = {
@@ -245,7 +248,7 @@ CHAT_UI_FIGURES = [
         "Ngày giờ": "25/12/2026 08:32:25 giờ VN",
         "Việc đang chạy": "Hỏi một lần: \"Có những học bổng thạc sĩ nào ở Đức còn hạn nộp?\"",
         "Tham số chính": "Chế độ Trợ lý AI; phân loại: hỏi danh sách; câu trả lời do code soạn từ kết quả SQL, không gọi model",
-        "Số liệu": ("Trình duyệt: cả lượt 2,14 s, chữ đầu 2,02 s. Express: 2,06 s. Chatbot: cả lượt 1,77 s, gồm hàng đợi 99 ms, hiểu câu hỏi 1,17 s, "
+        "Số liệu": ("Trình duyệt: cả lượt 2,14 s, chữ đầu 2,02 s. Express: 2,06 s. Chatbot: cả lượt 1,77 s, gồm 99 ms trước bước đầu tiên, hiểu câu hỏi 1,17 s, "
                     "SQL 494 ms, viết 3,1 ms. SQL trả về 3 học bổng, 3 thẻ tài liệu. Token vào 1.200, ra 584; khoảng 0,000414 USD"),
         "Thời gian chạy": "2,14 s",
         "Nhận xét": ("Bước hiểu câu hỏi chiếm 66% thời gian của chatbot. Trình duyệt đo dài hơn chatbot 0,37 s vì tính cả Express và đường mạng trong máy. "
@@ -259,7 +262,7 @@ CHAT_UI_FIGURES = [
         "Ngày giờ": "25/12/2026 08:32:31 giờ VN",
         "Việc đang chạy": "Hỏi một lần: \"Cần chuẩn bị những gì khi xin học bổng du học?\"",
         "Tham số chính": "Chế độ Trợ lý AI; phân loại: hỏi cần tra tài liệu; tìm 20 đoạn, giữ 5, đưa 7 đoạn vào bước viết; model viết câu trả lời",
-        "Số liệu": ("Trình duyệt: cả lượt 4,86 s, chữ đầu 4,10 s. Express: 4,82 s. Chatbot: cả lượt 4,74 s, chữ đầu 4,02 s, gồm hàng đợi 6,3 ms, "
+        "Số liệu": ("Trình duyệt: cả lượt 4,86 s, chữ đầu 4,10 s. Express: 4,82 s. Chatbot: cả lượt 4,74 s, chữ đầu 4,02 s, gồm 6,3 ms trước bước đầu tiên, "
                     "hiểu câu hỏi 1,15 s, SQL 50 ms, tìm tài liệu 1,48 s, viết 2,09 s. 5 thẻ tài liệu. Token vào 7.065, ra 3.846; khoảng 0,00259 USD"),
         "Thời gian chạy": "4,86 s",
         "Nhận xét": ("Bước tìm tài liệu mất 1,48 s, chậm hơn p50 99 ms của lượt đo 150 câu; đây là lượt tìm đầu tiên sau khi bật và máy đang dùng 5,8 GB swap, "
