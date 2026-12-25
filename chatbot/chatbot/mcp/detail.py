@@ -22,7 +22,11 @@ MAX_CANDIDATES = 5
 LABELS = {PASS: "đạt", FAIL: "thiếu", UNKNOWN: "chưa rõ"}
 NOT_FOUND = (
     "Không tìm thấy học bổng này trong dữ liệu ScholarsGo. Đừng đoán thông tin: kiểm lại tên, hoặc dùng "
-    "searchScholarships để tìm theo nước và bậc học."
+    "searchScholarships để tìm theo nước và bậc học. Hỏi theo ngành thì dùng recommendScholarships."
+)
+UNSURE = (
+    "Tên này chỉ trùng vài chữ trong tiêu đề, chưa chắc là học bổng được hỏi. Nếu đó là tên ngành thì dùng "
+    "recommendScholarships."
 )
 CHOOSE = "Tên này khớp nhiều học bổng. Hỏi lại người dùng muốn bản nào rồi gọi lại bằng id."
 WHY_UNKNOWN = (
@@ -70,10 +74,12 @@ def _detail(store: Store, scholarship_id: str, profile: dict | None, today: date
     return result
 
 
-def _choices(items: list[Scholarship], today: date) -> dict:
+def _choices(items: list[Scholarship], sure: bool, today: date) -> dict:
     """Bản còn mở đứng trước, trong mỗi nhóm giữ thứ tự gần tên nhất."""
     shown = sorted(items, key=lambda item: item.facts.state not in OPEN_STATES)[:MAX_CANDIDATES]
-    notes = [CHOOSE]
+    notes = [CHOOSE] if len(items) > 1 else []
+    if not sure:
+        notes.append(UNSURE)
     if len(items) > len(shown):
         notes.append(
             f"Có {len(items)} học bổng khớp tên này, mới hiện {len(shown)} bản, bản còn mở đứng trước. Gọi "
@@ -91,8 +97,10 @@ def get_scholarship(
             for record in store.enabled_rows()
             if (item := read_scholarship(record, today))
         }
-        ids = find_by_name(name, {key: item.record["title"] for key, item in items.items()})
-        if len(ids) > 1:
-            return _choices([items[key] for key in ids], today)
+        titles = {key: item.record["title"] for key, item in items.items()}
+        countries = {key: item.record["country"] for key, item in items.items()}
+        ids, sure = find_by_name(name, titles, countries)
+        if len(ids) > 1 or (ids and not sure):
+            return _choices([items[key] for key in ids], sure, today)
         scholarship_id = ids[0] if ids else ""
     return _detail(store, scholarship_id.lower(), profile, today) or {"notes": [NOT_FOUND]}

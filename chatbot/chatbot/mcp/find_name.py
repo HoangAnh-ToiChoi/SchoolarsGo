@@ -4,9 +4,13 @@ Chatbot được phép đưa bản gần giống vì còn cả câu hỏi để 
 tên không có trong tiêu đề thì đó là học bổng khác, và nhiều bản cùng mang tên đó thì trả hết để hỏi lại.
 """
 
-from chatbot.mcp.places import known_name
+from typing import NamedTuple
+
+from chatbot.mcp.name_anchors import KIND, NOUN, PLACES, VIETNAMESE_COMMON, is_named, may_be_named
+from chatbot.mcp.places import SEPARATORS, known_name, places_in, read_place
 from chatbot.retrieval.name_match import (
     ASIDE,
+    MIN_ACRONYM,
     YEAR,
     Question,
     abbreviates,
@@ -18,22 +22,21 @@ from chatbot.retrieval.name_match import (
 )
 from chatbot.retrieval.name_text import plain, words
 from chatbot.retrieval.name_words import COMMON, GENERIC, LINK_WORDS
-from chatbot.retrieval.regions import ELSEWHERE, PLACE_NAMES
+from chatbot.retrieval.regions import VAGUE_PLACES
 
-# "hoc bong Chevening" gõ không dấu
-NOUN = frozenset(("hoc", "bong"))
-# Chữ chỉ loại, tiêu đề có hay không cũng vẫn là học bổng đó
-KIND = NOUN | frozenset(
-    "award awards fellowship fellowships grant grants program programme programmes programs scholarship "
-    "scholarships".split()
-)
-# Chữ chỉ bậc học, đối tượng, mức hỗ trợ: "học bổng toàn phần" không phải là tên của học bổng nào
-VIETNAMESE_COMMON = frozenset(
-    "bac ban cap cuu dai dien doi du gia hoc ho khoa ky mien moi mot nam nganh nghien ngoai nguoi nhan nuoc "
-    "phan phi quoc sau si sinh tap te thac thuat tien tieng toan tot tro truong tu va vien viet".split()
-)
-# Tên nước đi kèm ("Chevening UK") không phải là phần của tên học bổng
-PLACES = frozenset(word for name in (*PLACE_NAMES, *ELSEWHERE) for word in words(plain(name)))
+VAGUE = frozenset(map(plain, VAGUE_PLACES))
+
+
+class NameMatches(NamedTuple):
+    """`sure`: tên được hỏi có tên riêng của học bổng. Một id mà không `sure` thì phải hỏi lại."""
+
+    ids: list[str]
+    sure: bool
+
+
+def _abbreviated(term: str, title: str) -> bool:
+    """Một, hai chữ cái thì trùng với quá nhiều tên: "y" không phải là "Yonsei"."""
+    return len(term) >= MIN_ACRONYM and abbreviates(term, title)
 
 
 def _covering(terms: set[str], titles: dict[str, str]) -> set[str]:
@@ -44,7 +47,7 @@ def _covering(terms: set[str], titles: dict[str, str]) -> set[str]:
         found &= exact or {
             key
             for key, title in titles.items()
-            if matches(term, read_title(title).words, set()) or abbreviates(term, title)
+            if matches(term, read_title(title).words, set()) or _abbreviated(term, title)
         }
     return found
 
@@ -59,7 +62,7 @@ def _whole_name(asked: str, titles: dict[str, str]) -> set[str]:
         word.lower() for word in words(asked) if plain(word) not in LINK_WORDS | KIND or not word.isascii()
     ]
     kept = [word for word in kept if word not in ("học", "bổng")]
-    special = {plain(word) for word in kept} - GENERIC - COMMON - PLACES - NOUN - VIETNAMESE_COMMON
+    special = {plain(word) for word in kept} - GENERIC - COMMON - PLACES - VIETNAMESE_COMMON
     if not special or known_name(" ".join(kept)):
         return set()
     found = set()
@@ -95,12 +98,32 @@ def _quoted(asked: str, titles: dict[str, str]) -> set[str]:
     }
 
 
-def find_by_name(name: str, titles: dict[str, str]) -> list[str]:
-    """Id mọi học bổng mang tên này, bản sát tên nhất trước. Một id là chắc chắn, rỗng là không có."""
-    asked = official_names(name)
+def _elsewhere(asked: str, title: str, country: str | None) -> bool:
+    """Tên kèm một nước khác hẳn: "Chevening Nhật Bản" không phải là Chevening của Anh."""
+    listed = {plain(part.strip()) for part in SEPARATORS.split(country or "")} - {""}
+    if not listed or listed & VAGUE:
+        return False
+    in_title = set(words(plain(title)))
+    for group in places_in(words(asked)):
+        place = read_place(" ".join(group))
+        # Người hỏi là người Việt: "Chevening Việt Nam" không nói về nơi học
+        if "vietnam" in place.names or set(words(plain(" ".join(group)))) <= in_title:
+            continue
+        if not place.match(country):
+            return True
+    return False
+
+
+def find_by_name(
+    name: str, titles: dict[str, str], countries: dict[str, str | None] | None = None
+) -> NameMatches:
+    """Mọi học bổng mang tên này, bản sát tên nhất trước. `countries`: cột nước, để loại bản sai nước."""
+    asked, countries = official_names(name), countries or {}
     same = [key for key, title in titles.items() if phrase(title) == phrase(asked)]
     if same:
-        return same
+        return NameMatches(same, True)
+    if known_name(asked):
+        return NameMatches([], False)
 
     asked_words = set(phrase(asked).split())
 
@@ -108,4 +131,12 @@ def find_by_name(name: str, titles: dict[str, str]) -> list[str]:
         title_words = set(phrase(titles[key]).split())
         return (len(asked_words - title_words), len(title_words - asked_words), titles[key])
 
-    return sorted(_holders(asked, titles) or _quoted(asked, titles), key=distance)
+    found = [
+        key
+        for key in _holders(asked, titles) or _quoted(asked, titles)
+        if not _elsewhere(asked, titles[key], countries.get(key))
+    ]
+    # Một bản đúng tên riêng thì cả nhóm đều đáng hỏi lại, không bớt đi để thành chắc chắn
+    named = any(is_named(asked, titles[key]) for key in found)
+    likely = found if named else [key for key in found if may_be_named(asked, titles[key])]
+    return NameMatches(sorted(likely, key=distance), named)

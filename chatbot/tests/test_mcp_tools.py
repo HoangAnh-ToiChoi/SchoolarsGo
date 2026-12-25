@@ -183,11 +183,11 @@ TITLES = {
     ],
 )
 def test_find_by_name(name, expected):
-    assert find_by_name(name, TITLES) == expected
+    assert find_by_name(name, TITLES).ids == expected
 
 
 def test_shared_name_gives_every_match():
-    assert set(find_by_name("DAAD", TITLES)) == {"daad1", "daad2"}
+    assert set(find_by_name("DAAD", TITLES).ids) == {"daad1", "daad2"}
 
 
 def test_need_lists_every_degree():
@@ -281,12 +281,12 @@ FAMILIES = {
     ],
 )
 def test_names_shared_by_a_family(name, expected):
-    assert set(find_by_name(name, FAMILIES)) == expected
+    assert set(find_by_name(name, FAMILIES).ids) == expected
 
 
 def test_full_title_gives_exactly_one():
     for key, title in FAMILIES.items():
-        assert find_by_name(title, FAMILIES) == [key]
+        assert find_by_name(title, FAMILIES) == ([key], True)
 
 
 def test_cut_candidates_say_how_many_and_put_open_first():
@@ -348,3 +348,70 @@ def test_age_note_points_to_web_text():
     notes = " ".join(get_scholarship(FakeStore(row("a")), "a", None, profile, TODAY)["notes"])
     assert "Dữ liệu chưa có" not in notes
     assert "webText" in notes and "quốc tịch" in notes and "tuổi" in notes
+
+
+TOPICS = {
+    "yonsei": "Yonsei International Companion Scholarship",
+    "york": "York International Masters Scholarship",
+    "sakata": "Học bổng Sakata cho du học sinh ngành nông nghiệp",
+    "law": "Amsterdam Merit Scholarship – Khoa Luật, Đại học Amsterdam",
+    "seiho": "Học bổng Seiho của Hiệp hội Bảo hiểm Nhân thọ Nhật Bản (JEES)",
+    "culture": "Khóa tiếng Nhật cho chuyên gia văn hóa và học thuật (Japan Foundation Kansai)",
+    "dentist": "Học bổng nghiên cứu nha khoa của Hiệp hội Nha khoa Nhật Bản",
+    "jlpt": "Học bổng JEES hỗ trợ học tiếng Nhật (theo điểm JLPT)",
+    "gothenburg": "The University of Gothenburg Axel Adler Scholarships",
+    "mpp": "DAAD Helmut-Schmidt-Programme – MPP, Willy Brandt School",
+    "hk": "Hong Kong PhD Fellowship Scheme",
+    "danish": "Danish Government Scholarships for Non-EU Students",
+    "forest": "DAAD EPOS – MSc Tropical Forestry, TU Dresden",
+}
+
+
+NOT_NAMES = (
+    "học bổng y khoa, y tế, ngành y, y dược, Y, yo, học bổng nông nghiệp, hoc bong nong nghiep, "
+    "học bổng luật, bảo hiểm, văn hóa, chuyên gia, chuyen gia, nha khoa, khóa tiếng Nhật, MPP, Hong Kong"
+).split(", ")
+
+
+@pytest.mark.parametrize("name", NOT_NAMES)
+def test_topic_is_not_a_name(name):
+    assert find_by_name(name, TOPICS).ids == []
+
+
+def test_one_match_without_a_proper_name_is_only_a_candidate():
+    assert find_by_name("Tropical Forestry", TOPICS) == (["forest"], False)
+    assert find_by_name("Sakata", TOPICS) == (["sakata"], True)
+    assert find_by_name("Gothenburg", TOPICS) == (["gothenburg"], True)
+    assert find_by_name("Danish Government Scholarship", TOPICS) == (["danish"], True)
+    assert find_by_name("Hong Kong PhD Fellowship", TOPICS) == (["hk"], True)
+    core = "Khóa tiếng Nhật cho chuyên gia văn hóa và học thuật"
+    assert find_by_name(core, TOPICS) == (["culture"], True)
+    store = FakeStore(row("a", title=TOPICS["forest"]))
+    found = get_scholarship(store, None, "tropical forestry", None, TODAY)
+    assert [item["id"] for item in found["candidates"]] == ["a"] and "scholarship" not in found
+    assert "recommendScholarships" in " ".join(found["notes"])
+    missing = get_scholarship(store, None, "học bổng nông nghiệp", None, TODAY)
+    assert "Không tìm thấy" in missing["notes"][0] and "recommendScholarships" in missing["notes"][0]
+
+
+@pytest.mark.parametrize(
+    ("name", "country", "found"),
+    [
+        ("Chevening Nhật Bản", "United Kingdom", False),
+        ("Chevening Japan", "United Kingdom", False),
+        ("Chevening Duc", "United Kingdom", False),
+        ("Chevening UK", "United Kingdom", True),
+        ("Chevening Anh", "United Kingdom", True),
+        ("Chevening châu Âu", "United Kingdom", True),
+        ("Chevening (Chính phủ Anh)", "Japan", True),
+        # Chưa biết học ở đâu thì không kết luận là sai nước
+        ("Chevening Nhật Bản", None, True),
+        ("Chevening Nhật Bản", "Europe", True),
+        ("Chevening Nhật Bản", "International", True),
+        # Người hỏi là người Việt, "Việt Nam" không phải là nơi học
+        ("Chevening Việt Nam", "United Kingdom", True),
+    ],
+)
+def test_name_with_another_country_is_another_scholarship(name, country, found):
+    titles, countries = {"a": "Chevening (Chính phủ Anh)"}, {"a": country}
+    assert find_by_name(name, titles, countries).ids == (["a"] if found else [])

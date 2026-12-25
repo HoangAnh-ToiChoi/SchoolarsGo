@@ -60,6 +60,30 @@ def known_name(asked: str) -> str | None:
         rest = shorter
 
 
+# Tên nước ngắn viết có dấu: "án" không phải là "Ấn", "mỳ" không phải là "Mỹ"
+ACCENTED_NAMES = frozenset(
+    name.strip().lower()
+    for names in (*VIETNAMESE_NAMES.values(), *REGION_NAMES.values(), *OTHER_NAMES.values())
+    for name in names.split(",")
+)
+MAX_NAME_WORDS = 6
+
+
+def places_in(tokens: list[str]) -> list[list[str]]:
+    """Các cụm là tên nước trong một chuỗi chữ, cụm dài trước: "Bắc Ireland" không bị đọc thành "Ireland"."""
+    found, start = [], 0
+    while start < len(tokens):
+        for size in range(min(MAX_NAME_WORDS, len(tokens) - start), 0, -1):
+            group = tokens[start : start + size]
+            short = size == 1 and not group[0].isascii() and group[0].lower() not in ACCENTED_NAMES
+            if not short and known_name(" ".join(group)):
+                found.append(group)
+                start += size - 1
+                break
+        start += 1
+    return found
+
+
 class UnknownPlace(Exception):
     """Người gọi trả UNKNOWN_PLACE thay cho danh sách."""
 
