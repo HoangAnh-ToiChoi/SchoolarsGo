@@ -5,15 +5,21 @@ from collections import Counter
 from pathlib import Path
 
 from app.cache import VectorCache
-from app.rankers.base import Ranker, profile_query
+from app.rankers.base import Ranker
 from app.schemas import Profile
 from app.text import TOKEN, tokenize
 
 IDF_FILE = Path(__file__).with_name("tfidfIdf.json")
 # Mục tiêu nặng hơn hiện tại (docs/rankContract.md); kinh nghiệm và giới thiệu lẫn nhiều chữ không liên quan
 TARGET_WEIGHT, CURRENT_WEIGHT, FREE_TEXT_WEIGHT = 3.0, 1.0, 0.5
-# Từ có trong hơn 1/10 số tiêu đề ("scholarship", "of", "master") không đủ để nói là gần ngành
+# Từ có trong hơn 1/10 số tiêu đề ("scholarship", "of", "master") không đủ riêng để viết lý do
 COMMON_SHARE = 0.1
+# Tên ngành nào cũng có thể chứa các từ này: data science không gần political science. Đã về gốc từ
+GENERIC_WORDS = frozenset(
+    "science study research technology applied general advanced program programme".split()
+)
+# Từ trùng phải chiếm ít nhất chừng này trọng số của ngành: "engineering" chưa đủ cho mechanical engineering
+FIELD_SHARE = 0.5
 
 Vector = dict[str, float]
 
@@ -36,7 +42,8 @@ class TfidfRanker(Ranker):
     """Cosine TF-IDF. IDF đọc từ file dựng sẵn (scripts/build_idf.py): tính theo lô thì cùng một học bổng có
     điểm khác nhau ở mỗi lô, bên gọi không gộp được."""
 
-    name = "tfidf-1"
+    # "cosine": điểm là cosine của hai vector không âm nên đã nằm trong 0–1, không ánh xạ thêm
+    name = "tfidf-cosine-1"
 
     def __init__(self, cache: VectorCache | None = None) -> None:
         super().__init__(cache)
@@ -75,10 +82,27 @@ class TfidfRanker(Ranker):
         # Hai vector trùng nhau có thể ra 1.0000000000000002
         return min(total, 1.0)
 
-    def _is_common(self, word: str) -> bool:
-        return self._counts.get(word, 0) > COMMON_SHARE * self._documents
+    def _specific(self, text: str | None) -> dict[str, str]:
+        """Từ đủ riêng để làm lý do: chữ nguyên dạng → gốc từ."""
+        words = {word: _root(word) for word in tokenize(unicodedata.normalize("NFC", text or ""))}
+        most = COMMON_SHARE * self._documents
+        return {
+            word: root
+            for word, root in words.items()
+            if root not in GENERIC_WORDS and self._counts.get(root, 0) <= most
+        }
+
+    def _is_near(self, field: dict[str, str], item: Vector) -> bool:
+        total = math.fsum(self._idf(root) for root in field.values())
+        shared = math.fsum(self._idf(root) for root in field.values() if root in item)
+        return total > 0 and shared >= FIELD_SHARE * total
 
     def reason_words(self, profile: Profile, item: Vector) -> frozenset[str]:
         # Lý do so theo chữ nguyên dạng trong hồ sơ, nên trả lại chữ đó thay vì gốc từ
-        words = tokenize(unicodedata.normalize("NFC", profile_query(profile)))
-        return frozenset(word for word in words if _root(word) in item and not self._is_common(_root(word)))
+        field = self._specific(profile.target.field)
+        # Chưa đủ gần ngành thì bỏ hẳn các từ của ngành, kể cả khi kinh nghiệm cũng nhắc tới
+        words = field if self._is_near(field, item) else {}
+        words |= {
+            word: root for word, root in self._specific(profile.experience).items() if word not in field
+        }
+        return frozenset(word for word, root in words.items() if root in item)

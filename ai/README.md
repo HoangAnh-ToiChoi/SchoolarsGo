@@ -10,6 +10,13 @@ uv sync
 RANK_KEY=dev-key uv run uvicorn app.main:create_app_from_env --factory --port 8001
 ```
 
+Chạy cùng MCP server trên máy này: dùng chung `RANK_KEY` trong `chatbot/.env.mcp`. Lệnh đọc khóa thẳng vào biến môi trường nên khóa không hiện ra màn hình hay lịch sử lệnh; đừng `echo` nó.
+
+```bash
+RANK_MODEL=tfidf RANK_KEY="$(sed -n 's/^RANK_KEY=//p' ../chatbot/.env.mcp)" \
+  uv run uvicorn app.main:create_app_from_env --factory --host 127.0.0.1 --port 8001
+```
+
 Production (giới hạn kết nối đồng thời và giữ kết nối rảnh, chống kết nối chậm chiếm chỗ):
 
 ```bash
