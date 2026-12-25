@@ -5,6 +5,7 @@ import { Skeleton } from '~/components/ui/skeleton';
 import WithdrawConsentButton from '~/pages/chat/components/withdrawConsentButton';
 import { cn } from '~/utils/cn';
 import { formatDate } from '~/utils/format';
+import { isQueryOffline } from '~/utils/queryStatus';
 
 function ListBody({ query, activeId, onSelect, onDelete, disabled }) {
   const { data, isLoading, isError, refetch } = query;
@@ -17,6 +18,9 @@ function ListBody({ query, activeId, onSelect, onDelete, disabled }) {
         ))}
       </div>
     );
+  }
+  if (isQueryOffline(query, Boolean(data))) {
+    return <p role="status" className="px-1 text-ui text-fg-muted">Đang chờ kết nối mạng, danh sách sẽ tải lại khi có mạng.</p>;
   }
   if (isError) {
     return (

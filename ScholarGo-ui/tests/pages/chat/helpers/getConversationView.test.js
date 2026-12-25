@@ -27,3 +27,11 @@ test('tải lại ở nền hỏng khi đã có tin → vẫn messages; 404 (h�
   assert.equal(getConversationView({ conversationId: 'c1', query: { ...loaded, error: { status: 404 } }, hasTurn: false }), 'missing');
   assert.equal(getConversationView({ conversationId: 'c1', query: { ...loaded, data: { messages: [] }, error: { status: 500 } }, hasTurn: false }), 'error');
 });
+
+test('mất mạng khi chưa có dữ liệu → offline, không nhầm thành hội thoại rỗng; đã có tin hoặc đang có lượt → vẫn messages', () => {
+  const paused = { ...idle, fetchStatus: 'paused' };
+  assert.equal(getConversationView({ conversationId: 'c1', query: paused, hasTurn: false }), 'offline');
+  assert.equal(getConversationView({ conversationId: 'c1', query: { ...paused, data: { messages: [{ id: 'm1' }] } }, hasTurn: false }), 'messages');
+  assert.equal(getConversationView({ conversationId: 'c1', query: paused, hasTurn: true }), 'messages');
+  assert.equal(getConversationView({ conversationId: null, query: idle, hasTurn: false }), 'empty');
+});

@@ -1,3 +1,4 @@
+import StateNotice from '~/components/common/stateNotice';
 import { Button } from '~/components/ui/button';
 import ChatFailure from '~/pages/chat/components/chatFailure';
 import ChatWelcome from '~/pages/chat/components/chatWelcome';
@@ -20,12 +21,15 @@ const AI_WELCOME = 'Trợ lý trả lời dựa trên dữ liệu của Scholars
 const BASIC_WELCOME = 'Chế độ cơ bản trả lời bằng tra cứu có sẵn trên ScholarsGo. Bật trợ lý AI để có câu trả lời kèm nguồn.';
 const HISTORY_FAILED = 'Chưa tải được đủ hội thoại này, có thể còn thiếu tin.';
 
-// Thân khung chat theo 4 trạng thái: đang tải, lỗi (thử lại), rỗng (gợi ý câu hỏi), có tin
+// Thân khung chat theo 5 trạng thái: đang tải, mất mạng, lỗi (thử lại), rỗng (gợi ý câu hỏi), có tin
 export default function ConversationBody({ conversationId, query, chat, scholarship, basic, onStartNew }) {
   const view = getConversationView({ conversationId, query, hasTurn: Boolean(chat.turn) });
   const failure = chat.failure && <ChatFailure message={chat.failure.message} onRetry={chat.retry} disabled={chat.isStreaming} />;
 
   if (view === 'loading') return <MessageListSkeleton />;
+  if (view === 'offline') {
+    return <StateNotice tone="offline" flat description="Hội thoại sẽ tải lại ngay khi có mạng." onRetry={query.refetch} className="m-auto max-w-md" />;
+  }
   if (view === 'missing') {
     return <ConversationMessage title="Không tìm thấy hội thoại này, có thể đã bị xóa." actionLabel="Bắt đầu hội thoại mới" onAction={onStartNew} />;
   }
