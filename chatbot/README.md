@@ -134,7 +134,7 @@ Lỗi khi đang stream thành sự kiện `error` `{ code: "CHATBOT_INTERNAL", m
 
 ## MCP server (tra học bổng từ Claude)
 
-Claude gọi hai công cụ chỉ đọc `searchScholarships`, `getScholarship` trên bản dữ liệu v2; server không gọi LLM. Spec: `docs/build/mcpServer/spec.md`. Chuẩn bị một lần: tạo role `mcp_reader` và file `.env.mcp` theo `docs/build/mcpServer/chayRole.md`. Postgres phải đang chạy.
+Claude gọi ba công cụ chỉ đọc `searchScholarships`, `getScholarship`, `recommendScholarships` trên bản dữ liệu v2; server không gọi LLM. Spec: `docs/build/mcpServer/spec.md`. Chuẩn bị một lần: tạo role `mcp_reader` và file `.env.mcp` theo `docs/build/mcpServer/chayRole.md`. Postgres phải đang chạy.
 
 ```bash
 # Claude Code (thay đường dẫn bằng thư mục chatbot/ trên máy)
@@ -150,8 +150,15 @@ Claude Desktop: Settings → Developer → Edit Config, thêm khối dưới r�
 } } }
 ```
 
+`recommendScholarships` cần thêm dịch vụ `ai/` chạy trên cùng máy, dùng chung `RANK_KEY` với `.env.mcp`. Không bật thì công cụ vẫn trả danh sách, xếp theo hạn nộp và ghi rõ như vậy.
+
+```bash
+cd ai && RANK_MODEL=tfidf RANK_KEY="$(sed -n 's/^RANK_KEY=//p' ../chatbot/.env.mcp)" \
+  uv run uvicorn app.main:create_app_from_env --factory --host 127.0.0.1 --port 8001
+```
+
 - Claude tự bật và tắt server theo phiên. Gỡ: `claude mcp remove scholarsgo`, hoặc xóa khối trên.
-- Dữ liệu người dùng đưa vào công cụ (GPA, chứng chỉ, nước) đi qua Claude. Server không lưu; log ở stderr chỉ có tên công cụ, mã kết quả, thời gian.
+- Dữ liệu người dùng đưa vào công cụ (GPA, chứng chỉ, nước) đi qua Claude, rồi tới `ai/` trên máy này (`RANK_URL` chỉ nhận loopback). Server không lưu; log ở stderr chỉ có tên công cụ, mã kết quả, thời gian.
 - Luật xét điều kiện (`chatbot/mcp/eligibility.py`) chép từ backend. Backend đổi luật thì `test_ac_eligibility.py` đỏ: sinh lại file chuẩn bằng lệnh ở đầu `scripts/eligibilityGolden.mjs` rồi sửa bản Python.
 
 ## Eval (benchmark theo goldset)
