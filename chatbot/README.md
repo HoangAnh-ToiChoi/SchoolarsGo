@@ -159,8 +159,26 @@ cd ai && RANK_MODEL=tfidf RANK_KEY="$(sed -n 's/^RANK_KEY=//p' ../chatbot/.env.m
 
 Chạy `ai/` với `RANK_MODEL=embed` (cài và tải model trước, xem `ai/README.md`) thì sau mỗi lần bật `ai/`, chạy thêm `uv run --env-file .env.mcp python -m scripts.warm_rank` trong `chatbot/`. Lượt mã hóa đầu gần bằng trần 5 giây; bỏ bước này thì câu hỏi đầu có thể chỉ được xếp theo hạn nộp, hỏi lại là có điểm.
 
-- Claude tự bật và tắt server theo phiên. Gỡ: `claude mcp remove scholarsgo`, hoặc xóa khối trên.
-- Dữ liệu người dùng đưa vào công cụ (GPA, chứng chỉ, nước) đi qua Claude, rồi tới `ai/` trên máy này (`RANK_URL` chỉ nhận loopback). Server không lưu; log ở stderr chỉ có tên công cụ, mã kết quả, thời gian.
+### Dùng qua URL (Claude trên web, điện thoại)
+
+Chạy trong `chatbot/`, mỗi lệnh một cửa sổ dòng lệnh. Muốn có điểm gợi ý thì bật cả `ai/` như trên.
+
+```bash
+uv run --env-file .env.mcp python -m chatbot.cli mcp --http --port 8010
+cloudflared tunnel --url http://127.0.0.1:8010 --http-host-header 127.0.0.1:8010
+```
+
+`cloudflared` in ra một địa chỉ `https://….trycloudflare.com`. Trong Claude: Settings → Connectors → Add custom connector, dán địa chỉ đó **kèm `/mcp`** ở cuối, không cần đăng nhập. Gói Free chỉ thêm được 1 connector kiểu này.
+
+- **Tắt khi không dùng:** Ctrl+C ở cả hai cửa sổ, rồi gỡ connector trong Claude. URL không có khóa: ai có địa chỉ cũng gọi được công cụ (chỉ đọc học bổng). Mỗi lần bật lại là một URL mới, phải sửa lại connector. Không ghi URL vào repo.
+- Phải giữ `--http-host-header`: server chỉ nhận `Host` là loopback, thiếu cờ này thì mọi request bị trả 421.
+- Trần: 30 lượt gọi công cụ / phút mỗi IP (không áp cho dải IP của Anthropic, vì nhiều người dùng chung), 120 lượt / phút cả server, body 64 KB. Vượt thì công cụ báo thử lại sau bao nhiêu giây.
+- Dữ liệu người dùng đưa vào công cụ đi qua Claude (Anthropic), rồi Cloudflare, rồi tới máy này. Cloudflare giải mã HTTPS ở giữa nên về kỹ thuật đọc được nội dung.
+
+### Bật, tắt và dữ liệu
+
+- Qua stdio, Claude tự bật và tắt server theo phiên. Gỡ: `claude mcp remove scholarsgo`, hoặc xóa khối trên.
+- Dữ liệu người dùng đưa vào công cụ (GPA, chứng chỉ, nước) đi qua Claude, rồi tới `ai/` trên máy này (`RANK_URL` chỉ nhận loopback). Server không lưu; log ở stderr chỉ có tên công cụ, mã kết quả, thời gian, không có IP.
 - Luật xét điều kiện (`chatbot/mcp/eligibility.py`) chép từ backend. Backend đổi luật thì `test_ac_eligibility.py` đỏ: sinh lại file chuẩn bằng lệnh ở đầu `scripts/eligibilityGolden.mjs` rồi sửa bản Python.
 
 ## Eval (benchmark theo goldset)
