@@ -86,25 +86,6 @@ export const APPLICATION_STATUSES = [
   { value: 'withdrawn', label: 'Đã rút' },
 ];
 
-// Common majors
-export const COMMON_MAJORS = [
-  'Computer Science',
-  'Data Science',
-  'Artificial Intelligence',
-  'Business Administration',
-  'Economics',
-  'Engineering',
-  'Medicine',
-  'Law',
-  'Psychology',
-  'International Relations',
-  'Environmental Science',
-  'Finance',
-  'Marketing',
-  'Architecture',
-  'Biotechnology',
-];
-
 // Khóa cache khối "Bạn có đủ điều kiện?" (trang chi tiết): đổi hồ sơ hoặc sửa học bổng thì làm mới
 export const ELIGIBILITY_KEY = ['eligibility'];
 

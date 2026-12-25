@@ -30,7 +30,7 @@ class ComebackModel {
     return rows.map(row => row.id);
   }
 
-  /** Mọi học bổng đang mở, đủ cột chấm điểm "Dành cho bạn". */
+  /** Mọi học bổng đang mở, đủ cột so thói quen và hồ sơ (comebackMatch.service). */
   async findOpenScholarships() {
     return fetchAllPages(() => {
       const query = getSupabase().from('scholarships').select(FOR_YOU_CANDIDATE_COLUMNS);

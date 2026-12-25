@@ -1,3 +1,4 @@
+import OptionChips from '~/pages/profile/components/optionChips';
 import { CONTROL_CLASS } from '~/pages/profile/constants';
 import { withCurrentOption } from '~/pages/profile/helpers';
 import { cn } from '~/utils/cn';
@@ -6,12 +7,17 @@ import { cn } from '~/utils/cn';
 export default function ProfileField({ field, value, error, onChange }) {
   const id = `field-${field.key}`;
 
+  if (field.type === 'chips') {
+    return <OptionChips field={field} value={value} onChange={(next) => onChange(field.key, next)} />;
+  }
+
   return (
     <div className={cn('flex flex-col gap-1.5', field.colSpan === 2 && 'md:col-span-2')}>
       <label htmlFor={id} className="text-xs font-semibold text-fg-soft">
         {field.label}
       </label>
       <FieldControl id={id} field={field} value={value} error={error} onChange={(e) => onChange(field.key, e.target.value)} />
+      {field.hint && <p className="text-xs text-fg-muted">{field.hint}</p>}
       {error && <p className="text-xs text-urgent-fg">{error}</p>}
     </div>
   );
@@ -42,28 +48,17 @@ function FieldControl({ id, field, value, error, onChange }) {
     );
   }
 
-  const listId = field.datalist ? `list-${field.key}` : undefined;
   return (
-    <>
-      <input
-        id={id}
-        type={field.type}
-        step={field.step}
-        min={field.min}
-        max={field.max}
-        placeholder={field.placeholder}
-        list={listId}
-        value={value}
-        onChange={onChange}
-        className={cn(CONTROL_CLASS, error && 'border-urgent-line focus:border-urgent-fg focus:ring-urgent-fg/20')}
-      />
-      {field.datalist && (
-        <datalist id={listId}>
-          {field.datalist.map((option) => (
-            <option key={option} value={option} />
-          ))}
-        </datalist>
-      )}
-    </>
+    <input
+      id={id}
+      type={field.type}
+      step={field.step}
+      min={field.min}
+      max={field.max}
+      placeholder={field.placeholder}
+      value={value}
+      onChange={onChange}
+      className={cn(CONTROL_CLASS, error && 'border-urgent-line focus:border-urgent-fg focus:ring-urgent-fg/20')}
+    />
   );
 }

@@ -52,12 +52,12 @@ Nói gọn: cửa 1 trả lời "có được nộp không", cửa 2 trả lời
 
 ## Mức 3: mời quay lại
 
-Hệ thống nhìn lại 30 ngày hành vi: xem 1 điểm, tìm 1 điểm, lưu 3 điểm, tạo đơn 5 điểm, bấm "Không quan tâm" trừ 3 điểm. Hành vi càng cũ càng nhẹ, 7 ngày giảm một nửa. Đây là bộ điểm của trang "Dành cho bạn", dùng lại nguyên vẹn.
+Hệ thống nhìn lại 30 ngày hành vi: xem 1 điểm, tìm 1 điểm, lưu 3 điểm, tạo đơn 5 điểm, bấm "Không quan tâm" trừ 3 điểm. Hành vi càng cũ càng nhẹ, 7 ngày giảm một nửa. Giá trị nhiều điểm nhất ở mỗi mục (nước, ngành, bậc, mức tài trợ, trường) được coi là thói quen.
 
-Mức này xét **mọi học bổng đang mở**, không chỉ học bổng mới. Muốn được gửi phải qua hai chốt:
+Mức này xét **mọi học bổng đang mở**, không chỉ học bổng mới, trừ những cái người dùng đã được báo, đã mở xem trong 30 ngày qua, đã lưu hoặc đã có đơn. Lượt xem vẫn tính vào thói quen, chỉ là không mời lại đúng học bổng đó. Muốn được gửi phải qua hai chốt:
 
 - Người dùng có ít nhất 10 điểm hành vi. Người mới dùng thì chưa đoán.
-- Học bổng đạt từ 0.6 điểm. Không cái nào đạt thì không gửi.
+- Học bổng khớp ít nhất 3/5 thói quen (nước, ngành, bậc, mức tài trợ, trường; chưa ghi trường thì lấy đơn vị cấp) và 2/5 hồ sơ (nước, ngành, bậc mong muốn, lĩnh vực và kỹ năng trong CV). Khai ít thì cần khớp một nửa số đã khai, chưa khai gì thì chỉ xét thói quen. Không cái nào đạt thì không gửi. Khớp nhiều tiêu chí hơn đứng trước, bằng nhau thì ưu tiên khớp thói quen.
 
 ## Chống làm phiền
 
@@ -77,13 +77,13 @@ Gửi lỗi thì thử lại sau 1, 5, 30 rồi 120 phút, đủ 5 lần thì đ
 
 Trang Thông báo của admin có ba nút, đúng ba luồng ở trên, chạy code thật nhưng **chỉ cho tài khoản admin đang bấm**:
 
-- **Báo học bổng mới:** coi các học bổng đang mở mà admin chưa được báo là học bổng vừa thêm. Nút này bỏ qua số thông báo đã nhận trong tuần để bấm thử được nhiều lần (mỗi lượt vẫn tối đa 10).
+- **Báo học bổng mới:** coi các học bổng đang mở mà admin chưa được báo là học bổng vừa thêm. Nút này bỏ qua số thông báo đã nhận trong tuần để bấm thử được nhiều lần (mỗi lượt vẫn tối đa 10). Học bổng khớp bộ lọc được xét trước; đã báo hết thì gửi lại chính chúng.
 - **Nhắc hạn nộp:** tua tới 1 ngày trước hạn của học bổng gần nhất admin đã lưu mà chưa gửi mail nhắc mốc này.
-- **Nghỉ 3 ngày, mời quay lại:** coi như admin vừa vắng 3 ngày. Không học bổng nào đủ 0.6 điểm thì nút này vẫn gửi 3 cái điểm cao nhất để xem được mail, câu báo có ghi rõ; lịch thật thì không gửi.
+- **Nghỉ 3 ngày, mời quay lại:** coi như admin vừa vắng 3 ngày. Chọn học bổng đúng luật của lịch thật: không cái nào khớp đủ thì không gửi; khớp đủ nhưng đã báo hết thì gửi lại chính các học bổng đó để bấm lại được nhiều lần.
 
 Bấm xong có câu báo tạo được gì, hoặc vì sao không tạo ("bạn chưa bật bộ lọc theo dõi nào", "mốc này đã nhắc bạn rồi"…). Sinh viên khác không nhận gì, và học bổng không bị đánh dấu đã xét nên Chủ nhật vẫn báo bình thường.
 
-Bấm "Mô phỏng cả 3" ra ba mail riêng: "[Test] Học bổng mới", "[Test] Học bổng sắp tới hạn", "[Test] Học bổng bạn có thể quan tâm". Không có học bổng phù hợp thì nút đó bốc ngẫu nhiên 5 học bổng đang mở, nên bấm lần nào cũng có mail. Mail chạy theo lịch thật không có nhãn [Test].
+Bấm "Mô phỏng cả 3" ra ba mail riêng: "[Test] Học bổng mới", "[Test] Học bổng sắp tới hạn", "[Test] Học bổng bạn có thể quan tâm". Không có học bổng phù hợp thì hai nút đầu bốc ngẫu nhiên 5 học bổng đang mở; nút mời quay lại không gửi và báo lý do, để mail luôn đúng luật. Mail chạy theo lịch thật không có nhãn [Test].
 
 Nút **Gửi hàng đợi mail** thì khác: nó gửi ngay mọi mail thật đang chờ, thay vì đợi tới phút kế tiếp.
 
@@ -92,5 +92,5 @@ Nút **Gửi hàng đợi mail** thì khác: nó gửi ngay mọi mail thật đ
 - *Sao không báo ngay khi có học bổng mới?* Học bổng được kéo về rải rác cả tuần. Báo ngay thì một tuần nhận cả chục mail lẻ, nên gom lại một lần vào sáng Chủ nhật. Việc gấp là hạn nộp thì có luồng riêng, chạy mỗi ngày.
 - *AI quyết định hết à?* Không. Mức 1 và cửa 1 của mức 2 là luật, giải thích được từng dòng. AI chỉ xếp thứ tự phần còn lại.
 - *AI hỏng thì sao?* Mức 1 vẫn báo bình thường. Tuần đó thiếu gợi ý hợp hồ sơ.
-- *Mức 3 khác trang "Dành cho bạn" chỗ nào?* Cùng bộ điểm. Trang kia chờ người dùng vào xem, mức 3 đi tìm người đã vắng.
+- *Mức 3 khác trang "Dành cho bạn" chỗ nào?* Cùng nhìn vào hành vi 30 ngày và hồ sơ. Trang kia chấm điểm để xếp thứ tự, thấp cũng hiện được. Mức 3 đếm tiêu chí khớp, thiếu là không gửi, vì mail làm phiền hơn một thẻ trên trang.
 - *Gửi trùng thì sao?* Bảng `notifications` có ràng buộc UNIQUE theo người, học bổng và mốc nhắc, nên chạy lại bao nhiêu lần cũng chỉ một dòng.
