@@ -14,13 +14,17 @@ export function useAdminList(resource, filters) {
   });
   const items = query.data?.items ?? [];
 
+  const hasData = Boolean(query.data);
+
   return {
     items,
     tableProps: {
       isLoading: query.isPending && query.fetchStatus !== 'paused',
       isOffline: query.isPending && query.fetchStatus === 'paused',
       isStale: query.isPlaceholderData,
-      error: query.data ? null : query.error,
+      error: hasData ? null : query.error,
+      refreshError: hasData && query.isError ? query.error : null,
+      isRefreshOffline: hasData && query.isFetching && query.fetchStatus === 'paused',
       onRetry: query.refetch,
       isEmpty: items.length === 0,
       meta: query.data?.meta ?? EMPTY_META,

@@ -13,8 +13,8 @@ export default function RunIngestionButton() {
 
   return (
     <>
-      <Button disabled={isBusy} aria-busy={isBusy} onClick={() => ask({ ...RUN_CONFIRM, onConfirm: () => run() })}>
-        <ArrowDownTrayIcon aria-hidden="true" />
+      <Button loading={isBusy} onClick={() => ask({ ...RUN_CONFIRM, onConfirm: () => run() })}>
+        {!isBusy && <ArrowDownTrayIcon aria-hidden="true" />}
         {isBusy ? 'Đang kéo…' : 'Kéo học bổng ngay'}
       </Button>
       <ConfirmDialog {...dialogProps} />
