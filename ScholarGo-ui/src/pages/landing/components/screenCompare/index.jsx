@@ -2,8 +2,8 @@ import LiftItem from '~/pages/landing/components/liftItem';
 import ScreenText from '~/pages/landing/components/screenText';
 import { COMPARE_COLUMNS, COMPARE_CRITERIA } from '~/pages/landing/constants';
 
-// Cột lệch nhẹ lên xuống cho cảm giác vừa được thả vào bảng
-const COLUMN_OFFSET = ['md:translate-y-0', 'md:-translate-y-4', 'md:translate-y-3'];
+// Cột lệch nhẹ lên xuống cho cảm giác vừa được thả vào bảng (chỉ bật ở màn rộng để tablet thẳng hàng gọn gàng)
+const COLUMN_OFFSET = ['lg:translate-y-0', 'lg:-translate-y-4', 'lg:translate-y-3'];
 
 function CompareColumn({ column, offset }) {
   return (
@@ -29,11 +29,11 @@ function CompareColumn({ column, offset }) {
 // Màn 3: ba học bổng đã lưu xếp cạnh nhau, ô có lợi nhất mỗi dòng tô hồng; khay so sánh nổi bên dưới
 export default function ScreenCompare() {
   return (
-    <div className="mx-auto grid h-full max-w-content grid-cols-1 content-center items-center gap-5 px-5 pb-4 pt-header md:grid-cols-2 md:pb-10 md:gap-12 md:px-8">
-      <div className="order-2 flex min-w-0 flex-col gap-5 md:order-1">
+    <div className="mx-auto grid h-full max-w-2xl grid-cols-1 content-center items-center gap-5 px-5 pr-11 pb-4 pt-header md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 lg:pb-16 xl:gap-12 xl:px-8">
+      <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1">
         <div className="flex gap-2 md:gap-3">
           {/* Cột nhãn cũng phải là một mảng bay: để đứng yên thì nó nằm lại đè lên màn sau tới khi màn này gỡ hẳn */}
-          <LiftItem order={3} aria-hidden="true" className="hidden w-24 shrink-0 flex-col pt-14 lg:flex">
+          <LiftItem order={3} aria-hidden="true" className="hidden w-24 shrink-0 flex-col pt-14 xl:flex">
             {COMPARE_CRITERIA.map((criterion) => (
               <span key={criterion} className="flex h-12 items-center text-label font-semibold text-fg-muted">{criterion}</span>
             ))}
@@ -49,7 +49,7 @@ export default function ScreenCompare() {
         </LiftItem>
       </div>
 
-      <div className="order-1 md:order-2">
+      <div className="order-1 lg:order-2">
         <ScreenText id="so-sanh" />
       </div>
     </div>

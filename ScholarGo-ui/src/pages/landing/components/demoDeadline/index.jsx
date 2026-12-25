@@ -53,17 +53,17 @@ function ReminderToast() {
   );
 }
 
-// Demo màn 4: lịch tháng có chấm hạn, thông báo nhắc nổi góc trên, đơn đi qua 3 bước bên dưới
+// Demo màn 4: lịch tháng có chấm hạn, thông báo nhắc nổi góc trên ở màn rộng (xl+), xếp gọn phía trên lịch ở tablet/mobile
 export default function DemoDeadline() {
   return (
-    <div className="relative flex flex-col gap-4">
-      <LiftItem order={3} className="hidden sm:block md:mr-10">
-        <MonthCalendar />
-      </LiftItem>
-      <LiftItem order={4} className="md:absolute md:-right-2 md:-top-8">
-        <div className="md:rotate-2">
+    <div className="relative flex min-w-0 flex-col gap-3 lg:gap-4">
+      <LiftItem order={4} className="xl:absolute xl:-right-2 xl:-top-8">
+        <div className="xl:rotate-2">
           <ReminderToast />
         </div>
+      </LiftItem>
+      <LiftItem order={3} className="hidden sm:block xl:mr-10">
+        <MonthCalendar />
       </LiftItem>
       <ol className="grid grid-cols-3 gap-2" aria-label="Các bước của đơn (minh họa)">
         {DEMO_PIPELINE.map((item, index) => (

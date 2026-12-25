@@ -23,7 +23,7 @@ export default function OrbitStage() {
   return (
     <div ref={stageRef} className="relative h-full w-full">
       <div className="absolute inset-0 flex items-center justify-center">
-        <div ref={figureRef} className="relative z-10 w-[min(78vw,340px)] md:w-[min(42vw,560px)]">
+        <div ref={figureRef} className="relative z-10 w-[min(74vw,320px)] md:w-[min(46vw,380px)] lg:w-[min(40vw,540px)]">
           <div aria-hidden="true" className="absolute left-[56%] top-1/2 aspect-square w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-50" />
           <img src={studentSrc} {...STUDENT_IMAGE} className={`relative block h-auto w-full ${FIGURE_MASK}`} />
         </div>

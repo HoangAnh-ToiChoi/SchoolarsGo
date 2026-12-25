@@ -5,7 +5,7 @@ import { DEMO_MATCHES, DEMO_PROFILE } from '~/pages/landing/constants';
 
 function ProfileCard() {
   return (
-    <div className="flex w-full flex-col gap-3 rounded-tile border border-line bg-white p-4 shadow-tile md:w-60">
+    <div className="flex w-full flex-col gap-3 rounded-tile border border-line bg-white p-4 shadow-tile xl:w-60">
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-brand-50 font-extrabold text-brand-600">
           {DEMO_PROFILE.initial}
@@ -15,7 +15,7 @@ function ProfileCard() {
           <span className="block text-label text-fg-muted">{DEMO_PROFILE.meta}</span>
         </span>
       </div>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-1">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 xl:grid-cols-1">
         {DEMO_PROFILE.rows.map((row) => (
           <div key={row.label} className="flex justify-between gap-2 border-t border-line-soft pt-2 text-label">
             <dt className="text-fg-muted">{row.label}</dt>
@@ -30,14 +30,14 @@ function ProfileCard() {
 // Màn 2: hồ sơ mẫu bên trái, AI trả về 3 học bổng kèm vòng % phù hợp và lý do (thẻ hiện lần lượt)
 export default function ScreenRecommend() {
   return (
-    <div className="mx-auto grid h-full max-w-content grid-cols-1 content-center items-center gap-5 px-5 pb-4 pt-header md:grid-cols-2 md:pb-10 md:gap-12 md:px-8">
+    <div className="mx-auto grid h-full max-w-2xl grid-cols-1 content-center items-center gap-5 px-5 pr-11 pb-4 pt-header md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 lg:pb-16 xl:gap-12 xl:px-8">
       <ScreenText id="goi-y-ai" />
 
-      <div className="flex flex-col items-stretch gap-3 md:flex-row md:items-center md:gap-6">
-        <LiftItem order={3} className="hidden sm:block md:shrink-0">
+      <div className="flex min-w-0 flex-col items-stretch gap-3 xl:flex-row xl:items-center xl:gap-6">
+        <LiftItem order={3} className="hidden sm:block xl:shrink-0">
           <ProfileCard />
         </LiftItem>
-        <LiftItem order={4} aria-hidden="true" className="hidden text-brand-600 md:block">
+        <LiftItem order={4} aria-hidden="true" className="hidden text-brand-600 xl:block">
           <svg width="48" height="20" viewBox="0 0 48 20" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M2 10h38" strokeDasharray="4 5" />
             <path d="m36 4 8 6-8 6" />

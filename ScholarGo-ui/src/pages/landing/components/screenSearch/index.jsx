@@ -28,9 +28,9 @@ export default function ScreenSearch() {
   const rows = cards.slice(0, 4);
 
   return (
-    <div className="mx-auto grid h-full max-w-content grid-cols-1 content-center items-center gap-5 px-5 pb-4 pt-header md:grid-cols-2 md:pb-10 md:gap-12 md:px-8">
-      <div className="relative order-2 md:order-1 md:h-[min(70vh,560px)]">
-        <ul aria-hidden="true" className="hidden md:block">
+    <div className="mx-auto grid h-full max-w-2xl grid-cols-1 content-center items-center gap-5 px-5 pr-11 pb-4 pt-header md:px-10 md:pr-14 lg:max-w-content lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pr-14 lg:pb-16 xl:gap-12 xl:px-8">
+      <div className="relative order-2 lg:order-1 lg:h-[min(66vh,540px)]">
+        <ul aria-hidden="true" className="hidden lg:block">
           {SCATTER_SOURCES.map((source, index) => (
             <LiftItem
               key={source.label}
@@ -43,7 +43,7 @@ export default function ScreenSearch() {
             </LiftItem>
           ))}
         </ul>
-        <LiftItem order={3} aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
+        <LiftItem order={3} aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
           <svg className="h-full w-full text-brand-600/30" viewBox="0 0 100 100" preserveAspectRatio="none">
             {SCATTER_SOURCES.map((source) => (
               <path key={source.label} d={`M${source.x + 8},${source.y + 4} Q50,50 50,${source.y < 50 ? 30 : 72}`} fill="none" stroke="currentColor" strokeWidth="0.3" strokeDasharray="1 1.4" vectorEffect="non-scaling-stroke" />
@@ -52,7 +52,7 @@ export default function ScreenSearch() {
         </LiftItem>
 
         {/* framer-motion ghi đè transform nên căn giữa bằng flex ở lớp ngoài, không dùng translate */}
-        <LiftItem order={4} className="relative flex md:absolute md:inset-0 md:items-center md:justify-center">
+        <LiftItem order={4} className="relative flex lg:absolute lg:inset-0 lg:items-center lg:justify-center">
           <div className="mx-auto flex w-full max-w-md flex-col gap-3 rounded-panel border border-line bg-white p-4 shadow-tile">
           <div className="flex h-control items-center gap-2 rounded-input border-2 border-brand-600 px-3 text-ui text-heading">
             <MagnifyingGlassIcon className="size-4 text-fg-muted" aria-hidden="true" />
@@ -75,7 +75,7 @@ export default function ScreenSearch() {
         </LiftItem>
       </div>
 
-      <div className="order-1 md:order-2">
+      <div className="order-1 lg:order-2">
         <ScreenText id="tim-hoc-bong" />
       </div>
     </div>
