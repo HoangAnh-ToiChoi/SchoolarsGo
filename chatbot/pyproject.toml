@@ -40,6 +40,8 @@ dev = [
   "trafilatura>=2,<3",
   # đọc trang nguồn dạng PDF (chatbot/crawl/text.py)
   "pypdf>=5,<7",
+  # test của lệnh smokeChat đọc tiến trình Ollama (chatbot/spike/probes.py). CI chạy `uv sync` không kèm nhóm spike
+  "psutil>=5.9,<8",
 ]
 
 [tool.uv]
