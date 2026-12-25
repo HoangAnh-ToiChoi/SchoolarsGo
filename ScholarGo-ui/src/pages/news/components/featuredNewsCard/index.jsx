@@ -9,7 +9,7 @@ export default function FeaturedNewsCard({ item }) {
 
   return (
     <NewsLink href={link} className="block">
-      <article className="group grid overflow-hidden rounded-tile border border-line bg-surface shadow-tile transition-[box-shadow,border-color] duration-200 hover:border-line-strong hover:shadow-tile-hover lg:grid-cols-2">
+      <article className="group grid w-full overflow-hidden rounded-tile border border-line bg-surface shadow-tile transition-[box-shadow,border-color] duration-200 hover:border-line-strong hover:shadow-tile-hover lg:grid-cols-2">
         <div className="relative h-56 overflow-hidden bg-canvas lg:h-full">
           <NewsImage src={imageSrc} alt={item.title} />
         </div>

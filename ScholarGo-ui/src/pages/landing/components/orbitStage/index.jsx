@@ -21,11 +21,18 @@ export default function OrbitStage() {
   const visibleOrbits = isLoading ? orbits : orbits.slice(0, cards.length);
 
   return (
-    <div ref={stageRef} className="relative h-full w-full">
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div ref={figureRef} className="relative z-10 w-[min(78vw,340px)] md:w-[min(42vw,560px)]">
-          <div aria-hidden="true" className="absolute left-[56%] top-1/2 aspect-square w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-50" />
-          <img src={studentSrc} {...STUDENT_IMAGE} className={`relative block h-auto w-full ${FIGURE_MASK}`} />
+    <div ref={stageRef} className="relative h-full w-full overflow-hidden">
+      <div className="absolute inset-0 flex items-center justify-center p-2">
+        <div
+          ref={figureRef}
+          className="relative z-10 flex max-h-full w-[min(70vw,280px)] items-center justify-center md:w-[min(44vw,360px)] lg:w-[min(38vw,500px)]"
+        >
+          <div aria-hidden="true" className="absolute left-[56%] top-1/2 aspect-square max-h-full w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-50" />
+          <img
+            src={studentSrc}
+            {...STUDENT_IMAGE}
+            className={`relative block max-h-[38dvh] w-auto max-w-full object-contain md:max-h-[44dvh] lg:max-h-[68dvh] ${FIGURE_MASK}`}
+          />
         </div>
 
         <ul className="absolute left-1/2 top-1/2" aria-label="Học bổng sắp hết hạn" aria-busy={isLoading}>

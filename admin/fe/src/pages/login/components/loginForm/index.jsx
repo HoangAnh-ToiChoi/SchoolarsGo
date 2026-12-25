@@ -1,7 +1,10 @@
 import { useState } from 'react';
 
+import SlowLoading from '~/components/slowLoading';
 import { Button } from '~/components/ui/button';
 import { useLogin } from '~/hooks/useSession';
+import { useSlowLoading } from '~/hooks/useSlowLoading';
+import { AUTH_SLOW_MS } from '~/utils/constants';
 
 const INPUT_CLASS =
   'h-control w-full rounded-inner border border-line-strong bg-surface px-3.5 text-ui text-heading transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-ring/20';
@@ -11,6 +14,7 @@ export default function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const login = useLogin();
+  const isSlow = useSlowLoading(login.isPending, AUTH_SLOW_MS);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -30,9 +34,10 @@ export default function LoginForm() {
         <label htmlFor="password" className={LABEL_CLASS}>Mật khẩu</label>
         <input id="password" type="password" required maxLength={128} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className={INPUT_CLASS} />
       </div>
-      <Button type="submit" disabled={login.isPending} className="w-full">
+      <Button type="submit" loading={login.isPending} className="w-full">
         {login.isPending ? 'Đang đăng nhập…' : 'Đăng nhập'}
       </Button>
+      {isSlow && <SlowLoading message="Máy chủ đang khởi động hoặc phản hồi chậm, vui lòng đợi thêm chút…" />}
     </form>
   );
 }

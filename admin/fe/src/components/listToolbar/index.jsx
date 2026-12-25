@@ -35,7 +35,7 @@ export default function ListToolbar({ searchLabel, selects = [], searchInput, se
           value={values[key] ?? ''}
           onChange={(event) => setValue(key, event.target.value)}
           aria-label={label}
-          className={`${FIELD_CLASS} rounded-inner bg-surface px-3.5`}
+          className={`${FIELD_CLASS} w-full rounded-inner bg-surface px-3.5 sm:w-auto`}
         >
           <option value="">{label}</option>
           {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

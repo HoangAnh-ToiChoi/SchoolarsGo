@@ -35,9 +35,9 @@ export default function LandingPage() {
 
   return (
     <LiftContext.Provider value={lift}>
-      <div className="fixed inset-0 h-dvh touch-none overflow-hidden bg-surface text-fg">
+      <div className="fixed inset-0 flex h-dvh flex-col touch-none overflow-hidden bg-surface text-fg">
         <LiftNavbar index={index} onSelect={goTo} isAuthenticated={isAuthenticated} />
-        <main className="h-full">
+        <main className="relative min-h-0 flex-1 overflow-hidden">
           <LiftStage screens={SCREENS} index={index} />
         </main>
         <LiftDots index={index} onSelect={goTo} />

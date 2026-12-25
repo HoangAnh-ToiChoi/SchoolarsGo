@@ -8,6 +8,7 @@ import { Button } from '~/components/ui/button';
 import { useAdminList } from '~/hooks/useAdminList';
 import { useListFilters } from '~/hooks/useListFilters';
 import EditScholarshipModal from '~/pages/scholarships/components/editScholarshipModal';
+import ScholarshipCard from '~/pages/scholarships/components/scholarshipCard';
 import ScholarshipModal from '~/pages/scholarships/components/scholarshipModal';
 import ScholarshipRow from '~/pages/scholarships/components/scholarshipRow';
 import { SCHOLARSHIP_COLUMNS, SCHOLARSHIP_SELECTS } from '~/pages/scholarships/constants';
@@ -28,7 +29,14 @@ export default function ScholarshipsPage() {
         </Button>
       </PageTitle>
       <ListToolbar searchLabel="Tìm theo tên, tổ chức, quốc gia" selects={SCHOLARSHIP_SELECTS} {...toolbarProps} />
-      <DataTable columns={SCHOLARSHIP_COLUMNS} caption="Danh sách học bổng" emptyText="Không tìm thấy học bổng nào" setPage={setPage} {...tableProps}>
+      <DataTable
+        columns={SCHOLARSHIP_COLUMNS}
+        caption="Danh sách học bổng"
+        emptyText="Không tìm thấy học bổng nào"
+        setPage={setPage}
+        mobileCards={items.map((scholarship) => <ScholarshipCard key={scholarship.id} scholarship={scholarship} actions={actions} />)}
+        {...tableProps}
+      >
         {items.map((scholarship) => <ScholarshipRow key={scholarship.id} scholarship={scholarship} actions={actions} />)}
       </DataTable>
 
