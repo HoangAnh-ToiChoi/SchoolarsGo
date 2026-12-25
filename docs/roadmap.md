@@ -7,7 +7,7 @@ Cập nhật: 12/11/2026. Nhóm 3 vai trò: FE, BE, AI.
 1. **AI gợi ý học bổng phù hợp với hồ sơ sinh viên** — mô hình 2 bước:
    - Bước 1: **lọc** học bổng sinh viên đủ điều kiện (luật, không AI).
    - Bước 2: **xếp hạng** độ phù hợp bằng vector (TF-IDF / embedding, cosine / Euclid).
-2. **Thông báo thông minh** — nhắc hạn nộp và báo học bổng mới phù hợp (trong chuông + email tóm tắt hằng tuần). Hai mức chạy song song:
+2. **Thông báo thông minh** — nhắc hạn nộp và báo học bổng mới phù hợp (trong chuông + mail sáng Chủ nhật). Hai mức chạy song song:
    - Mức 1: theo **bộ lọc người dùng tự đặt** (luật, không AI) — phần thêm.
    - Mức 2: theo **hồ sơ** (đủ điều kiện + độ tương đồng ≥ ngưỡng, dùng AI của tính năng 1) — bắt buộc.
 
@@ -17,7 +17,7 @@ Cập nhật: 12/11/2026. Nhóm 3 vai trò: FE, BE, AI.
 
 | FE | BE | AI |
 |---|---|---|
-| Giao diện mới: tìm kiếm, trang chi tiết, đã lưu, đơn ứng tuyển, chi tiết đơn, lịch deadline, chuông thông báo | Module kéo học bổng từ 5 trang · URL slug · bảng `notifications` + API + job nhắc hạn 14/7/1 ngày lúc 7:00 | Chốt mô hình 2 bước và kế hoạch thí nghiệm |
+| Giao diện mới: tìm kiếm, trang chi tiết, đã lưu, đơn ứng tuyển, chi tiết đơn, lịch deadline, chuông thông báo | Module kéo học bổng từ 5 trang · URL slug · bảng `notifications` + API + job nhắc hạn 7 và 1 ngày (kiểm tra 2:00, mail 8:00) | Chốt mô hình 2 bước và kế hoạch thí nghiệm |
 
 ---
 
@@ -27,7 +27,7 @@ Cập nhật: 12/11/2026. Nhóm 3 vai trò: FE, BE, AI.
 
 | Phần việc | FE | BE | AI |
 |---|---|---|---|
-| Đọc CV | Dùng sẵn: TanStack Query, shadcn/ui | Có sẵn: `multer` (nhận file), `@google/generative-ai` (Gemini) · Thêm mới: `pdf-parse` (PDF → chữ), `mammoth` (Word → chữ) | Chưa biết |
+| Đọc CV | Dùng sẵn: TanStack Query, shadcn/ui | Có sẵn: `multer` (nhận file), `@google/genai` (Gemini, thay `@google/generative-ai` đã hết hỗ trợ) · Thêm mới: `pdf-parse` (PDF → chữ), `mammoth` (Word → chữ) | Chưa biết |
 | Hồ sơ + yêu cầu học bổng | Dùng sẵn | Có sẵn: `zod` (kiểm tra giá trị), module kéo học bổng | Chưa biết |
 | Xét điều kiện | Dùng sẵn | Không cần thư viện mới (hàm thuần) | — |
 | Xếp hạng | Dùng sẵn | Có sẵn: `fetch` của Node (gọi dịch vụ AI) | Chưa biết |
@@ -92,18 +92,19 @@ Hồ sơ đã lưu ─→ Bước 1: lọc đủ điều kiện (BE)      so t�
 | Nhắc hạn nộp | ✅ Dùng sẵn | ✅ Có sẵn: `node-cron` | — |
 | Mức 1 — theo bộ lọc | Dùng sẵn | Có sẵn: `node-cron`, `pg`, `zod`. Không cần thư viện mới | — |
 | Mức 2 — theo hồ sơ | Dùng sẵn | Như tính năng 1 | Chưa biết |
-| Email tóm tắt hằng tuần | — | Có sẵn: `nodemailer` | — |
+| Mail thông báo | — | Có sẵn: `nodemailer` | — |
 
 ### Nghiệp vụ
 
-**Một lượt cron (Chủ nhật 2:00):**
+**Một lượt Chủ nhật (kéo lúc 2:00, báo lúc 8:00):**
 ```
 ① Kéo bài từ 5 trang
 ② Lọc R5, R6, R1 → trích thông tin (Gemini điền chỗ trống) → lọc R2, R3, R4
-③ Lưu học bổng vào DB → lấy danh sách học bổng VỪA THÊM
+③ Lưu học bổng vào DB, chưa báo ai
+8:00 lấy mọi học bổng CHƯA XÉT (cả học bổng admin thêm trong tuần)
 ④ Xét song song, độc lập:   mức 1 (khớp bộ lọc)   ║   mức 2 (hợp hồ sơ)
    → khớp một trong hai là ghi thông báo vào chuông
-⑤ Gửi email tóm tắt cho từng người có học bổng mới khớp
+⑤ Gửi một mail cho từng người có học bổng mới khớp
 ```
 
 **Mức 1 — theo bộ lọc người dùng đặt:**
@@ -119,9 +120,9 @@ Hồ sơ đã lưu ─→ Bước 1: lọc đủ điều kiện (BE)      so t�
 Học bổng mới ─→ đủ điều kiện với hồ sơ (API xét điều kiện) ─→ gửi /rank ─→ điểm ≥ ngưỡng ─→ thông báo kèm lý do
 ```
 
-**Email tóm tắt:**
+**Mail học bổng mới:**
 ```
-Mỗi người 1 email mỗi lượt:
+Mỗi người 1 mail mỗi lượt:
   Nhóm "Khớp theo dõi của bạn"   ← học bổng mức 1
   Nhóm "Hợp với hồ sơ của bạn"   ← học bổng mức 2 (khớp cả hai mức thì chỉ nằm ở nhóm "Khớp theo dõi")
 ```
@@ -130,24 +131,25 @@ Mỗi người 1 email mỗi lượt:
 
 - **Mức 1 là phần thêm; mức 2 bắt buộc vì đã báo với thầy ở tuần 1.**
 - **Hai mức chạy song song, không nối tiếp:** học bổng mới được xét độc lập theo cả hai đường, khớp một trong hai là báo.
-- **"Mới"** = học bổng vừa được thêm trong lượt kéo; học bổng cũ được làm mới (đổi hạn) không báo.
-- Tối đa **5 theo dõi** mỗi người; mỗi theo dõi tối đa **10 thông báo** mỗi lượt kéo.
-- **Không báo trùng:** một học bổng chỉ báo một lần cho mỗi người, dù khớp nhiều theo dõi hoặc khớp cả mức 1 lẫn mức 2.
-- Kéo học bổng **mỗi tuần** (Chủ nhật 2:00) nên chậm nhất 7 ngày mới biết.
+- **"Mới"** = học bổng thêm từ sau lượt Chủ nhật trước; học bổng cũ được làm mới (đổi hạn) không báo.
+- Tối đa **5 theo dõi** mỗi người (tắt vẫn tính); theo dõi trùng bộ lọc hoặc quá 5 → **409**. Mỗi người tối đa **10 thông báo mỗi tuần** cho cả mức 1 và mức 2 (từ 0h thứ Hai giờ VN), phần dư bỏ.
+- **"Mới"** gồm cả học bổng **admin thêm tay**: job chạy 8:00 sáng Chủ nhật, báo mọi học bổng chưa xét.
+- **Không báo trùng:** một học bổng chỉ báo một lần cho mỗi người, dù khớp nhiều theo dõi (tính cho theo dõi tạo sớm nhất) hoặc khớp cả mức 1 lẫn mức 2.
+- Kéo học bổng tăng dần mỗi 2 giờ, quét đầy đủ Chủ nhật 2:00; học bổng mới chờ tới 8:00 sáng Chủ nhật mới báo.
 - Thông báo học bổng mới **ẩn sau 30 ngày**.
 - Mức 2 chỉ làm khi tính năng 1 đã có API xét điều kiện và `/rank`. Mức 2 so với **hồ sơ đã lưu**, không với CV.
-- **Email tóm tắt:** gửi sau khi cả mức 1 và mức 2 chạy xong; mỗi người **1 email mỗi lượt**, chia 2 nhóm (khớp bộ lọc / hợp hồ sơ); học bổng khớp cả hai mức chỉ xuất hiện **một lần**, ở nhóm "Khớp theo dõi" (thứ người dùng chủ động yêu cầu); **không có học bổng mới khớp thì không gửi**. Khi mức 2 chưa làm, email chỉ có nhóm mức 1.
+- **Mail học bổng mới:** gửi sau khi cả mức 1 và mức 2 chạy xong; mỗi người **1 email mỗi lượt**, chia 2 nhóm (khớp bộ lọc / hợp hồ sơ); học bổng khớp cả hai mức chỉ xuất hiện **một lần**, ở nhóm "Khớp theo dõi" (thứ người dùng chủ động yêu cầu); **không có học bổng mới khớp thì không gửi**. Người vắng 3 ngày liền có mail mời quay lại riêng (mức 3, `docs/notifications/overview.md`).
 
 ### Việc từng bên
 
 | FE | BE | AI |
 |---|---|---|
-| ✅ Chuông trên header, đánh dấu đã đọc lưu ở server | ✅ Bảng `notifications`, API `/api/notifications`, job nhắc hạn 14/7/1 ngày lúc 7:00 | — |
-| **Mức 1:** nút "Báo tôi khi có học bổng mới như thế này" trong bảng bộ lọc | Bảng `scholarship_alerts` (`user_id`, `filters` JSON, `enabled`); API thêm / xem / bật-tắt / xóa | — |
-| Trang cài đặt: danh sách theo dõi (nhãn tóm tắt), công tắc bật/tắt, nút xóa | Lượt kéo trả về id học bổng vừa thêm; so khớp với theo dõi → ghi thông báo loại `new_match` | — |
-| Chuông hiện kiểu "học bổng mới" (icon khác, bấm mở trang chi tiết) | `GET /notifications` trả thêm loại `new_match`, ẩn sau 30 ngày; test hàm so khớp | — |
+| ✅ Chuông trên header, đánh dấu đã đọc lưu ở server | ✅ Bảng `notifications`, API `/api/notifications`, job nhắc hạn 7 và 1 ngày (kiểm tra 2:00, mail 8:00) | — |
+| **Mức 1:** nút "Báo tôi khi có học bổng mới như thế này" trong bảng bộ lọc | ✅ Bảng `scholarship_alerts` (`user_id`, `filters` JSON, `enabled`); API `/api/alerts` thêm / xem / bật-tắt / xóa (migration 017) | — |
+| Trang cài đặt: danh sách theo dõi (nhãn tóm tắt), công tắc bật/tắt, nút xóa | ✅ Job so khớp học bổng chưa xét (`alerts_checked_at`) với theo dõi → ghi thông báo loại `new_match` | — |
+| Chuông hiện kiểu "học bổng mới" (icon khác, bấm mở trang chi tiết) | ✅ `GET /notifications` trả thêm `new_match` (kèm `alert`), ẩn sau 30 ngày; test contract + integration | — |
 | **Mức 2:** công tắc "Gợi ý học bổng mới theo hồ sơ"; thông báo hiện lý do | Học bổng mới đủ điều kiện → gọi `/rank` theo lô → điểm ≥ ngưỡng → `new_match` kèm lý do | **Chọn ngưỡng** bằng thí nghiệm trên bộ hồ sơ mẫu; `/rank` nhận nhiều học bổng một lần |
-| Khối nhắc hạn ở trang chi tiết | **Email tóm tắt hằng tuần** (`nodemailer`): sau mức 1 + mức 2, gom học bổng theo người, chia 2 nhóm, bỏ trùng, không có thì không gửi. Làm sau thông báo mức 1 | — |
+| Khối nhắc hạn ở trang chi tiết | ✅ Mail học bổng mới sáng Chủ nhật: gom mức 1 + mức 2 theo người, chia 2 nhóm, bỏ trùng, không có thì không gửi | — |
 
 ---
 
@@ -162,13 +164,13 @@ Mỗi người 1 email mỗi lượt:
 
 ```
 Tuần này:   migration 006 (BE) · chốt định dạng /rank (cả nhóm) · thông báo mức 1 (FE + BE)
-Tiếp theo:  email tóm tắt (BE) · đọc CV · API xét điều kiện · dịch vụ /rank + bộ hồ sơ mẫu
+Tiếp theo:  mail học bổng mới (BE) · đọc CV · API xét điều kiện · dịch vụ /rank + bộ hồ sơ mẫu
 Sau đó:     API gợi ý + trang Gợi ý · thí nghiệm · thông báo mức 2 (email tự có thêm nhóm "hợp hồ sơ")
 ```
 
 ## Song song (FE, khi rảnh)
 
-Làm lại các trang còn dùng `components/legacy`: dashboard, chat, tin tức, admin, hồ sơ.
+Đã xong 22/12: `components/legacy` đã gỡ khỏi web sinh viên.
 
 ## Lưu ý chung
 

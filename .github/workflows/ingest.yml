@@ -1,0 +1,73 @@
+name: Ingest scholarships
+
+# Kéo học bổng ngoài server Render (server ngủ thì cron trong Node không chạy).
+# Mỗi 2 giờ: chỉ bài mới / vừa sửa (--incremental). Chủ nhật 2:00 (GMT+7): lượt đầy đủ.
+# Chỉ kéo, không báo ai: học bổng mới chờ server báo sáng Chủ nhật 8:00.
+# GitHub chỉ chạy lịch của workflow trên nhánh mặc định (main) và có thể trễ vài phút khi đông.
+#
+# Cần khai báo ở Settings → Secrets and variables → Actions (cùng giá trị với backend trên Render):
+#   Secrets:   PG_HOST, PG_PORT, PG_USER, PG_PASSWORD, PG_DATABASE, GEMINI_API_KEY (tùy chọn)
+#   Variables: PG_SSL, GEMINI_MODEL, INGESTION_USE_AI (tùy chọn)
+# Chưa khai báo PG_HOST thì workflow bỏ qua bước kéo, không báo lỗi.
+
+on:
+  schedule:
+    - cron: '15 */2 * * *' # phút 15 của mỗi giờ chẵn (UTC)
+    - cron: '0 19 * * 6' # 2:00 Chủ nhật giờ VN: lượt đầy đủ, xong trước giờ báo học bổng mới 8:05 (cron.yml)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'incremental (bài mới / vừa sửa) hoặc full (mọi bài trong khoảng maxAgeDays)'
+        type: choice
+        options: [incremental, full]
+        default: incremental
+
+concurrency:
+  group: ingest-scholarships
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ScholarGo-api
+    env:
+      PG_HOST: ${{ secrets.PG_HOST }}
+      PG_PORT: ${{ secrets.PG_PORT }}
+      PG_USER: ${{ secrets.PG_USER }}
+      PG_PASSWORD: ${{ secrets.PG_PASSWORD }}
+      PG_DATABASE: ${{ secrets.PG_DATABASE }}
+      PG_SSL: ${{ vars.PG_SSL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      INGESTION_USE_AI: ${{ vars.INGESTION_USE_AI }}
+      MODE: ${{ inputs.mode || (github.event.schedule == '0 19 * * 6' && 'full') || 'incremental' }}
+    steps:
+      - name: Chưa cấu hình DB
+        if: ${{ env.PG_HOST == '' }}
+        working-directory: ${{ github.workspace }} # chưa checkout nên chưa có thư mục ScholarGo-api/
+        run: echo "::notice::Chưa có secret PG_HOST — bỏ qua lượt kéo học bổng."
+
+      - uses: actions/checkout@v4
+        if: ${{ env.PG_HOST != '' }}
+
+      - uses: actions/setup-node@v4
+        if: ${{ env.PG_HOST != '' }}
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: ScholarGo-api/package-lock.json
+
+      - name: Install dependencies
+        if: ${{ env.PG_HOST != '' }}
+        run: npm ci
+
+      - name: Kéo học bổng
+        if: ${{ env.PG_HOST != '' }}
+        run: |
+          if [ "$MODE" = "full" ]; then npm run ingest -- --allow-remote; else npm run ingest -- --allow-remote --incremental; fi

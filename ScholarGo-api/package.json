@@ -1,0 +1,62 @@
+{
+  "name": "scholarsgo-backend",
+  "version": "0.1.0",
+  "description": "ScholarsGo API Server — Scholarship search & study-abroad platform",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon --import ./register.js src/server.js dotenv_config_path=.env.local",
+    "start": "node --import ./register.js src/server.js dotenv_config_path=.env.local",
+    "test:contract": "node --import ./register.js --import ./tests/setupEnv.js --experimental-test-module-mocks --test tests/contracts/*.test.js",
+    "test:ingestion": "node --import ./register.js --test tests/ingestion/*.test.js",
+    "ingest": "node --import ./register.js scripts/ingest.js",
+    "ingest:dry": "node --import ./register.js scripts/ingest.js --dry-run --verbose",
+    "migrate": "node scripts/migrate.js",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "format": "prettier --write \"src/**/*.js\"",
+    "format:check": "prettier --check \"src/**/*.js\"",
+    "test:integration": "node --import ./register.js --test --test-concurrency=1 --test-force-exit tests/integration/*.test.js"
+  },
+  "keywords": [
+    "scholarship",
+    "education",
+    "api",
+    "express",
+    "supabase"
+  ],
+  "author": "ScholarsGo Team",
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^2.32.0",
+    "@sentry/node": "^10.53.1",
+    "@supabase/supabase-js": "^2.39.0",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.1.5",
+    "file-type": "^22.3.0",
+    "google-auth-library": "^11.3.4",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mammoth": "^1.13.0",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "node-cron": "^4.2.1",
+    "pg": "^8.20.0",
+    "rss-parser": "^3.13.0",
+    "unpdf": "^1.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "eslint": "^8.56.0",
+    "jszip": "^3.10.2",
+    "nodemon": "^3.0.2",
+    "prettier": "^3.2.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

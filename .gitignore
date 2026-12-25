@@ -24,6 +24,8 @@ Thumbs.db
 
 # Test
 coverage/
+playwright-report/
+test-results/
 
 # Misc
 *.bak
@@ -32,9 +34,34 @@ coverage/
 .cursorrules
 .cursor/
 
-# Claude Code
-.claude/
+# Claude Code: harness dùng chung (settings.json, hooks, agents, skills) được commit;
+# cấu hình cá nhân và dữ liệu sinh ra thì không
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/agents/
+!.claude/skills/
+.claude/settings.local.json
 .codegraph/
 newFeature.md
 
 .newFeature.md/.env.cloud
+
+# Agents Pod
+AGENTS.md
+.agents/
+
+# Python (ai/)
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Cloudflare Tunnel: file credentials (<tunnel-id>.json) và cert.pem là khóa, không commit (docs/deploy/cloudflareTunnel.md)
+.cloudflared/
+cloudflared/*.json
+cloudflared/cert.pem
+cloudflared/config.yml
+
+# Log / snapshot của Playwright MCP (bước kiểm giao diện trong /verify)
+.playwright-mcp/

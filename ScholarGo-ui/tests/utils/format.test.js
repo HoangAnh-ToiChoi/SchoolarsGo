@@ -1,0 +1,21 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { formatCurrency, formatDate } from '~/utils/format.js';
+
+describe('formatDate', () => {
+  it('định dạng ngày theo mẫu dd/MM/yyyy và trả chuỗi rỗng khi thiếu giá trị', () => {
+    assert.equal(formatDate('2026-12-20T00:00:00.000Z'), '20/12/2026');
+    assert.equal(formatDate(null), '');
+    assert.equal(formatDate(undefined), '');
+  });
+});
+
+describe('formatCurrency', () => {
+  it('định dạng tiền tệ kể cả số 0 và trả chuỗi rỗng khi thiếu giá trị', () => {
+    assert.equal(formatCurrency(35000, 'USD'), '$35,000');
+    assert.equal(formatCurrency(0, 'USD'), '$0');
+    assert.equal(formatCurrency(null), '');
+    assert.equal(formatCurrency(undefined), '');
+  });
+});

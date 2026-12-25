@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── BẢNG MÀU UI 2.0: 5 màu gốc (cộng nền trắng). ĐỔI MÀU CHỈ SỬA 5 DÒNG NÀY.
+   Giá trị là kênh R G B; tailwind.config.js tự pha các sắc đậm/nhạt từ đây. */
+:root {
+  --c-primary: 204 44 44; /* #CC2C2C đỏ thương hiệu — chỉ dùng cho nút bấm, từ nhấn, chấm hạn gấp, tab chọn */
+  --c-neutral: 29 29 31; /* #1D1D1F mực đen — tiêu đề, chữ chính, nút phụ, viền, nền tối */
+  --c-success: 6 118 71; /* #067647 xanh lá — hạn > 30 ngày, đạt điều kiện, thành công */
+  --c-warning: 181 71 8; /* #B54708 cam — hạn 11–30 ngày, cảnh báo */
+  --c-danger: 180 35 24; /* #B42318 đỏ lỗi — lỗi form, xóa */
+  --radius: 0.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-fg antialiased;
+  }
+  ::selection {
+    @apply bg-brand-100 text-brand-700;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { @apply rounded bg-line-strong; }
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}

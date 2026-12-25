@@ -1,55 +1,415 @@
 name: CI
 
+# Nhóm mở PR vào dev (kể cả từ fork) rồi định kỳ đưa dev lên main, nên CI gác cả hai nhánh.
+# Nhánh feat/… fix/… được kiểm khi mở PR, không chạy lại cho từng lần push.
 on:
   push:
-    branches: [main, develop, 'feat/**', 'fix/**']
+    branches: [dev, main]
   pull_request:
-    branches: [main]
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+# PR: lần push mới thay lần cũ. Push vào dev/main: mỗi lần push có khoảng commit riêng phải kiểm,
+# hủy lần trước là bỏ lọt khoảng đó nên chỉ xếp hàng, không hủy.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Hậu tố tên artifact: số PR khi chạy cho PR, sha khi push vào dev/main. Danh sách artifact: docs/release.md.
+# Repo public: ai có tài khoản GitHub cũng tải được, nên chỉ đẩy bản build và báo cáo test, không đẩy .env*, dữ liệu, khóa.
+# Báo cáo JUnit của node:test lấy qua NODE_OPTIONS để không phải đổi script npm (tham số sau mẫu file không tới được node).
+env:
+  ARTIFACT_SUFFIX: ${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.sha }}
+  JUNIT_REPORTER: --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination
 
 jobs:
-  lint-backend:
-    name: Lint Backend
+  backend:
+    name: Backend (lint + test)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: ScholarGo-api
+    steps:
+      - uses: actions/checkout@v4
+
+      # test:contract dùng --experimental-test-module-mocks (cần Node ≥ 22.3)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ScholarGo-api/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+
+      - id: contract
+        env:
+          NODE_OPTIONS: ${{ env.JUNIT_REPORTER }}=${{ runner.temp }}/testReports/backend-contract.xml
+        run: |
+          mkdir -p "$RUNNER_TEMP/testReports"
+          npm run test:contract
+
+      - id: ingestion
+        env:
+          NODE_OPTIONS: ${{ env.JUNIT_REPORTER }}=${{ runner.temp }}/testReports/backend-ingestion.xml
+        run: npm run test:ingestion
+
+      - name: Lưu báo cáo test backend (JUnit)
+        if: ${{ !cancelled() && steps.contract.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
+
+  frontend:
+    name: Frontend (lint + test + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ScholarGo-ui
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: ScholarGo-ui/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
+      - run: npm run lint
 
-      - name: Lint
-        run: npm run lint
+      - id: test
+        env:
+          NODE_OPTIONS: ${{ env.JUNIT_REPORTER }}=${{ runner.temp }}/testReports/frontend.xml
+        run: |
+          mkdir -p "$RUNNER_TEMP/testReports"
+          npm test
 
-  build-frontend:
-    name: Build Frontend
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Build
+      - id: build
         run: npm run build
         env:
-          VITE_API_BASE_URL: /api
+          VITE_API_BASE_URL: /api # chỉ biến VITE_* công khai được nhúng vào dist
+
+      - name: Lưu báo cáo test frontend (JUnit)
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
+
+      - name: Lưu bản build frontend (dist)
+        if: ${{ steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dist-${{ env.ARTIFACT_SUFFIX }}
+          path: ScholarGo-ui/dist/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  admin-be:
+    name: Admin BE (lint + test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin/be
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: admin/be/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:contract
+
+  admin-fe:
+    name: Admin FE (lint + test + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin/fe
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: admin/fe/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Kiểm thử E2E luồng người dùng chính (F13) trên bản production build bằng Playwright (Phương án A: mock /api/**).
+  # Tầng Express + PostgreSQL chạy độc lập trong job Integration phía dưới.
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ScholarGo-ui
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ScholarGo-ui/package-lock.json
+
+      - run: npm ci
+
+      - name: Cài trình duyệt Chromium cho Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Chạy Playwright E2E
+        id: e2e
+        run: npm run test:e2e
+
+      # Lưu cả khi xanh để xem lại; dữ liệu trong báo cáo là mock /api/**, không có dữ liệu thật
+      - name: Lưu báo cáo Playwright
+        if: ${{ !cancelled() && steps.e2e.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-playwright-report-${{ env.ARTIFACT_SUFFIX }}
+          path: ScholarGo-ui/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
+
+  # Dựng DB từ trống bằng migration (000 → mới nhất) trên Supabase local rồi chạy app thật qua HTTP.
+  # Test gắn todo là lỗi đã biết (mã R## trong docs/pendingWork.md): chạy nhưng không làm job đỏ.
+  integration:
+    name: Integration (Supabase local)
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      PG_HOST: 127.0.0.1
+      PG_PORT: '54322'
+      PG_USER: postgres
+      PG_PASSWORD: postgres # mật khẩu mặc định của Supabase local, không phải bí mật
+      PG_DATABASE: postgres
+      JWT_ACCESS_SECRET: ci-access-secret-only-for-local-supabase-tests
+      JWT_REFRESH_SECRET: ci-refresh-secret-only-for-local-supabase-tests
+      CORS_ORIGINS: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ScholarGo-api/package-lock.json
+
+      # Cùng bản CLI đã sinh supabase/config.jsonc
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+
+      - name: Khởi động Supabase local (chỉ Postgres, REST, Storage)
+        run: supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta
+
+      - name: Lấy URL và khóa của Supabase local
+        run: |
+          supabase status -o env > supabase.env
+          read_var() { grep -E "^$1=" supabase.env | head -1 | cut -d= -f2- | tr -d '"'; }
+          api_url="$(read_var API_URL)"
+          anon_key="$(read_var ANON_KEY)"
+          service_key="$(read_var SERVICE_ROLE_KEY)"
+          # Thiếu biến (CLI đổi tên) thì dừng ở đây thay vì để test tự bỏ qua
+          for value in "$api_url" "$anon_key" "$service_key"; do
+            [ -n "$value" ] || { echo "::error::supabase status thiếu API_URL / ANON_KEY / SERVICE_ROLE_KEY"; exit 1; }
+          done
+          {
+            echo "SUPABASE_URL=$api_url"
+            echo "SUPABASE_ANON_KEY=$anon_key"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$service_key"
+          } >> "$GITHUB_ENV"
+
+      - run: npm ci
+        working-directory: ScholarGo-api
+
+      # Test tích hợp tự bật admin/be cùng DB
+      - run: npm ci
+        working-directory: admin/be
+
+      - name: Dựng DB bằng migration, chạy 2 lần (lần 2 phải không còn gì để áp)
+        working-directory: ScholarGo-api
+        run: |
+          npm run migrate
+          npm run migrate | tee migrate2.log
+          grep -q ': 0 migration chưa áp' migrate2.log
+
+      - id: integration
+        working-directory: ScholarGo-api
+        env:
+          NODE_OPTIONS: ${{ env.JUNIT_REPORTER }}=${{ runner.temp }}/testReports/integration.xml
+        run: |
+          mkdir -p "$RUNNER_TEMP/testReports"
+          npm run test:integration
+
+      - name: Lưu báo cáo test integration (JUnit)
+        if: ${{ !cancelled() && steps.integration.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
+
+  harness:
+    name: Harness (hook test + quy ước)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # cần lịch sử để tìm merge-base với nhánh gốc của PR
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test luật của hook
+        run: node --test .claude/hooks/tests/*.test.mjs
+
+      # Cùng luật với hook Stop của Claude Code, áp cho cả code viết tay. Chỉ gác đường vào dev:
+      # PR dev → main mang theo lịch sử cũ đã được gác ở bước này rồi.
+      - name: Quy ước CLAUDE.md trên file đã đổi (PR vào dev)
+        if: github.event_name == 'pull_request' && github.base_ref == 'dev'
+        run: node .claude/hooks/ciConventions.mjs origin/dev
+
+      # Merge thẳng vào dev (CLAUDE.md bước 5) không qua PR: kiểm đúng khoảng commit vừa push.
+      # Bước này báo sau khi đã vào dev (không chặn được), job đỏ là tín hiệu phải sửa ngay trên nhánh fix/….
+      - name: Quy ước CLAUDE.md trên file đã đổi (push vào dev)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node .claude/hooks/ciConventions.mjs "$BEFORE"
+
+  # Check bắt buộc phải luôn báo kết quả: không dùng `paths:` ở cấp workflow (PR không đụng ai/ sẽ kẹt),
+  # job tự kiểm ai/, contracts/ có đổi không rồi mới chạy. Chỉ chạy ranker mock, không tải model.
+  ai:
+    name: AI (ruff + pytest, mock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # cần lịch sử để so với nhánh gốc
+
+      - name: ai/ hoặc contracts/ có đổi không
+        id: changes
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- ai contracts .github/workflows/ci.yml; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Không đổi ai/, contracts/ hay ci.yml: bỏ qua"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.changes.outputs.run == 'true'
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: ai/uv.lock
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: ai
+        run: uv sync --locked
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: ai
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - if: steps.changes.outputs.run == 'true'
+        id: pytest
+        working-directory: ai
+        run: uv run pytest -q --junitxml="$RUNNER_TEMP/testReports/ai.xml"
+
+      - name: Lưu báo cáo pytest AI (JUnit)
+        if: ${{ !cancelled() && steps.changes.outputs.run == 'true' && steps.pytest.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
+
+  # Dịch vụ chatbot RAG (docs/plans/ragChatbot.md). Cùng cách với job ai: luôn báo kết quả để làm check bắt buộc được,
+  # tự bỏ qua khi chưa có chatbot/ hoặc PR không đổi chatbot/, contracts/chat/. Chỉ chạy chế độ mock, không tải model.
+  chatbot:
+    name: Chatbot (ruff + pytest, mock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # cần lịch sử để so với nhánh gốc
+
+      - name: chatbot/ hoặc contracts/chat/ có đổi không
+        id: changes
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if [ ! -f chatbot/pyproject.toml ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Chưa có chatbot/pyproject.toml: bỏ qua"
+          elif git diff --quiet "$BASE" HEAD -- chatbot contracts/chat .github/workflows/ci.yml; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Không đổi chatbot/, contracts/chat/ hay ci.yml: bỏ qua"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.changes.outputs.run == 'true'
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: chatbot/uv.lock
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: chatbot
+        run: uv sync --locked
+
+      - if: steps.changes.outputs.run == 'true'
+        working-directory: chatbot
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - if: steps.changes.outputs.run == 'true'
+        id: pytest
+        working-directory: chatbot
+        env:
+          CHATBOT_MODE: mock # không gọi Ollama, Qdrant hay mạng ngoài
+        run: uv run pytest -q --junitxml="$RUNNER_TEMP/testReports/chatbot.xml"
+
+      # Chỉ đẩy báo cáo test, không đẩy chatbot/.data/ (dữ liệu chỉ mục)
+      - name: Lưu báo cáo pytest Chatbot (JUnit)
+        if: ${{ !cancelled() && steps.changes.outputs.run == 'true' && steps.pytest.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: chatbot-test-reports-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ runner.temp }}/testReports/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true

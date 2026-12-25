@@ -1,0 +1,1 @@
+export { getVerifyView } from './getVerifyView';

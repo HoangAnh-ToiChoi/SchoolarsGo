@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "model": "mock-1",
+  "results": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "score": 0.2981,
+      "reasons": [
+        { "kind": "field", "text": "Hướng data science của bạn gần với nội dung học bổng" },
+        { "kind": "experience", "text": "Kinh nghiệm \"2 năm làm backend\" liên quan tới học bổng" },
+        { "kind": "requirement", "text": "IELTS 7.0 của bạn đạt yêu cầu 6.5" }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "score": 0.0833,
+      "reasons": [{ "kind": "field", "text": "Hướng data science của bạn gần với nội dung học bổng" }]
+    }
+  ],
+  "skipped": [{ "id": "00000000-0000-4000-8000-000000000003", "code": "NO_TEXT" }]
+}

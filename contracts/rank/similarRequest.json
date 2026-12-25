@@ -1,0 +1,23 @@
+{
+  "item": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "contentHash": "efddb260167684ccb99ef0ae7175d9efe21e35732044da3ee3114f0e0f2712f2",
+    "title": "Chevening Scholarship",
+    "text": "Chevening Scholarship · Master in data science and backend engineering · computer science"
+  },
+  "candidates": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "contentHash": "f440a75d9d0147dfd68cfc703600179c982ff397b791606c4b68da90cd3f5ab9",
+      "title": "Erasmus Mundus Joint Master in Public Health",
+      "text": "Erasmus Mundus Joint Master in Public Health · public health data"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "contentHash": "650efbda8aee66dec98a8aa5ee037e7c0adb1ac288c0f0d44a04c987531ac867",
+      "title": "Commonwealth Master in Data Science",
+      "text": "Commonwealth Master in Data Science · computer science"
+    }
+  ],
+  "options": { "limit": 6 }
+}
