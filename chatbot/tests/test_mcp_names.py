@@ -1,11 +1,13 @@
 """Bảng hồi quy của tìm theo tên trên tiêu đề và nước thật (eval/v2Facts.json), không cần Postgres."""
 
 import json
+from functools import cache
 from pathlib import Path
 
 import pytest
 
 from chatbot.mcp.find_name import NameMatches, find_by_name
+from chatbot.retrieval.name_match import phrase
 
 FACTS = json.loads((Path(__file__).parents[1] / "eval/v2Facts.json").read_text(encoding="utf-8"))
 # Bản bị tắt thì công cụ không thấy
@@ -18,6 +20,7 @@ def names(text: str) -> list[str]:
     return [name.strip() for name in text.replace("\n", " ").split(";")]
 
 
+@cache
 def find(name: str) -> NameMatches:
     return find_by_name(name, TITLES, COUNTRIES)
 
@@ -118,3 +121,105 @@ def test_country_inside_the_real_name_stays_direct(name):
 @pytest.mark.parametrize("name", ["học bổng Hong Kong", "Hong Kong scholarship", "fully funded phd"])
 def test_country_or_common_words_alone_are_not_a_name(name):
     assert find(name).ids == []
+
+
+# Chữ chỉ bậc học, đối tượng, mức hỗ trợ, loại trường: (có dấu, không dấu)
+COMMON_WORDS = [
+    ("thạc sĩ", "thac si"),
+    ("tiến sĩ", "tien si"),
+    ("đại học", "dai hoc"),
+    ("sau đại học", "sau dai hoc"),
+    ("cao học", "cao hoc"),
+    ("cử nhân", "cu nhan"),
+    ("toàn phần", "toan phan"),
+    ("bán phần", "ban phan"),
+    ("sinh viên", "sinh vien"),
+    ("cho sinh viên quốc tế", "cho sinh vien quoc te"),
+    ("du học sinh", "du hoc sinh"),
+    ("nghiên cứu sinh", "nghien cuu sinh"),
+    ("trường", "truong"),
+    ("chương trình", "chuong trinh"),
+    ("quỹ", "quy"),
+    ("master", "master"),
+    ("PhD", "phd"),
+    ("MBA", "mba"),
+    ("fully funded", "fully funded"),
+    ("international students", "international students"),
+]
+GROUPS = names("""
+daad; daad epos; helmut schmidt; vlir uos; erasmus mundus; kaist; jasso; jees; kdi; mitsubishi; sgh;
+kyoritsu; rmit; đề án 89; swedish institute; oxford; bath; stirling; swansea; sydney; unsw; york; kth;
+griffith; sophia university; university of miami; university of oregon; nl scholarship; asean; amsterdam
+merit; iuj nakayama; exeter; chính phủ; cambridge; warwick; victoria university; kyoto; fukuoka; postech;
+snu
+""")
+SINGLES = names("""
+eiffel; kaist; lund; sheffield; oxford; chevening; erasmus mundus; gates cambridge; nus; si; manaaki;
+honjo; gks; hkpfs; uppsala; koica; vinuni; aeon; đề án 89
+""")
+
+
+def spoken(name: str, words: str) -> list[str]:
+    return [f"{name} {words}", f"{words} {name}"]
+
+
+def begins(name: str, title: str) -> bool:
+    """Cụm được hỏi là cả tiêu đề hoặc phần đầu tiêu đề."""
+    asked, whole = (phrase(text).removeprefix(" hoc bong").strip() for text in (name, title))
+    return whole.startswith(asked)
+
+
+@pytest.mark.parametrize("name", GROUPS)
+def test_common_words_never_single_out_one_of_a_group(name):
+    group = find(name).ids
+    assert len(group) > 1
+    for pair in COMMON_WORDS:
+        for words in pair:
+            for asked in spoken(name, words):
+                ids, sure = find(asked)
+                direct = len(ids) == 1 and sure
+                assert not direct or begins(asked, TITLES[ids[0]]), (asked, TITLES[ids[0]])
+
+
+@pytest.mark.parametrize("name", [*GROUPS, *SINGLES])
+def test_common_words_typed_without_accents(name):
+    for accented, bare in COMMON_WORDS:
+        for left, right in zip(spoken(name, accented), spoken(name, bare), strict=True):
+            assert find(left).ids and find(left) == find(right), (left, right)
+
+
+def test_title_with_the_same_common_words_comes_first():
+    ids, _ = find("học bổng thạc sĩ DAAD")
+    assert len(ids) == 20 and "Thạc sĩ" in TITLES[ids[0]]
+
+
+@pytest.mark.parametrize(
+    "name", ["hoc bong toan phan", "dai hoc", "chuong trinh", "quy", "hoc bong sinh vien"]
+)
+def test_common_words_alone_are_not_found(name):
+    assert find(name).ids == []
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["KAIST – hỗ trợ toàn phần cho sinh viên quốc tế bậc đại học"]
+    + ["SGH Foundation cho du học sinh Đông Nam Á, bậc thạc sĩ"]
+    + ["sgh foundation cho du hoc sinh dong nam a bac thac si"],
+)
+def test_full_name_with_common_words_stays_direct(name):
+    ids, sure = find(name)
+    assert len(ids) == 1 and sure
+
+
+def test_widening_does_not_bring_back_a_wrong_country():
+    assert find("global futures Nhật Bản").ids == find("global futures nhat ban").ids == []
+
+
+@pytest.mark.parametrize("name", ["Global Futures Anh", "Western Australia Scholarships 2027"])
+def test_opening_of_a_title_with_its_country_stays_direct(name):
+    ids, sure = find(name)
+    assert len(ids) == 1 and sure
+
+
+def test_topic_match_is_not_widened():
+    assert len(find("food technology").ids) == 1

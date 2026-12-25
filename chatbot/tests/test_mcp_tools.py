@@ -258,7 +258,7 @@ FAMILIES = {
         ("UK Government Chevening Scholarship", {"chevening"}),
         ("Erasmus Mundus GLOBE", {"globe"}),
         ("SGH Foundation", {"sghMaster", "sghBachelor"}),
-        ("SGH Foundation bậc thạc sĩ", {"sghMaster"}),
+        ("SGH Foundation bậc thạc sĩ", {"sghMaster", "sghBachelor"}),
         # Tên tiếng Việt
         ("Đề án 89", {"rmit", "uts"}),
         ("de an 89", {"rmit", "uts"}),

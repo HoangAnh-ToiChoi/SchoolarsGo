@@ -8,11 +8,11 @@ import re
 from functools import lru_cache
 from typing import NamedTuple
 
-from chatbot.mcp.places import places_in
+from chatbot.mcp.places import Place, places_in, read_place
 from chatbot.retrieval.name_match import MIN_ACRONYM, MIN_PREFIX, YEAR, abbreviates, phrase, read_title
 from chatbot.retrieval.name_text import plain, words
 from chatbot.retrieval.name_words import COMMON, GENERIC
-from chatbot.retrieval.regions import ELSEWHERE, PEOPLE_OF, PLACE_NAMES
+from chatbot.retrieval.regions import ELSEWHERE, PEOPLE_OF, PLACE_NAMES, VAGUE_PLACES
 
 # "hoc bong Chevening" gõ không dấu
 NOUN = frozenset(("hoc", "bong"))
@@ -23,11 +23,13 @@ KIND = NOUN | frozenset(
 )
 # Chữ mở đầu hay gặp trong tiêu đề tiếng Việt: bậc học, đối tượng, loại trường, mức hỗ trợ
 VIETNAMESE_COMMON = frozenset(
-    "bac ban cap cuu dai dien doi du gia hoc ho khoa ky mien moi mot nam nganh nghien ngoai nguoi nhan nuoc "
-    "phan phi quoc sau si sinh tap te thac thuat tien tieng toan tot tro truong tu va vien viet".split()
+    "bac ban cap chuong cu cuu dai dang dien doi du gia hoc ho khoa ky mien moi mot nam nganh nghien ngoai "
+    "nguoi nhan nu nuoc phan phi quoc quy sau si sinh tap te thac thuat tien tieng toan tot trinh tro truong "
+    "tu va vien viet".split()
 )
 # Tên nước đi kèm ("Chevening UK") không phải là phần của tên học bổng
 PLACES = frozenset(word for name in (*PLACE_NAMES, *ELSEWHERE) for word in words(plain(name)))
+VAGUE = frozenset(map(plain, VAGUE_PLACES))
 # Tên bằng viết tắt, ngoài các bằng đã có trong GENERIC
 DEGREES = frozenset("dba dphil llb ma meng mpa mph mphil mpp mres".split())
 DULL = GENERIC | COMMON | NOUN | VIETNAMESE_COMMON | DEGREES
@@ -37,6 +39,16 @@ SEGMENTS = re.compile(r"[()–|,“”\"]| - ")
 LEADING = re.compile(r"^(học bổng|the) ", re.IGNORECASE)
 
 
+def places_of(asked: str) -> list[tuple[list[str], Place]]:
+    """Các nước nhắc trong tên. Bỏ "International": "international students" không phải là nơi học."""
+    found = [(group, read_place(" ".join(group))) for group in places_in(words(asked))]
+    return [(group, place) for group, place in found if not place.names <= VAGUE]
+
+
+def place_words(asked: str) -> set[str]:
+    return {plain(word) for group, _ in places_of(asked) for word in group}
+
+
 class Anchors(NamedTuple):
     # Chữ viết tắt ghi nguyên trong tiêu đề, từ hai chữ cái: "SI", "ANU"
     acronyms: frozenset[str]
@@ -44,6 +56,17 @@ class Anchors(NamedTuple):
     names: frozenset[str]
     # Chữ không dấu có viết hoa: tên riêng hoặc ngành viết bằng tiếng Anh, chưa đủ để chắc
     capital: frozenset[str]
+
+
+# Mỗi lượt gọi đọc lại mọi tiêu đề vài lần: nhớ kết quả, vì nó chỉ phụ thuộc chữ của tiêu đề
+@lru_cache(maxsize=4096)
+def spellings(title: str) -> tuple[frozenset[str], frozenset[str]]:
+    """Chữ của tiêu đề, viết có dấu và bỏ dấu."""
+    written = frozenset(word.lower() for word in words(title))
+    return written, frozenset(map(plain, written))
+
+
+title_phrase = lru_cache(maxsize=4096)(phrase)
 
 
 def _is_acronym(word: str) -> bool:
@@ -89,6 +112,13 @@ def _same(asked: str, name: str) -> bool:
     return asked == name or (len(asked) >= MIN_PREFIX and name.startswith(asked))
 
 
+def is_opening(asked: str, title: str) -> bool:
+    """Cụm được hỏi chép nguyên phần đầu tiêu đề, hoặc cả tiêu đề bỏ phần trong ngoặc."""
+    core, start = read_title(title).core, phrase(YEAR.sub(" ", asked)).removeprefix(" hoc bong")
+    openings = (phrase(LEADING.sub("", YEAR.sub(" ", title).strip())), core.removeprefix(" hoc bong"))
+    return len(start.split()) > 1 and any(opening.startswith(start) for opening in openings)
+
+
 def starts(asked: str, title: str) -> bool:
     """Trùng phần đầu tiêu đề từ hai chữ ("Danish Government"), hoặc cả tiêu đề bỏ phần trong ngoặc."""
     core, whole = read_title(title).core, phrase(YEAR.sub(" ", asked))
@@ -105,8 +135,8 @@ def starts(asked: str, title: str) -> bool:
 
 def is_named(asked: str, title: str) -> bool:
     """Trong chữ được hỏi có tên riêng của học bổng này."""
-    in_places = {word for group in places_in(words(asked)) for word in group}
-    tokens = [word for word in words(asked) if word not in in_places]
+    in_places = place_words(asked)
+    tokens = [word for word in words(asked) if plain(word) not in in_places]
     acronyms, names, _ = read_anchors(title)
     # Chữ có dấu không phải là chữ viết tắt: "sĩ" khác "SI"
     kept = [plain(word) for word in tokens if plain(word) not in DULL or word.lower() in acronyms]
