@@ -68,7 +68,7 @@ def test_too_many_candidates_is_rejected(client, headers, contract):
 
 
 def test_body_over_limit_is_rejected(headers, contract):
-    small = TestClient(create_app(Settings(rank_key="test-key", max_body_bytes=100)))
+    small = TestClient(create_app(Settings(rank_key="test-key", rank_model="mock", max_body_bytes=100)))
     json_headers = {**headers, "content-type": "application/json"}
     response = small.post("/v1/rank", content=b"x" * 101, headers=json_headers)
     assert response.status_code == 413
@@ -81,7 +81,7 @@ def chunks(*parts: bytes):
 
 
 def small_client() -> TestClient:
-    return TestClient(create_app(Settings(rank_key="test-key", max_body_bytes=100)))
+    return TestClient(create_app(Settings(rank_key="test-key", rank_model="mock", max_body_bytes=100)))
 
 
 def test_chunked_body_over_limit_is_rejected(headers, contract):

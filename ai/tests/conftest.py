@@ -29,4 +29,4 @@ def headers() -> dict[str, str]:
 
 @pytest.fixture
 def client() -> TestClient:
-    return TestClient(create_app(Settings(rank_key=TEST_KEY)))
+    return TestClient(create_app(Settings(rank_key=TEST_KEY, rank_model="mock")))

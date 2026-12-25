@@ -13,7 +13,7 @@ RANK_KEY=dev-key uv run uvicorn app.main:create_app_from_env --factory --port 80
 Chạy cùng MCP server trên máy này: dùng chung `RANK_KEY` trong `chatbot/.env.mcp`. Lệnh đọc khóa thẳng vào biến môi trường nên khóa không hiện ra màn hình hay lịch sử lệnh; đừng `echo` nó.
 
 ```bash
-RANK_MODEL=tfidf RANK_KEY="$(sed -n 's/^RANK_KEY=//p' ../chatbot/.env.mcp)" \
+RANK_KEY="$(sed -n 's/^RANK_KEY=//p' ../chatbot/.env.mcp)" \
   uv run uvicorn app.main:create_app_from_env --factory --host 127.0.0.1 --port 8001
 ```
 
@@ -26,7 +26,7 @@ uvicorn app.main:create_app_from_env --factory --port 8001 --limit-concurrency 2
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `RANK_KEY` | (bắt buộc) | khóa nội bộ; thiếu thì không khởi động |
-| `RANK_MODEL` | `mock` | `mock` (chấm theo từ trùng), `tfidf` (cosine TF-IDF, IDF cố định) hoặc `embed` (vector e5, cần cài và tải trước, xem dưới) |
+| `RANK_MODEL` | `tfidf` | `tfidf` (cosine TF-IDF, IDF cố định), `mock` (chấm theo từ trùng, dùng cho test hợp đồng) hoặc `embed` (vector e5, cần cài và tải trước, xem dưới) |
 
 ### `RANK_MODEL=embed`
 
@@ -40,6 +40,7 @@ uv run --extra embed python -m scripts.download_embed
 - Lúc khởi động và lúc chạy test không tự tải. Đang nạp, chưa cài hoặc chưa tải thì `/health` trả `ready: false`, `/v1/rank` trả 503 và bên gọi dùng cách dự phòng.
 - `uv run` không kèm `--extra embed` có thể gỡ nhóm này ra; chạy lại `uv sync --extra embed`.
 - Vector được nhớ theo `contentHash` và ghi sau mỗi 16 mục, nên lượt đầu bị cắt giờ thì lượt sau làm tiếp phần còn lại.
+- RAM đỉnh đo trên MacBook M2 8 GB ngày 25/12/2026, chấm 2 lô x 200 học bổng: maximum resident set size 929 MiB, peak memory footprint 1,15 GiB.
 
 ## Bảng đo xếp hạng (`experiments/`)
 
@@ -55,6 +56,17 @@ uv run python experiments/report.py --top5 experiments/top5.json --labels experi
 ```
 
 Bước 1–3 khóa cấu hình và phải commit trước khi gán nhãn. Đổi cấu hình sau khi có nhãn thì phải bổ sung nhãn cho học bổng mới lọt top 5.
+
+### Kết quả đo
+
+| Phương án | precision@5 trung bình |
+|---|---|
+| `mock` | 0,56 |
+| `tfidf` | 0,62 |
+| `embed` | 0,62 |
+| Phương án 0 (luật của backend) | 0,66 |
+
+`embed` không hơn phương án 0 được 0,1 nên `tfidf` là mặc định, theo quy tắc ở mục 4.6. Nhãn do AI (Claude) gán trên 10 hồ sơ giả, chủ dự án chấp nhận dùng nguyên bản, chưa soát từng dòng; khoảng 19 trong 125 dòng là ngành gần chứ không trùng nên số đo còn nhiễu.
 
 ## Test
 
