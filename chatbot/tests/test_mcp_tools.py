@@ -41,7 +41,7 @@ class FakeStore:
     def __init__(self, *rows: dict) -> None:
         self.rows = rows
 
-    def open_rows(self, today: date) -> list[dict]:
+    def open_rows(self, today: date, columns: tuple[str, ...] = ()) -> list[dict]:
         return list(self.rows)
 
     def enabled_rows(self) -> list[dict]:

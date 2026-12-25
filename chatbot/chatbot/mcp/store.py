@@ -15,6 +15,8 @@ CARD_COLUMNS = (
 )  # fmt: skip
 PROSE_COLUMNS = ("summary", "eligibility", "requirements", "benefits")
 CARD_SELECT = f"SELECT id::text AS id, {', '.join(CARD_COLUMNS)}"
+# Chữ gửi đi chấm mức hợp ngành, cùng với tiêu đề
+RANK_COLUMNS = ("summary", "field_of_study")
 DETAIL_SELECT = f"{CARD_SELECT}, {', '.join(PROSE_COLUMNS)}"
 
 
@@ -26,9 +28,10 @@ class Store:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             return cursor.execute(query, params).fetchall()
 
-    def open_rows(self, today: date) -> list[dict]:
+    def open_rows(self, today: date, columns: tuple[str, ...] = ()) -> list[dict]:
         """Vài trăm dòng: đọc hết rồi lọc ở Python, vì trạng thái hạn (`facts_of`) không tính bằng SQL."""
-        return self._rows(f"{CARD_SELECT} FROM scholarships WHERE {OPEN_SQL}", [today])
+        select = ", ".join((CARD_SELECT, *columns))
+        return self._rows(f"{select} FROM scholarships WHERE {OPEN_SQL}", [today])
 
     def enabled_rows(self) -> list[dict]:
         """Mọi bản không bị tắt, kể cả đã quá hạn: hỏi đích danh thì vẫn xem được."""

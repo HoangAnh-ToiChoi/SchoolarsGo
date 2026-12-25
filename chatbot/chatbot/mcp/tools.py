@@ -1,4 +1,4 @@
-"""Các công cụ mà Claude nhìn thấy: tên, tham số, lời mô tả. Việc thật nằm ở search.py và detail.py."""
+"""Các công cụ mà Claude nhìn thấy: tên, tham số, lời mô tả. Mỗi công cụ có một file riêng làm việc thật."""
 
 from collections.abc import Callable
 from datetime import date
@@ -12,8 +12,22 @@ from pydantic import Field
 
 from chatbot.data.open_filter import vn_today
 from chatbot.mcp.detail import get_scholarship
-from chatbot.mcp.inputs import Day, Degree, Gpa, GpaScale, Ielts, InputError, Limit, Profile, Text, gpa4_of
+from chatbot.mcp.inputs import (
+    Certificates,
+    Day,
+    Degree,
+    Gpa,
+    GpaScale,
+    Ielts,
+    InputError,
+    Limit,
+    Profile,
+    Text,
+    gpa4_of,
+)
 from chatbot.mcp.places import read_place
+from chatbot.mcp.rank_client import RankClient
+from chatbot.mcp.recommend import recommend_scholarships
 from chatbot.mcp.result import success
 from chatbot.mcp.search import Filters, search_scholarships
 from chatbot.mcp.store import Store
@@ -31,6 +45,12 @@ GET_ABOUT = (
     "profile thì xét thêm điều kiện: pass là đạt, fail là thiếu, unknown là chưa rõ. Kết quả có candidates "
     "nghĩa là tên khớp nhiều học bổng: hỏi lại người dùng, đừng tự chọn."
 )
+RECOMMEND_ABOUT = (
+    "Gợi ý học bổng còn mở theo ngành muốn học, đã bỏ các bản mà người hỏi chắc chắn thiếu điều kiện. "
+    "score (0–1) là mức gần giữa ngành và nội dung học bổng, không phải khả năng trúng tuyển. rankedBy = "
+    "deadline nghĩa là chưa chấm được, danh sách chỉ xếp theo hạn nộp. checks có unknown thì nói là chưa rõ."
+)
+FIELD_ABOUT = 'Ngành muốn học, LUÔN dịch sang tiếng Anh, ví dụ "data science", "public health"'
 
 
 async def _in_thread(work: Callable[[], dict]) -> CallToolResult:
@@ -38,7 +58,9 @@ async def _in_thread(work: Callable[[], dict]) -> CallToolResult:
     return success(await anyio.to_thread.run_sync(work, abandon_on_cancel=True))
 
 
-def add_tools(server: MCPServer, store: Store, today: Callable[[], date] = vn_today) -> None:
+def add_tools(
+    server: MCPServer, store: Store, ranker: RankClient, today: Callable[[], date] = vn_today
+) -> None:
     @server.tool(description=SEARCH_ABOUT, annotations=READ_ONLY)
     async def searchScholarships(
         country: Annotated[Text | None, Field(description='Nước muốn học, ví dụ "Germany", "Anh"')] = None,
@@ -72,3 +94,26 @@ def add_tools(server: MCPServer, store: Store, today: Callable[[], date] = vn_to
             raise InputError("Đưa đúng một trong hai: id hoặc name.")
         columns = profile.to_columns() if profile else None
         return await _in_thread(partial(get_scholarship, store, id, name, columns, today()))
+
+    @server.tool(description=RECOMMEND_ABOUT, annotations=READ_ONLY)
+    async def recommendScholarships(
+        field: Annotated[Text, Field(description=FIELD_ABOUT)],
+        targetDegree: Annotated[Degree | None, Field(description="Bậc học muốn theo")] = None,
+        targetCountry: Annotated[
+            Text | None, Field(description="Nước muốn học, chỉ lấy đúng nước này")
+        ] = None,
+        gpa: Annotated[Gpa | None, Field(description="GPA của người hỏi, theo thang gpaScale")] = None,
+        gpaScale: GpaScale = 4,
+        certificates: Annotated[Certificates | None, Field(description="Chứng chỉ tiếng Anh đã có")] = None,
+        limit: Limit = 5,
+    ) -> CallToolResult:
+        if not field.strip():
+            raise InputError("field không được để trống.")
+        place = read_place(targetCountry) if targetCountry and targetCountry.strip() else None
+        profile = Profile(
+            gpa=gpa, gpaScale=gpaScale, certificates=certificates or [], targetDegree=targetDegree
+        )
+        found = await recommend_scholarships(
+            store, ranker, field.strip(), place, profile.to_columns(), limit, today()
+        )
+        return success(found)

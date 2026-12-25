@@ -16,6 +16,7 @@ from chatbot.factory import connector
 from chatbot.mcp.inputs import InputError, input_error_text
 from chatbot.mcp.limits import CALL_SECONDS, CONNECT_SECONDS, SQL_SECONDS, Busy, Gate
 from chatbot.mcp.log import log_call, log_failure
+from chatbot.mcp.rank_client import RankClient
 from chatbot.mcp.result import failure
 from chatbot.mcp.store import Store
 from chatbot.mcp.tools import add_tools
@@ -85,5 +86,5 @@ class ScholarsGoServer(MCPServer):
 def create_server(settings: McpSettings) -> ScholarsGoServer:
     connect = connector(settings, connect_timeout=CONNECT_SECONDS, options=SESSION_OPTIONS)
     server = ScholarsGoServer(Gate())
-    add_tools(server, Store(connect))
+    add_tools(server, Store(connect), RankClient(settings.rank_url, settings.rank_key))
     return server

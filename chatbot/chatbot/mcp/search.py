@@ -40,8 +40,8 @@ def degrees_of(record: dict) -> list[str]:
     return (record["degree"] or "").split(DEGREE_SEPARATOR) if record["degree"] else []
 
 
-def open_scholarships(store: Store, today: date) -> list[Scholarship]:
-    found = (read_scholarship(record, today) for record in store.open_rows(today))
+def open_scholarships(store: Store, today: date, columns: tuple[str, ...] = ()) -> list[Scholarship]:
+    found = (read_scholarship(record, today) for record in store.open_rows(today, columns))
     return [item for item in found if item and item.facts.state in OPEN_STATES]
 
 
@@ -69,6 +69,18 @@ def _check(item: Scholarship, filters: Filters, today: date) -> Found | None:
     return Found(item, match, unknown, bool(filters.degree and not degrees), day)
 
 
+def reading_notes(cards: list[dict]) -> list[str]:
+    """Cách đọc các giá trị dễ hiểu nhầm có trong những thẻ đang hiện."""
+    notes = []
+    if any(card["countryMatch"] == "region" for card in cards):
+        notes.append(
+            "countryMatch = region: nguồn chỉ ghi khu vực hoặc quốc tế, xem trang nguồn để biết học ở đâu."
+        )
+    if any(card["state"] == "unknown" for card in cards):
+        notes.append("state = unknown: chưa rõ hạn nộp, đừng nói là chắc chắn còn kịp.")
+    return notes
+
+
 def _notes(found: list[Found], shown: list[Found], filters: Filters) -> list[str]:
     if not found:
         return ["Không có học bổng còn mở nào khớp mọi điều kiện. Thử bỏ bớt một điều kiện."]
@@ -77,18 +89,12 @@ def _notes(found: list[Found], shown: list[Found], filters: Filters) -> list[str
         notes.append(f"Hiện {len(shown)} trên {len(found)} học bổng. Tăng limit (tối đa 10) hoặc lọc thêm.")
     if filters.place and not any(each.match == "exact" for each in found):
         notes.append("Không có học bổng còn mở nào ghi đúng nước được hỏi.")
-    if any(each.match == "region" for each in shown):
-        notes.append(
-            "countryMatch = region: nguồn chỉ ghi khu vực hoặc quốc tế, xem trang nguồn để biết học ở đâu."
-        )
     if any(each.unknown for each in shown):
         notes.append(
             "unknownCriteria: học bổng không ghi mức điểm tối thiểu đó, chưa kết luận được là đủ điểm."
         )
     if any(each.no_degree for each in shown):
         notes.append("Học bổng có degree = null không ghi bậc học, cần xem trang nguồn.")
-    if any(each.item.facts.state == "unknown" for each in shown):
-        notes.append("state = unknown: chưa rõ hạn nộp, đừng nói là chắc chắn còn kịp.")
     return notes
 
 
@@ -100,4 +106,8 @@ def search_scholarships(store: Store, filters: Filters, limit: int, today: date)
         {**to_card(each.item, today, each.match, filters.days), "unknownCriteria": each.unknown}
         for each in shown
     ]
-    return {"total": len(found), "items": items, "notes": _notes(found, shown, filters)}
+    return {
+        "total": len(found),
+        "items": items,
+        "notes": _notes(found, shown, filters) + reading_notes(items),
+    }

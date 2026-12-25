@@ -12,6 +12,7 @@ from chatbot.factory import connector
 from chatbot.mcp import server as server_module
 from chatbot.mcp.limits import Busy, Gate
 from chatbot.mcp.log import PrivateFormatter
+from chatbot.mcp.rank_client import RankClient
 from chatbot.mcp.server import ScholarsGoServer
 from chatbot.mcp.tools import add_tools
 
@@ -23,13 +24,13 @@ class BrokenStore:
     def __init__(self, error: Exception) -> None:
         self.error = error
 
-    def open_rows(self, today):
+    def open_rows(self, today, columns=()):
         raise self.error
 
 
 def make_server(store=None, gate: Gate | None = None) -> ScholarsGoServer:
     server = ScholarsGoServer(gate or Gate())
-    add_tools(server, store)
+    add_tools(server, store, RankClient("http://127.0.0.1:1", ""))
     return server
 
 

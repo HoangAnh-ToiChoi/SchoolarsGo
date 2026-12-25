@@ -2,6 +2,7 @@
 
 import re
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -80,6 +81,26 @@ class McpSettings(BaseSettings):
     database_url: str = Field(default="", validation_alias=AliasChoices("database_url", "MCP_DATABASE_URL"))
     # Role mcp_reader chỉ đọc được bản v2
     data_version: str = Field(default="v2", pattern=r"^[a-z][a-z0-9]{0,15}$")
+    rank_url: str = "http://127.0.0.1:8001"
+    # Trống thì recommendScholarships xếp theo hạn nộp
+    rank_key: str = ""
+
+    @field_validator("rank_url")
+    @classmethod
+    def _loopback_only(cls, value: str) -> str:
+        # Hồ sơ người dùng đi trong request này nên không được rời máy
+        parts = urlsplit(value.strip())
+        plain = f"{parts.scheme}://{parts.netloc}" == value.strip().rstrip("/") and "@" not in parts.netloc
+        if parts.scheme != "http" or parts.hostname not in ("127.0.0.1", "::1", "localhost") or not plain:
+            raise ValueError("chỉ nhận địa chỉ loopback")
+        return value.strip()
+
+    @field_validator("rank_key")
+    @classmethod
+    def _header_safe(cls, value: str) -> str:
+        if not value.isascii() or not value.isprintable():
+            raise ValueError("khóa đi trong header HTTP nên chỉ gồm ký tự ASCII in được")
+        return value.strip()
 
 
 def get_settings() -> Settings:

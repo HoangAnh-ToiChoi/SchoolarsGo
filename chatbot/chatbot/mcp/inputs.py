@@ -41,6 +41,9 @@ class Certificate(BaseModel):
     score: Annotated[float, Field(ge=0, le=1000, allow_inf_nan=False)]
 
 
+Certificates = Annotated[list[Certificate], Field(max_length=MAX_CERTIFICATES)]
+
+
 class Profile(BaseModel):
     """Chỉ điền điều người dùng đã nói. Thiếu mục nào thì mục đó là chưa rõ."""
 
@@ -48,7 +51,7 @@ class Profile(BaseModel):
 
     gpa: Gpa | None = None
     gpaScale: GpaScale = 4
-    certificates: Annotated[list[Certificate], Field(max_length=MAX_CERTIFICATES)] = []
+    certificates: Certificates = []
     targetDegree: Degree | None = None
 
     def to_columns(self) -> dict:

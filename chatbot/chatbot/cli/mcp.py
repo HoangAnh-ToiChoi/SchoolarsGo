@@ -6,7 +6,12 @@ from chatbot.config.settings import McpSettings
 from chatbot.mcp.log import setup_logging
 
 # Tên biến ứng với trường của McpSettings, để báo lỗi mà không in giá trị (có mật khẩu)
-ENV_NAMES = {"database_url": "MCP_DATABASE_URL", "data_version": "DATA_VERSION"}
+ENV_NAMES = {
+    "database_url": "MCP_DATABASE_URL",
+    "data_version": "DATA_VERSION",
+    "rank_url": "RANK_URL",
+    "rank_key": "RANK_KEY",
+}
 
 
 def load_settings() -> McpSettings:

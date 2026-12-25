@@ -60,14 +60,14 @@ def to_gpa4(value, scale=4) -> float | None:
     return float(to_fixed(gpa / top * 4, 2))
 
 
-def _certificate_key(name) -> str | None:
+def certificate_key(name) -> str | None:
     lowered = "" if name is None else str(name).lower()
     return CERTIFICATE_NAMES.get(re.sub(r"[^a-z]", "", lowered))
 
 
 def to_ielts(type, score) -> float | None:
     """Điểm chứng chỉ thành IELTS tương đương. Loại lạ, thiếu điểm hoặc điểm ngoài thang thì None."""
-    key, value = _certificate_key(type), _number_or_none(score)
+    key, value = certificate_key(type), _number_or_none(score)
     if key is None or value is None or value < 0:
         return None
     if key == IELTS:
@@ -149,7 +149,7 @@ def _english_scores(profile: dict) -> list[tuple[float, str]]:
             continue
         shown = _score_text(ielts)
         converted = f"{shown} (quy đổi từ {name} {js_text(score)})"
-        scores.append((ielts, shown if _certificate_key(name) == IELTS else converted))
+        scores.append((ielts, shown if certificate_key(name) == IELTS else converted))
 
     if (stated := _ielts_in_text(profile.get("english_level"))) is not None:
         scores.append((stated, _score_text(stated)))

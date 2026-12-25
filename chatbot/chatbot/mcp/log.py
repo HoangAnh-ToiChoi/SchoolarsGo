@@ -32,6 +32,10 @@ def log_call(tool: str, code: str, seconds: float) -> None:
     logger.info("tool=%s code=%s ms=%d", tool, code, seconds * 1000)
 
 
+def log_rank_failure(code: str) -> None:
+    logger.warning("rank code=%s, xếp theo hạn nộp", code)
+
+
 def log_failure(tool: str, error: BaseException) -> None:
     """Loại lỗi và chỗ xảy ra, đủ để tìm trong code. Không in lời của lỗi."""
     frames = traceback.extract_tb(error.__traceback__)
