@@ -22,7 +22,7 @@ const isProd = isProduction();
 
 // Mỗi route auth một bộ đếm riêng (R15): trước đây 4 route dùng chung một bộ theo IP, nên đăng nhập sai 5 lần
 // là cả IP (ký túc xá, quán cà phê dùng chung NAT) không đăng ký hay lấy lại mật khẩu được nữa.
-// Bộ đếm nằm trong RAM của tiến trình: đủ cho 1 instance Railway; chạy nhiều instance thì cần store dùng chung.
+// Bộ đếm nằm trong RAM của tiến trình: đủ cho 1 instance Render; chạy nhiều instance thì cần store dùng chung.
 
 // Chạy trước validate nên tự chuẩn hóa email giống auth.validation
 function ipAndEmailKey(req) {

@@ -69,8 +69,10 @@ async function deactivateExpiredJob() {
   try {
     const count = await ingestionService.deactivateExpired();
     console.log(`[Ingestion] Đã tắt ${count} học bổng quá hạn`);
+    return true;
   } catch (e) {
     console.error('[Ingestion] Lỗi khi tắt học bổng quá hạn:', e.message);
+    return false;
   }
 }
 
@@ -78,8 +80,10 @@ async function deleteOldSessionsJob() {
   try {
     const count = await sessionModel.deleteOld();
     console.log(`[Auth] Đã dọn ${count} phiên đăng nhập cũ`);
+    return true;
   } catch (e) {
     console.error('[Auth] Lỗi khi dọn phiên đăng nhập:', e.message);
+    return false;
   }
 }
 

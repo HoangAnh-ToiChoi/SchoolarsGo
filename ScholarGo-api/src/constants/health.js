@@ -1,6 +1,6 @@
 // Hằng số của health check (health.service)
 
-// Railway chờ /api/health tối đa 100 giây khi deploy; DB không trả lời trong 3 giây coi như hỏng
+// Render chờ /api/health tối đa 100 giây khi deploy; DB không trả lời trong 3 giây coi như hỏng
 const HEALTH_DB_TIMEOUT_MS = 3000;
 
 // Giữ kết quả kiểm DB trong 5 giây: gọi dồn /api/health không chạy thêm truy vấn

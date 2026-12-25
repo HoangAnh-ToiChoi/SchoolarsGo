@@ -6,8 +6,10 @@ async function runScholarshipViewCleanup() {
   try {
     const removed = await interactionService.removeOldViews();
     console.info(`[ViewCleanup] Đã xóa ${removed} lượt xem + lượt tìm cũ`);
+    return true;
   } catch (e) {
     console.error('[ViewCleanup] Lỗi khi xóa lượt xem cũ:', e.message);
+    return false;
   }
 }
 

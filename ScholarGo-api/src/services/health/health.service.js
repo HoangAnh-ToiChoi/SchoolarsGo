@@ -17,7 +17,7 @@ class HealthService {
     return this.#pending;
   }
 
-  // Trước đây luôn trả ok kể cả khi mất DB (R34): Railway coi bản deploy hỏng là khỏe.
+  // Trước đây luôn trả ok kể cả khi mất DB (R34): Render coi bản deploy hỏng là khỏe.
   // DB lỗi là kết quả cần báo (503), không phải lỗi của request, nên bắt lại ở đây
   async #probe() {
     let result;

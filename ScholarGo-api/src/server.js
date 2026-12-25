@@ -18,20 +18,21 @@ if (getSentryDsn()) {
 // Nạp app SAU Sentry.init: import tĩnh của ESM chạy trước code nên Sentry sẽ không kịp theo dõi express, http, pg
 const { default: app } = await import('./app.js');
 const { startJobs } = await import('./jobs/index.js');
+const { isInAppCronEnabled } = await import('./configs/jobTrigger.config.js');
 const { pool } = await import('./configs/database.config.js');
 const { SHUTDOWN_TIMEOUT_MS } = await import('./constants/health.js');
 
 const PORT = getPort();
 
 const server = app.listen(PORT, function onServerStarted() {
-  startJobs();
+  if (isInAppCronEnabled()) startJobs();
 });
 
 process.on('SIGTERM', shutdownServer);
 process.on('SIGINT', shutdownServer);
 
 // Ngừng nhận request mới, chờ request đang chạy xong rồi đóng pool DB. Kết nối keep-alive đang rảnh
-// giữ server.close() chờ mãi nên đóng ngay; quá SHUTDOWN_TIMEOUT_MS thì thoát hẳn để Railway không phải kill
+// giữ server.close() chờ mãi nên đóng ngay; quá SHUTDOWN_TIMEOUT_MS thì thoát hẳn để Render không phải kill
 function shutdownServer() {
   const forceExit = setTimeout(function onShutdownTimeout() {
     console.error('Shutdown quá hạn, thoát ngay');

@@ -56,7 +56,7 @@ async function sendResetEmail(email, resetLink) {
   });
   if (sent) return;
 
-  // Link chứa token đặt lại mật khẩu: production ghi log là lộ cho ai đọc được log (Railway, Sentry). Chỉ in khi dev
+  // Link chứa token đặt lại mật khẩu: production ghi log là lộ cho ai đọc được log (Render, Sentry). Chỉ in khi dev
   if (isProduction()) console.warn('[Mailer] Mail chưa cấu hình, không gửi được email đặt lại mật khẩu');
   else console.info(`[Mailer] Mail chưa cấu hình. Reset link cho ${email}: ${resetLink}`);
 }

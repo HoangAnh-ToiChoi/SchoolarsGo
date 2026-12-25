@@ -1,4 +1,4 @@
-// Đặc tả /api/health: Railway dùng để quyết định bản deploy khỏe hay không, nên phải kiểm cả DB (R34).
+// Đặc tả /api/health: Render dùng để quyết định bản deploy khỏe hay không, nên phải kiểm cả DB (R34).
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 

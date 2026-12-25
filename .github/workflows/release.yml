@@ -1,10 +1,10 @@
 name: Release
 
 # Quy trình (docs/release.md): PR dev → main, CI xanh, merge, gắn tag vX.Y.Z trên main rồi push tag.
-# Vercel (FE) và Railway (BE) tự deploy từ main; workflow này chỉ KIỂM bản đã deploy rồi tạo GitHub Release.
+# Vercel (FE) và Render (BE) tự deploy từ main; workflow này chỉ KIỂM bản đã deploy rồi tạo GitHub Release.
 # Cần 2 repo variable (Settings → Secrets and variables → Actions → Variables):
 #   SMOKE_FRONTEND_URL  ví dụ https://<app>.vercel.app   (không có / ở cuối)
-#   SMOKE_BACKEND_URL   ví dụ https://<api>.up.railway.app
+#   SMOKE_BACKEND_URL   ví dụ https://<api>.onrender.com
 on:
   push:
     tags: ['v*.*.*']
@@ -42,7 +42,7 @@ jobs:
           [ -n "$FRONTEND_URL" ] && [ -n "$BACKEND_URL" ] \
             || { echo "::error::Thiếu repo variable SMOKE_FRONTEND_URL hoặc SMOKE_BACKEND_URL"; exit 1; }
 
-      # Railway cần vài phút để build + deploy sau khi main đổi: thử lại tối đa ~10 phút.
+      # Render cần vài phút để build + deploy sau khi main đổi: thử lại tối đa ~10 phút.
       # Giới hạn đã biết: /api/health chưa trả phiên bản, nên bước này xác nhận "đang chạy và nối được DB",
       # chưa xác nhận đúng commit của tag.
       - name: Backend /api/health trả db = ok

@@ -22,7 +22,7 @@ ScholarGo-api/src/
   server.js app.js     mở cổng + bật cron · middleware chung (helmet, cors, cookie, rate limit) + gắn routes
   routes/ controllers/ services/ models/   thư mục con theo tính năng (routes/ để phẳng); routes/index.js tự nạp *.routes.js (saved.routes.js → /saved)
   middlewares/         auth (auth, optionalAuth), validate, upload, rateLimiter
-  jobs/                tự nạp hàm start*: thông báo ở notificationJobs.js (nhắc hạn kiểm tra 2:00 và gửi mail 8:00 mỗi ngày, báo học bổng mới CN 8:00, mời quay lại 8:00 mỗi ngày, gửi hàng đợi mail mỗi phút), kéo học bổng CN 2:00, tắt học bổng quá hạn 3:00 (kéo tăng dần mỗi 2 giờ: .github/workflows/ingest.yml)
+  jobs/                tự nạp hàm start*: thông báo ở notificationJobs.js (nhắc hạn kiểm tra 2:00 và gửi mail 8:00 mỗi ngày, báo học bổng mới CN 8:00, mời quay lại 8:00 mỗi ngày, gửi hàng đợi mail mỗi phút), kéo học bổng CN 2:00, tắt học bổng quá hạn 3:00 (kéo tăng dần mỗi 2 giờ: .github/workflows/ingest.yml). Production đặt IN_APP_CRON=false: .github/workflows/cron.yml gọi cronTasks.js thay lịch trong server
   ingestion/           module kéo học bổng, tự chứa (đọc index.js trước)
   channels/            vé Realtime riêng tư, tự chứa (index.js · services/ models/ constants/ riêng); BE chính chỉ gọi qua index.js, khối này không gọi ngược service BE chính
   configs/ validations/ utils/   CORS, DB, JWT, mail, Supabase · schema zod theo nghiệp vụ · hash, hàm thuần dùng chung
@@ -58,7 +58,7 @@ Có sẵn, gọi lại thay vì chép:
 ### 4.4 ESM + Express 5
 
 - `"type": "module"`: `import` / `export` có đuôi `.js`, không `require`. Nhiều hàm xuất `export { a, b }`.
-- **Import nội bộ dùng `~/` (= `ScholarGo-api/src/`), không `../`**; cùng thư mục thì `./`. `register.js` (một file: tự đăng ký làm hook) dạy Node hiểu `~/`, nên mọi lệnh chạy `src/` phải có `--import ./register.js` (script `dev`, `start`, `test:*`, `ingest`, `railway.json` đã có).
+- **Import nội bộ dùng `~/` (= `ScholarGo-api/src/`), không `../`**; cùng thư mục thì `./`. `register.js` (một file: tự đăng ký làm hook) dạy Node hiểu `~/`, nên mọi lệnh chạy `src/` phải có `--import ./register.js` (script `dev`, `start`, `test:*`, `ingest`, `render.yaml` đã có).
 - `__dirname` = `path.dirname(fileURLToPath(import.meta.url))`. Cần đặt biến môi trường trước khi nạp module → `await import()`.
 - Express 5: `req.query` chỉ đọc (`validate` đã xử lý), `req.body` luôn là object.
 

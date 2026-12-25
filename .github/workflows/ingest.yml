@@ -1,18 +1,19 @@
 name: Ingest scholarships
 
-# Kéo học bổng ngoài server Railway (server ngủ thì cron trong Node không chạy).
-# Mỗi 2 giờ: chỉ bài mới / vừa sửa (--incremental). Lượt đầy đủ vẫn chạy trên server Chủ nhật 2:00 (GMT+7).
+# Kéo học bổng ngoài server Render (server ngủ thì cron trong Node không chạy).
+# Mỗi 2 giờ: chỉ bài mới / vừa sửa (--incremental). Chủ nhật 2:00 (GMT+7): lượt đầy đủ.
 # Chỉ kéo, không báo ai: học bổng mới chờ server báo sáng Chủ nhật 8:00.
 # GitHub chỉ chạy lịch của workflow trên nhánh mặc định (main) và có thể trễ vài phút khi đông.
 #
-# Cần khai báo ở Settings → Secrets and variables → Actions (cùng giá trị với backend trên Railway):
+# Cần khai báo ở Settings → Secrets and variables → Actions (cùng giá trị với backend trên Render):
 #   Secrets:   PG_HOST, PG_PORT, PG_USER, PG_PASSWORD, PG_DATABASE, GEMINI_API_KEY (tùy chọn)
 #   Variables: PG_SSL, GEMINI_MODEL, INGESTION_USE_AI (tùy chọn)
 # Chưa khai báo PG_HOST thì workflow bỏ qua bước kéo, không báo lỗi.
 
 on:
   schedule:
-    - cron: '15 */2 * * *' # phút 15 của mỗi giờ chẵn (UTC); không trùng lượt đầy đủ 19:00 UTC thứ Bảy
+    - cron: '15 */2 * * *' # phút 15 của mỗi giờ chẵn (UTC)
+    - cron: '0 19 * * 6' # 2:00 Chủ nhật giờ VN: lượt đầy đủ, xong trước giờ báo học bổng mới 8:05 (cron.yml)
   workflow_dispatch:
     inputs:
       mode:
@@ -31,7 +32,7 @@ permissions:
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: ScholarGo-api
@@ -45,7 +46,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       INGESTION_USE_AI: ${{ vars.INGESTION_USE_AI }}
-      MODE: ${{ inputs.mode || 'incremental' }} # lịch chạy không có inputs → incremental
+      MODE: ${{ inputs.mode || (github.event.schedule == '0 19 * * 6' && 'full') || 'incremental' }}
     steps:
       - name: Chưa cấu hình DB
         if: ${{ env.PG_HOST == '' }}
