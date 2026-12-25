@@ -9,7 +9,7 @@ import time
 
 import httpx
 
-from chatbot.config.settings import McpSettings
+from chatbot.cli.mcp import load_settings
 from chatbot.data.open_filter import vn_today
 from chatbot.factory import connector
 from chatbot.mcp.rank_client import to_rank_item
@@ -42,7 +42,7 @@ def warm(client: httpx.Client, key: str, items: list[dict]) -> None:
 
 
 def main() -> None:
-    settings = McpSettings()
+    settings = load_settings()
     records = Store(connector(settings, options=SESSION_OPTIONS)).open_rows(vn_today(), RANK_COLUMNS)
     items = [to_rank_item(record, degrees_of(record)) for record in records]
     with httpx.Client(base_url=settings.rank_url, trust_env=False, timeout=BATCH_SECONDS) as client:

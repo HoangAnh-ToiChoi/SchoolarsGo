@@ -9,7 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from chatbot.config.settings import McpSettings
+from chatbot.cli.mcp import load_settings
 from chatbot.data.open_filter import vn_today
 from chatbot.factory import connector
 from chatbot.mcp.inputs import Profile
@@ -34,7 +34,7 @@ def rule_row(record: dict) -> dict:
 
 
 def main() -> None:
-    today, store = vn_today(), Store(connector(McpSettings(), options=SESSION_OPTIONS))
+    today, store = vn_today(), Store(connector(load_settings(), options=SESSION_OPTIONS))
     records = {record["id"]: record for record in store.open_rows(today, RULE_COLUMNS)}
     profiles, items, cards = {}, {}, {}
     for asked in json.loads((AI / "experiments" / "profiles.json").read_text(encoding="utf-8")):
