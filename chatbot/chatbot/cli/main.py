@@ -16,6 +16,7 @@ from chatbot.cli import (
     index,
     labeling,
     llm,
+    mcp,
     merge_data,
     migrate,
     prepare,
@@ -56,6 +57,7 @@ COMMANDS = (
     labeling,
     review,
     programs,
+    mcp,
 )
 
 

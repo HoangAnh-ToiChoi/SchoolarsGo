@@ -1,0 +1,103 @@
+"""Công cụ searchScholarships: lọc học bổng còn mở theo nước, bậc, điểm và khoảng hạn nộp."""
+
+from datetime import date
+from typing import NamedTuple
+
+from chatbot.mcp.cards import Days, Scholarship, coming_days, read_scholarship, to_card
+from chatbot.mcp.eligibility import ANY_DEGREE, positive_or_none
+from chatbot.mcp.places import CountryMatch, Place
+from chatbot.mcp.store import Store
+from chatbot.schemas.data import DEGREE_SEPARATOR
+
+# facts_of còn biết những bản mà luật SQL coi là mở nhưng kỳ gần nhất đã đóng
+OPEN_STATES = ("open", "unknown")
+
+
+class Filters(NamedTuple):
+    """`gpa4`, `ielts` là điểm của người hỏi. `days`: hai đầu khoảng hạn nộp, đều tính."""
+
+    place: Place | None = None
+    degree: str | None = None
+    gpa4: float | None = None
+    ielts: float | None = None
+    days: Days | None = None
+
+
+class Found(NamedTuple):
+    item: Scholarship
+    match: CountryMatch | None
+    # Điểm được hỏi mà học bổng không ghi mức tối thiểu
+    unknown: list[str]
+    no_degree: bool
+    day: date | None
+
+    def rank(self) -> tuple:
+        vague = len(self.unknown) + self.no_degree
+        return (self.match == "region", vague, self.day or date.max, self.item.record["id"])
+
+
+def degrees_of(record: dict) -> list[str]:
+    return (record["degree"] or "").split(DEGREE_SEPARATOR) if record["degree"] else []
+
+
+def open_scholarships(store: Store, today: date) -> list[Scholarship]:
+    found = (read_scholarship(record, today) for record in store.open_rows(today))
+    return [item for item in found if item and item.facts.state in OPEN_STATES]
+
+
+def _check(item: Scholarship, filters: Filters, today: date) -> Found | None:
+    """None khi có một điều kiện chắc chắn không khớp."""
+    match = filters.place.match(item.record["country"]) if filters.place else None
+    if filters.place and not match:
+        return None
+
+    degrees = degrees_of(item.record)
+    if filters.degree and degrees and not {filters.degree, ANY_DEGREE} & set(degrees):
+        return None
+
+    unknown = []
+    for name, have in (("gpa", filters.gpa4), ("ielts", filters.ielts)):
+        need = positive_or_none(item.record[f"min_{name}"])
+        if have is not None and need is None:
+            unknown.append(name)
+        elif have is not None and need > have:
+            return None
+
+    day = next(iter(coming_days(item, today, filters.days)), None)
+    if filters.days and not day:
+        return None
+    return Found(item, match, unknown, bool(filters.degree and not degrees), day)
+
+
+def _notes(found: list[Found], shown: list[Found], filters: Filters) -> list[str]:
+    if not found:
+        return ["Không có học bổng còn mở nào khớp mọi điều kiện. Thử bỏ bớt một điều kiện."]
+    notes = []
+    if len(found) > len(shown):
+        notes.append(f"Hiện {len(shown)} trên {len(found)} học bổng. Tăng limit (tối đa 10) hoặc lọc thêm.")
+    if filters.place and not any(each.match == "exact" for each in found):
+        notes.append("Không có học bổng còn mở nào ghi đúng nước được hỏi.")
+    if any(each.match == "region" for each in shown):
+        notes.append(
+            "countryMatch = region: nguồn chỉ ghi khu vực hoặc quốc tế, xem trang nguồn để biết học ở đâu."
+        )
+    if any(each.unknown for each in shown):
+        notes.append(
+            "unknownCriteria: học bổng không ghi mức điểm tối thiểu đó, chưa kết luận được là đủ điểm."
+        )
+    if any(each.no_degree for each in shown):
+        notes.append("Học bổng có degree = null không ghi bậc học, cần xem trang nguồn.")
+    if any(each.item.facts.state == "unknown" for each in shown):
+        notes.append("state = unknown: chưa rõ hạn nộp, đừng nói là chắc chắn còn kịp.")
+    return notes
+
+
+def search_scholarships(store: Store, filters: Filters, limit: int, today: date) -> dict:
+    checked = (_check(item, filters, today) for item in open_scholarships(store, today))
+    found = sorted((each for each in checked if each), key=Found.rank)
+    shown = found[:limit]
+    items = [
+        {**to_card(each.item, today, each.match, filters.days), "unknownCriteria": each.unknown}
+        for each in shown
+    ]
+    return {"total": len(found), "items": items, "notes": _notes(found, shown, filters)}
