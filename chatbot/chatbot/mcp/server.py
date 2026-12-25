@@ -7,7 +7,7 @@ import psycopg
 from mcp import MCPError
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
-from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult
 from pydantic import ValidationError
 
@@ -35,7 +35,8 @@ def _explain(tool: str, error: Exception) -> tuple[str, str]:
     """Mã ghi log và lời báo cho người gọi. Không bao giờ dùng lời gốc của lỗi lạ."""
     # SDK gói lỗi của công cụ trong ToolError, nguyên nhân thật ở __cause__
     cause = error.__cause__ if isinstance(error, ToolError) and error.__cause__ else error
-    if isinstance(cause, ValidationError):
+    # Tham số sai thì SDK ném ToolError. UnexpectedToolError là lỗi bên trong công cụ, như dữ liệu sai kiểu
+    if isinstance(cause, ValidationError) and not isinstance(error, UnexpectedToolError):
         return "invalidInput", input_error_text(cause)
     if isinstance(cause, InputError):
         return "invalidInput", str(cause)

@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from chatbot.data.key_info import MAX_PROVIDER_CHARS
 from chatbot.data.open_filter import VN_TZ
+from chatbot.mcp.log import log_bad_row
 from chatbot.mcp.milestones import passed_for, passed_text, scope_warning
 from chatbot.mcp.places import CountryMatch
 from chatbot.mcp.web_text import label
@@ -46,11 +47,25 @@ def _is_web_link(url: str) -> bool:
         return False
 
 
+def _facts(record: dict, today: date) -> ScholarshipFacts | None:
+    """None khi mốc hạn trong dữ liệu sai kiểu: bỏ một học bổng còn hơn hỏng cả danh sách."""
+    try:
+        facts = facts_of(record, today)
+        for entry in facts.deadlines:
+            # facts_of không đọc ngày của hạn nộp vào trường, tới lúc dựng thẻ mới vỡ
+            date.fromisoformat(entry.date or today.isoformat())
+    except (ValueError, TypeError) as error:
+        log_bad_row(record["id"], error)
+        return None
+    return facts
+
+
 def read_scholarship(record: dict, today: date) -> Scholarship | None:
-    """None khi không có link nguồn nào hợp lệ: người dùng không có chỗ kiểm lại thì không đưa ra."""
+    """None khi không có link nguồn nào hợp lệ (người dùng không có chỗ kiểm lại) hoặc mốc hạn bị hỏng."""
     links = ((record[column] or "").strip() for column in LINK_COLUMNS)
     url = next((link for link in links if _is_web_link(link)), None)
-    return Scholarship(record, url, facts_of(record, today)) if url else None
+    facts = _facts(record, today) if url else None
+    return Scholarship(record, url, facts) if facts else None
 
 
 def coming_days(item: Scholarship, today: date, within: Days | None = None) -> list[date]:
