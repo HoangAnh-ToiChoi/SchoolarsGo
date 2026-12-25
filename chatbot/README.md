@@ -157,6 +157,8 @@ cd ai && RANK_MODEL=tfidf RANK_KEY="$(sed -n 's/^RANK_KEY=//p' ../chatbot/.env.m
   uv run uvicorn app.main:create_app_from_env --factory --host 127.0.0.1 --port 8001
 ```
 
+Chạy `ai/` với `RANK_MODEL=embed` (cài và tải model trước, xem `ai/README.md`) thì sau mỗi lần bật `ai/`, chạy thêm `uv run --env-file .env.mcp python -m scripts.warm_rank` trong `chatbot/`. Lượt mã hóa đầu gần bằng trần 5 giây; bỏ bước này thì câu hỏi đầu có thể chỉ được xếp theo hạn nộp, hỏi lại là có điểm.
+
 - Claude tự bật và tắt server theo phiên. Gỡ: `claude mcp remove scholarsgo`, hoặc xóa khối trên.
 - Dữ liệu người dùng đưa vào công cụ (GPA, chứng chỉ, nước) đi qua Claude, rồi tới `ai/` trên máy này (`RANK_URL` chỉ nhận loopback). Server không lưu; log ở stderr chỉ có tên công cụ, mã kết quả, thời gian.
 - Luật xét điều kiện (`chatbot/mcp/eligibility.py`) chép từ backend. Backend đổi luật thì `test_ac_eligibility.py` đỏ: sinh lại file chuẩn bằng lệnh ở đầu `scripts/eligibilityGolden.mjs` rồi sửa bản Python.

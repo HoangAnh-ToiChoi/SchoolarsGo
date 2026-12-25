@@ -26,7 +26,7 @@ NEAR_SCORE = 0.47
 
 
 class EmbedRanker(Ranker):
-    """Cosine giữa vector e5 của hồ sơ và của học bổng, hiểu được nghĩa giữa tiếng Việt và tiếng Anh."""
+    """Cosine giữa vector e5 của hồ sơ và của học bổng: gần nghĩa vẫn khớp dù không trùng từ."""
 
     name = f"embed-e5small-{LOW:.2f}-{HIGH:.2f}"
 

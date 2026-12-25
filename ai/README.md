@@ -30,7 +30,7 @@ uvicorn app.main:create_app_from_env --factory --port 8001 --limit-concurrency 2
 
 ### `RANK_MODEL=embed`
 
-Model `intfloat/multilingual-e5-small` chạy bằng ONNX, ghim revision trong `app/rankers/embed_model.py`. Hiểu được nghĩa giữa tiếng Việt và tiếng Anh. Cài và tải một lần (khoảng 490 MB, vào bộ nhớ đệm của Hugging Face):
+Model `intfloat/multilingual-e5-small` chạy bằng ONNX, ghim revision trong `app/rankers/embed_model.py`. Ngành viết bằng tiếng Việt thì model nghiêng về tiêu đề tiếng Việt, kể cả khi khác ngành; nên gửi tên ngành tiếng Anh. Cài và tải một lần (khoảng 490 MB, vào bộ nhớ đệm của Hugging Face):
 
 ```bash
 uv sync --extra embed
