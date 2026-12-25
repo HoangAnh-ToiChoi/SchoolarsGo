@@ -1,0 +1,451 @@
+{
+  "capturedOn": "2026-12-25",
+  "commit": "c5ffd1f26f774d54b84a6e86dbeaf02b83ece1ed",
+  "environment": "Laptop M2 8 GB, Express + frontend + Supabase chạy trên máy, tài khoản thử; Google Chrome qua Playwright, rộng 1280, deviceScaleFactor 2",
+  "turns": [
+    {
+      "name": "danhSach",
+      "question": "Có những học bổng thạc sĩ nào ở Đức còn hạn nộp?",
+      "askedAt": "2026-12-25T01:32:25.480Z",
+      "http": 200,
+      "events": {
+        "mode": 1,
+        "step": 3,
+        "token": 79,
+        "sources": 1,
+        "metrics": 1,
+        "done": 1
+      },
+      "mode": [
+        "ai"
+      ],
+      "error": [],
+      "panel": {
+        "summary": "Số đo lượt này · 2,1 s · 3 thẻ tài liệu · 1.784 token",
+        "groups": [
+          {
+            "title": "Lượt này",
+            "rows": [
+              [
+                "Chế độ",
+                "Trợ lý AI (RAG)"
+              ],
+              [
+                "Phân loại câu hỏi",
+                "Hỏi danh sách (tra cứu SQL)"
+              ],
+              [
+                "Câu trả lời do",
+                "code soạn từ dữ liệu tra cứu, không gọi model"
+              ],
+              [
+                "Model LLM chatbot đang dùng",
+                "openai/gpt-oss-20b"
+              ],
+              [
+                "Xếp hạng lại",
+                "tắt, giữ thứ tự truy xuất"
+              ],
+              [
+                "Bản dữ liệu",
+                "v2"
+              ]
+            ],
+            "note": null
+          },
+          {
+            "title": "Thời gian trình duyệt đo",
+            "rows": [
+              [
+                "Cả lượt, từ lúc gửi tới khi xong",
+                "2,14 s"
+              ],
+              [
+                "Tới chữ đầu tiên",
+                "2,02 s"
+              ]
+            ],
+            "note": null
+          },
+          {
+            "title": "Máy chủ web (Express) đo",
+            "rows": [
+              [
+                "Từ lúc nhận câu hỏi tới khi đủ câu trả lời (chưa tính bước lưu sau đó)",
+                "2,06 s"
+              ],
+              [
+                "Thẻ tài liệu gửi kèm câu trả lời",
+                "3"
+              ]
+            ],
+            "note": null
+          },
+          {
+            "title": "Thời gian chatbot đo",
+            "rows": [
+              [
+                "Cả lượt, gồm chờ hàng đợi",
+                "1,77 s"
+              ],
+              [
+                "Tới chữ đầu tiên, gồm chờ hàng đợi",
+                "1,77 s"
+              ],
+              [
+                "Chờ trong hàng đợi",
+                "99 ms"
+              ],
+              [
+                "Hiểu câu hỏi",
+                "1,17 s"
+              ],
+              [
+                "Tra cứu SQL",
+                "494 ms"
+              ],
+              [
+                "Tìm tài liệu",
+                "không chạy"
+              ],
+              [
+                "Cắt bớt tài liệu (không xếp hạng lại)",
+                "không chạy"
+              ],
+              [
+                "Viết câu trả lời (code soạn, không gọi model)",
+                "3,1 ms"
+              ]
+            ],
+            "note": null
+          },
+          {
+            "title": "Số tài liệu chatbot đếm",
+            "rows": [
+              [
+                "Tra cứu SQL trả về",
+                "3"
+              ],
+              [
+                "Tìm tài liệu trả về",
+                "không chạy"
+              ],
+              [
+                "Giữ lại sau khi cắt bớt (không xếp hạng lại)",
+                "không chạy"
+              ],
+              [
+                "Đưa vào bước viết câu trả lời",
+                "3"
+              ]
+            ],
+            "note": null
+          },
+          {
+            "title": "Token do API của model báo, cộng mọi lần gọi trong lượt",
+            "rows": [
+              [
+                "Token vào",
+                "1.200"
+              ],
+              [
+                "Token ra",
+                "584"
+              ],
+              [
+                "Chi phí ước tính",
+                "khoảng 0,000414 USD (bảng giá ngày 22/12/2026)"
+              ]
+            ],
+            "note": "Ghi chú: lượt này model không viết câu trả lời, token (nếu có) là của lần gọi model ở bước hiểu câu hỏi."
+          }
+        ]
+      },
+      "ramBefore": {
+        "swap": "total = 6144.00M  used = 5449.69M  free = 694.31M  (encrypted)",
+        "memoryFree": "System-wide memory free percentage: 26%"
+      },
+      "ramAfter": {
+        "swap": "total = 6144.00M  used = 5780.75M  free = 363.25M  (encrypted)",
+        "memoryFree": "System-wide memory free percentage: 48%"
+      },
+      "metricsEvent": {
+        "mode": "ai",
+        "reason": null,
+        "serverMs": 2056,
+        "basicMs": null,
+        "sources": 3,
+        "chatbot": {
+          "latencyMs": {
+            "queue": 98.9,
+            "understand": 1171.4,
+            "sql": 493.6,
+            "generate": 3.1,
+            "firstToken": 1769.6,
+            "total": 1771.6
+          },
+          "tokensIn": 1200,
+          "tokensOut": 584,
+          "costUsd": 0.00041424,
+          "priceDate": "2026-12-22",
+          "found": {
+            "sql": 3,
+            "context": 3
+          },
+          "answerBy": "code",
+          "model": "openai/gpt-oss-20b",
+          "rerank": "none",
+          "dataVersion": "v2"
+        }
+      },
+      "turnMetricsRow": {
+        "id": 50,
+        "variant": "noRerank",
+        "intent": "sql",
+        "latency_ms": {
+          "sql": 493.6,
+          "total": 1772.0,
+          "generate": 3.1,
+          "firstToken": 1769.6,
+          "understand": 1171.4
+        },
+        "tokens_in": 1200,
+        "tokens_out": 584,
+        "tool_calls": 1,
+        "model": "openai/gpt-oss-20b",
+        "created_at": "2026-12-25T01:32:27.499811+00:00",
+        "error_code": null,
+        "rate_limited": 0,
+        "outcome": "answered",
+        "cost_usd": 0.00041424,
+        "wrong_days": 0
+      },
+      "attempts": 1
+    },
+    {
+      "name": "traTaiLieu",
+      "question": "Cần chuẩn bị những gì khi xin học bổng du học?",
+      "askedAt": "2026-12-25T01:32:31.844Z",
+      "http": 200,
+      "events": {
+        "mode": 1,
+        "step": 4,
+        "token": 431,
+        "sources": 1,
+        "metrics": 1,
+        "done": 1
+      },
+      "mode": [
+        "ai"
+      ],
+      "error": [],
+      "panel": {
+        "summary": "Số đo lượt này · 4,9 s · 5 thẻ tài liệu · 10.911 token",
+        "groups": [
+          {
+            "title": "Lượt này",
+            "rows": [
+              [
+                "Chế độ",
+                "Trợ lý AI (RAG)"
+              ],
+              [
+                "Phân loại câu hỏi",
+                "Hỏi cần tra tài liệu (RAG)"
+              ],
+              [
+                "Câu trả lời do",
+                "model LLM viết"
+              ],
+              [
+                "Model LLM chatbot đang dùng",
+                "openai/gpt-oss-20b"
+              ],
+              [
+                "Xếp hạng lại",
+                "tắt, giữ thứ tự truy xuất"
+              ],
+              [
+                "Bản dữ liệu",
+                "v2"
+              ]
+            ],
+            "note": null
+          },
+          {
+            "title": "Thời gian trình duyệt đo",
+            "rows": [
+              [
+                "Cả lượt, từ lúc gửi tới khi xong",
+                "4,86 s"
+              ],
+              [
+                "Tới chữ đầu tiên",
+                "4,10 s"
+              ]
+            ],
+            "note": null
+          },
+          {
+            "title": "Máy chủ web (Express) đo",
+            "rows": [
+              [
+                "Từ lúc nhận câu hỏi tới khi đủ câu trả lời (chưa tính bước lưu sau đó)",
+                "4,82 s"
+              ],
+              [
+                "Thẻ tài liệu gửi kèm câu trả lời",
+                "5"
+              ]
+            ],
+            "note": null
+          },
+          {
+            "title": "Thời gian chatbot đo",
+            "rows": [
+              [
+                "Cả lượt, gồm chờ hàng đợi",
+                "4,74 s"
+              ],
+              [
+                "Tới chữ đầu tiên, gồm chờ hàng đợi",
+                "4,02 s"
+              ],
+              [
+                "Chờ trong hàng đợi",
+                "6,3 ms"
+              ],
+              [
+                "Hiểu câu hỏi",
+                "1,15 s"
+              ],
+              [
+                "Tra cứu SQL",
+                "50 ms"
+              ],
+              [
+                "Tìm tài liệu",
+                "1,48 s"
+              ],
+              [
+                "Cắt bớt tài liệu (không xếp hạng lại)",
+                "0 ms"
+              ],
+              [
+                "Viết câu trả lời (model LLM)",
+                "2,09 s"
+              ]
+            ],
+            "note": "Ghi chú: tra cứu SQL và tìm tài liệu chạy song song, nên cộng các bước lại không ra đúng thời gian cả lượt."
+          },
+          {
+            "title": "Số tài liệu chatbot đếm",
+            "rows": [
+              [
+                "Tra cứu SQL trả về",
+                "0"
+              ],
+              [
+                "Tìm tài liệu trả về",
+                "20"
+              ],
+              [
+                "Giữ lại sau khi cắt bớt (không xếp hạng lại)",
+                "5"
+              ],
+              [
+                "Đưa vào bước viết câu trả lời",
+                "7"
+              ]
+            ],
+            "note": null
+          },
+          {
+            "title": "Token do API của model báo, cộng mọi lần gọi trong lượt",
+            "rows": [
+              [
+                "Token vào",
+                "7.065"
+              ],
+              [
+                "Token ra",
+                "3.846"
+              ],
+              [
+                "Chi phí ước tính",
+                "khoảng 0,00259 USD (bảng giá ngày 22/12/2026)"
+              ]
+            ],
+            "note": null
+          }
+        ]
+      },
+      "ramBefore": {
+        "swap": "total = 7168.00M  used = 5967.50M  free = 1200.50M  (encrypted)",
+        "memoryFree": "System-wide memory free percentage: 34%"
+      },
+      "ramAfter": {
+        "swap": "total = 7168.00M  used = 5807.50M  free = 1360.50M  (encrypted)",
+        "memoryFree": "System-wide memory free percentage: 32%"
+      },
+      "metricsEvent": {
+        "mode": "ai",
+        "reason": null,
+        "serverMs": 4823,
+        "basicMs": null,
+        "sources": 5,
+        "chatbot": {
+          "latencyMs": {
+            "queue": 6.3,
+            "understand": 1146.2,
+            "sql": 50.4,
+            "rag": 1478.5,
+            "rerank": 0,
+            "generate": 2091.1,
+            "firstToken": 4019.4,
+            "total": 4743.7
+          },
+          "tokensIn": 7065,
+          "tokensOut": 3846,
+          "costUsd": 0.0025856100000000003,
+          "priceDate": "2026-12-22",
+          "found": {
+            "sql": 0,
+            "rag": 20,
+            "rerank": 5,
+            "context": 7
+          },
+          "answerBy": "llm",
+          "model": "openai/gpt-oss-20b",
+          "rerank": "none",
+          "dataVersion": "v2"
+        }
+      },
+      "turnMetricsRow": {
+        "id": 51,
+        "variant": "noRerank",
+        "intent": "rag",
+        "latency_ms": {
+          "rag": 1478.5,
+          "sql": 50.4,
+          "total": 4744.5,
+          "rerank": 0.0,
+          "generate": 2091.1,
+          "firstToken": 4019.4,
+          "understand": 1146.2
+        },
+        "tokens_in": 7065,
+        "tokens_out": 3846,
+        "tool_calls": 2,
+        "model": "openai/gpt-oss-20b",
+        "created_at": "2026-12-25T01:32:36.711927+00:00",
+        "error_code": null,
+        "rate_limited": 0,
+        "outcome": "answered",
+        "cost_usd": 0.00258561,
+        "wrong_days": 0
+      },
+      "attempts": 1
+    }
+  ]
+}
