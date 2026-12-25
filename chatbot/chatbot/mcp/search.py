@@ -81,14 +81,23 @@ def reading_notes(cards: list[dict]) -> list[str]:
     return notes
 
 
+def country_note(matches: list[CountryMatch | None]) -> str:
+    """Không nêu riêng thì tổng số dễ bị đọc thành số học bổng ở đúng nước được hỏi."""
+    exact = matches.count("exact")
+    return (
+        f"Trong {len(matches)} học bổng khớp, {exact} bản ghi đúng nước được hỏi, {len(matches) - exact} bản chỉ "
+        "ghi khu vực hoặc quốc tế. Khi nói số học bổng ở nước này, chỉ dùng số bản ghi đúng nước."
+    )
+
+
 def _notes(found: list[Found], shown: list[Found], filters: Filters) -> list[str]:
     if not found:
         return ["Không có học bổng còn mở nào khớp mọi điều kiện. Thử bỏ bớt một điều kiện."]
     notes = []
     if len(found) > len(shown):
         notes.append(f"Hiện {len(shown)} trên {len(found)} học bổng. Tăng limit (tối đa 10) hoặc lọc thêm.")
-    if filters.place and not any(each.match == "exact" for each in found):
-        notes.append("Không có học bổng còn mở nào ghi đúng nước được hỏi.")
+    if filters.place:
+        notes.append(country_note([each.match for each in found]))
     if any(each.unknown for each in shown):
         notes.append(
             "unknownCriteria: học bổng không ghi mức điểm tối thiểu đó, chưa kết luận được là đủ điểm."

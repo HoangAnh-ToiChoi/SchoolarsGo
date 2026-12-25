@@ -136,6 +136,14 @@ def test_scholarship_without_degree_is_kept_last():
     assert any("degree = null" in note for note in found["notes"])
 
 
+def test_notes_split_exact_country_from_region():
+    rows = [row("de"), row("eu", country="Europe"), row("world", country="International")]
+    found = search(*rows, limit=1, place=read_place("Đức"))
+    assert found["total"] == 3
+    assert any("1 bản ghi đúng nước được hỏi, 2 bản chỉ ghi khu vực" in note for note in found["notes"])
+    assert not any("đúng nước" in note for note in search(*rows)["notes"])
+
+
 def test_zero_minimum_means_not_stated():
     found = search(row("a", min_gpa=0), gpa4=1.0)
     assert found["items"][0]["unknownCriteria"] == ["gpa"]

@@ -11,7 +11,7 @@ from chatbot.mcp.detail import check_profile
 from chatbot.mcp.log import log_rank_failure
 from chatbot.mcp.places import Place
 from chatbot.mcp.rank_client import RankClient, Ranking, RankUnavailable, to_rank_item, to_rank_profile
-from chatbot.mcp.search import degrees_of, open_scholarships, reading_notes
+from chatbot.mcp.search import country_note, degrees_of, open_scholarships, reading_notes
 from chatbot.mcp.store import RANK_COLUMNS, Store
 
 NOTHING = "Không có học bổng còn mở nào phù hợp. Thử bỏ nước hoặc bậc học mục tiêu."
@@ -20,6 +20,7 @@ BY_DEADLINE = (
     "ngành. Nói rõ điều này với người dùng."
 )
 NO_MATCH = "score = 0: tên và tóm tắt không có chữ nào về ngành này, cần xem trang nguồn."
+SEE_COUNTRY = "Muốn xem riêng nước đó thì gọi searchScholarships với cùng nước và bậc học."
 WHY_UNKNOWN = (
     "checks có unknown nghĩa là dữ liệu hoặc hồ sơ còn thiếu, đừng nói là đủ điều kiện. Quốc tịch và tuổi "
     "luôn là chưa rõ, cần kiểm ở sourceUrl."
@@ -74,6 +75,11 @@ def _answer(items: list[dict], limit: int, model: str | None) -> dict:
         notes.append(
             f"Hiện {len(shown)} trên {len(items)} học bổng phù hợp. Tăng limit (tối đa 10) để xem thêm."
         )
+    # Thẻ chỉ có countryMatch khi người hỏi có chọn nước
+    if any(item["countryMatch"] for item in items):
+        exact = sum(item["countryMatch"] == "exact" for item in shown)
+        notes.append(country_note([item["countryMatch"] for item in items]))
+        notes.append(f"Đang hiện {exact} bản ghi đúng nước. {SEE_COUNTRY}")
     notes += [*reading_notes(shown), WHY_UNKNOWN]
     if any(item["score"] == 0 for item in shown):
         notes.append(NO_MATCH)

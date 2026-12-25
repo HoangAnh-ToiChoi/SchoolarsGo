@@ -77,6 +77,10 @@ async def test_country_is_a_filter(serve):
     rows = [record("de"), record("fr", country="France"), record("eu", country="Europe")]
     found = await recommend(ranker, *rows, place=read_place("Đức"))
     assert {item["id"]: item["countryMatch"] for item in found["items"]} == {"de": "exact", "eu": "region"}
+    notes = " ".join(found["notes"])
+    assert "Trong 2 học bổng khớp, 1 bản ghi đúng nước" in notes
+    assert "Đang hiện 1 bản ghi đúng nước" in notes and "searchScholarships" in notes
+    assert "đúng nước" not in " ".join((await recommend(ranker, *rows))["notes"])
 
 
 async def test_nothing_suitable_does_not_call_the_service(serve):
