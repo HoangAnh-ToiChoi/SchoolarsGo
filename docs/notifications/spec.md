@@ -4,7 +4,7 @@ Bản đọc nhanh: [`overview.md`](overview.md). Code lệch file này thì s�
 
 ## 1. Lịch chạy
 
-Tất cả nằm trong `src/jobs/notificationJobs.js`, giờ Việt Nam. Production (Render free) đặt `IN_APP_CRON=false`: `.github/workflows/cron.yml` gọi cùng các hàm này qua `POST /api/jobs/cron/:task` (`src/jobs/cronTasks.js`), hàng đợi mail gửi mỗi giờ và ngay sau lượt 8:05.
+Tất cả nằm trong `src/jobs/notificationJobs.js`, giờ Việt Nam. Production (Render free) đặt `IN_APP_CRON=false`: Supabase (`035_backendCron.sql`) gọi cùng các hàm này qua `POST /api/jobs/cron/:task` (`src/jobs/cronTasks.js`), hàng đợi mail kiểm mỗi 5 phút và gửi ngay sau lượt 8:00.
 
 | Cron | Việc | Gọi |
 |---|---|---|
@@ -29,6 +29,7 @@ ScholarGo-api/src/
     profileMatch.service.js           mức 2: luật cứng rồi AI chấm
     deadlineReminder.service.js       luồng nhắc hạn
     comeback.service.js               luồng mời quay lại (mức 3)
+    comebackMatch.service.js          luật 10 tiêu chí của mức 3
     mail.service.js                   xếp mail vào hàng đợi, gửi hàng đợi
     preference.service.js             kênh người dùng chọn, link hủy
     notification.service.js           chuông: đọc, đánh dấu, mở, "Không quan tâm"
@@ -61,7 +62,7 @@ Migration 034 chuyển kênh `digest` cũ thành `instant`, đổi `digest_sent_
 | `PROFILE_MATCH_WEEKLY_LIMIT` | 5 mỗi người mỗi tuần | nt |
 | `COMEBACK_AFTER_DAYS` / `COMEBACK_GAP_DAYS` | vắng 3 ngày / cách nhau ít nhất 7 ngày | nt |
 | `COMEBACK_MAX_SCHOLARSHIPS` | 3 mỗi mail | nt |
-| `COMEBACK_MIN_SCORE` / `COMEBACK_MIN_POINTS` | 0.6 / 10 điểm hành vi | nt |
+| `COMEBACK_HABIT_MIN` / `COMEBACK_PROFILE_MIN` / `COMEBACK_MIN_POINTS` | khớp 3/5 thói quen / 2/5 hồ sơ / 10 điểm hành vi | nt |
 | `OUTBOX_MAX_ATTEMPTS`, `OUTBOX_BACKOFF_MINUTES` | 5 lần, chờ 1 / 5 / 30 / 120 phút | `notificationMail.js` |
 
 ## 5. Ba luồng
@@ -89,8 +90,8 @@ Migration 034 chuyển kênh `digest` cũ thành `instant`, đổi `digest_sent_
 
 - Người được xét: `max(user_sessions.last_used_at)` cách đây ≥ 3 ngày (tính cả phiên đã thu hồi), tài khoản còn hoạt động, chưa nhận mức 3 nào kể từ lần vào cuối và trong 7 ngày qua. Vừa vắng gần nhất đứng trước, tối đa 200 người mỗi lượt.
 - Phiên hết hạn bị job 3:00 xóa, nên người vắng quá 7 ngày không còn dữ liệu để xét. Họ đã được xét mỗi ngày từ ngày thứ 3 tới ngày thứ 7.
-- Chấm mọi học bổng đang mở bằng `forYouScoreService.score()`; bỏ học bổng đã báo, đã lưu, đã có đơn, chắc chắn trượt điều kiện.
-- Không đủ 10 điểm hành vi, hoặc không học bổng nào ≥ 0.6: không ghi, không gửi. Hôm sau xét lại.
+- So mọi học bổng đang mở bằng `comebackMatchService.match()` (10 tiêu chí: 5 thói quen, 5 hồ sơ), xếp theo tổng tiêu chí khớp rồi tới số thói quen khớp; bỏ học bổng đã báo, đã mở xem trong 30 ngày, đã lưu, đã có đơn, chắc chắn trượt điều kiện.
+- Không đủ 10 điểm hành vi, hoặc không học bổng nào khớp đủ (thói quen 3/5 và hồ sơ 2/5; khai ít thì một nửa số đã khai, chưa khai thì chỉ xét thói quen): không ghi, không gửi. Hôm sau xét lại.
 - Mức 3 không tính vào trần 10 mỗi tuần, vì đã có giới hạn riêng.
 
 ## 6. Mail: `MailService`
@@ -110,10 +111,10 @@ Job gọi từ admin, `POST /api/jobs/<job>`, khóa `x-job-key`, body `{ userId 
 |---|---|---|
 | `simulateSunday` | Tối đa 50 học bổng đang mở chưa báo người này, chạy `notify()`; không tính thông báo đã nhận trong tuần, mỗi lượt tối đa 10 | `candidates, filter, profile, mailed, cut, aiFailed, filterSkipped, profileSkipped, skipped` |
 | `simulateDeadline` | Học bổng đã lưu / đơn nháp có hạn gần nhất chưa gửi mail mốc 1 ngày, chạy `run()` tại ngày hạn − 1 | `created, mailed, deadline, simulatedDay, visibleInBell, skipped` |
-| `simulateComeback` | `comebackService.runForUser()`; không học bổng nào đạt 0.6 thì vẫn lấy 3 cái điểm cao nhất (`SIMULATION_COMEBACK_MIN_SCORE`) | `created, mailed, belowMinScore, skipped` |
+| `simulateComeback` | `comebackService.runForUser()`; cùng luật chọn với lịch thật, không học bổng nào khớp đủ thì không gửi; khớp đủ nhưng đã báo hết thì gửi lại, trả thêm `repeated` | `created, mailed, skipped` |
 | `flushOutbox` | `sendQueued()` cho **mọi** mail đang chờ | `claimed, sent, retried, failed, skipped` |
 
-- Mỗi mô phỏng ra đúng một mail, tiêu đề có nhãn `[Test]`. Luồng thật không ra mail (kể cả vì kênh tắt / chỉ chuông) thì `mailService.queueSample()` gửi 5 học bổng đang mở bốc ngẫu nhiên (`SIMULATION_SAMPLE_SIZE`), trả thêm `sampled`; không ghi thông báo.
+- Mail mô phỏng có nhãn `[Test]`. `simulateSunday` xét học bổng khớp bộ lọc trước; khớp nhưng đã báo hết thì gửi lại chính chúng, trả thêm `repeated`; `simulateDeadline` nhắc hết rồi thì gửi lại cái hạn gần nhất. Riêng `simulateSunday` và `simulateDeadline`: luồng thật không ra mail (kể cả vì kênh tắt / chỉ chuông) thì `mailService.queueSample()` gửi 5 học bổng đang mở bốc ngẫu nhiên (`SIMULATION_SAMPLE_SIZE`), trả thêm `sampled`; không ghi thông báo.
 - `all` (admin/be) chạy lần lượt cả ba; bước nào lỗi thì trả `skipped: 'failed'`, hai bước còn lại vẫn chạy.
 - Ba mô phỏng chỉ ghi cho `userId`, không đánh dấu `alerts_checked_at`, và xếp mail vào hàng đợi rồi gọi `mailService.sendSoon()` gửi nền ngay, không chờ lượt mỗi phút.
 - `skipped`: `channel_off` · `no_alert` · `no_consent` · `ai_off` · `ai_error` · `budget` · `no_match` · `no_new` · `no_saved` · `already` · `few_points` · `mail_off`. Câu hiển thị ở `admin/fe/src/pages/notifications/constants`.

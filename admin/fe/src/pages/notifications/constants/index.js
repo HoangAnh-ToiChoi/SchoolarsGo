@@ -35,7 +35,7 @@ export const RUN_JOBS = [
     job: 'simulateComeback',
     label: 'Nghỉ 3 ngày, mời quay lại',
     schedule: 'Lịch thật: 8:00 sáng mỗi ngày',
-    hint: 'Coi như bạn vừa nghỉ 3 ngày: chọn tối đa 3 học bổng điểm cao nhất theo thói quen xem, lưu, tìm của bạn (mức 3), kể cả chưa đủ điểm gửi thật',
+    hint: 'Coi như bạn vừa nghỉ 3 ngày: chọn tối đa 3 học bổng khớp từ 3 tiêu chí thói quen và 2 tiêu chí hồ sơ (mức 3). Không có cái nào đạt thì không gửi',
   },
 ];
 export const RUN_ALL_JOB = 'all';

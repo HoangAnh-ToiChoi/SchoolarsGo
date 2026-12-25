@@ -13,7 +13,7 @@ name: Ingest scholarships
 on:
   schedule:
     - cron: '15 */2 * * *' # phút 15 của mỗi giờ chẵn (UTC)
-    - cron: '0 19 * * 6' # 2:00 Chủ nhật giờ VN: lượt đầy đủ, xong trước giờ báo học bổng mới 8:05 (cron.yml)
+    - cron: '0 19 * * 6' # 2:00 Chủ nhật giờ VN: lượt đầy đủ, xong trước giờ báo học bổng mới 8:00 (migration 035)
   workflow_dispatch:
     inputs:
       mode:

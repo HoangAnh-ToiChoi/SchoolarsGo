@@ -27,8 +27,13 @@ const PROFILE_MATCH_SCHOLARSHIP_COLUMNS =
 const COMEBACK_AFTER_DAYS = 3;
 const COMEBACK_GAP_DAYS = 7;
 const COMEBACK_MAX_SCHOLARSHIPS = 3;
-// Điểm tối thiểu (0–1, bộ điểm của trang "Dành cho bạn"): trang Khám phá nhận điểm thấp được, gửi mail thì phải chắc
-const COMEBACK_MIN_SCORE = 0.6;
+// Luật 10 tiêu chí (comebackMatch.service): thói quen khớp ít nhất 3/5 VÀ hồ sơ khớp ít nhất 2/5
+const COMEBACK_HABIT_MIN = 3;
+const COMEBACK_PROFILE_MIN = 2;
+// Hai ngành coi là một khi giống từ mức này (0–1): chỉ chung chữ "science" thì chưa đủ
+const COMEBACK_FIELD_SIMILARITY = 0.5;
+// Cụm ngắn hơn mức này ("it", "c") dễ trùng nhầm trong câu
+const COMEBACK_PHRASE_MIN_LENGTH = 3;
 // Tổng điểm hành vi tối thiểu trong 30 ngày: người mới chưa đủ dữ liệu thì không đoán bừa
 const COMEBACK_MIN_POINTS = 10;
 // Số người xét mỗi lượt (vừa nghỉ gần nhất trước) và số người chấm cùng lúc
@@ -39,6 +44,7 @@ export {
   MATCH_LEVEL, NOTIFY_WEEKLY_BUDGET,
   PROFILE_MATCH_THRESHOLD, PROFILE_MATCH_WEEKLY_LIMIT, PROFILE_MATCH_MAX_PROFILES, PROFILE_MATCH_CONCURRENCY,
   PROFILE_MATCH_PROFILE_COLUMNS, PROFILE_MATCH_SCHOLARSHIP_COLUMNS,
-  COMEBACK_AFTER_DAYS, COMEBACK_GAP_DAYS, COMEBACK_MAX_SCHOLARSHIPS, COMEBACK_MIN_SCORE, COMEBACK_MIN_POINTS,
+  COMEBACK_AFTER_DAYS, COMEBACK_GAP_DAYS, COMEBACK_MAX_SCHOLARSHIPS, COMEBACK_MIN_POINTS,
+  COMEBACK_HABIT_MIN, COMEBACK_PROFILE_MIN, COMEBACK_FIELD_SIMILARITY, COMEBACK_PHRASE_MIN_LENGTH,
   COMEBACK_MAX_USERS, COMEBACK_CONCURRENCY,
 };

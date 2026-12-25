@@ -21,19 +21,25 @@ Làm đúng thứ tự, vì bước sau cần địa chỉ của bước trướ
 
 Gói Render free: server ngủ sau 15 phút vắng khách, lần mở đầu chờ khoảng một phút; cả tài khoản có 750 giờ chạy mỗi tháng cho hai service.
 
-## Việc định kỳ (GitHub Actions)
+## Việc định kỳ (Supabase gọi)
 
-Server ngủ thì lịch trong Node không chạy, nên production đặt `IN_APP_CRON=false` và GitHub gọi thay. Local không đặt biến này thì lịch trong server vẫn chạy.
+Server Render ngủ thì lịch trong Node không chạy, nên production đặt `IN_APP_CRON=false` và database gọi thay (`pg_cron` + `pg_net`, migration `035_backendCron.sql`). Local không đặt biến này thì lịch trong server vẫn chạy; nếu local nối database production thì **phải** đặt `IN_APP_CRON=false`, không thì gửi mail thật.
 
-| Giờ VN | Việc | Workflow |
+| Giờ VN | Việc | Job trong Supabase |
 |---|---|---|
-| 2:05 mỗi ngày | Kiểm tra nhắc hạn, mail hẹn 8:00 | `cron.yml` |
-| 3:10 mỗi ngày | Tắt học bổng quá hạn, dọn phiên, lượt xem, mail và thông báo cũ, vô hiệu hóa (không xóa) tài khoản đăng ký bỏ dở | `cron.yml` |
-| 8:05 mỗi ngày | Mời quay lại (Chủ nhật báo học bổng mới trước), gửi mail | `cron.yml` |
-| Phút 35 mỗi giờ | Gửi lại mail lỗi | `cron.yml` |
-| Mỗi 2 giờ · Chủ nhật 2:00 | Kéo học bổng tăng dần · đầy đủ | `ingest.yml` |
+| 7:50–7:59 mỗi ngày | Đánh thức server | `backend-wake` |
+| 8:00 Chủ nhật | Báo học bổng mới, mời quay lại, gửi mail | `backend-sunday` |
+| 8:00 các ngày khác | Mời quay lại, gửi mail | `backend-comeback` |
+| 2:00 mỗi ngày | Kiểm tra nhắc hạn, mail hẹn 8:00 | `backend-deadline` |
+| 3:10 mỗi ngày | Tắt học bổng quá hạn, dọn dữ liệu cũ, vô hiệu hóa (không xóa) tài khoản đăng ký bỏ dở | `backend-cleanup` |
+| Mỗi 5 phút | Gửi mail đến hạn, không có mail thì không gọi | `backend-mail` |
+| Mỗi 2 giờ · Chủ nhật 2:00 | Kéo học bổng tăng dần · đầy đủ | GitHub `ingest.yml` |
 
-Chạy tay: Actions → Cron → Run workflow. GitHub có thể trễ vài phút đến vài chục phút, chỉ chạy lịch trên `main`, và tắt lịch khi repo public không có commit trong 60 ngày.
+Các việc 2:00, 3:10, 8:00 gọi lại mỗi 10 phút tới khi server trả 200 thì thôi (chậm nhất 6:50, 5:50, 10:50); gọi lại không gửi trùng mail. Lý do: đêm 25/12/2026 Render trả 502 suốt 2,5 phút mà không khởi động server.
+
+**Bật một lần:** Supabase → Integrations → Vault, thêm hai khóa: `backend_url` (gốc URL backend, không có `/` cuối) và `job_trigger_key` (chép `JOB_TRIGGER_KEY` từ Render). Thêm khóa **trước** khi đưa code lên `main`: thiếu một trong hai thì không việc nào chạy, và lịch cũ ở `cron.yml` đã bỏ. Muốn tắt thì xóa một khóa.
+
+**Kiểm:** `SELECT id, status_code, timed_out, error_msg, created FROM net._http_response ORDER BY id DESC LIMIT 20;` (giữ khoảng 6 giờ). Chạy tay một việc: GitHub → Actions → Cron → Run workflow.
 
 Check bắt buộc (tên job trong `.github/workflows/ci.yml`): `Backend (lint + test)`, `Frontend (lint + test + build)`, `E2E (Playwright)`, `Integration (Supabase local)`, `Harness (hook test + quy ước)`, `AI (ruff + pytest, mock)`, `Chatbot (ruff + pytest, mock)`. Các job `AI` và `Chatbot` luôn báo kết quả (tự bỏ qua khi không đổi) nên đặt bắt buộc được.
 

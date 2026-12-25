@@ -8,10 +8,10 @@ import { cronTaskSchema, jobUserSchema } from '~/validations/job/job.validation.
 
 const router = Router();
 
-// Chỉ admin/be (trang admin) và GitHub Actions gọi, xác thực bằng khóa chung JOB_TRIGGER_KEY thay cho cookie
+// Chỉ admin/be (trang admin), Supabase và GitHub Actions gọi, xác thực bằng khóa chung JOB_TRIGGER_KEY thay cho cookie
 router.use(requireJobKey);
 
-// Việc định kỳ: .github/workflows/cron.yml gọi theo lịch
+// Việc định kỳ: Supabase gọi theo lịch (migration 035), chạy tay bằng .github/workflows/cron.yml
 router.post('/cron/:task', validate(cronTaskSchema, 'params'), jobController.runCron);
 
 // Kéo học bổng thật cho cả hệ thống, không gắn với người bấm nên không cần userId

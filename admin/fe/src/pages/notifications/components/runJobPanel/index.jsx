@@ -19,7 +19,7 @@ export default function RunJobPanel() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="runJobTitle" className="text-block-title text-heading">Mô phỏng</h2>
-          <p className="mt-1 text-ui text-fg-muted">Chạy code thật cho riêng tài khoản của bạn, theo kênh bạn chọn ở web sinh viên. Mỗi nút ra một mail có nhãn [Test]; không có học bổng phù hợp thì bốc ngẫu nhiên 5 cái. Sinh viên khác không nhận gì.</p>
+          <p className="mt-1 text-ui text-fg-muted">Chạy code thật cho riêng tài khoản của bạn, theo kênh bạn chọn ở web sinh viên. Mỗi nút ra một mail có nhãn [Test]; không có học bổng phù hợp thì hai nút đầu bốc ngẫu nhiên 5 cái, nút mời quay lại không gửi. Sinh viên khác không nhận gì.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" loading={isRunning(FLUSH_OUTBOX_JOB)} disabled={isPending} onClick={() => mutate(FLUSH_OUTBOX_JOB)}>
