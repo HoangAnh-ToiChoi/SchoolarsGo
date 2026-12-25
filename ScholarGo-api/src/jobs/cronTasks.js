@@ -1,4 +1,5 @@
 import { CRON_TASK } from '~/constants/job.js';
+import { runAbandonedUserCleanup, runMailCleanup, runNotificationCleanup } from './dataCleanupJob.js';
 import { drainMailQueue, runComeback, runDeadlineReminders, runNewScholarships } from './notificationJobs.js';
 import { deactivateExpiredJob, deleteOldSessionsJob } from './scholarshipScraper.js';
 import { runScholarshipViewCleanup } from './scholarshipViewCleanupJob.js';
@@ -8,7 +9,10 @@ const TASK_STEPS = Object.freeze({
   [CRON_TASK.DEADLINE]: [runDeadlineReminders],
   [CRON_TASK.SUNDAY]: [runNewScholarships, runComeback, drainMailQueue],
   [CRON_TASK.COMEBACK]: [runComeback, drainMailQueue],
-  [CRON_TASK.CLEANUP]: [deactivateExpiredJob, deleteOldSessionsJob, runScholarshipViewCleanup],
+  [CRON_TASK.CLEANUP]: [
+    deactivateExpiredJob, deleteOldSessionsJob, runScholarshipViewCleanup,
+    runMailCleanup, runNotificationCleanup, runAbandonedUserCleanup,
+  ],
   [CRON_TASK.MAIL_QUEUE]: [drainMailQueue],
 });
 

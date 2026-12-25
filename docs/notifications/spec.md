@@ -13,6 +13,8 @@ Tất cả nằm trong `src/jobs/notificationJobs.js`, giờ Việt Nam. Product
 | `0 8 * * 1-6` | Mời quay lại (mức 3) | `comebackService.run()` |
 | `* * * * *` | Gửi hàng đợi mail | `mailService.sendQueued()` |
 
+Dọn mỗi đêm (`jobs/dataCleanupJob.js`, số ngày ở `constants/cleanup.js`): mail đã gửi / bỏ hẳn quá 90 ngày; thông báo quá 90 ngày của học bổng **đã đóng**. Thông báo của học bổng còn mở giữ lại vì là dấu chống báo trùng.
+
 Kéo học bổng (Chủ nhật 2:00, tăng dần mỗi 2 giờ, nút admin) **không** tạo thông báo. Học bổng mới giữ `alerts_checked_at = NULL` tới lượt Chủ nhật 8:00.
 
 ## 2. Tổ chức file

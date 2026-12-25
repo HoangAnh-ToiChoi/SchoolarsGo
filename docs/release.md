@@ -28,7 +28,7 @@ Server ngủ thì lịch trong Node không chạy, nên production đặt `IN_AP
 | Giờ VN | Việc | Workflow |
 |---|---|---|
 | 2:05 mỗi ngày | Kiểm tra nhắc hạn, mail hẹn 8:00 | `cron.yml` |
-| 3:10 mỗi ngày | Tắt học bổng quá hạn, dọn phiên và lượt xem cũ | `cron.yml` |
+| 3:10 mỗi ngày | Tắt học bổng quá hạn, dọn phiên, lượt xem, mail và thông báo cũ, tài khoản không xác minh email | `cron.yml` |
 | 8:05 mỗi ngày | Mời quay lại (Chủ nhật báo học bổng mới trước), gửi mail | `cron.yml` |
 | Phút 35 mỗi giờ | Gửi lại mail lỗi | `cron.yml` |
 | Mỗi 2 giờ · Chủ nhật 2:00 | Kéo học bổng tăng dần · đầy đủ | `ingest.yml` |
