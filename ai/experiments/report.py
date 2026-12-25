@@ -11,8 +11,9 @@ from pathlib import Path
 
 TOP = 5
 NOTE = (
-    "Nhãn do một người gán trên {profiles} hồ sơ giả nên số đo còn nhiễu: đổi một nhãn là trung bình đổi "
-    "{step:.2f}. Chỉ dùng để chọn mặc định, không phải chất lượng ngoài thực tế."
+    "Nhãn do AI (Claude) gán trên {profiles} hồ sơ giả, chủ dự án chấp nhận dùng nguyên bản, chưa soát từng "
+    "dòng. Khoảng 19 trong 125 dòng là ngành gần chứ không trùng nên số đo còn nhiễu: đổi một nhãn là trung "
+    "bình đổi {step:.2f}. Chỉ dùng để chọn mặc định, không phải chất lượng ngoài thực tế."
 )
 
 Hits = dict[str, dict[str, int]]
