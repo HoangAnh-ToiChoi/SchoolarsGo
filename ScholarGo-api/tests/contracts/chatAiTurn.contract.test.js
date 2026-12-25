@@ -290,6 +290,52 @@ test('chưa đồng ý dùng AI → không gọi laptop, chế độ cơ bản l
   assert.equal(saved[0].mode, 'basic');
 });
 
+// Trước đây chế độ cơ bản bỏ qua scholarshipId: khung ghi "Về: Chevening" mà câu trả lời nói về học bổng khác
+for (const { name, turn, events, result, reason } of [
+  { name: 'chưa đồng ý', turn: { consented: false }, reason: 'noConsent' },
+  { name: 'hết lượt trong ngày', turn: { overDailyLimit: true }, reason: 'dailyLimit' },
+  { name: 'laptop tắt', result: { started: false, reason: 'CHATBOT_OFFLINE' }, reason: 'offline' },
+  { name: 'laptop bận', result: { started: false, reason: 'CHATBOT_QUEUE_FULL' }, reason: 'busy' },
+]) {
+  test(`hội thoại hỏi riêng một học bổng, chế độ cơ bản (${name}) → trả lời về đúng học bổng đó kèm thẻ nguồn`, async () => {
+    const saved = fakeModel();
+    fakeChatbot(events ?? [], result);
+    const asked = [];
+    chatRef.current = {
+      answerAbout: async id => { asked.push(id); return { content: 'Chevening [1]', sources: SOURCES }; },
+      chat: async () => assert.fail('không được tìm học bổng khác'),
+    };
+    const stream = fakeStream();
+
+    await chatAiTurnService.run({ ...TURN, scholarshipId: SOURCES[0].scholarshipId, ...turn }, stream);
+
+    assert.deepEqual(asked, [SOURCES[0].scholarshipId]);
+    assert.deepEqual(stream.sent, [
+      ['mode', { mode: 'basic', reason }],
+      ['token', 'Chevening [1]'],
+      ['sources', SOURCES],
+      ['done', { conversationId: 'c1', intent: null, messageId: 'm9' }],
+    ]);
+    assert.equal(stream.metrics[0].sources, 1);
+    assert.deepEqual([saved[0].mode, saved[0].content, saved[0].sources], ['basic', 'Chevening [1]', SOURCES]);
+  });
+}
+
+test('học bổng đang hỏi đã đóng → vẫn không tìm học bổng khác, không phát sources rỗng', async () => {
+  fakeModel();
+  fakeChatbot([], { started: false, reason: 'CHATBOT_OFFLINE' });
+  chatRef.current = {
+    answerAbout: async () => ({ content: 'Học bổng này đã hết hạn', sources: [] }),
+    chat: async () => assert.fail('không được tìm học bổng khác'),
+  };
+  const stream = fakeStream();
+
+  await chatAiTurnService.run({ ...TURN, scholarshipId: SOURCES[0].scholarshipId }, stream);
+
+  assert.deepEqual(stream.sent.map(([event]) => event), ['mode', 'token', 'done']);
+  assert.deepEqual(stream.sent[1], ['token', 'Học bổng này đã hết hạn']);
+});
+
 test('đã hết lượt AI trong 24 giờ → không gọi laptop, chế độ cơ bản lý do dailyLimit', async () => {
   fakeModel();
   const calls = fakeChatbot([['token', 'không được gọi']]);

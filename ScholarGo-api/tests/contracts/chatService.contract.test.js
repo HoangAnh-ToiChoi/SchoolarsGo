@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 import { CHAT_REPLY } from '~/constants/chat.js';
 
+const SCHOLARSHIP_ID = '9b1f0c2e-2027-4c4c-8a8a-00000000c027';
+
 // Service dùng bản model xuất sẵn: giả lập model trước khi nạp service
 const modelRef = mockService(srcUrl('models/chat/chat.model.js'));
 const { default: chatService } = await import('~/services/chat/chat.service.js');
@@ -76,6 +78,56 @@ test('có học bổng → trả danh sách chữ kèm hạn nộp và link', as
   assert.match(reply, /\*\*MEXT\*\* \(Gov JP\) — Japan — Hạn nộp: Chưa rõ/);
   assert.match(reply, /GPA tối thiểu: 3/);
   assert.match(reply, /Link: https:\/\/x\.jp/);
+});
+
+const CHEVENING = {
+  title: 'Chevening',
+  slug: 'chevening-2027',
+  provider: 'FCDO',
+  country: 'United Kingdom',
+  deadline: '2027-11-05T00:00:00',
+  min_gpa: null,
+  min_ielts: 6.5,
+  amount: 18000,
+  currency: 'GBP',
+  application_url: 'https://www.chevening.org/apply',
+};
+
+test('hỏi riêng một học bổng: hạn nộp, giá trị, yêu cầu của đúng học bổng đó, kèm thẻ [1] dẫn tới trang chi tiết', async () => {
+  const asked = [];
+  modelRef.current = { findOpenById: async (id) => { asked.push(id); return CHEVENING; } };
+
+  const { content, sources } = await chatService.answerAbout(SCHOLARSHIP_ID);
+
+  assert.deepEqual(asked, [SCHOLARSHIP_ID]);
+  assert.match(content, /\[1\]/);
+  assert.match(content, /\*\*Chevening\*\* \(FCDO\) — United Kingdom — Hạn nộp: 5\/11\/2027/);
+  assert.match(content, /IELTS tối thiểu: 6\.5/);
+  assert.match(content, /Giá trị: 18\.000 GBP/);
+  assert.equal(sources.length, 1);
+  const [{ n, title, url, kind, scholarshipId, officialUrl }] = sources;
+  assert.deepEqual([n, title, url, kind], [1, 'Chevening', '/scholarships/chevening-2027', 'scholarship']);
+  assert.deepEqual([scholarshipId, officialUrl], [SCHOLARSHIP_ID, 'https://www.chevening.org/apply']);
+});
+
+// Người hỏi đang hỏi đúng các mục này: mục không có dữ liệu phải nói ra, không lặng lẽ bỏ dòng
+test('hỏi riêng một học bổng: mục không có dữ liệu ghi "Chưa rõ", đủ dữ liệu thì không có dòng đó', async () => {
+  modelRef.current = { findOpenById: async () => ({ ...CHEVENING, amount: null }) };
+  assert.match((await chatService.answerAbout(SCHOLARSHIP_ID)).content, /^ {2}Chưa rõ: GPA tối thiểu, giá trị$/m);
+
+  modelRef.current = { findOpenById: async () => ({ ...CHEVENING, min_gpa: 3 }) };
+  assert.doesNotMatch((await chatService.answerAbout(SCHOLARSHIP_ID)).content, /Chưa rõ/);
+});
+
+test('hỏi riêng một học bổng đã hết hạn hoặc không còn → nói rõ, không đưa học bổng khác thay vào', async () => {
+  const calls = fakeModel({ scholarships: [CHEVENING] });
+  modelRef.current.findOpenById = async () => null;
+
+  const { content, sources } = await chatService.answerAbout(SCHOLARSHIP_ID);
+
+  assert.match(content, /đã hết hạn hoặc không còn/);
+  assert.deepEqual(sources, []);
+  assert.deepEqual(calls.filters, []);
 });
 
 test('không có học bổng khớp → câu gợi ý nới tiêu chí', async () => {

@@ -1,7 +1,9 @@
 import chatModel from '~/models/chat/chat.model.js';
+import toSafeSources from '~/utils/chat/toSafeSources.js';
 import { extractIeltsScore } from '~/utils/helpers.js';
 import { canonicalCountry } from '~/utils/scholarship/scholarshipVocabulary.js';
 import {
+  CHAT_ABOUT_FIELDS,
   CHAT_COUNTRY_PATTERNS,
   CHAT_DEGREE_PATTERNS,
   CHAT_FILTER_WINDOW,
@@ -39,6 +41,23 @@ class ChatService {
     const filters = this.#mergeProfileFilters(this.#extractFilters(messages), profile);
     const scholarships = await chatModel.findScholarships(filters, CHAT_RESULT_LIMIT);
     return this.#answer(scholarships);
+  }
+
+  /**
+   * Hội thoại hỏi riêng một học bổng → `{ content, sources }`: thông tin của đúng học bổng đó, kèm thẻ [1] dẫn tới trang chi tiết.
+   * Học bổng đã hết hạn hoặc không còn thì nói rõ, không đưa học bổng khác thay vào.
+   */
+  async answerAbout(scholarshipId) {
+    const scholarship = await chatModel.findOpenById(scholarshipId);
+    if (!scholarship) return { content: CHAT_REPLY.aboutClosed, sources: [] };
+
+    const { title, slug, application_url: officialUrl } = scholarship;
+    const unknown = Object.keys(CHAT_ABOUT_FIELDS).filter((field) => !scholarship[field]).map((field) => CHAT_ABOUT_FIELDS[field]);
+    const lines = [this.#formatScholarship(scholarship)];
+    if (unknown.length > 0) lines.push(`  Chưa rõ: ${unknown.join(', ')}`);
+
+    const card = { n: 1, title, url: `/scholarships/${slug || scholarshipId}`, kind: 'scholarship', scholarshipId, officialUrl };
+    return { content: `${CHAT_REPLY.about}\n\n${lines.join('\n')}\n\n${CHAT_REPLY.aboutFooter}`, sources: toSafeSources([card]) };
   }
 
   async saveMessages(userId, userContent, assistantContent) {

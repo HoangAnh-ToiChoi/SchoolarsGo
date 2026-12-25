@@ -742,7 +742,7 @@ Get scholarship recommendations based on user profile (auth required).
 
 Trang `/chat`. Mọi route cần đăng nhập, chỉ thấy hội thoại của chính mình (của người khác hoặc không có → 404 `CONVERSATION_NOT_FOUND`). Cần migration `027_chatAi.sql`, `028_chatAiClientMessageId.sql`.
 
-Chatbot AI chạy ở dịch vụ riêng (`chatbot/`), Express gọi qua `CHATBOT_URL` và ký bằng `CHATBOT_KEY`. Thiếu một trong hai biến, dịch vụ tắt, hoặc người dùng chưa đồng ý thì câu hỏi vẫn được trả lời ở **chế độ cơ bản** (tra cứu theo luật, không gọi model, không gửi gì ra ngoài).
+Chatbot AI chạy ở dịch vụ riêng (`chatbot/`), Express gọi qua `CHATBOT_URL` và ký bằng `CHATBOT_KEY`. Thiếu một trong hai biến, dịch vụ tắt, hoặc người dùng chưa đồng ý thì câu hỏi vẫn được trả lời ở **chế độ cơ bản** (tra cứu theo luật, không gọi model, không gửi câu hỏi ra ngoài). Hội thoại gắn với một học bổng thì chế độ cơ bản trả lời về đúng học bổng đó: hạn nộp, giá trị, yêu cầu và link trang chi tiết; học bổng đã hết hạn thì nói rõ, không đưa học bổng khác thay vào.
 
 ### GET /api/chatAi/status
 `data`: `{ "online": true, "queueLength": 0, "consent": { "chat": true, "shareQuestions": false, "version": "2026-12-22", "consentedAt": "..." } }`. `online` lấy từ `/health` của chatbot, cache 60 giây. `consent.chat` là `false` khi chưa đồng ý hoặc đã đồng ý bản nội dung cũ.
@@ -770,7 +770,7 @@ Trả **Server-Sent Events** (`text/event-stream`), mẫu ở `contracts/chat/ss
 | `queue` | `{ "position": 1 }` khi phải chờ |
 | `step` | `"understand"`, `"retrieve"`, `"rerank"`, `"generate"` |
 | `token` | một đoạn chữ của câu trả lời |
-| `sources` | thẻ nguồn `{ n, title, url, updatedAt, kind, scholarshipId, officialUrl?, deadlineState?, deadlines?, checkedAt? }`, tối đa 10; `scholarshipId` là UUID hoặc `null` |
+| `sources` | thẻ nguồn `{ n, title, url, updatedAt, kind, scholarshipId, officialUrl?, deadlineState?, deadlines?, checkedAt? }`, tối đa 10; `scholarshipId` là UUID hoặc `null`. Chế độ cơ bản chỉ có sự kiện này khi hội thoại gắn với một học bổng (đúng một thẻ) |
 | `metrics` | số đo của lượt, mẫu `contracts/chat/turnMetricsPage.json`, không lưu DB |
 | `error` | `{ code, message }` khi hỏng giữa chừng, phần đã trả lời vẫn được giữ |
 | `done` | luôn là sự kiện cuối: `{ conversationId, intent, messageId }` |

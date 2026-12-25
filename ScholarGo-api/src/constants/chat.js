@@ -62,10 +62,17 @@ const CHAT_RATE_LIMIT = { max: 20, windowSeconds: 60, message: 'Quá nhiều tin
 const CHAT_REPLY = {
   found: 'Đây là học bổng phù hợp tìm thấy trong hệ thống:',
   foundFooter: 'Bạn mở trang chi tiết học bổng hoặc website chính thức để xem đầy đủ điều kiện nhé!',
+  // Hội thoại hỏi riêng một học bổng (/chatAi có scholarshipId) ở chế độ cơ bản
+  about: 'Chế độ cơ bản chưa trả lời riêng từng câu hỏi được. Đây là thông tin của học bổng bạn đang hỏi [1]:',
+  aboutFooter: 'Bạn mở trang chi tiết để xem đủ điều kiện và giấy tờ. Muốn tìm học bổng khác, bạn tạo hội thoại mới nhé!',
+  aboutClosed: 'Học bổng bạn đang hỏi đã hết hạn hoặc không còn trên ScholarsGo. Muốn tìm học bổng khác, bạn tạo hội thoại mới nhé!',
   notFound: 'Mình chưa tìm thấy học bổng còn hạn khớp với tiêu chí này. Bạn thử bỏ bớt điều kiện (quốc gia, bậc học, GPA, IELTS) nhé.',
   guide:
     'Trợ lý AI đang tạm dừng để nâng cấp. Mình vẫn tìm được học bổng trong hệ thống: hãy hỏi kiểu "học bổng Nhật thạc sĩ GPA 3.2" hoặc "học bổng Úc IELTS 6.5".',
 };
+
+// Các mục người hỏi riêng một học bổng cần biết: không có dữ liệu thì câu trả lời ghi "Chưa rõ"
+const CHAT_ABOUT_FIELDS = Object.freeze({ min_gpa: 'GPA tối thiểu', min_ielts: 'IELTS tối thiểu', amount: 'giá trị' });
 
 // ─── Chatbot RAG (/chatAi, docs/plans/ragChatbot.md mục 3, 4, 7) ───
 const CHAT_AI_MESSAGE_MAX = 2000; // khớp MAX_MESSAGE_CHARS phía laptop
@@ -137,6 +144,7 @@ export {
   CHAT_VALIDATION,
   CHAT_RATE_LIMIT,
   CHAT_REPLY,
+  CHAT_ABOUT_FIELDS,
   CHAT_AI_MESSAGE_MAX,
   CHAT_AI_HISTORY_MESSAGES,
   CHAT_AI_HISTORY_CHARS,

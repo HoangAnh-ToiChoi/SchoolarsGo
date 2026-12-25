@@ -27,7 +27,7 @@ const BUSY_CODES = new Set([chatAiErrors.CHATBOT_QUEUE_FULL.code, chatAiErrors.C
  * Laptop tắt / lỗi kết nối / quá hạn chờ (`offline`, CHAT_AI_WAIT) hoặc hàng đợi đầy (`busy`) → chế độ cơ bản (chat.service regex).
  * Laptop hỏng khi chưa có chữ nào (báo lỗi, đứt kết nối, im lặng, chỉ gửi khoảng trắng) → cũng về chế độ cơ bản, dù đã phát `mode` "ai" và vài
  * `step`: `busy` khi LLM hết hạn mức, còn lại `offline`. Đã có chữ thì giữ phần đã có và báo lỗi.
- * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn.
+ * Chế độ cơ bản phát `mode` dạng `{ mode: 'basic', reason }` để FE hiện đúng nhãn; hội thoại hỏi riêng một học bổng thì trả lời về đúng học bổng đó.
  * Lượt có câu trả lời thì trước khi lưu phát `metrics { mode, reason, serverMs, basicMs, sources, chatbot }` của chính lượt này (không lưu DB; mẫu
  * contracts/chat/turnMetricsPage.json): `serverMs` đo từ `options.startedAt` (lúc controller nhận request) tới khi đủ câu trả lời, `basicMs` riêng
  * phần tra cứu theo luật, `sources` là số thẻ nguồn FE nhận được, `chatbot` là số laptop đo đã lọc (utils/chat/toSafeMetrics.js), laptop không gửi thì null.
@@ -147,12 +147,15 @@ class ChatAiTurnService {
   async #answerBasic(turn, stream, reason) {
     const messages = [...turn.history, { role: 'user', content: turn.message }];
     const startedAt = performance.now();
-    const content = await chatService.chat(messages, { userId: turn.userId, guide: CHAT_AI_BASIC_GUIDE[reason] });
+    const { content, sources = [] } = turn.scholarshipId
+      ? await chatService.answerAbout(turn.scholarshipId)
+      : { content: await chatService.chat(messages, { userId: turn.userId, guide: CHAT_AI_BASIC_GUIDE[reason] }) };
     const basicMs = Math.round(performance.now() - startedAt);
 
     stream.send('mode', { mode: CHAT_AI_MODES.basic, reason });
     stream.send('token', content);
-    return { mode: CHAT_AI_MODES.basic, reason, basicMs, content, sources: [], intent: null, incomplete: false };
+    if (sources.length > 0) stream.send('sources', sources);
+    return { mode: CHAT_AI_MODES.basic, reason, basicMs, content, sources, intent: null, incomplete: false };
   }
 
   #metrics(answer, startedAt) {
@@ -180,14 +183,8 @@ class ChatAiTurnService {
   }
 
   // Đúng contracts/chat/chatRequest.json
-  #payload(turn) {
-    return {
-      conversationId: turn.conversationId,
-      scholarshipId: turn.scholarshipId ?? null,
-      message: turn.message,
-      history: turn.history,
-      profile: turn.profile,
-    };
+  #payload({ conversationId, scholarshipId = null, message, history, profile }) {
+    return { conversationId, scholarshipId, message, history, profile };
   }
 
   #errorData({ code, message }) {
