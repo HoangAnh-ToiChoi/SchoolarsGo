@@ -55,20 +55,28 @@ export function createGate() {
  * `replyTo(id, index)` quyết định lần GET thứ `index` (từ 0) của hội thoại `id`: một cổng của `createGate()` giữ response tới khi cổng mở, nội
  * dung là bản đọc lúc request tới (như server đọc DB trước khi lượt mới được lưu); thêm `status` thì trả mã lỗi đó. Không trả gì thì trả lời ngay như cũ.
  * `listGate`: một cổng của `createGate()` giữ response của danh sách hội thoại tới khi cổng mở.
- * Trả về `{ conversationGets }`: id hội thoại của từng lần GET, theo thứ tự request tới.
+ * `statusReply(index)`, `listReply(index)`: trả lời lần GET trạng thái / danh sách thứ `index` (từ 0). `{ status: 500 }` = trả mã lỗi đó; với
+ * trạng thái thì các trường khác đè lên bản mặc định, vd. `{ online: false }` là production chưa có chatbot.
+ * Trả về `{ conversationGets, counts }`: id hội thoại của từng lần GET theo thứ tự request tới, và số lần GET trạng thái, danh sách.
  */
-export async function installStreamChatApi(page, { conversations = [], consent = CONSENT, replyTo = () => null, listGate = null } = {}) {
+export async function installStreamChatApi(page, options = {}) {
+  const { conversations = [], consent = CONSENT, replyTo = () => null, listGate = null, statusReply = () => null, listReply = () => null } = options;
   const conversationGets = [];
+  const counts = { status: 0, list: 0 };
   await page.addInitScript(interceptFetch);
   await page.route('**/api/chatAi/**', async function handleChatRoute(route) {
     const { pathname } = new URL(route.request().url());
     const json = (data, status = 200) =>
       route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: status < 400, data }) });
 
-    if (pathname.endsWith('/status')) return json({ online: true, queueLength: 0, consent });
+    if (pathname.endsWith('/status')) {
+      const { status, ...extra } = statusReply(counts.status++) ?? {};
+      return status ? json(null, status) : json({ online: true, queueLength: 0, consent, ...extra });
+    }
     if (pathname.endsWith('/conversations')) {
+      const { status } = listReply(counts.list++) ?? {};
       if (listGate) await listGate.hold;
-      return json(conversations.map((item) => ({ ...item, messages: undefined })));
+      return status ? json(null, status) : json(conversations.map((item) => ({ ...item, messages: undefined })));
     }
     const found = conversations.find((item) => pathname.endsWith(`/${item.id}`));
     if (!found || route.request().method() !== 'GET') return found ? json(found) : json(null, 404);
@@ -81,7 +89,7 @@ export async function installStreamChatApi(page, { conversations = [], consent =
     await (reply.status ? json(null, reply.status) : json(readAtArrival));
     reply.markSent?.();
   });
-  return { conversationGets };
+  return { conversationGets, counts };
 }
 
 /** Gửi câu hỏi, chờ tới khi lượt thứ `index` (từ 0) mở luồng. */
