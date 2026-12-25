@@ -21,8 +21,8 @@ function NavButton({ item, active, onSelect, className }) {
   );
 }
 
-// Thanh trên cùng của landing: mỗi mục menu là một màn, bấm là bay thẳng tới màn đó (không đổi trang).
-// Nền trong suốt để màn bay xuyên qua; dưới md gom menu vào nút ba gạch.
+// Thanh trên cùng của landing: đứng tách riêng ở hàng trên cùng (không fixed đè lên chữ hay bị ảnh đè qua).
+// Dưới lg gom menu vào nút ba gạch mở nổi bên dưới thanh điều hướng.
 export default function LiftNavbar({ index, onSelect, isAuthenticated }) {
   const [open, setOpen] = useState(false);
 
@@ -32,7 +32,7 @@ export default function LiftNavbar({ index, onSelect, isAuthenticated }) {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 max-lg:bg-surface/90">
+    <header className="relative z-30 shrink-0 border-b border-line-soft/70 bg-surface/95 backdrop-blur-sm">
       <div className="mx-auto flex h-header max-w-content items-center gap-6 px-5 md:px-8">
         {/* Hai bên cùng flex-1 basis-0 nên chia đều phần thừa: menu nằm đúng giữa màn dù logo hẹp hơn cụm nút phải */}
         <div className="flex flex-1 basis-0">
@@ -76,7 +76,7 @@ export default function LiftNavbar({ index, onSelect, isAuthenticated }) {
       </div>
 
       {open && (
-        <nav id="lift-mobile-nav" aria-label="Các màn giới thiệu" className="mx-4 rounded-panel border border-line bg-white p-2 shadow-menu lg:hidden">
+        <nav id="lift-mobile-nav" aria-label="Các màn giới thiệu" className="absolute inset-x-4 top-full z-40 mt-1 rounded-panel border border-line bg-white p-2 shadow-menu lg:hidden">
           <ul>
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>

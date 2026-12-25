@@ -17,7 +17,7 @@ export default function AdminLayout() {
         <main className="mx-auto w-full min-w-0 max-w-app flex-1 p-4 sm:p-6 lg:p-8">
           <ErrorBoundary resetKey={pathname}>
             <Suspense fallback={<PageLoader />}>
-              <div key={pathname} className="motion-safe:animate-page-in"><Outlet /></div>
+              <div key={pathname} className="min-w-0 motion-safe:animate-page-in"><Outlet /></div>
             </Suspense>
           </ErrorBoundary>
         </main>

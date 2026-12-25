@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-const NARROW_QUERY = '(max-width: 767px)';
+const NARROW_QUERY = '(max-width: 1023px)';
 
 // Đo khung cảnh và ảnh nhân vật (px) vào ref để vòng lặp quỹ đạo đọc mỗi khung hình mà không render lại.
-// isNarrow là state vì đổi số thẻ (5 / 8) cần render lại, nhưng chỉ đổi khi qua mốc md.
+// isNarrow là state vì đổi số thẻ (4 / 7) cần render lại, chỉ đổi khi qua mốc lg (1024px) để iPad dọc gọn.
 export function useStageLayout() {
   const stageRef = useRef(null);
   const figureRef = useRef(null);

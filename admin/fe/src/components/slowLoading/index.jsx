@@ -4,7 +4,7 @@ export default function SlowLoading({ message = 'Máy chủ phản hồi chậm 
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center gap-3 rounded-tile border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 motion-safe:animate-in motion-safe:fade-in"
+      className="flex items-center gap-3 rounded-tile border border-brand-200 bg-brand-50 px-4 py-3 text-ui text-brand-700 motion-safe:animate-in motion-safe:fade-in"
     >
       <span className="size-5 shrink-0 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" aria-hidden="true" />
       <span className="font-medium">{message}</span>

@@ -8,9 +8,10 @@ export default function ExternalLink({ url, children }) {
   if (!href) return <span className="text-fg-muted">{children}</span>;
 
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-sm text-fg-secondary underline-offset-4 hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="relative inline-flex items-center gap-1 rounded-sm text-fg-secondary underline-offset-4 hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
       {children}
       <ArrowTopRightOnSquareIcon className="size-3.5 shrink-0" aria-hidden="true" />
+      <span className="sr-only"> (mở trong tab mới)</span>
     </a>
   );
 }

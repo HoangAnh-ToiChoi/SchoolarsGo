@@ -28,15 +28,40 @@ function NotificationRow({ notification }) {
   );
 }
 
+function NotificationCard({ notification }) {
+  const { email, type, match_level: level, scholarship_title: title, created_at: createdAt } = notification;
+  const label = type === 'new_match' && level ? LEVEL_LABELS[level] : labelOf(TYPE_LABELS, type);
+  return (
+    <li className="space-y-2 p-4">
+      <div className="flex items-start justify-between gap-2">
+        <p className="min-w-0 truncate text-ui font-semibold text-heading">{email}</p>
+        <Badge variant={type === 'deadline' ? 'soon' : 'open'}>{label}</Badge>
+      </div>
+      <p className="break-words text-ui text-fg-secondary">{title}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-2 text-label text-fg-muted">
+        <span>{formatDateTime(createdAt)}</span>
+        <span>{feedbackText(notification)}</span>
+      </div>
+    </li>
+  );
+}
+
 export default function NotificationTable() {
   const { filters, setPage, toolbarProps } = useListFilters();
   const { items, tableProps } = useAdminList('notifications', filters);
 
   return (
     <section aria-labelledby="notificationTitle">
-      <h2 id="notificationTitle" className="mb-3 text-base font-semibold text-heading">Thông báo trong chuông ({tableProps.meta.total})</h2>
+      <h2 id="notificationTitle" className="mb-3 text-block-title text-heading">Thông báo trong chuông ({tableProps.meta.total})</h2>
       <ListToolbar searchLabel="Tìm theo email hoặc học bổng" selects={NOTIFICATION_SELECTS} {...toolbarProps} />
-      <DataTable columns={NOTIFICATION_COLUMNS} caption="Thông báo đã gửi" emptyText="Chưa có thông báo nào" setPage={setPage} {...tableProps}>
+      <DataTable
+        columns={NOTIFICATION_COLUMNS}
+        caption="Thông báo đã gửi"
+        emptyText="Chưa có thông báo nào"
+        setPage={setPage}
+        mobileCards={items.map((notification) => <NotificationCard key={notification.id} notification={notification} />)}
+        {...tableProps}
+      >
         {items.map((notification) => <NotificationRow key={notification.id} notification={notification} />)}
       </DataTable>
     </section>
