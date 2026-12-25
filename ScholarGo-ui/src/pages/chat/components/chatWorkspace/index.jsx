@@ -87,7 +87,8 @@ export default function ChatWorkspace({ status }) {
       <DeleteConversationDialog
         conversation={pendingDelete}
         onClose={() => setPendingDelete(null)}
-        onConfirm={() => removal.mutate(pendingDelete.id)}
+        // `?.` bắt buộc: React Compiler đọc giá trị này ngay lúc vẽ, khi chưa có hội thoại nào chờ xóa
+        onConfirm={() => removal.mutate(pendingDelete?.id)}
         isPending={removal.isPending}
         errorMessage={removal.isError ? removal.error?.message || 'Không xóa được hội thoại, vui lòng thử lại.' : null}
       />
