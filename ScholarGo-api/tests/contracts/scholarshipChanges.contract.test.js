@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 import { SCHOLARSHIP_EXPORT_COLUMNS } from '~/constants/internal.js';
 import { internal as internalErrors } from '~/constants/errors.js';
-import { scholarshipChangesQuerySchema } from '~/validations/internal.validation.js';
+import { scholarshipChangesQuerySchema } from '~/validations/internal/internal.validation.js';
 
-const modelRef = mockService(srcUrl('models/scholarshipChanges.model.js'));
-const { default: scholarshipChangesService } = await import('~/services/scholarshipChanges.service.js');
+const modelRef = mockService(srcUrl('models/scholarship/scholarshipChanges.model.js'));
+const { default: scholarshipChangesService } = await import('~/services/scholarship/scholarshipChanges.service.js');
 const { default: requireInternalKey } = await import('~/middlewares/requireInternalKey.js');
 
 function row(id, cursorAt) {

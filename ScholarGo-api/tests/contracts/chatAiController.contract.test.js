@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
 
-const serviceRef = mockService(srcUrl('services/chatAi.service.js'));
-const turnRef = mockService(srcUrl('services/chatAiTurn.service.js'));
-const { default: chatAiController } = await import('~/controllers/chatAi.controller.js');
+const serviceRef = mockService(srcUrl('services/chat/chatAi.service.js'));
+const turnRef = mockService(srcUrl('services/chat/chatAiTurn.service.js'));
+const { default: chatAiController } = await import('~/controllers/chat/chatAi.controller.js');
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 

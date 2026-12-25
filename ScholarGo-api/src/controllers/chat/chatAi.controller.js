@@ -1,6 +1,6 @@
-import chatAiService from '~/services/chatAi.service.js';
-import chatAiTurnService from '~/services/chatAiTurn.service.js';
-import { openSse } from '~/utils/sse.js';
+import chatAiService from '~/services/chat/chatAi.service.js';
+import chatAiTurnService from '~/services/chat/chatAiTurn.service.js';
+import { openSse } from '~/utils/chat/sse.js';
 
 class ChatAiController {
   async getStatus(req, res) {

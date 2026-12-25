@@ -1,5 +1,5 @@
 import { SCHOLARSHIP_EXPORT_COLUMNS, SCHOLARSHIP_NUMBER_COLUMNS } from '~/constants/internal.js';
-import scholarshipChangesModel from '~/models/scholarshipChanges.model.js';
+import scholarshipChangesModel from '~/models/scholarship/scholarshipChanges.model.js';
 
 const NUMBER_COLUMNS = new Set(SCHOLARSHIP_NUMBER_COLUMNS);
 

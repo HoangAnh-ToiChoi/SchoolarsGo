@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { CHAT_AI_SOURCE_DEADLINES } from '~/constants/chat.js';
 import { addDays, vnToday } from '~/utils/deadline.js';
-import toSafeSources from '~/utils/toSafeSources.js';
+import toSafeSources from '~/utils/chat/toSafeSources.js';
 
 const TODAY = vnToday();
 const inDays = days => ({ date: addDays(TODAY, days), kind: 'admission', appliesTo: '', note: '' });

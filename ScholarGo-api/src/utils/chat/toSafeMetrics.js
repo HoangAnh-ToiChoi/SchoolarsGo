@@ -6,7 +6,7 @@ import {
   CHAT_AI_METRIC_STAGES,
   CHAT_AI_METRIC_WRITERS,
 } from '~/constants/chat.js';
-import toDay from '~/utils/toDay.js';
+import toDay from '~/utils/chat/toDay.js';
 
 // Thiếu, sai kiểu hoặc ngoài khoảng → null: trang chat để trống chứ không hiện số 0. NaN và vô hạn không qua được hai phép so
 function toNumber(value, max) {

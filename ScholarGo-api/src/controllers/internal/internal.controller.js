@@ -1,4 +1,4 @@
-import scholarshipChangesService from '~/services/scholarshipChanges.service.js';
+import scholarshipChangesService from '~/services/scholarship/scholarshipChanges.service.js';
 
 class InternalController {
   async scholarshipChanges(req, res) {

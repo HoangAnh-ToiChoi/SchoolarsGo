@@ -1,7 +1,7 @@
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildDemoChatTurn, demoChatAiResponse, resetDemoChatAi, streamDemoMessage } from './demoChatAi.js';
+import { buildDemoChatTurn, demoChatAiResponse, resetDemoChatAi, streamDemoMessage } from '~/utils/demo/demoChatAi.js';
 
 const consent = () => demoChatAiResponse('PUT', '/chatAi/consent', { chat: true, shareQuestions: false });
 const conversations = () => demoChatAiResponse('GET', '/chatAi/conversations').data;

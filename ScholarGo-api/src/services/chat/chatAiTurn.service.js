@@ -6,14 +6,14 @@ import {
   CHAT_AI_MODES,
 } from '~/constants/chat.js';
 import { chatAi as chatAiErrors } from '~/constants/errors.js';
-import chatAiModel from '~/models/chatAi.model.js';
-import chatAiService from '~/services/chatAi.service.js';
-import chatService from '~/services/chat.service.js';
-import chatbotClient from '~/services/chatbotClient.service.js';
-import hasText from '~/utils/hasText.js';
-import RecentTurnCounter from '~/utils/recentTurnCounter.js';
-import toSafeMetrics from '~/utils/toSafeMetrics.js';
-import toSafeSources from '~/utils/toSafeSources.js';
+import chatAiModel from '~/models/chat/chatAi.model.js';
+import chatAiService from '~/services/chat/chatAi.service.js';
+import chatService from '~/services/chat/chat.service.js';
+import chatbotClient from '~/services/chat/chatbotClient.service.js';
+import hasText from '~/utils/chat/hasText.js';
+import RecentTurnCounter from '~/utils/chat/recentTurnCounter.js';
+import toSafeMetrics from '~/utils/chat/toSafeMetrics.js';
+import toSafeSources from '~/utils/chat/toSafeSources.js';
 
 const FORWARDED_EVENTS = new Set(CHAT_AI_EVENTS);
 const aiTurns = new RecentTurnCounter();

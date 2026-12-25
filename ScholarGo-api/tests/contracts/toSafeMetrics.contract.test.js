@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-import toSafeMetrics from '~/utils/toSafeMetrics.js';
+import toSafeMetrics from '~/utils/chat/toSafeMetrics.js';
 
 const SAMPLE = JSON.parse(fs.readFileSync(new URL('../../../contracts/chat/turnMetrics.json', import.meta.url), 'utf8'));
 

@@ -5,8 +5,8 @@ import {
   CHAT_AI_SOURCE_URL_MAX,
 } from '~/constants/chat.js';
 import { vnToday } from '~/utils/deadline.js';
-import toDay from '~/utils/toDay.js';
-import truncateText from '~/utils/truncateText.js';
+import toDay from '~/utils/chat/toDay.js';
+import truncateText from '~/utils/chat/truncateText.js';
 
 const SOURCE_KINDS = new Set(['scholarship', 'handbook', 'programPage']);
 const DEADLINE_STATES = new Set(['open', 'closed', 'reopening', 'unknown']);

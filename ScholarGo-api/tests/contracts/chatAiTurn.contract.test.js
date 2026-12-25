@@ -5,12 +5,12 @@ import fs from 'node:fs';
 
 import { mockService, srcUrl } from './helpers/mockService.js';
 
-const modelRef = mockService(srcUrl('models/chatAi.model.js'));
-const chatRef = mockService(srcUrl('services/chat.service.js'));
-const clientRef = mockService(srcUrl('services/chatbotClient.service.js'));
-const { default: chatAiTurnService } = await import('~/services/chatAiTurn.service.js');
+const modelRef = mockService(srcUrl('models/chat/chatAi.model.js'));
+const chatRef = mockService(srcUrl('services/chat/chat.service.js'));
+const clientRef = mockService(srcUrl('services/chat/chatbotClient.service.js'));
+const { default: chatAiTurnService } = await import('~/services/chat/chatAiTurn.service.js');
 const { CHAT_AI_BASIC_GUIDE } = await import('~/constants/chat.js');
-const { default: RecentTurnCounter } = await import('~/utils/recentTurnCounter.js');
+const { default: RecentTurnCounter } = await import('~/utils/chat/recentTurnCounter.js');
 
 const TURN = {
   userId: 'u1',

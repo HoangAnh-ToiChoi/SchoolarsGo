@@ -3,9 +3,9 @@ import { createHash, createHmac } from 'node:crypto';
 import { getChatbotConfig } from '~/configs/chatbot.config.js';
 import { CHAT_AI_HEALTH_CACHE_MS, CHAT_AI_HEALTH_TIMEOUT_MS } from '~/constants/chat.js';
 import { chatAi as chatAiErrors } from '~/constants/errors.js';
-import createChatDeadline from '~/utils/chatDeadline.js';
-import hasText from '~/utils/hasText.js';
-import { readSse } from '~/utils/sse.js';
+import createChatDeadline from '~/utils/chat/chatDeadline.js';
+import hasText from '~/utils/chat/hasText.js';
+import { readSse } from '~/utils/chat/sse.js';
 
 const OFFLINE = Object.freeze({ online: false, queueLength: 0 });
 const HTTP_QUEUE_FULL = 503;

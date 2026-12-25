@@ -11,9 +11,9 @@ import {
   CHAT_AI_TITLE_MAX,
 } from '~/constants/chat.js';
 import { AppError, chatAi as chatAiErrors, scholarship as scholarshipErrors } from '~/constants/errors.js';
-import chatAiModel from '~/models/chatAi.model.js';
-import chatbotClient from '~/services/chatbotClient.service.js';
-import truncateText from '~/utils/truncateText.js';
+import chatAiModel from '~/models/chat/chatAi.model.js';
+import chatbotClient from '~/services/chat/chatbotClient.service.js';
+import truncateText from '~/utils/chat/truncateText.js';
 
 const PROFILE_TEXT_FIELDS = [
   'gpa_scale', 'english_level', 'target_country', 'target_major', 'target_degree',

@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { mockService, srcUrl } from './helpers/mockService.js';
 import { CHAT_AI_CONSENT_VERSION, CHAT_AI_HISTORY_CHARS } from '~/constants/chat.js';
 import { chatAi as chatAiErrors, scholarship as scholarshipErrors } from '~/constants/errors.js';
-import { chatAiConsentSchema, chatAiMessageSchema } from '~/validations/chatAi.validation.js';
+import { chatAiConsentSchema, chatAiMessageSchema } from '~/validations/chat/chatAi.validation.js';
 
-const modelRef = mockService(srcUrl('models/chatAi.model.js'));
-const clientRef = mockService(srcUrl('services/chatbotClient.service.js'));
-const { default: chatAiService } = await import('~/services/chatAi.service.js');
+const modelRef = mockService(srcUrl('models/chat/chatAi.model.js'));
+const clientRef = mockService(srcUrl('services/chat/chatbotClient.service.js'));
+const { default: chatAiService } = await import('~/services/chat/chatAi.service.js');
 
 const USER = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';

@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 
 // chatbotClient gọi laptop qua fetch: dựng server HTTP giả của laptop ngay trong test (không mạng ngoài, không chờ thật).
 // Hợp đồng: contracts/chat/ (bản chép từ chatbot/, giữ nguyên từng byte)
-const { default: chatbotClient } = await import('~/services/chatbotClient.service.js');
+const { default: chatbotClient } = await import('~/services/chat/chatbotClient.service.js');
 
 const CONTRACT = new URL('../../../contracts/chat/', import.meta.url);
 const readContract = name => fs.readFileSync(new URL(name, CONTRACT), 'utf8');

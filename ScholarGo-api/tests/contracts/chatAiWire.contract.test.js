@@ -7,9 +7,9 @@ import { mockService, srcUrl } from './helpers/mockService.js';
 
 // Cả đường đi của sự kiện metrics: laptop (server HTTP giả phát lại chuỗi SSE) → chatbotClient thật → chatAiTurn.service thật → FE.
 // Chỉ model và chat.service (chế độ cơ bản) là giả, như ở chatAiTurn.contract.test.js
-const modelRef = mockService(srcUrl('models/chatAi.model.js'));
-const chatRef = mockService(srcUrl('services/chat.service.js'));
-const { default: chatAiTurnService } = await import('~/services/chatAiTurn.service.js');
+const modelRef = mockService(srcUrl('models/chat/chatAi.model.js'));
+const chatRef = mockService(srcUrl('services/chat/chat.service.js'));
+const { default: chatAiTurnService } = await import('~/services/chat/chatAiTurn.service.js');
 
 const readContract = name => fs.readFileSync(new URL(`../../../contracts/chat/${name}`, import.meta.url), 'utf8');
 const LAPTOP_METRICS = JSON.parse(readContract('turnMetrics.json'));
