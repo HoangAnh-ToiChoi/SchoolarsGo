@@ -12,9 +12,11 @@ from pydantic import BaseModel, Field, ValidationError
 
 from chatbot.mcp.eligibility import ANY_DEGREE, certificate_key, positive_or_none
 from chatbot.mcp.limits import RANK_SECONDS
+from chatbot.mcp.web_text import label, prose
 
 BATCH = 200
 MAX_TEXT_CHARS = 2000
+MAX_LABEL_CHARS = 200
 SEPARATOR = " · "
 # Phần thời gian chừa lại để dựng câu trả lời theo hạn trước khi lượt gọi chạm trần
 SPARE_SECONDS = 1
@@ -64,7 +66,10 @@ def to_rank_profile(field: str, profile: dict) -> dict:
 
 
 def to_rank_item(record: dict, degrees: list[str]) -> dict:
-    parts = (record["title"], record["summary"], record["field_of_study"])
+    # Chữ cào từ web: bỏ câu ra lệnh, liên hệ và dòng giả dữ kiện như khi hiện cho người dùng
+    title = label(record["title"], MAX_LABEL_CHARS) or ""
+    summary = prose(record["summary"] or "", set())
+    parts = (title, summary, label(record["field_of_study"], MAX_LABEL_CHARS))
     text = SEPARATOR.join(part for part in parts if part)[:MAX_TEXT_CHARS]
     requirements = {
         "minGpa4": positive_or_none(record["min_gpa"]),
@@ -74,7 +79,7 @@ def to_rank_item(record: dict, degrees: list[str]) -> dict:
     return {
         "id": record["id"],
         "contentHash": hashlib.sha256(text.encode()).hexdigest(),
-        "title": record["title"],
+        "title": title,
         "text": text,
         "requirements": {name: value for name, value in requirements.items() if value},
     }
