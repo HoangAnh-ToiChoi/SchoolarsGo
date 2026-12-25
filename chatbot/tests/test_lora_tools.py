@@ -143,12 +143,22 @@ def test_ablate_rewrite_summarize_options_and_dry_run_naming(tmp_path):
     # Kiểm chứng summarize không lỗi KeyError('recall20') và tính đúng hit5 / mrr10 / recall5
     store = RunStore(tmp_path / "dry")
     doc_hit = Doc(
-        id="c1", title="S1", url="https://a", updatedAt="2026-12-23", kind="scholarship",
-        text="t1", scholarshipId="s1",
+        id="c1",
+        title="S1",
+        url="https://a",
+        updatedAt="2026-12-23",
+        kind="scholarship",
+        text="t1",
+        scholarshipId="s1",
     )
     doc_miss = Doc(
-        id="c2", title="S2", url="https://b", updatedAt="2026-12-23", kind="scholarship",
-        text="t2", scholarshipId="s2",
+        id="c2",
+        title="S2",
+        url="https://b",
+        updatedAt="2026-12-23",
+        kind="scholarship",
+        text="t2",
+        scholarshipId="s2",
     )
     store.write_json("corpus.json", {"c1": doc_hit.model_dump(), "c2": doc_miss.model_dump()})
     store.append("retrieve_qwenLora", {"id": "v1", "sqlDocs": [], "candidates": ["c2", "c1"], "facts": {}})

@@ -125,9 +125,7 @@ def eligible_scholarships() -> list[dict]:
     return [row for row in facts["scholarships"] if row["fullId"] not in excluded]
 
 
-def filter_clean(
-    rows: list[dict], seen_known: list[str], excluded_ids: set[str]
-) -> tuple[list[dict], dict]:
+def filter_clean(rows: list[dict], seen_known: list[str], excluded_ids: set[str]) -> tuple[list[dict], dict]:
     """Lọc lại dữ liệu đã sinh: loại mẫu thiếu trường, dùng học bổng bị cấm, gần trùng bộ đo hoặc tự trùng."""
     clean: list[dict] = []
     dropped: dict[str, list[str]] = {
@@ -180,9 +178,7 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
     path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
 
 
-def write_split(
-    kept: list[dict], args: argparse.Namespace, rng: random.Random, extra_log: dict
-) -> dict:
+def write_split(kept: list[dict], args: argparse.Namespace, rng: random.Random, extra_log: dict) -> dict:
     train, holdout = split_train_holdout(kept, args.count, args.holdout, rng)
     write_jsonl(HERE / "loraTrain.jsonl", train)
     write_jsonl(HERE / "loraHoldout.jsonl", holdout)

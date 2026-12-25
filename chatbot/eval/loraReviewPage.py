@@ -146,8 +146,10 @@ def apply(path: Path) -> None:
         (HERE / name).write_text(
             "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in final), encoding="utf-8"
         )
-        print(f"{name}: {len(items)} → {len(final)} mẫu (trong mẫu duyệt {len(in_sample)}, bỏ "
-              f"{len(in_sample) - len(kept)}); bản gốc ở {backup.name}")
+        print(
+            f"{name}: {len(items)} → {len(final)} mẫu (trong mẫu duyệt {len(in_sample)}, bỏ "
+            f"{len(in_sample) - len(kept)}); bản gốc ở {backup.name}"
+        )
         if unresolved:
             print(f"  {len(unresolved)} câu bấm Sai nhưng chưa ghi câu sửa, đã bỏ: {unresolved}")
 
