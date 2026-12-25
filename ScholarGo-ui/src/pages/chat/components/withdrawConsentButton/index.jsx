@@ -36,7 +36,7 @@ export default function WithdrawConsentButton({ disabled }) {
           <Button type="button" variant="outline" onClick={close} disabled={isPending}>
             Giữ đồng ý
           </Button>
-          <Button type="button" variant="destructive" disabled={isPending} onClick={() => mutate({ chat: false, shareQuestions: false })}>
+          <Button type="button" variant="destructive" loading={isPending} onClick={() => mutate({ chat: false, shareQuestions: false })}>
             {isPending ? 'Đang lưu…' : 'Rút lại'}
           </Button>
         </DialogFooter>

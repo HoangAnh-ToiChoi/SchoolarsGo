@@ -6,17 +6,8 @@ import MessageList, { MessageListSkeleton } from '~/pages/chat/components/messag
 import { SCHOLARSHIP_QUESTIONS, SUGGESTED_QUESTIONS } from '~/pages/chat/constants';
 import { getConversationView } from '~/pages/chat/helpers';
 
-function ConversationMessage({ title, actionLabel, onAction }) {
-  return (
-    <div role="alert" className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-      <p className="text-block-title text-heading">{title}</p>
-      <Button type="button" variant="outline" onClick={onAction}>
-        {actionLabel}
-      </Button>
-    </div>
-  );
-}
-
+// Khối thông báo nằm giữa khung chat
+const NOTICE_CLASS = 'm-auto max-w-md';
 const AI_WELCOME = 'Trợ lý trả lời dựa trên dữ liệu của ScholarsGo và ghi số nguồn [n] để bạn kiểm tra lại.';
 const BASIC_WELCOME = 'Chế độ cơ bản trả lời bằng tra cứu có sẵn trên ScholarsGo. Bật trợ lý AI để có câu trả lời kèm nguồn.';
 const HISTORY_FAILED = 'Chưa tải được đủ hội thoại này, có thể còn thiếu tin.';
@@ -28,13 +19,19 @@ export default function ConversationBody({ conversationId, query, chat, scholars
 
   if (view === 'loading') return <MessageListSkeleton />;
   if (view === 'offline') {
-    return <StateNotice tone="offline" flat description="Hội thoại sẽ tải lại ngay khi có mạng." onRetry={query.refetch} className="m-auto max-w-md" />;
+    return <StateNotice tone="offline" flat description="Hội thoại sẽ tải lại ngay khi có mạng." onRetry={query.refetch} className={NOTICE_CLASS} />;
   }
   if (view === 'missing') {
-    return <ConversationMessage title="Không tìm thấy hội thoại này, có thể đã bị xóa." actionLabel="Bắt đầu hội thoại mới" onAction={onStartNew} />;
+    return (
+      <StateNotice tone="error" flat title="Không tìm thấy hội thoại này, có thể đã bị xóa." className={NOTICE_CLASS}>
+        <Button type="button" variant="outline" onClick={onStartNew} className="mt-4">
+          Bắt đầu hội thoại mới
+        </Button>
+      </StateNotice>
+    );
   }
   if (view === 'error') {
-    return <ConversationMessage title="Không tải được hội thoại." actionLabel="Thử lại" onAction={() => query.refetch()} />;
+    return <StateNotice tone="error" flat title="Không tải được hội thoại." onRetry={query.refetch} className={NOTICE_CLASS} />;
   }
   if (view === 'empty') {
     return (
@@ -56,7 +53,7 @@ export default function ConversationBody({ conversationId, query, chat, scholars
   const isHistoryMissing = Boolean(conversationId) && query.isError && query.error?.status !== 404;
   const footer = (isHistoryMissing || failure) && (
     <div className="flex flex-col gap-2">
-      {isHistoryMissing && <ChatFailure message={HISTORY_FAILED} onRetry={() => query.refetch()} disabled={query.isFetching} />}
+      {isHistoryMissing && <ChatFailure message={HISTORY_FAILED} onRetry={() => query.refetch()} loading={query.isFetching} />}
       {failure}
     </div>
   );

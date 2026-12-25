@@ -9,7 +9,7 @@ import { ROUTES } from '~/utils/routes';
 export default function ChatHeader({ title, scholarship, status, onOpenList }) {
   return (
     <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-      <Button type="button" variant="ghost" size="icon" onClick={onOpenList} aria-label="Mở danh sách hội thoại" className="shrink-0 lg:hidden">
+      <Button type="button" variant="ghost" size="icon" onClick={onOpenList} aria-label="Mở danh sách hội thoại" className="size-11 shrink-0 lg:hidden">
         <Bars3Icon aria-hidden="true" />
       </Button>
       <div className="min-w-0 flex-1">

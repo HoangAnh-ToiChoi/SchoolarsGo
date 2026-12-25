@@ -5,7 +5,7 @@ export default function ChatSkeleton({ notice }) {
   return (
     <div role="status" aria-label="Đang tải trợ lý" className="flex min-w-0 flex-col gap-4">
       {notice}
-      <div className="grid h-chat min-h-96 grid-cols-1 gap-4 md:h-chat-md lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="grid h-chat min-h-96 grid-cols-1 gap-4 md:h-chat-md lg:grid-cols-chat">
         <div className="hidden flex-col gap-3 rounded-tile border border-line bg-surface p-4 lg:flex">
           <Skeleton className="h-control w-full rounded-pill" />
           {Array.from({ length: 5 }, (_, i) => (

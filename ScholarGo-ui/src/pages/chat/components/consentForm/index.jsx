@@ -87,7 +87,7 @@ export default function ConsentForm({ hadOldVersion, onCancel }) {
         <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
           Để sau
         </Button>
-        <Button type="submit" disabled={!agreed || isPending}>
+        <Button type="submit" disabled={!agreed} loading={isPending}>
           {isPending ? 'Đang lưu…' : 'Bật trợ lý AI'}
         </Button>
       </DialogFooter>

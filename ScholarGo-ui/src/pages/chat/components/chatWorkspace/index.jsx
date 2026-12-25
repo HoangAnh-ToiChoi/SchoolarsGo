@@ -8,6 +8,7 @@ import ConversationList from '~/pages/chat/components/conversationList';
 import DeleteConversationDialog from '~/pages/chat/components/deleteConversationDialog';
 import EnableAiBar from '~/pages/chat/components/enableAiBar';
 import { useScholarship } from '~/hooks/useScholarship';
+import { NEW_CONVERSATION_LABEL } from '~/pages/chat/constants';
 import { useChatSelection, useChatTurn, useConversation, useConversations, useDeleteConversation } from '~/pages/chat/hooks';
 import { canLoadConversation } from '~/pages/chat/helpers';
 
@@ -54,7 +55,7 @@ export default function ChatWorkspace({ status }) {
   };
 
   return (
-    <div className="grid h-chat min-h-96 min-w-0 grid-cols-1 gap-4 md:h-chat-md lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="grid h-chat min-h-96 min-w-0 grid-cols-1 gap-4 md:h-chat-md lg:grid-cols-chat">
       <aside className="hidden min-h-0 flex-col rounded-tile border border-line bg-surface p-3 lg:flex">
         <ConversationList {...listProps} />
       </aside>
@@ -67,7 +68,7 @@ export default function ChatWorkspace({ status }) {
 
       <section aria-label="Khung chat" className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-tile border border-line bg-surface">
         <ChatHeader
-          title={conversation.data?.title || listed?.title || 'Hội thoại mới'}
+          title={conversation.data?.title || listed?.title || NEW_CONVERSATION_LABEL}
           scholarship={scholarship}
           status={status}
           onOpenList={() => setListOpen(true)}

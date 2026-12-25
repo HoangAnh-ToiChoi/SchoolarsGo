@@ -110,6 +110,9 @@ export default {
         auth: '420px',     // cột form Auth
         bubble: '42rem',   // bong bóng tin nhắn chat
       },
+      gridTemplateColumns: {
+        chat: '18rem minmax(0, 1fr)', // trang /chat: cột hội thoại + khung chat
+      },
       minWidth: {
         compare: '600px',  // chiều rộng tối thiểu bảng So sánh 3 cột (cuộn ngang trong khung riêng trên mobile)
       },

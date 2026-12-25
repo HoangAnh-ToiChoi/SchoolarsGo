@@ -28,6 +28,9 @@ export const SCHOOL_DEADLINES_PASSED = 'Hạn nộp đơn vào trường đã qu
 // Trang chính thức, đã kiểm mở được (22/12/2026); dẫn trong hộp thoại đồng ý vì câu hỏi được gửi tới Groq
 export const GROQ_PRIVACY_URL = 'https://groq.com/privacy-policy';
 
+// Tên tạm của hội thoại chưa có tin, cũng là chữ trên nút tạo hội thoại
+export const NEW_CONVERSATION_LABEL = 'Hội thoại mới';
+
 export const CHAT_MESSAGE_MAX = 2000; // khớp CHAT_AI_MESSAGE_MAX của backend
 export const CHAT_TITLE_MAX = 80; // backend đặt tên hội thoại = 80 ký tự đầu của câu hỏi đầu tiên
 

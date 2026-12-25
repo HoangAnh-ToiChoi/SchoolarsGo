@@ -15,7 +15,8 @@ export default function EnableAiBar({ hadOldVersion }) {
         <span className="font-semibold text-fg">Chế độ cơ bản:</span> trả lời bằng tra cứu có sẵn, không gửi câu hỏi cho AI.
         Hội thoại vẫn được lưu để bạn xem lại và xóa được bất cứ lúc nào.
       </p>
-      <Button type="button" onClick={() => setOpen(true)} className="shrink-0">
+      {/* Không dùng màu đỏ: nút đỏ duy nhất của khung chat là nút gửi câu hỏi */}
+      <Button type="button" variant="secondary" onClick={() => setOpen(true)} className="shrink-0">
         <SparklesIcon aria-hidden="true" />
         Bật trợ lý AI
       </Button>

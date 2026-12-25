@@ -20,7 +20,7 @@ export default function DeleteConversationDialog({ conversation, onClose, onConf
         <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
           Giữ lại
         </Button>
-        <Button type="button" variant="destructive" onClick={onConfirm} disabled={isPending}>
+        <Button type="button" variant="destructive" onClick={onConfirm} loading={isPending}>
           {isPending ? 'Đang xóa…' : 'Xóa hội thoại'}
         </Button>
       </DialogFooter>
