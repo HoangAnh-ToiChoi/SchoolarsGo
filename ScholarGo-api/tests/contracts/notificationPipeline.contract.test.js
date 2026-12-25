@@ -11,6 +11,7 @@ const mailModelRef = mockService(srcUrl('models/notification/mail.model.js'));
 const preferenceModelRef = mockService(srcUrl('models/notification/preference.model.js'));
 const notificationModelRef = mockService(srcUrl('models/notification/notification.model.js'));
 const comebackModelRef = mockService(srcUrl('models/notification/comeback.model.js'));
+const cleanupModelRef = mockService(srcUrl('models/cleanup/cleanup.model.js'));
 const forYouModelRef = mockService(srcUrl('models/forYou/forYou.model.js'));
 const mailRef = mockServiceFunctions(srcUrl('configs/email.js'), ['isMailConfigured', 'sendMail']);
 
@@ -18,6 +19,7 @@ const { default: mailService } = await import('~/services/notification/mail.serv
 const { default: preferenceService } = await import('~/services/notification/preference.service.js');
 const { default: notificationService } = await import('~/services/notification/notification.service.js');
 const { default: comebackService } = await import('~/services/notification/comeback.service.js');
+const { default: cleanupService } = await import('~/services/cleanup/cleanup.service.js');
 const { createUnsubscribeToken } = await import('~/utils/notification/unsubscribeToken.js');
 const { vnToday } = await import('~/utils/deadline.js');
 
@@ -325,4 +327,35 @@ test('mời quay lại: không gửi khi ít hành vi / đã tắt / đã báo h
     assert.equal((await comebackService.run(NOW)).created, 0);
     assert.deepEqual([inserted, queued], [[], []]);
   }
+});
+
+// ---------------------------------------------------------------------------
+// Dọn dữ liệu cũ mỗi đêm
+// ---------------------------------------------------------------------------
+
+test('cleanup: mail và thông báo giữ 90 ngày, tài khoản bỏ dở giữ 30 ngày, trả số dòng đã xóa', async () => {
+  const cutoffs = {};
+  cleanupModelRef.current = {
+    deleteFinishedMails: async before => { cutoffs.mails = before; return 4; },
+    deleteClosedNotifications: async before => { cutoffs.notifications = before; return 3; },
+    deleteAbandonedUsers: async before => { cutoffs.users = before; return 2; },
+  };
+
+  assert.equal(await cleanupService.removeOldMails(NOW), 4);
+  assert.equal(await cleanupService.removeOldNotifications(NOW), 3);
+  assert.equal(await cleanupService.removeAbandonedUsers(NOW), 2);
+  assert.deepEqual(cutoffs, {
+    mails: '2026-09-16T03:00:00.000Z',
+    notifications: '2026-09-16T03:00:00.000Z',
+    users: '2026-11-15T03:00:00.000Z',
+  });
+});
+
+test('cleanup: DB lỗi thì ném lỗi ra cho job, không báo đã xóa 0', async () => {
+  const fail = async () => { throw new Error('db down'); };
+  cleanupModelRef.current = { deleteFinishedMails: fail, deleteClosedNotifications: fail, deleteAbandonedUsers: fail };
+
+  await assert.rejects(cleanupService.removeOldMails(NOW), /db down/);
+  await assert.rejects(cleanupService.removeOldNotifications(NOW), /db down/);
+  await assert.rejects(cleanupService.removeAbandonedUsers(NOW), /db down/);
 });
