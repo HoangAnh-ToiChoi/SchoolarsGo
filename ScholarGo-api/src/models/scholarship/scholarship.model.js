@@ -16,10 +16,12 @@ const SIMILAR_COLUMNS = 'id, title, summary, field_of_study, country, degree';
 const FEATURED_LIMIT = 6;
 
 class ScholarshipModel {
-  async findAll(filters = {}, limit, offset, userId = null) {
+  /** `excludeIds`: học bổng đã xếp ở phần đầu danh sách cá nhân hóa, không trả lại lần nữa. */
+  async findAll(filters = {}, limit, offset, userId = null, excludeIds = []) {
     let q = getSupabase().from('scholarships').select(CARD_COLUMNS, { count: 'exact' });
     q = onlyOpen(q);
     q = applyScholarshipFilters(q, filters);
+    if (excludeIds.length > 0) q = q.not('id', 'in', `(${excludeIds.join(',')})`);
     q = orderByRelevance(q);
 
     const { data, count, error } = await q.range(offset, offset + limit - 1);

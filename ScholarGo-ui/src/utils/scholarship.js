@@ -22,6 +22,26 @@ export function getDeadlineInfo(deadline, today = new Date()) {
   return { daysLeft, tone };
 }
 
+// Banner "sắp hết hạn" ở trang Khám phá: còn 0–7 ngày, cùng mốc với EXPIRING_SAVED_DAYS ở backend
+const EXPIRING_SAVED_DAYS = 7;
+
+/**
+ * Sửa trạng thái đã lưu ngay trong danh sách đang hiện (`{ items, meta }`) thay vì tải lại: học bổng vừa lưu bị loại khỏi
+ * phần đầu danh sách, tải lại thì thẻ vừa bấm biến mất dưới tay người dùng. Số trên banner cộng trừ theo.
+ */
+export function applySavedStatus(page, scholarshipId, isSaved, today = new Date()) {
+  const target = page?.items?.find((item) => item.id === scholarshipId);
+  if (!target || target.is_saved === isSaved) return page;
+
+  const items = page.items.map((item) => (item === target ? { ...item, is_saved: isSaved } : item));
+  const { daysLeft } = getDeadlineInfo(target.deadline, today);
+  const isExpiring = daysLeft !== null && daysLeft >= 0 && daysLeft <= EXPIRING_SAVED_DAYS;
+  if (!isExpiring || page.meta?.expiring_saved === undefined) return { ...page, items };
+
+  const expiringSaved = Math.max(0, page.meta.expiring_saved + (isSaved ? 1 : -1));
+  return { items, meta: { ...page.meta, expiring_saved: expiringSaved } };
+}
+
 // Chữ và mô tả thống nhất cho hạn nộp ở mọi nơi (R2)
 export function getDeadlineLabel(deadline, today = new Date()) {
   if (typeof deadline === 'number' && !Number.isNaN(deadline)) {

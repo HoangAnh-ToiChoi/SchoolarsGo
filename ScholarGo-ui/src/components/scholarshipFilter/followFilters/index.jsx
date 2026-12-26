@@ -4,6 +4,7 @@ import { BellAlertIcon } from '@heroicons/react/24/solid';
 
 import AlertLimitPicker from '~/components/common/alertLimitPicker';
 import { Button } from '~/components/ui/button';
+import { Skeleton } from '~/components/ui/skeleton';
 import { useAlertLimit, useAlerts, useFollowFilters, useToggleAlert } from '~/hooks/useAlerts';
 import { selectIsAuthenticated } from '~/store/slices/authSlice';
 import { findFollowedAlert, findUnfollowableKey, getFollowHint, pickUsedFilters, summarizeFilters } from '~/utils/scholarshipFilter';
@@ -11,12 +12,12 @@ import { cn } from '~/utils/cn';
 
 // Một dòng trạng thái + một hành động: chưa theo dõi → "Báo tôi…"; đang theo dõi → "Đang theo dõi · Hủy";
 // đã tắt → "Bật lại". Cạnh đó: đang theo dõi bao nhiêu + chọn tối đa 1 · 3 · 5; câu "bộ lọc cũ nhất sẽ bị xóa" chỉ hiện khi đã đủ
-export default function FollowFilters({ draft }) {
+export default function FollowFilters({ draft, isOpen }) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const { data: alerts } = useAlerts();
+  const { data: alerts, isLoading: isAlertsLoading } = useAlerts({ enabled: isOpen });
   const { follow, isPending } = useFollowFilters();
   const toggle = useToggleAlert();
-  const limit = useAlertLimit();
+  const limit = useAlertLimit({ enabled: isOpen });
   const hintId = useId();
 
   const filters = pickUsedFilters(draft);
@@ -31,6 +32,9 @@ export default function FollowFilters({ draft }) {
     // Nút không gửi form nên tự hỏi trình duyệt: GPA, IELTS ngoài khoảng thì báo ngay tại ô
     if (event.currentTarget.form.reportValidity()) follow(filters);
   };
+
+  // Chưa biết đang theo dõi gì thì chưa hiện nút: hiện sớm là "Báo tôi…" rồi nhảy sang "Đang theo dõi"
+  if (isAlertsLoading) return <Skeleton className="mt-4 h-9 w-72 max-w-full rounded-pill" role="status" aria-label="Đang tải bộ lọc theo dõi" />;
 
   return (
     <div className="mt-4 flex flex-col gap-1.5">

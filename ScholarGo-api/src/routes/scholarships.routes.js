@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 import scholarshipController from '~/controllers/scholarship/scholarship.controller.js';
-import { auth, optionalAuth } from '~/middlewares/auth.js';
+import { auth, authIfPersonalized, optionalAuth } from '~/middlewares/auth.js';
 import validate from '~/middlewares/validate.js';
 import { similarLimiter } from '~/middlewares/rateLimiter.js';
 import { scholarshipQuerySchema, scholarshipIdParamsSchema } from '~/validations/scholarship/scholarship.validation.js';
@@ -10,7 +10,7 @@ const router = Router();
 
 router.get(
   '/',
-  optionalAuth,
+  authIfPersonalized,
   validate(scholarshipQuerySchema, 'query'),
   scholarshipController.getAll
 );

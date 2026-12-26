@@ -17,6 +17,7 @@ export default function ScholarshipCard({
   matchPercent = null,
   selected = false,
   topSlot = null,
+  isSaved,
 }) {
   const { id, title, provider, country, degree, coverage, deadline } = scholarship;
   const scope = getScope(scholarship);
@@ -70,7 +71,7 @@ export default function ScholarshipCard({
 
       <div className="absolute right-5 top-5 z-10 flex items-center gap-1.5">
         {topSlot}
-        <SaveButton scholarshipId={id} />
+        <SaveButton scholarshipId={id} isSaved={isSaved} />
       </div>
     </div>
   );

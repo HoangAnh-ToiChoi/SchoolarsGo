@@ -23,9 +23,18 @@ async function optionalAuth(req, res, next) {
   next();
 }
 
+/**
+ * Danh sách cá nhân hóa (?personalized=true) thì bắt buộc đăng nhập, còn lại như optionalAuth. Vé hết hạn mà lặng lẽ
+ * coi là khách thì FE không biết để làm mới vé: người dùng nhận danh sách thường, nút lưu báo sai là chưa lưu.
+ */
+async function authIfPersonalized(req, res, next) {
+  const guard = req.query.personalized === 'true' ? auth : optionalAuth;
+  await guard(req, res, next);
+}
+
 function swallowAuthError(error) {
   if (error instanceof AppError) return undefined;
   throw error;
 }
 
-export { auth, optionalAuth, extractToken };
+export { auth, optionalAuth, authIfPersonalized, extractToken };

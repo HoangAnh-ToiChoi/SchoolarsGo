@@ -16,13 +16,15 @@ import { buildLoginUrl } from '~/utils/session';
 
 const KEY = ['alerts'];
 
-export function useAlerts() {
+export const alertsQuery = {
+  queryKey: KEY,
+  queryFn: () => alertService.getAll().then(toPayload),
+};
+
+/** `enabled: false`: bảng bộ lọc đang đóng thì chưa tải. */
+export function useAlerts({ enabled = true } = {}) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  return useQuery({
-    queryKey: KEY,
-    queryFn: () => alertService.getAll().then(toPayload),
-    enabled: isAuthenticated,
-  });
+  return useQuery({ ...alertsQuery, enabled: isAuthenticated && enabled });
 }
 
 // Chưa đăng nhập thì sang trang đăng nhập, xong quay về trang chủ với đúng bộ lọc đang đặt
@@ -82,9 +84,9 @@ export function useDeleteAlert() {
 }
 
 /** Số bộ lọc theo dõi tối đa người dùng đã chọn (1 / 3 / 5), chưa chọn = 5. Đọc từ GET /profile. */
-export function useAlertLimit() {
+export function useAlertLimit({ enabled = true } = {}) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const { data: profile } = useProfile({ enabled: isAuthenticated });
+  const { data: profile } = useProfile({ enabled: isAuthenticated && enabled });
   return profile?.alert_limit ?? ALERT_MAX_PER_USER;
 }
 

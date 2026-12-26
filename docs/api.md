@@ -157,6 +157,7 @@ List scholarships with filters.
 | coverage | string | — | Full, Partial, Tuition, Stipend, Accommodation |
 | featured | boolean | — | Chỉ học bổng nổi bật |
 | search | string | — | Tìm kiếm theo title/provider |
+| personalized | boolean | — | `true` (trang Khám phá, **bắt buộc đăng nhập**, thiếu / hết hạn token → 401): tối đa 10 học bổng hợp nhất (cùng cách chấm với `GET /api/forYou`) đứng đầu, hết mới tới danh sách thường, không lặp lại ở trang sau. `meta` thêm `expiring_saved`: số học bổng đã lưu còn 0–7 ngày |
 
 **Response 200:**
 ```json
@@ -690,6 +691,8 @@ Tải CV (.pdf / .docx, ≤ 5MB, field `file`), auth. AI (Gemini) đọc rồi *
 Ghi một lượt mở trang chi tiết, auth. Body `{ "scholarship_id": "uuid" }`. Mỗi người mỗi học bổng mỗi ngày (giờ VN) tính một lượt. Học bổng không còn mở → 404 `SCHOLARSHIP_NOT_FOUND`. Trả `{ success: true, data: null }`.
 
 ### GET /api/forYou
+> Trang Khám phá không gọi API này nữa mà dùng `GET /api/scholarships?personalized=true` (gộp hai lượt gọi làm một).
+
 Học bổng hợp người dùng nhất, auth. Query: `limit` (mặc định 10, tối đa 20) + **cùng bộ lọc với `GET /api/scholarships`** (`search`, `country`, `scope`, `degree`, `coverage`…, không có `page`): đang lọc gì thì xếp trong kết quả lọc đó.
 
 - **Loại:** học bổng trượt điều kiện cứng (cùng luật `eligibilityService` với `/recommend`), học bổng đã lưu hoặc đã tạo đơn.
@@ -848,7 +851,7 @@ Học bổng đổi sau một mốc, gồm cả học bổng đã tắt (`is_act
 | GET | /api/scholarships/:id | ✅ Implemented | Detail. is_active + ngày hạn >= hôm nay giờ VN. |
 | GET | /api/scholarships/:id/eligibility | ✅ Implemented (AI gợi ý Phần 2) | Auth. Xét bậc học, GPA, IELTS, quốc tịch, tuổi: pass / fail / unknown |
 | GET | /api/scholarships/featured | ✅ Implemented | Top 6 featured scholarships |
-| GET | /api/scholarships/countries | ✅ Implemented | Distinct country list |
+| GET | /api/scholarships/countries | ✅ Implemented | Distinct country list. `Cache-Control: public, max-age=3600` |
 | GET | /api/profile | ✅ Implemented | UPSERT: INSERT ON CONFLICT DO UPDATE. Raw SQL, < 100ms. |
 | PUT | /api/profile | ✅ Implemented | Validation GPA 0-4.0, degree Bachelor/Master/PhD. Zod validation. |
 | GET | /api/documents | ✅ Implemented | Raw SQL: SELECT * FROM documents WHERE user_id = $1 |
