@@ -11,6 +11,8 @@ import { isQueryFailed, isQueryOffline } from '~/utils/queryStatus';
 
 function ListBody({ query, activeId, onSelect, onDelete, disabled }) {
   const { data, isLoading, refetch } = query;
+  // Danh sách rỗng không tính là đã có dữ liệu: người mới hỏi câu đầu tiên mà tải lại hỏng thì phải báo, không được nói "Chưa có hội thoại nào"
+  const hasItems = Boolean(data?.length);
 
   if (isLoading) {
     return (
@@ -21,14 +23,14 @@ function ListBody({ query, activeId, onSelect, onDelete, disabled }) {
       </div>
     );
   }
-  if (isQueryOffline(query, Boolean(data))) {
+  if (isQueryOffline(query, hasItems)) {
     return <StateNotice tone="offline" flat description="Danh sách sẽ tải lại khi có mạng." onRetry={refetch} className="p-4" />;
   }
   // Danh sách tải lại sau mỗi lượt hỏi: lần đó hỏng thì vẫn hiện danh sách cũ
-  if (isQueryFailed(query, Boolean(data))) {
+  if (isQueryFailed(query, hasItems)) {
     return <StateNotice tone="error" flat title="Không tải được danh sách hội thoại." onRetry={refetch} className="p-4" />;
   }
-  if (!data?.length) {
+  if (!hasItems) {
     return <p className="px-1 text-ui text-fg-muted">Chưa có hội thoại nào. Câu hỏi đầu tiên sẽ tạo hội thoại mới.</p>;
   }
 
