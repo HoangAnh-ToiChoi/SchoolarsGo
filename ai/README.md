@@ -68,6 +68,8 @@ Bước 1–3 khóa cấu hình và phải commit trước khi gán nhãn. Đổ
 
 `embed` không hơn phương án 0 được 0,1 nên `tfidf` là mặc định, theo quy tắc ở mục 4.6. Nhãn do AI (Claude) gán trên 10 hồ sơ giả, chủ dự án chấp nhận dùng nguyên bản, chưa soát từng dòng; khoảng 19 trong 125 dòng là ngành gần chứ không trùng nên số đo còn nhiễu.
 
+Số 0,66 của phương án 0 đo ngày 25/12/2026, trước commit `d6df296b` của nhóm. Commit đó đổi cách so chữ mà luật của backend dùng (từ ngắn như `it`, `ai` phải trùng nguyên từ), nên đo lại có thể ra số khác.
+
 ## Test
 
 ```bash
