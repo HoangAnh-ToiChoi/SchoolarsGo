@@ -88,6 +88,8 @@ export const APPLICATION_STATUSES = [
 
 // Khóa cache khối "Bạn có đủ điều kiện?" (trang chi tiết): đổi hồ sơ hoặc sửa học bổng thì làm mới
 export const ELIGIBILITY_KEY = ['eligibility'];
+// Khóa cache mọi danh sách học bổng. Trang Khám phá xếp theo hồ sơ nên đổi hồ sơ cũng phải làm mới
+export const SCHOLARSHIPS_KEY = ['scholarships'];
 
 // Mã quốc gia ISO 3166-1 alpha-2 (249 mã), giống ScholarGo-api/src/constants/country.js: sửa một bên thì sửa cả bên kia.
 // Tên tiếng Việt lấy qua Intl.DisplayNames (utils/nationality.js), không gõ tay

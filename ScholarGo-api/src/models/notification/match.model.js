@@ -19,7 +19,7 @@ class MatchModel {
         .select('id, created_at')
         .eq('is_active', true)
         .is('alerts_checked_at', null);
-      return orderByRelevance(query).order('id', { ascending: true });
+      return orderByRelevance(query);
     });
   }
 

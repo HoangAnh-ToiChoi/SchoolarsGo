@@ -45,6 +45,8 @@ const scholarshipQuerySchema = z.object({
     .optional(),
   featured: z.enum(['true', 'false']).optional(),
   search: z.string().max(255).optional(),
+  // Trang Khám phá của người đã đăng nhập: học bổng hợp nhất đứng đầu, hết mới tới danh sách thường
+  personalized: z.enum(['true', 'false']).optional(),
 });
 
 // GET /scholarships/:id/eligibility chỉ nhận UUID (trang chi tiết đã có id sau khi tải theo slug)

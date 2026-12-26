@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 
 import SearchInput from '~/components/scholarshipFilter/searchInput';
 import FilterPanel from '~/components/scholarshipFilter/filterPanel';
+import { usePrefetchFilterPanel } from '~/hooks/usePrefetchFilterPanel';
 import { useCountries } from '~/hooks/useScholarship';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 import { COUNTRY_LABELS, labelOf } from '~/utils/scholarship';
@@ -20,10 +21,13 @@ export default function ScholarshipFilter() {
   const isOpen = useSelector(selectIsFilterOpen);
   const { pathname, search } = useLocation();
   const { filters, apply } = useScholarshipFilters();
-  const { data: countries } = useCountries();
-  const countryOptions = (countries ?? []).map((c) => ({ value: c, label: labelOf(COUNTRY_LABELS, c) }));
+  const prefetchFilterPanel = usePrefetchFilterPanel();
+  const { data: countries } = useCountries({ enabled: isOpen });
 
   const [draft, setDraft] = useState(filters);
+  // Danh sách nước chưa về thì vẫn hiện đúng nước đang lọc, không nhảy về "Tất cả"
+  const countryNames = countries ?? (draft.country ? [draft.country] : []);
+  const countryOptions = countryNames.map((c) => ({ value: c, label: labelOf(COUNTRY_LABELS, c) }));
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const panelId = useId();
@@ -77,7 +81,7 @@ export default function ScholarshipFilter() {
   const handleReset = () => setDraft({ search: draft.search });
 
   return (
-    <form ref={rootRef} role="search" onSubmit={handleSubmit} className="relative w-full">
+    <form ref={rootRef} role="search" onSubmit={handleSubmit} onPointerEnter={prefetchFilterPanel} className="relative w-full">
       <SearchInput
         ref={inputRef}
         value={draft.search ?? ''}

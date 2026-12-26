@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const SRC_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../src');
 
 // Không nơi nào render HTML thô: tin nhắn chat render bằng React (pages/chat/helpers/splitBoldText).
-// Bắt buộc phải thêm thì thêm file vào đây và đi qua sanitizeHtml()
+// Bắt buộc phải thêm thì thêm file vào đây, cài lại DOMPurify và viết sanitizeHtml() để lọc trước khi hiện
 const HTML_ALLOWED_FILES = [];
 
 function listSourceFiles(dir) {

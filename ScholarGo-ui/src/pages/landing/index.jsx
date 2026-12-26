@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import { domAnimation, LazyMotion } from 'framer-motion';
 import { useSelector } from 'react-redux';
 
+import LiftBackdrop from '~/pages/landing/components/liftBackdrop';
 import LiftCounter from '~/pages/landing/components/liftCounter';
 import LiftDots from '~/pages/landing/components/liftDots';
 import LiftNavbar from '~/pages/landing/components/liftNavbar';
@@ -22,8 +24,8 @@ const SCREENS = LIFT_SCREENS.map((screen, index) => ({ ...screen, Component: SCR
 // bị nhấc bổng bay khỏi màn hình và màn sau trồi lên. Trang không cuộn thật nên khóa cuộn của body.
 export default function LandingPage() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const { index, direction, goTo, next } = useStepNavigation(SCREENS.length);
-  const lift = useLiftValue({ direction, goTo, next });
+  const { index, motions, goTo, next } = useStepNavigation(SCREENS.length);
+  const lift = useLiftValue({ goTo, next });
 
   useEffect(() => {
     const { overflow } = document.body.style;
@@ -34,18 +36,22 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <LiftContext.Provider value={lift}>
-      <div className="fixed inset-0 flex h-dvh flex-col touch-none overflow-hidden bg-surface text-fg">
-        <LiftNavbar index={index} onSelect={goTo} isAuthenticated={isAuthenticated} />
-        <main className="relative min-h-0 flex-1 overflow-hidden">
-          <LiftStage screens={SCREENS} index={index} />
-        </main>
-        <LiftDots index={index} onSelect={goTo} />
-        <LiftCounter index={index} onNext={next} />
-        <p className="sr-only" aria-live="polite">
-          Màn {index + 1} trên {SCREENS.length}: {SCREENS[index].name}
-        </p>
-      </div>
-    </LiftContext.Provider>
+    // Chỉ nạp phần chuyển động cơ bản của framer-motion (component m.*), bỏ kéo thả và layout cho nhẹ
+    <LazyMotion features={domAnimation} strict>
+      <LiftContext.Provider value={lift}>
+        <div className="fixed inset-0 flex h-dvh flex-col touch-none overflow-hidden bg-surface text-fg">
+          <LiftNavbar index={index} onSelect={goTo} isAuthenticated={isAuthenticated} />
+          <main className="relative min-h-0 flex-1 overflow-hidden">
+            <LiftBackdrop index={index} />
+            <LiftStage screens={SCREENS} motions={motions} />
+          </main>
+          <LiftDots index={index} onSelect={goTo} />
+          <LiftCounter index={index} onNext={next} />
+          <p className="sr-only" aria-live="polite">
+            Màn {index + 1} trên {SCREENS.length}: {SCREENS[index].name}
+          </p>
+        </div>
+      </LiftContext.Provider>
+    </LazyMotion>
   );
 }

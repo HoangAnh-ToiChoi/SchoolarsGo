@@ -1,9 +1,11 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import { BellIcon } from '@heroicons/react/24/solid';
 
 import LiftItem from '~/pages/landing/components/liftItem';
 import { DEMO_MONTH, DEMO_PIPELINE, DEMO_REMINDER, LIFT_TIMING } from '~/pages/landing/constants';
 import { buildMonthCells } from '~/pages/landing/helpers';
+import { useScreenActive } from '~/pages/landing/hooks';
 import { TONE_CLASS } from '~/utils/palette';
 
 const CELLS = buildMonthCells(DEMO_MONTH);
@@ -35,16 +37,17 @@ function MonthCalendar() {
 // Thông báo nhắc hạn: chuông rung nhẹ một lần sau khi màn trồi lên xong
 function ReminderToast() {
   const reduceMotion = useReducedMotion();
+  const isActive = useScreenActive();
   return (
     <div className="flex items-center gap-2.5 rounded-tile border border-line bg-white px-3 py-2 shadow-menu sm:gap-3 sm:px-4 sm:py-3">
-      <motion.span
+      <m.span
         aria-hidden="true"
         className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-brand-600 text-white sm:size-9"
-        animate={reduceMotion ? undefined : { rotate: [0, -14, 12, -8, 0] }}
+        animate={isActive && !reduceMotion ? { rotate: [0, -14, 12, -8, 0] } : { rotate: 0 }}
         transition={{ duration: 0.7, delay: LIFT_TIMING.enterDelay + LIFT_TIMING.enter + 0.2 }}
       >
         <BellIcon className="size-4" />
-      </motion.span>
+      </m.span>
       <span className="min-w-0">
         <span className="block truncate text-ui font-bold text-heading">{DEMO_REMINDER.title}</span>
         <span className="block truncate text-label text-fg-muted">{DEMO_REMINDER.detail}</span>
@@ -58,7 +61,8 @@ function ReminderToast() {
 export default function DemoDeadline() {
   return (
     <div className="relative flex min-w-0 flex-col gap-2.5 sm:gap-3 lg:gap-4">
-      <LiftItem order={4} className="xl:absolute xl:-right-2 xl:-top-8">
+      {/* Mảng bay nào cũng có transform nên tự thành một lớp riêng: phải đặt z để thẻ nhắc nằm trên lịch */}
+      <LiftItem order={4} className="z-10 xl:absolute xl:-right-2 xl:-top-8">
         <div className="xl:rotate-2">
           <ReminderToast />
         </div>

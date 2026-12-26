@@ -1,15 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { LIFT_KEYS, LIFT_TIMING, SWIPE_STEP_PX, WHEEL_STEP_PX } from '../constants';
+import { LIFT_KEYS, LIFT_TIMING, SCREEN_MOTION, SWIPE_STEP_PX, WHEEL_STEP_PX } from '../constants';
 import { liftDirection, stepIndex } from '../helpers';
 
 const TYPING_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON']);
+
+// Chỉ đổi nhãn của màn rời đi và màn đi vào; bốn màn còn lại giữ nguyên nhãn nên không phải render lại
+function moveScreens(motions, from, to) {
+  const goesDown = liftDirection(from, to) === 1;
+  return motions.map((motion, i) => {
+    if (i === from) return goesDown ? SCREEN_MOTION.exitUp : SCREEN_MOTION.exitDown;
+    if (i === to) return goesDown ? SCREEN_MOTION.enterUp : SCREEN_MOTION.enterDown;
+    return motion;
+  });
+}
+
+function startScreens(count) {
+  return Array.from({ length: count }, (_, i) => (i === 0 ? SCREEN_MOTION.enterUp : SCREEN_MOTION.hidden));
+}
 
 // Điều khiển landing theo nhịp: mỗi lần lăn chuột / vuốt trackpad / vuốt điện thoại / bấm phím đi đúng 1 màn.
 // Sau mỗi nhịp khóa lockMs; quán tính trackpad vẫn bắn sự kiện sau khi tay rời nên khóa chỉ mở khi
 // sự kiện lăn đã ngừng idleMs (không thì một cú vuốt mạnh nhảy 2–3 màn).
 export function useStepNavigation(count) {
-  const [state, setState] = useState({ index: 0, direction: 1 });
+  const [state, setState] = useState(() => ({ index: 0, motions: startScreens(count) }));
   const indexRef = useRef(0);
   const lockUntil = useRef(0);
   const wheelSum = useRef(0);
@@ -23,7 +37,7 @@ export function useStepNavigation(count) {
 
       indexRef.current = to;
       lockUntil.current = performance.now() + LIFT_TIMING.lockMs;
-      setState({ index: to, direction: liftDirection(from, to) });
+      setState((current) => ({ index: to, motions: moveScreens(current.motions, from, to) }));
     },
     [count],
   );
@@ -89,5 +103,5 @@ export function useStepNavigation(count) {
     };
   }, [count, goTo, step]);
 
-  return { index: state.index, direction: state.direction, goTo, next };
+  return { index: state.index, motions: state.motions, goTo, next };
 }

@@ -55,7 +55,7 @@ class ComebackModel {
     return fetchAllPages(() => {
       const query = getSupabase().from('scholarships').select(FOR_YOU_CANDIDATE_COLUMNS);
       const open = query.eq('is_active', true).or(enoughTime);
-      return orderByRelevance(open).order('id', { ascending: true });
+      return orderByRelevance(open);
     });
   }
 }

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { FOR_YOU_KEY } from '~/hooks/useForYou';
 import { RECOMMEND_KEY } from '~/hooks/useRecommend';
 import { buildCvSummary, mapCvError, validateCvFile } from '~/pages/profile/helpers';
 import { profileService } from '~/services/profile.service';
 import { toPayload } from '~/utils/apiPayload';
-import { ELIGIBILITY_KEY } from '~/utils/constants';
+import { ELIGIBILITY_KEY, SCHOLARSHIPS_KEY } from '~/utils/constants';
 
 function isAbortError(error, signal) {
   return Boolean(signal?.aborted || error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError');
@@ -59,7 +58,7 @@ export function useCvAutofill(onApplied) {
     queryClient.invalidateQueries({ queryKey: ['profile'] });
     queryClient.invalidateQueries({ queryKey: ELIGIBILITY_KEY });
     queryClient.invalidateQueries({ queryKey: RECOMMEND_KEY });
-    queryClient.invalidateQueries({ queryKey: FOR_YOU_KEY });
+    queryClient.invalidateQueries({ queryKey: SCHOLARSHIPS_KEY });
     onApplied?.(Object.keys(extracted));
   };
 

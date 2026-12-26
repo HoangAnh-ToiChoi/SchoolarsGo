@@ -1,3 +1,4 @@
+import { COUNTRIES_CACHE_CONTROL } from '~/constants/scholarship.js';
 import scholarshipService from '~/services/scholarship/scholarship.service.js';
 import eligibilityService from '~/services/eligibility/eligibility.service.js';
 import similarService from '~/services/scholarship/similar.service.js';
@@ -15,6 +16,7 @@ class ScholarshipController {
 
   async getCountries(req, res) {
     const data = await scholarshipService.getCountries();
+    res.set('Cache-Control', COUNTRIES_CACHE_CONTROL);
     return res.success(data);
   }
 
