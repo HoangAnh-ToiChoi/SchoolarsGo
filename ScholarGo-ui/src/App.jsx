@@ -1,37 +1,38 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 
-import UserLayout from '~/layouts/userLayout';
 import ErrorBoundary from '~/components/common/errorBoundary';
 import ProtectedRoute from '~/components/common/ProtectedRoute';
 import PageLoader from '~/components/common/pageLoader';
 import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
-import { PAGE_LOADERS } from '~/pageLoaders';
+import { lazyPage } from '~/pageLoaders';
 import { useSessionBootstrap } from '~/hooks/useAuth';
 import { resolveRootView } from '~/pages/landing/helpers';
 import { ROUTES } from '~/utils/routes';
 
 // Mỗi trang là một thư mục pages/<tên>/index.jsx, tải lười để giảm dung lượng lần đầu (hàm tải ở pageLoaders.js)
-const HomePage = lazy(PAGE_LOADERS.home);
-const LandingPage = lazy(PAGE_LOADERS.landing);
-const ScholarshipDetailPage = lazy(PAGE_LOADERS.scholarshipDetail);
-const LoginPage = lazy(PAGE_LOADERS.login);
-const RegisterPage = lazy(PAGE_LOADERS.register);
-const ForgotPasswordPage = lazy(PAGE_LOADERS.forgotPassword);
-const ResetPasswordPage = lazy(PAGE_LOADERS.resetPassword);
-const VerifyEmailPage = lazy(PAGE_LOADERS.verifyEmail);
-const ApplicationsPage = lazy(PAGE_LOADERS.applications);
-const ApplicationDetailPage = lazy(PAGE_LOADERS.applicationDetail);
-const SavedPage = lazy(PAGE_LOADERS.saved);
-const DashboardPage = lazy(PAGE_LOADERS.dashboard);
-const ProfilePage = lazy(PAGE_LOADERS.profile);
-const DeadlinesPage = lazy(PAGE_LOADERS.deadlines);
-const RecommendPage = lazy(PAGE_LOADERS.recommend);
-const ComparePage = lazy(PAGE_LOADERS.compare);
-const ChatPage = lazy(PAGE_LOADERS.chat);
-const NewsPage = lazy(PAGE_LOADERS.news);
-const NotFoundPage = lazy(PAGE_LOADERS.notFound);
+// Khung người dùng cũng tải lười: khách mở landing không phải tải header, chuông, bộ lọc
+const UserLayout = lazyPage('userLayout');
+const HomePage = lazyPage('home');
+const LandingPage = lazyPage('landing');
+const ScholarshipDetailPage = lazyPage('scholarshipDetail');
+const LoginPage = lazyPage('login');
+const RegisterPage = lazyPage('register');
+const ForgotPasswordPage = lazyPage('forgotPassword');
+const ResetPasswordPage = lazyPage('resetPassword');
+const VerifyEmailPage = lazyPage('verifyEmail');
+const ApplicationsPage = lazyPage('applications');
+const ApplicationDetailPage = lazyPage('applicationDetail');
+const SavedPage = lazyPage('saved');
+const DashboardPage = lazyPage('dashboard');
+const ProfilePage = lazyPage('profile');
+const DeadlinesPage = lazyPage('deadlines');
+const RecommendPage = lazyPage('recommend');
+const ComparePage = lazyPage('compare');
+const ChatPage = lazyPage('chat');
+const NewsPage = lazyPage('news');
+const NotFoundPage = lazyPage('notFound');
 
 // Khung chung cho toàn bộ route người dùng: ở '/' thì kiểm tra khách (Landing) hay đã đăng nhập (UserLayout).
 // Gộp vào một layout route duy nhất để khi chuyển qua lại giữa '/' và /dashboard, /saved, /recommend…

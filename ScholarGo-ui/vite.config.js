@@ -1,3 +1,5 @@
+/* global location, localStorage, document -- preloadByPath chạy trong trình duyệt */
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,6 +33,85 @@ const cspPlugin = () => ({
         ),
 });
 
+// Trang cần file nào ngay lúc mở. Không có bước này thì trình duyệt chạy xong JS chính mới biết phải tải trang,
+// tải xong trang mới biết phải tải ảnh: ba lượt chờ nối đuôi nhau, người dùng nhìn màn trắng.
+const PRELOAD_MODULES = {
+    landing: ["/src/pages/landing/index.jsx"],
+    home: ["/src/layouts/userLayout/index.jsx", "/src/pages/home/index.jsx"],
+    app: ["/src/layouts/userLayout/index.jsx"],
+};
+const LANDING_IMAGE = "studentSide.webp";
+
+// Chạy trong trình duyệt, trước JS chính: chọn nhóm file theo đường dẫn rồi tải song song với JS chính.
+// Cùng luật với resolveRootView: khách mở "/" là landing, còn dấu phiên đăng nhập thì là trang Khám phá.
+function preloadByPath(base, files, image) {
+    const path = location.pathname.slice(base.length - 1);
+    let hasSession = false;
+    try {
+        hasSession = Boolean(localStorage.getItem("scholarsgo.session"));
+    } catch {
+        // trình duyệt chặn localStorage: coi như khách
+    }
+    const isGuestRoot = path === "/" && !hasSession && !location.search;
+    let group = "app";
+    if (path === "/welcome" || isGuestRoot) group = "landing";
+    else if (path === "/" || path === "/scholarships") group = "home";
+    else if (/^\/(login|register|forgotPassword|resetPassword|verifyEmail)/.test(path)) return;
+
+    // main.jsx đọc nhóm này để chờ đúng trang đầu rồi mới render (loadEntryPages ở pageLoaders.js)
+    document.documentElement.dataset.entry = group;
+    const add = (attrs) => document.head.appendChild(Object.assign(document.createElement("link"), attrs));
+    files[group].forEach((file) => add({ rel: "modulepreload", href: base + file }));
+    if (group === "landing") add({ rel: "preload", as: "image", href: base + image });
+}
+
+// Mọi chunk mà một module cần, kể cả chunk con; bỏ những chunk index.html đã tải sẵn
+function collectChunks(bundle, modules, skip) {
+    const chunks = Object.values(bundle).filter((file) => file.type === "chunk");
+    const found = new Set();
+    const visit = (name) => {
+        if (skip.has(name) || found.has(name)) return;
+        found.add(name);
+        bundle[name].imports.forEach(visit);
+    };
+    modules.forEach((module) => {
+        const chunk = chunks.find((file) => file.facadeModuleId?.replaceAll("\\", "/").endsWith(module));
+        if (!chunk) throw new Error(`preload: không thấy chunk của ${module}`);
+        visit(chunk.fileName);
+    });
+    return [...found];
+}
+
+const preloadPlugin = () => {
+    let base = "/";
+    return {
+        name: "scholarsgo-preload",
+        apply: "build",
+        configResolved: (config) => {
+            base = config.base;
+        },
+        transformIndexHtml: {
+            order: "post",
+            handler(html, { bundle, chunk: entry }) {
+                const loaded = new Set([entry.fileName, ...entry.imports]);
+                const files = Object.fromEntries(
+                    Object.entries(PRELOAD_MODULES).map(([group, modules]) => [group, collectChunks(bundle, modules, loaded)]),
+                );
+                const image = Object.values(bundle).find((file) => file.type === "asset" && file.names?.includes(LANDING_IMAGE));
+                if (!image) throw new Error(`preload: không thấy ảnh ${LANDING_IMAGE}`);
+
+                const code = `(${preloadByPath})(${[base, files, image.fileName].map((value) => JSON.stringify(value)).join(",")})`;
+                // CSP cấm script nội tuyến: chỉ mở đúng đoạn này bằng mã băm nội dung
+                const hash = createHash("sha256").update(code).digest("base64");
+                return html
+                    .replace("script-src 'self'", `script-src 'self' 'sha256-${hash}'`)
+                    // Đứng trước file CSS đầu tiên: script nội tuyến nằm sau CSS thì phải chờ CSS đó tải xong mới chạy
+                    .replace('<link rel="preconnect"', () => `<script>${code}</script>\n    <link rel="preconnect"`);
+            },
+        },
+    };
+};
+
 // GitHub Pages không có rewrite cho SPA: dùng 404.html (bản sao index.html) để link sâu vẫn mở được
 const spaFallbackPlugin = (outDir) => ({
     name: "scholarsgo-spa-fallback",
@@ -63,14 +144,18 @@ const VENDOR_CHUNKS = {
         "@tanstack/react-query",
         "axios",
     ],
+    // Nhẹ, trang nào cũng dùng (nút bấm, icon, ngày tháng)
     ui: [
-        "@radix-ui",
-        "@floating-ui",
+        "@radix-ui/react-slot",
+        "@radix-ui/react-compose-refs",
         "@heroicons/react",
         "date-fns",
         "tailwind-merge",
         "clsx",
     ],
+    // Menu, hộp thoại, tab: chỉ khung người dùng cần, landing không tải.
+    // Phải đứng sau ui: tên gói cụ thể ở trên được chọn trước tên nhóm @radix-ui
+    overlay: ["@radix-ui", "@floating-ui"],
 };
 
 function vendorChunk(id) {
@@ -122,6 +207,7 @@ export default defineConfig(({ mode }) => {
                 babel: { plugins: ["babel-plugin-react-compiler"] },
             }),
             cspPlugin(),
+            preloadPlugin(),
             ...(mode === "pages" ? [spaFallbackPlugin(outDir)] : []),
         ],
         resolve: {

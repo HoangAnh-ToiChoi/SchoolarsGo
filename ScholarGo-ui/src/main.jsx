@@ -6,6 +6,7 @@ import * as Sentry from '@sentry/react';
 import { Provider } from 'react-redux';
 
 import App from '~/App';
+import { loadEntryPages } from '~/pageLoaders';
 import { store } from '~/store';
 import { loggedIn } from '~/store/slices/authSlice';
 import '~/index.css';
@@ -91,7 +92,7 @@ function renderApp() {
 }
 
 if (import.meta.env.VITE_DEMO_MODE === 'true') {
-  loginDemoUser().finally(renderApp);
+  Promise.allSettled([loginDemoUser(), loadEntryPages()]).then(renderApp);
 } else {
-  renderApp();
+  loadEntryPages().then(renderApp);
 }
