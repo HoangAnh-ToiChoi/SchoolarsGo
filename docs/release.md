@@ -32,6 +32,7 @@ Server Render ngủ thì lịch trong Node không chạy, nên production đặt
 | 8:00 các ngày khác | Mời quay lại, gửi mail | `backend-comeback` |
 | 2:00 mỗi ngày | Kiểm tra nhắc hạn, mail hẹn 8:00 | `backend-deadline` |
 | 3:10 mỗi ngày | Tắt học bổng quá hạn, dọn dữ liệu cũ, vô hiệu hóa (không xóa) tài khoản đăng ký bỏ dở | `backend-cleanup` |
+| 4:00 mỗi ngày | Xóa nhật ký chạy lịch cũ hơn 30 ngày, làm ngay trong database (migration `037_cronLogCleanup.sql`) | `cron-log-cleanup` |
 | Mỗi 5 phút | Gửi mail đến hạn, không có mail thì không gọi | `backend-mail` |
 | Mỗi 2 giờ · Chủ nhật 2:00 | Kéo học bổng tăng dần · đầy đủ | GitHub `ingest.yml` |
 
