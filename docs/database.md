@@ -30,6 +30,7 @@
 | date_of_birth | date | NULLABLE | Ngày sinh |
 | role | varchar(20) | NOT NULL, DEFAULT 'user' | Vai trò: `user`, `admin` |
 | last_login_at | timestamptz | NULLABLE | Thời điểm đăng nhập gần nhất |
+| last_seen_at | timestamptz | NULLABLE | Lần dùng web gần nhất của các phiên đã bị job dọn xóa (migration 036). Còn phiên thì xem `user_sessions.last_used_at`; job mời quay lại lấy mốc mới hơn |
 | realtime_topic | uuid | NOT NULL, DEFAULT gen_random_uuid() | Tên kênh Supabase Realtime của chuông (migration 010), ngẫu nhiên để không đoán được |
 | failed_login_count | integer | NOT NULL, DEFAULT 0 | Số lần nhập sai mật khẩu kể từ lần khóa gần nhất (migration 021) |
 | login_lock_level | integer | NOT NULL, DEFAULT 0 | Số lần đã bị khóa đăng nhập: 0 chưa bị, 1 và 2 khóa tạm, 3 bị block |
@@ -284,7 +285,7 @@ Migration `006_userSessions.sql`. Mỗi dòng là một thiết bị đăng nh�
 | created_at | timestamptz | NOT NULL, DEFAULT now() | Thời điểm tạo |
 
 **Indexes:** partial `(user_id, last_used_at DESC) WHERE revoked_at IS NULL`; `(expires_at)`.
-Giới hạn ba thiết bị được áp dụng trong một transaction khóa dòng user; job dọn xóa phiên hết hạn và phiên bị thu hồi quá bảy ngày.
+Giới hạn ba thiết bị được áp dụng trong một transaction khóa dòng user; job dọn xóa phiên hết hạn và phiên bị thu hồi quá bảy ngày, chép `last_used_at` sang `users.last_seen_at` trước khi xóa.
 
 ---
 
