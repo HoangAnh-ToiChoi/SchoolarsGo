@@ -13,6 +13,7 @@ const AI_HINT = 'Trợ lý AI trả lời kèm nguồn, bạn nên kiểm lại 
 const panel = (page) => page.getByRole('region', { name: 'Khung chat' });
 const textbox = (page) => page.getByRole('textbox', { name: 'Câu hỏi cho trợ lý' });
 const enableButton = (page) => page.getByRole('button', { name: 'Bật trợ lý AI' });
+const sidebar = (page) => page.getByRole('navigation', { name: 'Hội thoại' });
 const basicMode = (reason) => ['mode', { mode: 'basic', reason }];
 const done = (conversationId, messageId) => ['done', { conversationId, intent: null, messageId }];
 const getConversations = () => [toConversation('c1', 'Hội thoại một', { question: 'Hỏi một', answer: 'Hạn nộp **05/11/2027** [1].\nCần IELTS 6.5.' })];
@@ -149,6 +150,43 @@ test('tải lại trạng thái và danh sách hỏng ở nền: khung chat, ch�
   await page.waitForTimeout(500);
   await expect(page.getByText('Không tải được danh sách hội thoại.')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Hội thoại' }).getByRole('button', { name: /^Hội thoại một/ })).toBeVisible();
+});
+
+// Danh sách rỗng không phải thứ để giữ lại: câu hỏi đầu tiên đã tạo hội thoại mà cột trái còn ghi "Chưa có hội thoại nào" là sai
+test.describe('người mới hỏi câu đầu tiên', () => {
+  const EMPTY_LIST = /^Chưa có hội thoại nào/;
+  const FIRST = toConversation('c1', 'Câu đầu tiên', { question: 'Câu đầu tiên', answer: 'Đáp câu đầu tiên' });
+  const answerFirst = (page) => sendEvents(page, 0, [basicMode('offline'), ['token', 'Đáp câu đầu tiên'], done('c1', 'c1-a')], 'close');
+
+  async function openAsNewUser(page, listReply) {
+    const conversations = [];
+    await openPage(page, '/chat', { conversations, consent: NO_CONSENT, statusReply: OFFLINE, listReply });
+    await expect(sidebar(page).getByText(EMPTY_LIST)).toBeVisible();
+    await ask(page, 'Câu đầu tiên', 0);
+    conversations.push(FIRST);
+  }
+
+  test('danh sách tải lại hỏng: cột trái báo lỗi kèm nút thử lại, thử lại thì hiện hội thoại vừa tạo', async ({ page }) => {
+    // Lần đầu rỗng, ba lần của lượt tải lại hỏng (TanStack Query thử lại hai lần), bấm "Thử lại" thì được
+    await openAsNewUser(page, (index) => (index >= 1 && index <= 3 ? { status: 500 } : null));
+    await answerFirst(page);
+
+    await expect(sidebar(page).getByText('Không tải được danh sách hội thoại.')).toBeVisible({ timeout: 15_000 });
+    await expect(sidebar(page).getByText(EMPTY_LIST)).toHaveCount(0);
+    await sidebar(page).getByRole('button', { name: 'Thử lại' }).click();
+    await expect(sidebar(page).getByRole('button', { name: /^Câu đầu tiên/ })).toBeVisible();
+  });
+
+  test('mất mạng trước khi danh sách tải lại: cột trái báo đang chờ mạng, có mạng thì tự hiện hội thoại vừa tạo', async ({ page, context }) => {
+    await openAsNewUser(page);
+    await context.setOffline(true);
+    await answerFirst(page);
+
+    await expect(sidebar(page).getByText('Danh sách sẽ tải lại khi có mạng.')).toBeVisible();
+    await expect(sidebar(page).getByText(EMPTY_LIST)).toHaveCount(0);
+    await context.setOffline(false);
+    await expect(sidebar(page).getByRole('button', { name: /^Câu đầu tiên/ })).toBeVisible();
+  });
 });
 
 test('trợ lý đang chạy, có chuột: dòng nhắc có phần phím', async ({ page }) => {

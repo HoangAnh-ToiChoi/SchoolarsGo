@@ -165,6 +165,53 @@ test('streamChat offline (không kết nối được) → chưa bắt đầu, l
   assert.deepEqual(await chatbotClient.getStatus(), { online: false, queueLength: 0 });
 });
 
+// Laptop giả trả lời cả hai đường: /health (đếm số lần gọi) và /v1/chat
+function laptopHandler({ ok, chat }) {
+  return (req, res) => {
+    if (req.url !== '/health') return chat(req, res);
+    healthHits += 1;
+    res.setHeader('content-type', 'application/json');
+    return res.end(JSON.stringify({ ...JSON.parse(readContract('health.json')), ok }));
+  };
+}
+
+const queueFull = (req, res) => res.writeHead(503).end();
+
+// Trang hỏi lại trạng thái ngay khi lượt hỏi cho kết quả khác điều nó đang giữ: bản nhớ "đang tắt" không được trả lời thay laptop đang chạy
+for (const { name, ok, chat, online } of [
+  { name: 'laptop vừa bật lại', ok: true, chat: sseHandler(readContract('sse.ai.txt')), online: true },
+  { name: 'laptop bật lại, hàng đợi đầy (503)', ok: true, chat: queueFull, online: true },
+  // Chatbot phát `mode` trước khi đụng tới Postgres, Qdrant: có sự kiện đầu chưa phải là trợ lý dùng được
+  { name: 'laptop trả lời mà chưa sẵn sàng (/health báo ok: false)', ok: false, chat: sseHandler(readContract('sse.error.txt')), online: false },
+]) {
+  test(`đang nhớ là tắt, ${name} → lần hỏi trạng thái kế tiếp gọi lại /health, online=${online}`, async () => {
+    process.env.CHATBOT_URL = 'http://127.0.0.1:9';
+    await collect();
+    process.env.CHATBOT_URL = baseUrl;
+    handler = laptopHandler({ ok, chat });
+    assert.equal((await chatbotClient.getStatus()).online, false);
+    assert.equal(healthHits, 0);
+
+    let duringTurn;
+    await collect({ onEvent: () => { duringTurn ??= chatbotClient.getStatus(); } });
+
+    assert.equal((await (duringTurn ?? chatbotClient.getStatus())).online, online);
+    await chatbotClient.getStatus();
+    assert.equal(healthHits, 1);
+  });
+}
+
+test('đang nhớ là bật → lượt hỏi giữ nguyên bản nhớ, không gọi thêm /health', async () => {
+  handler = laptopHandler({ ok: true, chat: sseHandler(readContract('sse.ai.txt')) });
+  await chatbotClient.getStatus({ now: Date.now() + 24 * 60 * 60 * 1000 });
+  assert.equal(healthHits, 1);
+
+  await collect();
+
+  assert.equal((await chatbotClient.getStatus()).online, true);
+  assert.equal(healthHits, 1);
+});
+
 test('streamChat 503 hàng đợi đầy → chưa bắt đầu, lý do CHATBOT_QUEUE_FULL', async () => {
   handler = (req, res) => {
     res.writeHead(503, { 'content-type': 'application/json' });

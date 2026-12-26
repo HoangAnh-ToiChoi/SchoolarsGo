@@ -745,7 +745,7 @@ Trang `/chat`. Mọi route cần đăng nhập, chỉ thấy hội thoại của
 Chatbot AI chạy ở dịch vụ riêng (`chatbot/`), Express gọi qua `CHATBOT_URL` và ký bằng `CHATBOT_KEY`. Thiếu một trong hai biến, dịch vụ tắt, hoặc người dùng chưa đồng ý thì câu hỏi vẫn được trả lời ở **chế độ cơ bản** (tra cứu theo luật, không gọi model, không gửi câu hỏi ra ngoài). Hội thoại gắn với một học bổng thì chế độ cơ bản trả lời về đúng học bổng đó: hạn nộp, giá trị, mức tài trợ, yêu cầu và link trang chi tiết, mục không có dữ liệu ghi "Chưa rõ"; học bổng đã hết hạn thì nói rõ, không đưa học bổng khác thay vào.
 
 ### GET /api/chatAi/status
-`data`: `{ "online": true, "queueLength": 0, "consent": { "chat": true, "shareQuestions": false, "version": "2026-12-22", "consentedAt": "..." } }`. `online` lấy từ `/health` của chatbot, cache 60 giây. `consent.chat` là `false` khi chưa đồng ý hoặc đã đồng ý bản nội dung cũ.
+`data`: `{ "online": true, "queueLength": 0, "consent": { "chat": true, "shareQuestions": false, "version": "2026-12-22", "consentedAt": "..." } }`. `online` lấy từ `/health` của chatbot, cache 60 giây; chatbot vừa trả lời một lượt hỏi thì API bỏ bản nhớ "đang tắt", lần hỏi trạng thái kế tiếp gọi lại `/health`. `consent.chat` là `false` khi chưa đồng ý hoặc đã đồng ý bản nội dung cũ.
 
 ### PUT /api/chatAi/consent
 Body `{ "chat": true | false, "shareQuestions": true | false }` → 200 trả `consent` như trên. `chat: false` là rút lại đồng ý, kéo theo `shareQuestions: false`.
