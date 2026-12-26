@@ -60,9 +60,11 @@ Migration 034 chuyển kênh `digest` cũ thành `instant`, đổi `digest_sent_
 | `NOTIFY_WEEKLY_BUDGET` | 10 thông báo mức 1 + 2 mỗi người mỗi tuần (từ 0h thứ Hai) | `notificationMatching.js` |
 | `PROFILE_MATCH_THRESHOLD` | 0.35, điểm xếp hạng tạm, không phải phần trăm | nt |
 | `PROFILE_MATCH_WEEKLY_LIMIT` | 5 mỗi người mỗi tuần | nt |
-| `COMEBACK_AFTER_DAYS` / `COMEBACK_GAP_DAYS` | vắng 3 ngày / cách nhau ít nhất 7 ngày | nt |
+| `COMEBACK_AFTER_DAYS` / `COMEBACK_SECOND_AFTER_DAYS` / `COMEBACK_STOP_AFTER_DAYS` | mốc 1 vắng 3 ngày / mốc 2 vắng 14 ngày / quá 30 ngày thì thôi | nt |
+| `COMEBACK_GAP_DAYS` | hai mail cách nhau ít nhất 7 ngày | nt |
 | `COMEBACK_MAX_SCHOLARSHIPS` | 3 mỗi mail | nt |
-| `COMEBACK_HABIT_MIN` / `COMEBACK_PROFILE_MIN` / `COMEBACK_MIN_POINTS` | khớp 3/5 thói quen / 2/5 hồ sơ / 10 điểm hành vi | nt |
+| `COMEBACK_HABIT_MIN` / `COMEBACK_PROFILE_MIN` / `COMEBACK_MIN_POINTS` | khớp 3/5 thói quen / 2/5 hồ sơ / 5 điểm hành vi | nt |
+| `COMEBACK_MIN_DAYS_LEFT` / `COMEBACK_RESEND_DAYS` | học bổng còn ít nhất 7 ngày / gửi bù mail trong 2 ngày | nt |
 | `OUTBOX_MAX_ATTEMPTS`, `OUTBOX_BACKOFF_MINUTES` | 5 lần, chờ 1 / 5 / 30 / 120 phút | `notificationMail.js` |
 
 ## 5. Ba luồng
@@ -88,10 +90,12 @@ Migration 034 chuyển kênh `digest` cũ thành `instant`, đổi `digest_sent_
 
 ### 5.3 Mời quay lại: `ComebackService`
 
-- Người được xét: `max(user_sessions.last_used_at)` cách đây ≥ 3 ngày (tính cả phiên đã thu hồi), tài khoản còn hoạt động, chưa nhận mức 3 nào kể từ lần vào cuối và trong 7 ngày qua. Vừa vắng gần nhất đứng trước, tối đa 200 người mỗi lượt.
-- Phiên hết hạn bị job 3:00 xóa, nên người vắng quá 7 ngày không còn dữ liệu để xét. Họ đã được xét mỗi ngày từ ngày thứ 3 tới ngày thứ 7.
-- So mọi học bổng đang mở bằng `comebackMatchService.match()` (10 tiêu chí: 5 thói quen, 5 hồ sơ), xếp theo tổng tiêu chí khớp rồi tới số thói quen khớp; bỏ học bổng đã báo, đã mở xem trong 30 ngày, đã lưu, đã có đơn, chắc chắn trượt điều kiện.
-- Không đủ 10 điểm hành vi, hoặc không học bổng nào khớp đủ (thói quen 3/5 và hồ sơ 2/5; khai ít thì một nửa số đã khai, chưa khai thì chỉ xét thói quen): không ghi, không gửi. Hôm sau xét lại.
+- Người được xét (`findInactiveUsers`): lần dùng gần nhất cách đây từ 3 tới 30 ngày, tài khoản còn hoạt động. Có hai mốc, vắng đủ 3 và đủ 14 ngày: chưa nhận mức 3 nào từ mốc gần nhất đã qua, và không nhận mức 3 nào trong 7 ngày qua. Chưa có học bổng hợp thì hôm sau xét lại. Vừa vắng gần nhất đứng trước, tối đa 200 người mỗi lượt.
+- Lần dùng gần nhất = mốc mới hơn giữa `max(user_sessions.last_used_at)` (tính cả phiên đã thu hồi) và `users.last_seen_at`. Phiên hết hạn sau 7 ngày bị job đêm xóa; câu xóa (`sessionModel.deleteOld`) chép luôn `last_used_at` sang `users.last_seen_at`. **Chạy migration 036 trước khi deploy code này.** Phiên đã bị xóa trước đó thì không khôi phục được, người đó được xét lại sau lần đăng nhập kế tiếp.
+- Điểm hành vi tính tới lúc rời web (`buildUserContext(…, { scoredAt })`), điều kiện tuổi và hạn nộp vẫn tính theo hôm nay.
+- Gửi bù trước tiên: dòng mức 3 ghi trong 2 ngày qua có `mailed_at IS NULL` (`findUnmailedComebacks`) được xếp mail lại. Người chọn `bell` bị `queue()` bỏ qua; mail đã xếp mà chưa kịp đánh dấu thì trùng `dedupe_key` nên không gửi hai lần.
+- So mọi học bổng đang mở, còn ít nhất 7 ngày tới hạn hoặc chưa rõ hạn, bằng `comebackMatchService.match()` (10 tiêu chí: 5 thói quen, 5 hồ sơ), xếp theo tổng tiêu chí khớp rồi tới số thói quen khớp; bỏ học bổng đã báo, đã mở xem trong 30 ngày, đã lưu, đã có đơn, chắc chắn trượt điều kiện.
+- Không đủ 5 điểm hành vi, hoặc không học bổng nào khớp đủ (thói quen 3/5 và hồ sơ 2/5; thói quen chưa đủ 5 mục thì quá nửa số mục đang có; khai ít thì một nửa số đã khai, chưa khai thì chỉ xét thói quen): không ghi, không gửi. Hôm sau xét lại.
 - Mức 3 không tính vào trần 10 mỗi tuần, vì đã có giới hạn riêng.
 
 ## 6. Mail: `MailService`

@@ -1,5 +1,6 @@
 import getSupabase from '~/configs/supabase.js';
 import { NOTIFICATION_TYPE, NOTIFICATION_UNIQUE_KEY } from '~/constants/notification.js';
+import { MATCH_LEVEL } from '~/constants/notificationMatching.js';
 import { fetchAllPages } from '~/utils/fetchAllPages.js';
 
 // user_id: deadlineReminder.service ghép nhắc hạn với học bổng đang lưu theo cặp người + học bổng, thiếu là chuông rỗng
@@ -76,6 +77,18 @@ class NotificationModel {
       if (userId) query = query.eq('user_id', userId);
       return query.order('id', { ascending: true });
     });
+  }
+
+  /** Dòng mời quay lại (mức 3) ghi từ mốc `since` mà chưa vào mail: lượt trước lỗi giữa chừng, hoặc kênh "chỉ chuông". */
+  async findUnmailedComebacks(since) {
+    return fetchAllPages(() => getSupabase()
+      .from('notifications')
+      .select(MAIL_ROW_COLUMNS)
+      .eq('type', NOTIFICATION_TYPE.NEW_MATCH)
+      .eq('match_level', MATCH_LEVEL.INTEREST)
+      .is('mailed_at', null)
+      .gte('created_at', since)
+      .order('id', { ascending: true }));
   }
 
   async markMailed(ids, mailedAt) {

@@ -428,7 +428,9 @@ test('lượt cũ hơn 24 giờ không tính nữa', () => {
   assert.equal(counter.count('u2', 0), 0);
 });
 
-const readContract = name => fs.readFileSync(new URL(`../../../contracts/chat/${name}`, import.meta.url), 'utf8');
+const contractUrl = name => new URL(`../../../contracts/chat/${name}`, import.meta.url);
+// Git trên Windows đổi file mẫu sang CRLF khi checkout, còn SSE thật luôn dùng LF: đưa về LF trước khi so
+const readContract = name => fs.readFileSync(contractUrl(name), 'utf8').replaceAll('\r\n', '\n');
 const LAPTOP_METRICS = JSON.parse(readContract('turnMetrics.json'));
 const PAGE_METRICS = JSON.parse(readContract('turnMetricsPage.json'));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

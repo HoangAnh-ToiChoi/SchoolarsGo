@@ -108,11 +108,22 @@ class SessionModel {
     ).then(result => result.rows);
   }
 
+  // Xóa phiên hết dùng được, chép lần dùng gần nhất sang users.last_seen_at trong cùng câu lệnh: mail mời quay lại
+  // cần biết người đó vắng từ hôm nào kể cả khi phiên không còn
   async deleteOld() {
-    const result = await database.query(
-      `DELETE FROM user_sessions WHERE expires_at < now() OR revoked_at < now() - interval '7 days'`
+    const { rows } = await database.query(
+      `WITH removed AS (
+         DELETE FROM user_sessions WHERE expires_at < now() OR revoked_at < now() - interval '7 days'
+         RETURNING user_id, last_used_at
+       ), latest AS (
+         SELECT user_id, max(last_used_at) AS last_used FROM removed GROUP BY user_id
+       ), saved AS (
+         UPDATE users u SET last_seen_at = GREATEST(u.last_seen_at, l.last_used)
+         FROM latest l WHERE u.id = l.user_id
+       )
+       SELECT count(*)::int AS removed_count FROM removed`
     );
-    return result.rowCount;
+    return rows[0].removed_count;
   }
 }
 

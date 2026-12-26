@@ -8,7 +8,7 @@ Bản này để hiểu và đi trình bày. Bảng, API, hằng số, tên clas
 |---|---|---|---|
 | **Học bổng mới** | 8:00 sáng Chủ nhật | Người đang theo dõi bộ lọc, người bật "hợp hồ sơ" | Học bổng mới thêm trong tuần (mức 1 và mức 2) |
 | **Nhắc hạn nộp** | Kiểm tra 2:00 sáng, gửi mail 8:00 sáng mỗi ngày | Người đã lưu học bổng hoặc có đơn đang nháp | Học bổng còn 7 ngày, rồi còn 1 ngày |
-| **Mời quay lại** | 8:00 sáng mỗi ngày | Người vắng đủ 3 ngày liền | Tối đa 3 học bổng đang mở hợp thói quen của họ (mức 3) |
+| **Mời quay lại** | 8:00 sáng mỗi ngày | Người vắng đủ 3 ngày liền, và lần nữa khi vắng đủ 14 ngày | Tối đa 3 học bổng đang mở hợp thói quen của họ (mức 3) |
 
 Thông báo nào cũng hiện ở chuông. Có mail kèm theo hay không là do người dùng chọn.
 
@@ -18,7 +18,7 @@ Thông báo nào cũng hiện ở chuông. Có mail kèm theo hay không là do 
 
 **Lan lưu học bổng MEXT còn 5 ngày.** Chuông có dòng nhắc ngay lúc lưu. 8:00 sáng hôm sau, mail nhắc hạn tới, ghi đúng số ngày còn lại hôm đó. Khi còn 1 ngày, Lan được nhắc thêm lần nữa. Nộp đơn rồi thì hết nhắc.
 
-**Lan bận, 3 ngày không vào web.** 8:00 sáng, Lan nhận mail "Học bổng bạn có thể quan tâm" với tối đa 3 học bổng. Lan vẫn chưa quay lại thì cũng không có mail thứ hai cho đợt vắng này.
+**Lan bận, 3 ngày không vào web.** 8:00 sáng, Lan nhận mail "Học bổng bạn có thể quan tâm" với tối đa 3 học bổng. Lan vẫn chưa quay lại thì tới ngày 14 có thêm một mail với học bổng khác, rồi thôi hẳn cho đợt vắng này.
 
 Trong **Hồ sơ → Cài đặt thông báo**, mỗi loại có ba lựa chọn:
 
@@ -52,19 +52,19 @@ Nói gọn: cửa 1 trả lời "có được nộp không", cửa 2 trả lời
 
 ## Mức 3: mời quay lại
 
-Hệ thống nhìn lại 30 ngày hành vi: xem 1 điểm, tìm 1 điểm, lưu 3 điểm, tạo đơn 5 điểm, bấm "Không quan tâm" trừ 3 điểm. Hành vi càng cũ càng nhẹ, 7 ngày giảm một nửa. Giá trị nhiều điểm nhất ở mỗi mục (nước, ngành, bậc, mức tài trợ, trường) được coi là thói quen.
+Hệ thống nhìn lại 30 ngày hành vi: xem 1 điểm, tìm 1 điểm, lưu 3 điểm, tạo đơn 5 điểm, bấm "Không quan tâm" trừ 3 điểm. Hành vi càng cũ càng nhẹ, 7 ngày giảm một nửa, tính tới lúc họ rời web chứ không giảm thêm trong lúc vắng. Giá trị nhiều điểm nhất ở mỗi mục (nước, ngành, bậc, mức tài trợ, trường) được coi là thói quen.
 
-Mức này xét **mọi học bổng đang mở**, không chỉ học bổng mới, trừ những cái người dùng đã được báo, đã mở xem trong 30 ngày qua, đã lưu hoặc đã có đơn. Lượt xem vẫn tính vào thói quen, chỉ là không mời lại đúng học bổng đó. Muốn được gửi phải qua hai chốt:
+Mức này xét **mọi học bổng đang mở còn ít nhất 7 ngày tới hạn** (hoặc chưa rõ hạn), không chỉ học bổng mới, trừ những cái người dùng đã được báo, đã mở xem trong 30 ngày qua, đã lưu hoặc đã có đơn. Lượt xem vẫn tính vào thói quen, chỉ là không mời lại đúng học bổng đó. Muốn được gửi phải qua hai chốt:
 
-- Người dùng có ít nhất 10 điểm hành vi. Người mới dùng thì chưa đoán.
-- Học bổng khớp ít nhất 3/5 thói quen (nước, ngành, bậc, mức tài trợ, trường; chưa ghi trường thì lấy đơn vị cấp) và 2/5 hồ sơ (nước, ngành, bậc mong muốn, lĩnh vực và kỹ năng trong CV). Khai ít thì cần khớp một nửa số đã khai, chưa khai gì thì chỉ xét thói quen. Không cái nào đạt thì không gửi. Khớp nhiều tiêu chí hơn đứng trước, bằng nhau thì ưu tiên khớp thói quen.
+- Người dùng có ít nhất 5 điểm hành vi. Người mới dùng, hoặc chỉ xem giúp bạn 3–4 cái, thì chưa đoán.
+- Học bổng khớp ít nhất 3/5 thói quen (nước, ngành, bậc, mức tài trợ, trường; chưa ghi trường thì lấy đơn vị cấp) và 2/5 hồ sơ (nước, ngành, bậc mong muốn, lĩnh vực và kỹ năng trong CV). Mới có ít mục thói quen thì cần khớp quá nửa số mục đang có. Khai ít thì cần khớp một nửa số đã khai, chưa khai gì thì chỉ xét thói quen. Không cái nào đạt thì không gửi. Khớp nhiều tiêu chí hơn đứng trước, bằng nhau thì ưu tiên khớp thói quen.
 
 ## Chống làm phiền
 
 - Một học bổng chỉ báo một lần cho mỗi người. Khớp cả bộ lọc lẫn hồ sơ thì tính là khớp bộ lọc.
 - Mức 1 và mức 2 cùng có kết quả thì gộp chung **một mail**.
 - Mức 1 và mức 2 cộng lại tối đa 10 thông báo mỗi tuần. Hết chỗ thì mức 2 bị cắt trước.
-- Mời quay lại: mỗi đợt vắng một mail, nhiều nhất một mail mỗi tuần.
+- Mời quay lại: mỗi đợt vắng tối đa hai mail (ngày 3 và ngày 14), nhiều nhất một mail mỗi tuần. Vắng quá 30 ngày thì thôi.
 - Mail gợi ý có link hủy, bấm là chuyển sang "Chỉ chuông", không cần đăng nhập. Mail nhắc hạn vẫn gửi, vì đó là việc người dùng tự đặt.
 
 ## Mail đi qua hàng đợi

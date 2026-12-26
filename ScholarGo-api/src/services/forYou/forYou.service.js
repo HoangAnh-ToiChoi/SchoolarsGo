@@ -32,10 +32,12 @@ class ForYouService {
    * Ngữ cảnh của một người (mail mời quay lại cũng dùng, nhưng so theo luật riêng ở notification/comebackMatch.service): hồ sơ, sở thích từ
    * hành vi 30 ngày (phai theo thời gian, "Không quan tâm" là điểm âm), học bổng đã lưu / có đơn,
    * học bổng đã mở xem trong 30 ngày đó (`viewedIds`: chỉ mail mời quay lại dùng để loại, trang Khám phá vẫn hiện).
+   * `scoredAt`: tính 30 ngày và độ phai của hành vi tới lúc này (mail mời quay lại truyền lúc người đó rời web).
    */
-  async buildUserContext(userId, now = new Date()) {
+  async buildUserContext(userId, now = new Date(), { scoredAt = now } = {}) {
     const today = vnToday(now);
-    const sinceDay = addDays(today, 1 - FOR_YOU_WINDOW_DAYS);
+    const scoredDay = vnToday(scoredAt);
+    const sinceDay = addDays(scoredDay, 1 - FOR_YOU_WINDOW_DAYS);
     const sinceIso = `${sinceDay}T00:00:00+07:00`;
 
     const [profile, views, searches, saved, applications, dismissed, takenIds] = await Promise.all([
@@ -48,7 +50,7 @@ class ForYouService {
       forYouModel.findTakenScholarshipIds(userId),
     ]);
 
-    const context = this.#buildContext(profile, { views, searches, saved, applications, dismissed }, today);
+    const context = this.#buildContext(profile, { views, searches, saved, applications, dismissed }, scoredDay);
     const viewedIds = new Set(views.map(row => row.scholarships?.id));
     return { ...context, takenIds: new Set(takenIds), viewedIds, today };
   }
