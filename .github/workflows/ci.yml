@@ -412,16 +412,24 @@ jobs:
 
       # PR sửa một trong 5 file luật ở trên sẽ đỏ ở test_ac_eligibility.py, mà người sửa có thể chưa từng mở chatbot/: in luôn cách xử lý
       # (lấy lệnh từ đầu script để không có hai bản). Phải ghi failure(): điều kiện không có hàm trạng thái thì GitHub tự thêm success()
-      # và bỏ qua bước này đúng lúc cần
+      # và bỏ qua bước này đúng lúc cần. Lệnh (dòng lùi vào ở đầu script) phải nằm trong khối ```: ngoài khối thì Markdown của trang tóm tắt
+      # nuốt dấu \ cuối dòng, tách lệnh làm hai, ai chép về chạy dòng `> …/eligibilityGolden.json` là xóa trắng file chuẩn
       - name: Cách sinh lại file chuẩn của luật xét điều kiện
         if: ${{ failure() && steps.pytest.outcome == 'failure' }}
+        env:
+          SCRIPT: chatbot/scripts/eligibilityGolden.mjs
         run: |
           {
             echo "Nếu test đỏ là test_ac_eligibility.py: luật xét điều kiện ở ScholarGo-api/ đã đổi mà bản Python trong chatbot/ còn theo luật cũ."
             echo
-            sed -n -e '/^\/\//!q' -e 's|^// \{0,1\}||p' chatbot/scripts/eligibilityGolden.mjs
+            sed -n -e '/^\/\//!q' -e 's|^// \([^ ]\)|\1|p' "$SCRIPT"
+            echo
+            echo '```'
+            sed -n -e '/^\/\//!q' -e '/^\/\/ [^ ]/!s|^// *||p' "$SCRIPT"
+            echo '```'
             echo
             echo "Sau đó chạy lại trong chatbot/: uv run pytest -q tests/acceptance/test_ac_eligibility.py"
+            echo
             echo "Còn ca đỏ thì sửa chatbot/chatbot/mcp/eligibility.py cho khớp luật mới, đừng sửa file chuẩn bằng tay."
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
