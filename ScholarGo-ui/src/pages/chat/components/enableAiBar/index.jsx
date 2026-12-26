@@ -18,7 +18,7 @@ export default function EnableAiBar({ canEnable, hadOldVersion }) {
         <span className="hidden sm:inline">
           <span className="font-semibold text-fg">Chế độ cơ bản:</span> trả lời bằng tra cứu có sẵn.{' '}
         </span>
-        Không gửi câu hỏi cho AI. Hội thoại vẫn được lưu, bạn xóa được bất cứ lúc nào.
+        Câu hỏi không gửi cho AI. Hội thoại vẫn được lưu, bạn xóa được bất cứ lúc nào.
       </p>
       {/* Không dùng màu đỏ: nút đỏ duy nhất của khung chat là nút gửi câu hỏi */}
       {canEnable && (

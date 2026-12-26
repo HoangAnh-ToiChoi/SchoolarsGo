@@ -145,7 +145,8 @@ class ChatbotClient {
     return this.#offline(`HTTP ${status}`);
   }
 
-  // Lỗi kết nối khi gửi tin cũng cập nhật cache: 60 s sau mới thử lại laptop
+  // Lỗi kết nối khi gửi tin cũng ghi bản nhớ "đang tắt": trong 60 s lần hỏi trạng thái không gọi lại /health. Lượt hỏi của người đã bật AI
+  // thì vẫn thử laptop, đáp lại được thì streamChat bỏ bản nhớ này
   #offline(detail) {
     console.warn(`[Chatbot] không gọi được laptop (${detail}), dùng chế độ cơ bản`);
     this.#remember(OFFLINE, Date.now());

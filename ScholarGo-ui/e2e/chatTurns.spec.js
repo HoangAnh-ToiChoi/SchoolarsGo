@@ -133,7 +133,7 @@ for (const width of [360, 768, 1024, 1280]) {
     // Ở 360px chữ từng bị ép cạnh nút thành 7 dòng: thanh cao gấp ba lần nút, lấn vùng tin nhắn
     const bar = enable.locator('..');
     expect((await bar.boundingBox()).height).toBeLessThanOrEqual(2 * height);
-    await expect(bar.getByText(/Không gửi câu hỏi cho AI\. Hội thoại vẫn được lưu, bạn xóa được/)).toBeVisible();
+    await expect(bar.getByText(/Câu hỏi không gửi cho AI\. Hội thoại vẫn được lưu, bạn xóa được/)).toBeVisible();
     // Nút đỏ duy nhất của khung chat là nút gửi câu hỏi
     const buttons = await panel(page).getByRole('button').evaluateAll((items) => items.map((item) => [item.ariaLabel ?? item.textContent, getComputedStyle(item).backgroundColor]));
     const [, red] = buttons.find(([label]) => label === 'Gửi câu hỏi');
