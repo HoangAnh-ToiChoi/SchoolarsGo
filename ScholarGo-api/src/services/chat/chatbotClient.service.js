@@ -52,6 +52,9 @@ class ChatbotClient {
     // try/catch có chủ ý: lỗi mạng / quá giờ có cách xử lý tiếp là chế độ cơ bản (hoặc lưu phần đã có)
     try {
       const response = await this.#post(config, userId, payload, controller.signal);
+      // Laptop vừa đáp lại thì bản nhớ "đang tắt" đã cũ: bỏ đi để lần hỏi trạng thái kế tiếp (trang hỏi lại ngay khi nhận `mode` "ai") gọi /health.
+      // Không tự ghi là trực tuyến: chatbot phát `mode` trước khi đụng tới Postgres, Qdrant; hai thứ đó hỏng thì chỉ /health biết
+      if (!this.#health?.online) this.#health = null;
       if (!response.ok) return this.#refused(response.status);
 
       for await (const { event, data } of readSse(this.#watchedBody(response.body, controller.signal, deadline))) {
