@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Chấm câu trả lời</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #3f3f46; background: #f6f6f8; }
+  header { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid #dcdce3; padding: 10px 16px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; max-width: 860px; margin: auto; }
+  h1 { font-size: 18px; margin: 0; flex: 1 1 160px; }
+  main { max-width: 860px; margin: 16px auto; padding: 0 16px 60px; }
+  button, select { font: inherit; min-height: 40px; border: 1px solid #c9c9d3; background: #fff; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+  button.main { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+  :focus-visible { outline: 3px solid #a5a0f5; outline-offset: 1px; }
+  article { background: #fff; border: 1px solid #dcdce3; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  .meta { color: #63636e; font-size: 14px; margin: 0 0 4px; }
+  .question { font-size: 18px; font-weight: 600; margin: 0 0 8px; overflow-wrap: anywhere; }
+  .history { border-left: 3px solid #dcdce3; margin: 0 0 8px; padding: 0 0 0 12px; color: #63636e; }
+  .history p { margin: 2px 0; }
+  h3 { font-size: 14px; margin: 10px 0 2px; color: #63636e; font-weight: 600; }
+  ul { margin: 0; padding-left: 20px; }
+  article li, .history p { overflow-wrap: anywhere; }
+  .answer { white-space: pre-line; margin: 0; overflow-wrap: anywhere; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+  .pick button[aria-pressed="true"] { background: #3f3f46; border-color: #3f3f46; color: #fff; }
+  textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #c9c9d3; border-radius: 8px; min-height: 44px; }
+  .reply { border: 1px solid #dcdce3; border-radius: 12px; background: #f9f9fb; padding: 12px 14px; }
+  .reply p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .pick span { flex: 0 0 84px; align-self: center; font-weight: 600; }
+  .pick button { min-width: 48px; }
+  .move { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Chấm câu trả lời</h1>
+  <span id="progress" role="status"></span>
+  <button id="save" class="main">Tải kết quả</button>
+</div></header>
+<main>
+  <details open><summary>Cách chấm</summary><ul id="guide"></ul></details>
+  <div id="card"></div>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const { name, items, guide, verdicts } = JSON.parse(document.getElementById("data").textContent);
+const KEY = `grades:${name}`;
+const STYLES = [1, 2, 3, 4, 5];
+let saved = {};
+let canStore = true;
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { canStore = false; }
+
+const entryOf = (item) => saved[item.id] || {};
+const isDone = (item) => Boolean(entryOf(item).verdict && entryOf(item).style);
+let current = Math.max(0, items.findIndex((item) => !isDone(item)));
+
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+// Giống màn hình chat thật: chỉ chữ đậm được dựng, ký hiệu khác hiện nguyên
+function replyText(text) {
+  const line = make("p");
+  text.split(/\*\*(.+?)\*\*/g).forEach((part, index) => line.append(index % 2 ? make("strong", part) : part));
+  return line;
+}
+
+function store(item, change) {
+  saved[item.id] = { ...entryOf(item), ...change };
+  if (canStore) localStorage.setItem(KEY, JSON.stringify(saved));
+  paint();
+}
+
+function picker(label, values, field) {
+  const row = make("div", "", "pick");
+  row.dataset.field = field;
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", label);
+  row.append(make("span", label));
+  for (const value of values) {
+    const button = make("button", String(value));
+    button.onclick = () => store(items[current], { [field]: value });
+    row.append(button);
+  }
+  return row;
+}
+
+function paint() {
+  const entry = entryOf(items[current]);
+  for (const row of document.querySelectorAll(".pick")) {
+    for (const button of row.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.textContent === String(entry[row.dataset.field] ?? "")));
+    }
+  }
+  const kept = canStore ? "tự lưu" : "trình duyệt không cho lưu, đừng đóng trang";
+  document.getElementById("progress").textContent = `Đã chấm ${items.filter(isDone).length}/${items.length} · ${kept}`;
+}
+
+function go(index) {
+  current = Math.min(Math.max(index, 0), items.length - 1);
+  draw();
+  scrollTo(0, 0);
+}
+
+function nextOpen() {
+  const after = items.findIndex((item, index) => index > current && !isDone(item));
+  const any = items.findIndex((item) => !isDone(item));
+  go(after >= 0 ? after : any >= 0 ? any : current + 1);
+}
+
+function draw() {
+  const item = items[current];
+  const box = make("article");
+  box.append(make("p", `Câu ${current + 1}/${items.length} · ${item.id}`, "meta"));
+  if (item.history.length) {
+    const talk = make("div", "", "history");
+    talk.append(...item.history.map((turn) => make("p", `${turn.role === "user" ? "Sinh viên" : "Chatbot"}: ${turn.content}`)));
+    box.append(talk);
+  }
+  box.append(make("p", item.question, "question"));
+  const reply = make("div", "", "reply");
+  reply.append(replyText(item.reply || "(không có câu trả lời)"));
+  const needed = make("ul");
+  needed.append(...item.mustHave.map((line) => make("li", line)));
+  box.append(make("h3", "Câu trả lời cần chấm"), reply, make("h3", "Phải có"), needed);
+  box.append(make("h3", "Câu trả lời mẫu"), make("p", item.sample, "answer"));
+  box.append(picker("Nội dung", verdicts, "verdict"), picker("Văn phong", STYLES, "style"));
+
+  const note = make("textarea");
+  note.placeholder = "Ghi chú: sai ở đâu, câu nào đọc gượng";
+  note.setAttribute("aria-label", "Ghi chú");
+  note.value = entryOf(item).note || "";
+  note.oninput = () => store(item, { note: note.value });
+  const move = make("div", "", "move");
+  const back = make("button", "Câu trước");
+  back.onclick = () => go(current - 1);
+  const next = make("button", "Câu chưa chấm tiếp theo", "main");
+  next.onclick = nextOpen;
+  move.append(back, next);
+  box.append(note, move);
+  document.getElementById("card").replaceChildren(box);
+  paint();
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.target.tagName === "TEXTAREA" || event.ctrlKey || event.metaKey || event.altKey) return;
+  const key = event.key.toLowerCase();
+  const item = items[current];
+  if (key === "d") store(item, { verdict: verdicts[0] });
+  else if (key === "s") store(item, { verdict: verdicts[1] });
+  else if (STYLES.includes(Number(key))) store(item, { style: Number(key) });
+  else if (key === "arrowleft") go(current - 1);
+  else if (key === "arrowright") go(current + 1);
+  else if (key === "enter" && (event.target.closest(".pick") || event.target.tagName !== "BUTTON")) {
+    // Vừa bấm chuột vào một điểm thì nút đó đang giữ tiêu điểm: Enter vẫn phải sang câu sau
+    event.preventDefault();
+    nextOpen();
+  }
+});
+
+document.getElementById("guide").append(...guide.map((line) => make("li", line)));
+document.getElementById("save").onclick = () => {
+  const rows = items.map((item) => ({ id: item.id, verdict: "", style: 0, note: "", ...saved[item.id] }));
+  const link = make("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 1)], { type: "application/json" }));
+  link.download = `${name}-ketQua.json`;
+  link.click();
+};
+draw();
+</script>
+</body>
+</html>

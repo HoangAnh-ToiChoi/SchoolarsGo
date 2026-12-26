@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isQueryOffline } from '~/utils/queryStatus';
+import { isQueryFailed, isQueryOffline } from '~/utils/queryStatus';
 
 const PAUSED = { isLoading: false, isError: false, fetchStatus: 'paused' };
 
@@ -17,4 +17,14 @@ test('đang tải, đã lỗi hoặc query đang chạy thì không phải chờ
   assert.equal(isQueryOffline({ ...PAUSED, isLoading: true }, false), false);
   assert.equal(isQueryOffline({ ...PAUSED, isError: true }, false), false);
   assert.equal(isQueryOffline({ ...PAUSED, fetchStatus: 'idle' }, false), false);
+});
+
+test('hỏng mà chưa có dữ liệu → thay cả khung bằng khối lỗi', () => {
+  assert.equal(isQueryFailed({ isError: true }, false), true);
+});
+
+test('tải lại ở nền hỏng nhưng còn dữ liệu cũ, hoặc không hỏng → giữ nguyên khung đang hiện', () => {
+  assert.equal(isQueryFailed({ isError: true }, true), false);
+  assert.equal(isQueryFailed({ isError: false }, false), false);
+  assert.equal(isQueryFailed({ isError: false }, true), false);
 });

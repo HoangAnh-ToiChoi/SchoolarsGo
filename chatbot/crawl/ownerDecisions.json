@@ -1,0 +1,7534 @@
+{
+ "4a88d4ab-05e3-5022-a8a5-df8f21eae339": {
+  "title": "Erasmus Mundus PLANTHEALTH3: PlantHealth - European Master Degree in PLANT HEALTH IN SUSTAINABLE CROPPING SYSTEMS",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-31",
+      "appliesTo": "đợt 1, có học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.planthealth.upv.es/web/",
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://www.planthealth.upv.es/web/apply/application-procedure/",
+    "sources": [
+     "https://www.planthealth.upv.es/web/"
+    ]
+   }
+  }
+ },
+ "22e2dba6-6d8f-50e2-85f8-801aeca24c9c": {
+  "title": "Erasmus Mundus FLOODRisk: Flood Risk Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-03",
+      "appliesTo": "ứng viên ngoài châu Âu xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.floodriskmaster.org/scholarships"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2024/2027",
+    "sources": [
+     "https://www.floodriskmaster.org/scholarships"
+    ]
+   }
+  }
+ },
+ "f3b9064d-b528-53da-a545-da5cd1797d67": {
+  "title": "Erasmus Mundus GeoTech: Master of Science in Geospatial Technologies",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mastergeotech.info/how-to-apply/dates-and-deadlines/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://mastergeotech.info/",
+    "sources": [
+     "https://mastergeotech.info/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://mastergeotech.info/how-to-apply/dates-and-deadlines/"
+    ]
+   }
+  }
+ },
+ "4e376803-70b4-57ab-967c-75fcb2639c89": {
+  "title": "Erasmus Mundus HumanResponse: Coordinated Humanitarian Response, Health and Displacement",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://humanresponse.eu/applications1/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://humanresponse.eu/",
+    "sources": [
+     "https://humanresponse.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://humanresponse.eu/applications1/"
+    ]
+   }
+  }
+ },
+ "255f26a2-2655-52b8-90a2-d70d0fa53d81": {
+  "title": "Erasmus Mundus RE_PLAY: RE_PLAY: EUROPEAN JOINT MASTERS IN GAMES",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 7\" trên thẻ sau khi Claude mở lại trang chính thức",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-08",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.replaymasters.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.replaymasters.eu/",
+    "sources": [
+     "https://www.replaymasters.eu/"
+    ]
+   }
+  }
+ },
+ "bdbf2101-d366-54c5-ac21-ff8543806746": {
+  "title": "Erasmus Mundus EMMA: Erasmus Mundus Masters in Journalism, Media and Globalisation (Mundus Journalism)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-10",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mundusjournalism.com/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://mundusjournalism.com/",
+    "sources": [
+     "https://mundusjournalism.com/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://mundusjournalism.com/"
+    ]
+   }
+  }
+ },
+ "276f31c4-0a1c-52bb-8d42-db2d7f1b9946": {
+  "title": "Erasmus Mundus IDOH Next: Master in Infectious Diseases and One Health-IDOHNext",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 7\" trên thẻ sau khi Claude mở lại trang chính thức",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.infectious-diseases-one-health.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.infectious-diseases-one-health.eu/",
+    "sources": [
+     "https://www.infectious-diseases-one-health.eu/"
+    ]
+   }
+  }
+ },
+ "dbcc8475-25c9-54f5-8cd7-0beecdf88b3f": {
+  "title": "Erasmus Mundus GLOBE: Erasmus Mundus Joint Master in Global Change Ecology and Biodiversity Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-04",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://globe-master.eu/apply"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://globe-master.eu/",
+    "sources": [
+     "https://globe-master.eu/"
+    ]
+   }
+  }
+ },
+ "b4e8264a-e638-57f1-bb76-ab04977398ce": {
+  "title": "Gates Cambridge Scholarship",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-06",
+      "appliesTo": "tùy khóa học; một số khóa đã đóng ngày 08/12/2026",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.gatescambridge.org/apply/timeline/"
+    ]
+   }
+  }
+ },
+ "002cf336-078f-575e-92cf-e1f6364a8fee": {
+  "title": "Erasmus Mundus IMSISS: International Master in Security, Intelligence and Strategic Studies",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.securityintelligence-erasmusmundus.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.securityintelligence-erasmusmundus.eu/",
+    "sources": [
+     "https://www.securityintelligence-erasmusmundus.eu/"
+    ]
+   }
+  }
+ },
+ "8069ac03-b58b-51cb-9a46-4403bdbed7df": {
+  "title": "Erasmus Mundus EDISS: Erasmus Mundus Joint Master Programme on the Engineering of Data-intensive Intelligent Software Systems",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-12",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/"
+    ]
+   }
+  }
+ },
+ "d067dc62-ecd6-5f6d-b605-a8077deafe4a": {
+  "title": "Newcastle Vice-Chancellor's International Scholarships (đại học)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-13",
+      "appliesTo": "nộp đơn khóa học qua UCAS, tự động xét học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-international/"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 7000.0,
+      "unit": "GBP",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-international/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-international/"
+    ]
+   }
+  }
+ },
+ "038605cc-5e1f-5734-9701-8f0387ec020c": {
+  "title": "Erasmus Mundus GLOCAL: Global Markets, Local Creativities",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-14",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://globallocal-erasmusmundus.eu/how-to-apply/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://globallocal-erasmusmundus.eu/",
+    "sources": [
+     "https://globallocal-erasmusmundus.eu/"
+    ]
+   }
+  }
+ },
+ "b38d8367-8b3c-5c24-a287-99da04cb43db": {
+  "title": "KAIST – hỗ trợ toàn phần cho sinh viên quốc tế bậc đại học",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-14",
+      "appliesTo": "đợt thường, 18:00 giờ Hàn Quốc",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://admission.kaist.ac.kr/wz/api/common/files/view/intl-undergraduate/pdf/Admissions_Guide_for_2027_admission.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://admission.kaist.ac.kr/wz/api/common/files/view/intl-undergraduate/pdf/Admissions_Guide_for_2027_admission.pdf",
+    "sources": [
+     "https://admission.kaist.ac.kr/wz/api/common/files/view/intl-undergraduate/pdf/Admissions_Guide_for_2027_admission.pdf"
+    ]
+   }
+  }
+ },
+ "8d06a0cc-f645-55e6-bdc5-7b510f7acad9": {
+  "title": "Học bổng Hiệp định đi Trung Quốc 2027 (Bộ GD&ĐT)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-14",
+      "appliesTo": "Cổng Dịch vụ công và phần mềm tuyển sinh; hệ thống học bổng Trung Quốc tới hết 30/01/2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html",
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-di-hoc-tai-trung-quoc-nam-2027-24623.html"
+    ]
+   }
+  }
+ },
+ "036599c7-147f-58d4-aed6-4745eac5c7e6": {
+  "title": "Erasmus Mundus TERRA: European Masters in Earthen Architecture and Construction",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "đợt 1, đợt duy nhất có học bổng EU",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://msc-terra.org/applications/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://msc-terra.org/",
+    "sources": [
+     "https://msc-terra.org/"
+    ]
+   }
+  }
+ },
+ "77aa52a5-57e0-5af9-b033-ab710e35693c": {
+  "title": "Erasmus Mundus MIPDaL: MASTER IN INTELLECTUAL PROPERTY AND DATA LAW",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://mipdal.eu/admission?open=admission-deadline"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "unsure",
+    "value": null,
+    "sources": [
+     "https://mipdal.eu/"
+    ]
+   }
+  }
+ },
+ "c16144b4-64cc-5e39-9bd4-447e4456c104": {
+  "title": "Erasmus Mundus NucPhys: Joint European Master Degree in Nuclear Physics",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.emm-nucphys.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.emm-nucphys.eu/",
+    "sources": [
+     "https://www.emm-nucphys.eu/"
+    ]
+   }
+  }
+ },
+ "f79a66db-999c-5902-a2f9-62a417a7785a": {
+  "title": "AU Emerging Global Leader Scholarship, American University",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://american.edu/admissions/international/au-egls-apply.cfm"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://american.edu/admissions/international/au-egls-apply.cfm",
+    "sources": [
+     "https://american.edu/admissions/international/au-egls-apply.cfm"
+    ]
+   }
+  }
+ },
+ "d83860c7-3d2a-50eb-8dbe-4da10644f1a7": {
+  "title": "Erasmus Mundus ResponseAbleFutures: Response_Able Futures; A European Joint Masters in Design and Care",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.response-able-futures.eu/application"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.response-able-futures.eu/",
+    "sources": [
+     "https://www.response-able-futures.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.response-able-futures.eu/",
+     "https://www.response-able-futures.eu/application"
+    ]
+   }
+  }
+ },
+ "d9582c92-925b-554b-8cb4-8c8e45d8eb28": {
+  "title": "Erasmus Mundus FilmMemory: FilmMemory - Joint Master of Arts in European Film Heritage, History and Cultures",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://filmmemory.eu/application/call-for-applicants"
+    ]
+   }
+  }
+ },
+ "eca7e6d3-f9c7-50b8-a137-f79aefeeb875": {
+  "title": "Surrey Vietnam Merit Scholarship – kỳ tháng 9/2027",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "vòng 1",
+      "general": false
+     },
+     {
+      "date": "2027-04-15",
+      "appliesTo": "vòng 2, chỉ mở khi còn kinh phí",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry",
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/vietnam-merit-scholarship-september-entry"
+    ]
+   }
+  }
+ },
+ "3f4e8bf9-258e-5257-94fd-98951226a5c8": {
+  "title": "Erasmus Mundus CDE: Copernicus Master in Digital Earth",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-22",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-cde.eu/"
+    ]
+   }
+  }
+ },
+ "0458b2dc-ce28-5911-a8fb-2581094f72e6": {
+  "title": "Erasmus Mundus ME3-4S: Erasmus Mundus Joint Master in Management and Engineering of Environment and Energy for a Sustainable Future",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-24",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s/apply-me3-4s"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s/apply-me3-4s",
+    "sources": [
+     "https://www.imt-atlantique.fr/en/study/masters/emjmd/me3-4s"
+    ]
+   }
+  }
+ },
+ "94634725-30a6-598c-b0a3-d56e00692aa8": {
+  "title": "Erasmus Mundus i-MESC: Interdisciplinarity in Materials for Energy Storage and Conversion",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-26",
+      "appliesTo": "ngày dự kiến; trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://i-mesc.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://i-mesc.eu/",
+    "sources": [
+     "https://i-mesc.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2023/2029",
+    "sources": [
+     "https://i-mesc.eu/"
+    ]
+   }
+  }
+ },
+ "60fe1091-4f84-5100-ac75-8a809b801e73": {
+  "title": "Erasmus Mundus E-PiCo Plus: Electric vehicle PropulsIon & COntrol Plus",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-epico.ec-nantes.fr/english-version/admission/deadlines"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://master-epico.ec-nantes.fr/",
+    "sources": [
+     "https://master-epico.ec-nantes.fr/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://master-epico.ec-nantes.fr/english-version/admission/deadlines"
+    ]
+   }
+  }
+ },
+ "a2f455b8-fd26-5d11-8268-b4128a4319ef": {
+  "title": "Erasmus Mundus EU-CORE: EUropean master on COntrol of Renewable Energy systems",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-eu-core.ec-nantes.fr"
+    ]
+   }
+  }
+ },
+ "d5ffef49-5f1a-5f48-a30f-b6d031a9501e": {
+  "title": "Erasmus Mundus JMPMB Community: EU-CONEXUS Joint Master Programme in Marine Biotechnology: Learning Community",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "đợt 1, có học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.eu-conexus.eu/en/marine-biotechnology/",
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://apply.eu-conexus.eu/courses/course/11-msc-joint-master-programe-marine-biotechnology",
+    "sources": [
+     "https://www.eu-conexus.eu/en/marine-biotechnology/"
+    ]
+   }
+  }
+ },
+ "283f101d-0a08-51f8-b17c-f54ce2240133": {
+  "title": "Erasmus Mundus SMACCs: MSc in Smart Cities and Communities",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng Erasmus Mundus",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.smaccs.eu/admissions/deadlines/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2024/2026",
+    "sources": [
+     "https://www.smaccs.eu/admissions/deadlines/"
+    ]
+   }
+  }
+ },
+ "2cbdc43a-8351-52b4-80cb-634379a9ac56": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Development Evaluation and Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": null,
+    "sources": [
+     "https://www.vliruos.be/get-funded/study-scholarships"
+    ]
+   }
+  }
+ },
+ "a0407066-7c65-538d-b607-449d675e9c96": {
+  "title": "VLIR-UOS ICP Connect: Master in Governance and Development",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/"
+    ]
+   }
+  }
+ },
+ "c039199a-7169-5a46-b3a9-d7f9166feca4": {
+  "title": "VLIR-UOS ICP Connect: Master in Globalisation and Development",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.uantwerpen.be/en/about-uantwerp/faculties/institute-of-development-policy/development-studies/master-development-studies/application/deadlines/"
+    ]
+   }
+  }
+ },
+ "4c1174f5-44e3-5525-b325-35455ee69603": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Sustainable Land Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-sustainable-land-management"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.vliruos.be/get-funded/master-science-sustainable-land-management",
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-sustainable-land-management"
+    ]
+   }
+  }
+ },
+ "55682713-965f-55d3-a773-fea130f905ba": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Marine and Lacustrine Science and Management",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": null,
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management",
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management"
+    ]
+   }
+  }
+ },
+ "e6576304-c04a-59d9-a785-7eb92be8fd95": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Food Technology",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "xin học bổng ICP Connect",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-food-technology"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.vliruos.be/get-funded/master-science-food-technology",
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-food-technology"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.vliruos.be/get-funded/study-scholarships"
+    ]
+   }
+  }
+ },
+ "899ac9d4-a41c-573b-a84b-91202f6e0b64": {
+  "title": "Erasmus Mundus EMAI: Erasmus Mundus Joint Master In Artificial Intelligence",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-02",
+      "appliesTo": "xin miễn học phí",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.upf.edu/web/emai"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.upf.edu/web/emai",
+    "sources": [
+     "https://www.upf.edu/web/emai"
+    ]
+   }
+  }
+ },
+ "87779317-463a-5d69-9fe3-e02679cff2d1": {
+  "title": "Erasmus Mundus SITeS-JM: Sustainable Information Technologies for Societies Joint Masters",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-02",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://aissprogram.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://aissprogram.eu/",
+    "sources": [
+     "https://aissprogram.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://aissprogram.eu/"
+    ]
+   }
+  }
+ },
+ "3f7672dd-fe25-57d3-87be-d524da8a033a": {
+  "title": "Bath School of Management – Scholarship for Academic Excellence",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-04",
+      "appliesTo": "vòng 1, kỳ tháng 9/2027",
+      "general": false
+     },
+     {
+      "date": "2027-04-08",
+      "appliesTo": "vòng 2, kỳ tháng 9/2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   }
+  }
+ },
+ "7576af7a-96f9-5139-8f03-fb6b94b1543e": {
+  "title": "Bath School of Management – Scholarship for Outstanding Individual",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-04",
+      "appliesTo": "vòng 1, kỳ tháng 9/2027",
+      "general": false
+     },
+     {
+      "date": "2027-04-08",
+      "appliesTo": "vòng 2, kỳ tháng 9/2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   }
+  }
+ },
+ "ac0ef836-0a9f-5b95-9e84-6dfd7f1a1684": {
+  "title": "KAIST KPS (tiến sĩ và thạc sĩ–tiến sĩ tích hợp)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-05",
+      "appliesTo": "nhập học mùa thu 2027; trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://admission.kaist.ac.kr/intl-graduate/Admission/Apply",
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship"
+    ]
+   }
+  }
+ },
+ "bc254223-00ae-5307-963f-a373c880801a": {
+  "title": "KAIST KGPS (thạc sĩ và thạc sĩ–tiến sĩ tích hợp)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-05",
+      "appliesTo": "nhập học mùa thu 2027; trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+    ]
+   }
+  }
+ },
+ "32f3b5d6-6641-5077-8bb1-260d5cf7cc05": {
+  "title": "Erasmus Mundus NavigAIte EU: Navigating AI Business Transformation in the EU",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án bấm \"Duyệt cả 35\" trên thẻ, kèm danh sách từng hạn và link trang ghi hạn",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-08",
+      "appliesTo": "trang không tách riêng hạn học bổng",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.haaga-helia.fi/en/master-k/joint-degree-programme-ai-business-transformation-master-business-administration"
+    ]
+   }
+  }
+ },
+ "a6ba8560-3540-58dd-8b23-6183719b71b3": {
+  "title": "Erasmus Mundus EMPHID: Erasmus Mundus Joint Master Degree on Public Health in Disaster",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://masterpublichealthdisasters.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c7977cef-ebea-582e-9303-1dc27782876e": {
+  "title": "TU/e Scholarship for Excellence (vi mạch)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.tue.nl/en/education/become-a-tue-student/scholarships-and-grants/tue-scholarship-for-excellence-shaping-the-future-of-microchip-innovation"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "596aff52-7f34-515f-8b42-6f35bb1e97b0": {
+  "title": "Erasmus Mundus GroundwatCh: Groundwater and Global Change - Impacts and Adaptation",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-03",
+      "appliesTo": "non-European applicants",
+      "general": false
+     },
+     {
+      "date": "2027-02-07",
+      "appliesTo": "European applicants",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.groundwatermaster.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "51b92074-d1d9-5d78-9c52-57d9da55729a": {
+  "title": "Erasmus Mundus CYBERSURE: Master's Programme in Cybersecurity and Assurance",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-04",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.cybersure-master.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.cybersure-master.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "54b004d1-829c-5f8e-8c10-fc0c8958be77": {
+  "title": "Erasmus Mundus ILSPSD: International Law of Security, Peace and Sustainable Development",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-04",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://master-international-law-erasmusmundus.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://master-international-law-erasmusmundus.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "80b55c24-26a6-5e65-818f-d08d4821cd19": {
+  "title": "Erasmus Mundus IMIM: International Master in Innovative Medicine",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-04",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.innovativemedicine.eu/home"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "6f4a1e3a-9b2c-51ff-974c-dcc0abcaf927": {
+  "title": "Erasmus Mundus CoDaS: Communications Engineering and Data Science",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-05",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.unite-codas-master.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "79cb2ba9-1519-590a-ab23-e93526cca8f5": {
+  "title": "Erasmus Mundus GREENANO: Joint Master's in Nanomaterials for Green and Digital Transitions",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-06",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.greenanomaster.eu/application-and-selection"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 1400.0,
+      "unit": "EUR",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.greenanomaster.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.greenanomaster.eu/",
+    "sources": [
+     "https://www.greenanomaster.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "24bdf1ef-c462-5264-b048-da86ece6f681": {
+  "title": "Erasmus Mundus GrEnFIn: Greening Energy Market and Finance",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-07",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://site.unibo.it/grenfin-emjm"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://site.unibo.it/grenfin-emjm",
+    "sources": [
+     "https://site.unibo.it/grenfin-emjm"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "009ad392-6d47-5a69-acd3-fb5697cf8d92": {
+  "title": "Erasmus Mundus Europubhealth+: Europubhealth+│European Master in Public Health",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-08",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.europubhealth.org/application-procedure/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.europubhealth.org/application-procedure/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "bfdd4ce5-2b94-5f13-8b9a-ace68de4e974": {
+  "title": "Erasmus Mundus EMJM STEPS: Erasmus Mundus Joint Master in Sustainable Transportation and Electric Power Systems",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-08",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.emjmdstepsrock.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "fdc0fa7a-989b-599b-bd2b-dd358e3d7109": {
+  "title": "Erasmus Mundus DEAI: Data Engineering and Artificial Intelligence",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-11",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://deai.ulb.be/applications-now-open-new-online-application-system-available/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "108ae43a-0ae9-5e07-86a4-53075f8fe2c9": {
+  "title": "Erasmus Mundus IMLEX: Erasmus Mundus - Master of Science in Imaging and Light in Extended Reality",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-13",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://imlex.org/how-to-apply/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://imlex.org/how-to-apply/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "14a25b0c-bdd6-5012-9d0a-8309776eee06": {
+  "title": "Erasmus Mundus EMABG: European Master in Animal Biodiversity and Genomics",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.emabg.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "451adcbc-457c-5c08-bd66-2879633e865b": {
+  "title": "Erasmus Mundus MultiDiverse: Erasmus Mundus Joint Master in Multilingualism and Cultural Diversity",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.multidiverse.eu/applications"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "4727ba91-ce56-55ec-8720-c6351b3f86cc": {
+  "title": "Erasmus Mundus WAVES (Water): Joint MSc Water Vulnerability Engineering in Spatial Sciences",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.msc-waves.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "64392676-5671-5271-be9b-d7e6966683c5": {
+  "title": "Học bổng Kubota Fund cho người từ nước đang phát triển",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.kubota-fund.org/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": null,
+    "sources": [
+     "https://www.kubota-fund.org/pdf/Application_Guidelines_2027_en.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8a9abec2-74ca-5f66-9848-feb4333c3a09": {
+  "title": "Erasmus Mundus Euroculture: Euroculture: European Politics, Culture and Society in a Global Context",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.euroculturemaster.eu/application-procedure"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8dfcef1e-9700-504a-9676-4cc887e140c8": {
+  "title": "Erasmus Mundus CHOREOMUNDUS: Choreomundus – Erasmus Mundus Master in Dance and Movement as Practical Knowledge and Heritage",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://choreomundus.org/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a0cd25eb-b589-5a7b-84b4-6e5c3194a290": {
+  "title": "Erasmus Mundus GEM: Geo-Information Science and Earth Observation for Environmental Modelling and Management",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.gem-msc.eu/apply-to-gem/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.gem-msc.eu/",
+    "sources": [
+     "https://www.gem-msc.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a26a1464-e1c7-5f7f-9496-aae8dd8e8d33": {
+  "title": "VLIR-UOS ICP Connect: Bachelor of Applied Computer Science",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/bachelor-applied-computer-science"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.vliruos.be/get-funded/study-scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c669d23d-3a2c-5397-a0fa-d1a23bb9b599": {
+  "title": "Erasmus Mundus AMASE: Joint European Master Programme in Advanced Materials Science and Engineering",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "LTU",
+      "general": false
+     },
+     {
+      "date": "2027-02-15",
+      "appliesTo": "UPC, UdS, UL, MUL, UNIPD",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.eusmat.net/international-studies/master/amase/application/deadlines/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "e05b16e6-ca7d-52db-981e-c76e0a1effa7": {
+  "title": "Erasmus Mundus SUFONAMA: Sustainable Forest and Nature Management",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-15",
+      "appliesTo": "Non-EU/EEA/Switzerland",
+      "general": false
+     },
+     {
+      "date": "2027-03-01",
+      "appliesTo": "EU/EEA/Switzerland",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://sufonama-em.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://sufonama-em.eu/",
+    "sources": [
+     "https://sufonama-em.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "49180e3f-97a3-5901-9576-16906128f4cb": {
+  "title": "Erasmus Mundus MITRA: International Master in Transnational Migrations",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.master-mitra.eu/en/candidature-et-admission/translate-to-english-admission-et-selection"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8c8beaef-417f-58c5-adef-b0ffa8061736": {
+  "title": "Erasmus Mundus EMILDAI: European Master in Law, Data and Artificial Intelligence",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://emildai.eu/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://dcuie2.elluciancrmrecruit.com/Apply/Account/Login?ReturnUrl=%2fApply",
+    "sources": [
+     "https://emildai.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a396a077-e700-5ebc-af02-d3a94f95bd6b": {
+  "title": "Erasmus Mundus EESIC: Engineering for Environmental Sustainability and International Cooperation",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-18",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://eesic.eu/sites/eesic.eu/files/documenti/%5Bnid%5D/EESIC_Call%20for%20Applications_2027-29.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://eesic.eu/sites/eesic.eu/files/documenti/%5Bnid%5D/EESIC_Call%20for%20Applications_2027-29.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a6c4127c-2e28-533e-b81c-e6f3032505d5": {
+  "title": "Erasmus Mundus LIVE_Innov: Leading International Vaccinology Education for Innovation",
+  "fields": {
+   "deadlines": {
+    "status": "unsure",
+    "value": null,
+    "sources": [
+     "https://masterlive-vaccinology.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://masterlive-vaccinology.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028/2029",
+    "sources": [
+     "https://masterlive-vaccinology.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "5be8eff4-aa3b-5101-b676-add2ee9edf8e": {
+  "title": "Erasmus Mundus SpaceMed: Erasmus Mundus Joint Master in Physiology and Medicine of Humans in Space and Extreme Environment",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-21",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://space-med.eu"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "f336a88d-c884-5ede-81aa-3ecc7e2e462c": {
+  "title": "Erasmus Mundus CLMCE: Children’s Literature, Media and Cultural Entrepreneurship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-22",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.gla.ac.uk/postgraduate/erasmusmundus/clmce/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "0b63ab7d-e0b6-559e-91f5-88f1c880b472": {
+  "title": "Erasmus Mundus GLOBAL COOP: Economic policies for new global cooperation and alliances",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-27",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.global-coop.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "3a9e50c1-c570-51ae-a153-7796947f62b2": {
+  "title": "Erasmus Mundus EPOG-JM: Economic POlicies for the Global bifurcation - Joint Master",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-27",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.epog.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.epog.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "9e47d316-f944-5fd8-9964-63e2d86f97a9": {
+  "title": "Erasmus Mundus ReAnima: RE:ANIMA - European Master in Animation",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-27",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.reanima.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ed03b405-416d-5da5-8d21-f7b355a55574": {
+  "title": "Erasmus Mundus DENSYS 2.0: Decentralised Smart Energy Systems 2.0",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-27",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://densys.univ-lorraine.fr/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "0530651c-d4ad-59f1-8970-4a33cc7ffa8c": {
+  "title": "Erasmus Mundus EMLDS: European Master in Linguistic Data Science",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-29",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://emlds.fcsh.unl.pt/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "cc3faa52-1647-53ea-bf71-552870972a51": {
+  "title": "Học bổng Okamoto International Scholarship Foundation cho du học sinh",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-29",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.osf-family.com/business.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.osf-family.com/business.html",
+    "sources": [
+     "https://www.osf-family.com/business.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "f2120509-112b-55a5-937e-ba9b215b394d": {
+  "title": "Erasmus Mundus NORISK: International Masters in Risk Assessment and Management of Civil Infrastructures",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://msc-norisk.org/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://msc-norisk.org/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "08d656ce-6fe6-569c-be64-996d2ded1361": {
+  "title": "Erasmus Mundus MULTIPHASE: Multiphase Systems for Sustainable Engineering",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.multiphase-master.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.multiphase-master.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.multiphase-master.eu/",
+    "sources": [
+     "https://www.multiphase-master.eu/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://www.multiphase-master.eu/apply-multiphase/general-procedure",
+    "sources": [
+     "https://www.multiphase-master.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "3de00af7-0bd2-55b4-9a92-20b9085aa36e": {
+  "title": "VLIR-UOS ICP Connect: Bachelor of Hotel Management",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/bachelor-hotel-management"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.vliruos.be/get-funded/bachelor-hotel-management",
+    "sources": [
+     "https://www.vliruos.be/get-funded/bachelor-hotel-management"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "eb9f49a8-4072-5834-8007-e3d8ec3ea75f": {
+  "title": "Erasmus Mundus SPOT: Social Psychology of Transformation:  Understanding and Mastering Social Change",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://spot-psychology.eu/apply"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://spot-psychology.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "44326afb-a105-5222-8379-c8b4ebbba7b5": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Transportation Sciences - Road Safety",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-transportation-sciences-road-safety"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": null,
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "5babb53b-3c79-508b-9e3e-487c15401fe0": {
+  "title": "Philip Hans Franses Scholarship, Đại học Erasmus Rotterdam",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.eur.nl/en/ese/education/master/fees-and-scholarships/scholarships-and-grants/philip-hans-franses-scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.eur.nl/en/ese/education/master/fees-and-scholarships/scholarships-and-grants/philip-hans-franses-scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "b114b091-a942-55a0-a942-12fd573d852f": {
+  "title": "VU Fellowship Programme (VUFP), VU Amsterdam",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://vu.nl/en/education/more-about/incoming-master-scholarships"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://vu.nl/en/education/more-about/incoming-master-scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "be153426-393b-50b5-bc0f-a3f444fdd768": {
+  "title": "NL Scholarship – Đại học Groningen",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.rug.nl/education/master/international-students/financial-matters/holland-scholarship/?lang=en"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c787f1cf-4b0d-55b0-a25c-793fd7aeb0b9": {
+  "title": "Erasmus Mundus IPCVai: Image Processing and Computer Vision ai",
+  "fields": {
+   "deadlines": {
+    "status": "unsure",
+    "value": null,
+    "sources": [
+     "http://ipcv.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "http://ipcv.eu/",
+    "sources": [
+     "http://ipcv.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ea137213-01dc-596e-ae0b-4c0a1c2ea275": {
+  "title": "Erasmus Mundus STRAINS: European master in Advanced Solid Mechanics",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-03",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.master-strains.eu/how-to-apply/application-procedure"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "44b0ed92-d769-5194-b520-9ebc880fecf1": {
+  "title": "Bath School of Management – Dream Big Fly High",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-04",
+      "appliesTo": "September 2027",
+      "general": false
+     },
+     {
+      "date": "2027-04-08",
+      "appliesTo": "September 2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "5e313257-e8ac-511d-bb15-d611344debbc": {
+  "title": "KAIST Scholarship (sau đại học)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-05",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "01797917-9358-5325-9c14-1930a108433a": {
+  "title": "Erasmus Mundus DCMAPS: Erasmus Mundus Master of Science in HVDC and Converter-based Power Systems Engineering",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-08",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.dcmaps.eu/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.dcmaps.eu/",
+    "sources": [
+     "https://www.dcmaps.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "0475b6ac-8fc0-5226-9604-a4e2605b0541": {
+  "title": "Erasmus Mundus RADMEP: Radiation and its Effects on MicroElectronics and Photonics Technologies",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-09",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://master-radmep.org/deadlines/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://master-radmep.org/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://master-radmep.org/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "16da7d64-45dc-54ba-adc0-6e9597ca0704": {
+  "title": "Erasmus Mundus ISSF: Erasmus Mundus Joint Master in Insects as Solutions for a Sustainable Future",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-10",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://issf-master.eu/how-to-apply"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://issf-master.eu/how-to-apply"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "09a1f58d-8e22-5a12-90e0-2384a98f1728": {
+  "title": "Erasmus Mundus SERP: Erasmus Mundus Joint Master's programme in Surface, Electro, Radiation, and Photo-chemistry",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-12",
+      "appliesTo": "class of 2026-2028",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://master-serp.com/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://master-serp.com/",
+    "sources": [
+     "https://master-serp.com/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "751ddae0-17bd-5230-b602-6ccd4f9dcac4": {
+  "title": "Erasmus Mundus MULTICOM: Data Science of Human Multimodal Communication: European and International Joint Masters Degree",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-12",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://multicom-em.eu/how-to-apply"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "6a3add2f-a01b-56b2-8cc3-4aa7418956bd": {
+  "title": "Erasmus Mundus EMSSE: European Master in Sustainable Systems Engineering",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.emsse.eu"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "7d56b99f-5ba6-502e-b6ab-0990db7d61d0": {
+  "title": "Erasmus Mundus CNE: Chemical Nano-Engineering",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://master-cne.eu/index.php/application-information/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://master-cne.eu/index.php/application-information/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "998fe7a4-f320-5906-b735-720276da097e": {
+  "title": "Erasmus Mundus LAWGID: Law and Gender, Intersectionality and Diversity",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a40156a0-798f-529c-ae1d-14809c3535ae": {
+  "title": "Erasmus Mundus EDU_MIG: Education, Migration, and Diversity",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.edumig.org/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.edumig.org/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "19211348-3572-501a-8ec9-9413ac3a5952": {
+  "title": "Erasmus Mundus InterMaths: Interdisciplinary Mathematics",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.intermaths.eu/erasmus-mundus"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.intermaths.eu/erasmus-mundus"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "82cff0bc-96f8-5ff0-8d8b-72924d5703ab": {
+  "title": "Erasmus Mundus LASCALA: Large Scale Accelerators and Lasers",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.master-lascala.eu/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.master-lascala.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a99cc84a-d93d-5caf-8e94-47628ecb6025": {
+  "title": "Erasmus Mundus DIGICREA: Digital Creativity Art&Science European Master",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://master-digicrea.univ-st-etienne.fr/en/join-digicrea/how-to-apply.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "cfeefdbc-eab1-5601-a6e5-9fe0cd3d0539": {
+  "title": "Erasmus Mundus MATHS-DISC: Mathematical Modelling, Simulation and Data Science for Industrial and Societal Challenges",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-26",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://mathsdisc.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "03476075-b348-5ac8-8310-c4f7d39b1e1b": {
+  "title": "Erasmus Mundus RePIC: Erasmus Mundus Joint Master Redesigning the Post-Industrial City",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://repic-master.eu"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "1668adac-c751-506c-aea7-2fd133882066": {
+  "title": "Erasmus Mundus EPS: European Politics and Society: Václav Havel Joint Master Degree",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://epsmaster.eu/admissions/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": null,
+    "sources": [
+     "https://epsmaster.eu/"
+    ]
+   },
+   "minIelts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": null,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://epsmaster.eu/admissions/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "25d144c3-d10a-5412-9394-e765439aedce": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Nutrition and Food Systems",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-nutrition-and-food-systems"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.vliruos.be/get-funded/study-scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "304eefc5-fe6e-5bd1-bd7f-b0f458531b87": {
+  "title": "Erasmus Mundus EMSEX: European Master's in Sexology",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.emsex.eu/admissions-applications"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "94dce670-4ed0-5678-9bd9-ad222936c1f6": {
+  "title": "Học bổng ITF (Inner Trip Foundation)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://itf.or.jp/scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://itf.or.jp/scholarship"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://itf.or.jp/scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "98f8d6e3-4646-5efa-9bf9-cf33bde6a999": {
+  "title": "Erasmus Mundus RESCO: Renewable Energy and Sustainable COnstruction, RESCO",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://resco-master.eu/admission/deadlines/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://e-admission.bme.hu/login/signup.php?lang=en",
+    "sources": [
+     "http://resco-master.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a5c1e9e2-68a1-5a19-92fb-e7051fcc6158": {
+  "title": "Erasmus Mundus RELIC: Responsible Leadership in Cultural and Religious Heritage",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.relic-ma.eu/copia-de-degree-policy"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "dc1670aa-3cfe-5ebf-a454-a8bde13ad27c": {
+  "title": "Erasmus Mundus EMerald: EMerald Master in Georesources Engineering",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.emerald.uliege.be/apply-3/apply/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.emerald.uliege.be/",
+    "sources": [
+     "https://www.emerald.uliege.be/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ee640253-7df4-5da4-aa0d-bb1d4314fdd0": {
+  "title": "Erasmus Mundus EMGS: Erasmus Mundus Master in 'Global Studies'",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://globalstudies-masters.eu/admission/application/application-documents/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "fd837a70-f050-5f69-8147-cadc0e37f5a5": {
+  "title": "Erasmus Mundus EGEI: Erasmus Mundus Joint Master in Economics of Globalisation and European Integration",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.master-egei.eu/how-to-apply/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.master-egei.eu/how-to-apply/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c977c92b-247b-5b1a-a3d1-400dd9732ebf": {
+  "title": "Birmingham Business School Masters Scholarship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-03-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-business-school-masters-scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "638ec841-e76a-5a62-a416-f851a2c2b835": {
+  "title": "Erasmus Mundus IMQP: International Master in Quaternary and Prehistory",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-03-02",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://quaternaryprehistory.eu/admissions"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "52040f09-51cb-5bce-98e6-9f97a815ea15": {
+  "title": "Erasmus Mundus MICROSCOM: Erasmus Mundus Joint Master Degree in Advanced Microscopy with Artificial Intelligence",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-03-15",
+      "appliesTo": "Erasmus Mundus scholarship applicants",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://microscom.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://microscom.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "56963322-c100-51e7-9459-9bf1d411b3da": {
+  "title": "TaiwanICDF Higher Education Scholarship 2027",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-03-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.icdf.org.tw/wSite/DownloadFile?type=attach&file=f1796733757690.pdf&realname=2027+TaiwanICDF+Scholarship+Application+Guidebook_v2.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "b698ac31-8f40-55cb-bfc1-a4df05fd1d9b": {
+  "title": "Erasmus Mundus TPTI: Techniques, Patrimoine, Territoires de l'Industrie : Histoire, Valorisation, Didactique",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-03-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.tpti.eu/en/apply/apply"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "5e7fe5c6-d853-510b-b175-97924ef6e9f7": {
+  "title": "Bristol Think Big Scholarships",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-03-19",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.bristol.ac.uk/students/support/finances/scholarships/think-big-scholarships/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "cdcc4405-120b-5027-8976-167eb5345fbd": {
+  "title": "Erasmus Mundus QuanTEEM plus: Quantum Technologies and Engineering Erasmus Mundus Master Plus",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-04-04",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.quanteem.eu/registration/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "21949c84-0908-5604-afb7-70eb7780ceed": {
+  "title": "Sussex Global Flourishing Scholarship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-09-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.sussex.ac.uk/study/fees-funding/masters-scholarships/view/1959-Global-Flourishing-Scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.sussex.ac.uk/study/fees-funding/masters-scholarships/view/1959-Global-Flourishing-Scholarship"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.sussex.ac.uk/study/fees-funding/masters-scholarships/view/1959-Global-Flourishing-Scholarship",
+    "sources": [
+     "https://www.sussex.ac.uk/study/fees-funding/masters-scholarships/view/1959-Global-Flourishing-Scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "01becc29-1a19-5c1d-b9ae-45bc00aee98e": {
+  "title": "DAAD EPOS – MA Development Management, Đại học Ruhr Bochum",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-09-30",
+      "appliesTo": "DAAD-EPOS scholarship",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.development-research.org/index.php/studies/ma-in-development-management-madm"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2028/2030",
+    "sources": [
+     "https://www.development-research.org/index.php/studies/ma-in-development-management-madm"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "b464a264-106e-5461-bd20-a62991aca6ab": {
+  "title": "Erasmus Mundus Theatre SPACEs: Theatre in Social, Participatory Art, Community and Educational contexts",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-12-01",
+      "appliesTo": "2028 intake",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.theatre-spaces.eu/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2028",
+    "sources": [
+     "https://www.theatre-spaces.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "0c4f28d7-c3ac-5aa3-95e1-d4802fa4fa8f": {
+  "title": "UNSW Dr Vincent Lo Asia Undergraduate Scholarship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.scholarships.unsw.edu.au/scholarships/id/1988"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "19ff55b1-bb5c-5551-8387-b45e1afa38f1": {
+  "title": "DAAD EPOS – MSc Sustainable Renewable Energy Technologies (SuRE), Đại học Oldenburg",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-15",
+      "appliesTo": "DAAD EPOS applicants from developing countries",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://uol.de/en/ppres"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://stums.uni-oldenburg.de/qisserver/pages/cs/sys/portal/hisinoneStartPage.faces",
+    "sources": [
+     "https://uol.de/en/ppres"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "1b1215e0-002c-57f7-9538-e4cd513a3ef6": {
+  "title": "DAAD EPOS – MSc Environmental Governance, Đại học Freiburg",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.meg.uni-freiburg.de/admissions/Scholarships/daad%20scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.meg.uni-freiburg.de/admissions/Scholarships/daad%20scholarship"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.meg.uni-freiburg.de/admissions/Scholarships/daad%20scholarship",
+    "sources": [
+     "https://www.meg.uni-freiburg.de/admissions/Scholarships/daad%20scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "1b2921d0-d06c-5502-b002-d488410aa6aa": {
+  "title": "DAAD Helmut-Schmidt-Programme (Đại học Passau)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-07-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.uni-passau.de/en/ma-govern/daad-scholarship/application/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.uni-passau.de/en/ma-govern/daad-scholarship/application/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "1d448318-d7c9-5d8d-ad6b-d6be4cd40000": {
+  "title": "Knight-Hennessy Scholars, Stanford",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-06",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://knight-hennessy.stanford.edu/admission/before-you-apply/dates-and-deadlines"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://knight-hennessy.stanford.edu/admission/before-you-apply/eligibility"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "21b156ec-0102-5943-b47e-f9dcc3bf386b": {
+  "title": "DAAD EPOS – MSc Landscape Ecology and Nature Conservation, Đại học Greifswald",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "DAAD-EPOS",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://biologie.uni-greifswald.de/studium-und-lehre/msc-studiengaenge/msc-landscape-ecology-and-nature-conservation"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "223d66fe-a61e-5a69-910c-2d73ce53469b": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Tropical Biodiversity and Ecosystems",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-11-30",
+      "appliesTo": "Master of Science in Tropical Biodiversity and Ecosystems",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-science-tropical-biodiversity-and-ecosystems-mundus-tropicalis-co-tropimundo"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.vliruos.be/icp-connect-scholarship-country-list"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "226d19ba-1838-5778-afab-66d7b2d741dc": {
+  "title": "DAAD EPOS – MSc WASTE, Đại học Stuttgart",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.waste.uni-stuttgart.de/download/MSc-WASTE-CMPUS-Application-Manual__for-EPOS_DAAD-scholarship_BF_05.03.2026_AV.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "2800b39b-6459-5745-a87c-9af3d343d1ac": {
+  "title": "Học bổng JEES cho du học sinh từ nước ít người sang Nhật",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-20",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-pc/"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 50000.0,
+      "unit": "JPY",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-pc/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-pc/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "3d325366-493e-51d9-a118-9e17811f1f56": {
+  "title": "Học bổng Semmoto Foundation",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-07",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://semmoto.or.jp/en-scholarship-system"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://semmoto.or.jp/en-scholarship-system"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "4c613b1e-6b15-5ae5-9cb2-cef2eefba5fa": {
+  "title": "DAAD Helmut-Schmidt-Programme – Thạc sĩ Social Protection, H-BRS",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-07-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.h-brs.de/en/sv/daad-helmut-schmidt-stipendium"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "5a825452-132d-55a7-a1ac-9e0c37e9f616": {
+  "title": "Học bổng JEES hỗ trợ học tiếng Nhật (theo điểm JLPT)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-06-02",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-jlpt/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "5a9e1d17-5c81-556d-99f9-26f8001c743a": {
+  "title": "DAAD EPOS – MSc International Health, Đại học Heidelberg",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.klinikum.uni-heidelberg.de/heidelberger-institut-fuer-global-health/education/master-of-science-in-international-health/scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "6026e769-e6e2-5862-9bd3-4fdd55ce8442": {
+  "title": "Học bổng Ajinomoto ASEAN+ONE (thạc sĩ tại Nhật, dành cho Việt Nam)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-03-06",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.ajinomoto.com.vn/en/news/ajinomoto-scholarship-for-asean-one-international-students-2026"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "640b6da3-b537-52cb-bd15-e44c58c22295": {
+  "title": "Erasmus Mundus TFMASA: Transfers-Fluids-Materials Aeronautical Sustainable Applications",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://tfmasa.com/key-dates-admission/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "83a3f116-892c-5e32-ab8c-b7185e1c315b": {
+  "title": "Học bổng ASEAN của Tokio Marine Kagami Memorial Foundation",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-04-02",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 180000.0,
+      "unit": "JPY",
+      "appliesTo": "master's program"
+     },
+     {
+      "value": 200000.0,
+      "unit": "JPY",
+      "appliesTo": "doctoral program"
+     }
+    ],
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.sal.tohoku.ac.jp/media/files/_u/topic/file1/2irpxdy8h.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8ccbdf33-47ed-5ff1-a4e4-ab749a3d652f": {
+  "title": "JAPAN STUDY SUPPORT Scholarships (JPSS)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.jpss.jp/en/my/scholarship/application/"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 300000.0,
+      "unit": "JPY",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.jpss.jp/en/my/scholarship/application/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.jpss.jp/en/my/scholarship/application/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "9f956fe5-e7be-5ea4-90b7-46a51e081994": {
+  "title": "Học bổng JEES cho du học sinh (diện học tập)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-20",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-ss/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.jees.or.jp/foundation/jees-scholarship-ss/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a5833d99-0bca-500a-a97d-c7d0a4d7aaf8": {
+  "title": "Học bổng Fast Retailing Foundation cho học sinh Việt Nam (bậc đại học tại Nhật)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-09-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://www.fastretailing-foundation.or.jp/eng/scholarships/vietnam.html"
+    ]
+   },
+   "minIelts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.fastretailing-foundation.or.jp/eng/scholarships/pdf/ScholarshipProgramApplicationGuidelines_eng.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "bd87c466-2010-5759-a5db-96579aec99c5": {
+  "title": "DAAD EPOS – MSc Photogrammetry and Geoinformatics, HFT Stuttgart",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.hft-stuttgart.com/geomatics/master-photogrammetry-and-geoinformatics"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.hft-stuttgart.com/geomatics/master-photogrammetry-and-geoinformatics"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "bdbb4038-f9f4-5a73-b71a-4d6e00a47086": {
+  "title": "DAAD Helmut-Schmidt-Programme – MA Governance and Public Policy, Đại học Passau",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-07-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.uni-passau.de/en/ma-govern/daad-scholarship/application"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c4069c2a-1db4-549b-8bb9-ef3b07be1b2f": {
+  "title": "Học bổng Sakata cho du học sinh ngành nông nghiệp",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://sakata-agriculture.or.jp/document/scholarship_app-guidelines.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c61dc398-5faa-59fd-82da-9b0258e85deb": {
+  "title": "Học bổng “Người mẹ của du học sinh” của Tokyo YWCA",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-13",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://www.tokyo.ywca.or.jp/peace/ryugakusei/scholarship/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ce677cb0-6760-5071-a289-144cfaf51193": {
+  "title": "ASEAN Scholarship for Vietnam (bậc trung học, Singapore)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-02-27",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://hanoi.mfa.gov.sg/mission-updates/aseanscholarshipay2027/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d076f373-e92f-598e-b141-723777aa7543": {
+  "title": "Học bổng Rotary Yoneyama cho ứng viên ở nước ngoài",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.rotary-yoneyama.or.jp/english/overseas"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, bậc đại học"
+     },
+     {
+      "value": 140000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, thạc sĩ và tiến sĩ"
+     }
+    ],
+    "sources": [
+     "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.rotary-yoneyama.or.jp/content/uploads/pdf-data/en_application_guide2027.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d3eadb4e-0945-58c1-9790-6de2c9ea5087": {
+  "title": "LSH Asia Scholarship cho học viên trường tiếng Nhật",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-07-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://lsh-foundation.or.jp/guidance-2/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://lsh-foundation.or.jp/guidance-2/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://lsh-foundation.or.jp/guidance-2/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "NonDegree"
+    ],
+    "sources": [
+     "https://lsh-foundation.or.jp/guidance-2/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d46bee0c-e9e3-54e6-b5a1-16ab04dfe353": {
+  "title": "ARES International Training Scholarships (Bỉ)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-09-18",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://ares-ac.be/en/international-training-scholarships-2027-2028"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "dad8b844-e235-5aa2-bf77-d7b22e163619": {
+  "title": "DAAD EPOS – MSc Marine Biology (ISATEC), Đại học Bremen",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.uni-bremen.de/en/isatec/application-and-admission/daad-scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "dbbe5c54-3b84-51f5-b0b4-df7534cd9abe": {
+  "title": "Erasmus Mundus EMMIR: European Master in Migration and Intercultural Relations",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-20",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.emmir.org/applications"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.emmir.org/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "df10a990-bf13-5f82-b785-a9ffd311c269": {
+  "title": "Erasmus Mundus MARIHE: Research and Innovation in Higher Education",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-09-21",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.marihe.eu/how-to-apply/application-process-and-timetable/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "e3301145-8703-5ec2-b4b9-d24ba514fd15": {
+  "title": "Học bổng SGH Foundation cho du học sinh Đông Nam Á, bậc đại học",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-04-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_undergraduate_2nd/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "eb59334e-26bc-5114-953c-74fd89f56323": {
+  "title": "Hong Kong PhD Fellowship Scheme",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 344400.0,
+      "unit": "HKD",
+      "appliesTo": ""
+     },
+     {
+      "value": 14400.0,
+      "unit": "HKD",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.ugc.edu.hk/eng/rgc/funding_opport/hkpfs/call_letter.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "75c3dd79-efd4-50fb-94a0-7b522d515ab3": {
+  "title": "Học bổng NGK cho du học sinh tại Aichi",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-20",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/scholarship.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.ngk.co.jp/philanthropy/scholarship.html",
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/scholarship.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/scholarship.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 120000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/pdf/scholarship_outline.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.ngk.co.jp/philanthropy/pdf/scholarship_outline.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "20ba96be-4c90-5001-b0dd-be31a7e5770b": {
+  "title": "Học bổng Kyoritsu Maintenance",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-29",
+      "appliesTo": "Kyoritsu Maintenance",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://kif-org.com/scholarship/application.html",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 70000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://kif-org.com/scholarship/outline.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "NonDegree"
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "580717b5-22d0-5484-af0a-2667647d9872": {
+  "title": "Học bổng Toa cho du học sinh châu Á (東亜留学生育友会)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-29",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.u-tokyo.ac.jp/content/400303519.pdf",
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.u-tokyo.ac.jp/content/400303519.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ac53fb6c-954a-5eee-bc26-0b4d0860ef9e": {
+  "title": "Học bổng Kyoritsu International Foundation",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-01-29",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://kif-org.com/scholarship/application.html",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 110000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://kif-org.com/scholarship/application.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "26afb256-6914-5267-b693-f96282a42a4d": {
+  "title": "Maastricht University NL-High Potential Scholarship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://corsa-forms.mumc.maastrichtuniversity.nl/user/login?destination=/form/ssc-scholarships",
+    "sources": [
+     "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a7f26fbb-aa4b-5546-a19d-c6501e99a786": {
+  "title": "VLIR-UOS ICP Connect: Master of Science in Aquaculture (IMAQUA)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-aquaculture-imaqua"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.vliruos.be/get-funded/master-aquaculture-imaqua",
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-aquaculture-imaqua"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.vliruos.be/get-funded/study-scholarships"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.vliruos.be/get-funded/master-aquaculture-imaqua"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "87fe7b92-1b44-5afa-8ed3-6429d3c47540": {
+  "title": "Erasmus Mundus EMINENT: European Master on Embedded Intelligence Nanosystems Engineering – from Nanoscale Technologies to Ubiquitous Smart Sensors",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-03-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://eminent-master.eu/important-dates/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "015e9417-1527-5701-b443-6b414e8c1736": {
+  "title": "Học bổng Iwatani Naoji cho du học sinh cao học",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-20",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.iwatani-foundation.or.jp",
+    "sources": [
+     "https://www.iwatani-foundation.or.jp"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.shinshu-u.ac.jp/institution/gec/support_for_International_students/current_students/scholarship/532027.php"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "02f4c93c-5baa-55f4-92ad-a71b33f0f852": {
+  "title": "UNSW International Scientia Coursework Scholarship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.scholarships.unsw.edu.au/scholarships/id/1988"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 20000.0,
+      "unit": "AUD",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.scholarships.unsw.edu.au/scholarships/id/1988"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "0303c630-d240-515a-91c9-4012e6744ee7": {
+  "title": "Học bổng MEXT - Nghiên cứu sinh (Đại sứ quán Nhật tiến cử)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.studyinjapan.go.jp/en/_mt/2026/04/01-2027_Research_Guidelines_E.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.vn.emb-japan.go.jp/itpr_ja/mext2027vn.html",
+    "sources": [
+     "https://www.vn.emb-japan.go.jp/itpr_ja/mext2027vn.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.studyinjapan.go.jp/en/_mt/2026/04/01-2027_Research_Guidelines_E.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "086ce1c4-267e-5abd-8be4-c30f8c79d478": {
+  "title": "Học bổng Takase Scholarship Foundation",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "http://www.takasesf.or.jp/english/scholarship",
+    "sources": [
+     "http://www.takasesf.or.jp/english/scholarship"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "http://www.takasesf.or.jp/english/scholarship"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "http://www.takasesf.or.jp/english/scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "151bc034-792f-502a-8ccd-fc8e502c4bf8": {
+  "title": "DAAD EPOS – MSc Tropical Hydrogeology (TropHEE), TU Darmstadt",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-11-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.geo.tu-darmstadt.de/trophee/scholarships_geo/scholarships_trophee_students.en.jsp"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.geo.tu-darmstadt.de/trophee/scholarships_geo/scholarships_trophee_students.en.jsp",
+    "sources": [
+     "https://www.geo.tu-darmstadt.de/trophee/scholarships_geo/scholarships_trophee_students.en.jsp"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.geo.tu-darmstadt.de/trophee/scholarships_geo/scholarships_trophee_students.en.jsp"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "15d1405b-0e57-598f-85ec-e67ae51f6daa": {
+  "title": "Anne van den Ban Fund – Đại học Wageningen",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "Anne van den Ban Fund",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": false,
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://www.wur.nl/en/education/master/application-admission-masters/apply-masters-programme",
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "19f57cb5-c39f-56a3-9cda-861a8b257597": {
+  "title": "Học bổng AEON cho sinh viên Trường Đại học Sư phạm TP.HCM",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-09-25",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028",
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://forms.gle/k5X2bM5SzzNoxYSv6",
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 800.0,
+      "unit": "USD",
+      "appliesTo": "mỗi suất"
+     }
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   },
+   "minGpa": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 3.0,
+      "scale": 4.0,
+      "appliesTo": "điểm tích lũy"
+     }
+    ],
+    "sources": [
+     "https://khoatrung.hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3082-ho-c-bo-ng-aeon-nam-ho-c-2026-2028"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "1d789eaa-7c4e-5adc-bfc7-60bfe583ef51": {
+  "title": "Khóa tiếng Nhật cho chuyên gia văn hóa và học thuật (Japan Foundation Kansai)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf",
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "NonDegree"
+    ],
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/programlist2027_e.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "1e49a77d-5360-5630-9321-f8dcf0ae8002": {
+  "title": "DAAD Helmut-Schmidt-Programme – MA Peace and Conflict Studies, Đại học Magdeburg",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-07-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
+   },
+   "minIelts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 7.0,
+      "scale": 9.0,
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://www.pacs.ovgu.de/Admission/Helmut_Schmidt_Programme-p-898.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "1f737150-b28c-5268-bbad-3f20008ed242": {
+  "title": "ASEAN-China Young Leaders Scholarship (ACYLS)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://ihe.xmu.edu.cn/en/info/1432/5662.htm",
+    "sources": [
+     "https://ihe.xmu.edu.cn/en/info/1432/5662.htm"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "20c55f44-9a70-5387-8ffd-97029a1ee1e4": {
+  "title": "Học bổng nghiên cứu nha khoa của Hiệp hội Nha khoa Nhật Bản",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.jda.or.jp/en/fellowship.html",
+    "sources": [
+     "https://www.jda.or.jp/en/fellowship.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.jda.or.jp/en/pdf/The_Fellowship_of_the_International_Scientific_Exchange_Fund_20210406.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "27ae18ae-b04f-5b87-9203-3c52215ac70e": {
+  "title": "JF-JSA-ASEAN Fellowship (Japan Foundation, nghiên cứu Nhật Bản)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/intel/pdf/pg_RJS-WF2027_e.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.jpf.go.jp/e/program/dl/intel/pdf/pg_RJS-WF2027_e.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "2831b455-dad2-5d97-a65f-8318f15509a9": {
+  "title": "Học bổng Hiệp định đi Ma-rốc 2026 (Bộ GD&ĐT)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://hcmus.edu.vn/wp-content/uploads/2026/05/748-TB.pdf",
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/05/748-TB.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/05/748-TB.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "2c0303bb-66b0-52ec-9ccb-7354e42dbd69": {
+  "title": "Amsterdam Merit Scholarship – Khoa Khoa học, Đại học Amsterdam",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.uva.nl/en/education/fees-and-funding/masters-scholarships-and-loans/science",
+    "sources": [
+     "https://www.uva.nl/en/education/fees-and-funding/masters-scholarships-and-loans/science"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.uva.nl/en/education/fees-and-funding/masters-scholarships-and-loans/science"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "2f3c1e6e-eac7-5469-8695-c002466c81dc": {
+  "title": "Học bổng Hiệp định đi Mô-dăm-bích 2027 (Bộ GD&ĐT)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-hoc-bong-hiep-dinh-tai-mo-dam-bich-nam-2027-24618.html",
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-hoc-bong-hiep-dinh-tai-mo-dam-bich-nam-2027-24618.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://ussh.vnu.edu.vn/vi/news/thong-bao/thong-bao-tuyen-sinh-hoc-bong-hiep-dinh-tai-mo-dam-bich-nam-2027-24618.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "31bb224c-271a-519e-94c9-849130c489fe": {
+  "title": "Học bổng Hiệp định đi Bun-ga-ri 2026 (Bộ GD&ĐT)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://luatvietnam.vn/giao-duc/thong-bao-383-tb-bgddt-2026-tuyen-sinh-di-hoc-tai-bun-ga-ri-428409-d6.html",
+    "sources": [
+     "https://luatvietnam.vn/giao-duc/thong-bao-383-tb-bgddt-2026-tuyen-sinh-di-hoc-tai-bun-ga-ri-428409-d6.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://luatvietnam.vn/giao-duc/thong-bao-383-tb-bgddt-2026-tuyen-sinh-di-hoc-tai-bun-ga-ri-428409-d6.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "3946f193-09e6-506d-9718-ca9e86f18da3": {
+  "title": "Học bổng Ito Foundation cho du học sinh bậc thạc sĩ",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/3-募集について外国人"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人",
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/3-募集について外国人"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.itofound.or.jp/外国人奨学金制度/2-応募資格外国人"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "40c45528-aab0-5c79-ad61-f9f40d79da38": {
+  "title": "Học bổng Kato Asao International",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-01-18",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf",
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/img-announcement/2025-11/kato_asao_2026.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "4ad268bd-a1e3-5623-96c3-74692450302f": {
+  "title": "Học bổng đỡ đầu du học sinh châu Á tỉnh Fukuoka",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://fief.or.jp/lifeguide/student/foster-parent/",
+    "sources": [
+     "https://fief.or.jp/lifeguide/student/foster-parent/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://fief.or.jp/lifeguide/student/foster-parent/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://fief.or.jp/lifeguide/student/foster-parent/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "4b369882-2b90-5699-aa9d-d41f6e8f1591": {
+  "title": "Erasmus Mundus MS2: Mechanics of Sustainable Materials and Structures",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.ms2master.com",
+    "sources": [
+     "https://www.ms2master.com"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "4f1ed019-0ac0-5083-9bf9-97c9badcdf21": {
+  "title": "Brunei Darussalam Government Scholarship (BDGS)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.mfa.gov.bn/pages/scholarship.aspx",
+    "sources": [
+     "https://www.mfa.gov.bn/pages/scholarship.aspx"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "514ece90-b1bc-5e70-bd7f-9934f735e005": {
+  "title": "Học bổng JGC-S cho du học sinh ngành khoa học kỹ thuật",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.jgcs.or.jp/business/international.html",
+    "sources": [
+     "https://www.jgcs.or.jp/business/international.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "51877a52-7ea2-555b-a7f0-654daa993439": {
+  "title": "Global Korea Scholarship - Sau đại học (GKS-G)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.studyinkorea.go.kr/",
+    "sources": [
+     "https://www.studyinkorea.go.kr/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "564fb295-f586-5753-9e9c-852b7018cf00": {
+  "title": "Erasmus Mundus EU4M: Erasmus Mundus Master Course in Mechatronics",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.eu4m.eu",
+    "sources": [
+     "https://www.eu4m.eu"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "5885e6f0-64f5-5cec-8fe7-aa8d88271c9c": {
+  "title": "Học bổng Okazaki Kaheita (thạc sĩ tại Nhật, dành cho Việt Nam)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "http://www.okazakizaidan.or.jp/",
+    "sources": [
+     "http://www.okazakizaidan.or.jp/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-04-24",
+      "appliesTo": "hồ sơ phải tới quỹ",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 130000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, khi học thạc sĩ"
+     },
+     {
+      "value": 110000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, năm học tiếng Nhật"
+     }
+    ],
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://hcmus.edu.vn/wp-content/uploads/2026/02/scholarship-guide-for-University（2027-Vietnam.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "61cae9cc-e248-5a6f-8481-d752f06e0ef5": {
+  "title": "Học bổng Hiệp định đi Cu-ba 2026 (Bộ GD&ĐT)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://qhdn.uit.edu.vn/vi/bai-viet/thong-bao-tuyen-sinh-di-hoc-co-hoc-bong-theo-dien-hiep-dinh-tai-cu-ba-nam-2026",
+    "sources": [
+     "https://qhdn.uit.edu.vn/vi/bai-viet/thong-bao-tuyen-sinh-di-hoc-co-hoc-bong-theo-dien-hiep-dinh-tai-cu-ba-nam-2026"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://qhdn.uit.edu.vn/vi/bai-viet/thong-bao-tuyen-sinh-di-hoc-co-hoc-bong-theo-dien-hiep-dinh-tai-cu-ba-nam-2026"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "63d7889f-1ded-5ebf-b1b6-222a2fb219ce": {
+  "title": "Học bổng trao đổi Hiệp định đi Séc 2026 (Bộ GD&ĐT)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.vietnamplus.vn/co-hoi-du-hoc-cong-hoa-sec-dien-hiep-dinh-trinh-do-dai-hoc-sau-dai-hoc-post1125984.vnp",
+    "sources": [
+     "https://www.vietnamplus.vn/co-hoi-du-hoc-cong-hoa-sec-dien-hiep-dinh-trinh-do-dai-hoc-sau-dai-hoc-post1125984.vnp"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "6acde853-400c-5403-bc41-2af2f2827d16": {
+  "title": "Học bổng Atsumi International Foundation (nghiên cứu sinh năm cuối)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "PhD"
+    ],
+    "sources": [
+     "https://www.aisf.or.jp/information/Announcement2027.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "6be9348c-d806-581e-9435-8cd16af39b97": {
+  "title": "Học bổng Taisei Corporation cho du học sinh (JEES)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "6ead584a-00b5-563b-883b-3e2d7ec7ce11": {
+  "title": "Học bổng Toyota Tsusho cho du học sinh (JEES)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "75e2a992-935b-5932-b3de-407447463391": {
+  "title": "Học bổng Hiệp định đi Mông Cổ 2026 (Bộ GD&ĐT)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://tuyensinhhuongnghiep.vn/bo-gd-dt-tuyen-sinh-5-suat-hoc-bong-hiep-dinh-di-hoc-tai-mong-co-nam-2026.htm",
+    "sources": [
+     "https://tuyensinhhuongnghiep.vn/bo-gd-dt-tuyen-sinh-5-suat-hoc-bong-hiep-dinh-di-hoc-tai-mong-co-nam-2026.htm"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "78cae04f-1f92-5c16-9d21-f769d62bf7d0": {
+  "title": "Erasmus Mundus REM Plus Plus: Renewable Energy in the Marine environment",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://master-remplus2.eu/",
+    "sources": [
+     "https://master-remplus2.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "794ae0ca-a37e-5b57-8a2a-6dea1fa35f34": {
+  "title": "Học bổng Heiwa Nakajima cho du học sinh",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf",
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.toho-u.ac.jp/international/foreign_student/j5mt8h000001a1us-att/qm5bof000000hz5n.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8240f1bf-8c7d-5767-802a-5486f39f253d": {
+  "title": "Học bổng Nomura Foundation cho sinh viên cao học nước ngoài",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.nomurafoundation.or.jp/scholar/guideline.html",
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.nomurafoundation.or.jp/scholar/guideline.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8a4753cd-f518-5587-b152-c87285782ad1": {
+  "title": "Học bổng Hirose International cho du học sinh châu Á",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf",
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.agri.tohoku.ac.jp/en/contents/uploads/2026/01/2026HiroseScholarship_1.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "9202e5b7-c526-581d-a5af-9443f2b49eb2": {
+  "title": "Reading Master's Excellence Scholarship 2027/28",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/masters-excellence-scholarships",
+    "sources": [
+     "https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/masters-excellence-scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "968a085a-65f4-59b0-997d-e6f00c068830": {
+  "title": "Học bổng Sato Yo International Scholarship Foundation (SISF)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.isc.tokushima-u.ac.jp/english/app/wp-content/uploads/2026/06/d5811a172cc34a4c0a2d6236a0ac7467.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://www.isc.tokushima-u.ac.jp/english/app/wp-content/uploads/2026/06/d5811a172cc34a4c0a2d6236a0ac7467.pdf"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 180000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, đại học"
+     },
+     {
+      "value": 200000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, cao học"
+     }
+    ],
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/self-supporting/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "98f510d4-975c-5dde-8e62-ef8396bcb3ef": {
+  "title": "Amsterdam Merit Scholarship – Khoa Luật, Đại học Amsterdam",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://uva.nl/en/about-the-uva/organisation/faculties/amsterdam-law-school/education/scholarships/amsterdam-merit-scholarship.html"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://uva.nl/en/about-the-uva/organisation/faculties/amsterdam-law-school/education/scholarships/amsterdam-merit-scholarship.html",
+    "sources": [
+     "https://uva.nl/en/about-the-uva/organisation/faculties/amsterdam-law-school/education/scholarships/amsterdam-merit-scholarship.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://uva.nl/en/about-the-uva/organisation/faculties/amsterdam-law-school/education/scholarships/amsterdam-merit-scholarship.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ac731ce5-2eff-5c44-8a58-1205c27f88c6": {
+  "title": "Học bổng Hasegawa International Scholarship Foundation",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/",
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 150000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, tiến sĩ"
+     },
+     {
+      "value": 120000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, thạc sĩ"
+     },
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng, đại học"
+     }
+    ],
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.hasegawa-zaidan.or.jp/scholarship/guideline/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "b123a496-a287-5739-9b31-640b1c08bd52": {
+  "title": "Học bổng Hiệp định đi Liên bang Nga 2026 (Bộ GD&ĐT)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": null,
+    "sources": [
+     "https://www.vietnamplus.vn/tuyen-sinh-1000-chi-tieu-hoc-bong-di-dao-tao-tai-lien-bang-nga-post1098733.vnp"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "b64dcfb5-a876-5380-9e72-2daf0b6ae651": {
+  "title": "Boston University Presidential Scholarship",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "unsure",
+    "value": null,
+    "sources": [
+     "https://www.bu.edu/admissions/tuition-aid/scholarships-financial-aid/first-year-merit/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.bu.edu/admissions/tuition-aid/scholarships-financial-aid/first-year-merit/",
+    "sources": [
+     "https://www.bu.edu/admissions/tuition-aid/scholarships-financial-aid/first-year-merit/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://www.bu.edu/admissions/tuition-aid/scholarships-financial-aid/first-year-merit/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "b749c555-e72d-5bab-b8f5-4d997e9fcf8e": {
+  "title": "Học bổng Bộ Ngoại giao Ru-ma-ni",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari",
+    "sources": [
+     "https://www.icr.ro/pagini/programul-anual-de-burse-oferite-de-romania-prin-ministerul-afacerilor-externe-cetatenilor-straini-pe-baza-hotararii-guvernului-nr-288-1993-privind-scolarizarea-in-romania-a-cetatenilor-din-alte-tari"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "bbb507c2-6473-556e-bd9b-7ac036e30e53": {
+  "title": "Học bổng Otsuka Toshimi Scholarship Foundation",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.otsukafoundation.org/guide/index.html"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.otsukafoundation.org/guide/index.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "bd8cbfc3-3a3c-5479-bd8f-d9ce42f15ba8": {
+  "title": "Học bổng Mitsubishi UFJ cho sinh viên Trường ĐH Khoa học Tự nhiên TP.HCM",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027",
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
+   },
+   "minGpa": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 8.5,
+      "scale": 10.0,
+      "appliesTo": "năm học 2025–2026"
+     }
+    ],
+    "sources": [
+     "https://ctsv.hcmus.edu.vn/news/thong-bao-ve-hoc-bong-mitsubishi-ufj-nam-hoc-2026-2027"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c6daff7f-816e-53af-89f0-453491ceeb8e": {
+  "title": "Birmingham Postgraduate Chancellor's Scholarship for Vietnam",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/postgraduate-chancellors-scholarship-for-vietnam"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.birmingham.ac.uk/study/scholarships-funding/postgraduate-chancellors-scholarship-for-vietnam",
+    "sources": [
+     "https://www.birmingham.ac.uk/study/scholarships-funding/postgraduate-chancellors-scholarship-for-vietnam"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c8f13430-3224-5e5c-ab30-9b1310207a24": {
+  "title": "Học bổng Seiho của Hiệp hội Bảo hiểm Nhân thọ Nhật Bản (JEES)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.jees.or.jp/sc-scholarship/forinternational/",
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 100000.0,
+      "unit": "JPY",
+      "appliesTo": "mỗi tháng"
+     }
+    ],
+    "sources": [
+     "https://www.jees.or.jp/sc-scholarship/forinternational/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "cbefde8e-891d-534d-9a8a-3eaf1074ab15": {
+  "title": "DAAD EPOS – MSc Integrated Urbanism and Sustainable Design (IUSD), Stuttgart và Ain Shams",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/",
+    "sources": [
+     "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2025/2026",
+    "sources": [
+     "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://portal.iusd.asu.edu.eg/index.php/common/startSoon",
+    "sources": [
+     "https://www.iusd.uni-stuttgart.de/application/application-iusd-double-degree/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "cfb5d266-a56b-5db4-b9e3-eb46237e41db": {
+  "title": "Erasmus Mundus SuCat: Sustainable Catalysis",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": null,
+    "sources": [
+     "https://www.master-sucat.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d87a493d-eeb5-5412-a0ce-ee59c8295f6f": {
+  "title": "Türkiye Scholarships (Türkiye Bursları)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://turkiyeburslari.gov.tr/duyurular/turkiye-burslari-2026-basvurulari-121"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://turkiyeburslari.gov.tr/scholarshipsprograms?utm_id=102731"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://turkiyeburslari.gov.tr/duyurular/turkiye-burslari-2026-basvurulari-121",
+    "sources": [
+     "https://turkiyeburslari.gov.tr/duyurular/turkiye-burslari-2026-basvurulari-121"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://turkiyeburslari.gov.tr/duyurular/turkiye-burslari-2026-basvurulari-121"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d9cd2b6b-c375-5942-883d-e3c0a04b294c": {
+  "title": "Học bổng Rohm Music Foundation (âm nhạc)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.rmf.or.jp/jp/recruitment/scholarship/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.rmf.or.jp/jp/recruitment/scholarship/",
+    "sources": [
+     "https://www.rmf.or.jp/jp/recruitment/scholarship/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.rmf.or.jp/jp/recruitment/scholarship/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.rmf.or.jp/jp/recruitment/scholarship/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ddb445b2-494d-5fbd-bf08-bb7744764077": {
+  "title": "Học bổng KNB (Chính phủ Indonesia)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://international.ui.ac.id/knb/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://international.ui.ac.id/knb/"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": null,
+    "sources": [
+     "https://knb.kemdiktisaintek.go.id/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://international.ui.ac.id/knb/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "e8a4415a-64be-55ad-88d9-3c98d21419d8": {
+  "title": "Học bổng Fujii International cho du học sinh châu Á",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.kochi-u.ac.jp/international/topics/2026071400035"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.kochi-u.ac.jp/international/topics/2026071400035",
+    "sources": [
+     "https://www.kochi-u.ac.jp/international/topics/2026071400035"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.kochi-u.ac.jp/international/topics/2026071400035"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.kochi-u.ac.jp/international/topics/2026071400035"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ebae0437-6602-511e-8ae3-3173e8288806": {
+  "title": "Học bổng MEXT - Bậc đại học (Đại sứ quán Nhật tiến cử)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.vn.emb-japan.go.jp/itpr_ja/mext2027vn.html",
+    "sources": [
+     "https://www.vn.emb-japan.go.jp/itpr_ja/mext2027vn.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "f5bbfebc-a0b4-5223-9329-d469ab92519c": {
+  "title": "Kyoto University International Undergraduate Program (Kyoto iUP)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.iup.kyoto-u.ac.jp/Application_Guidelines_for_October_2027_Enrollment.pdf"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 120000.0,
+      "unit": "JPY",
+      "appliesTo": "preparatory course"
+     }
+    ],
+    "sources": [
+     "https://www.iup.kyoto-u.ac.jp/Application_Guidelines_for_October_2027_Enrollment.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.iup.kyoto-u.ac.jp/Application_Guidelines_for_October_2027_Enrollment.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "f77b0c66-452c-50c8-9ebb-0da47bff5d0d": {
+  "title": "Học bổng Yamada cho sinh viên Đại học Quốc gia Hà Nội",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://uet.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.is.vnu.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://uet.edu.vn/hoc-bong-yamada-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "f97c7ec0-c39a-5e30-b69f-6196fa77d0ff": {
+  "title": "Học bổng Mitsubishi Gas Chemical Foundation (hóa học, ưu tiên ASEAN)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.mgc.co.jp/foundation/pdf/2026autumn-bosyu.pdf"
+    ]
+   },
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.mgc.co.jp/foundation/activities/",
+    "sources": [
+     "https://www.mgc.co.jp/foundation/activities/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://www.mgc.co.jp/foundation/activities/",
+     "https://www.mgc.co.jp/foundation/pdf/2026autumn-bosyu.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.mgc.co.jp/foundation/activities/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.mgc.co.jp/foundation/pdf/2026autumn-bosyu.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "fe62b320-0cc2-5f43-8581-9163210e9972": {
+  "title": "Global Korea Scholarship - Bậc đại học (GKS-U)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://studyinkorea.go.kr/en/plan/gksNoticeRead.do?amp=&amp=&bbsId=BBSMSTR_000000000461&nttId=4522",
+    "sources": [
+     "https://studyinkorea.go.kr/en/plan/gksNoticeRead.do?amp=&amp=&bbsId=BBSMSTR_000000000461&nttId=4522"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "82099d07-57bd-5f17-8a37-ec280bbda95a": {
+  "title": "Sophia University Adachi (Benefactors') Scholarship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-04-07",
+      "appliesTo": "nhập học tháng 9/2027",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "unsure",
+    "value": null,
+    "sources": [
+     "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn. Mốc 07/04/2027 chọn Đúng, các mốc khác bỏ"
+ },
+ "e2f0d4fb-e3f8-5a1d-a44b-bdd3afaeb918": {
+  "title": "Sophia University New Student Scholarship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://piloti.sophia.ac.jp/eng/scholarships1/scholraship_e0005/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d20316fa-bf81-5de0-b152-4f36f13c5240": {
+  "title": "Stirling Vice Chancellor's Postgraduate International Scholarship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-01",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-02-28",
+      "appliesTo": "January 2028",
+      "general": false
+     },
+     {
+      "date": "2027-04-01",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-04-30",
+      "appliesTo": "September 2027",
+      "general": false
+     },
+     {
+      "date": "2027-06-01",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-06-15",
+      "appliesTo": "January 2028",
+      "general": false
+     },
+     {
+      "date": "2027-07-15",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-10-30",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-11-12",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.stir.ac.uk/scholarships/general/postgraduate/vice-chancellors-postgraduate-international-scholarship/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.stir.ac.uk/scholarships/general/postgraduate/vice-chancellors-postgraduate-international-scholarship/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "19d51bf7-472f-53c4-b1ad-9aba4d329e58": {
+  "title": "Sydney Vice-Chancellor's International Scholarships Scheme",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-08-17",
+      "appliesTo": "Semester 1 2027 Round 1",
+      "general": false
+     },
+     {
+      "date": "2026-10-05",
+      "appliesTo": "Semester 1 2027 Round 2",
+      "general": false
+     },
+     {
+      "date": "2026-11-16",
+      "appliesTo": "Semester 1 2027 Round 3",
+      "general": false
+     },
+     {
+      "date": "2027-02-15",
+      "appliesTo": "Semester 2 2027 Round 1",
+      "general": false
+     },
+     {
+      "date": "2027-03-22",
+      "appliesTo": "Semester 2 2027 Round 2",
+      "general": false
+     },
+     {
+      "date": "2027-05-03",
+      "appliesTo": "Semester 2 2027 Round 3",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.sydney.edu.au/scholarships/e/vice-chancellor-international-scholarships-scheme.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "bd5e1b45-8970-5ba6-a8da-a60802bf219b": {
+  "title": "Erasmus Mundus HYGIEIA: Health and Wellbeing across the Lifespan",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.hygieiamaster.eu/admission/application-timings"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://www.hygieiamaster.eu/admission/application-timings"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8a8f7119-2b06-5df9-8ee9-f693283b7935": {
+  "title": "Leeds Masters International Excellence Scholarships 2027",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-02-28",
+      "appliesTo": "",
+      "general": true
+     },
+     {
+      "date": "2027-05-16",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships-2027"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "2e572f8f-2fbe-57fe-a01c-c46371b7c56c": {
+  "title": "Học bổng Nitori cho du học sinh tại Nhật",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://nitori-shougakuzaidan.com/application",
+     "https://www.kobe-u.ac.jp/sites/default/files/doc-section/2026-03/nitori_guideline_2026.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://nitori-shougakuzaidan.com/application"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a18e4795-b7ac-5d77-ac13-30215ea4b64d": {
+  "title": "NL Scholarship – Đại học Wageningen",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-05-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "407f68e8-6a36-5a5e-b3d5-7ba532bb2c72": {
+  "title": "York International Undergraduate Scholarship",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.york.ac.uk/study/undergraduate/fees-funding/international/scholarships/york-international-ug-scholarship/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "775e7aa9-8181-576b-9bfa-22c5e94d8e51": {
+  "title": "DAAD EPOS – MSc Natural Hazards and Risks in Structural Engineering, Đại học Bauhaus Weimar",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-09-30",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "http://www.uni-weimar.de/nhre"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "http://www.uni-weimar.de/nhre"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "bc480bc2-c6cf-54d7-8675-27392aec27c3": {
+  "title": "DAAD EPOS – MSc International Health, Charité Berlin",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2027-10-15",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://internationalhealth.charite.de/en/application_admission/application_study_programmes/",
+     "https://internationalhealth.charite.de/en/application_admission/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://internationalhealth.charite.de/en/application_admission/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=ORnprz6SLEO8ZsvD7BjQLAoCfI2WEkJGpKEq_E2FUPBURE5OV0o3QTlXRTg2MjlaOEpTNkNXUEZQWS4u",
+    "sources": [
+     "https://internationalhealth.charite.de/en/application_admission/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "0045d87c-0761-51e4-bd59-bd60b70482eb": {
+  "title": "Erasmus Mundus MISEI: Master International en Sciences de l'Education Inclusive",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://master-misei.com/application-master-misei/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "023aebcc-142e-5c47-bec1-0d088c3f0fb3": {
+  "title": "Vanderbilt Signature Scholarships (Ingram, Cornelius Vanderbilt)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "https://www.vanderbilt.edu/scholarships/faq/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "0340e4b1-7024-5cf6-9ddd-93b906c23306": {
+  "title": "Erasmus Mundus EUROPHOTONICS: EUROPHOTONICS",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [],
+    "sources": [
+     "http://www.europhotonics.org/wordpress/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "28ca379b-167f-5295-a84f-c0f1802ab37a": {
+  "title": "Học bổng KDDI Foundation cho du học sinh cao học",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2025-05-27",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.a.u-tokyo.ac.jp/wp-content/uploads/oicehp-j/scholarship/kddi_detail2026.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "5233ba36-4975-5055-8dc0-afe650048bc0": {
+  "title": "Exeter Undergraduate Scholarship cho Việt Nam, tháng 9/2027",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.exeter.ac.uk/international-students/vietnam/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.exeter.ac.uk/international-students/vietnam/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "62c6cd30-e3f2-5aa5-8d8d-df22fc21ca2b": {
+  "title": "Học bổng Chính phủ Ý (MAECI)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2025-03-26",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://ambhanoi.esteri.it/en/?p=9464"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "701b83b1-6fa8-5ae9-bfba-0d1e88cd06cb": {
+  "title": "Học bổng YKK Leaders 21 (Yoshida Scholarship Foundation)",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.ysf.or.jp/englishpage/studyInJapan.html"
+    ]
+   },
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 230000.0,
+      "unit": "JPY",
+      "appliesTo": "sinh hoạt phí mỗi tháng"
+     },
+     {
+      "value": 2500000.0,
+      "unit": "JPY",
+      "appliesTo": "học phí tối đa, tổng cộng"
+     }
+    ],
+    "sources": [
+     "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.ysf.or.jp/ysfpdf/l21_applicationguidelines_2026-2027.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ae0e451f-b577-5012-aec2-bc9a5fb71f23": {
+  "title": "University of Richmond – học bổng thành tích cho sinh viên quốc tế",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://financialaid.richmond.edu/applying/international.html"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2027",
+    "sources": [
+     "https://financialaid.richmond.edu/applying/international.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ba9b710b-73da-518f-8922-8f10c74c71eb": {
+  "title": "Leiden University Excellence Scholarship (LExS)",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-12-01",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "cf66c2da-3657-5446-885e-53afe9bf87b9": {
+  "title": "Học bổng Fukuoka City International Foundation",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.fcif.or.jp/en/en-money/international-student-scholarship/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d15db26d-7702-545c-9357-4ea9d22bef0d": {
+  "title": "UEA International Postgraduate Merit Scholarship",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.uea.ac.uk/study/fees-and-funding/scholarships/international-postgraduate-merit-scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d4e06f57-4259-5af1-9271-ced2c3dc6b2a": {
+  "title": "Exeter Postgraduate Taught Scholarship cho Việt Nam, tháng 9/2027",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.exeter.ac.uk/international-students/vietnam/"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.exeter.ac.uk/international-students/vietnam/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d534413f-3319-5dc2-a87e-c673a313fe29": {
+  "title": "Western Sydney University AUS Access Scholarship",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.westernsydney.edu.au/international/applying/fees-and-costs/scholarships/aus-access-scholarship"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2025/2026/2027",
+    "sources": [
+     "https://www.westernsydney.edu.au/international/applying/fees-and-costs/scholarships/aus-access-scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "e55a87ee-2dd6-5579-960a-ff58fb2f00e1": {
+  "title": "Stirling GREAT Scholarship Vietnam",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.stir.ac.uk/scholarships/general/postgraduate/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "fb2f9487-67c4-5f90-ac3f-69e5b19e6c60": {
+  "title": "Học bổng SGH Foundation cho du học sinh Đông Nam Á, bậc thạc sĩ",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-04-17",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_master/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_master/"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://form.sgh-foundation.or.jp/app_master/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "0d9639f8-d7bf-5a76-ad3e-df0ff34fd8be": {
+  "title": "Sato International Cultural Scholarship cho sinh viên mỹ thuật",
+  "fields": {
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 30000.0,
+      "unit": "JPY",
+      "appliesTo": ""
+     }
+    ],
+    "sources": [
+     "https://sato-museum.la.coocan.jp/english/english_02.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "139e12c2-bf19-5a47-84ca-91bd68416d64": {
+  "title": "VU Global Research Scholarship",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "1851e6c2-9be8-523f-bab0-2dcce3bd5da9": {
+  "title": "Học bổng Honjo International Scholarship Foundation cho sinh viên nước ngoài",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.hisf.or.jp/en/scholarship/foreigner/",
+    "sources": [
+     "https://www.hisf.or.jp/en/scholarship/foreigner/"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-10-31",
+      "appliesTo": "",
+      "general": true
+     }
+    ],
+    "sources": [
+     "https://www.hisf.or.jp/wp/wp-content/uploads/2026/06/2027_bosyuyoukou_foreigner_E.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "32decb9e-229a-52a5-b68f-8014cf483c4f": {
+  "title": "Swansea International Excellence Scholarships",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/",
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "4cc3be27-6f48-564e-9aed-504e9dc65d51": {
+  "title": "Malaysia International Scholarship (MIS)",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://biasiswa.mohe.gov.my/INTER/index.php"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "51db88ed-3f8b-5fb9-a9c3-a677243e3de4": {
+  "title": "Erasmus Mundus iPSRS: Intelligent Photonics for Security Reliability Sustainability and Safety",
+  "fields": {
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.master-photonics4security.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "54f1bbaa-2fea-5a6d-ad34-6b87064be964": {
+  "title": "Erasmus Mundus MemBioMed: From Membrane Biology to Neuroscience and Experimental Medicine",
+  "fields": {
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://life.univ-cotedazur.eu/international/membiomed"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://life.univ-cotedazur.eu/international/membiomed"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "83822653-102e-5982-8a79-bf24aab3e8f7": {
+  "title": "University of Miami Stamps Scholarship",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://admissions.miami.edu/undergraduate/financial-aid/scholarships/freshman/index.html",
+    "sources": [
+     "https://admissions.miami.edu/undergraduate/financial-aid/scholarships/freshman/index.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "859cfe2c-fee4-585c-a2d5-d53dd98b05d1": {
+  "title": "Erasmus Mundus WAVES_Plus: Waves, Acoustics, Vibrations, Engineering and Sound+",
+  "fields": {
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://master-waves.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8a80a01a-a309-5ac4-954c-79c8b1bf664d": {
+  "title": "Erasmus Mundus IMAgein: International Master degree on the biology of Ageing",
+  "fields": {
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://life.univ-cotedazur.eu/international/imagein"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "9825d63d-334e-5dd7-9297-6f60a368f8c5": {
+  "title": "France Excellence (Đại sứ quán Pháp tại Việt Nam)",
+  "fields": {
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://docs.google.com/forms/d/1msPBNEZvtk9Pid2KRAs1FFp_qJPPTujV1uwEo0zH29s/edit",
+    "sources": [
+     "https://vn.diplomatie.gouv.fr/vi/moi-nop-ho-so-chuong-trinh-hoc-bong-france-excellence-2027"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a23911d5-0cba-5483-8cf9-3332cde5c5c6": {
+  "title": "KDI School – MIPD Scholarship",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.kdischool.ac.kr/menu.es?mid=a40203000000",
+    "sources": [
+     "https://www.kdischool.ac.kr/menu.es?mid=a40203000000"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "b9d77f4b-22ec-50eb-a07c-011ceb656320": {
+  "title": "RMIT Vietnam Postgraduate Pathway Scholarship",
+  "fields": {
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 20.0,
+      "unit": "%",
+      "appliesTo": "eligible postgraduate degree"
+     }
+    ],
+    "sources": [
+     "https://www.rmit.edu.au/scholarships/international-scholarships/vietnam-postgraduate-pathway-scholarship"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c45d0c4e-0e25-5431-85a9-a1f0589070ed": {
+  "title": "Victoria University STEM Accommodation Scholarship",
+  "fields": {
+   "amounts": {
+    "status": "approved",
+    "value": [
+     {
+      "value": 15548.0,
+      "unit": "AUD",
+      "appliesTo": "undergraduate"
+     },
+     {
+      "value": 8502.0,
+      "unit": "AUD",
+      "appliesTo": "postgraduate"
+     }
+    ],
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "c6400046-25fe-5b00-8450-fbfadb26a793": {
+  "title": "Học bổng Asahi Glass Foundation cho sinh viên quốc tế",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.af-info.or.jp/en/scholarship/about.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ccfcc4c0-8b05-5a52-b23e-25fa33da02d8": {
+  "title": "Kobe International Scholarship (Kobe/Sugawara)",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.kicc.jp/en/aboutus/shien"
+    ]
+   },
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor",
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.kicc.jp/en/aboutus/shien"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d410407b-cacf-58e8-a07a-4af53991724b": {
+  "title": "Swansea Thrive Bursary",
+  "fields": {
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master"
+    ],
+    "sources": [
+     "https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/pg-scholarships/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d5a345dd-c99e-5726-bfdb-2d39535ab263": {
+  "title": "KDI School – IBK Scholarship",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.kdischool.ac.kr/menu.es?mid=a40203000000",
+    "sources": [
+     "https://www.kdischool.ac.kr/menu.es?mid=a40203000000"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "d9b1299a-8f1f-5264-9834-f1006c322ff1": {
+  "title": "DAAD Helmut-Schmidt-Programme – MPP, Willy Brandt School, Đại học Erfurt",
+  "fields": {
+   "cycle": {
+    "status": "approved",
+    "value": "2027",
+    "sources": [
+     "https://www.uni-erfurt.de/en/brandtschool/studies/admissions/scholarships/helmut-schmidt-programme"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "ef75aa76-d08a-56dc-9169-7854ded17d71": {
+  "title": "Yonsei International Companion Scholarship",
+  "fields": {
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://graduate.yonsei.ac.kr/graduate_en/academic/scholarship02.do"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "f06d86a3-ad13-5aa4-ba7e-8fbbfb5f8937": {
+  "title": "Hanyang International Excellence Awards (GSIS)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://gsis.hanyang.ac.kr/en/scholarships",
+    "sources": [
+     "https://gsis.hanyang.ac.kr/en/scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "f54b0988-b3cf-5508-9cb6-0166aaa9d7e2": {
+  "title": "Erasmus Mundus sosMER: sustainable ocean services and Marine EnviRonment",
+  "fields": {
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://merconsortium.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "fb3c1a57-0f3c-53a0-ac91-e71ee6c60474": {
+  "title": "Aichi Scholarship Program (tỉnh Aichi, bậc thạc sĩ)",
+  "fields": {
+   "officialUrl": {
+    "status": "approved",
+    "value": "https://www.pref.aichi.jp/soshiki/kokusai/aichi-scholarship-program.html",
+    "sources": [
+     "https://www.pref.aichi.jp/soshiki/kokusai/aichi-scholarship-program.html"
+    ]
+   },
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-05-15",
+      "appliesTo": "hồ sơ do trường tiến cử gửi tới tỉnh Aichi",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf"
+    ]
+   },
+   "cycle": {
+    "status": "approved",
+    "value": "2026",
+    "sources": [
+     "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.pref.aichi.jp/uploaded/attachment/602038.pdf"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "09f33467-c6db-5980-8bb1-628d571123b5": {
+  "title": "University of Miami Isaac Bashevis Singer Scholarship",
+  "fields": {
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://welcome.miami.edu/apply-now/index.html",
+    "sources": [
+     "https://admissions.miami.edu/undergraduate/financial-aid/scholarships/freshman/index.html"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "106d706e-88bb-5cc5-aae0-1875c67dc70b": {
+  "title": "Chevening (Chính phủ Anh)",
+  "fields": {
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2028",
+    "sources": [
+     "https://www.chevening.org/scholarship/vietnam/"
+    ]
+   },
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://www.chevening.org/apply/",
+    "sources": [
+     "https://www.chevening.org/scholarship/vietnam/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "6c28e306-69bb-5358-9155-7171db8e4d0d": {
+  "title": "Erasmus Mundus IMFSE: International Master of Science in Fire Safety Engineering",
+  "fields": {
+   "cycle": {
+    "status": "approved",
+    "value": "2027/2029",
+    "sources": [
+     "https://imfse.be/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8241c4fc-cd67-5842-b230-98acb662c7ac": {
+  "title": "Erasmus Mundus SSI2: Joint International Master in Semiconductor ChipS Integration and Innovation",
+  "fields": {
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://fsweb.no/soknadsweb/login.jsf?inst=hsn",
+    "sources": [
+     "https://ssi-master.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "8af3ab47-fe71-5986-b0c4-68e2c12db51d": {
+  "title": "Erasmus Mundus BIOPHAM: Bio and Pharmaceutical Materials Science",
+  "fields": {
+   "cycle": {
+    "status": "approved",
+    "value": "2026/2028",
+    "sources": [
+     "https://www.master-biopham.eu/"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "a86c3deb-faa7-544b-a075-9f21633ba888": {
+  "title": "Victoria University Block Model International Scholarship",
+  "fields": {
+   "applicationUrl": {
+    "status": "approved",
+    "value": "https://www.vu.edu.au/apply-to-study/how-to-apply/international-applicants",
+    "sources": [
+     "https://www.vu.edu.au/study-at-vu/fees-scholarships/scholarships/international-scholarships"
+    ]
+   }
+  },
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt trên trang gán nhãn"
+ },
+ "42668500-12eb-5d0f-a3ca-4e59ee6d8f04": {
+  "title": "Học bổng JASSO cho sinh viên trao đổi (Student Exchange Support Program)",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt cả bộ Nhật Bản sau báo cáo thu thập; chỉ nhận trường có câu trích khớp trang gốc",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.jasso.go.jp/en/ryugaku/scholarship_j/ukeire.html"
+    ]
+   }
+  }
+ },
+ "e8c3d530-6591-5043-9187-bb235bfd35e5": {
+  "title": "JASSO Honors Scholarship đặt trước qua kỳ thi EJU",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt cả bộ Nhật Bản sau báo cáo thu thập; chỉ nhận trường có câu trích khớp trang gốc",
+  "fields": {
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Bachelor"
+    ],
+    "sources": [
+     "https://www.jasso.go.jp/en/ryugaku/scholarship_j/shoreihi/yoyaku_eju/202611.html"
+    ]
+   }
+  }
+ },
+ "beb8e103-1f19-5f11-9a05-d3f5c8a3e898": {
+  "title": "Học bổng SISF cho sinh viên trao đổi ngắn hạn",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt cả bộ Nhật Bản sau báo cáo thu thập; chỉ nhận trường có câu trích khớp trang gốc",
+  "fields": {
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://sisf.or.jp/en/scholarship-2/foreign-studies-2/short-term/"
+    ]
+   }
+  }
+ },
+ "b848fc21-3cf9-57c2-a175-f607a4b9f5f1": {
+  "title": "Học bổng JEES Ishibashi Foundation, ngành lịch sử mỹ thuật",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt cả bộ Nhật Bản sau báo cáo thu thập; chỉ nhận trường có câu trích khớp trang gốc",
+  "fields": {
+   "degrees": {
+    "status": "approved",
+    "value": [
+     "Master",
+     "PhD"
+    ],
+    "sources": [
+     "https://www.kobe-u.ac.jp/sites/default/files/doc-announcement/2026-06/jees_ishibashi_2026_2nd_eng.pdf"
+    ]
+   }
+  }
+ },
+ "4eb6b99b-c8b5-5f97-b9fd-79c2ebe127ae": {
+  "title": "Học bổng Mitsubishi cho sinh viên Trường Quốc tế, ĐHQGHN",
+  "decidedAt": "2026-12-23",
+  "how": "Chủ dự án duyệt cả bộ Nhật Bản sau báo cáo thu thập; chỉ nhận trường có câu trích khớp trang gốc",
+  "fields": {
+   "deadlines": {
+    "status": "approved",
+    "value": [
+     {
+      "date": "2026-11-11",
+      "appliesTo": "nộp tại Trường Quốc tế, ĐHQGHN",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   },
+   "eligibleForVietnam": {
+    "status": "approved",
+    "value": true,
+    "sources": [
+     "https://www.is.vnu.edu.vn/hoc-bong-mitsubishi-nhat-ban-nam-hoc-2026-2027/"
+    ]
+   }
+  }
+ },
+ "e900e87c-cc99-562c-8ef5-35bb6d286b88": {
+  "title": "York International Masters Scholarship",
+  "decidedAt": "2026-12-23",
+  "how": "Hạn để trống trên trang gán nhãn, Claude đối chiếu trang chính thức ngày 23/12/2026",
+  "fields": {
+   "deadlines": {
+    "status": "autoApproved",
+    "value": [
+     {
+      "date": "2027-08-31",
+      "appliesTo": "đã nộp đơn học hoặc có thư mời nhập học trước ngày này, học bổng xét tự động",
+      "general": false
+     }
+    ],
+    "sources": [
+     "https://www.york.ac.uk/study/postgraduate-taught/funding/international/york-international-masters-scholarship/"
+    ]
+   }
+  }
+ }
+}

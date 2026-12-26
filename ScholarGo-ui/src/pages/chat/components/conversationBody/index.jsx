@@ -1,0 +1,52 @@
+import StateNotice from '~/components/common/stateNotice';
+import { Button } from '~/components/ui/button';
+import ChatFailure from '~/pages/chat/components/chatFailure';
+import ChatWelcome from '~/pages/chat/components/chatWelcome';
+import MessageList, { MessageListSkeleton } from '~/pages/chat/components/messageList';
+import { getChatWelcome, getConversationView } from '~/pages/chat/helpers';
+
+// Khối thông báo nằm giữa khung chat
+const NOTICE_CLASS = 'm-auto max-w-md';
+const HISTORY_FAILED = 'Chưa tải được đủ hội thoại này, có thể còn thiếu tin.';
+
+// Thân khung chat theo 5 trạng thái: đang tải, mất mạng, lỗi (thử lại), rỗng (gợi ý câu hỏi), có tin
+export default function ConversationBody({ conversationId, query, chat, scholarship, mode, onStartNew }) {
+  const view = getConversationView({ conversationId, query, hasTurn: Boolean(chat.turn) });
+  const failure = chat.failure && <ChatFailure message={chat.failure.message} onRetry={chat.retry} disabled={chat.isStreaming} />;
+
+  if (view === 'loading') return <MessageListSkeleton />;
+  if (view === 'offline') {
+    return <StateNotice tone="offline" flat description="Hội thoại sẽ tải lại ngay khi có mạng." onRetry={query.refetch} className={NOTICE_CLASS} />;
+  }
+  if (view === 'missing') {
+    return (
+      <StateNotice tone="error" flat title="Không tìm thấy hội thoại này, có thể đã bị xóa." className={NOTICE_CLASS}>
+        <Button type="button" variant="outline" onClick={onStartNew} className="mt-4">
+          Bắt đầu hội thoại mới
+        </Button>
+      </StateNotice>
+    );
+  }
+  if (view === 'error') {
+    return <StateNotice tone="error" flat title="Không tải được hội thoại." onRetry={query.refetch} className={NOTICE_CLASS} />;
+  }
+  if (view === 'empty') {
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <ChatWelcome {...getChatWelcome({ mode, scholarship })} onAsk={chat.send} disabled={chat.isStreaming} />
+        {failure}
+      </div>
+    );
+  }
+
+  // Khung đang hiện tin (lượt vừa hỏi, hoặc tin đã có) mà lịch sử tải hỏng: không im lặng, báo còn thiếu tin cũ kèm nút tải lại.
+  // 404 thì không có gì để tải lại: lượt chạy xong khung chuyển sang "Không tìm thấy hội thoại này"
+  const isHistoryMissing = Boolean(conversationId) && query.isError && query.error?.status !== 404;
+  const footer = (isHistoryMissing || failure) && (
+    <div className="flex flex-col gap-2">
+      {isHistoryMissing && <ChatFailure message={HISTORY_FAILED} onRetry={() => query.refetch()} loading={query.isFetching} />}
+      {failure}
+    </div>
+  );
+  return <MessageList messages={query.data?.messages ?? []} turn={chat.turn} footer={footer} />;
+}

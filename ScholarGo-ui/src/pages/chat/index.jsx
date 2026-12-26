@@ -1,43 +1,36 @@
-import ChatHeader from '~/pages/chat/components/chatHeader';
-import ChatInput from '~/pages/chat/components/chatInput';
-import MessageList from '~/pages/chat/components/messageList';
-import QuickReplyChips from '~/pages/chat/components/quickReplyChips';
-import WelcomeScreen from '~/pages/chat/components/welcomeScreen';
-import { useChatConversation } from '~/pages/chat/hooks';
+import Reveal from '~/components/common/reveal';
+import SlowLoading from '~/components/common/slowLoading';
+import StateNotice from '~/components/common/stateNotice';
+import { Button } from '~/components/ui/button';
+import ChatSkeleton from '~/pages/chat/components/chatSkeleton';
+import ChatWorkspace from '~/pages/chat/components/chatWorkspace';
+import { useSlowLoading } from '~/hooks/useSlowLoading';
+import { useChatAiStatus } from '~/pages/chat/hooks';
+import { isQueryFailed, isQueryOffline } from '~/utils/queryStatus';
 
-// Trang Hỏi AI UI 2.0 (Khuôn C): một luồng hội thoại duy nhất nối với GET /chat/history thật (không vẽ sidebar đa phiên giả).
+// Trợ lý AI (/chat): hỏi trạng thái + đồng ý trước; chưa đồng ý (hoặc đồng ý bản cũ) vẫn chat ở chế độ cơ bản
 export default function ChatPage() {
-  const chat = useChatConversation();
+  const status = useChatAiStatus();
+  const isSlow = useSlowLoading(status.isLoading);
+
+  if (status.isLoading) return <ChatSkeleton notice={isSlow && <SlowLoading />} />;
+  // Mất mạng thì chưa biết trạng thái trợ lý: không dựng khung chat từ dữ liệu rỗng
+  if (isQueryOffline(status, Boolean(status.data))) {
+    return <StateNotice tone="offline" description="Trợ lý sẽ mở lại ngay khi có mạng." onRetry={status.refetch} />;
+  }
+  if (isQueryFailed(status, Boolean(status.data))) {
+    return (
+      <StateNotice tone="error" title="Không mở được trợ lý" description={status.error?.message || 'Có lỗi khi kết nối máy chủ, vui lòng thử lại.'}>
+        <Button type="button" variant="outline" onClick={() => status.refetch()} loading={status.isFetching} className="mt-4">
+          Thử lại
+        </Button>
+      </StateNotice>
+    );
+  }
 
   return (
-    <section
-      aria-label="Trò chuyện với trợ lý AI"
-      className="flex h-[calc(100dvh-13rem)] min-h-calendar flex-col overflow-hidden rounded-tile border border-line bg-surface shadow-tile md:h-[calc(100dvh-10rem)]"
-    >
-      <ChatHeader isLoading={chat.isLoading} />
-
-      <div className="flex-1 overflow-y-auto">
-        {chat.isEmptyChat ? (
-          <WelcomeScreen onQuickReply={chat.sendMessage} />
-        ) : (
-          <MessageList
-            messages={chat.messages}
-            hasHistory={chat.hasHistory}
-            isLoading={chat.isLoading}
-            bottomRef={chat.bottomRef}
-          />
-        )}
-      </div>
-
-      {chat.showQuickChips && <QuickReplyChips onSelect={chat.sendMessage} />}
-
-      <ChatInput
-        input={chat.input}
-        setInput={chat.setInput}
-        onSend={chat.sendMessage}
-        isLoading={chat.isLoading}
-        inputRef={chat.inputRef}
-      />
-    </section>
+    <Reveal className="min-w-0">
+      <ChatWorkspace status={status.data} />
+    </Reveal>
   );
 }

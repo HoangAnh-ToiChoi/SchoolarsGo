@@ -1,0 +1,154 @@
+{
+ "run": "tuningOutput-ghepLuotCu-p2-qwen3.5-9b",
+ "model": "qwen3.5:9b-q4_K_M",
+ "promptVersion": 2,
+ "outputSha256": "4de42d9efec63a4dc5c7e93de1094bd09e4f65a3e88edbe913868d39be1132fe",
+ "scholarships": 18,
+ "calls": 35,
+ "seconds": 1924,
+ "usd": null,
+ "raw": {
+  "degrees": {
+   "correct": 20,
+   "wrong": 4,
+   "missed": 5,
+   "precision": 0.8333333333333334,
+   "coverage": 0.8
+  },
+  "deadlines": {
+   "correct": 10,
+   "wrong": 3,
+   "missed": 0,
+   "precision": 0.7692307692307693,
+   "coverage": 1.0
+  },
+  "deadlineStatus": {
+   "correct": 13,
+   "wrong": 4,
+   "missed": 4,
+   "precision": 0.7647058823529411,
+   "coverage": 0.7647058823529411
+  },
+  "eligibleForVietnam": {
+   "correct": 13,
+   "wrong": 1,
+   "missed": 2,
+   "precision": 0.9285714285714286,
+   "coverage": 0.8666666666666667
+  },
+  "minIelts": {
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "minGpa": {
+   "correct": 6,
+   "wrong": 2,
+   "missed": 0,
+   "precision": 0.75,
+   "coverage": 1.0
+  },
+  "amounts": {
+   "correct": 21,
+   "wrong": 4,
+   "missed": 1,
+   "precision": 0.84,
+   "coverage": 0.9545454545454546
+  },
+  "cycle": {
+   "correct": 11,
+   "wrong": 2,
+   "missed": 1,
+   "precision": 0.8461538461538461,
+   "coverage": 0.9166666666666666
+  },
+  "applicationUrl": {
+   "correct": 6,
+   "wrong": 1,
+   "missed": 2,
+   "precision": 0.8571428571428571,
+   "coverage": 0.75
+  },
+  "all": {
+   "correct": 104,
+   "wrong": 21,
+   "missed": 15,
+   "precision": 0.832,
+   "coverage": 0.8739495798319328
+  }
+ },
+ "kept": {
+  "degrees": {
+   "correct": 15,
+   "wrong": 3,
+   "missed": 10,
+   "precision": 0.8333333333333334,
+   "coverage": 0.6
+  },
+  "deadlines": {
+   "correct": 10,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "deadlineStatus": {
+   "correct": 12,
+   "wrong": 3,
+   "missed": 5,
+   "precision": 0.8,
+   "coverage": 0.7058823529411765
+  },
+  "eligibleForVietnam": {
+   "correct": 11,
+   "wrong": 1,
+   "missed": 4,
+   "precision": 0.9166666666666666,
+   "coverage": 0.7333333333333333
+  },
+  "minIelts": {
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "minGpa": {
+   "correct": 6,
+   "wrong": 1,
+   "missed": 0,
+   "precision": 0.8571428571428571,
+   "coverage": 1.0
+  },
+  "amounts": {
+   "correct": 20,
+   "wrong": 0,
+   "missed": 2,
+   "precision": 1.0,
+   "coverage": 0.9090909090909091
+  },
+  "cycle": {
+   "correct": 10,
+   "wrong": 0,
+   "missed": 2,
+   "precision": 1.0,
+   "coverage": 0.8333333333333334
+  },
+  "applicationUrl": {
+   "correct": 6,
+   "wrong": 1,
+   "missed": 2,
+   "precision": 0.8571428571428571,
+   "coverage": 0.75
+  },
+  "all": {
+   "correct": 94,
+   "wrong": 9,
+   "missed": 25,
+   "precision": 0.912621359223301,
+   "coverage": 0.7899159663865546
+  }
+ }
+}

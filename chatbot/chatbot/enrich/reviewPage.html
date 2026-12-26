@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Bảng duyệt học bổng</title>
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #3f3f46; background: #f6f6f8; }
+  header { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid #dcdce3; padding: 12px 20px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; max-width: 960px; margin: auto; }
+  h1 { font-size: 18px; margin: 0; flex: 1 1 200px; }
+  main { max-width: 960px; margin: 16px auto; padding: 0 20px 60px; }
+  button { font: inherit; border: 1px solid #c9c9d3; background: #fff; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+  button.main { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #a5a0f5; outline-offset: 1px; }
+  article { background: #fff; border: 1px solid #dcdce3; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  article.done { border-left: 5px solid #067647; }
+  article.bad { border-left: 5px solid #b42318; }
+  h2 { font-size: 16px; margin: 0; }
+  .group { font-size: 18px; margin: 28px 0 0; }
+  .blank { color: #63636e; margin: 2px 0 0; }
+  .sub { color: #63636e; margin: 0 0 8px; }
+  .tag { background: #fde4e1; color: #b42318; border-radius: 6px; padding: 1px 8px; font-size: 13px; font-weight: 600; }
+  dl { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; margin: 0 0 10px; }
+  dt { color: #63636e; } dd { margin: 0; overflow-wrap: anywhere; } dd.big { font-weight: 600; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .pick button[aria-pressed="true"] { background: #3f3f46; border-color: #3f3f46; color: #fff; }
+  .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+  input { font: inherit; width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid #c9c9d3; border-radius: 8px; }
+  .warn { color: #b42318; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Bảng duyệt học bổng</h1>
+  <span id="progress" role="status"></span>
+  <button id="filter" aria-pressed="false">Chỉ hiện dòng chưa duyệt</button>
+  <button id="save" class="main">Tải kết quả</button>
+</div></header>
+<main>
+  <details open><summary>Cách duyệt</summary><ul id="guide"></ul></details>
+  <div id="list"></div>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const { name, rows, verdicts, guide, title: heading } = JSON.parse(document.getElementById("data").textContent);
+if (heading) {
+  document.title = heading;
+  document.querySelector("h1").textContent = heading;
+}
+const KEY = `review:${name}`;
+const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+let onlyOpen = false;
+// Lượt lớn gom theo học bổng: dòng có trường "Thiếu"
+const grouped = rows.some((row) => "Thiếu" in row);
+
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+const missingFix = (entry) => entry["Duyệt"] === "Sai" && !(entry["Sửa thành"] || "").trim();
+
+function progress() {
+  const done = rows.filter((row) => (saved[row["Khóa"]] || {})["Duyệt"]).length;
+  document.getElementById("progress").textContent = `Đã duyệt ${done}/${rows.length} · tự lưu`;
+}
+
+function card(row) {
+  const entry = saved[row["Khóa"]] || {};
+  const box = make("article");
+  const title = make("h2", row["Mục cần duyệt"] + " ");
+  if (row["Lệch?"]) title.append(make("span", "Máy và đáp án khác nhau", "tag"));
+  box.append(title);
+  if (!grouped) box.append(make("p", row["Học bổng"], "sub"));
+  const facts = make("dl");
+  const fact = (label, node) => { const dd = make("dd"); dd.append(node); facts.append(make("dt", label), dd); return dd; };
+  fact("Máy gợi ý", row["Máy gợi ý"]).className = "big";
+  if (row["Vì sao hỏi"]) fact("Vì sao hỏi", row["Vì sao hỏi"]);
+  if (row["Đáp án đọc tay"]) fact("Đáp án đọc tay", row["Đáp án đọc tay"]);
+  fact("Câu trích", row["Câu trích"] || "—");
+  if (/^https?:\/\//.test(row["Link nguồn"])) {
+    const link = make("a", row["Link nguồn"]);
+    link.href = row["Link nguồn"]; link.target = "_blank"; link.rel = "noopener noreferrer";
+    fact("Link nguồn", link);
+  }
+  const pick = make("div", "", "pick"), inputs = make("div", "", "inputs");
+  const warn = make("p", "Chọn Sai thì cần ghi giá trị đúng vào ô Sửa thành, hoặc ghi: bỏ.", "warn");
+  function store() {
+    saved[row["Khóa"]] = entry;
+    localStorage.setItem(KEY, JSON.stringify(saved));
+    paint();
+  }
+  function paint() {
+    for (const button of pick.children) button.setAttribute("aria-pressed", String(button.textContent === entry["Duyệt"]));
+    warn.hidden = !missingFix(entry);
+    box.className = missingFix(entry) ? "bad" : entry["Duyệt"] ? "done" : "";
+    progress();
+  }
+  for (const verdict of verdicts) {
+    const button = make("button", verdict);
+    button.onclick = () => { entry["Duyệt"] = entry["Duyệt"] === verdict ? "" : verdict; store(); };
+    pick.append(button);
+  }
+  const drop = make("button", "Bỏ giá trị này");
+  drop.onclick = () => {
+    entry["Duyệt"] = "Sai";
+    entry["Sửa thành"] = "bỏ";
+    inputs.querySelector("input").value = "bỏ";
+    store();
+  };
+  pick.append(drop);
+  for (const [field, hint] of [["Sửa thành", "Sửa thành (ngày viết 31/01/2027, hoặc ghi: bỏ)"], ["Ghi chú", "Ghi chú"]]) {
+    const input = make("input");
+    input.placeholder = hint; input.value = entry[field] || "";
+    input.setAttribute("aria-label", `${field}: ${row["Mục cần duyệt"]}, ${row["Học bổng"]}`);
+    input.oninput = () => { entry[field] = input.value; store(); };
+    inputs.append(input);
+  }
+  box.append(facts, pick, inputs, warn);
+  paint();
+  return box;
+}
+
+function draw() {
+  const shown = rows.filter((row) => !onlyOpen || !(saved[row["Khóa"]] || {})["Duyệt"]);
+  const nodes = [];
+  shown.forEach((row, index) => {
+    if (grouped && (index === 0 || shown[index - 1]["Học bổng"] !== row["Học bổng"])) {
+      nodes.push(make("h2", row["Học bổng"], "group"));
+      if (row["Thiếu"]) nodes.push(make("p", `Máy không tìm thấy: ${row["Thiếu"]}`, "blank"));
+    }
+    nodes.push(card(row));
+  });
+  document.getElementById("list").replaceChildren(...nodes);
+  progress();
+}
+
+document.getElementById("guide").append(...guide.map((line) => make("li", line)));
+document.getElementById("filter").onclick = (event) => {
+  onlyOpen = !onlyOpen;
+  event.target.setAttribute("aria-pressed", String(onlyOpen));
+  event.target.textContent = onlyOpen ? "Hiện tất cả" : "Chỉ hiện dòng chưa duyệt";
+  draw();
+};
+document.getElementById("save").onclick = () => {
+  const out = rows.map((row) => ({ "Khóa": row["Khóa"], "Duyệt": "", "Sửa thành": "", "Ghi chú": "", ...saved[row["Khóa"]] }));
+  const link = make("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+  link.download = `${name}-ketQua.json`;
+  link.click();
+};
+draw();
+</script>
+</body>
+</html>

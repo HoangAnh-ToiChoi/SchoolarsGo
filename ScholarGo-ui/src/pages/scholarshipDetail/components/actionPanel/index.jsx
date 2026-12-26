@@ -20,6 +20,8 @@ export default function ActionPanel({ scholarship }) {
   const amountText = scholarship?.amount ? formatCurrency(scholarship.amount, scholarship.currency) : null;
   const coverageText = labelOf(COVERAGE_LABELS, scholarship?.coverage);
   const valueText = amountText || coverageText || 'Theo công bố của nhà tài trợ';
+  // Mở hội thoại mới gắn học bổng này làm bộ lọc mặc định của trợ lý
+  const chatPath = scholarship?.id ? ROUTES.chatAboutScholarship(scholarship.id) : ROUTES.chat;
 
   return (
     <div className="flex flex-col gap-4">
@@ -78,7 +80,7 @@ export default function ActionPanel({ scholarship }) {
           </div>
         </div>
         <Button asChild variant="outline" className="mt-4 w-full">
-          <Link to={ROUTES.chat}>Hỏi AI</Link>
+          <Link to={chatPath}>Hỏi AI</Link>
         </Button>
       </section>
     </div>

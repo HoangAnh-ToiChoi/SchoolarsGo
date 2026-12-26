@@ -1,0 +1,22 @@
+{
+ "commit": "fd84f57",
+ "corpusChunks": 738,
+ "corpusHash": "f30d96ed08cc",
+ "dataVersion": "v2",
+ "encoderRevision": "5617a9f61b028005a4858fdac845db406aefb181",
+ "goldsetHash": "1b7eda68818e",
+ "judge": "qwen/qwen3.8-27b",
+ "judgePromptHash": "a5c75ed77ddd",
+ "judgeVersion": 4,
+ "llm": "openai/gpt-oss-20b",
+ "maxTokens": 0,
+ "pipelineHash": "6d6b4b90bb9c",
+ "promptHash": "4981190e4d75",
+ "raw": false,
+ "reasoningEffort": "mặc định",
+ "rerankerRevision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+ "split": "dev",
+ "system": "rag",
+ "temperature": 0.3,
+ "variant": "none"
+}

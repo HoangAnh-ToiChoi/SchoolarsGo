@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: chatbot
+    type: file
+    folder: Chatbot
+    # Sửa dashboard trong giao diện không lưu được: sửa grafana/dashboards/chatbot.json rồi bật lại Grafana
+    allowUiUpdates: false
+    disableDeletion: true
+    options:
+      path: /var/lib/grafana/dashboards

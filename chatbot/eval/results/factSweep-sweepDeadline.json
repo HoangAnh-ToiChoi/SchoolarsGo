@@ -1,0 +1,84 @@
+{
+ "answers": 382,
+ "withDeadline": 274,
+ "covered": 270,
+ "coveredShare": 0.9854,
+ "wrong": {
+  "deadline-bd8cbfc3": [
+   "người đọc thấy sai"
+  ]
+ },
+ "missing": {
+  "deadline-3289992c": [
+   "2027-01-16"
+  ],
+  "deadline-8d06a0cc": [
+   "2027-01-30"
+  ],
+  "deadline-ccc5b49a": [
+   "2027-02-01"
+  ],
+  "deadline-e2f0d4fb": [
+   "2027-03-10"
+  ]
+ },
+ "otherDates": {
+  "deadline-4705c10f": [
+   "3/2024",
+   "4/2024",
+   "9/2024"
+  ]
+ },
+ "readByHand": {
+  "deadline-079c9184": "right",
+  "deadline-09549ba9": "right",
+  "deadline-13b101ff": "right",
+  "deadline-19d51bf7": "right",
+  "deadline-1d448318": "right",
+  "deadline-26afb256": "right",
+  "deadline-2e572f8f": "right",
+  "deadline-2fc9ce7b": "right",
+  "deadline-31e9f0cf": "right",
+  "deadline-3289992c": "right",
+  "deadline-3d9cf9c5": "right",
+  "deadline-3f7672dd": "right",
+  "deadline-403c1c31": "right",
+  "deadline-44b0ed92": "right",
+  "deadline-476c6b60": "right",
+  "deadline-596aff52": "right",
+  "deadline-5d8364cf": "right",
+  "deadline-627458ab": "right",
+  "deadline-6c28e306": "right",
+  "deadline-6fe97eb9": "right",
+  "deadline-7037d301": "right",
+  "deadline-70d1ab78": "right",
+  "deadline-7576af7a": "right",
+  "deadline-7bbe0783": "right",
+  "deadline-7cc82c43": "right",
+  "deadline-7f9047af": "right",
+  "deadline-83c5220c": "right",
+  "deadline-8a80a01a": "right",
+  "deadline-8a8f7119": "right",
+  "deadline-8b94cae1": "right",
+  "deadline-8d06a0cc": "right",
+  "deadline-8da4b73b": "right",
+  "deadline-ae0e451f": "right",
+  "deadline-b114b091": "right",
+  "deadline-b4e8264a": "right",
+  "deadline-b5829480": "right",
+  "deadline-bd8cbfc3": "wrong",
+  "deadline-c669d23d": "right",
+  "deadline-ccc5b49a": "right",
+  "deadline-d20316fa": "right",
+  "deadline-e05b16e6": "right",
+  "deadline-e2f0d4fb": "right",
+  "deadline-eca7e6d3": "right",
+  "deadline-f07e91c3": "right",
+  "deadline-f54b0988": "right",
+  "deadline-fd837a70": "right",
+  "deadline-fe9c6348": "right"
+ },
+ "handReadIgnored": [],
+ "toRead": {},
+ "passed": false
+}

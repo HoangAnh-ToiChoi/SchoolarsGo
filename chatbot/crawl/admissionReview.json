@@ -1,0 +1,97 @@
+{
+ "checkedAt": "2026-12-23",
+ "checkedBy": "Claude, đối chiếu với trang gốc; chủ dự án chưa duyệt",
+ "items": [
+  {
+   "scholarshipId": "108ae43a-0ae9-5e07-86a4-53075f8fe2c9",
+   "date": "2027-01-13",
+   "verdict": "đúng, trùng hạn học bổng",
+   "note": "Một đơn chung cho nhập học và học bổng Erasmus Mundus.",
+   "source": "https://imlex.org/how-to-apply/"
+  },
+  {
+   "scholarshipId": "15d1405b-0e57-598f-85ec-e67ae51f6daa",
+   "date": "2026-12-01",
+   "verdict": "đúng",
+   "note": "Phải nộp đủ hồ sơ thạc sĩ trước ngày này. Học bổng đang chờ duyệt, chưa vào v2.",
+   "source": "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"
+  },
+  {
+   "scholarshipId": "15f5a76c-98eb-4461-af58-27e5edab8275",
+   "date": "2027-01-15",
+   "verdict": "đúng",
+   "note": "Đợt nộp 16/10/2026–15/01/2027.",
+   "source": "https://www.chalmers.se/en/education/application-and-admission/apply-for-masters-programmes/key-dates-for-masters-studies/"
+  },
+  {
+   "scholarshipId": "15f5a76c-98eb-4461-af58-27e5edab8275",
+   "date": "2027-04-15",
+   "verdict": "đúng ngày, thiếu điều kiện",
+   "note": "Chỉ cho sinh viên năm ba hoặc cựu sinh viên cử nhân của Chalmers, không dành cho ứng viên quốc tế mới.",
+   "source": "https://www.chalmers.se/en/education/application-and-admission/apply-for-masters-programmes/key-dates-for-masters-studies/"
+  },
+  {
+   "scholarshipId": "1d448318-d7c9-5d8d-ad6b-d6be4cd40000",
+   "date": "2026-12-01",
+   "verdict": "đúng ngày, thiếu điều kiện",
+   "note": "Trang ghi: mốc nào sớm hơn giữa hạn của chương trình và 01/12/2026. Đây là hạn muộn nhất.",
+   "source": "https://knight-hennessy.stanford.edu/admission/before-you-apply/dates-and-deadlines"
+  },
+  {
+   "scholarshipId": "26afb256-6914-5267-b693-f96282a42a4d",
+   "date": "2026-12-10",
+   "verdict": "đúng",
+   "note": "Trang ghi \"before 10 December 2026\" ở một chỗ và \"is 10 December\" ở chỗ khác. Đang chờ duyệt, chưa vào v2.",
+   "source": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high"
+  },
+  {
+   "scholarshipId": "27c48e32-be94-4ff7-993c-3fef86789f48",
+   "date": "2027-01-15",
+   "verdict": "đúng",
+   "note": "Hạn nộp đơn học.",
+   "source": "https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/axel-adler-scholarship"
+  },
+  {
+   "scholarshipId": "27c48e32-be94-4ff7-993c-3fef86789f48",
+   "date": "2027-02-01",
+   "verdict": "sai loại",
+   "note": "Là hạn đóng phí và nộp giấy tờ, không phải hạn nộp đơn vào trường.",
+   "source": "https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/axel-adler-scholarship"
+  },
+  {
+   "scholarshipId": "283f101d-0a08-51f8-b17c-f54ce2240133",
+   "date": "2027-02-01",
+   "verdict": "đúng, trùng hạn học bổng",
+   "note": "Một đơn chung. Trang chặn tải tự động (HTTP 406), chỉ đối chiếu với bản đã lưu.",
+   "source": "https://www.smaccs.eu/admissions/deadlines/"
+  },
+  {
+   "scholarshipId": "79cb2ba9-1519-590a-ab23-e93526cca8f5",
+   "date": "2027-01-06",
+   "verdict": "đúng, trùng hạn học bổng",
+   "note": "Một đơn chung. Không kết nối được trang, chỉ đối chiếu với bản đã lưu.",
+   "source": "https://www.greenanomaster.eu/application-and-selection"
+  },
+  {
+   "scholarshipId": "b114b091-a942-55a0-a942-12fd573d852f",
+   "date": "2026-12-01",
+   "verdict": "đúng ngày, thiếu điều kiện",
+   "note": "Trang ghi là hạn khuyên nên nộp (advised deadline), không phải hạn bắt buộc.",
+   "source": "https://vu.nl/en/education/more-about/incoming-master-scholarships"
+  },
+  {
+   "scholarshipId": "fd837a70-f050-5f69-8147-cadc0e37f5a5",
+   "date": "2027-03-30",
+   "verdict": "đúng ngày, thiếu điều kiện",
+   "note": "Người cần visa. Nộp sau 28/02/2027 thì không còn được xét học bổng.",
+   "source": "https://www.master-egei.eu/how-to-apply/"
+  },
+  {
+   "scholarshipId": "fd837a70-f050-5f69-8147-cadc0e37f5a5",
+   "date": "2027-05-30",
+   "verdict": "đúng ngày, thiếu điều kiện",
+   "note": "Người đã có hoặc không cần visa. Nộp sau 28/02/2027 thì không còn được xét học bổng.",
+   "source": "https://www.master-egei.eu/how-to-apply/"
+  }
+ ]
+}

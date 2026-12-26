@@ -357,6 +357,8 @@ jobs:
 
   # Dịch vụ chatbot RAG (docs/plans/ragChatbot.md). Cùng cách với job ai: luôn báo kết quả để làm check bắt buộc được,
   # tự bỏ qua khi chưa có chatbot/ hoặc PR không đổi chatbot/, contracts/chat/. Chỉ chạy chế độ mock, không tải model.
+  # Cũng chạy khi đổi luật xét điều kiện ở ScholarGo-api: chatbot/ chép luật này sang Python và khóa mã băm của 5 file
+  # (test_ac_eligibility.py), nên PR sửa luật phải thấy đỏ ngay chứ không đợi tới PR sau của chatbot/.
   chatbot:
     name: Chatbot (ruff + pytest, mock)
     runs-on: ubuntu-latest
@@ -365,7 +367,7 @@ jobs:
         with:
           fetch-depth: 0 # cần lịch sử để so với nhánh gốc
 
-      - name: chatbot/ hoặc contracts/chat/ có đổi không
+      - name: chatbot/, contracts/chat/ hoặc luật xét điều kiện có đổi không
         id: changes
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
@@ -373,9 +375,14 @@ jobs:
           if [ ! -f chatbot/pyproject.toml ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "Chưa có chatbot/pyproject.toml: bỏ qua"
-          elif git diff --quiet "$BASE" HEAD -- chatbot contracts/chat .github/workflows/ci.yml; then
+          elif git diff --quiet "$BASE" HEAD -- chatbot contracts/chat .github/workflows/ci.yml \
+            ScholarGo-api/src/services/eligibility/eligibility.service.js \
+            ScholarGo-api/src/utils/eligibility/eligibility.js \
+            ScholarGo-api/src/utils/helpers.js \
+            ScholarGo-api/src/constants/eligibility.js \
+            ScholarGo-api/src/constants/recommend.js; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Không đổi chatbot/, contracts/chat/ hay ci.yml: bỏ qua"
+            echo "Không đổi chatbot/, contracts/chat/, luật xét điều kiện hay ci.yml: bỏ qua"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
@@ -402,6 +409,21 @@ jobs:
         env:
           CHATBOT_MODE: mock # không gọi Ollama, Qdrant hay mạng ngoài
         run: uv run pytest -q --junitxml="$RUNNER_TEMP/testReports/chatbot.xml"
+
+      # PR sửa một trong 5 file luật ở trên sẽ đỏ ở test_ac_eligibility.py, mà người sửa có thể chưa từng mở chatbot/: in luôn cách xử lý
+      # (lấy lệnh từ đầu script để không có hai bản). Phải ghi failure(): điều kiện không có hàm trạng thái thì GitHub tự thêm success()
+      # và bỏ qua bước này đúng lúc cần
+      - name: Cách sinh lại file chuẩn của luật xét điều kiện
+        if: ${{ failure() && steps.pytest.outcome == 'failure' }}
+        run: |
+          {
+            echo "Nếu test đỏ là test_ac_eligibility.py: luật xét điều kiện ở ScholarGo-api/ đã đổi mà bản Python trong chatbot/ còn theo luật cũ."
+            echo
+            sed -n -e '/^\/\//!q' -e 's|^// \{0,1\}||p' chatbot/scripts/eligibilityGolden.mjs
+            echo
+            echo "Sau đó chạy lại trong chatbot/: uv run pytest -q tests/acceptance/test_ac_eligibility.py"
+            echo "Còn ca đỏ thì sửa chatbot/chatbot/mcp/eligibility.py cho khớp luật mới, đừng sửa file chuẩn bằng tay."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Chỉ đẩy báo cáo test, không đẩy chatbot/.data/ (dữ liệu chỉ mục)
       - name: Lưu báo cáo pytest Chatbot (JUnit)

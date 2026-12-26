@@ -58,7 +58,11 @@ async function seedTestUser() {
     );
 
     if (existing.length > 0) {
-      console.log(`✅  User "${TEST_EMAIL}" đã tồn tại (id: ${existing[0].id}). Bỏ qua.\n`);
+      // Tài khoản tạo trước migration 024 chưa có mốc xác minh: bù để đăng nhập được
+      await client.query('UPDATE users SET email_verified_at = now() WHERE id = $1 AND email_verified_at IS NULL', [
+        existing[0].id,
+      ]);
+      console.log(`✅  User "${TEST_EMAIL}" đã tồn tại (id: ${existing[0].id}), đã xác minh email. Bỏ qua.\n`);
       return;
     }
 
@@ -67,8 +71,9 @@ async function seedTestUser() {
 
     // 3. Tạo user
     const { rows: inserted } = await client.query(
-      `INSERT INTO users (email, password_hash, full_name)
-       VALUES ($1, $2, $3)
+      // Đã xác minh email sẵn (migration 024): tài khoản chưa xác minh bị chặn đăng nhập
+      `INSERT INTO users (email, password_hash, full_name, email_verified_at)
+       VALUES ($1, $2, $3, now())
        RETURNING id, email, full_name, created_at`,
       [TEST_EMAIL, passwordHash, TEST_FULL_NAME]
     );

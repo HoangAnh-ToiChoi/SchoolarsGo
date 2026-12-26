@@ -4,6 +4,8 @@ import { degreeWishFilter, onlyOpen } from '~/utils/scholarship/scholarshipFilte
 const PROFILE_COLUMNS = 'gpa, english_level, target_country, target_degree';
 const SCHOLARSHIP_COLUMNS =
   'title, slug, provider, country, degree, amount, currency, deadline, min_gpa, min_ielts, application_url';
+// Hỏi riêng một học bổng cần thêm mức tài trợ: module kéo học bổng ghi `coverage`, không ghi `amount`
+const ABOUT_COLUMNS = `${SCHOLARSHIP_COLUMNS}, coverage`;
 
 class ChatModel {
   async findProfile(userId) {
@@ -31,6 +33,14 @@ class ChatModel {
     const { data, error } = await ordered.limit(limit);
     if (error) throw error;
     return data || [];
+  }
+
+  /** Một học bổng theo id, chỉ khi còn mở (cùng luật trang chủ); không thì null. */
+  async findOpenById(id) {
+    const base = getSupabase().from('scholarships').select(ABOUT_COLUMNS);
+    const { data, error } = await onlyOpen(base).eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data;
   }
 
   async insertMessages(rows) {

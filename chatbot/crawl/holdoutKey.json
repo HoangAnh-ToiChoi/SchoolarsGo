@@ -1,0 +1,319 @@
+{
+ "by": "Claude đọc trang nguồn ngày 23/12/2026, trước khi chạy model trên nhóm này. Chưa có người trong nhóm kiểm lại",
+ "optional": "Giá trị trang có nêu nhưng không phải ý chính: model trả hay không đều không tính",
+ "answers": {
+  "90efef57": {
+   "title": "Guillaume Dupaix PhD",
+   "degrees": [
+    "PhD"
+   ],
+   "deadlines": [
+    "2026-12-31"
+   ],
+   "deadlineStatus": "announced",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [
+    {
+     "value": 1150,
+     "unit": "EUR"
+    },
+    {
+     "value": 1500,
+     "unit": "EUR"
+    }
+   ],
+   "cycle": "2026",
+   "applicationUrl": null,
+   "optional": {
+    "applicationUrl": [
+     "https://www.uni.lu/life-en/scholarships/guillaume-dupaix-international-phd-scholarship/"
+    ]
+   }
+  },
+  "15f5a76c": {
+   "title": "Chalmers IPOET",
+   "degrees": [
+    "Master"
+   ],
+   "deadlines": [
+    "2027-02-01"
+   ],
+   "deadlineStatus": "announced",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [
+    {
+     "value": 75,
+     "unit": "%"
+    },
+    {
+     "value": 85,
+     "unit": "%"
+    }
+   ],
+   "cycle": null,
+   "applicationUrl": null,
+   "optional": {
+    "deadlines": [
+     "2027-01-15"
+    ],
+    "cycle": [
+     "2027"
+    ],
+    "applicationUrl": [
+     "https://www.universityadmissions.se/intl/start",
+     "http://universityadmissions.se"
+    ]
+   },
+   "note": "Trang trường ghi hạn học bổng 01/02/2027, bài gốc ghi 15/01/2027. 15/01/2027 là hạn nộp chương trình học"
+  },
+  "5400aaf9": {
+   "title": "Oxford Pershing Square",
+   "degrees": [
+    "Master"
+   ],
+   "deadlines": [
+    "2027-01-07"
+   ],
+   "deadlineStatus": "announced",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [
+    {
+     "value": 20780,
+     "unit": "GBP"
+    }
+   ],
+   "cycle": "2027",
+   "applicationUrl": "https://apply.sbs.ox.ac.uk/apply/",
+   "optional": {
+    "applicationUrl": [
+     "https://www.sbs.ox.ac.uk/programmes/mbas/oxford-11-mba"
+    ]
+   }
+  },
+  "c8047654": {
+   "title": "TechGirls",
+   "degrees": [
+    "NonDegree"
+   ],
+   "deadlines": [],
+   "deadlineStatus": "announced",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [],
+   "cycle": "2026",
+   "applicationUrl": null,
+   "optional": {
+    "deadlines": [
+     "2026-01-20"
+    ],
+    "applicationUrl": [
+     "https://techgirlsglobal.org/apply/eligibility-and-application-2/"
+    ]
+   },
+   "note": "Trang chính thức ghi đã đóng nhận đơn 2026. Hạn 20/1 không ghi năm"
+  },
+  "b4059368": {
+   "title": "Wellcome Early-Career",
+   "degrees": [
+    "Postdoc"
+   ],
+   "deadlines": [],
+   "deadlineStatus": null,
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [
+    {
+     "value": 400000,
+     "unit": "GBP"
+    }
+   ],
+   "cycle": null,
+   "applicationUrl": null,
+   "skip": [
+    "deadlineStatus",
+    "cycle"
+   ],
+   "optional": {
+    "amounts": [
+     {
+      "value": 1000,
+      "unit": "GBP"
+     },
+     {
+      "value": 500,
+      "unit": "GBP"
+     },
+     {
+      "value": 30000,
+      "unit": "GBP"
+     }
+    ]
+   },
+   "note": "Nhận đơn quanh năm, không có hạn"
+  },
+  "9bb1bb81": {
+   "title": "Twente UTS",
+   "degrees": [
+    "Master"
+   ],
+   "deadlines": [
+    "2027-04-01"
+   ],
+   "deadlineStatus": "announced",
+   "eligibleForVietnam": true,
+   "minIelts": [
+    {
+     "value": 6.5
+    }
+   ],
+   "minGpa": [],
+   "amounts": [
+    {
+     "value": 3000,
+     "unit": "EUR"
+    },
+    {
+     "value": 22000,
+     "unit": "EUR"
+    }
+   ],
+   "cycle": "2027/2028",
+   "applicationUrl": "https://www.utwente.nl/en/education/scholarship-finder/application-forms/preapl-uts/",
+   "optional": {
+    "minIelts": [
+     {
+      "value": 6.0
+     }
+    ],
+    "minGpa": [
+     {
+      "value": 7
+     }
+    ]
+   }
+  },
+  "ec5d517f": {
+   "title": "GKS Exchange",
+   "degrees": [
+    "Bachelor",
+    "Master",
+    "PhD"
+   ],
+   "deadlines": [],
+   "deadlineStatus": "notAnnounced",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [
+    {
+     "value": 80
+    }
+   ],
+   "amounts": [
+    {
+     "value": 630000,
+     "unit": "KRW"
+    },
+    {
+     "value": 200000,
+     "unit": "KRW"
+    },
+    {
+     "value": 20000,
+     "unit": "KRW"
+    }
+   ],
+   "cycle": "2027",
+   "applicationUrl": null,
+   "optional": {
+    "deadlineStatus": "varies",
+    "cycle": [
+     "2026-2027"
+    ]
+   },
+   "note": "Chỉ ghi tháng 12 cho kỳ xuân, tháng 6 cho kỳ thu"
+  },
+  "8263186e": {
+   "title": "MIDE HTW Berlin",
+   "degrees": [
+    "Master"
+   ],
+   "deadlines": [
+    "2027-09-30"
+   ],
+   "deadlineStatus": "announced",
+   "eligibleForVietnam": true,
+   "minIelts": [
+    {
+     "value": 7.0
+    }
+   ],
+   "minGpa": [],
+   "amounts": [],
+   "cycle": "2027",
+   "applicationUrl": "https://bewerbung.htw-berlin.de/",
+   "note": "Trang chính thức: kỳ này KHÔNG có học bổng DAAD. Hạn 31/8/2026 và 30/9/2026 trong bài gốc là của kỳ trước"
+  },
+  "bb85181d": {
+   "title": "Manchester Global Futures",
+   "degrees": [
+    "Bachelor",
+    "Master"
+   ],
+   "deadlines": [],
+   "deadlineStatus": "varies",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [],
+   "cycle": "2027",
+   "applicationUrl": null,
+   "optional": {
+    "amounts": [
+     {
+      "value": 6000000,
+      "unit": "GBP"
+     }
+    ]
+   }
+  },
+  "3d9cf9c5": {
+   "title": "Uppsala Global",
+   "degrees": [
+    "Master"
+   ],
+   "deadlines": [
+    "2027-02-01"
+   ],
+   "deadlineStatus": "announced",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [],
+   "cycle": "2027",
+   "applicationUrl": null,
+   "optional": {
+    "deadlines": [
+     "2027-01-15"
+    ],
+    "amounts": [
+     {
+      "value": 100,
+      "unit": "%"
+     }
+    ],
+    "applicationUrl": [
+     "https://www.antagning.se/intl/start"
+    ]
+   },
+   "note": "Ngày 2/2/2026 trong bài gốc là của kỳ trước"
+  }
+ }
+}

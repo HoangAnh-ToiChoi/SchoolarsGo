@@ -8,7 +8,7 @@ from fastapi import Depends, FastAPI, Request, Response
 
 from app.auth import require_key
 from app.config import Settings, load_settings
-from app.errors import register_errors
+from app.errors import ApiError, register_errors
 from app.limits import BodyLimitMiddleware, ensure_item_count
 from app.rankers import build_ranker
 from app.schemas import HealthResponse, RankRequest, RankResponse, SimilarRequest, SimilarResponse
@@ -45,6 +45,12 @@ async def log_request(request: Request, call_next: Callable[[Request], Awaitable
 def create_app(settings: Settings) -> FastAPI:
     ranker = build_ranker(settings.rank_model)
     guard = Depends(require_key(settings.rank_key))
+
+    def ensure_ready() -> None:
+        # Bên gọi thấy 5xx thì dùng cách dự phòng, giống khi dịch vụ tắt
+        if not ranker.ready:
+            raise ApiError(503, "MODEL_NOT_READY", "Model xếp hạng chưa sẵn sàng")
+
     app = FastAPI(title="ScholarsGo AI", version="1", docs_url=None, redoc_url=None, openapi_url=None)
     register_errors(app)
     # Middleware thêm sau bọc ngoài: log_request ghi được cả response 413 của body_limit
@@ -58,12 +64,14 @@ def create_app(settings: Settings) -> FastAPI:
     @app.post("/v1/rank", response_model=RankResponse, response_model_exclude_none=True, dependencies=[guard])
     def rank(body: RankRequest) -> RankResponse:
         ensure_item_count(len(body.items))
+        ensure_ready()
         logger.info("rank items=%d model=%s", len(body.items), ranker.name)
         return ranker.rank(body)
 
     @app.post("/v1/similar", response_model=SimilarResponse, dependencies=[guard])
     def similar(body: SimilarRequest) -> SimilarResponse:
         ensure_item_count(len(body.candidates))
+        ensure_ready()
         logger.info("similar candidates=%d model=%s", len(body.candidates), ranker.name)
         return ranker.similar(body)
 

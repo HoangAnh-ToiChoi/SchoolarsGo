@@ -738,6 +738,71 @@ Get scholarship recommendations based on user profile (auth required).
 
 ---
 
+## Trợ lý AI (`/api/chatAi`)
+
+Trang `/chat`. Mọi route cần đăng nhập, chỉ thấy hội thoại của chính mình (của người khác hoặc không có → 404 `CONVERSATION_NOT_FOUND`). Cần migration `027_chatAi.sql`, `028_chatAiClientMessageId.sql`.
+
+Chatbot AI chạy ở dịch vụ riêng (`chatbot/`), Express gọi qua `CHATBOT_URL` và ký bằng `CHATBOT_KEY`. Thiếu một trong hai biến, dịch vụ tắt, hoặc người dùng chưa đồng ý thì câu hỏi vẫn được trả lời ở **chế độ cơ bản** (tra cứu theo luật, không gọi model, không gửi câu hỏi ra ngoài). Hội thoại gắn với một học bổng thì chế độ cơ bản trả lời về đúng học bổng đó: hạn nộp, giá trị, mức tài trợ, yêu cầu và link trang chi tiết, mục không có dữ liệu ghi "Chưa rõ"; học bổng đã hết hạn thì nói rõ, không đưa học bổng khác thay vào.
+
+### GET /api/chatAi/status
+`data`: `{ "online": true, "queueLength": 0, "consent": { "chat": true, "shareQuestions": false, "version": "2026-12-22", "consentedAt": "..." } }`. `online` lấy từ `/health` của chatbot, cache 60 giây. `consent.chat` là `false` khi chưa đồng ý hoặc đã đồng ý bản nội dung cũ.
+
+### PUT /api/chatAi/consent
+Body `{ "chat": true | false, "shareQuestions": true | false }` → 200 trả `consent` như trên. `chat: false` là rút lại đồng ý, kéo theo `shareQuestions: false`.
+
+### GET /api/chatAi/conversations
+`data`: tối đa 50 hội thoại `{ id, title, scholarship_id, created_at, updated_at }`, mới cập nhật trước.
+
+### GET /api/chatAi/conversations/:id
+`data`: hội thoại kèm `messages`, tối đa 200 tin gần nhất, cũ trước: `{ id, client_message_id, role, content, sources, mode, incomplete, created_at }`.
+
+### DELETE /api/chatAi/conversations/:id
+Xóa hẳn hội thoại và mọi tin nhắn. Trả `{ success: true, data: null }`.
+
+### POST /api/chatAi/messages
+Body `{ "message": "1–2000 ký tự", "conversationId": "uuid | null", "scholarshipId": "uuid | null", "clientMessageId": "uuid | null" }`. Không có `conversationId` thì tạo hội thoại mới, `scholarshipId` gắn hội thoại đó với một học bổng. `clientMessageId` do FE tạo và giữ nguyên khi bấm "Thử lại" để câu hỏi không bị lưu hai lần.
+
+Trả **Server-Sent Events** (`text/event-stream`), mẫu ở `contracts/chat/sse.*.txt`:
+
+| Sự kiện | `data` |
+|---|---|
+| `mode` | `"ai"`, hoặc `{ "mode": "basic", "reason" }` với `reason`: `noConsent` (chưa đồng ý, trợ lý đang chạy), `offline` (trợ lý tắt, dù đã đồng ý hay chưa), `busy`, `dailyLimit` (60 lượt AI / 24 giờ / người) |
+| `queue` | `{ "position": 1 }` khi phải chờ |
+| `step` | `"understand"`, `"retrieve"`, `"rerank"`, `"generate"` |
+| `token` | một đoạn chữ của câu trả lời |
+| `sources` | thẻ nguồn `{ n, title, url, updatedAt, kind, scholarshipId, officialUrl?, deadlineState?, deadlines?, checkedAt? }`, tối đa 10; `scholarshipId` là UUID hoặc `null`. Chế độ cơ bản chỉ có sự kiện này khi hội thoại gắn với một học bổng (đúng một thẻ) |
+| `metrics` | số đo của lượt, mẫu `contracts/chat/turnMetricsPage.json`, không lưu DB |
+| `error` | `{ code, message }` khi hỏng giữa chừng, phần đã trả lời vẫn được giữ |
+| `done` | luôn là sự kiện cuối: `{ conversationId, intent, messageId }` |
+
+Lỗi trước khi mở luồng trả JSON như mọi route:
+
+| Status | `error` | Khi |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Tin rỗng, quá 2000 ký tự, id không phải UUID |
+| 404 | `CONVERSATION_NOT_FOUND`, `SCHOLARSHIP_NOT_FOUND` | Không có, hoặc hội thoại của người khác |
+| 429 | `CHAT_TURN_IN_PROGRESS` | Câu hỏi trước của người này chưa trả lời xong |
+| 429 | `TOO_MANY_REQUESTS` | Quá 10 tin / phút / người |
+
+---
+
+## Route nội bộ cho chatbot (`/api/internal`)
+
+Chỉ dịch vụ `chatbot/` gọi. Header `x-internal-key` phải khớp `INTERNAL_KEY` (từ 32 ký tự, khác `CHATBOT_KEY`); sai, thiếu hoặc chưa đặt biến → 401 `INTERNAL_KEY_INVALID`.
+
+### GET /api/internal/scholarships/changes
+Học bổng đổi sau một mốc, gồm cả học bổng đã tắt (`is_active: false`) để chatbot gỡ khỏi chỉ mục; học bổng bị xóa hẳn thì không báo. Chỉ có cột công khai, không có dữ liệu người dùng.
+
+| Query | Quy ước |
+|---|---|
+| `since` | Thời điểm ISO 8601 có múi giờ; bỏ trống = lấy từ đầu |
+| `afterId` | UUID, chỉ đi kèm `since` |
+| `limit` | 1–1000, mặc định 500 |
+
+`data`: `{ "items": [...], "next": { "since", "afterId" } }`; `next` là `null` khi đã hết, ngược lại truyền nguyên cho trang sau. Mỗi item cùng dạng một dòng của `ScholarGo-api/scripts/exportScholarships.js`.
+
+---
+
 ## HTTP Status Codes
 
 | Code | Mô tả |
@@ -761,6 +826,7 @@ Get scholarship recommendations based on user profile (auth required).
 |----------|-------|
 | POST /api/auth/login | 50 req / 15 phút / IP (production), cộng khóa tăng dần theo email, xem "Login lockout per email" |
 | POST /api/auth/register | 10 req / giờ / IP (production) |
+| POST /api/chatAi/messages | 10 req / phút / người dùng; thêm trần 60 lượt AI / 24 giờ, hết thì trả lời ở chế độ cơ bản |
 | All other endpoints | 100 req / phút / user |
 
 ---
@@ -811,6 +877,12 @@ Get scholarship recommendations based on user profile (auth required).
 | POST | /api/recommend | Chưa implement | — |
 | GET | /api/forYou | ✅ Implemented (22/12/2026) | 10 học bổng hợp nhất theo CV + click, cùng bộ lọc danh sách |
 | POST | /api/interactions/views | ✅ Implemented (22/12/2026) | Ghi lượt mở trang chi tiết |
+| GET | /api/chatAi/status | ✅ Implemented (12/2026) | Chatbot có đang chạy không + đồng ý của người dùng |
+| PUT | /api/chatAi/consent | ✅ Implemented (12/2026) | Đồng ý hoặc rút lại đồng ý dùng trợ lý AI |
+| GET | /api/chatAi/conversations, /api/chatAi/conversations/:id | ✅ Implemented (12/2026) | 404 nếu không phải của người dùng |
+| DELETE | /api/chatAi/conversations/:id | ✅ Implemented (12/2026) | Xóa hẳn cả tin nhắn |
+| POST | /api/chatAi/messages | ✅ Implemented (12/2026) | Trả lời dạng SSE; chatbot tắt thì chế độ cơ bản |
+| GET | /api/internal/scholarships/changes | ✅ Implemented (12/2026) | Chỉ `chatbot/` gọi, khóa `x-internal-key` |
 
 ---
 

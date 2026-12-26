@@ -1,0 +1,518 @@
+{
+ "answerRows": [
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p14",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p15",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p16",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p17",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p18",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p19",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p20",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p21",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p22",
+   "intentOk": null,
+   "kind": "listQuery",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p25",
+   "intentOk": null,
+   "kind": "compare",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p26",
+   "intentOk": null,
+   "kind": "followUp",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p27",
+   "intentOk": null,
+   "kind": "followUp",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p28",
+   "intentOk": null,
+   "kind": "followUp",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p29",
+   "intentOk": null,
+   "kind": "followUp",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p30",
+   "intentOk": null,
+   "kind": "handbook",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p31",
+   "intentOk": null,
+   "kind": "handbook",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p32",
+   "intentOk": null,
+   "kind": "handbook",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p33",
+   "intentOk": null,
+   "kind": "handbook",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p36",
+   "intentOk": null,
+   "kind": "noAnswer",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p39",
+   "intentOk": null,
+   "kind": "noAnswer",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "p40",
+   "intentOk": null,
+   "kind": "noAnswer",
+   "refused": null
+  }
+ ],
+ "answers": {
+  "all": {
+   "claimsMissing": 0,
+   "correctness": null,
+   "correctnessN": 0,
+   "errors": 0,
+   "factsN": 0,
+   "factsOk": null,
+   "faithfulness": null,
+   "faithfulnessN": 0,
+   "intentAccuracy": null,
+   "n": 21,
+   "notJudged": 21
+  },
+  "byKind": {
+   "compare": {
+    "claimsMissing": 0,
+    "correctness": null,
+    "correctnessN": 0,
+    "errors": 0,
+    "factsN": 0,
+    "factsOk": null,
+    "faithfulness": null,
+    "faithfulnessN": 0,
+    "intentAccuracy": null,
+    "n": 1,
+    "notJudged": 1
+   },
+   "followUp": {
+    "claimsMissing": 0,
+    "correctness": null,
+    "correctnessN": 0,
+    "errors": 0,
+    "factsN": 0,
+    "factsOk": null,
+    "faithfulness": null,
+    "faithfulnessN": 0,
+    "intentAccuracy": null,
+    "n": 4,
+    "notJudged": 4
+   },
+   "handbook": {
+    "claimsMissing": 0,
+    "correctness": null,
+    "correctnessN": 0,
+    "errors": 0,
+    "factsN": 0,
+    "factsOk": null,
+    "faithfulness": null,
+    "faithfulnessN": 0,
+    "intentAccuracy": null,
+    "n": 4,
+    "notJudged": 4
+   },
+   "listQuery": {
+    "claimsMissing": 0,
+    "correctness": null,
+    "correctnessN": 0,
+    "errors": 0,
+    "factsN": 0,
+    "factsOk": null,
+    "faithfulness": null,
+    "faithfulnessN": 0,
+    "intentAccuracy": null,
+    "n": 9,
+    "notJudged": 9
+   },
+   "noAnswer": {
+    "claimsMissing": 0,
+    "correctness": null,
+    "correctnessN": 0,
+    "errors": 0,
+    "factsN": 0,
+    "factsOk": null,
+    "faithfulness": null,
+    "faithfulnessN": 0,
+    "intentAccuracy": null,
+    "n": 3,
+    "notJudged": 3
+   }
+  },
+  "handledAll": {
+   "handled": 0,
+   "n": 0,
+   "notMeasured": 0
+  },
+  "refusal": {},
+  "refusalAll": {
+   "n": 0,
+   "notMeasured": 0,
+   "refused": 0
+  },
+  "wrongRefusal": {
+   "n": 0,
+   "notMeasured": 21,
+   "raw": 0,
+   "refused": 0
+  }
+ },
+ "cost": {
+  "perAnswerUsd": 0.0012805990476190477,
+  "priceDate": "2026-12-22",
+  "stages": {
+   "generate": {
+    "model": "openai/gpt-oss-20b",
+    "n": 21,
+    "noTokens": 6,
+    "tokensIn": 70072,
+    "tokensOut": 19432,
+    "usd": 0.018907760000000003
+   },
+   "understand": {
+    "model": "openai/gpt-oss-20b",
+    "n": 21,
+    "noTokens": 0,
+    "tokensIn": 25162,
+    "tokensOut": 10298,
+    "usd": 0.00798482
+   }
+  },
+  "totalUsd": 0.026892580000000003
+ },
+ "latency": {
+  "errors": 0,
+  "excludedRateLimited": 0,
+  "parts": {
+   "firstToken": {
+    "n": 21,
+    "p50": 1731.8000000000002,
+    "p95": 2719.5
+   },
+   "firstToken:rag": {
+    "n": 17,
+    "p50": 1736.6999999999998,
+    "p95": 3757.3999999999996
+   },
+   "firstToken:sql": {
+    "n": 4,
+    "p50": 1037.9,
+    "p95": 1819.8000000000002
+   },
+   "total": {
+    "n": 21,
+    "p50": 1731.8000000000002,
+    "p95": 2719.8
+   },
+   "total:rag": {
+    "n": 17,
+    "p50": 1761.1,
+    "p95": 4019.7
+   },
+   "total:sql": {
+    "n": 4,
+    "p50": 1038.0,
+    "p95": 1819.9
+   }
+  }
+ },
+ "progress": {
+  "generate": [
+   21,
+   21
+  ],
+  "judge": [
+   0,
+   21
+  ],
+  "rerank": [
+   0,
+   21
+  ],
+  "retrieve": [
+   21,
+   21
+  ],
+  "understand": [
+   21,
+   21
+  ]
+ },
+ "quotaDamaged": [],
+ "retrieval": {
+  "none": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "n": 6,
+    "recall5": 1.0
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 4,
+     "recall5": 1.0
+    },
+    "noAnswer": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    }
+   }
+  }
+ },
+ "retrievalRag": {
+  "none": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "n": 6,
+    "recall5": 1.0
+   },
+   "byKind": {
+    "compare": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    },
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 4,
+     "recall5": 1.0
+    },
+    "noAnswer": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 1,
+     "recall5": 1.0
+    }
+   }
+  }
+ }
+}

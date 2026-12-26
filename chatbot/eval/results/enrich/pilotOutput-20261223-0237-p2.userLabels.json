@@ -1,0 +1,46 @@
+{
+ "run": "pilotOutput-20261223-0237-p2",
+ "reviewedAt": "2026-12-23",
+ "labels": {
+  "deadlines": {
+   "correct": 4,
+   "wrong": 0,
+   "unsure": 0,
+   "blankAccepted": 5,
+   "blankRejected": 0,
+   "blankUnsure": 0
+  },
+  "eligibleForVietnam": {
+   "correct": 5,
+   "wrong": 0,
+   "unsure": 0,
+   "blankAccepted": 3,
+   "blankRejected": 0,
+   "blankUnsure": 0
+  },
+  "cycle": {
+   "correct": 5,
+   "wrong": 0,
+   "unsure": 0,
+   "blankAccepted": 2,
+   "blankRejected": 0,
+   "blankUnsure": 1
+  },
+  "applicationUrl": {
+   "correct": 5,
+   "wrong": 0,
+   "unsure": 0,
+   "blankAccepted": 3,
+   "blankRejected": 0,
+   "blankUnsure": 0
+  },
+  "open": {
+   "correct": 8,
+   "wrong": 0,
+   "unsure": 0,
+   "blankAccepted": 0,
+   "blankRejected": 0,
+   "blankUnsure": 0
+  }
+ }
+}

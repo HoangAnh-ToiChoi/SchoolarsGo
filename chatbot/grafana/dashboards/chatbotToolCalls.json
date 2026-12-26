@@ -1,0 +1,2092 @@
+{
+  "uid": "chatbotToolCalls",
+  "title": "3. Số lần gọi tool và kết quả lượt",
+  "description": "Số lần gọi tool và kết quả lượt: lượt đo có kiểm soát (eval_*) và lượt chat thật (turn_metrics).",
+  "tags": [
+    "chatbot",
+    "minhChung"
+  ],
+  "timezone": "Asia/Ho_Chi_Minh",
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "run",
+        "label": "Lượt đo",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "chatbotPostgres"
+        },
+        "query": "SELECT CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END || ' · ' || run AS __text, run AS __value FROM eval_runs WHERE true ORDER BY run",
+        "definition": "SELECT CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END || ' · ' || run AS __text, run AS __value FROM eval_runs WHERE true ORDER BY run",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "selected": true,
+          "text": "Chatbot RAG · testV2Final",
+          "value": "testV2Final"
+        }
+      },
+      {
+        "name": "variant",
+        "label": "Variant",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "chatbotPostgres"
+        },
+        "query": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%' ORDER BY 1",
+        "definition": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%' ORDER BY 1",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "SELECT DISTINCT variant FROM turn_metrics WHERE variant NOT LIKE 'invalid:%'",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Lượt đo có kiểm soát: $run",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 1
+    },
+    {
+      "type": "table",
+      "title": "Lượt đo đang xem",
+      "description": "Nguồn gốc của lượt đo, chép từ config.json và summary.json của lượt (eval/results/<lượt>/). Commit là bản code lúc mở lượt đo; số câu và ngày bảng giá lấy từ summary.json; lượt cũ chưa ghi bản dữ liệu thì hiện v1. Chat theo luật không gọi model, không dùng đoạn tài liệu hay khâu xếp hạng lại. Số của lượt đo là số của bản code và bản dữ liệu ghi ở đây, không phải của bản đang chạy.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 24,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT run AS \"Lượt đo\", CASE system WHEN 'rule' THEN 'Chat theo luật' ELSE 'Chatbot RAG' END AS \"Hệ thống\", split AS \"Bộ câu\", questions AS \"Số câu\",\n       commit_hash AS \"Commit\", coalesce(data_version, 'v1') AS \"Bản dữ liệu\",\n       CASE WHEN system <> 'rule' THEN corpus_chunks END AS \"Số đoạn tài liệu\",\n       CASE system WHEN 'rule' THEN 'không gọi model' ELSE model END AS \"Model trả lời\",\n       CASE system WHEN 'rule' THEN 'không dùng' ELSE rerank END AS \"Xếp hạng lại\",\n       judge_model AS \"Model chấm\", to_char(price_date, 'DD/MM/YYYY') AS \"Bảng giá ngày\"\nFROM eval_runs WHERE run IN ('$run') ORDER BY system, run"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model trả lời"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 175
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model chấm"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Số câu",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Mọi câu đã chạy bước hiểu câu hỏi.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN true THEN count(*) END FROM eval_turns WHERE run = '$run'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Câu gọi tra bảng (SQL)",
+      "description": "Số câu có gọi SQL. Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG). Lượt đo không ghi số lần gọi: một câu được tính là có gọi tool nào khi câu đó có thời gian của tool ấy (sql_ms, rag_ms trong eval_turns, lấy từ retrieve.jsonl). Ghi \"Chưa có số\" khi thư mục kết quả thiếu retrieve.jsonl, và ở lượt đo của bản chat theo luật vì bản đó không đi qua hai tool này.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 5,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)) THEN count(sql_ms) END FROM eval_turns WHERE run = '$run'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Câu gọi tìm tài liệu (RAG)",
+      "description": "Số câu có gọi RAG. Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG). Lượt đo không ghi số lần gọi: một câu được tính là có gọi tool nào khi câu đó có thời gian của tool ấy (sql_ms, rag_ms trong eval_turns, lấy từ retrieve.jsonl). Ghi \"Chưa có số\" khi thư mục kết quả thiếu retrieve.jsonl, và ở lượt đo của bản chat theo luật vì bản đó không đi qua hai tool này.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)) THEN count(rag_ms) END FROM eval_turns WHERE run = '$run'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Tổng số lần gọi tool",
+      "description": "Số câu gọi SQL cộng số câu gọi RAG. Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG). Lượt đo không ghi số lần gọi: một câu được tính là có gọi tool nào khi câu đó có thời gian của tool ấy (sql_ms, rag_ms trong eval_turns, lấy từ retrieve.jsonl). Ghi \"Chưa có số\" khi thư mục kết quả thiếu retrieve.jsonl, và ở lượt đo của bản chat theo luật vì bản đó không đi qua hai tool này.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 5,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)) THEN count(sql_ms) + count(rag_ms) END FROM eval_turns WHERE run = '$run'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Câu trả lời không qua model viết",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu mẫu: câu soạn sẵn (generate.jsonl, cột canned), ở chatbot RAG là câu chào và câu ngoài phạm vi, ở bản chat theo luật là câu hướng dẫn cố định. Code dựng: câu trả lời danh sách do code dựng từ kết quả tra bảng (chatbot/llm/answer.py), ở chat theo luật là mọi câu còn lại; lệnh nạp nhận ra bằng hai dấu hiệu cùng lúc, bước viết không ghi token nào và xong dưới 50 ms. Lượt đo chưa chạy bước viết thì ghi \"Chưa có số\".",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE canned) END AS \"Câu mẫu\",\n       CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE code_written) END AS \"Code dựng\"\nFROM eval_turns WHERE run = '$run'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 32
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Hiểu câu hỏi bằng dự phòng",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu mà bước hiểu câu hỏi bằng model hỏng nên phải phân loại bằng từ khóa (understand.jsonl, cột fallback). Chat theo luật không có bước này nên ghi \"Chưa có số\".",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 8,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN (SELECT system FROM eval_runs WHERE run = '$run') <> 'rule' THEN count(*) FILTER (WHERE understand_fallback) END FROM eval_turns WHERE run = '$run'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Câu lỗi",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu mà bước viết câu trả lời báo lỗi (generate.jsonl, cột error). Lượt đo chưa chạy bước viết thì ghi \"Chưa có số\".",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(canned) > 0 THEN count(error) END FROM eval_turns WHERE run = '$run'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "Câu dính 429",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Câu có ít nhất một lần Groq trả 429 trong lần chạy được ghi lại, ở bước hiểu câu hỏi hoặc bước viết. Lần chạy bị dừng vì hết hạn mức rồi chạy lại thì không được ghi, nên 0 nghĩa là không có 429 trong các lần chạy đã ghi. Chat theo luật không gọi model nên ghi \"Chưa có số\".",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 8,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN (SELECT system FROM eval_runs WHERE run = '$run') <> 'rule' THEN count(*) FILTER (WHERE rate_limited > 0) END FROM eval_turns WHERE run = '$run'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 10
+    },
+    {
+      "type": "barchart",
+      "title": "Số tool mỗi câu",
+      "description": "Mỗi cột là số câu của lượt đo đã gọi đúng tổ hợp tool đó. Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG). Lượt đo không ghi số lần gọi: một câu được tính là có gọi tool nào khi câu đó có thời gian của tool ấy (sql_ms, rag_ms trong eval_turns, lấy từ retrieve.jsonl). Ghi \"Chưa có số\" khi thư mục kết quả thiếu retrieve.jsonl, và ở lượt đo của bản chat theo luật vì bản đó không đi qua hai tool này. Ở bản v2, câu nào cần tra cứu cũng tra bảng; câu có ý định rag hoặc hybrid, và câu sql tra bảng không ra học bổng nào, thì tìm thêm tài liệu.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN sql_ms IS NOT NULL AND rag_ms IS NOT NULL\n              THEN 'Tra bảng + tìm tài liệu (2 tool)'\n         WHEN sql_ms IS NOT NULL THEN 'Chỉ tra bảng SQL (1 tool)'\n         WHEN rag_ms IS NOT NULL THEN 'Chỉ tìm tài liệu RAG (1 tool)'\n         ELSE 'Không gọi tool (0)' END AS \"Tool đã gọi\",\n       count(*) AS \"Số câu\"\nFROM eval_turns WHERE run = '$run' AND EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL))\nGROUP BY 1 ORDER BY min((sql_ms IS NOT NULL)::int + (rag_ms IS NOT NULL)::int), 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          },
+          "decimals": 0,
+          "noValue": "Chưa có số"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "Tool đã gọi",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "barchart",
+      "title": "Ý định sau bước hiểu câu hỏi",
+      "description": "Bước hiểu câu hỏi xếp mỗi câu vào một ý định, từ đó đồ thị chọn tool. Đếm từ từng câu của lượt đo (bảng eval_turns). Cột intent chép từ understand.jsonl. Bản chat theo luật không phân loại ý định: ở lượt đo của bản đó, outOfScope chỉ nghĩa là trả câu hướng dẫn cố định, mọi câu còn lại ghi sql.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE intent WHEN 'sql' THEN 'sql: tra bảng' WHEN 'rag' THEN 'rag: tìm tài liệu'\n  WHEN 'hybrid' THEN 'hybrid: cả hai' WHEN 'outOfScope' THEN 'outOfScope: ngoài phạm vi'\n  WHEN 'greeting' THEN 'greeting: chào hỏi' ELSE coalesce(intent, '(trống)') END AS \"Ý định\", count(*) AS \"Số câu\"\nFROM eval_turns WHERE run = '$run' GROUP BY intent ORDER BY 2 DESC, 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          },
+          "decimals": 0,
+          "noValue": "Chưa có số"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "Ý định",
+        "orientation": "horizontal",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "Xử lý đúng câu không có đáp án",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores): số câu và tỷ lệ. Câu không có đáp án được tính là xử lý đúng khi câu trả lời có lời từ chối, hoặc câu thuộc loại noAnswer (hay loại stale của bộ câu cũ) và được giám khảo AI chấm đúng hoàn toàn, tức nói đúng tình trạng. Câu không có đáp án thuộc loại khác mà trả lời đúng nhưng không từ chối thì không được tính. Lượt đo cũ chưa có thước đo này thì ghi \"Chưa có số\".",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT round(value * n)::int || '/' || n AS \"Số câu\", value AS \"Tỷ lệ\"\nFROM eval_scores WHERE run = '$run' AND metric = 'handled' AND scope = 'all' AND value IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tỷ lệ"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 14
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "Có lời từ chối ở câu không có đáp án",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores): số câu và tỷ lệ. Chỉ đếm câu có lời từ chối: giám khảo AI ghi refused khi câu trả lời nói rõ không có dữ liệu, học bổng không còn mở hoặc câu hỏi ngoài phạm vi; câu mẫu thì tính theo ý định outOfScope. Hẹp hơn \"xử lý đúng\" ở ô bên trái.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 19,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT round(value * n)::int || '/' || n AS \"Số câu\", value AS \"Tỷ lệ\"\nFROM eval_scores WHERE run = '$run' AND metric = 'refused' AND scope = 'all' AND value IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tỷ lệ"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 14
+        }
+      },
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "Từ chối nhầm câu có đáp án",
+      "description": "Số chính thức của lượt đo, chép từ summary.json (bảng eval_scores): số câu và tỷ lệ. Câu có đáp án mà câu trả lời có lời từ chối và không được chấm đúng hoàn toàn. Càng thấp càng tốt.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 19,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT round(value * n)::int || '/' || n AS \"Số câu\", value AS \"Tỷ lệ\"\nFROM eval_scores WHERE run = '$run' AND metric = 'wrongRefusal' AND scope = 'all' AND value IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tỷ lệ"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 14
+        }
+      },
+      "id": 15
+    },
+    {
+      "type": "table",
+      "title": "Nhánh xử lý theo loại câu",
+      "description": "Đếm từ từng câu của lượt đo (bảng eval_turns). Chia theo loại câu của bộ câu hỏi. Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG). Lượt đo không ghi số lần gọi: một câu được tính là có gọi tool nào khi câu đó có thời gian của tool ấy (sql_ms, rag_ms trong eval_turns, lấy từ retrieve.jsonl). Ghi \"Chưa có số\" khi thư mục kết quả thiếu retrieve.jsonl, và ở lượt đo của bản chat theo luật vì bản đó không đi qua hai tool này. Cột Code dựng đếm câu trả lời do code dựng, không gọi model viết (xem ô Câu trả lời không qua model viết). Cột Từ chối đếm câu có lời từ chối (cờ refused do giám khảo AI ghi; câu mẫu tính theo ý định outOfScope). Trong bảng, ô chưa có số ghi dấu gạch.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 13,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE kind WHEN 'oneFact' THEN 'Hỏi một dữ kiện'\n  WHEN 'stillOpen' THEN 'Còn kịp nộp hay không' WHEN 'listQuery' THEN 'Danh sách và lọc'\n  WHEN 'compare' THEN 'So sánh hai học bổng' WHEN 'followUp' THEN 'Câu hỏi nối tiếp'\n  WHEN 'handbook' THEN 'Cẩm nang' WHEN 'noAnswer' THEN 'Không có đáp án hoặc ngoài phạm vi'\n  WHEN 'all' THEN 'Cả bộ câu' ELSE coalesce(kind, 'chưa phân loại') END AS \"Loại câu\", count(*) AS \"Số câu\",\n       CASE WHEN EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)) THEN count(sql_ms) END AS \"Gọi SQL\",\n       CASE WHEN EXISTS (SELECT 1 FROM eval_turns WHERE run = '$run' AND (sql_ms IS NOT NULL OR rag_ms IS NOT NULL)) THEN count(rag_ms) END AS \"Gọi RAG\",\n       CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE canned) END AS \"Câu mẫu\",\n       CASE WHEN count(canned) > 0 THEN count(*) FILTER (WHERE code_written) END AS \"Code dựng\",\n       CASE WHEN count(refused) > 0 THEN count(*) FILTER (WHERE refused) END AS \"Từ chối\"\nFROM eval_turns WHERE run = '$run'\nGROUP BY kind ORDER BY array_position(ARRAY['all', 'oneFact', 'stillOpen', 'listQuery', 'compare', 'followUp', 'handbook', 'noAnswer'], kind) NULLS LAST, kind"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Loại câu"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 265
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 16
+    },
+    {
+      "type": "table",
+      "title": "Câu trả lời có lời từ chối hay không, theo từng câu",
+      "description": "Tính từ từng câu của lượt đo (eval_turns: expect_refusal, refused, correctness, kind) theo luật hiện hành của chatbot/evaluation/score.py. Cộng các dòng \"xử lý đúng\" ra tử số của ô Xử lý đúng câu không có đáp án; dòng \"từ chối nhầm\" ra tử số của ô Từ chối nhầm. Lượt đo cũ có summary.json tính theo luật trước (mọi lời từ chối ở câu có đáp án đều là nhầm) nên ô số chính thức của lượt đó có thể lớn hơn bảng này.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 13,
+        "y": 23,
+        "w": 11,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN expect_refusal THEN 'Không có đáp án' ELSE 'Có đáp án' END AS \"Nhóm câu\",\n       CASE WHEN refused IS NULL THEN 'Giám khảo chưa chấm'\n            WHEN expect_refusal AND refused THEN 'Có lời từ chối'\n            WHEN expect_refusal AND (refused OR (kind IN ('stale', 'noAnswer') AND correctness = 1)) THEN 'Không từ chối, nói đúng tình trạng'\n            WHEN expect_refusal THEN 'Không từ chối, chưa xử lý đúng'\n            WHEN refused AND correctness = 1 THEN 'Có lời từ chối, vẫn được chấm đúng hoàn toàn'\n            WHEN refused THEN 'Có lời từ chối, không được chấm đúng hoàn toàn'\n            ELSE 'Trả lời, không có lời từ chối' END AS \"Câu trả lời\",\n       count(*) AS \"Số câu\",\n       CASE WHEN refused IS NULL THEN 'không đo được'\n            WHEN expect_refusal AND (refused OR (kind IN ('stale', 'noAnswer') AND correctness = 1)) THEN 'xử lý đúng'\n            WHEN expect_refusal THEN 'chưa xử lý đúng'\n            WHEN refused AND correctness IS DISTINCT FROM 1 THEN 'từ chối nhầm'\n            ELSE '—' END AS \"Số chính thức tính là\"\nFROM eval_turns WHERE run = '$run' AND expect_refusal IS NOT NULL\nGROUP BY expect_refusal, 2, 4 ORDER BY expect_refusal DESC, 3 DESC, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có số",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nhóm câu"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 133
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Số câu"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Số chính thức tính là"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "—"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 17
+    },
+    {
+      "type": "row",
+      "title": "Lượt chat thật trên laptop (bảng turn_metrics)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 18
+    },
+    {
+      "type": "text",
+      "title": "Cách đọc phần lượt chat thật",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 5
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Lượt chat thật do chatbot trên laptop ghi vào bảng turn_metrics, lọc theo khoảng thời gian và variant ở góc trên. **Đây không phải số của riêng bản v2 đang demo:** bảng trộn nhiều bản code. Bảng không ghi mã commit, nên cột *Bản code* suy ra từ cột wrong_days: code v2 luôn ghi cột này (migration 010), dòng cũ hơn để trống. Số v2 đủ mẫu nằm ở phần lượt đo. Dòng có variant bắt đầu bằng `invalid:` (lượt đo hỏng vì máy thiếu RAM, README mục 38) không hiện ở đây.\n\nGiờ là giờ của Postgres trong Docker lúc ghi. Đồng hồ đó từng chậm khoảng 13 giờ (đo 19:40 ngày 24/12/2026) và đã khớp khi kiểm lại lúc 02:49 ngày 25/12/2026, nên giờ của các dòng cũ có thể lệch. Không cộng bù."
+      },
+      "id": 19
+    },
+    {
+      "type": "text",
+      "title": "Tỷ lệ rơi về chế độ cơ bản: chưa có nguồn số",
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 8
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Dashboard này chưa tính được tỷ lệ lượt rơi về chế độ cơ bản.** Trả lời bằng chế độ cơ bản là quyết định của Express (`ScholarGo-api/src/services/chat/chatAiTurn.service.js`), không phải của chatbot trên laptop. Dấu vết duy nhất được lưu là cột `mode` (`ai` hoặc `basic`) của bảng `chat_ai_messages` trên Supabase. Lý do rơi (`noConsent`, `offline`, `busy`, `dailyLimit`) chỉ gửi cho giao diện trong sự kiện `mode`, không lưu vào bảng nào. Chatbot trên laptop không có cấu hình hay khóa Supabase, và Grafana chỉ đọc Postgres local bằng role `grafana_reader`.\n\n**Laptop không thể thấy** các lượt sau: người dùng chưa bật trợ lý AI hoặc đã hết 60 lượt AI trong 24 giờ, hoặc trợ lý AI bị tắt trong cấu hình Express (Express không gọi laptop); laptop tắt hoặc mất kết nối; laptop từ chối yêu cầu trước khi vào lượt vì hàng đợi đầy, đã chạm trần số lượt trong 24 giờ, sai chữ ký hoặc sai dữ liệu gửi lên (chưa có dòng `turn_metrics` nào được ghi).\n\n**Phần laptop đếm được** là các ô bên dưới: lượt không hoàn tất và lượt không phát ra chữ nào. Lượt đi qua Express mà laptop không ra chữ nào (hỏng, hoặc chưa ra chữ khi hết hạn chờ của Express) thì Express trả lời bằng chế độ cơ bản, nhưng đó chỉ là một phần của số lượt rơi về chế độ cơ bản.\n\n**Còn thiếu để có số:** một bản xuất số đếm theo ngày và theo `mode` của các tin `role = 'assistant'` trong `chat_ai_messages`, do người có quyền đọc Supabase chạy, nạp vào một bảng Postgres local mà `grafana_reader` đọc được. Bản xuất đó chỉ đếm được tin còn lại: xóa hội thoại là xóa cứng tin nhắn, và lượt lưu hỏng không để lại dòng nào. Muốn tách theo lý do thì phải lưu thêm lý do: hiện chưa có cột nào giữ."
+      },
+      "id": 20
+    },
+    {
+      "type": "stat",
+      "title": "Số lượt",
+      "description": "Số lượt chat thật đang lọc (mỗi lượt một dòng turn_metrics).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "Lượt có gọi tool",
+      "description": "Số lượt có cột tool_calls lớn hơn 0. Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 46,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) > 0 THEN count(*) FILTER (WHERE tool_calls > 0) END FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 22
+    },
+    {
+      "type": "stat",
+      "title": "Tổng số lần gọi tool",
+      "description": "Tổng cột tool_calls của các lượt đang lọc: mỗi lần node sql hoặc rag chạy cộng 1 (chatbot/telemetry/metrics.py). Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 46,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) > 0 THEN sum(tool_calls) END FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 23
+    },
+    {
+      "type": "stat",
+      "title": "Lượt không hoàn tất",
+      "description": "Lượt có mã lỗi (error_code giữ tên lớp lỗi, ví dụ LlmLimited khi hết hạn mức LLM), hoặc lượt dừng trước sự kiện done nên không có ý định: bị ngắt, hoặc lượt lỗi ghi trước khi có cột error_code (migration 004). Chia theo mã ở bảng Lượt không hoàn tất theo mã lỗi. Chỉ là phần nhìn thấy từ laptop (bảng turn_metrics, các lượt đang lọc), không phải tỷ lệ rơi về chế độ cơ bản.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 46,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) > 0 THEN count(*) FILTER (WHERE (error_code IS NOT NULL OR intent IS NULL)) END FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "Lượt dính 429",
+      "description": "Lượt có ít nhất một lần LLM trả 429 (cột rate_limited). Cột rate_limited có từ migration 004: dòng ghi trước đó mang giá trị mặc định 0, tức là chưa ghi, không phải đã đo và không dính. Chỉ là phần nhìn thấy từ laptop (bảng turn_metrics, các lượt đang lọc), không phải tỷ lệ rơi về chế độ cơ bản.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 46,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) > 0 THEN count(*) FILTER (WHERE rate_limited > 0) END FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "Lượt không ra chữ nào",
+      "description": "Lượt mà latency_ms không có firstToken: laptop không phát sự kiện token nào. Lượt như vậy đi qua Express thì được trả lời bằng chế độ cơ bản (chatAiTurn.service.js). Lượt chỉ phát khoảng trắng vẫn có firstToken dù Express cũng coi là chưa có chữ, nên ô này có thể đếm thiếu. Chỉ là phần nhìn thấy từ laptop (bảng turn_metrics, các lượt đang lọc), không phải tỷ lệ rơi về chế độ cơ bản.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 46,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) > 0 THEN count(*) FILTER (WHERE NOT latency_ms ? 'firstToken') END FROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Chưa có số",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": false
+      },
+      "id": 26
+    },
+    {
+      "type": "barchart",
+      "title": "Số tool mỗi lượt",
+      "description": "Mỗi cột là số lượt chat thật có đúng chừng đó lần gọi tool (cột tool_calls). Tool là hai công cụ đồ thị gọi sau bước hiểu câu hỏi: tra bảng học bổng (SQL) và tìm tài liệu (RAG). Lượt 0 tool là lượt không tra cứu: câu ngoài phạm vi, câu chào, hoặc lượt dừng trước bước tra cứu.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 7,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT tool_calls || ' tool' AS \"Số tool trong lượt\", count(*) AS \"Số lượt\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant) GROUP BY tool_calls ORDER BY tool_calls"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          },
+          "decimals": 0,
+          "noValue": "Chưa có số"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "Số tool trong lượt",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 27
+    },
+    {
+      "type": "barchart",
+      "title": "Ý định của lượt chat thật",
+      "description": "Cột intent của các lượt đang lọc. Chatbot chỉ ghi ý định ở sự kiện done cuối lượt, nên (trống) là lượt không hoàn tất.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 7,
+        "y": 50,
+        "w": 7,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE intent WHEN 'sql' THEN 'sql: tra bảng' WHEN 'rag' THEN 'rag: tìm tài liệu'\n  WHEN 'hybrid' THEN 'hybrid: cả hai' WHEN 'outOfScope' THEN 'outOfScope: ngoài phạm vi'\n  WHEN 'greeting' THEN 'greeting: chào hỏi' ELSE coalesce(intent, '(trống)') END AS \"Ý định\", count(*) AS \"Số lượt\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant) GROUP BY intent ORDER BY 2 DESC, 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false
+          },
+          "decimals": 0,
+          "noValue": "Chưa có số"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "Ý định",
+        "orientation": "horizontal",
+        "stacking": "none",
+        "showValue": "always",
+        "text": {
+          "valueSize": 12
+        },
+        "barWidth": 0.7,
+        "groupWidth": 0.75,
+        "barRadius": 0.1,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 28
+    },
+    {
+      "type": "table",
+      "title": "Kết quả lượt (cột outcome)",
+      "description": "Chatbot tự xếp loại mỗi lượt bằng luật nhanh (chatbot/telemetry/outcome.py), không thay giám khảo của lượt đo. Trả lời là chưa có thông tin: đoạn đầu câu trả lời nói chưa có thông tin, dữ liệu hoặc không tìm thấy. Không có nguồn nào: lượt không trả về nguồn trích dẫn. Bị ngắt trước khi xong: lượt không tới sự kiện done và không có mã lỗi. Cột Đáng xem lại theo danh sách FAILED trong file đó. Dòng ghi trước migration 005 chưa có cột này.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 50,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE outcome WHEN 'answered' THEN 'Đã trả lời'\n         WHEN 'noAnswer' THEN 'Trả lời là chưa có thông tin' WHEN 'noDocs' THEN 'Không có nguồn nào'\n         WHEN 'outOfScope' THEN 'Câu hỏi ngoài phạm vi' WHEN 'limited' THEN 'Hết hạn mức LLM'\n         WHEN 'error' THEN 'Lỗi giữa chừng' WHEN 'aborted' THEN 'Bị ngắt trước khi xong'\n         ELSE coalesce(outcome, 'Chưa ghi (dòng trước migration 005)') END AS \"Kết quả lượt\",\n       coalesce(outcome, '—') AS \"Mã\", count(*) AS \"Số lượt\",\n       CASE WHEN outcome IS NULL THEN '—'\n            WHEN outcome IN ('noAnswer', 'noDocs', 'outOfScope', 'limited', 'error') THEN 'có'\n            ELSE 'không' END AS \"Đáng xem lại\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant) GROUP BY outcome ORDER BY 3 DESC, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có số",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kết quả lượt"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 270
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "—"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 29
+    },
+    {
+      "type": "table",
+      "title": "Số tool mỗi lượt theo bản code và variant",
+      "description": "Mỗi dòng là một nhóm lượt chat thật. tool_calls chỉ có tổng số lần gọi; hai cột cuối tách SQL và RAG theo việc lượt đó có thời gian của node sql, rag trong latency_ms.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 14,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN wrong_days IS NULL THEN 'v1' ELSE 'v2' END AS \"Bản code\", variant AS \"Variant\", count(*) AS \"Số lượt\",\n       count(*) FILTER (WHERE tool_calls = 0) AS \"0 tool\", count(*) FILTER (WHERE tool_calls = 1) AS \"1 tool\",\n       count(*) FILTER (WHERE tool_calls >= 2) AS \"Từ 2 tool\", sum(tool_calls) AS \"Tổng lần gọi\",\n       count(*) FILTER (WHERE latency_ms ? 'sql') AS \"Lượt có SQL\",\n       count(*) FILTER (WHERE latency_ms ? 'rag') AS \"Lượt có RAG\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant)\nGROUP BY 1, 2 ORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có số",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "—"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 30
+    },
+    {
+      "type": "table",
+      "title": "Lượt không hoàn tất theo mã lỗi",
+      "description": "Lượt không hoàn tất, gom theo tên lớp lỗi (error_code). Dòng \"không có mã lỗi\": lượt dừng trước sự kiện done mà không ghi mã, tức bị ngắt hoặc là lượt lỗi ghi trước migration 004. Cột Chưa ra chữ nào: lượt dừng trước chữ đầu tiên; lượt như vậy đi qua Express thì được trả lời bằng chế độ cơ bản. Không có dòng nào nghĩa là mọi lượt trong khoảng thời gian và variant đang xem đều hoàn tất.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 58,
+        "w": 10,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT coalesce(error_code, 'không có mã lỗi') AS \"Mã lỗi\", count(*) AS \"Số lượt\",\n       count(*) FILTER (WHERE NOT latency_ms ? 'firstToken') AS \"Chưa ra chữ nào\",\n       to_char(max(created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS \"Lần gần nhất\"\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant) AND (error_code IS NOT NULL OR intent IS NULL)\nGROUP BY error_code ORDER BY 2 DESC, 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Mọi lượt trong khoảng đang xem đều hoàn tất",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(ms\\)$/"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(%\\)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "—"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 31
+    },
+    {
+      "type": "timeseries",
+      "title": "Số lần gọi tool của từng lượt",
+      "description": "Mỗi điểm là một lượt chat thật, màu theo variant, độ cao là số lần gọi tool của lượt đó. Không nối đường vì các lượt thưa. Các lượt sát giờ nhau chồng lên nhau: số đếm chính xác ở bảng phía trên.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chatbotPostgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chatbotPostgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT created_at AS time, variant AS metric, tool_calls AS value\nFROM turn_metrics WHERE $__timeFilter(created_at) AND variant IN ($variant) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "points",
+            "lineWidth": 0,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 8,
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisWidth": 60,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "decimals": 0,
+          "noValue": "Chưa có số"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "baseline"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "noRerank"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 32
+    }
+  ]
+}

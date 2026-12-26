@@ -1,0 +1,150 @@
+[
+ {
+  "scholarshipId": "062ee683-54f4-41ae-b9a3-b20df86b4ca9",
+  "title": "Marconi International University Scholarships 2027 | USA",
+  "sourceUrl": "https://scholarshiproar.com/marconi-international-university-scholarships-usa/",
+  "officialUrl": "https://miuniversity.edu/en/admission/scholarships/",
+  "officialFetch": "robots.txt trả 403, coi như không cho phép",
+  "pages": [
+   {
+    "kind": "aggregator",
+    "url": "https://scholarshiproar.com/marconi-international-university-scholarships-usa/",
+    "fetchedAt": "2026-12-22T13:13:32+00:00"
+   }
+  ]
+ },
+ {
+  "scholarshipId": "079c9184-6657-4cb3-94b0-fbfbe406221c",
+  "title": "Australia Research Training Program (RTP) Scholarships",
+  "sourceUrl": "https://www.scholars4dev.com/international-postgraduate-scholarships-at-australian-universities/",
+  "officialUrl": "https://www.education.gov.au/research-block-grants/research-training-program",
+  "officialFetch": "robots.txt trả 403, coi như không cho phép",
+  "pages": [
+   {
+    "kind": "aggregator",
+    "url": "https://www.scholars4dev.com/international-postgraduate-scholarships-at-australian-universities/",
+    "fetchedAt": "2026-12-22T13:13:32+00:00"
+   }
+  ]
+ },
+ {
+  "scholarshipId": "48a16df1-edbc-48c5-83b0-dc16a20defab",
+  "title": "GREAT Scholarships 2026-27 in UK | Study in UK | 140 Scholarships",
+  "sourceUrl": "https://scholarshipscorner.website/great-scholarships/",
+  "officialUrl": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships",
+  "officialFetch": "robots.txt trả 403, coi như không cho phép",
+  "pages": [
+   {
+    "kind": "aggregator",
+    "url": "https://scholarshipscorner.website/great-scholarships/",
+    "fetchedAt": "2026-12-22T13:13:32+00:00"
+   }
+  ]
+ },
+ {
+  "scholarshipId": "6fe7a6c5-234c-47fc-8e54-e11909be749f",
+  "title": "UNITAR Green Economic Acceleration Programme 2026 for ASEAN Professionals | Fully Funded Sustainable Green Finance Training in Japan",
+  "sourceUrl": "https://opportunitiesforyouth.org/2026/05/29/unitar-green-economic-acceleration-programme-2026-for-asean-professionals-fully-funded-sustainable-green-finance-training-in-japan/",
+  "officialUrl": "https://unitar.org/about/news-stories/news/call-applications-unitar-green-economic-acceleration-japan-asean-strategic-programme-sustainable",
+  "officialFetch": "ok",
+  "pages": [
+   {
+    "kind": "aggregator",
+    "url": "https://opportunitiesforyouth.org/2026/05/29/unitar-green-economic-acceleration-programme-2026-for-asean-professionals-fully-funded-sustainable-green-finance-training-in-japan/",
+    "fetchedAt": "2026-12-22T13:13:32+00:00"
+   },
+   {
+    "kind": "official",
+    "url": "https://unitar.org/about/news-stories/news/call-applications-unitar-green-economic-acceleration-japan-asean-strategic-programme-sustainable",
+    "fetchedAt": "2026-12-22T13:17:45+00:00"
+   }
+  ]
+ },
+ {
+  "scholarshipId": "6fe97eb9-b6f9-4491-a6c0-56d084bcd978",
+  "title": "British Council GREAT Scholarship 2026",
+  "sourceUrl": "https://www.scholarshipregion.com/great-scholarship/",
+  "officialUrl": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships",
+  "officialFetch": "robots.txt trả 403, coi như không cho phép",
+  "pages": []
+ },
+ {
+  "scholarshipId": "15a3a75d-d7e4-4a3b-95fc-3458b837ef42",
+  "title": "Ton Duc Thang University Scholarships 2027 (Fully Funded)",
+  "sourceUrl": "https://scholarshiproar.com/ton-duc-thang-university-scholarships/",
+  "officialUrl": "https://admission.tdtu.edu.vn/en/graduate/information/apply-for-scholarships",
+  "officialFetch": "ok",
+  "pages": [
+   {
+    "kind": "aggregator",
+    "url": "https://scholarshiproar.com/ton-duc-thang-university-scholarships/",
+    "fetchedAt": "2026-12-22T13:16:35+00:00"
+   },
+   {
+    "kind": "official",
+    "url": "https://admission.tdtu.edu.vn/en/graduate/information/apply-for-scholarships",
+    "fetchedAt": "2026-12-22T13:17:45+00:00"
+   },
+   {
+    "kind": "official",
+    "url": "https://grad.tdtu.edu.vn/en/scholarships/international-student-scholarships",
+    "fetchedAt": "2026-12-22T13:18:46+00:00"
+   }
+  ]
+ },
+ {
+  "scholarshipId": "09549ba9-7a20-4853-b648-f8d5b7a9bab1",
+  "title": "Cambridge International Scholarships",
+  "sourceUrl": "https://www.scholars4dev.com/cambridge-international-scholarship-scheme-ciss/",
+  "officialUrl": "https://www.cambridgetrust.org/scholarship/cambridge-international-scholarship/",
+  "officialFetch": "robots.txt trả 403, coi như không cho phép",
+  "pages": [
+   {
+    "kind": "aggregator",
+    "url": "https://www.scholars4dev.com/cambridge-international-scholarship-scheme-ciss/",
+    "fetchedAt": "2026-12-22T13:16:35+00:00"
+   }
+  ]
+ },
+ {
+  "scholarshipId": "4910f6f1-040b-4f88-9ef3-cfe868565394",
+  "title": "McCain Global Leaders Program 2026 (Fully Funded)",
+  "sourceUrl": "https://scholarshipscorner.website/mccain-global-leaders-program/",
+  "officialUrl": "https://www.mccaininstitute.org/programs/leadership-programs/mccain-global-leaders/",
+  "officialFetch": "bị chặn (HTTP 403)",
+  "pages": [
+   {
+    "kind": "aggregator",
+    "url": "https://scholarshipscorner.website/mccain-global-leaders-program/",
+    "fetchedAt": "2026-12-22T13:16:35+00:00"
+   }
+  ]
+ },
+ {
+  "scholarshipId": "71141364-62c3-4303-9dd6-e1ef891d4a65",
+  "title": "Global Leadership Scholarship 2026/27 at the University of Glasgow (Fully Funded Opportunity for International Students)",
+  "sourceUrl": "https://opportunitiesforyouth.org/2026/03/26/global-leadership-scholarship-2026-27-at-the-university-of-glasgow-fully-funded-opportunity-for-international-students/",
+  "officialUrl": "https://www.gla.ac.uk/scholarships/globalleadershipscholarship/#eligiblecountries%2Fregions,eligibleprogrammes",
+  "officialFetch": "ok",
+  "pages": [
+   {
+    "kind": "aggregator",
+    "url": "https://opportunitiesforyouth.org/2026/03/26/global-leadership-scholarship-2026-27-at-the-university-of-glasgow-fully-funded-opportunity-for-international-students/",
+    "fetchedAt": "2026-12-22T13:16:35+00:00"
+   },
+   {
+    "kind": "official",
+    "url": "https://www.gla.ac.uk/scholarships/globalleadershipscholarship/#eligiblecountries%2Fregions,eligibleprogrammes",
+    "fetchedAt": "2026-12-22T13:17:45+00:00"
+   }
+  ]
+ },
+ {
+  "scholarshipId": "3bb73b8f-1afa-4e1c-a582-ec117fbccc5b",
+  "title": "Swedish Institute SI Scholarship For Global Professionals 2027",
+  "sourceUrl": "https://www.scholarshipregion.com/swedish-institute-si-scholarship/",
+  "officialUrl": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+  "officialFetch": "robots.txt trả 403, coi như không cho phép",
+  "pages": []
+ }
+]

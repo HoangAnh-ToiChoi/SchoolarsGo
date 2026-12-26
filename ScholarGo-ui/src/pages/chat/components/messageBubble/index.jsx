@@ -1,41 +1,57 @@
-import { SparklesIcon, UserIcon } from '@heroicons/react/20/solid';
+import { InformationCircleIcon } from '@heroicons/react/20/solid';
+import { useId } from 'react';
 
 import CopyButton from '~/pages/chat/components/copyButton';
-import { CHAT_ALLOWED_TAGS } from '~/pages/chat/constants';
-import { toChatHtml } from '~/pages/chat/helpers';
-import { sanitizeHtml } from '~/utils/security';
+import MessageText from '~/pages/chat/components/messageText';
+import SourceList from '~/pages/chat/components/sourceList';
+import TurnMetrics from '~/pages/chat/components/turnMetrics';
+import { getBasicModeLabel, getCopyText } from '~/pages/chat/helpers';
+import { cn } from '~/utils/cn';
 
-// Bong bóng tin nhắn UI 2.0: người dùng nền đỏ (#CC2C2C chữ trắng), AI nền xám sương (#F5F5F7 chữ mực).
-export default function MessageBubble({ message, showAvatar = true }) {
+function BasicModeLabel({ reason }) {
+  return (
+    <p className="mb-2 inline-flex items-center gap-1 rounded-pill bg-soon-bg px-2 py-0.5 text-label font-semibold text-soon-fg">
+      <InformationCircleIcon className="size-3.5" aria-hidden="true" />
+      {getBasicModeLabel(reason)}
+    </p>
+  );
+}
+
+/**
+ * Một tin nhắn. `progress` (lượt đang chạy) hiện dưới chữ đang nối dần; `today` để thẻ nguồn so hạn nộp;
+ * `metrics` là số đo của lượt tạo ra tin này, chỉ có ở lượt hỏi trong phiên hiện tại.
+ */
+export default function MessageBubble({ message, today, progress, metrics }) {
   const isUser = message.role === 'user';
-  const html = sanitizeHtml(toChatHtml(message.content), CHAT_ALLOWED_TAGS);
+  const baseId = useId();
+  const getSourceId = (number) => `${baseId}-source-${number}`;
+  const copyText = getCopyText(message);
+
+  const showSource = (number) => {
+    const card = document.getElementById(getSourceId(number));
+    card?.scrollIntoView({ block: 'nearest' });
+    card?.focus({ preventScroll: true });
+  };
 
   return (
-    <div className={`mb-3.5 flex items-end gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
-      {showAvatar ? (
-        <span
-          aria-hidden="true"
-          className={`flex size-8 shrink-0 items-center justify-center rounded-pill ${
-            isUser ? 'bg-brand-600 text-white' : 'bg-heading text-white'
-          }`}
-        >
-          {isUser ? <UserIcon className="size-4" /> : <SparklesIcon className="size-4" />}
-        </span>
-      ) : (
-        <span className="w-8 shrink-0" aria-hidden="true" />
-      )}
-
-      <div className={`flex min-w-0 max-w-[82%] flex-col gap-1 sm:max-w-[72%] ${isUser ? 'items-end' : 'items-start'}`}>
-        <div
-          className={`break-words rounded-tile px-4 py-3 text-ui leading-relaxed ${
-            isUser
-              ? 'rounded-tr-sm bg-brand-600 font-medium text-white'
-              : 'rounded-tl-sm border border-line bg-canvas text-heading'
-          }`}
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
-        {!isUser && <CopyButton text={message.content} />}
+    <li data-role={message.role} className={cn('flex min-w-0 flex-col', isUser ? 'items-end' : 'items-start')}>
+      <div
+        className={cn(
+          'min-w-0 max-w-bubble rounded-tile px-4 py-3',
+          isUser ? 'bg-heading text-white' : 'border border-line bg-surface text-fg'
+        )}
+      >
+        <span className="sr-only">{isUser ? 'Bạn hỏi:' : 'Trợ lý trả lời:'}</span>
+        {message.mode === 'basic' && <BasicModeLabel reason={message.basicReason} />}
+        {message.content && <MessageText text={message.content} sources={isUser ? undefined : message.sources} onCite={showSource} />}
+        {progress}
+        {message.incomplete && (
+          <p className="mt-2 text-label text-soon-fg">Câu trả lời bị ngắt giữa chừng, có thể chưa đầy đủ.</p>
+        )}
+        {!isUser && <SourceList sources={message.sources} content={message.content} today={today} getSourceId={getSourceId} />}
+        {!isUser && <TurnMetrics metrics={metrics} />}
       </div>
-    </div>
+      {copyText && <CopyButton text={copyText} />}
+    </li>
   );
 }

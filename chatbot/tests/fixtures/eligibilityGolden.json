@@ -1,0 +1,4067 @@
+{
+  "sources": {
+    "ScholarGo-api/src/services/eligibility/eligibility.service.js": "143e235983651a316578b78040e1e10e404204c75997452b4e742a255e4a002c",
+    "ScholarGo-api/src/constants/eligibility.js": "c512436013e38505485b6cac0bf41d548ae659dd00eeb8b44f77f618047a2536",
+    "ScholarGo-api/src/constants/recommend.js": "b59f152aa639fa3351a328f7b3f4c087422ff45a9ea635d9797a7365fcfee5ac",
+    "ScholarGo-api/src/utils/eligibility/eligibility.js": "5288d55469cb4b939a06e21aa646b2179766a4e91a86acce66fa3a3ef2e6d8c2",
+    "ScholarGo-api/src/utils/helpers.js": "cb8ff11dd034d62dee62461e7fd09ab570fdba7d6a4ea79ba12aceaf327f2288"
+  },
+  "casesSha256": "7cfcca42946d57db99b2d5f03ce7e21e1615e72d3cd6361b24f88038f8bec4cd",
+  "results": {
+    "allPass": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "allFail": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "fail",
+          "need": "Thạc sĩ",
+          "have": "Đại học"
+        },
+        {
+          "criterion": "gpa",
+          "status": "fail",
+          "need": "3.0/4",
+          "have": "2.0/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "fail",
+          "need": "6.5",
+          "have": "5.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "fail",
+          "need": "VN, LA",
+          "have": "JP"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "fail",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 1970"
+        }
+      ]
+    },
+    "emptyProfile": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Thạc sĩ",
+          "have": null
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": "3.0/4",
+          "have": null
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "unknown",
+          "need": "VN, LA",
+          "have": null
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": "tối đa 35 tuổi",
+          "have": null
+        }
+      ]
+    },
+    "emptyScholarship": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": null,
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": null,
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": null,
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "unknown",
+          "need": null,
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": null,
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "bothEmpty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": null,
+          "have": null
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": null,
+          "have": null
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": null,
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "unknown",
+          "need": null,
+          "have": null
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": null,
+          "have": null
+        }
+      ]
+    },
+    "failAndUnknown": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "fail",
+          "need": "3.9/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": null,
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "onlyUnknown": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "unknown",
+          "need": null,
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeMismatch_category": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "fail",
+          "need": "Tiến sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeAny_category": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Mọi bậc học",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeMismatch_title": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "fail",
+          "need": "Tiến sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeAny_title": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Mọi bậc học",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeMismatch_admin": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "fail",
+          "need": "Tiến sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeAny_admin": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Mọi bậc học",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeMismatch_body": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Tiến sĩ (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeAny_body": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Mọi bậc học (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeMismatch_ai": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Tiến sĩ (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeAny_ai": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Mọi bậc học (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeMismatch_null": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Tiến sĩ (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeAny_null": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Mọi bậc học (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeMismatch_empty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Tiến sĩ (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeAny_empty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Mọi bậc học (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeMismatch_upperTitle": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Tiến sĩ (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeAny_upperTitle": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Mọi bậc học (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeMatchUntrusted": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ (chưa chắc, xem bài gốc)",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeTargetAny": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Mọi bậc học"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeTargetAnyUntrusted": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Tiến sĩ (chưa chắc, xem bài gốc)",
+          "have": "Mọi bậc học"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeTargetNull": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Thạc sĩ",
+          "have": null
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeTargetEmpty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": "Thạc sĩ",
+          "have": null
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeTargetNullAny": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Mọi bậc học",
+          "have": null
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeRequiredNull": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": null,
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeRequiredEmpty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "unknown",
+          "need": null,
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeUnlisted": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Diploma",
+          "have": "Diploma"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "degreeCase": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "fail",
+          "need": "Thạc sĩ",
+          "have": "master"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaEqual": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.0/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaJustBelow": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "fail",
+          "need": "3.0/4",
+          "have": "2.99/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaZeroHave": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "fail",
+          "need": "3.0/4",
+          "have": "0.0/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaZeroNeed": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": null,
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaZeroNeedText": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": null,
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaNegativeNeed": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": null,
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaTextBoth": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.4/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaHaveEmpty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": "3.0/4",
+          "have": null
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaNeedEmpty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": null,
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaHaveText": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": "3.0/4",
+          "have": null
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaNeedText": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": null,
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaHaveAboveScale": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": "3.0/4",
+          "have": null
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaHaveNegative": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "unknown",
+          "need": "3.0/4",
+          "have": null
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaMax": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "4.0/4",
+          "have": "4.0/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaHalfUp3125": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.13/4",
+          "have": "3.13/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaHalfUp0125": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "0.13/4",
+          "have": "0.13/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaHalfUp2625": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "2.63/4",
+          "have": "2.63/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaBinary1005": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "fail",
+          "need": "1.01/4",
+          "have": "1.0/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaBinary2675": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "fail",
+          "need": "2.68/4",
+          "have": "2.67/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaNeedHalf": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.13/4",
+          "have": "3.5/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaNeedThreeDigits": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.46/4",
+          "have": "3.5/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaNeedNearInteger": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.5/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaTwoDigits": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.25/4",
+          "have": "3.25/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaRoundsIntoPass": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.0/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpaRoundsIntoPass2": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.0/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsEqual": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "6.5"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsBelow": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "fail",
+          "need": "6.5",
+          "have": "6.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsNeedZero": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": null,
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsNeedText": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "7.0",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsNone": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsNull": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsNotList": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsNoScore": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsZeroScore": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "fail",
+          "need": "6.5",
+          "have": "0.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsAboveScale": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsQuarter": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "6.75"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsBest": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "8.0 (quy đổi từ TOEFL iBT 110)"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsTieKeepsFirst": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0 (quy đổi từ TOEFL 94)"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsTieKeepsFirst2": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsMixInvalid": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsConstructor": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsHasOwn": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ieltsTypeNull": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "toeflText": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0 (quy đổi từ toefl ibt 100)"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "toeflWholeFloat": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0 (quy đổi từ TOEFL iBT 100)"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "toeflHalfPoint": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "6.5 (quy đổi từ TOEFL iBT 93.5)"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "toeflTextScore": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0 (quy đổi từ TOEFL iBT 100)"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "toeflSixUnknown": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "toeicText": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "7.5",
+          "have": "7.5 (quy đổi từ TOEIC L&R 905)"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_ielts": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_ieltsLower": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "fail",
+          "need": "6.5",
+          "have": "6.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_ieltsNoSpace": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.5"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_ieltsTen": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_toefl": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_toeflNoIbt": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_toeflSix": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_words": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_empty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "unknown",
+          "need": "6.5",
+          "have": null
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_both": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "6.5"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelText_dot": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "levelTextBeatsCertificate": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.5"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "nationLowerHave": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "nationLowerNeed": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "nationFail": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "fail",
+          "need": "JP, KR",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "nationHaveNull": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "unknown",
+          "need": "VN",
+          "have": null
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "nationHaveEmpty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "unknown",
+          "need": "VN",
+          "have": null
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "nationNeedNull": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "unknown",
+          "need": null,
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "nationNeedEmpty": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "unknown",
+          "need": null,
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "nationNeedText": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "unknown",
+          "need": null,
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ageClearlyOk": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 27 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ageEdgePass": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 26 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ageEdgeUnknown": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": "tối đa 25 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ageEdgeFail": {
+      "overall": "ineligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "fail",
+          "need": "tối đa 24 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ageNewYear": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": "tối đa 26 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ageLastDay": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 26 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ageNoLimit": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": null,
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ageZeroLimit": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": null,
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "ageNoYear": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": "tối đa 35 tuổi",
+          "have": null
+        }
+      ]
+    },
+    "ageZeroYear": {
+      "overall": "unknown",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "unknown",
+          "need": "tối đa 35 tuổi",
+          "have": null
+        }
+      ]
+    },
+    "ageText": {
+      "overall": "eligible",
+      "checks": [
+        {
+          "criterion": "degree",
+          "status": "pass",
+          "need": "Thạc sĩ",
+          "have": "Thạc sĩ"
+        },
+        {
+          "criterion": "gpa",
+          "status": "pass",
+          "need": "3.0/4",
+          "have": "3.4/4"
+        },
+        {
+          "criterion": "ielts",
+          "status": "pass",
+          "need": "6.5",
+          "have": "7.0"
+        },
+        {
+          "criterion": "nationality",
+          "status": "pass",
+          "need": "VN, LA",
+          "have": "VN"
+        },
+        {
+          "criterion": "maxAge",
+          "status": "pass",
+          "need": "tối đa 35 tuổi",
+          "have": "sinh năm 2000"
+        }
+      ]
+    },
+    "gpa4_01": 3.4,
+    "gpa4_02": 3.36,
+    "gpa4_03": 3.4,
+    "gpa4_04": 3.46,
+    "gpa4_05": 0,
+    "gpa4_06": 4,
+    "gpa4_07": null,
+    "gpa4_08": null,
+    "gpa4_09": null,
+    "gpa4_10": null,
+    "gpa4_11": null,
+    "gpa4_12": 3.4,
+    "gpa4_13": null,
+    "gpa4_14": null,
+    "gpa4_15": null,
+    "gpa4_16": null,
+    "gpa4_17": 3.2,
+    "gpa4_18": 3.13,
+    "gpa4_19": 0.63,
+    "gpa4_20": 3.13,
+    "gpa4_21": 3.13,
+    "gpa4_22": 2.5,
+    "gpa4_23": 1,
+    "gpa4_24": 1.33,
+    "gpa4_25": 0,
+    "gpa4_26": 0.01,
+    "toefl_118": 9,
+    "toefl_117_below": 8.5,
+    "toefl_115": 8.5,
+    "toefl_114_below": 8,
+    "toefl_110": 8,
+    "toefl_109_below": 7.5,
+    "toefl_102": 7.5,
+    "toefl_101_below": 7,
+    "toefl_94": 7,
+    "toefl_93_below": 6.5,
+    "toefl_79": 6.5,
+    "toefl_78_below": 6,
+    "toefl_60": 6,
+    "toefl_59_below": 5.5,
+    "toefl_46": 5.5,
+    "toefl_45_below": 5,
+    "toefl_35": 5,
+    "toefl_34_below": 4.5,
+    "toefl_32": 4.5,
+    "toefl_31_below": 4,
+    "toefl_fraction": 6.5,
+    "toefl_edge_120": 9,
+    "toefl_edge_121": null,
+    "toefl_edge_7": 4,
+    "toefl_edge_6_5": 4,
+    "toefl_edge_6": null,
+    "toefl_edge_5_5": null,
+    "toefl_edge_1": null,
+    "toefl_edge_0": null,
+    "toefl_edge_minus1": null,
+    "toeic_905": 7.5,
+    "toeic_904_below": 6.5,
+    "toeic_785": 6.5,
+    "toeic_784_below": 5,
+    "toeic_605": 5,
+    "toeic_604_below": 4,
+    "toeic_405": 4,
+    "toeic_404_below": 3,
+    "toeic_10": 3,
+    "toeic_9_below": null,
+    "toeic_edge_990": 7.5,
+    "toeic_edge_991": null,
+    "toeic_edge_0": null,
+    "toeic_edge_minus5": null,
+    "ielts_9_int": 9,
+    "ielts_9_1_float": null,
+    "ielts_0_int": 0,
+    "ielts_minus1_int": null,
+    "ielts_6_5_float": 6.5,
+    "ielts_6_5_str": 6.5,
+    "ielts_empty_str": null,
+    "ielts_None_NoneType": null,
+    "ielts_abc_str": null,
+    "name_01": 7,
+    "name_02": 7,
+    "name_03": 7,
+    "name_04": null,
+    "name_05": 7,
+    "name_06": 7,
+    "name_07": null,
+    "name_08": null,
+    "name_09": 6.5,
+    "name_10": 6.5,
+    "name_11": 6.5,
+    "name_12": null,
+    "name_13": null,
+    "name_14": null,
+    "name_15": null,
+    "name_16": null,
+    "name_17": null,
+    "name_18": null,
+    "name_19": null,
+    "name_20": null,
+    "name_21": null
+  }
+}

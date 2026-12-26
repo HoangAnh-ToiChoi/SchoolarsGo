@@ -1,0 +1,153 @@
+{
+ "run": "holdoutOutput-20261223-0305-p2",
+ "model": "qwen3.5:9b-q4_K_M",
+ "promptVersion": 2,
+ "outputSha256": "e1b1a534100bc178ddbfe89c300d8ecdf2699af27479dd0aca6ccda0a4ee8c6f",
+ "scholarships": 10,
+ "calls": 19,
+ "seconds": 1042,
+ "raw": {
+  "degrees": {
+   "correct": 10,
+   "wrong": 3,
+   "missed": 3,
+   "precision": 0.7692307692307693,
+   "coverage": 0.7692307692307693
+  },
+  "deadlines": {
+   "correct": 6,
+   "wrong": 3,
+   "missed": 0,
+   "precision": 0.6666666666666666,
+   "coverage": 1.0
+  },
+  "deadlineStatus": {
+   "correct": 7,
+   "wrong": 2,
+   "missed": 2,
+   "precision": 0.7777777777777778,
+   "coverage": 0.7777777777777778
+  },
+  "eligibleForVietnam": {
+   "correct": 8,
+   "wrong": 1,
+   "missed": 2,
+   "precision": 0.8888888888888888,
+   "coverage": 0.8
+  },
+  "minIelts": {
+   "correct": 2,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "minGpa": {
+   "correct": 1,
+   "wrong": 1,
+   "missed": 0,
+   "precision": 0.5,
+   "coverage": 1.0
+  },
+  "amounts": {
+   "correct": 11,
+   "wrong": 2,
+   "missed": 0,
+   "precision": 0.8461538461538461,
+   "coverage": 1.0
+  },
+  "cycle": {
+   "correct": 7,
+   "wrong": 1,
+   "missed": 1,
+   "precision": 0.875,
+   "coverage": 0.875
+  },
+  "applicationUrl": {
+   "correct": 1,
+   "wrong": 1,
+   "missed": 2,
+   "precision": 0.5,
+   "coverage": 0.3333333333333333
+  },
+  "all": {
+   "correct": 53,
+   "wrong": 14,
+   "missed": 10,
+   "precision": 0.7910447761194029,
+   "coverage": 0.8412698412698413
+  }
+ },
+ "kept": {
+  "degrees": {
+   "correct": 8,
+   "wrong": 3,
+   "missed": 5,
+   "precision": 0.7272727272727273,
+   "coverage": 0.6153846153846154
+  },
+  "deadlines": {
+   "correct": 6,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "deadlineStatus": {
+   "correct": 6,
+   "wrong": 1,
+   "missed": 3,
+   "precision": 0.8571428571428571,
+   "coverage": 0.6666666666666666
+  },
+  "eligibleForVietnam": {
+   "correct": 6,
+   "wrong": 1,
+   "missed": 4,
+   "precision": 0.8571428571428571,
+   "coverage": 0.6
+  },
+  "minIelts": {
+   "correct": 2,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "minGpa": {
+   "correct": 1,
+   "wrong": 1,
+   "missed": 0,
+   "precision": 0.5,
+   "coverage": 1.0
+  },
+  "amounts": {
+   "correct": 11,
+   "wrong": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "coverage": 1.0
+  },
+  "cycle": {
+   "correct": 6,
+   "wrong": 0,
+   "missed": 2,
+   "precision": 1.0,
+   "coverage": 0.75
+  },
+  "applicationUrl": {
+   "correct": 1,
+   "wrong": 1,
+   "missed": 2,
+   "precision": 0.5,
+   "coverage": 0.3333333333333333
+  },
+  "all": {
+   "correct": 47,
+   "wrong": 7,
+   "missed": 16,
+   "precision": 0.8703703703703703,
+   "coverage": 0.746031746031746
+  }
+ }
+}
