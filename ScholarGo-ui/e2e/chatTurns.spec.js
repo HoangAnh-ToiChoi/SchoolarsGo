@@ -123,12 +123,21 @@ for (const width of [360, 768, 1024, 1280]) {
     expect((await withdraw.boundingBox()).height).toBeGreaterThanOrEqual(40);
   });
 
-  test(`${width}px chưa đồng ý: nút Bật trợ lý AI cao từ 40px, không trôi ngang`, async ({ page }) => {
+  test(`${width}px chưa đồng ý: nút Bật trợ lý AI cao từ 40px, không trôi ngang; thanh mời bật gọn mà vẫn báo hội thoại được lưu`, async ({ page }) => {
     await openChat(page, '/chat', { width, consent: { chat: false, shareQuestions: false, version: null, consentedAt: null } });
 
     const enable = page.getByRole('button', { name: 'Bật trợ lý AI' });
     await expect(enable).toBeVisible();
-    expect((await enable.boundingBox()).height).toBeGreaterThanOrEqual(40);
+    const { height } = await enable.boundingBox();
+    expect(height).toBeGreaterThanOrEqual(40);
+    // Ở 360px chữ từng bị ép cạnh nút thành 7 dòng: thanh cao gấp ba lần nút, lấn vùng tin nhắn
+    const bar = enable.locator('..');
+    expect((await bar.boundingBox()).height).toBeLessThanOrEqual(2 * height);
+    await expect(bar.getByText(/Không gửi câu hỏi cho AI\. Hội thoại vẫn được lưu, bạn xóa được/)).toBeVisible();
+    // Nút đỏ duy nhất của khung chat là nút gửi câu hỏi
+    const buttons = await panel(page).getByRole('button').evaluateAll((items) => items.map((item) => [item.ariaLabel ?? item.textContent, getComputedStyle(item).backgroundColor]));
+    const [, red] = buttons.find(([label]) => label === 'Gửi câu hỏi');
+    expect(buttons.filter(([, color]) => color === red)).toEqual([['Gửi câu hỏi', red]]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 }
