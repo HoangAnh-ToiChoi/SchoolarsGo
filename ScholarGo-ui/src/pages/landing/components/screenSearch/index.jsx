@@ -1,6 +1,7 @@
 import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
 
 import LiftItem from '~/pages/landing/components/liftItem';
+import LiftReveal from '~/pages/landing/components/liftReveal';
 import ScreenText from '~/pages/landing/components/screenText';
 import { SCATTER_SOURCES, SEARCH_DEMO } from '~/pages/landing/constants';
 import { useSceneCards } from '~/pages/landing/hooks';
@@ -8,7 +9,7 @@ import { TONE_CLASS } from '~/utils/palette';
 
 function ResultRow({ card, index }) {
   return (
-    <li className={`items-center gap-3 border-t border-line-soft py-2.5 first:border-t-0 ${index < 2 ? 'flex' : 'hidden sm:flex'}`}>
+    <LiftReveal as="li" after={4} step={index} className={`items-center gap-3 border-t border-line-soft py-2.5 first:border-t-0 ${index < 2 ? 'flex' : 'hidden sm:flex'}`}>
       <span aria-hidden="true" className="size-8 shrink-0 rounded-inner bg-canvas" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-ui font-bold text-heading">{card.title}</span>
@@ -18,7 +19,7 @@ function ResultRow({ card, index }) {
         <span aria-hidden="true" className={`size-1.5 rounded-pill ${TONE_CLASS[card.tone].dot}`} />
         {card.deadlineText}
       </span>
-    </li>
+    </LiftReveal>
   );
 }
 

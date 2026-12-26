@@ -10,6 +10,9 @@ const rankClientRef = mockService(srcUrl('services/recommend/rankClient.js'));
 
 const interactionRef = mockService(srcUrl('services/interaction/interaction.service.js'));
 
+const forYouRef = mockService(srcUrl('services/forYou/forYou.service.js'));
+const savedModelRef = mockService(srcUrl('models/saved/saved.model.js'));
+
 const { default: scholarshipService } = await import('~/services/scholarship/scholarship.service.js');
 const { default: similarService } = await import('~/services/scholarship/similar.service.js');
 
@@ -110,6 +113,56 @@ test('danh sách học bổng: chặn trang và số dòng, ghi lượt tìm; gh
   await scholarshipService.getAll({ page: -1, search: 'Nhật' });
   assert.deepEqual(queries, [[50, 100], [20, 0]]);
   assert.equal(searches.length, 1, 'khách không đăng nhập thì không ghi lượt tìm');
+});
+
+// Kho giả: 25 học bổng h0…h24 đúng thứ tự, findAll cắt trang và loại id như truy vấn thật
+function usePersonalizedStore(pickIds) {
+  const all = Array.from({ length: 25 }, (_, i) => ({ id: `h${i}` }));
+  scholarshipModelRef.current.findAll = async (filters, limit, offset, userId, excludeIds = []) => {
+    const rows = all.filter((item) => !excludeIds.includes(item.id));
+    return { data: rows.slice(offset, offset + limit), total: rows.length };
+  };
+  forYouRef.current = { getForYou: async () => ({ items: pickIds.map((id) => ({ id })) }) };
+  savedModelRef.current = { countByDeadline: async () => 4 };
+}
+
+async function readAllPages(limit) {
+  const pages = [];
+  for (let page = 1; page <= Math.ceil(25 / limit); page += 1) {
+    pages.push(await scholarshipService.getAll({ page, limit, personalized: 'true' }, 'u1'));
+  }
+  return pages;
+}
+
+for (const [name, picks, limit] of [
+  ['phần đầu ngắn hơn một trang', ['h20', 'h3', 'h11'], 10],
+  ['phần đầu vừa đúng một trang', ['h24', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h23'], 10],
+  ['phần đầu dài hơn một trang', ['h24', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h23'], 4],
+  ['không có học bổng hợp', [], 10],
+]) {
+  test(`danh sách cá nhân hóa, ${name}: phần hợp đứng đầu, không trùng không sót qua các trang`, async () => {
+    usePersonalizedStore(picks);
+    const pages = await readAllPages(limit);
+    const ids = pages.flatMap((page) => page.data.map((item) => item.id));
+
+    assert.deepEqual(ids.slice(0, picks.length), picks);
+    assert.equal(ids.length, 25);
+    assert.equal(new Set(ids).size, 25);
+    for (const { meta } of pages) assert.deepEqual([meta.total, meta.expiring_saved], [25, 4]);
+  });
+}
+
+test('danh sách cá nhân hóa: chấm điểm lỗi thì trả danh sách thường; khách thì không chấm', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  usePersonalizedStore(['h9']);
+  let scored = 0;
+  forYouRef.current = { getForYou: async () => { scored += 1; throw new Error('DB lỗi'); } };
+
+  const { data } = await scholarshipService.getAll({ page: 1, limit: 2, personalized: 'true' }, 'u1');
+  assert.deepEqual(data.map((item) => item.id), ['h0', 'h1']);
+  const guest = await scholarshipService.getAll({ page: 1, limit: 2, personalized: 'true' });
+  assert.equal(guest.meta.expiring_saved, undefined);
+  assert.equal(scored, 1);
 });
 
 test('chi tiết học bổng: nhận id hoặc slug; địa chỉ sai → 400, không tìm thấy → 404', async () => {

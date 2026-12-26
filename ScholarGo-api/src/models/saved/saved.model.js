@@ -16,6 +16,19 @@ class SavedModel {
     }));
   }
 
+  /** Đếm học bổng đã lưu có hạn nộp từ ngày `fromDay` tới trước ngày `beforeDay` ('YYYY-MM-DD', giờ VN). */
+  async countByDeadline(userId, fromDay, beforeDay) {
+    const { count, error } = await getSupabase()
+      .from('saved_scholarships')
+      .select('id, scholarships!inner(deadline)', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .gte('scholarships.deadline', fromDay)
+      .lt('scholarships.deadline', beforeDay);
+    if (error) throw error;
+
+    return count || 0;
+  }
+
   async create({ userId, scholarshipId, note }) {
     const { data, error } = await getSupabase()
       .from('saved_scholarships')

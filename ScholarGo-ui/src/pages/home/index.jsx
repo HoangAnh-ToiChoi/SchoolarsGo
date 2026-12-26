@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/20/solid';
 
@@ -11,47 +11,40 @@ import ScholarshipCard from '~/components/scholarship/scholarshipCard';
 import ScholarshipGrid from '~/components/scholarship/scholarshipGrid';
 import ScholarshipCardSkeleton from '~/components/scholarship/scholarshipCardSkeleton';
 import { Button } from '~/components/ui/button';
-import { useForYou } from '~/hooks/useForYou';
-import { useSavedScholarships, useScholarships } from '~/hooks/useScholarship';
+import { usePrefetchFilterPanel } from '~/hooks/usePrefetchFilterPanel';
+import { useScholarships } from '~/hooks/useScholarship';
 import { useScholarshipFilters } from '~/hooks/useScholarshipFilters';
 import { useSlowLoading } from '~/hooks/useSlowLoading';
 import { PAGE_SIZE } from '~/utils/constants';
 import { isQueryOffline } from '~/utils/queryStatus';
-import { selectIsAuthenticated } from '~/store/slices/authSlice';
+import { selectAuthLoading, selectIsAuthenticated } from '~/store/slices/authSlice';
 import { filterOpened } from '~/store/slices/uiSlice';
 import ExpiringSavedBanner from '~/pages/home/components/expiringSavedBanner';
 import FilterBar from '~/pages/home/components/filterBar';
 import NewScholarshipsNotice from '~/pages/home/components/newScholarshipsNotice';
-import { countExpiringSaved, mergeForYou } from '~/pages/home/helpers';
 import { useNewScholarships } from '~/pages/home/hooks';
 
 // Trang Khám phá UI 2.0 (Khuôn B): tiêu đề + nút Bộ lọc, hàng chip viên thuốc nền mực,
 // banner hồng nhắc học bổng đã lưu sắp hết hạn ≤ 7 ngày (dữ liệu thật) và lưới thẻ học bổng.
 export default function HomePage() {
   const dispatch = useDispatch();
-  const isAuthenticated = useSelector(selectIsAuthenticated);
+  // Đang khôi phục phiên cũng tính là có đăng nhập: gọi luôn một lần, khỏi chờ /auth/me rồi gọi lại
+  const isPersonalized = useSelector((state) => selectIsAuthenticated(state) || selectAuthLoading(state));
+  const prefetchFilterPanel = usePrefetchFilterPanel();
   const [scope, setScope] = useState('all');
   const { filters, page, activeCount, setPage } = useScholarshipFilters();
 
-  const listFilters = { ...filters, scope: scope === 'all' ? undefined : scope };
-  const { data, isLoading: isListLoading, isError, fetchStatus, refetch } = useScholarships({ ...listFilters, page, limit: PAGE_SIZE });
-  // Kiểu YouTube: trang 1 của người đã đăng nhập mở đầu bằng học bổng hợp nhất (trong đúng bộ lọc đang chọn), thẻ y như thẻ thường
-  const isPersonalized = isAuthenticated && page === 1;
-  const forYou = useForYou(listFilters, isPersonalized);
-  const isLoading = isListLoading || (isPersonalized && forYou.isLoading);
-  const { data: savedItems } = useSavedScholarships();
+  // Người đã đăng nhập: backend xếp học bổng hợp nhất lên đầu (kiểu YouTube), hết mới tới danh sách thường
+  const { data, isLoading, isError, fetchStatus, refetch } = useScholarships({
+    ...filters,
+    scope: scope === 'all' ? undefined : scope,
+    page,
+    limit: PAGE_SIZE,
+    personalized: isPersonalized || undefined,
+  });
   const isSlow = useSlowLoading(isLoading);
   const newScholarships = useNewScholarships();
-
-  const scholarships = useMemo(
-    () => (isPersonalized ? mergeForYou(forYou.data?.items, data?.items) : data?.items ?? []),
-    [isPersonalized, forYou.data, data]
-  );
-  const today = useMemo(() => new Date(), []);
-  const expiringSavedCount = useMemo(
-    () => (isAuthenticated ? countExpiringSaved(savedItems, today) : 0),
-    [isAuthenticated, savedItems, today]
-  );
+  const scholarships = data?.items ?? [];
 
   const isOffline = isQueryOffline({ isLoading, isError, fetchStatus }, scholarships.length > 0);
   const pageTitle = filters.search ? `Kết quả cho “${filters.search}”` : 'Học bổng đang mở';
@@ -74,6 +67,8 @@ export default function HomePage() {
             type="button"
             variant="outline"
             onClick={() => dispatch(filterOpened())}
+            onPointerEnter={prefetchFilterPanel}
+            onFocus={prefetchFilterPanel}
             className="gap-2 px-4"
           >
             <AdjustmentsHorizontalIcon aria-hidden="true" />
@@ -88,7 +83,7 @@ export default function HomePage() {
       />
 
       <FilterBar scope={scope} onScopeChange={handleScopeChange} />
-      <ExpiringSavedBanner count={expiringSavedCount} />
+      <ExpiringSavedBanner count={data?.meta?.expiring_saved} />
       <NewScholarshipsNotice count={newScholarships.count} onShow={newScholarships.showNew} />
       {isSlow && <SlowLoading />}
 
@@ -112,7 +107,7 @@ export default function HomePage() {
             ? Array.from({ length: 6 }, (_, i) => <ScholarshipCardSkeleton key={i} />)
             : scholarships.map((s, i) => (
                 <Reveal key={`${scope}-${page}-${s.id}`} index={i} className="flex">
-                  <ScholarshipCard scholarship={s} />
+                  <ScholarshipCard scholarship={s} isSaved={isPersonalized ? s.is_saved : undefined} />
                 </Reveal>
               ))}
         </ScholarshipGrid>

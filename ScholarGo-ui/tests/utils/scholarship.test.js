@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { COVERAGE_LABELS, getDeadlineLabel, labelOf, scholarshipPath } from '~/utils/scholarship.js';
+import { applySavedStatus, COVERAGE_LABELS, getDeadlineLabel, labelOf, scholarshipPath } from '~/utils/scholarship.js';
 
 describe('scholarshipPath', () => {
   it('ưu tiên slug, không có thì dùng id', () => {
@@ -110,5 +110,37 @@ describe('getDeadlineLabel', () => {
       assert.equal(result.actionTitle, 'Chưa công bố');
       assert.equal(result.hasDeadline, false);
     }
+  });
+});
+
+describe('applySavedStatus', () => {
+  const today = new Date('2026-12-26T09:00:00');
+  const page = {
+    items: [
+      { id: 'gan', deadline: '2027-01-02T00:00:00', is_saved: false },
+      { id: 'xa', deadline: '2027-03-01T00:00:00', is_saved: true },
+      { id: 'chuaRo', deadline: null, is_saved: false },
+    ],
+    meta: { total: 3, expiring_saved: 1 },
+  };
+
+  it('chỉ đổi đúng thẻ vừa bấm, giữ nguyên thứ tự; hạn trong 7 ngày thì số trên banner đổi theo', () => {
+    const next = applySavedStatus(page, 'gan', true, today);
+    assert.deepEqual(next.items.map((item) => [item.id, item.is_saved]), [['gan', true], ['xa', true], ['chuaRo', false]]);
+    assert.equal(next.meta.expiring_saved, 2);
+    assert.equal(applySavedStatus(next, 'gan', false, today).meta.expiring_saved, 1);
+    assert.equal(page.items[0].is_saved, false);
+  });
+
+  it('hạn xa hoặc chưa rõ hạn thì không đụng số trên banner', () => {
+    assert.equal(applySavedStatus(page, 'xa', false, today).meta.expiring_saved, 1);
+    assert.equal(applySavedStatus(page, 'chuaRo', true, today).meta.expiring_saved, 1);
+  });
+
+  it('danh sách không có thẻ đó, chưa tải xong hoặc không phải dạng trang thì trả nguyên', () => {
+    assert.equal(applySavedStatus(page, 'la', true, today), page);
+    assert.equal(applySavedStatus(undefined, 'gan', true, today), undefined);
+    const featured = [{ id: 'gan' }];
+    assert.equal(applySavedStatus(featured, 'gan', true, today), featured);
   });
 });

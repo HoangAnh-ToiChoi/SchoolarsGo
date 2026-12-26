@@ -9,4 +9,5 @@ export { pickSceneScholarships } from './pickSceneScholarships';
 export { toSceneCards } from './toSceneCards';
 export { stepIndex, liftDirection } from './stepIndex';
 export { buildLiftVariants } from './buildLiftVariants';
+export { buildRevealVariants } from './buildRevealVariants';
 export { buildMonthCells } from './buildMonthCells';

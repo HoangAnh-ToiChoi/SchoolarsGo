@@ -12,11 +12,15 @@ function onlyOpen(q) {
   return q.eq('is_active', true).or(stillOpen);
 }
 
-/** Thứ tự chung của mọi danh sách học bổng: điểm liên quan cao trước, cùng điểm thì hạn gần trước, chưa rõ hạn xuống cuối. */
+/**
+ * Thứ tự chung của mọi danh sách học bổng: điểm liên quan cao trước, cùng điểm thì hạn gần trước, chưa rõ hạn xuống cuối.
+ * `id` chốt thứ tự khi cả hai bằng nhau: thiếu nó thì DB xếp mỗi lần một kiểu, học bổng lặp ở trang sau và học bổng khác bị sót.
+ */
 function orderByRelevance(q) {
   return q
     .order('relevance_score', { ascending: false })
-    .order('deadline', { ascending: true, nullsFirst: false });
+    .order('deadline', { ascending: true, nullsFirst: false })
+    .order('id', { ascending: true });
 }
 
 // Giá trị chỉ có chữ / số thì ghép thẳng; còn lại (phẩy, ngoặc, chấm, nháy…) bọc nháy kép theo cú pháp PostgREST

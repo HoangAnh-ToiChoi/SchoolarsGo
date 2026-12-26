@@ -11,30 +11,60 @@ export const LIFT_SCREENS = [
   { id: 'hoi-ai', name: 'Hỏi AI', navLabel: 'Hỏi AI', nextHint: null },
 ];
 
-// Nhịp chuyển màn (giây). Bay ra: tăng tốc dần, so le theo thứ tự mảng. Trồi vào: bắt đầu khi màn cũ đã bay
-// được một đoạn, giảm tốc mượt. lockMs: trong khoảng này mọi lăn/vuốt bị bỏ qua để không nhảy nhiều màn.
+// Nhịp chuyển màn (giây). Màn cũ mờ hẳn (exitFade) trước khi chữ màn mới rõ dần nên hai màn gối lên nhau mà không
+// đè chữ. stagger: các mảng đi so le. lockMs: trong khoảng này mọi lăn/vuốt bị bỏ qua để không nhảy nhiều màn.
 export const LIFT_TIMING = {
-  exit: 0.52,
-  enter: 0.7,
-  enterDelay: 0.38,
-  stagger: 0.05,
-  exitDelayMax: 0.15, // mảng cuối vẫn phải rời đi trước khi màn mới trồi vào (enterDelay), không nằm lại đè chữ mới
-  lockMs: 900,
+  exit: 0.42,
+  exitFade: 0.2,
+  exitDelayMax: 0.08,
+  enter: 0.85,
+  enterFade: 0.45,
+  enterDelay: 0.26,
+  stagger: 0.045,
+  backdrop: 1.1,
+  lockMs: 800,
   idleMs: 180,
   reduced: 0.2,
 };
 
 export const LIFT_EASE = {
-  exit: [0.55, 0, 0.8, 0.2],
-  enter: [0.16, 1, 0.3, 1],
+  exit: [0.4, 0, 0.9, 0.6],
+  enter: [0.22, 1, 0.36, 1],
+  backdrop: [0.65, 0, 0.35, 1],
 };
 
 // Ngưỡng bắt nhịp: trackpad bắn nhiều sự kiện nhỏ nên cộng dồn deltaY tới ngưỡng mới tính một nhịp
 export const WHEEL_STEP_PX = 40;
 export const SWIPE_STEP_PX = 50;
 
-// Mảng bay khỏi màn hình đi xa thêm bao nhiêu phần chiều cao khung nhìn, và nghiêng tối đa bao nhiêu độ
-export const LIFT_TRAVEL = { exitVh: 1.25, enterPx: 56, tiltDeg: 3.5 };
+// Quãng bay: mảng có order lớn đi xa hơn một chút nên các mảng tách lớp, có chiều sâu.
+// exitVh, exitStepVh: phần chiều cao khung nhìn; enterPx, enterStepPx, revealPx: px; tiltDeg: độ nghiêng lúc bay đi
+export const LIFT_TRAVEL = {
+  exitVh: 0.5, exitStepVh: 0.04, exitScale: 0.95,
+  enterPx: 64, enterStepPx: 12, enterScale: 0.97,
+  revealPx: 14, tiltDeg: 3,
+};
+
+// Trạng thái của một màn, cũng là tên biến thể framer-motion các mảng bên trong nhận theo.
+// Up: mọi thứ đi lên (người dùng cuộn xuống). Down: cuộn ngược.
+export const SCREEN_MOTION = {
+  hidden: 'hidden',
+  enterUp: 'enterUp',
+  enterDown: 'enterDown',
+  exitUp: 'exitUp',
+  exitDown: 'exitDown',
+};
+
+// Vòng nền nhạt trôi sang sau phần minh họa của màn đang xem (x: vw, y: vh, tính từ tâm khung nhìn).
+// Màn mở đầu đã có vòng riêng sau nhân vật nên vòng này ẩn.
+export const BACKDROP_SPOTS = [
+  { x: 24, y: 0, scale: 0.8, opacity: 0 },
+  { x: -24, y: 0, scale: 0.94, opacity: 1 },
+  { x: 23, y: -2, scale: 1, opacity: 1 },
+  { x: -20, y: 0, scale: 0.88, opacity: 1 },
+  { x: 23, y: 0, scale: 1, opacity: 1 },
+  { x: -23, y: -4, scale: 0.94, opacity: 1 },
+];
 
 export const LIFT_KEYS = {
   next: ['ArrowDown', 'PageDown', ' ', 'Spacebar'],

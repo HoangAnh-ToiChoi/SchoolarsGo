@@ -96,7 +96,7 @@ Lượt bấm trước đó, lúc 3:59, mail học bổng mới bị bốc ngẫ
 
 ### Chưa kiểm bằng mail thật
 
-- **Lịch 8:00 trên server.** Code lịch đã viết và thử trên database giả lập, chưa bật trên Supabase và Render. Khi trình bày, nói rõ đang dùng nút mô phỏng.
+- **Mail do lịch 8:00 tự gửi.** Lịch đã bật trên Supabase từ 26/12/2026 và backend trả 200, nhưng chưa có mail nào do lịch gửi (xem [`doiChieuBaoCao.md`](doiChieuBaoCao.md)). Khi trình bày, nói rõ đang dùng nút mô phỏng.
 - **Nhắc hạn gửi lại** khi mọi học bổng đã lưu đều được nhắc rồi. Phần này mới qua test tự động.
 
 ## Các bước bấm khi demo

@@ -10,14 +10,16 @@ import { cn } from '~/utils/cn';
 
 // Nút lưu/bỏ lưu học bổng. Chưa đăng nhập thì nhắc đăng nhập.
 // withLabel: hiện cả chữ (trang chi tiết); mặc định nút tròn 36px chỉ có icon (thẻ học bổng UI 2.0).
-export default function SaveButton({ scholarshipId, withLabel = false, className }) {
+// isSaved: danh sách đã kèm is_saved thì truyền vào, nút khỏi tải cả danh sách đã lưu chỉ để biết mình tô hay không.
+export default function SaveButton({ scholarshipId, isSaved: knownSaved, withLabel = false, className }) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const { data: saved } = useSavedScholarships();
+  const { data: saved } = useSavedScholarships({ enabled: knownSaved === undefined });
   const toggleSave = useToggleSaveScholarship();
 
-  const isSaved = (saved ?? []).some(
+  const isInSavedList = (saved ?? []).some(
     (item) => item.scholarship?.id === scholarshipId || item.scholarship_id === scholarshipId
   );
+  const isSaved = knownSaved ?? isInSavedList;
 
   const handleClick = () => {
     if (!isAuthenticated) {

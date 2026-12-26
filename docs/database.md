@@ -264,7 +264,7 @@ Migration `033_notificationPipeline.sql`. Hàng đợi mail (outbox pattern): n�
 
 **Hàm** `claim_email_outbox(p_limit)`: lấy dòng đến hạn bằng `FOR UPDATE SKIP LOCKED` (nhiều server không gửi trùng), chỉ `service_role` gọi được. RLS bật, không policy.
 
-**Lịch gọi backend:** migration `035_backendCron.sql`, schema riêng `backend_cron` (không mở qua API), cách bật ở `docs/release.md`.
+**Lịch gọi backend:** migration `035_backendCron.sql`, schema riêng `backend_cron` (không mở qua API), cách bật ở `docs/release.md`. Nhật ký chạy của `pg_cron` (`cron.job_run_details`) giữ 30 ngày, migration `037_cronLogCleanup.sql`.
 
 ### 8. user_sessions
 

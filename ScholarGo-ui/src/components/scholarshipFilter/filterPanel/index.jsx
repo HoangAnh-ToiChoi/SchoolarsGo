@@ -36,7 +36,7 @@ export default function FilterPanel({ id, isOpen, draft, countryOptions, onField
             />
           ))}
         </div>
-        <FollowFilters draft={draft} />
+        <FollowFilters draft={draft} isOpen={isOpen} />
         <FilterActions activeCount={activeCount} onReset={onReset} />
       </section>
     </div>

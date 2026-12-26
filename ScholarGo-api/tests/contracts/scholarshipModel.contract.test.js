@@ -55,6 +55,14 @@ test('lọc GPA / IELTS giữ học bổng không ghi yêu cầu (NULL)', async 
   assert.ok(!calls.some(([method, column]) => method === 'lte' && column === 'min_gpa'));
 });
 
+test('findAll: thứ tự chốt bằng id để học bổng cùng điểm, cùng hạn không lặp giữa các trang; loại đúng id đã ở phần đầu', async () => {
+  const calls = recordingSupabase();
+  await scholarshipModel.findAll({}, 10, 10, null, ['a1', 'b2']);
+  const orders = calls.filter(([method]) => method === 'order').map(([, column]) => column);
+  assert.deepEqual(orders, ['relevance_score', 'deadline', 'id']);
+  assert.ok(calls.some(([method, ...args]) => method === 'not' && args.join('|') === 'id|in|(a1,b2)'));
+});
+
 const OPEN_QUERIES = {
   findAll: () => scholarshipModel.findAll({}, 10, 0),
   findFeatured: () => scholarshipModel.findFeatured(),

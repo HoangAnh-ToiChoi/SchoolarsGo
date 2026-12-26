@@ -12,6 +12,7 @@ import { evaluateDemoEligibility } from '~/utils/demo/evaluateDemoEligibility';
 import { buildDemoRecommendations } from '~/utils/demo/demoRecommend';
 import { buildDemoSimilarScholarships } from '~/utils/demo/demoSimilar';
 import { filterDemoScholarships } from '~/utils/demo/filterDemoScholarships';
+import { getDeadlineInfo } from '~/utils/scholarship';
 
 // Axios adapter giả lập API cho bản demo tĩnh. Chỉ dùng khi VITE_DEMO_MODE=true.
 // Dữ liệu sửa tại chỗ nên luôn trả bản sao: trả lại cùng một đối tượng thì React Query coi như không đổi.
@@ -42,8 +43,15 @@ export function demoAdapter(config) {
     const limit = Number(params.limit) || 20;
     const totalPages = Math.max(1, Math.ceil(items.length / limit));
     const page = Math.min(Math.max(1, Number(params.page) || 1), totalPages);
-    const data = items.slice((page - 1) * limit, page * limit);
-    return ok(config, { success: true, data, meta: { page, limit, total: items.length, totalPages } });
+    const data = items.slice((page - 1) * limit, page * limit).map((s) => ({ ...s, is_saved: savedIds.has(s.id) }));
+    const meta = { page, limit, total: items.length, totalPages };
+    if (!params.personalized) return ok(config, { success: true, data, meta });
+
+    // Bản demo không xếp theo hồ sơ, chỉ đếm cho banner "sắp hết hạn"
+    const saved = DEMO_SCHOLARSHIPS.filter((s) => savedIds.has(s.id) && s.deadline);
+    const daysLeft = saved.map((s) => getDeadlineInfo(s.deadline).daysLeft);
+    const expiringSaved = daysLeft.filter((days) => days >= 0 && days <= 7).length;
+    return ok(config, { success: true, data, meta: { ...meta, expiring_saved: expiringSaved } });
   }
 
   if (method === 'GET' && url === '/scholarships/countries') {
@@ -159,8 +167,6 @@ export function demoAdapter(config) {
     Object.assign(DEMO_PROFILE, profileFields, { cv_fields: fields, cv_skills: skills, cv_updated_at: new Date().toISOString() });
     return ok(config, { success: true, data: { profile: { ...DEMO_PROFILE }, extracted } });
   }
-  // Bản demo không cá nhân hóa: trang Khám phá hiện danh sách thường
-  if (method === 'GET' && url === '/forYou') return ok(config, { success: true, data: [], meta: { has_cv: false, total: 0 } });
   if (method === 'POST' && url === '/interactions/views') return ok(config, { success: true, data: null });
   // Khôi phục phiên lúc mở app; thiếu thì bản demo tự đăng xuất ngay
   if (method === 'GET' && url === '/auth/me') return ok(config, { success: true, data: DEMO_USER });

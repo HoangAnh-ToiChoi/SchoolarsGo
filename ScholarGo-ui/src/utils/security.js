@@ -1,5 +1,3 @@
-import DOMPurify from 'dompurify';
-
 const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
 // Chống XSS qua link: dữ liệu học bổng/tin tức được cào từ web ngoài nên có thể chứa
@@ -13,9 +11,4 @@ export function safeUrl(url) {
   } catch {
     return undefined;
   }
-}
-
-// Chống XSS khi buộc phải render HTML: chỉ giữ các thẻ được liệt kê, bỏ toàn bộ thuộc tính
-export function sanitizeHtml(html, allowedTags = ['strong', 'em', 'br', 'p', 'ul', 'ol', 'li']) {
-  return DOMPurify.sanitize(html, { ALLOWED_TAGS: allowedTags, ALLOWED_ATTR: [] });
 }
