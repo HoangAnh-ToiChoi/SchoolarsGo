@@ -423,7 +423,8 @@ for (const width of [360, 768, 1024, 1280]) {
     await expect(summaries(page)).toHaveCount(2);
 
     for (const summary of await summaries(page).all()) {
-      expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      // Trình duyệt trả số lẻ (43.99998) tùy vị trí trên trang nên làm tròn trước khi so
+      expect(Math.round((await summary.boundingBox()).height)).toBeGreaterThanOrEqual(44);
       await summary.click();
     }
     await expect(group(page, TOKENS)).toBeVisible();
