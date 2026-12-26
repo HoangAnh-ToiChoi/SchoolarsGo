@@ -1,0 +1,301 @@
+{
+ "date": "2026-12-24",
+ "data": {
+  "version": "v2Lan3",
+  "scholarshipsSha256": "14748fe1c3abe6a528bb6e64e0f60bbaad72a65114f0e8b995e53f62dad23215",
+  "chunksSha256": "975d5560474221c96bbe2627e02d189297f5821acd4ee4cd2cb9eedc91e75bc4",
+  "chunks": 735
+ },
+ "questions": "devV2.jsonl (50)",
+ "understandFrom": "devV2Final2, không gọi model",
+ "notes": [
+  "understand.jsonl dùng lại nên thay đổi ở llm/understand.py của nhánh sửa không được đo",
+  "nhánh sửa: eval/stages.py lưu ListTotals.after kiểu date bị lỗi json, lượt fix chạy qua bản bọc đổi date thành chuỗi khi ghi file"
+ ],
+ "base": {
+  "run": "devV2RetBase",
+  "commit": "ff10d3f",
+  "pipelineHash": "dfc0d340410f",
+  "corpusHash": "3221a1063063",
+  "corpusChunks": 735,
+  "retrieved": 50,
+  "hit5": {
+   "n": 41,
+   "hits": 41,
+   "hit5": 1.0,
+   "mrr10": 0.9878,
+   "recall5": 0.96
+  },
+  "byCategory": {
+   "compare": {
+    "n": 3,
+    "hits": 3,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "followUp": {
+    "n": 10,
+    "hits": 10,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "listQuery": {
+    "n": 6,
+    "hits": 6,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 0.7269
+   },
+   "noAnswer": {
+    "n": 6,
+    "hits": 6,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "oneFact": {
+    "n": 8,
+    "hits": 8,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "stillOpen": {
+    "n": 8,
+    "hits": 8,
+    "hit5": 1.0,
+    "mrr10": 0.9375,
+    "recall5": 1.0
+   }
+  },
+  "questionsWithHandbookInTop5": 8,
+  "handbookChunksInTop5": 31,
+  "handbookQuestions": {
+   "v037": {
+    "page": "phongVan",
+    "rightPageInTop5": true
+   },
+   "v038": {
+    "page": "thuGioiThieu",
+    "rightPageInTop5": true
+   },
+   "v039": {
+    "page": "luaDao",
+    "rightPageInTop5": true
+   },
+   "v040": {
+    "page": "lichChuanBi",
+    "rightPageInTop5": true
+   },
+   "v041": {
+    "page": "ielts",
+    "rightPageInTop5": true
+   }
+  },
+  "handbookIds": [
+   "v004",
+   "v037",
+   "v038",
+   "v039",
+   "v040",
+   "v041",
+   "v042",
+   "v045"
+  ]
+ },
+ "fix": {
+  "run": "devV2RetFix",
+  "commit": "5cf64eb",
+  "pipelineHash": "b16ceb260598",
+  "corpusHash": "3221a1063063",
+  "corpusChunks": 735,
+  "retrieved": 50,
+  "hit5": {
+   "n": 41,
+   "hits": 41,
+   "hit5": 1.0,
+   "mrr10": 0.9878,
+   "recall5": 0.96
+  },
+  "byCategory": {
+   "compare": {
+    "n": 3,
+    "hits": 3,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "followUp": {
+    "n": 10,
+    "hits": 10,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "listQuery": {
+    "n": 6,
+    "hits": 6,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 0.7269
+   },
+   "noAnswer": {
+    "n": 6,
+    "hits": 6,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "oneFact": {
+    "n": 8,
+    "hits": 8,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "stillOpen": {
+    "n": 8,
+    "hits": 8,
+    "hit5": 1.0,
+    "mrr10": 0.9375,
+    "recall5": 1.0
+   }
+  },
+  "questionsWithHandbookInTop5": 10,
+  "handbookChunksInTop5": 36,
+  "handbookQuestions": {
+   "v037": {
+    "page": "phongVan",
+    "rightPageInTop5": true
+   },
+   "v038": {
+    "page": "thuGioiThieu",
+    "rightPageInTop5": true
+   },
+   "v039": {
+    "page": "luaDao",
+    "rightPageInTop5": true
+   },
+   "v040": {
+    "page": "lichChuanBi",
+    "rightPageInTop5": true
+   },
+   "v041": {
+    "page": "ielts",
+    "rightPageInTop5": true
+   }
+  },
+  "handbookIds": [
+   "v004",
+   "v030",
+   "v037",
+   "v038",
+   "v039",
+   "v040",
+   "v041",
+   "v042",
+   "v045",
+   "v048"
+  ]
+ },
+ "hit5Changed": [],
+ "top5Changed": [
+  {
+   "id": "v030",
+   "category": "followUp",
+   "country": "United Kingdom",
+   "degree": "Master",
+   "sameSetOtherOrder": false
+  },
+  {
+   "id": "v033",
+   "category": "followUp",
+   "country": null,
+   "degree": "Master",
+   "sameSetOtherOrder": false
+  },
+  {
+   "id": "v039",
+   "category": "handbook",
+   "country": null,
+   "degree": null,
+   "sameSetOtherOrder": true
+  },
+  {
+   "id": "v048",
+   "category": "noAnswer",
+   "country": "China",
+   "degree": null,
+   "sameSetOtherOrder": false
+  }
+ ],
+ "rerun98cf4f9": {
+  "ranAt": "2026-12-24T18:38:59+07:00",
+  "commit": "98cf4f9",
+  "pipelineHash": "949184bfe682",
+  "corpusHash": "3221a1063063",
+  "command": "chatbot.cli eval nguyên bản, không bọc",
+  "exitCode": 0,
+  "retrieved": 50,
+  "completed": true,
+  "hit5": {
+   "n": 41,
+   "hits": 41,
+   "hit5": 1.0,
+   "mrr10": 0.9878,
+   "recall5": 0.96
+  },
+  "byCategory": {
+   "compare": {
+    "n": 3,
+    "hits": 3,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "followUp": {
+    "n": 10,
+    "hits": 10,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "listQuery": {
+    "n": 6,
+    "hits": 6,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 0.7269
+   },
+   "noAnswer": {
+    "n": 6,
+    "hits": 6,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "oneFact": {
+    "n": 8,
+    "hits": 8,
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "recall5": 1.0
+   },
+   "stillOpen": {
+    "n": 8,
+    "hits": 8,
+    "hit5": 1.0,
+    "mrr10": 0.9375,
+    "recall5": 1.0
+   }
+  },
+  "questionsWithHandbookInTop5": 10,
+  "handbookChunksInTop5": 36,
+  "hit5ChangedVs5cf64eb": [],
+  "top5ChangedVs5cf64eb": [
+   "v039"
+  ]
+ }
+}

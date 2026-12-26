@@ -1,7 +1,8 @@
 // Khớp ScholarGo-api/src/constants/notificationMatching.js: PROFILE_MATCH_WEEKLY_LIMIT, COMEBACK_AFTER_DAYS,
-// COMEBACK_MAX_SCHOLARSHIPS, NOTIFY_WEEKLY_BUDGET
+// COMEBACK_SECOND_AFTER_DAYS, COMEBACK_MAX_SCHOLARSHIPS, NOTIFY_WEEKLY_BUDGET
 export const PROFILE_MATCH_WEEKLY_LIMIT = 5;
 export const COMEBACK_AFTER_DAYS = 3;
+export const COMEBACK_SECOND_AFTER_DAYS = 14;
 export const COMEBACK_MAX_SCHOLARSHIPS = 3;
 export const NOTIFY_WEEKLY_BUDGET = 10;
 
@@ -25,7 +26,7 @@ export const NOTIFICATION_KIND_ITEMS = [
   {
     key: 'interest',
     label: 'Có thể bạn quan tâm',
-    description: `Khi bạn vắng ${COMEBACK_AFTER_DAYS} ngày: gợi ý tối đa ${COMEBACK_MAX_SCHOLARSHIPS} học bổng theo những gì bạn hay xem, lưu, tìm. Nhiều nhất một lần mỗi tuần. Bấm "Không quan tâm" ở chuông để gợi ý đúng hơn.`,
+    description: `Khi bạn vắng ${COMEBACK_AFTER_DAYS} ngày và ${COMEBACK_SECOND_AFTER_DAYS} ngày: gợi ý tối đa ${COMEBACK_MAX_SCHOLARSHIPS} học bổng theo những gì bạn hay xem, lưu, tìm. Nhiều nhất một lần mỗi tuần. Bấm "Không quan tâm" ở chuông để gợi ý đúng hơn.`,
   },
 ];
 

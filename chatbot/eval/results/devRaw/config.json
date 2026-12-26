@@ -1,0 +1,18 @@
+{
+ "commit": "bd36c7f",
+ "corpusChunks": 136,
+ "corpusHash": "19027a329f40",
+ "encoderRevision": "5617a9f61b028005a4858fdac845db406aefb181",
+ "goldsetHash": "973bb06e56e9",
+ "judge": "qwen/qwen3.8-27b",
+ "judgePromptHash": "9e93a5d2f20c",
+ "judgeVersion": 1,
+ "llm": "openai/gpt-oss-20b",
+ "promptHash": "7506fedced0d",
+ "raw": true,
+ "reasoningEffort": "mặc định",
+ "rerankerRevision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+ "split": "dev",
+ "temperature": 0.3,
+ "variant": "bge"
+}

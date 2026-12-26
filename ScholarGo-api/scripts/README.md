@@ -54,4 +54,5 @@ Tạo bảng: `npm run migrate` (DB local) hoặc `npm run migrate -- --env=.env
 |---|---|
 | `ingest.js` | Kéo học bổng từ 5 nguồn (module `src/ingestion`). Chi tiết: `docs/scholarshipIngestion/architecture.md`. Dùng `--dry-run` để chạy thử |
 | `migrate.js` (`npm run migrate`) | Chạy mọi migration chưa áp theo thứ tự, ghi vào `schema_migrations`. `--dry-run` chỉ liệt kê, không ghi gì vào DB |
+| `exportScholarships.js` | Xuất học bổng (chỉ cột công khai) ra JSONL cho chatbot RAG (`--out=`, `--since=` cho cập nhật tăng dần). Chỉ đọc; DB ngoài localhost cần `--allow-remote` |
 | `applyMigration.js` | Chạy một file trong `scripts/migrations/` (ví dụ `--file=003_ingestion.sql`), không ghi `schema_migrations` |

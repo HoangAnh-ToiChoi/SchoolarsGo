@@ -4,7 +4,7 @@ Chốt ngày 26/12/2026. Bản này gom luật, ví dụ, kết quả test và c
 
 ## Nói trong 30 giây
 
-ScholarsGo có ba loại mail. Mail **học bổng mới** dựa trên bộ lọc người dùng theo dõi. Mail **nhắc hạn** dựa trên học bổng họ đã lưu hoặc đang làm đơn. Mail **mời quay lại** dựa trên thói quen: người dùng vắng 3 ngày thì hệ thống xem lại 30 ngày họ đã xem, tìm, lưu gì, rồi gửi tối đa 3 học bổng hợp với họ. Không có học bổng nào đủ hợp thì không gửi.
+ScholarsGo có ba loại mail. Mail **học bổng mới** dựa trên bộ lọc người dùng theo dõi. Mail **nhắc hạn** dựa trên học bổng họ đã lưu hoặc đang làm đơn. Mail **mời quay lại** dựa trên thói quen: người dùng vắng 3 ngày (và lần nữa khi vắng 14 ngày) thì hệ thống xem lại 30 ngày họ đã xem, tìm, lưu gì, rồi gửi tối đa 3 học bổng hợp với họ. Không có học bổng nào đủ hợp thì không gửi.
 
 ## Luật của ba loại mail
 
@@ -12,7 +12,7 @@ ScholarsGo có ba loại mail. Mail **học bổng mới** dựa trên bộ lọ
 |---|---|---|---|
 | Học bổng mới | 8:00 Chủ nhật | Khớp mọi tiêu chí của bộ lọc đang theo dõi, hoặc hợp hồ sơ (cần bật riêng) | Tối đa 10 mỗi tuần |
 | Nhắc hạn nộp | 8:00 mỗi ngày | Học bổng đã lưu hoặc đơn nháp còn 7 ngày, rồi còn 1 ngày | Các học bổng tới mốc |
-| Mời quay lại | 8:00 mỗi ngày | Vắng 3 ngày và có học bổng đạt luật 10 tiêu chí | Tối đa 3 |
+| Mời quay lại | 8:00 mỗi ngày | Vắng 3 ngày hoặc 14 ngày, và có học bổng đạt luật 10 tiêu chí | Tối đa 3 |
 
 Mỗi loại có ba lựa chọn trong Hồ sơ: mail + chuông, chỉ chuông, tắt.
 
@@ -28,7 +28,7 @@ Mỗi loại có ba lựa chọn trong Hồ sơ: mail + chuông, chỉ chuông, 
 | Tạo đơn | 5 |
 | Bấm "Không quan tâm" | −3 |
 
-Chỉ tính 30 ngày gần nhất, cứ 7 ngày điểm giảm một nửa. Tổng dưới 10 điểm thì chưa gửi, vì chưa đủ dữ liệu để đoán. Ở mỗi mục, giá trị nhiều điểm nhất được coi là thói quen.
+Chỉ tính 30 ngày trước lúc rời web, cứ 7 ngày điểm giảm một nửa. Trong lúc vắng thì điểm giữ nguyên, nên mail ngày 14 dùng cùng mốc với mail ngày 3. Tổng dưới 5 điểm thì chưa gửi: người chỉ xem giúp bạn thường dừng ở 3–4 lượt xem. Ở mỗi mục, giá trị nhiều điểm nhất được coi là thói quen.
 
 ### Bước 2: đếm tiêu chí khớp
 
@@ -42,13 +42,17 @@ Chỉ tính 30 ngày gần nhất, cứ 7 ngày điểm giảm một nửa. Tổ
 
 Học bổng phải đạt **cả hai cột**. Học bổng không ghi thông tin nào thì tính là không khớp tiêu chí đó.
 
+Người dùng mới có vài mục thói quen thì cần khớp quá nửa số mục đang có: có 1 mục cần 1, có 2–3 mục cần 2, có 4–5 mục cần 3. Ví dụ Lan chỉ tìm "Nhật thạc sĩ" thì học bổng phải đúng cả Nhật lẫn Master.
+
 Người dùng khai chưa đủ hồ sơ thì cần khớp một nửa số mục đã khai (làm tròn lên, tối đa 2). Chưa khai gì thì chỉ xét thói quen.
 
 ### Bước 3: chọn học bổng để gửi
 
 - Bỏ học bổng đã báo, đã xem trong 30 ngày, đã lưu, đã có đơn hoặc chắc chắn trượt điều kiện.
+- Bỏ học bổng còn dưới 7 ngày tới hạn, vì không kịp làm hồ sơ. Chưa rõ hạn thì vẫn xét.
 - Khớp nhiều tiêu chí hơn đứng trước. Bằng nhau thì ưu tiên cái khớp thói quen nhiều hơn.
-- Mỗi đợt vắng một mail, hai mail cách nhau ít nhất 7 ngày.
+- Mỗi đợt vắng tối đa hai mail: khi vắng 3 ngày và khi vắng 14 ngày, cách nhau ít nhất 7 ngày, học bổng không trùng. Vắng quá 30 ngày thì thôi hẳn tới khi họ quay lại.
+- Đã hiện trên chuông mà lỗi trước khi xếp mail thì lượt chạy sau gửi bù, trong vòng 2 ngày.
 
 ## Ví dụ minh họa: Lan
 
@@ -103,7 +107,7 @@ Lượt bấm trước đó, lúc 3:59, mail học bổng mới bị bốc ngẫ
 2. Ở web sinh viên, kiểm tra tài khoản demo:
    - Đang theo dõi một bộ lọc có học bổng khớp.
    - Đã lưu ít nhất một học bổng còn hạn.
-   - Đã khai mục tiêu và có từ 10 điểm hành vi, ví dụ lưu 4 học bổng trong hôm đó.
+   - Đã khai mục tiêu và có từ 5 điểm hành vi, ví dụ lưu 2 học bổng trong hôm đó.
    - Ba loại thông báo đang để "Mail + chuông".
 3. Đăng nhập trang admin bằng chính email sẽ mở cho thầy xem. Mail mô phỏng chỉ gửi về tài khoản đang bấm.
 4. Bấm thử trước giờ trình bày và chụp lại mail để dự phòng mất mạng.
@@ -125,7 +129,7 @@ Lượt bấm trước đó, lúc 3:59, mail học bổng mới bị bốc ngẫ
 | Mở mail ra thấy nội dung cũ | Gmail gộp mail cùng tiêu đề, kéo xuống mail dưới cùng |
 | Bấm link trong mail không mở được | Link trỏ về `localhost:5173`, chỉ mở trên máy đang chạy web |
 | Mail ghi "bốc ngẫu nhiên" | Tài khoản chưa có dữ liệu phù hợp, kiểm tra lại bộ lọc hoặc học bổng đã lưu |
-| Nút mời quay lại báo không tạo gì | Chưa đủ 10 điểm hoặc không có học bổng đạt luật, đọc câu lý do trên màn hình |
+| Nút mời quay lại báo không tạo gì | Chưa đủ 5 điểm hoặc không có học bổng đạt luật, đọc câu lý do trên màn hình |
 
 ## Câu thầy có thể hỏi
 
@@ -150,7 +154,7 @@ Mail lấy địa chỉ từ tài khoản của người được gợi ý. Test
 |---|---|
 | Luật 10 tiêu chí | [`comebackMatch.service.js`](../../ScholarGo-api/src/services/notification/comebackMatch.service.js) |
 | Chọn người và học bổng để mời | [`comeback.service.js`](../../ScholarGo-api/src/services/notification/comeback.service.js) |
-| Mốc 3/5, 2/5, 10 điểm, 3 ngày | [`notificationMatching.js`](../../ScholarGo-api/src/constants/notificationMatching.js) |
+| Mốc 3/5, 2/5, 5 điểm, 3 ngày, 14 ngày | [`notificationMatching.js`](../../ScholarGo-api/src/constants/notificationMatching.js) |
 | Điểm từng hành động | [`forYou.js`](../../ScholarGo-api/src/constants/forYou.js) |
 | Ba nút mô phỏng | [`simulation.service.js`](../../ScholarGo-api/src/services/notification/simulation.service.js) |
 | Lịch trên Supabase | [`035_backendCron.sql`](../../ScholarGo-api/scripts/migrations/035_backendCron.sql) |

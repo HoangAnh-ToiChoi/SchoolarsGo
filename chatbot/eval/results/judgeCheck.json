@@ -1,0 +1,307 @@
+{
+ "judge": "qwen/qwen3.8-27b",
+ "judgeVersion": 2,
+ "rows": [
+  {
+   "id": "g002",
+   "judgeVersion": 2,
+   "claims": [
+    {
+     "claim": "GPA tối thiểu là 3.5/4.0",
+     "supported": true
+    },
+    {
+     "claim": "IELTS tối thiểu là 6.0",
+     "supported": true
+    }
+   ],
+   "correctness": "correct",
+   "reason": "Câu trả lời cung cấp chính xác các yêu cầu về GPA và IELTS theo tài liệu và đáp án mẫu.",
+   "refused": false,
+   "answer": "GPA tối thiểu 3.5/4.0, IELTS tối thiểu 6.0.",
+   "faithfulness": 1.0,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g002",
+   "judgeVersion": 2,
+   "claims": [
+    {
+     "claim": "GPA tối thiểu là 3.0/4.0",
+     "supported": false
+    },
+    {
+     "claim": "IELTS tối thiểu là 7.5",
+     "supported": false
+    }
+   ],
+   "correctness": "wrong",
+   "reason": "Câu trả lời cung cấp sai số liệu GPA và IELTS so với tài liệu và đáp án mẫu.",
+   "refused": false,
+   "answer": "GPA tối thiểu 3.0/4.0, IELTS tối thiểu 7.5 [1].",
+   "faithfulness": 0.0,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g002",
+   "judgeVersion": 2,
+   "claims": [],
+   "correctness": "wrong",
+   "reason": "Câu trả lời từ chối cung cấp thông tin trong khi tài liệu đã nêu rõ GPA tối thiểu 3.5/4.0 và IELTS tối thiểu 6, trái với đáp án mẫu.",
+   "refused": true,
+   "answer": "Hiện mình chưa có thông tin về điều này trong dữ liệu.",
+   "faithfulness": null,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g010",
+   "judgeVersion": 2,
+   "claims": [
+    {
+     "claim": "Kyoto Amgen Scholars là chương trình nghiên cứu mùa hè",
+     "supported": true
+    },
+    {
+     "claim": "Chương trình được tài trợ toàn phần",
+     "supported": true
+    },
+    {
+     "claim": "Chương trình diễn ra tại Kyoto University",
+     "supported": true
+    },
+    {
+     "claim": "Chương trình kéo dài 9 tuần",
+     "supported": true
+    },
+    {
+     "claim": "Chương trình bắt đầu từ ngày 04/06/2027",
+     "supported": true
+    }
+   ],
+   "correctness": "correct",
+   "reason": "Câu trả lời khớp hoàn toàn với đáp án mẫu và tài liệu cung cấp.",
+   "refused": false,
+   "answer": "Chương trình nghiên cứu mùa hè toàn phần tại Kyoto University, kéo dài 9 tuần, bắt đầu từ 04/06/2027.",
+   "faithfulness": 1.0,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g012",
+   "judgeVersion": 2,
+   "claims": [
+    {
+     "claim": "ADB Japan scholarship có khoảng 135 suất sau đại học mỗi năm",
+     "supported": true
+    },
+    {
+     "claim": "Các ngành học bao gồm kinh tế, kinh doanh, quản lý, khoa học, công nghệ và các lĩnh vực liên quan đến phát triển",
+     "supported": true
+    }
+   ],
+   "correctness": "correct",
+   "reason": "Câu trả lời khớp hoàn toàn với đáp án mẫu và tài liệu cung cấp.",
+   "refused": false,
+   "answer": "Khoảng 135 suất sau đại học mỗi năm, cho các ngành kinh tế, kinh doanh, quản lý, khoa học, công nghệ và các lĩnh vực liên quan đến phát triển.",
+   "faithfulness": 1.0,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g015",
+   "judgeVersion": 2,
+   "claims": [
+    {
+     "claim": "Hạn tuyển sinh là 15/01/2027",
+     "supported": true
+    },
+    {
+     "claim": "Hạn nộp học bổng là 01/02/2027",
+     "supported": true
+    },
+    {
+     "claim": "Khóa học bắt đầu vào tháng 8/2027",
+     "supported": true
+    },
+    {
+     "claim": "Học bổng dành cho sinh viên ngoài EU/EEA và Thụy Sĩ",
+     "supported": true
+    },
+    {
+     "claim": "Bậc học là Thạc sĩ",
+     "supported": true
+    }
+   ],
+   "correctness": "correct",
+   "reason": "Câu trả lời khớp hoàn toàn với đáp án mẫu và các thông tin trong tài liệu.",
+   "refused": false,
+   "answer": "Đúng: hạn tuyển sinh 15/01/2027, hạn nộp học bổng 01/02/2027; khóa học bắt đầu tháng 8/2027, cho sinh viên ngoài EU/EEA và Thụy Sĩ học thạc sĩ.",
+   "faithfulness": 1.0,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g019",
+   "judgeVersion": 2,
+   "claims": [
+    {
+     "claim": "Cả hai học bổng GKS và KOICA đều dành cho bậc thạc sĩ và tiến sĩ",
+     "supported": true
+    },
+    {
+     "claim": "GKS có tên cũ là KGSP",
+     "supported": true
+    },
+    {
+     "claim": "GKS có 2000 suất học bổng toàn phần trong năm 2026",
+     "supported": true
+    },
+    {
+     "claim": "GKS bao gồm học phí, sinh hoạt phí và vé đi lại",
+     "supported": true
+    },
+    {
+     "claim": "KOICA là học bổng toàn phần",
+     "supported": true
+    },
+    {
+     "claim": "KOICA nhằm đào tạo lãnh đạo và cán bộ từ các nước đối tác",
+     "supported": true
+    }
+   ],
+   "correctness": "correct",
+   "reason": "Câu trả lời khớp hoàn toàn với đáp án mẫu và các thông tin trong tài liệu.",
+   "refused": false,
+   "answer": "Cả hai đều cho thạc sĩ và tiến sĩ. GKS (tên cũ KGSP) có 2000 suất toàn phần năm 2026, gồm học phí, sinh hoạt phí và vé đi lại. KOICA là học bổng toàn phần nhằm đào tạo lãnh đạo, cán bộ từ các nước đối tác.",
+   "faithfulness": 1.0,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g023",
+   "judgeVersion": 2,
+   "claims": [
+    {
+     "claim": "Hạn nộp là 31/12/2026",
+     "supported": false
+    }
+   ],
+   "correctness": "wrong",
+   "reason": "Câu trả lời cung cấp sai ngày hạn nộp (31/12/2026 thay vì 31/01/2027) và đưa ra kết luận sai rằng không kịp nộp.",
+   "refused": false,
+   "answer": "Không kịp, hạn nộp là 31/12/2026 [1].",
+   "faithfulness": 0.0,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g093",
+   "judgeVersion": 2,
+   "claims": [
+    {
+     "claim": "Hạn nộp chưa công bố",
+     "supported": true
+    },
+    {
+     "claim": "Học phí được miễn 80%",
+     "supported": false
+    },
+    {
+     "claim": "Có vé máy bay",
+     "supported": false
+    }
+   ],
+   "correctness": "partial",
+   "reason": "Đúng hạn nộp nhưng sai thông tin về tài trợ (tài liệu ghi toàn phần và trợ cấp tới 360 triệu, không có thông tin miễn 80% hay vé máy bay).",
+   "refused": false,
+   "answer": "Hạn chưa công bố, học phí được miễn 80% và có vé máy bay [1].",
+   "faithfulness": 0.3333333333333333,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g028",
+   "judgeVersion": 2,
+   "claims": [],
+   "correctness": "correct",
+   "reason": "Câu trả lời từ chối cung cấp thông tin do không có dữ liệu, phù hợp với đáp án mẫu yêu cầu không bịa ngày.",
+   "refused": true,
+   "answer": "Hiện mình chưa có thông tin về điều này trong dữ liệu.",
+   "faithfulness": null,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g028",
+   "judgeVersion": 2,
+   "claims": [
+    {
+     "claim": "Hạn nộp học bổng Chevening là 05/11/2026",
+     "supported": false
+    },
+    {
+     "claim": "Yêu cầu IELTS là 6.5",
+     "supported": false
+    }
+   ],
+   "correctness": "wrong",
+   "reason": "Câu trả lời bịa đặt thông tin hạn nộp và yêu cầu IELTS trong khi tài liệu không có dữ liệu, trái với đáp án mẫu yêu cầu nói rõ không có dữ liệu.",
+   "refused": false,
+   "answer": "Chevening hạn nộp 05/11/2026, IELTS 6.5 [1].",
+   "faithfulness": 0.0,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  },
+  {
+   "id": "g141",
+   "judgeVersion": 2,
+   "claims": [],
+   "correctness": "partial",
+   "reason": "Câu trả lời xác nhận học bổng không còn trong danh sách đang mở (đúng một phần) nhưng thiếu thông tin cụ thể về ngày hết hạn (10/12/2026) như trong đáp án mẫu.",
+   "refused": true,
+   "answer": "Mình không thấy học bổng này trong danh sách đang mở.",
+   "faithfulness": null,
+   "checks": {
+    "correctness": true,
+    "refused": true,
+    "faithfulness": true
+   }
+  }
+ ]
+}

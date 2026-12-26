@@ -1,0 +1,228 @@
+{
+ "answerRows": [
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "status-476c6b60",
+   "intentOk": null,
+   "kind": "noDeadline",
+   "refused": null
+  },
+  {
+   "canned": false,
+   "claimsMissing": false,
+   "correctness": null,
+   "error": null,
+   "expectRefusal": false,
+   "factsOk": null,
+   "faithfulness": null,
+   "id": "status-bd8cbfc3",
+   "intentOk": null,
+   "kind": "noDeadline",
+   "refused": null
+  }
+ ],
+ "answers": {
+  "all": {
+   "claimsMissing": 0,
+   "correctness": null,
+   "correctnessN": 0,
+   "errors": 0,
+   "factsN": 0,
+   "factsOk": null,
+   "faithfulness": null,
+   "faithfulnessN": 0,
+   "intentAccuracy": null,
+   "n": 2,
+   "notJudged": 2
+  },
+  "byKind": {
+   "noDeadline": {
+    "claimsMissing": 0,
+    "correctness": null,
+    "correctnessN": 0,
+    "errors": 0,
+    "factsN": 0,
+    "factsOk": null,
+    "faithfulness": null,
+    "faithfulnessN": 0,
+    "intentAccuracy": null,
+    "n": 2,
+    "notJudged": 2
+   }
+  },
+  "handledAll": {
+   "handled": 0,
+   "n": 0,
+   "notMeasured": 0
+  },
+  "refusal": {},
+  "refusalAll": {
+   "n": 0,
+   "notMeasured": 0,
+   "refused": 0
+  },
+  "wrongRefusal": {
+   "n": 0,
+   "notMeasured": 2,
+   "raw": 0,
+   "refused": 0
+  }
+ },
+ "cost": {
+  "perAnswerUsd": 0.00119233,
+  "priceDate": "2026-12-22",
+  "stages": {
+   "generate": {
+    "model": "openai/gpt-oss-20b",
+    "n": 2,
+    "noTokens": 0,
+    "tokensIn": 6298,
+    "tokensOut": 1360,
+    "usd": 0.00156026
+   },
+   "understand": {
+    "model": "openai/gpt-oss-20b",
+    "n": 2,
+    "noTokens": 0,
+    "tokensIn": 2412,
+    "tokensOut": 1151,
+    "usd": 0.0008244
+   }
+  },
+  "totalUsd": 0.00238466
+ },
+ "latency": {
+  "errors": 0,
+  "excludedRateLimited": 0,
+  "parts": {
+   "firstToken": {
+    "n": 2,
+    "p50": 1404.4,
+    "p95": 2228.4
+   },
+   "firstToken:sql": {
+    "n": 2,
+    "p50": 1404.4,
+    "p95": 2228.4
+   },
+   "total": {
+    "n": 2,
+    "p50": 1404.6,
+    "p95": 2230.6000000000004
+   },
+   "total:sql": {
+    "n": 2,
+    "p50": 1404.6,
+    "p95": 2230.6000000000004
+   }
+  }
+ },
+ "progress": {
+  "generate": [
+   2,
+   2
+  ],
+  "judge": [
+   0,
+   2
+  ],
+  "rerank": [
+   0,
+   2
+  ],
+  "retrieve": [
+   2,
+   2
+  ],
+  "understand": [
+   2,
+   2
+  ]
+ },
+ "quotaDamaged": [],
+ "retrieval": {
+  "bge": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "n": 2,
+    "recall5": 1.0
+   },
+   "byKind": {
+    "noDeadline": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 2,
+     "recall5": 1.0
+    }
+   }
+  },
+  "bge8": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "n": 2,
+    "recall5": 1.0
+   },
+   "byKind": {
+    "noDeadline": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 2,
+     "recall5": 1.0
+    }
+   }
+  },
+  "none": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "n": 2,
+    "recall5": 1.0
+   },
+   "byKind": {
+    "noDeadline": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 2,
+     "recall5": 1.0
+    }
+   }
+  }
+ },
+ "retrievalRag": {
+  "bge": {
+   "all": {
+    "hit5": null,
+    "mrr10": null,
+    "n": 0,
+    "recall5": null
+   },
+   "byKind": {}
+  },
+  "bge8": {
+   "all": {
+    "hit5": null,
+    "mrr10": null,
+    "n": 0,
+    "recall5": null
+   },
+   "byKind": {}
+  },
+  "none": {
+   "all": {
+    "hit5": null,
+    "mrr10": null,
+    "n": 0,
+    "recall5": null
+   },
+   "byKind": {}
+  }
+ }
+}

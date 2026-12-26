@@ -1,0 +1,38 @@
+{
+ "v1": {
+  "frozenAt": "2026-12-22T13:16:33+00:00",
+  "scholarships": 102,
+  "scholarshipsSha256": "da4a827228d212d56c133a5d176263d4c2444dc0e7ca6d0b1151d02c0a9c4600",
+  "chunks": 136,
+  "indexedScholarships": 80,
+  "chunksSha256": "4d525c725081e5c9b3c985e7ca367b18962753a543a0f8b36eb2b999cd69761a",
+  "collection": "scholarsgo"
+ },
+ "v2Lan1": {
+  "frozenAt": "2026-12-23T21:37:20+00:00",
+  "scholarships": 382,
+  "scholarshipsSha256": "3eeb1e14c03aafc9463f67daa80ed5797fef7a5eddc650afe0f9322a7b956ed5",
+  "chunks": 730,
+  "indexedScholarships": 309,
+  "chunksSha256": "6e6586dfad99d05c2f08e9d81864656e31df016d0d23bc0d8687d30b582f38c2",
+  "collection": "scholarsgo_v2"
+ },
+ "v2": {
+  "frozenAt": "2026-12-23T22:14:51+00:00",
+  "scholarships": 382,
+  "scholarshipsSha256": "545b4079d429a07d6129379ee1a08cb86921dbf46257e2647bdf6c6be1b6cd00",
+  "chunks": 730,
+  "indexedScholarships": 309,
+  "chunksSha256": "6e6586dfad99d05c2f08e9d81864656e31df016d0d23bc0d8687d30b582f38c2",
+  "collection": "scholarsgo_v2"
+ },
+ "v2Lan3": {
+  "frozenAt": "2026-12-24T07:00:40+00:00",
+  "scholarships": 382,
+  "scholarshipsSha256": "14748fe1c3abe6a528bb6e64e0f60bbaad72a65114f0e8b995e53f62dad23215",
+  "chunks": 735,
+  "indexedScholarships": 311,
+  "chunksSha256": "975d5560474221c96bbe2627e02d189297f5821acd4ee4cd2cb9eedc91e75bc4",
+  "collection": "scholarsgo_v2"
+ }
+}

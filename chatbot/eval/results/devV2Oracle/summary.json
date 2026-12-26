@@ -1,0 +1,126 @@
+{
+ "answerRows": [],
+ "answers": {
+  "all": {
+   "claimsMissing": 0,
+   "correctness": null,
+   "correctnessN": 0,
+   "errors": 0,
+   "factsN": 0,
+   "factsOk": null,
+   "faithfulness": null,
+   "faithfulnessN": 0,
+   "intentAccuracy": null,
+   "n": 0,
+   "notJudged": 0
+  },
+  "byKind": {},
+  "handledAll": {
+   "handled": 0,
+   "n": 0,
+   "notMeasured": 0
+  },
+  "refusal": {},
+  "refusalAll": {
+   "n": 0,
+   "notMeasured": 0,
+   "refused": 0
+  },
+  "wrongRefusal": {
+   "n": 0,
+   "notMeasured": 0,
+   "raw": 0,
+   "refused": 0
+  }
+ },
+ "cost": {
+  "perAnswerUsd": null,
+  "priceDate": "2026-12-22",
+  "stages": {
+   "understand": {
+    "model": "openai/gpt-oss-20b",
+    "n": 10,
+    "noTokens": 0,
+    "tokensIn": 11925,
+    "tokensOut": 5941,
+    "usd": 0.00416601
+   }
+  },
+  "totalUsd": 0.00416601
+ },
+ "latency": {
+  "errors": 0,
+  "excludedRateLimited": 0,
+  "parts": {
+   "firstToken": {
+    "n": 0,
+    "p50": null,
+    "p95": null
+   },
+   "total": {
+    "n": 0,
+    "p50": null,
+    "p95": null
+   }
+  }
+ },
+ "progress": {
+  "generate": [
+   0,
+   10
+  ],
+  "judge": [
+   0,
+   10
+  ],
+  "rerank": [
+   0,
+   10
+  ],
+  "retrieve": [
+   10,
+   10
+  ],
+  "understand": [
+   10,
+   10
+  ]
+ },
+ "quotaDamaged": [],
+ "retrieval": {
+  "none": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "n": 10,
+    "recall5": 1.0
+   },
+   "byKind": {
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 10,
+     "recall5": 1.0
+    }
+   }
+  }
+ },
+ "retrievalRag": {
+  "none": {
+   "all": {
+    "hit5": 1.0,
+    "mrr10": 1.0,
+    "n": 7,
+    "recall5": 1.0
+   },
+   "byKind": {
+    "followUp": {
+     "hit5": 1.0,
+     "mrr10": 1.0,
+     "n": 7,
+     "recall5": 1.0
+    }
+   }
+  }
+ }
+}

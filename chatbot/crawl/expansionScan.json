@@ -1,0 +1,157 @@
+{
+ "date": "2026-12-23",
+ "records": 380,
+ "withPages": 347,
+ "todo": 47,
+ "pages": 414,
+ "quotes": {
+  "ok": 1679,
+  "noPage": 216,
+  "notFound": 66
+ },
+ "failures": {
+  "trang quá lớn": 3,
+  "bị chặn (HTTP 403)": 4,
+  "robots.txt trả 403, coi như không cho phép": 13,
+  "chuyển hướng sang trang khác": 3,
+  "HTTP 404": 3,
+  "robots.txt không cho phép": 1,
+  "HTTP 406": 2,
+  "ngừng host: robots.txt trả 403, coi như không cho phép": 3,
+  "lỗi mạng (ConnectError)": 1
+ },
+ "noPages": [
+  {
+   "title": "KAIST – hỗ trợ toàn phần cho sinh viên quốc tế bậc đại học",
+   "why": "trang quá lớn"
+  },
+  {
+   "title": "AU Emerging Global Leader Scholarship, American University",
+   "why": "bị chặn (HTTP 403)"
+  },
+  {
+   "title": "Dundee Vice Chancellor's South East Asia Postgraduate Scholarship (tháng 1/2027)",
+   "why": "bị chặn (HTTP 403)"
+  },
+  {
+   "title": "UCL Global Master's Scholarship",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "DAAD EPOS – MSc Geography of Environmental Risks and Human Security, UNU-EHS và Đại học Bonn",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Học bổng Hiệp định đi Ba Lan 2026 (Bộ GD&ĐT)",
+   "why": "trang quá lớn"
+  },
+  {
+   "title": "Deakin International Scholarship for Excellence",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Deakin International 20% Merit Scholarship",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "APU Tuition Reduction Scholarship",
+   "why": "chuyển hướng sang trang khác"
+  },
+  {
+   "title": "Melbourne International Undergraduate Scholarship",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "ECU ASEAN International Scholarship 2027",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "DAAD EPOS – Chương trình sau đại học định hướng phát triển (thông tin chung)",
+   "why": "chuyển hướng sang trang khác"
+  },
+  {
+   "title": "Học bổng Asian Foundation (アジア留学生奨学財団)",
+   "why": "HTTP 404"
+  },
+  {
+   "title": "DAAD EPOS – MSc Agricultural Economics, Đại học Hohenheim",
+   "why": "robots.txt không cho phép"
+  },
+  {
+   "title": "Cardiff Vice-Chancellor's Postgraduate International Scholarship",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "University of Newcastle Vice-Chancellor's International Academic Merit Scholarship",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Học bổng Hiroshima International Center cho du học sinh",
+   "why": "HTTP 404"
+  },
+  {
+   "title": "Monash International Tuition Scholarship (MITS)",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Học bổng Hoa ngữ của Bộ Giáo dục Đài Loan",
+   "why": "HTTP 406"
+  },
+  {
+   "title": "Học bổng Đài Loan của Bộ Giáo dục Đài Loan",
+   "why": "HTTP 406"
+  },
+  {
+   "title": "Hanyang International Excellence Awards (đang học)",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Waseda SPSE – Reserved Scholarship for Successful International Examinees",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Australia Awards Scholarships (Việt Nam)",
+   "why": "bị chặn (HTTP 403)"
+  },
+  {
+   "title": "Học bổng Hiệp định đi Ru-ma-ni 2026 (Bộ GD&ĐT)",
+   "why": "trang quá lớn"
+  },
+  {
+   "title": "Monash International Merit Scholarship",
+   "why": "ngừng host: robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Học bổng Hiệp định đi Campuchia 2026 (Bộ GD&ĐT)",
+   "why": "bị chặn (HTTP 403)"
+  },
+  {
+   "title": "Essex International Undergraduate Scholarship",
+   "why": "lỗi mạng (ConnectError)"
+  },
+  {
+   "title": "Singapore International Graduate Award (SINGA)",
+   "why": "HTTP 404"
+  },
+  {
+   "title": "Deakin Vice-Chancellor's International Scholarship",
+   "why": "ngừng host: robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Waseda SPSE – Global Leader International Student Scholarship",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "National Scholarship Programme (Xlô-va-ki-a)",
+   "why": "robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "Deakin Southeast Asia Priority Bursary",
+   "why": "ngừng host: robots.txt trả 403, coi như không cho phép"
+  },
+  {
+   "title": "DAAD Study Scholarships – Kiến trúc",
+   "why": "chuyển hướng sang trang khác"
+  }
+ ]
+}

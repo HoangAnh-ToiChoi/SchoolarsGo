@@ -7,8 +7,9 @@ import { similarity } from '~/utils/recommend/textSimilarity.js';
 
 /**
  * Luật 10 tiêu chí của mail mời quay lại (hàm thuần, không gọi DB):
- *   Thói quen (thứ người dùng bấm nhiều nhất 30 ngày): nước, ngành, bậc, mức tài trợ, trường / đơn vị cấp. Cần khớp 3.
- *   Hồ sơ: nước, ngành, bậc mong muốn + lĩnh vực, kỹ năng trong CV. Cần khớp 2.
+ *   Thói quen (thứ người dùng bấm nhiều nhất 30 ngày): nước, ngành, bậc, mức tài trợ, trường / đơn vị cấp. Cần khớp 3/5.
+ *   Hồ sơ: nước, ngành, bậc mong muốn + lĩnh vực, kỹ năng trong CV. Cần khớp 2/5.
+ * Chưa có đủ mục thì đòi ít hơn: thói quen cần quá nửa số mục đang có, hồ sơ cần một nửa số mục đã khai.
  * Học bổng không ghi thông tin nào thì coi như không khớp tiêu chí đó.
  */
 class ComebackMatchService {
@@ -21,7 +22,7 @@ class ComebackMatchService {
 
     const matched = habitCount + profileCount;
     const total = habits.length + profile.length;
-    const passed = habitCount >= COMEBACK_HABIT_MIN && profileCount >= this.#profileMin(profile.length);
+    const passed = habitCount >= this.#habitMin(habits.length) && profileCount >= this.#profileMin(profile.length);
     return { matched, habitCount, score: total > 0 ? matched / total : 0, passed, reason: `Khớp ${matched}/${total} tiêu chí` };
   }
 
@@ -55,6 +56,12 @@ class ComebackMatchService {
     if (fields.length > 0) checks.push(fields.some(field => this.#sameField(scholarship, field)));
     if (skills.length > 0) checks.push(this.#mentionsSkill(scholarship, skills));
     return checks;
+  }
+
+  // Quá nửa số mục thói quen đang có: người chỉ tìm "Nhật thạc sĩ" có 2 mục thì cần khớp cả 2.
+  // Không có thói quen nào vẫn đòi 1 nên không bao giờ đạt
+  #habitMin(known) {
+    return Math.min(COMEBACK_HABIT_MIN, Math.floor(known / 2) + 1);
   }
 
   // Khai ít thì đòi ít: cần khớp một nửa số tiêu chí đã khai, tối đa COMEBACK_PROFILE_MIN

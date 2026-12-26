@@ -1,26 +1,31 @@
-import { SparklesIcon } from '@heroicons/react/20/solid';
+import { Link } from 'react-router-dom';
+import { Bars3Icon } from '@heroicons/react/20/solid';
 
-// Đầu khung Hỏi AI UI 2.0: tiêu đề + dòng giải thích nguồn dữ liệu thật.
-export default function ChatHeader({ isLoading }) {
+import { Button } from '~/components/ui/button';
+import AssistantStatus from '~/pages/chat/components/assistantStatus';
+import { ROUTES } from '~/utils/routes';
+
+// Đầu khung chat: mở danh sách (màn hẹp), tên hội thoại, học bổng đang hỏi, trạng thái trợ lý
+export default function ChatHeader({ title, scholarship, status, onOpenList }) {
   return (
-    <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-5 py-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-heading text-white">
-          <SparklesIcon className="size-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <h1 className="truncate text-card-title text-heading">Hỏi AI · ScholarsBot</h1>
-          <p className="mt-0.5 flex items-center gap-1.5 truncate text-label text-fg-muted">
-            <span
-              aria-hidden="true"
-              className={`size-2 shrink-0 rounded-pill ${isLoading ? 'bg-brand-600' : 'bg-open-fg'}`}
-            />
-            {isLoading
-              ? 'Đang soạn phản hồi…'
-              : 'AI đọc hồ sơ của bạn · chỉ gợi ý học bổng có trên ScholarsGo'}
-          </p>
+    <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+      <Button type="button" variant="ghost" size="icon" onClick={onOpenList} aria-label="Mở danh sách hội thoại" className="size-11 shrink-0 lg:hidden">
+        <Bars3Icon aria-hidden="true" />
+      </Button>
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate text-block-title text-heading">{title}</h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3">
+          <AssistantStatus status={status} />
+          {scholarship && (
+            <Link
+              to={ROUTES.scholarshipDetail(scholarship)}
+              className="min-w-0 truncate rounded-control text-label font-semibold text-heading hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              Về: {scholarship.title}
+            </Link>
+          )}
         </div>
       </div>
-    </header>
+    </div>
   );
 }

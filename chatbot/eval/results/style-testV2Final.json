@@ -1,0 +1,23 @@
+{
+ "run": "testV2Final",
+ "answers": 150,
+ "counts": {
+  "leftover": 0,
+  "brokenTable": 0,
+  "englishAnswer": 0,
+  "hedgeOpening": 0,
+  "tooLong": 0,
+  "tooManyBullets": 1
+ },
+ "ids": {
+  "leftover": [],
+  "brokenTable": [],
+  "englishAnswer": [],
+  "hedgeOpening": [],
+  "tooLong": [],
+  "tooManyBullets": [
+   "t123"
+  ]
+ },
+ "failed": []
+}

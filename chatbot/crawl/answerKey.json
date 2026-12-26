@@ -1,0 +1,237 @@
+{
+ "by": "Claude đọc trang nguồn ngày 22/12/2026, trước khi chạy model. Chưa có người trong nhóm kiểm lại",
+ "noSource": {
+  "6fe97eb9": "Nguồn chặn trình lấy trang. Nhiều khả năng trùng với GREAT Scholarships (48a16df1)",
+  "3bb73b8f": "Nguồn và trang si.se đều chặn trình lấy trang"
+ },
+ "answers": {
+  "062ee683": {
+   "degrees": [
+    "Bachelor",
+    "Master",
+    "PhD"
+   ],
+   "deadlines": [],
+   "deadlineStatus": "varies",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [
+    {
+     "value": 2.9,
+     "scale": null,
+     "appliesTo": "Merit-Based"
+    }
+   ],
+   "amounts": [
+    {
+     "value": 20,
+     "unit": "%",
+     "appliesTo": ""
+    },
+    {
+     "value": 30,
+     "unit": "%",
+     "appliesTo": ""
+    },
+    {
+     "value": 50,
+     "unit": "%",
+     "appliesTo": ""
+    },
+    {
+     "value": 60,
+     "unit": "%",
+     "appliesTo": ""
+    }
+   ],
+   "cycle": "2027",
+   "applicationUrl": null,
+   "title": "Marconi International University Scholarships"
+  },
+  "079c9184": {
+   "degrees": [
+    "Master",
+    "PhD"
+   ],
+   "deadlines": [
+    "2027-01-31",
+    "2027-05-15"
+   ],
+   "deadlineStatus": "varies",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [
+    {
+     "value": 35550,
+     "unit": "AUD",
+     "appliesTo": ""
+    },
+    {
+     "value": 55537,
+     "unit": "AUD",
+     "appliesTo": ""
+    }
+   ],
+   "cycle": null,
+   "applicationUrl": null,
+   "title": "Australia RTP",
+   "note": "Hai ngày chỉ áp dụng cho khoa Y của University of Melbourne"
+  },
+  "48a16df1": {
+   "degrees": [
+    "Master"
+   ],
+   "deadlines": [],
+   "deadlineStatus": "varies",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [
+    {
+     "value": 10000,
+     "unit": "GBP",
+     "appliesTo": ""
+    }
+   ],
+   "cycle": "2026-27",
+   "applicationUrl": null,
+   "title": "GREAT Scholarships"
+  },
+  "6fe7a6c5": {
+   "degrees": [
+    "NonDegree"
+   ],
+   "deadlines": [
+    "2026-06-30"
+   ],
+   "deadlineStatus": "announced",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [],
+   "cycle": "2026",
+   "applicationUrl": "https://forms.cloud.microsoft/e/EWj3gvJFKu",
+   "title": "UNITAR Green Economic Acceleration"
+  },
+  "15a3a75d": {
+   "degrees": [
+    "Master",
+    "PhD"
+   ],
+   "deadlines": [],
+   "deadlineStatus": "notAnnounced",
+   "eligibleForVietnam": false,
+   "minIelts": [
+    {
+     "value": 5.5,
+     "scale": null,
+     "appliesTo": "chương trình tiếng Anh"
+    },
+    {
+     "value": 4.5,
+     "scale": null,
+     "appliesTo": "chương trình tiếng Việt"
+    }
+   ],
+   "minGpa": [
+    {
+     "value": 3.5,
+     "scale": 4,
+     "appliesTo": "100% năm đầu"
+    },
+    {
+     "value": 3.0,
+     "scale": 4,
+     "appliesTo": "50% năm đầu"
+    },
+    {
+     "value": 8,
+     "scale": 10,
+     "appliesTo": "100% từ năm hai"
+    },
+    {
+     "value": 7,
+     "scale": 10,
+     "appliesTo": "50% từ năm hai"
+    }
+   ],
+   "amounts": [
+    {
+     "value": 100,
+     "unit": "%",
+     "appliesTo": ""
+    },
+    {
+     "value": 50,
+     "unit": "%",
+     "appliesTo": ""
+    },
+    {
+     "value": 3500000,
+     "unit": "VND",
+     "appliesTo": "trợ cấp tháng"
+    }
+   ],
+   "cycle": null,
+   "applicationUrl": "https://gradadmissions.tdtu.edu.vn/",
+   "title": "Ton Duc Thang University",
+   "note": "Trang trường ghi dành cho người nước ngoài. Bài gốc ghi hạn thường vào tháng 5 và 7, trang trường không ghi hạn. Kỳ tuyển không chấm: bài gốc ghi 2027, trang trường ghi từ 2026",
+   "skip": [
+    "cycle"
+   ]
+  },
+  "09549ba9": {
+   "degrees": [
+    "PhD"
+   ],
+   "deadlines": [],
+   "deadlineStatus": "varies",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [],
+   "cycle": null,
+   "applicationUrl": "http://www.graduate.study.cam.ac.uk/how-do-i-apply",
+   "title": "Cambridge International Scholarships"
+  },
+  "4910f6f1": {
+   "degrees": [
+    "NonDegree"
+   ],
+   "deadlines": [
+    "2026-03-15"
+   ],
+   "deadlineStatus": "announced",
+   "eligibleForVietnam": null,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [],
+   "cycle": "2026",
+   "applicationUrl": "https://www.mccaininstitute.org/programs/leadership-programs/mccain-global-leaders/",
+   "title": "McCain Global Leaders",
+   "note": "Trang không nói rõ quốc tịch nên eligibleForVietnam để trống"
+  },
+  "71141364": {
+   "degrees": [
+    "Master"
+   ],
+   "deadlines": [],
+   "deadlineStatus": "notAnnounced",
+   "eligibleForVietnam": true,
+   "minIelts": [],
+   "minGpa": [],
+   "amounts": [
+    {
+     "value": 10000,
+     "unit": "GBP",
+     "appliesTo": ""
+    }
+   ],
+   "cycle": "2027/2028",
+   "applicationUrl": "https://www.gateway-to.glasgow.ac.uk/ords/r/sap/sap/access-scholarship-portal?p0_selected_scholarship=5379&session=0",
+   "title": "Glasgow Global Leadership Scholarship",
+   "note": "Trang chính thức đã sang kỳ 2027/28, bài gốc còn kỳ 2026/27"
+  }
+ }
+}

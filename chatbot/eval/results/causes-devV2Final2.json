@@ -1,0 +1,51 @@
+{
+ "run": "devV2Final2",
+ "n": 50,
+ "right": 44,
+ "byCause": {
+  "viết câu trả lời": 6
+ },
+ "followUps": {
+  "n": 10,
+  "hit5": 10,
+  "hit5Oracle": 10
+ },
+ "rows": [
+  {
+   "id": "v014",
+   "kind": "stillOpen",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "v020",
+   "kind": "listQuery",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "v023",
+   "kind": "listQuery",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "v040",
+   "kind": "handbook",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "v041",
+   "kind": "handbook",
+   "correctness": 0.0,
+   "cause": "viết câu trả lời"
+  },
+  {
+   "id": "v047",
+   "kind": "noAnswer",
+   "correctness": 0.5,
+   "cause": "viết câu trả lời"
+  }
+ ]
+}

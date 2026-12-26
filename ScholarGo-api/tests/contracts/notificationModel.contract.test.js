@@ -8,6 +8,7 @@ import { NOTIFICATION_UNIQUE_KEY } from '~/constants/notification.js';
 
 const supabaseRef = mockSupabase();
 const { default: notificationModel } = await import('~/models/notification/notification.model.js');
+const { default: comebackModel } = await import('~/models/notification/comeback.model.js');
 
 /** Bảng giả: ghi lại lời gọi; range() trả đúng một trang và luôn cắt ở SUPABASE_MAX_ROWS như PostgREST. */
 const cappedSupabase = (rowsByTable) => {
@@ -69,4 +70,20 @@ test('insertIgnoreDuplicates: khóa chống trùng gồm ngày hạn (new_match 
   const upsert = calls.find(([, method]) => method === 'upsert');
   assert.deepEqual(upsert[3], { onConflict: NOTIFICATION_UNIQUE_KEY, ignoreDuplicates: true });
   assert.match(NOTIFICATION_UNIQUE_KEY, /deadline_day/);
+});
+
+test('mời quay lại: chỉ đọc học bổng đang bật, còn ít nhất 7 ngày (giờ VN) hoặc chưa rõ hạn', async () => {
+  const calls = cappedSupabase({ scholarships: [] });
+  // 18:00 UTC ngày 14 là ngày 15 giờ VN, cộng 7 ngày
+  await comebackModel.findOpenScholarships(new Date('2026-12-14T18:00:00Z'));
+  assert.ok(calls.some(([, method, ...args]) => method === 'eq' && args.join() === 'is_active,true'));
+  assert.ok(calls.some(([, method, filter]) => method === 'or' && filter === 'deadline.is.null,deadline.gte.2026-12-22'));
+});
+
+test('mời quay lại gửi bù: chỉ đọc dòng mức 3 chưa vào mail, từ mốc đã cho', async () => {
+  const calls = cappedSupabase({ notifications: [] });
+  await notificationModel.findUnmailedComebacks('2026-12-13T03:00:00.000Z');
+  const has = (method, ...args) => calls.some(([, name, ...rest]) => name === method && rest.join() === args.join());
+  assert.ok(has('eq', 'type', 'new_match') && has('eq', 'match_level', 3) && has('is', 'mailed_at', null));
+  assert.ok(has('gte', 'created_at', '2026-12-13T03:00:00.000Z'));
 });

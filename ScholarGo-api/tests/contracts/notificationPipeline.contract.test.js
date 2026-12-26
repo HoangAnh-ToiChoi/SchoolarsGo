@@ -265,12 +265,12 @@ const JAPAN = { id: 'jp-old', country: 'Japan', coverage: 'full', university: 'T
 const candidate = (id, fields = {}) => ({ ...JAPAN, id, title: id, min_gpa: null, min_ielts: null, eligible_nationalities: null, max_age: null, ...fields });
 const GERMANY = { country: 'Germany', university: 'TUM', provider: 'DAAD', coverage: 'partial', field_of_study: 'Art' };
 
-const setupComeback = ({ views = 12, dismissed = [], interest = 'instant', notified = [], inactive = [U1] } = {}) => {
+const setupComeback = ({ views = 12, dismissed = [], interest = 'instant', notified = [], inactive = [{ id: U1, last_seen: NOW }], unmailed = [] } = {}) => {
   stored = { user_id: U1, interest };
   setupQueue();
   const today = vnToday(NOW);
   comebackModelRef.current = {
-    findInactiveUserIds: async () => inactive,
+    findInactiveUsers: async () => inactive,
     findOpenScholarships: async () => [...['jp1', 'jp2', 'jp3', 'jp4'].map((id) => candidate(id)), candidate('de1', GERMANY)],
   };
   forYouModelRef.current = {
@@ -285,6 +285,7 @@ const setupComeback = ({ views = 12, dismissed = [], interest = 'instant', notif
   const inserted = [];
   Object.assign(notificationModelRef.current, {
     findNotifiedScholarshipIds: async () => notified,
+    findUnmailedComebacks: async () => unmailed,
     insertIgnoreDuplicates: async (rows) => {
       inserted.push(...rows);
       return rows.map((row) => ({ ...row, id: row.scholarship_id, scholarships: scholarship(row.scholarship_id) }));
@@ -380,10 +381,59 @@ test('mời quay lại: chỉ chuông thì có dòng trên chuông, không mail;
   assert.deepEqual(await comebackService.run(NOW), { checked: 0, created: 0, mailed: 0 });
 });
 
+test('mời quay lại: lượt trước ghi chuông xong thì lỗi, lượt sau gửi bù mail, không ghi thêm chuông', async () => {
+  const unmailed = [mailRow('a', { match_level: 3 }), mailRow('b', { match_level: 3 })];
+  const inserted = setupComeback({ inactive: [], unmailed });
+  assert.deepEqual(await comebackService.run(NOW), { checked: 0, created: 0, mailed: 1 });
+  assert.deepEqual([queued.length, queued[0].kind, inserted, mailedIds], [1, 'comeback', [], unmailed.map((row) => row.id)]);
+
+  setupComeback({ inactive: [], unmailed, interest: 'bell' });
+  assert.equal((await comebackService.run(NOW)).mailed, 0);
+  assert.deepEqual([queued, mailedIds], [[], []]);
+});
+
+test('mời quay lại lần hai (vắng 14 ngày): điểm tính tới lúc rời web, vẫn bỏ học bổng đã báo và chưa đủ 5 điểm thì không gửi', async () => {
+  const lastSeen = new Date('2026-12-01T03:00:00Z');
+  const setupAway = (views) => {
+    const inserted = setupComeback({ inactive: [{ id: U1, last_seen: lastSeen }], notified: ['jp1', 'jp2', 'jp3'] });
+    forYouModelRef.current.findViewsSince = async (userId, sinceDay) => {
+      assert.equal(sinceDay, '2026-11-02');
+      return Array.from({ length: views }, () => ({ viewed_on: '2026-12-01', scholarships: JAPAN }));
+    };
+    return inserted;
+  };
+
+  const inserted = setupAway(5);
+  assert.equal((await comebackService.run(NOW)).mailed, 1);
+  assert.deepEqual(inserted.map((row) => row.scholarship_id), ['jp4']);
+
+  setupAway(4);
+  assert.equal((await comebackService.run(NOW)).created, 0);
+});
+
+test('luật thói quen: chưa đủ 5 mục thì cần khớp quá nửa số mục đang có', () => {
+  const allGroups = { country: ['japan'], condition: ['master'], coverage: ['full'], school: ['tokyo'] };
+  const matchWith = (known, scholarship) => {
+    const groups = Object.fromEntries(Object.entries(allGroups).map(([key, [value]]) => [key, new Map(known.includes(key) ? [[value, 8]] : [])]));
+    const context = { profile: { cv_fields: [], cv_skills: [] }, hasCv: false, interests: { groups, fields: new Map() } };
+    return comebackMatchService.match(context, scholarship).passed;
+  };
+  const kyoto = { ...JAPAN, university: 'Kyoto' };
+
+  // Chỉ tìm "Nhật thạc sĩ": 2 mục, phải khớp cả 2
+  assert.equal(matchWith(['country', 'condition'], kyoto), true);
+  assert.equal(matchWith(['country', 'condition'], { ...kyoto, degree: 'PhD' }), false);
+  // 3 mục cần 2, 4 mục vẫn cần 3, không có mục nào thì không bao giờ đạt
+  assert.equal(matchWith(['country', 'condition', 'school'], kyoto), true);
+  assert.equal(matchWith(Object.keys(allGroups), kyoto), true);
+  assert.equal(matchWith(Object.keys(allGroups), { ...kyoto, coverage: 'partial' }), false);
+  assert.equal(matchWith([], kyoto), false);
+});
+
 test('mời quay lại: không gửi khi ít hành vi / đã tắt / đã báo hết / "Không quan tâm" kéo điểm xuống, và nói rõ lý do', async () => {
   const dismissed = Array.from({ length: 5 }, () => ({ dismissed_at: NOW.toISOString(), scholarships: JAPAN }));
   const cases = [
-    [{ views: 3 }, 'few_points'],
+    [{ views: 4 }, 'few_points'],
     [{ interest: 'off' }, 'channel_off'],
     [{ notified: ['jp1', 'jp2', 'jp3', 'jp4', 'de1'] }, 'no_match'],
     [{ dismissed }, 'no_match'],
@@ -395,6 +445,10 @@ test('mời quay lại: không gửi khi ít hành vi / đã tắt / đã báo h
     assert.equal((await comebackService.run(NOW)).created, 0);
     assert.deepEqual([inserted, queued], [[], []]);
   }
+
+  // Vừa chạm mốc 5 điểm thì gửi
+  setupComeback({ views: 5 });
+  assert.equal((await comebackService.run(NOW)).mailed, 1);
 });
 
 // ---------------------------------------------------------------------------

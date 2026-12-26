@@ -1,4 +1,5 @@
 import animate from 'tailwindcss-animate';
+import plugin from 'tailwindcss/plugin';
 
 // Pha một màu gốc: pct% màu gốc + phần còn lại là trắng; dark > 0 thì pha thêm đen.
 // Trả về hàm để Tailwind vẫn dùng được độ mờ (VD bg-primary/10).
@@ -88,6 +89,10 @@ export default {
         nav: '38px',       // mục sidebar admin, điều hướng phụ
         filter: '36px',    // nút lọc phụ
         calendar: '460px', // chiều cao khối lịch / sự kiện hạn nộp
+        // Khung /chat lấp đầy màn hình: trừ header 2 tầng, padding <main>, thanh tab đáy (< md). Bản md chừa thêm 6px:
+        // khoảng 768px dải tab của header dài hơn màn hình nên hiện thanh cuộn ngang
+        chat: 'calc(100dvh - 15rem)',
+        'chat-md': 'calc(100dvh - 11.5rem)',
       },
       width: {
         sidebar: '240px',
@@ -104,6 +109,10 @@ export default {
         content: '1200px', // chiều rộng tối đa khung nội dung trang
         search: '520px',   // ô tìm kiếm viên thuốc trên Header
         auth: '420px',     // cột form Auth
+        bubble: 'min(42rem, 100%)', // bong bóng tin nhắn chat; 100% để từ quá dài phải xuống dòng, không đẩy khung rộng ra
+      },
+      gridTemplateColumns: {
+        chat: '18rem minmax(0, 1fr)', // trang /chat: cột hội thoại + khung chat
       },
       minWidth: {
         compare: '600px',  // chiều rộng tối thiểu bảng So sánh 3 cột (cuộn ngang trong khung riêng trên mobile)
@@ -207,5 +216,9 @@ export default {
       },
     },
   },
-  plugins: [animate],
+  plugins: [
+    animate,
+    // mouse: chỉ khi thiết bị có chuột hoặc bàn di, cùng điều kiện với pages/chat/hooks/useReturnFocus
+    plugin(({ addVariant }) => addVariant('mouse', '@media (hover: hover) and (pointer: fine)')),
+  ],
 };

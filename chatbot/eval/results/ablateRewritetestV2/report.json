@@ -1,0 +1,172 @@
+{
+ "caveat": "Một lượt chạy, temperature 0.3, n=30 câu nối tiếp. Chênh 1–2 câu nằm trong dao động của phép đo, không kết luận được (SPEC 4.6). Bốn nhánh chỉ khác nhau ở rewrittenVi; intent, filters, queryEn đều của Groq, textOnly bỏ lọc ở cả bốn nhánh. Hai nhánh Qwen được hỏi đúng prompt đã dùng lúc huấn luyện (chatbot/llm/rewrite_prompt.py), model qwen3.5-2b:q4_k_m và qwen3.5-2b-rewrite-lora:q4_k_m (think=False). Ở bộ full, mrr10 chỉ xét 5 nguồn đưa vào prompt (giống chatbot thật), ở textOnly xét đủ 20 ứng viên, nên không so mrr10 giữa hai bộ.",
+ "full": {
+  "hit5Compared": {
+   "loraVsCurrent": {
+    "better": 0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "difference": 0.0,
+    "first": 0.8666666666666667,
+    "mcnemarP": 1.0,
+    "n": 30,
+    "onlyOne": 0,
+    "second": 0.8666666666666667,
+    "worse": 0
+   },
+   "loraVsNone": {
+    "better": 4,
+    "ci95": [
+     0.03333333333333333,
+     0.26666666666666666
+    ],
+    "difference": 0.13333333333333333,
+    "first": 0.8666666666666667,
+    "mcnemarP": 0.125,
+    "n": 30,
+    "onlyOne": 0,
+    "second": 0.7333333333333333,
+    "worse": 0
+   },
+   "loraVsQwenBase": {
+    "better": 0,
+    "ci95": [
+     -0.1,
+     0.0
+    ],
+    "difference": -0.03333333333333333,
+    "first": 0.8666666666666667,
+    "mcnemarP": 1.0,
+    "n": 30,
+    "onlyOne": 0,
+    "second": 0.9,
+    "worse": 1
+   }
+  },
+  "summary": {
+   "current": {
+    "all": {
+     "hit5": 0.8666666666666667,
+     "mrr10": 0.8333333333333334,
+     "n": 30,
+     "recall5": 0.8666666666666667
+    }
+   },
+   "none": {
+    "all": {
+     "hit5": 0.7333333333333333,
+     "mrr10": 0.6583333333333333,
+     "n": 30,
+     "recall5": 0.7333333333333333
+    }
+   },
+   "qwenBase": {
+    "all": {
+     "hit5": 0.9,
+     "mrr10": 0.9,
+     "n": 30,
+     "recall5": 0.9
+    }
+   },
+   "qwenLora": {
+    "all": {
+     "hit5": 0.8666666666666667,
+     "mrr10": 0.8333333333333334,
+     "n": 30,
+     "recall5": 0.8666666666666667
+    }
+   }
+  }
+ },
+ "labels": {
+  "current": "Cách đang dùng (Groq)",
+  "none": "Không viết lại",
+  "qwenBase": "Qwen3.5 2B chưa fine-tune",
+  "qwenLora": "Qwen3.5 2B có LoRA"
+ },
+ "n": 30,
+ "runName": "ablateRewritetestV2",
+ "split": "testV2",
+ "textOnly": {
+  "hit5Compared": {
+   "loraVsCurrent": {
+    "better": 2,
+    "ci95": [
+     -0.16666666666666666,
+     0.1
+    ],
+    "difference": -0.03333333333333333,
+    "first": 0.8333333333333334,
+    "mcnemarP": 1.0,
+    "n": 30,
+    "onlyOne": 0,
+    "second": 0.8666666666666667,
+    "worse": 3
+   },
+   "loraVsNone": {
+    "better": 23,
+    "ci95": [
+     0.6,
+     0.9
+    ],
+    "difference": 0.7666666666666667,
+    "first": 0.8333333333333334,
+    "mcnemarP": 2.384185791015625e-07,
+    "n": 30,
+    "onlyOne": 0,
+    "second": 0.06666666666666667,
+    "worse": 0
+   },
+   "loraVsQwenBase": {
+    "better": 4,
+    "ci95": [
+     -0.13333333333333333,
+     0.2
+    ],
+    "difference": 0.03333333333333333,
+    "first": 0.8333333333333334,
+    "mcnemarP": 1.0,
+    "n": 30,
+    "onlyOne": 0,
+    "second": 0.8,
+    "worse": 3
+   }
+  },
+  "summary": {
+   "current": {
+    "all": {
+     "hit5": 0.8666666666666667,
+     "mrr10": 0.8375,
+     "n": 30,
+     "recall5": 0.8666666666666667
+    }
+   },
+   "none": {
+    "all": {
+     "hit5": 0.06666666666666667,
+     "mrr10": 0.017777777777777778,
+     "n": 30,
+     "recall5": 0.06666666666666667
+    }
+   },
+   "qwenBase": {
+    "all": {
+     "hit5": 0.8,
+     "mrr10": 0.702037037037037,
+     "n": 30,
+     "recall5": 0.8
+    }
+   },
+   "qwenLora": {
+    "all": {
+     "hit5": 0.8333333333333334,
+     "mrr10": 0.8166666666666667,
+     "n": 30,
+     "recall5": 0.8333333333333334
+    }
+   }
+  }
+ }
+}

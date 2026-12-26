@@ -30,6 +30,7 @@
 | date_of_birth | date | NULLABLE | Ngày sinh |
 | role | varchar(20) | NOT NULL, DEFAULT 'user' | Vai trò: `user`, `admin` |
 | last_login_at | timestamptz | NULLABLE | Thời điểm đăng nhập gần nhất |
+| last_seen_at | timestamptz | NULLABLE | Lần dùng web gần nhất của các phiên đã bị job dọn xóa (migration 036). Còn phiên thì xem `user_sessions.last_used_at`; job mời quay lại lấy mốc mới hơn |
 | realtime_topic | uuid | NOT NULL, DEFAULT gen_random_uuid() | Tên kênh Supabase Realtime của chuông (migration 010), ngẫu nhiên để không đoán được |
 | failed_login_count | integer | NOT NULL, DEFAULT 0 | Số lần nhập sai mật khẩu kể từ lần khóa gần nhất (migration 021) |
 | login_lock_level | integer | NOT NULL, DEFAULT 0 | Số lần đã bị khóa đăng nhập: 0 chưa bị, 1 và 2 khóa tạm, 3 bị block |
@@ -70,6 +71,9 @@
 | cv_fields | text[] | NOT NULL, DEFAULT '{}' | Lĩnh vực AI đọc từ CV (≤ 5), migration 029. Chỉ `POST /profile/cv` ghi |
 | cv_skills | text[] | NOT NULL, DEFAULT '{}' | Kỹ năng AI đọc từ CV (≤ 10), migration 029 |
 | cv_updated_at | timestamptz | NULLABLE | Lần đọc CV gần nhất; NULL = chưa tải CV (FE nhắc tải CV), migration 029 |
+| chat_consent_at | timestamptz | NULLABLE | Lúc đồng ý dùng trợ lý AI; NULL = chưa đồng ý hoặc đã rút lại, migration 027 |
+| chat_consent_version | varchar(20) | NULLABLE | Phiên bản nội dung đã đồng ý; khác `CHAT_AI_CONSENT_VERSION` thì phải đồng ý lại, migration 027 |
+| chat_share_questions | boolean | NOT NULL, DEFAULT false | Đồng ý riêng: cho dùng câu hỏi (đã che số điện thoại, email, số giấy tờ) để cải thiện trợ lý, migration 027 |
 | created_at | timestamp | DEFAULT now() | Thời điểm tạo |
 | updated_at | timestamp | DEFAULT now() | Thời điểm cập nhật |
 
@@ -145,6 +149,7 @@
 - `CREATE INDEX idx_scholarships_language ON scholarships(language);`
 - `CREATE INDEX idx_scholarships_min_gpa ON scholarships(min_gpa);`
 - Migration `009_searchIndexes.sql`: GIN trigram `idx_scholarships_title_trgm`, `idx_scholarships_provider_trgm` (tìm kiếm `ILIKE '%…%'`); `idx_scholarships_active_relevance_deadline` `(relevance_score DESC, deadline ASC NULLS LAST) WHERE is_active` (thứ tự mặc định của danh sách, nổi bật).
+- Migration `027_chatAi.sql`: `idx_scholarships_updated_id` `(updated_at, id)` (route nội bộ `/api/internal/scholarships/changes` phân trang).
 
 ---
 
@@ -280,7 +285,7 @@ Migration `006_userSessions.sql`. Mỗi dòng là một thiết bị đăng nh�
 | created_at | timestamptz | NOT NULL, DEFAULT now() | Thời điểm tạo |
 
 **Indexes:** partial `(user_id, last_used_at DESC) WHERE revoked_at IS NULL`; `(expires_at)`.
-Giới hạn ba thiết bị được áp dụng trong một transaction khóa dòng user; job dọn xóa phiên hết hạn và phiên bị thu hồi quá bảy ngày.
+Giới hạn ba thiết bị được áp dụng trong một transaction khóa dòng user; job dọn xóa phiên hết hạn và phiên bị thu hồi quá bảy ngày, chép `last_used_at` sang `users.last_seen_at` trước khi xóa.
 
 ---
 
@@ -326,6 +331,43 @@ Nhật ký thao tác admin, migration 031. Chỉ `admin/be` ghi (cùng transacti
 | target_type, target_id, target_label | | Đối tượng: người dùng, học bổng, phiên |
 | details | jsonb | Chi tiết, vd. quyền cũ → mới |
 | ip, created_at | | Từ đâu, lúc nào |
+
+---
+
+### 12. chat_conversations
+
+Migration `027_chatAi.sql`. Hội thoại của trang `/chat` (`/api/chatAi`).
+
+| Column | Type | Constraints | Mô tả |
+|--------|------|-------------|-------|
+| id | uuid | PK, default gen_random_uuid() | Primary key |
+| user_id | uuid | FK → users.id, ON DELETE CASCADE, NOT NULL | Chủ hội thoại; mọi truy vấn lọc theo cột này |
+| title | varchar(200) | NOT NULL | 80 ký tự đầu của câu hỏi đầu tiên |
+| scholarship_id | uuid | FK → scholarships.id, ON DELETE SET NULL, NULLABLE | Học bổng đang hỏi (nút "Hỏi AI" ở trang chi tiết). Học bổng bị xóa thì hội thoại vẫn còn |
+| created_at / updated_at | timestamptz | NOT NULL, DEFAULT now() | `updated_at` đổi mỗi khi có tin mới |
+
+**Indexes:** `(user_id, updated_at DESC)`. RLS bật, không policy.
+
+---
+
+### 13. chat_ai_messages
+
+Migration `027_chatAi.sql`, `028_chatAiClientMessageId.sql`. Tin nhắn của hội thoại; xóa hội thoại là xóa hẳn tin nhắn. Bảng `chat_messages` của route cũ `/api/chat` là bảng khác.
+
+| Column | Type | Constraints | Mô tả |
+|--------|------|-------------|-------|
+| id | uuid | PK, default gen_random_uuid() | Primary key |
+| conversation_id | uuid | FK → chat_conversations.id, ON DELETE CASCADE, NOT NULL | Hội thoại |
+| user_id | uuid | FK → users.id, ON DELETE CASCADE, NOT NULL | Lặp lại để mọi truy vấn tin nhắn lọc thẳng theo người dùng |
+| role | varchar(20) | NOT NULL, CHECK in ('user', 'assistant') | Người dùng hay trợ lý |
+| content | text | NOT NULL | Câu hỏi, hoặc câu trả lời đã gộp đủ |
+| sources | jsonb | NOT NULL, DEFAULT '[]' | Thẻ nguồn đúng như sự kiện SSE `sources` |
+| mode | varchar(10) | NULLABLE, CHECK in ('ai', 'basic') | Chỉ tin của trợ lý: AI trả lời hay chế độ cơ bản |
+| incomplete | boolean | NOT NULL, DEFAULT false | Bị ngắt giữa chừng, chỉ lưu phần đã có |
+| client_message_id | uuid | NULLABLE | Khóa FE tạo cho mỗi câu hỏi, giữ nguyên khi "Thử lại" để không lưu hai lần (migration 028) |
+| created_at | timestamptz | NOT NULL, DEFAULT now() | Thời điểm lưu |
+
+**Indexes:** `(conversation_id, created_at)`; UNIQUE `(conversation_id, client_message_id) WHERE client_message_id IS NOT NULL`; `(user_id, client_message_id) WHERE client_message_id IS NOT NULL`. RLS bật, không policy.
 
 ---
 

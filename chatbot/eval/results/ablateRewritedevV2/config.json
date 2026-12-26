@@ -1,0 +1,11 @@
+{
+ "dataVersion": "v2",
+ "fromUnderstand": "eval/results/devV2Final2/understand.jsonl",
+ "limit": 0,
+ "loraModel": "qwen3.5-2b-rewrite-lora:q4_k_m",
+ "n": 10,
+ "qwenModel": "qwen3.5-2b:q4_k_m",
+ "rerank": "none",
+ "split": "devV2",
+ "think": false
+}

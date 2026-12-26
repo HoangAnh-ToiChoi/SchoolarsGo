@@ -1,0 +1,81 @@
+event: mode
+data: "ai"
+
+event: queue
+data: {"position":1}
+
+event: step
+data: "understand"
+
+event: step
+data: "generate"
+
+event: token
+data: "Chào "
+
+event: token
+data: "bạn! "
+
+event: token
+data: "Mình "
+
+event: token
+data: "là "
+
+event: token
+data: "trợ "
+
+event: token
+data: "lý "
+
+event: token
+data: "học "
+
+event: token
+data: "bổng "
+
+event: token
+data: "của "
+
+event: token
+data: "ScholarsGo. "
+
+event: token
+data: "Bạn "
+
+event: token
+data: "muốn "
+
+event: token
+data: "hỏi "
+
+event: token
+data: "về "
+
+event: token
+data: "học "
+
+event: token
+data: "bổng "
+
+event: token
+data: "hay "
+
+event: token
+data: "hồ "
+
+event: token
+data: "sơ "
+
+event: token
+data: "du "
+
+event: token
+data: "học "
+
+event: token
+data: "nào?"
+
+event: done
+data: {"conversationId":null,"intent":"greeting"}
+

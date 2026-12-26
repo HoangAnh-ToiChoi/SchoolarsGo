@@ -1,0 +1,22 @@
+{
+  "snapshotTakenOn": "2026-12-25",
+  "snapshotSha256": "05212bd3c909030e49356169bc116b8fb00d91fd9c3729a57ed350da009c53af",
+  "models": {
+    "mock": "mock-1",
+    "tfidf": "tfidf-cosine-1",
+    "embed": "embed-e5small-0.70-1.00",
+    "rules": "RecommendService của backend, hồ sơ chưa bật AI"
+  },
+  "candidates": {
+    "p01": 268,
+    "p02": 140,
+    "p03": 34,
+    "p04": 120,
+    "p05": 119,
+    "p06": 11,
+    "p07": 116,
+    "p08": 124,
+    "p09": 14,
+    "p10": 266
+  }
+}
