@@ -37,6 +37,8 @@ const COMEBACK_RESEND_DAYS = 2;
 // Luật 10 tiêu chí (comebackMatch.service): đủ 5 mục thì thói quen khớp ít nhất 3 VÀ hồ sơ khớp ít nhất 2
 const COMEBACK_HABIT_MIN = 3;
 const COMEBACK_PROFILE_MIN = 2;
+// Học bổng trống ngành / nước thì bỏ qua mục đó, nhưng vẫn phải khớp ít nhất bấy nhiêu thói quen
+const COMEBACK_HABIT_FLOOR = 2;
 // Hai ngành coi là một khi giống từ mức này (0–1): chỉ chung chữ "science" thì chưa đủ
 const COMEBACK_FIELD_SIMILARITY = 0.5;
 // Cụm ngắn hơn mức này ("it", "c") dễ trùng nhầm trong câu
@@ -54,6 +56,6 @@ export {
   PROFILE_MATCH_PROFILE_COLUMNS, PROFILE_MATCH_SCHOLARSHIP_COLUMNS,
   COMEBACK_AFTER_DAYS, COMEBACK_SECOND_AFTER_DAYS, COMEBACK_STOP_AFTER_DAYS, COMEBACK_GAP_DAYS, COMEBACK_MAX_SCHOLARSHIPS, COMEBACK_MIN_POINTS,
   COMEBACK_MIN_DAYS_LEFT, COMEBACK_RESEND_DAYS,
-  COMEBACK_HABIT_MIN, COMEBACK_PROFILE_MIN, COMEBACK_FIELD_SIMILARITY, COMEBACK_PHRASE_MIN_LENGTH,
+  COMEBACK_HABIT_MIN, COMEBACK_HABIT_FLOOR, COMEBACK_PROFILE_MIN, COMEBACK_FIELD_SIMILARITY, COMEBACK_PHRASE_MIN_LENGTH,
   COMEBACK_MAX_USERS, COMEBACK_CONCURRENCY,
 };

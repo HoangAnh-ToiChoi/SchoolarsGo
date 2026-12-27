@@ -95,7 +95,7 @@ Migration 034 chuyển kênh `digest` cũ thành `instant`, đổi `digest_sent_
 - Điểm hành vi tính tới lúc rời web (`buildUserContext(…, { scoredAt })`), điều kiện tuổi và hạn nộp vẫn tính theo hôm nay.
 - Gửi bù trước tiên: dòng mức 3 ghi trong 2 ngày qua có `mailed_at IS NULL` (`findUnmailedComebacks`) được xếp mail lại. Người chọn `bell` bị `queue()` bỏ qua; mail đã xếp mà chưa kịp đánh dấu thì trùng `dedupe_key` nên không gửi hai lần.
 - So mọi học bổng đang mở, còn ít nhất 7 ngày tới hạn hoặc chưa rõ hạn, bằng `comebackMatchService.match()` (10 tiêu chí: 5 thói quen, 5 hồ sơ), xếp theo tổng tiêu chí khớp rồi tới số thói quen khớp; bỏ học bổng đã báo, đã mở xem trong 30 ngày, đã lưu, đã có đơn, chắc chắn trượt điều kiện.
-- Không đủ 5 điểm hành vi, hoặc không học bổng nào khớp đủ (thói quen 3/5 và hồ sơ 2/5; thói quen chưa đủ 5 mục thì quá nửa số mục đang có; khai ít thì một nửa số đã khai, chưa khai thì chỉ xét thói quen): không ghi, không gửi. Hôm sau xét lại.
+- Không đủ 5 điểm hành vi, hoặc không học bổng nào khớp đủ (thói quen 3/5 và hồ sơ 2/5; thói quen chưa đủ 5 mục thì quá nửa số mục đang có; khai ít thì một nửa số đã khai, chưa khai thì chỉ xét thói quen; học bổng trống ngành hoặc không rõ nước thì bỏ qua mục đó, sàn 2 thói quen): không ghi, không gửi. Hôm sau xét lại.
 - Mức 3 không tính vào trần 10 mỗi tuần, vì đã có giới hạn riêng.
 
 ## 6. Mail: `MailService`

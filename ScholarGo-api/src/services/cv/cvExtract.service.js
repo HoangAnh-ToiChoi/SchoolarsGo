@@ -43,7 +43,8 @@ class CvExtractService {
     const model = getJsonModel(CV_GENERATION_CONFIG);
     if (!model) throw new AppError(cvErrors.AI_UNAVAILABLE);
 
-    const result = await withTimeout(model.generateContent(prompt, { timeoutMs: CV_AI_TIMEOUT_MS }), CV_AI_TIMEOUT_MS, cvErrors.AI_TIMEOUT);
+    const answer = model.generateContent(prompt, { timeoutMs: CV_AI_TIMEOUT_MS, retryOverload: true });
+    const result = await withTimeout(answer, CV_AI_TIMEOUT_MS, cvErrors.AI_TIMEOUT);
     return result.response.text();
   }
 
@@ -51,6 +52,8 @@ class CvExtractService {
   #parseDraft(raw) {
     const parsed = cvDraftSchema.safeParse(JSON.parse(raw));
     if (!parsed.success) throw new AppError(cvErrors.AI_BAD_RESPONSE);
+    // Dừng trước khi ghi: thực đơn, hóa đơn… mà ghi tiếp thì lĩnh vực và kỹ năng cũ trong hồ sơ bị xóa rỗng
+    if (parsed.data.is_cv === false) throw new AppError(cvErrors.NOT_CV);
     return parsed.data;
   }
 

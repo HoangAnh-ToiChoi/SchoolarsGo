@@ -7,6 +7,9 @@ import { AI_TIMEOUT_ERROR_NAME } from '~/constants/ai.js';
 // SDK @google/genai (bản cũ @google/generative-ai đã hết hỗ trợ). Bản 2.x vì cần chạy được trên Node 20 (ingest.yml)
 const JSON_CONFIG = Object.freeze({ responseMimeType: 'application/json', temperature: 0 });
 
+// Gemini báo quá tải (503) thường hết sau vài giây. Chỉ thử lại lỗi này: 429 thử lại càng tốn hạn mức
+const OVERLOAD_RETRY = Object.freeze({ attempts: 3, initialDelay: 1, maxDelay: 4, httpStatusCodes: [503] });
+
 let client = null;
 
 function getClient() {
@@ -40,8 +43,9 @@ function getJsonModel(config = JSON_CONFIG) {
   if (!ai) return null;
 
   return {
-    async generateContent(prompt, { timeoutMs } = {}) {
-      const requestConfig = withAbort(config, timeoutMs);
+    async generateContent(prompt, { timeoutMs, retryOverload = false } = {}) {
+      const baseConfig = retryOverload ? { ...config, httpOptions: { retryOptions: OVERLOAD_RETRY } } : config;
+      const requestConfig = withAbort(baseConfig, timeoutMs);
       const request = { model: getGeminiModel(), contents: prompt, config: requestConfig };
       const response = await ai.models.generateContent(request).catch((error) => {
         throw nameTimeout(error, requestConfig.abortSignal);

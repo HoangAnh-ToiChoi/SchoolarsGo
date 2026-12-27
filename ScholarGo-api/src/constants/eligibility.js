@@ -13,8 +13,8 @@ const ELIGIBILITY_SCHOLARSHIP_COLUMNS = 'id, degree, degree_source, min_gpa, min
 const GPA4_SCALE = 4;
 const GPA4_DECIMALS = 2;
 
-// Loại chứng chỉ quy đổi được sang IELTS
-const CERTIFICATE = Object.freeze({ IELTS: 'ielts', TOEFL: 'toefl', TOEIC: 'toeic' });
+// Loại chứng chỉ có thang điểm riêng. Quy đổi được sang IELTS: chỉ các loại có trong IELTS_EQUIVALENTS
+const CERTIFICATE = Object.freeze({ IELTS: 'ielts', TOEFL: 'toefl', TOEIC: 'toeic', GMAT: 'gmat', GRE: 'gre', SAT: 'sat' });
 
 // Tên chứng chỉ (chữ thường, bỏ ký tự ngoài a–z: "TOEFL iBT" → "toeflibt") → loại. Phải khớp chính xác:
 // "TOEIC Speaking", "TOEFL ITP", "TOEFL Essentials", "IELTS General" thang hoặc mục đích khác nên không quy đổi
@@ -27,13 +27,23 @@ const CERTIFICATE_NAMES = Object.freeze({
   toeiclr: CERTIFICATE.TOEIC,
   toeiclisteningreading: CERTIFICATE.TOEIC,
   toeiclisteningandreading: CERTIFICATE.TOEIC,
+  gmat: CERTIFICATE.GMAT,
+  gmatfocus: CERTIFICATE.GMAT,
+  gmatfocusedition: CERTIFICATE.GMAT,
+  gre: CERTIFICATE.GRE,
+  gregeneral: CERTIFICATE.GRE,
+  gregeneraltest: CERTIFICATE.GRE,
+  sat: CERTIFICATE.SAT,
 });
 
 // Điểm tối đa theo loại (kiểm ở PUT /profile và bản nháp CV). Loại khác (PTE, CEFR có điểm…) giữ giới hạn chung 120
-const CERTIFICATE_SCORE_MAX = Object.freeze({ [CERTIFICATE.IELTS]: 9, [CERTIFICATE.TOEFL]: 120, [CERTIFICATE.TOEIC]: 990 });
+const CERTIFICATE_SCORE_MAX = Object.freeze({
+  [CERTIFICATE.IELTS]: 9, [CERTIFICATE.TOEFL]: 120, [CERTIFICATE.TOEIC]: 990,
+  [CERTIFICATE.GMAT]: 805, [CERTIFICATE.GRE]: 340, [CERTIFICATE.SAT]: 1600,
+});
 const CERTIFICATE_OTHER_SCORE_MAX = 120;
 const IELTS_MAX_SCORE = CERTIFICATE_SCORE_MAX[CERTIFICATE.IELTS];
-const CERTIFICATE_SCORE_MESSAGE = 'Điểm chứng chỉ ngoài thang: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120';
+const CERTIFICATE_SCORE_MESSAGE = 'Điểm chứng chỉ ngoài thang: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, GMAT 0–805, GRE 0–340, SAT 0–1600, loại khác 0–120';
 
 // TOEFL iBT từ 2026 có thêm thang 1–6: điểm ≤ 6 không biết thuộc thang nào nên không quy đổi ("Chưa rõ")
 const TOEFL_BAND_SCALE_MAX = 6;

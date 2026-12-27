@@ -128,7 +128,7 @@ Không dùng công thức 60/40 và không dùng AI. Luật đầy đủ và ví
 1. Tìm người vắng đủ 3 ngày, rồi đủ 14 ngày. Hai mail cách nhau ít nhất 7 ngày, vắng tới 30 ngày thì thôi.
 2. Tổng hành vi từ 5 điểm, tính tới **lần cuối dùng web**. Trong lúc vắng điểm không giảm thêm.
 3. Bỏ học bổng đã báo, đã xem trong 30 ngày, đã lưu, đã có đơn, còn dưới 7 ngày tới hạn, hoặc chắc chắn trượt bậc học, GPA, IELTS, quốc tịch hay tuổi.
-4. Khớp ít nhất 3/5 thói quen **và** 2/5 hồ sơ. Có ít mục hơn thì cần quá nửa số thói quen đang có và một nửa số mục hồ sơ đã khai.
+4. Khớp ít nhất 3/5 thói quen **và** 2/5 hồ sơ. Có ít mục hơn thì cần quá nửa số thói quen đang có và một nửa số mục hồ sơ đã khai. Học bổng trống ngành hoặc không rõ nước thì bỏ qua mục đó, nhưng vẫn cần ít nhất 2 thói quen khớp.
 5. Lấy tối đa 3 học bổng khớp nhiều nhất. Bằng nhau thì ưu tiên cái khớp thói quen nhiều hơn.
 
 ### 2.4. Hai loại mail còn lại

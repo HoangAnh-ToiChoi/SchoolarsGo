@@ -151,12 +151,16 @@ test('Gemini: lỗi vĩnh viễn (model không còn) thì tắt AI, chỉ báo m
 test('Gemini: chỉ điền chỗ trống, không ghi đè thứ đã có', async () => {
   const model = { generateContent: async () => ({ response: { text: () => '{"country":"Japan","degree":"PhD","provider":"Kyoto University","deadline":"2027-02-01"}' } }) };
   const extractor = createAiFill({ model, logger: silent, now: () => NOW, minIntervalMs: 0 });
-  const filled = await extractor(rawPost(), { country: 'Germany', degree: 'Any', degreeKnown: false, provider: null, deadline: null });
+  const filled = await extractor(rawPost({ contentText: 'Forms are collected on 1 February 2027.' }), { country: 'Germany', degree: 'Any', degreeKnown: false, provider: null, deadline: null });
   assert.equal(filled.country, 'Germany');
   assert.equal(filled.degree, 'PhD');
   assert.equal(filled.degreeSource, 'ai');
   assert.equal(filled.provider, 'Kyoto University');
   assert.equal(filled.deadline, '2027-02-01');
+
+  // Ngày AI trả về không có trong bài là ngày bịa: bỏ
+  const invented = await extractor(rawPost(), { country: 'Germany', degree: 'Any', degreeKnown: false, provider: null, deadline: null });
+  assert.equal(invented.deadline, null);
 });
 
 test('Gemini: treo quá lâu thì bỏ bài đó, lỗi liên tiếp 3 lần thì tắt AI', async () => {

@@ -1,9 +1,9 @@
 {
   "sources": {
     "ScholarGo-api/src/services/eligibility/eligibility.service.js": "143e235983651a316578b78040e1e10e404204c75997452b4e742a255e4a002c",
-    "ScholarGo-api/src/constants/eligibility.js": "c512436013e38505485b6cac0bf41d548ae659dd00eeb8b44f77f618047a2536",
+    "ScholarGo-api/src/constants/eligibility.js": "66b25c6c251a8e2ecc992d45b3ad4ee5a45ee0e7942df4520f681af0a61e7c2e",
     "ScholarGo-api/src/constants/recommend.js": "b59f152aa639fa3351a328f7b3f4c087422ff45a9ea635d9797a7365fcfee5ac",
-    "ScholarGo-api/src/utils/eligibility/eligibility.js": "5288d55469cb4b939a06e21aa646b2179766a4e91a86acce66fa3a3ef2e6d8c2",
+    "ScholarGo-api/src/utils/eligibility/eligibility.js": "4cdb3a976172c5776add96d1daf5eab353eef6c59fa387a61de04b202ebb54ab",
     "ScholarGo-api/src/utils/helpers.js": "cb8ff11dd034d62dee62461e7fd09ab570fdba7d6a4ea79ba12aceaf327f2288"
   },
   "casesSha256": "7cfcca42946d57db99b2d5f03ce7e21e1615e72d3cd6361b24f88038f8bec4cd",

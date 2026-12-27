@@ -1,11 +1,15 @@
+import { UNKNOWN_COUNTRY } from '~/constants/scholarshipVocabulary.js';
 import { isDeadlineOpen } from '~/utils/deadline.js';
+import { cleanName } from './provider.js';
+import { keepOldField } from './requirements.js';
+import { UNKNOWN_PROVIDER } from './toRow.js';
 
 /**
  * BƯỚC 7 — Ghi vào bảng `scholarships` (câu SQL nằm ở store.js).
  *
  *   saveRows(store, rows)  quyết định từng dòng:
  *                            admin đã sửa / ẩn (admin_locked_at)          → BỎ QUA, không bao giờ bật lại hay ghi đè (R08)
- *                            đã có bài cùng link                          → LÀM MỚI (hạn nộp, điểm, trạng thái)
+ *                            đã có bài cùng link                          → LÀM MỚI (hạn nộp, điểm, trạng thái, nước, đơn vị cấp, ngành)
  *                            cùng khoá, dòng cũ đã quá hạn (kỳ năm trước) → LÀM MỚI THEO KỲ (link, tiêu đề, hạn mới)
  *                            cùng khoá, dòng cũ còn hạn                   → BỎ QUA (trang khác đã đăng, trang ưu tiên hơn thắng)
  *                            chưa có                                      → THÊM MỚI
@@ -19,12 +23,31 @@ function isExpired(existing, now) {
 /** Một dòng đã kéo về đi vào nhánh nào: insert | update | renew | skip. */
 function decide(row, { byUrl, byKey }, now) {
   const sameUrl = byUrl.get(row.source_url);
-  if (sameUrl) return sameUrl.admin_locked_at ? { action: 'skip' } : { action: 'update', id: sameUrl.id };
+  if (sameUrl) return sameUrl.admin_locked_at ? { action: 'skip' } : { action: 'update', old: sameUrl };
 
   const sameKey = row.dedup_key ? byKey.get(row.dedup_key) : null;
   if (!sameKey) return { action: 'insert' };
   if (sameKey.admin_locked_at || !isExpired(sameKey, now)) return { action: 'skip' };
-  return { action: 'renew', id: sameKey.id };
+  return { action: 'renew', old: sameKey };
+}
+
+/**
+ * Hạn nộp, nước, đơn vị cấp, ngành của dòng làm mới. Lần này không đọc ra (AI lỗi, hết hạn mức) thì giữ giá trị cũ,
+ * trừ khi giá trị cũ là câu cụt mà luật bây giờ không nhận. Tên đơn vị chỉ đoán từ tiêu đề cũng không thắng tên cũ dùng được. Bài nêu nhiều nước thì bỏ nước đã chọn đại trước đây.
+ */
+function refreshInfo(row, old, now) {
+  const isGuess = row.provider === UNKNOWN_PROVIDER || row.provider_guessed;
+  const hasCountry = row.country !== UNKNOWN_COUNTRY || row.country_multiple;
+  const deadline = row.deadline_checked === false ? old.deadline ?? null : row.deadline;
+  const closing = { deadline, is_active: isDeadlineOpen(deadline, now) };
+  if (row.refresh_only) return { ...closing, country: old.country, provider: old.provider, field_of_study: old.field_of_study };
+
+  return {
+    ...closing,
+    country: hasCountry ? row.country : old.country ?? row.country,
+    provider: isGuess ? cleanName(old.provider) ?? row.provider : row.provider,
+    field_of_study: row.field_of_study ?? keepOldField(old.field_of_study),
+  };
 }
 
 function indexExisting(existing) {
@@ -43,16 +66,18 @@ function planRows(rows, index, now) {
   let skipped = 0;
 
   for (const row of rows) {
-    const { action, id } = decide(row, index, now);
+    const { action, old } = decide(row, index, now);
+    if (row.refresh_only && action !== 'update') continue; // bài đã hết hạn: chỉ để sửa hạn của dòng đang có
     // Hai bài cùng khoá trong một lô chỉ làm mới dòng cũ một lần (bài của trang ưu tiên hơn đứng trước)
-    const renewTwice = action === 'renew' && renewedIds.has(id);
+    const renewTwice = action === 'renew' && renewedIds.has(old.id);
     if (action === 'insert') toInsert.push(row);
-    else if (action === 'update') toUpdate.push({ ...row, id });
+    else if (action === 'update') toUpdate.push({ ...row, ...refreshInfo(row, old, now), id: old.id });
     else if (action === 'renew' && !renewTwice) {
       // Hai dòng làm mới cùng tiêu đề trong một lô: dòng sau giữ tiêu đề cũ (title UNIQUE, cả câu UPDATE sẽ lỗi)
       const title = renewTitles.has(row.title) ? null : row.title;
-      toRenew.push({ ...row, id, title });
-      renewedIds.add(id);
+      // Kỳ mới thì hạn cũ đã qua, không giữ lại
+      toRenew.push({ ...row, ...refreshInfo({ ...row, deadline_checked: true }, old, now), id: old.id, title });
+      renewedIds.add(old.id);
       renewTitles.add(row.title);
     } else skipped++;
   }

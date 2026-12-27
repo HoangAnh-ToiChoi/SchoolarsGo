@@ -36,7 +36,6 @@ const SAMPLE_SIZE = 5; // giữ vài bài mẫu (được nhận / bị loại) 
  */
 function createIngestion({ db, aiModel = null, logger = console, fetchImpl, now = () => new Date() }) {
   const store = createStore(db);
-  const aiFill = createAiFill({ model: aiModel, logger, now });
 
   return {
     /**
@@ -48,6 +47,8 @@ function createIngestion({ db, aiModel = null, logger = console, fetchImpl, now 
         name: source.name,
         fetchPosts: (options) => fetchPosts(source, { ...options, fetchImpl, now }),
       }));
+      // Tạo mới mỗi lượt: AI bị tắt vì hết hạn mức ở lượt trước thì lượt này được thử lại
+      const aiFill = createAiFill({ model: aiModel, logger, now });
       return runIngestion({ sources, store, aiFill, logger, now }, { dryRun, limit, incremental });
     },
     /** Tắt học bổng đã quá hạn (chạy mỗi đêm). */
@@ -107,11 +108,16 @@ async function collectRows(source, { aiFill, now, limit, modifiedAfter, seenKeys
     const details = checkDetails(post, info, { now }); // 4
     if (!details.ok) {
       countRejected(stats, details, post);
-      continue;
+      if (details.rule !== 'R2' || !info.deadlineStated) continue;
     }
 
     const { score } = scorePost(post, info, { now }); // 5
     const row = toRow({ post, info, score, now }); // 6
+    // Bài ghi rõ hạn đã qua: không thêm mới, nhưng dòng đang có có thể mang hạn đọc sai trước đây nên vẫn đưa sang bước 7 để đóng lại
+    if (!details.ok) {
+      rows.push({ ...row, refresh_only: true });
+      continue;
+    }
 
     // Tiêu đề chung chung không có khóa chống trùng (NULL): chỉ chống trùng theo link bài
     const seenKey = row.dedup_key ?? row.source_url;

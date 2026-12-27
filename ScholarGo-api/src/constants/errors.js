@@ -99,6 +99,7 @@ const cv = Object.freeze({
   MISSING_FILE: { statusCode: 400, code: 'CV_MISSING_FILE', message: 'Thiếu file CV' },
   INVALID_FILE: { statusCode: 400, code: 'CV_INVALID_FILE', message: 'File không phải PDF hoặc DOCX hợp lệ' },
   UNREADABLE_FILE: { statusCode: 400, code: 'CV_INVALID_FILE', message: 'Không đọc được nội dung file' },
+  NOT_CV: { statusCode: 400, code: 'CV_NOT_CV', message: 'File này không giống CV. Hồ sơ của bạn được giữ nguyên, hãy chọn file CV khác.' },
   SCANNED: { statusCode: 422, code: 'CV_SCANNED', message: 'CV dạng ảnh scan, không đọc được chữ' },
   READ_TIMEOUT: { statusCode: 504, code: 'CV_READ_TIMEOUT', message: 'Xử lý quá lâu' },
   AI_UNAVAILABLE: { statusCode: 503, code: 'AI_UNAVAILABLE', message: 'Dịch vụ AI chưa sẵn sàng' },
