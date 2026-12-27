@@ -28,7 +28,9 @@ src/ingestion/
 ├── toPost.js      1. đổi bài WordPress (HTML) → chữ thuần + gợi ý từ chuyên mục (post)
 ├── filter.js      2 + 4. luật loại bài R1–R6 và danh sách từ khoá
 ├── extract.js     3. tìm hạn nộp, nước, bậc học, đơn vị cấp, GPA, IELTS bằng regex (info)
-├── aiExtract.js   3. (tuỳ chọn) Gemini điền chỗ regex không tìm được
+│                  phần khó ở file riêng: deadline.js, degree.js, provider.js, requirements.js, countries.js
+├── aiExtract.js   3. (tuỳ chọn) Gemini điền chỗ regex không tìm được (kể cả ngành); mỗi lượt kéo tạo mới
+├── aiAnswer.js    3. đọc và kiểm tra câu trả lời của Gemini trước khi điền
 ├── countries.js   danh sách tên nước và cách viết khác
 ├── score.js       5. chấm độ phù hợp với sinh viên Việt Nam
 ├── toRow.js       6. đổi thành dòng bảng scholarships + khoá chống trùng

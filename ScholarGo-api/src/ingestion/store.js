@@ -32,7 +32,9 @@ function createStore(db) {
       if (dedupKeys.length === 0 && sourceUrls.length === 0) return [];
       const { rows } = await db.query(
         // Hạn trả dạng ngày: pg đổi TIMESTAMP không múi giờ thành Date theo giờ máy chạy, lệch ngày khi so
-        `SELECT id, dedup_key, source_url, to_char(deadline, 'YYYY-MM-DD') AS deadline, admin_locked_at FROM scholarships
+        `SELECT id, dedup_key, source_url, to_char(deadline, 'YYYY-MM-DD') AS deadline, admin_locked_at,
+                country, provider, field_of_study
+           FROM scholarships
           WHERE dedup_key = ANY($1::text[]) OR source_url = ANY($2::text[])`,
         [dedupKeys, sourceUrls]
       );
@@ -72,14 +74,18 @@ function createStore(db) {
       const result = await db.query(
         `UPDATE scholarships AS s
             SET deadline = u.deadline, relevance_score = u.relevance_score, is_active = u.is_active,
-                summary = u.summary, updated_at = now(),
+                summary = u.summary, country = u.country, provider = u.provider, field_of_study = u.field_of_study, updated_at = now(),
                 -- Dòng có từ trước migration 016 chưa rõ nguồn bậc học: bù khi bài vẫn cho đúng bậc đang lưu
                 degree_source = CASE WHEN s.degree_source IS NULL AND s.degree = u.degree
                                      THEN u.degree_source ELSE s.degree_source END
-           FROM unnest($1::uuid[], $2::timestamp[], $3::smallint[], $4::boolean[], $5::text[], $6::text[], $7::text[])
-                AS u(id, deadline, relevance_score, is_active, summary, degree, degree_source)
+           FROM unnest($1::uuid[], $2::timestamp[], $3::smallint[], $4::boolean[], $5::text[], $6::text[], $7::text[],
+                       $8::text[], $9::text[], $10::text[])
+                AS u(id, deadline, relevance_score, is_active, summary, degree, degree_source, country, provider, field_of_study)
           WHERE s.id = u.id AND s.admin_locked_at IS NULL`,
-        columnArrays(rows, ['id', 'deadline', 'relevance_score', 'is_active', 'summary', 'degree', 'degree_source'])
+        columnArrays(rows, [
+          'id', 'deadline', 'relevance_score', 'is_active', 'summary', 'degree', 'degree_source',
+          'country', 'provider', 'field_of_study',
+        ])
       );
       return result.rowCount;
     },
@@ -97,14 +103,16 @@ function createStore(db) {
                              THEN s.title ELSE u.title END,
                 source_url = u.source_url, source = u.source, source_priority = u.source_priority,
                 published_at = u.published_at, deadline = u.deadline, relevance_score = u.relevance_score,
-                is_active = u.is_active, summary = u.summary, updated_at = now()
+                is_active = u.is_active, summary = u.summary,
+                country = u.country, provider = u.provider, field_of_study = u.field_of_study, updated_at = now()
            FROM unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::smallint[], $6::timestamp[],
-                       $7::timestamp[], $8::smallint[], $9::boolean[], $10::text[])
-                AS u(id, title, source_url, source, source_priority, published_at, deadline, relevance_score, is_active, summary)
+                       $7::timestamp[], $8::smallint[], $9::boolean[], $10::text[], $11::text[], $12::text[], $13::text[])
+                AS u(id, title, source_url, source, source_priority, published_at, deadline, relevance_score, is_active, summary,
+                     country, provider, field_of_study)
           WHERE s.id = u.id AND s.admin_locked_at IS NULL`,
         columnArrays(rows, [
           'id', 'title', 'source_url', 'source', 'source_priority',
-          'published_at', 'deadline', 'relevance_score', 'is_active', 'summary',
+          'published_at', 'deadline', 'relevance_score', 'is_active', 'summary', 'country', 'provider', 'field_of_study',
         ])
       );
       return result.rowCount;

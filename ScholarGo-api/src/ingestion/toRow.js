@@ -1,3 +1,4 @@
+import { UNKNOWN_COUNTRY } from '~/constants/scholarshipVocabulary.js';
 import { isDeadlineOpen, toStoredDeadline } from '~/utils/deadline.js';
 import { toCountryValue, toCoverageValue } from '~/utils/scholarship/scholarshipVocabulary.js';
 
@@ -6,6 +7,9 @@ import { toCountryValue, toCoverageValue } from '~/utils/scholarship/scholarship
  * Giá trị sai thì đổi về giá trị an toàn ('Unknown', 'International', 'Any'), không để lỗi cả lô.
  * Hạn nộp, nước, mức tài trợ ghi ở dạng chuẩn chung với admin (utils/deadline.js, utils/scholarship/scholarshipVocabulary.js).
  */
+
+// Giá trị ghi khi không tìm ra (cột NOT NULL). save.js dựa vào đây để không ghi đè dữ liệu cũ bằng "không rõ"
+const UNKNOWN_PROVIDER = 'Unknown';
 
 const VALID_DEGREES = new Set(['Bachelor', 'Master', 'PhD', 'Any']);
 
@@ -17,8 +21,12 @@ function toRow({ post, info, score, now }) {
 
   return {
     title: truncate(cleanTitle(post.title), 500),
-    provider: truncate(info.provider || 'Unknown', 255),
-    country: truncate(country || 'International', 100),
+    provider: truncate(info.provider || info.providerGuess || UNKNOWN_PROVIDER, 255),
+    provider_guessed: !info.provider, // không phải cột: save.js không để tên đoán từ tiêu đề đè lên tên cũ dùng được
+    country: truncate(country || UNKNOWN_COUNTRY, 100),
+    country_multiple: info.countryMultiple === true, // không phải cột: save.js cần để biết "nhiều nước" khác "không tìm ra"
+    // không phải cột: false = chưa tìm được hạn mà AI cũng chưa đọc bài, save.js giữ hạn cũ
+    deadline_checked: Boolean(info.deadline || info.deadlineOpenEnded || info.aiAnswered),
     degree,
     degree_source: degree === 'Any' ? null : (info.degreeSource ?? null),
     coverage: truncate(toCoverageValue(info.coverage), 255),
@@ -98,4 +106,4 @@ function truncate(value, max) {
   return text.length > max ? text.slice(0, max) : text;
 }
 
-export { toRow, cleanTitle, dedupKey };
+export { UNKNOWN_PROVIDER, toRow, cleanTitle, dedupKey };
