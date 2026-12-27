@@ -45,13 +45,13 @@ function toIelts(type, score) {
   if (key === CERTIFICATE.TOEFL && value <= TOEFL_BAND_SCALE_MAX) return null;
 
   const table = IELTS_EQUIVALENTS[key];
-  if (value > table.max) return null;
+  if (!table || value > table.max) return null; // GMAT, GRE, SAT không đo tiếng Anh
 
   const band = table.bands.find(([minScore]) => value >= minScore);
   return band ? band[1] : null;
 }
 
-/** Chứng chỉ có điểm nằm trong thang của loại đó (IELTS 9, TOEFL 120, TOEIC 990, loại khác 120). IELTS bắt buộc có điểm. */
+/** Chứng chỉ có điểm nằm trong thang của loại đó (CERTIFICATE_SCORE_MAX, loại khác 120). IELTS bắt buộc có điểm. */
 function hasValidCertificateScore({ type, score }) {
   const key = certificateKey(type);
   if (score === undefined) return key !== CERTIFICATE.IELTS;

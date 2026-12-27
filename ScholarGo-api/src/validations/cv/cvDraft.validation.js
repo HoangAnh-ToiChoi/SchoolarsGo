@@ -42,6 +42,7 @@ function toTagList(max) {
 
 // Trường nào AI trả sai thì chỉ bỏ riêng trường đó (catch), không làm hỏng cả bản nháp
 const cvDraftSchema = z.object({
+  is_cv: z.boolean().optional().catch(undefined),
   gpa: z.number().min(0).optional().catch(undefined),
   gpa_scale: z.number().positive().optional().catch(undefined),
   certificates: z.array(z.unknown()).max(CV_MAX_CERTIFICATES).transform(keepValidCertificates).optional().catch(undefined),

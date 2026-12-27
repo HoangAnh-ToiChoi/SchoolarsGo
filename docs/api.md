@@ -280,7 +280,7 @@ Update profile (auth required).
 - `gpa`, `target_degree`, `nationality`, `birth_year` nhận `null` để xóa giá trị (không đổi thành 0 / chuỗi rỗng).
 - `ai_consent` (boolean, mặc định `false`): đồng ý gửi hồ sơ sang dịch vụ AI. Chưa bật thì `/recommend` chấm theo luật và không có thông báo mức 2. Chỉ nhận `true` / `false`, chuỗi → 400. Cần migration 025.
 - Kênh nhận thông báo không nằm ở đây nữa (migration 033 bỏ `match_alerts`, `email_digest`): xem `GET / PUT /api/notifications/preferences`.
-- `certificates` (tối đa 10): mỗi mục có `score` hoặc `level`. Điểm theo thang của loại: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, loại khác 0–120; ngoài thang → 400.
+- `certificates` (tối đa 10): mỗi mục có `score` hoặc `level`. Điểm theo thang của loại: IELTS 0–9 (bắt buộc có điểm), TOEFL 0–120, TOEIC 0–990, GMAT 0–805, GRE 0–340, SAT 0–1600, loại khác 0–120; ngoài thang → 400.
 
 ---
 
@@ -674,7 +674,7 @@ Xóa theo dõi; thông báo đã tạo còn trong chuông (chỉ mất `alert`).
 Trang Khám phá (đã đăng nhập) đặt tối đa 10 học bổng hợp người dùng nhất lên đầu trang 1, thẻ y như thẻ thường (kiểu YouTube, không có tiêu đề "Dành cho bạn"). Cần migration `029_personalization.sql`.
 
 ### POST /api/profile/cv
-Tải CV (.pdf / .docx, ≤ 5MB, field `file`), auth. AI (Gemini) đọc rồi **ghi thẳng vào hồ sơ**, không còn bước xác nhận bản nháp. Trường AI không đọc được giữ giá trị cũ; `cv_fields`, `cv_skills` luôn ghi đè theo CV mới nhất, `cv_updated_at` = lúc đọc. Môi trường khác production in log `[CV] Gemini trả về (gốc)` và `[CV] Sau kiểm tra, ghi vào hồ sơ` ở terminal backend để kiểm AI trích đúng chưa.
+Tải CV (.pdf / .docx, ≤ 5MB, field `file`), auth. AI (Gemini) đọc rồi **ghi thẳng vào hồ sơ**, không còn bước xác nhận bản nháp. Trường AI không đọc được giữ giá trị cũ; `cv_fields`, `cv_skills` luôn ghi đè theo CV mới nhất, `cv_updated_at` = lúc đọc. File không phải CV → 400 `CV_NOT_CV`, hồ sơ giữ nguyên. Gemini quá tải (503) được thử lại tối đa 2 lần; lỗi 5xx không trừ lượt đọc trong ngày. Môi trường khác production in log `[CV] Gemini trả về (gốc)` và `[CV] Sau kiểm tra, ghi vào hồ sơ` ở terminal backend để kiểm AI trích đúng chưa.
 
 ```json
 {
