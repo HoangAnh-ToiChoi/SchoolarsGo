@@ -11,6 +11,8 @@ const scholarshipModelRef = mockService(srcUrl('models/scholarship/scholarship.m
 const forYouModelRef = mockService(srcUrl('models/forYou/forYou.model.js'));
 const cvTextRef = mockService(srcUrl('services/cv/cvText.service.js'));
 const geminiRef = mockServiceFunctions(srcUrl('services/gemini.service.js'), ['getJsonModel']);
+const documentServiceRef = mockService(srcUrl('services/document/document.service.js'));
+documentServiceRef.current = { upload: async () => ({ id: 'doc-1' }) };
 
 const { default: validate } = await import('~/middlewares/validate.js');
 const { default: errorHandleController } = await import('~/controllers/errorHandle.controller.js');

@@ -27,7 +27,7 @@ export default function ApplicationDetailPage() {
   const { data: documents } = useDocuments();
   const updateApp = useUpdateApplication();
   const { changeStatus, removeApplication, isDeleting } = useApplicationStatus(id, updateApp);
-  const { checklist, uploadingIndex, toggleItem, uploadItem, detachItem } = useChecklistActions(id, app, updateApp);
+  const { checklist, uploadingIndex, toggleItem, uploadItem, detachItem } = useChecklistActions(id, app, documents, updateApp);
   const isSlow = useSlowLoading(isLoading);
 
   const documentsById = useMemo(() => new Map((documents ?? []).map((doc) => [doc.id, doc])), [documents]);

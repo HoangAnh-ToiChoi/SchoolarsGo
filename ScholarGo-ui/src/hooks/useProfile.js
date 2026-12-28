@@ -11,6 +11,9 @@ import { ELIGIBILITY_KEY, SCHOLARSHIPS_KEY } from '~/utils/constants';
 // Tài liệu (CV, bảng điểm…) cũng là đầu vào của gợi ý
 const DOCUMENT_KEYS = [['documents'], RECOMMEND_KEY];
 
+// Đọc CV ghi vào hồ sơ và lưu file: điều kiện, gợi ý và thứ tự ưu tiên ở trang Khám phá đều phải tính lại
+export const CV_READ_KEYS = [['profile'], ...DOCUMENT_KEYS, ELIGIBILITY_KEY, SCHOLARSHIPS_KEY];
+
 export const profileQuery = {
   queryKey: ['profile'],
   queryFn: () => profileService.getProfile().then(toPayload),

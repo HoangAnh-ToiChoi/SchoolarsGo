@@ -97,6 +97,8 @@ const COVERAGES = Object.freeze(Object.keys(COVERAGE_ALIASES));
 
 // Học bổng nhận mọi bậc. Lọc / theo dõi bậc X thì vẫn hiện học bổng 'Any'; mong muốn 'Any' = không giới hạn bậc
 const ANY_DEGREE = 'Any';
+// Cột country khi bài nhận nhiều nước hoặc không tìm ra nước (cột NOT NULL)
+const UNKNOWN_COUNTRY = 'International';
 
 // Bậc học chuẩn (cột degree) và cách viết người dùng hay gõ vào ô tìm kiếm
 const DEGREE_ALIASES = Object.freeze({
@@ -115,6 +117,6 @@ const SEARCH_STOPWORDS = Object.freeze(['học bổng', 'du học', 'scholarship
 
 export {
   COUNTRY_ALIASES, COUNTRY_EXACT_ALIASES, DOMESTIC_COUNTRY_SPELLINGS,
-  COVERAGE_ALIASES, COVERAGES, ANY_DEGREE,
+  COVERAGE_ALIASES, COVERAGES, ANY_DEGREE, UNKNOWN_COUNTRY,
   DEGREE_ALIASES, DEGREE_WEAK_ALIASES, SEARCH_STOPWORDS,
 };

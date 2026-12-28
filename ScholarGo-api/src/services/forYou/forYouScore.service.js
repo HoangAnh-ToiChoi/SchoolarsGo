@@ -1,5 +1,7 @@
 import { canonicalCountry, canonicalCoverage, isSameCountry } from '~/utils/scholarship/scholarshipVocabulary.js';
+import { fieldMatch } from '~/utils/recommend/fieldMatch.js';
 import { similarity } from '~/utils/recommend/textSimilarity.js';
+import { FIELD_MATCH_SCORES } from '~/constants/fieldTaxonomy.js';
 import {
   FOR_YOU_GROUP_WEIGHTS, FOR_YOU_CLICK_MAX_SHARE, FOR_YOU_CLICK_FULL_POINTS, FOR_YOU_CV_BASE_SHARE,
   FOR_YOU_CV_WEIGHTS, FOR_YOU_PROFILE_WEIGHTS, FOR_YOU_REASON_MIN, FOR_YOU_COVERAGE_LABELS,
@@ -99,7 +101,11 @@ class ForYouScoreService {
 
   #cvFit(profile, scholarship) {
     const fieldText = scholarship.field_of_study || scholarship.title;
-    const fieldScores = profile.cv_fields.map(field => ({ field, score: similarity(field, fieldText) }));
+    // Lĩnh vực đầu là ngành thật trong CV, các mục sau là ngành gần AI thêm vào: tối đa bằng điểm ngành gần
+    const fieldScores = profile.cv_fields.map((field, index) => {
+      const score = fieldMatch(field, fieldText);
+      return { field, score: index === 0 ? score : Math.min(score, FIELD_MATCH_SCORES.near) };
+    });
     const best = fieldScores.reduce((top, item) => (item.score > top.score ? item : top), { field: null, score: 0 });
 
     const scholarshipText = [scholarship.title, scholarship.field_of_study, scholarship.summary].filter(Boolean).join(' ');
@@ -111,7 +117,7 @@ class ForYouScoreService {
 
   #profileFit(profile, scholarship) {
     const country = profile.target_country && isSameCountry(scholarship.country, profile.target_country) ? 1 : 0;
-    const major = similarity(profile.target_major, scholarship.field_of_study);
+    const major = fieldMatch(profile.target_major, scholarship.field_of_study);
     const degree = profile.target_degree && profile.target_degree === scholarship.degree ? 1 : 0;
 
     const weights = FOR_YOU_PROFILE_WEIGHTS;

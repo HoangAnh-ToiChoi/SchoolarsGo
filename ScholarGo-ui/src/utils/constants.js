@@ -87,6 +87,9 @@ export const APPLICATION_STATUSES = [
 ];
 
 // Khóa cache khối "Bạn có đủ điều kiện?" (trang chi tiết): đổi hồ sơ hoặc sửa học bổng thì làm mới
+// File CV mà AI đọc được (POST /profile/cv)
+export const CV_ALLOWED_EXTENSIONS = ['.pdf', '.docx'];
+
 export const ELIGIBILITY_KEY = ['eligibility'];
 // Khóa cache mọi danh sách học bổng. Trang Khám phá xếp theo hồ sơ nên đổi hồ sơ cũng phải làm mới
 export const SCHOLARSHIPS_KEY = ['scholarships'];

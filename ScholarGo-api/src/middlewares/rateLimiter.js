@@ -86,6 +86,9 @@ const recommendLimiter = createLimiter(isProd ? 10 : 100, 60, 'Bạn lấy gợi
 const cvLimiter = rateLimit({
   windowMs: CV_RATE_WINDOW_MS,
   max: getCvDailyLimit(),
+  // Lỗi phía hệ thống (Gemini quá tải, quá giờ: 5xx) không trừ lượt của người dùng; file sai (4xx) vẫn trừ
+  skipFailedRequests: true,
+  requestWasSuccessful: (req, res) => res.statusCode < 500,
   keyGenerator: req => req.user.id,
   standardHeaders: true,
   legacyHeaders: false,

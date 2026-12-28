@@ -90,11 +90,15 @@ function fromCodePoint(code) {
   }
 }
 
+// &eacute; &ouml; &ccedil;… = chữ cái + dấu, ghép lại bằng Unicode
+const ACCENTS = { acute: '\u0301', grave: '\u0300', circ: '\u0302', tilde: '\u0303', uml: '\u0308', ring: '\u030a', cedil: '\u0327', caron: '\u030c' };
+
 /** Đổi &amp; &#8211; ... thành ký tự thật, rồi chuẩn hoá dấu nháy và gạch ngang "kiểu đẹp". */
 function decodeEntities(input = '') {
   return String(input)
     .replace(/&#(\d+);/g, (_, n) => fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => fromCodePoint(parseInt(h, 16)))
+    .replace(/&([a-z])(acute|grave|circ|tilde|uml|ring|cedil|caron);/gi, (_, letter, accent) => `${letter}${ACCENTS[accent.toLowerCase()]}`.normalize('NFC'))
     .replace(/&([a-z]+);/gi, (match, name) => NAMED_ENTITIES[name.toLowerCase()] ?? match)
     .replace(/[\u2013\u2014]/g, '-')
     .replace(/[\u2018\u2019]/g, "'")
@@ -102,12 +106,31 @@ function decodeEntities(input = '') {
     .replace(/\u00a0/g, ' ');
 }
 
+const HIDDEN_BLOCK = /<(script|style)\b|<!--/gi;
+
+/** Bỏ script, style, ghi chú HTML. Quét một lượt từ trái sang: regex lười trên cả chuỗi chạy rất lâu khi thẻ mở lặp nhiều lần. */
+function removeHiddenBlocks(html) {
+  let output = '';
+  let position = 0;
+  for (const open of html.matchAll(HIDDEN_BLOCK)) {
+    if (open.index < position) continue;
+    const close = open[1] ? new RegExp(`</${open[1]}\\s*>`, 'gi') : /-->/g;
+    close.lastIndex = open.index;
+    const end = close.exec(html);
+    if (!end) break;
+    output += `${html.slice(position, open.index)} `;
+    position = close.lastIndex;
+  }
+  return output + html.slice(position);
+}
+
 /** HTML → chữ thuần, giữ xuống dòng giữa các khối để còn đọc được "Nhãn:\nGiá trị". */
 function stripHtml(html = '') {
-  const withBreaks = String(html)
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
+  const visible = removeHiddenBlocks(String(html).replace(/\r\n?/g, '\n'));
+  const withBreaks = visible
     .replace(/<br\s*\/?>|<\/(p|li|h[1-6]|div|tr|ul|ol)>/gi, '\n')
-    .replace(/<[^>]+>/g, '');
+    .replace(/<\/t[dh]>/gi, ' ')
+    .replace(/<[/!a-z][^<>]*>/gi, '');
   return decodeEntities(withBreaks)
     .replace(/[ \t]+/g, ' ')
     .replace(/ *\n */g, '\n')

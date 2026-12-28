@@ -82,3 +82,16 @@ test('điểm ngữ nghĩa tính theo cột summary của học bổng', () => {
   const withSummary = recommendMatchService.semanticFit(profile, { ...SCHOLARSHIP, summary: 'robotics research laboratory' });
   assert.ok(withSummary.score > without.score);
 });
+
+test('so ngành ba mức: đúng ngành 1, ngành gần 0,7, khối rộng 0,5, khác ngành 0', () => {
+  const fieldOf = (target_major, field_of_study) => recommendMatchService.ruleFit({ ...PROFILE, target_major }, { ...SCHOLARSHIP, field_of_study }).breakdown.field;
+  assert.equal(fieldOf('Software Engineering', 'Computer science, software design'), 1);
+  assert.equal(fieldOf('Công nghệ phần mềm', 'Computer Science'), 0.7);
+  assert.equal(fieldOf('Software Engineering', 'Science, Technology, Engineering, Mathematics'), 0.5);
+  assert.equal(fieldOf('Software Engineering', 'Mechanical Engineering'), 0, 'chung chữ Engineering không phải ngành gần');
+  assert.equal(fieldOf('Computer Science', 'Social Sciences'), 0);
+  // Ngành cụ thể chưa có trong bảng: chỉ khớp ở mức khối
+  assert.equal(fieldOf('Petroleum Engineering', 'Engineering'), 0.5);
+  // Tên không có trong bảng nhưng học bổng ghi đúng tên đó
+  assert.equal(fieldOf('Tourism', 'Tourism, hospitality'), 1);
+});

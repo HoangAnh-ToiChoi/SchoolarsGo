@@ -1,8 +1,9 @@
 import {
-  COMEBACK_FIELD_SIMILARITY, COMEBACK_HABIT_MIN, COMEBACK_PHRASE_MIN_LENGTH, COMEBACK_PROFILE_MIN,
+  COMEBACK_FIELD_SIMILARITY, COMEBACK_HABIT_FLOOR, COMEBACK_HABIT_MIN, COMEBACK_PHRASE_MIN_LENGTH, COMEBACK_PROFILE_MIN,
 } from '~/constants/notificationMatching.js';
-import { ANY_DEGREE } from '~/constants/scholarshipVocabulary.js';
+import { ANY_DEGREE, UNKNOWN_COUNTRY } from '~/constants/scholarshipVocabulary.js';
 import { canonicalCoverage, degreeSatisfies, isSameCountry, normalizeSpelling } from '~/utils/scholarship/scholarshipVocabulary.js';
+import { fieldMatch } from '~/utils/recommend/fieldMatch.js';
 import { similarity } from '~/utils/recommend/textSimilarity.js';
 
 /**
@@ -10,7 +11,8 @@ import { similarity } from '~/utils/recommend/textSimilarity.js';
  *   Thói quen (thứ người dùng bấm nhiều nhất 30 ngày): nước, ngành, bậc, mức tài trợ, trường / đơn vị cấp. Cần khớp 3/5.
  *   Hồ sơ: nước, ngành, bậc mong muốn + lĩnh vực, kỹ năng trong CV. Cần khớp 2/5.
  * Chưa có đủ mục thì đòi ít hơn: thói quen cần quá nửa số mục đang có, hồ sơ cần một nửa số mục đã khai.
- * Học bổng không ghi thông tin nào thì coi như không khớp tiêu chí đó.
+ * Học bổng không ghi ngành (hoặc không rõ nước) thì bỏ qua tiêu chí đó, không tính là trượt: tiêu chí = null.
+ * Mức tài trợ và trường không ghi thì vẫn tính là không khớp.
  */
 class ComebackMatchService {
   /** `context` = kết quả forYouService.buildUserContext. Trả { matched, habitCount, score (0–1), passed, reason }. */
@@ -21,22 +23,22 @@ class ComebackMatchService {
     const profileCount = this.#count(profile);
 
     const matched = habitCount + profileCount;
-    const total = habits.length + profile.length;
-    const passed = habitCount >= this.#habitMin(habits.length) && profileCount >= this.#profileMin(profile.length);
+    const total = this.#comparedCount(habits) + this.#comparedCount(profile);
+    const passed = habitCount >= this.#habitMin(habits) && profileCount >= this.#profileMin(profile);
     return { matched, habitCount, score: total > 0 ? matched / total : 0, passed, reason: `Khớp ${matched}/${total} tiêu chí` };
   }
 
-  // Mỗi tiêu chí một giá trị true / false; người dùng chưa có thói quen ở mục nào thì không đưa mục đó vào
+  // Mỗi tiêu chí một giá trị true / false / null (học bổng không ghi nên không so được); người dùng chưa có thói quen ở mục nào thì không đưa mục đó vào
   #habitChecks({ groups, fields }, scholarship) {
-    const country = this.#top(groups.country);
+    const country = this.#top(groups.country, UNKNOWN_COUNTRY.toLowerCase());
     const field = this.#top(fields);
     const degree = this.#top(groups.condition, ANY_DEGREE.toLowerCase());
     const coverage = this.#top(groups.coverage);
     const school = this.#top(groups.school);
 
     const checks = [];
-    if (country) checks.push(isSameCountry(scholarship.country, country));
-    if (field) checks.push(this.#sameField(scholarship, field));
+    if (country) checks.push(this.#sameCountry(scholarship, country));
+    if (field) checks.push(this.#similarField(scholarship, field));
     if (degree) checks.push(this.#sameDegree(scholarship, degree));
     if (coverage) checks.push(this.#coverageKey(scholarship.coverage) === this.#coverageKey(coverage));
     if (school) checks.push(this.#schoolKey(scholarship) === school);
@@ -50,23 +52,31 @@ class ComebackMatchService {
     const skills = hasCv ? profile.cv_skills : [];
 
     const checks = [];
-    if (country) checks.push(isSameCountry(scholarship.country, country));
+    if (country) checks.push(this.#sameCountry(scholarship, country));
     if (major) checks.push(this.#sameField(scholarship, major));
     if (degree && degree !== ANY_DEGREE) checks.push(degreeSatisfies(scholarship.degree, degree));
-    if (fields.length > 0) checks.push(fields.some(field => this.#sameField(scholarship, field)));
-    if (skills.length > 0) checks.push(this.#mentionsSkill(scholarship, skills));
+    if (fields.length > 0) checks.push(this.#sameAnyField(scholarship, fields));
+    if (skills.length > 0) checks.push(this.#matchesSkill(scholarship, skills));
     return checks;
   }
 
   // Quá nửa số mục thói quen đang có: người chỉ tìm "Nhật thạc sĩ" có 2 mục thì cần khớp cả 2.
   // Không có thói quen nào vẫn đòi 1 nên không bao giờ đạt
-  #habitMin(known) {
-    return Math.min(COMEBACK_HABIT_MIN, Math.floor(known / 2) + 1);
+  // Bỏ qua mục trống xong vẫn cần ít nhất 2 mục khớp (người chỉ có 1 thói quen thì 1): học bổng ghi quá sơ sài không được tự đậu
+  #habitMin(checks) {
+    const compared = this.#comparedCount(checks);
+    const majority = Math.min(COMEBACK_HABIT_MIN, Math.floor(compared / 2) + 1);
+    const floor = Math.min(COMEBACK_HABIT_FLOOR, checks.length);
+    return Math.max(majority, floor);
   }
 
   // Khai ít thì đòi ít: cần khớp một nửa số tiêu chí đã khai, tối đa COMEBACK_PROFILE_MIN
-  #profileMin(declared) {
-    return Math.min(COMEBACK_PROFILE_MIN, Math.ceil(declared / 2));
+  #profileMin(checks) {
+    return Math.min(COMEBACK_PROFILE_MIN, Math.ceil(this.#comparedCount(checks) / 2));
+  }
+
+  #comparedCount(checks) {
+    return checks.filter(check => check !== null).length;
   }
 
   #count(checks) {
@@ -85,12 +95,35 @@ class ComebackMatchService {
     return best;
   }
 
-  // Khớp khi học bổng ghi đúng tên ngành, hoặc hai ngành cùng nhóm nghĩa (IT ~ Computer Science)
+  #sameCountry(scholarship, wanted) {
+    if (!scholarship.country || scholarship.country === UNKNOWN_COUNTRY) return null;
+    return isSameCountry(scholarship.country, wanted);
+  }
+
+  #sameAnyField(scholarship, fields) {
+    if (!scholarship.field_of_study) return null;
+    return fields.some(field => this.#sameField(scholarship, field));
+  }
+
+  // Bài không ghi ngành thì cũng ít khi nhắc kỹ năng: có nhắc thì tính là khớp, không nhắc thì bỏ qua
+  #matchesSkill(scholarship, skills) {
+    if (this.#mentionsSkill(scholarship, skills)) return true;
+    return scholarship.field_of_study ? false : null;
+  }
+
+  // Ngành đã khai: khớp khi học bổng ghi đúng ngành, ngành gần hoặc khối rộng chứa ngành đó (constants/fieldTaxonomy.js)
   #sameField(scholarship, wanted) {
     const field = scholarship.field_of_study;
-    if (!field) return false;
-    if (this.#containsPhrase(field, wanted)) return true;
-    return similarity(wanted, field) >= COMEBACK_FIELD_SIMILARITY;
+    if (!field) return null;
+    return this.#containsPhrase(field, wanted) || fieldMatch(wanted, field) >= COMEBACK_FIELD_SIMILARITY;
+  }
+
+  // Thói quen giữ nguyên chữ của học bổng đã xem ("Science, engineering, law…"), thường cả danh sách nên vẫn so theo chữ:
+  // tra bảng ngành thì chỉ cần trùng một mục trong danh sách là thành khớp
+  #similarField(scholarship, wanted) {
+    const field = scholarship.field_of_study;
+    if (!field) return null;
+    return this.#containsPhrase(field, wanted) || similarity(wanted, field) >= COMEBACK_FIELD_SIMILARITY;
   }
 
   // Khóa thói quen là chữ thường; học bổng nhận mọi bậc thì hợp với bậc nào cũng được

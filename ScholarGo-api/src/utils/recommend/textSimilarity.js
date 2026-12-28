@@ -44,4 +44,4 @@ function similarity(left, right) {
   return Math.min(1, overlap / Math.max(3, Math.min(leftTokens.size, rightTokens.size)));
 }
 
-export { similarity };
+export { similarity, normalizeText, dropPronoun };

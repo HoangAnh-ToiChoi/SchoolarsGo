@@ -6,7 +6,7 @@ import { Button } from '~/components/ui/button';
 import { cn } from '~/utils/cn';
 import { safeUrl } from '~/utils/security';
 import { ACCEPTED_FILES } from '~/pages/applicationDetail/constants';
-import { formatFileSize, validateFile } from '~/pages/applicationDetail/helpers';
+import { formatFileSize, guessDocType, validateFile } from '~/pages/applicationDetail/helpers';
 
 // Một giấy tờ: tick đã xong | tên | tệp đính kèm hoặc nút tải lên — tất cả trên một dòng,
 // thay cho khối tải lên riêng phải chọn loại tài liệu như trước.
@@ -24,6 +24,7 @@ export default function ChecklistRow({ item, document, uploading, readOnly, onTo
     else onUpload(file);
   };
 
+  const uploadingLabel = guessDocType(item.item) === 'cv' ? 'Đang đọc CV…' : 'Đang tải…';
   const fileUrl = safeUrl(document?.file_url);
   const mark = item.done ? (
     <CheckCircleIcon className="size-5 shrink-0 text-open-fg" aria-hidden="true" />
@@ -102,7 +103,7 @@ export default function ChecklistRow({ item, document, uploading, readOnly, onTo
               className="gap-1.5"
             >
               <ArrowUpTrayIcon className="size-4" aria-hidden="true" />
-              {uploading ? 'Đang tải…' : 'Tải tệp'}
+              {uploading ? uploadingLabel : 'Tải tệp'}
             </Button>
           </>
         )
