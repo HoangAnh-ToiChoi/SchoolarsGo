@@ -56,7 +56,7 @@ export default function ChecklistCard({ checklist, documentsById, uploadingIndex
       )}
       {!readOnly && (
         <p className="border-t border-line bg-canvas px-4 py-2.5 text-label text-fg-muted sm:px-5">
-          Tệp {formats} · tối đa {MAX_FILE_MB}MB · tệp tải lên cũng được lưu vào hồ sơ của bạn
+          Tệp {formats} · tối đa {MAX_FILE_MB}MB · tệp tải lên cũng được lưu vào hồ sơ của bạn. AI đọc CV để điền hồ sơ, có giới hạn lượt mỗi ngày.
         </p>
       )}
     </Card>

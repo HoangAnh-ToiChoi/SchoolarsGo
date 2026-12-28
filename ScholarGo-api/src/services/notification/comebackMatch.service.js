@@ -3,6 +3,7 @@ import {
 } from '~/constants/notificationMatching.js';
 import { ANY_DEGREE, UNKNOWN_COUNTRY } from '~/constants/scholarshipVocabulary.js';
 import { canonicalCoverage, degreeSatisfies, isSameCountry, normalizeSpelling } from '~/utils/scholarship/scholarshipVocabulary.js';
+import { fieldMatch } from '~/utils/recommend/fieldMatch.js';
 import { similarity } from '~/utils/recommend/textSimilarity.js';
 
 /**
@@ -37,7 +38,7 @@ class ComebackMatchService {
 
     const checks = [];
     if (country) checks.push(this.#sameCountry(scholarship, country));
-    if (field) checks.push(this.#sameField(scholarship, field));
+    if (field) checks.push(this.#similarField(scholarship, field));
     if (degree) checks.push(this.#sameDegree(scholarship, degree));
     if (coverage) checks.push(this.#coverageKey(scholarship.coverage) === this.#coverageKey(coverage));
     if (school) checks.push(this.#schoolKey(scholarship) === school);
@@ -110,12 +111,19 @@ class ComebackMatchService {
     return scholarship.field_of_study ? false : null;
   }
 
-  // Khớp khi học bổng ghi đúng tên ngành, hoặc hai ngành cùng nhóm nghĩa (IT ~ Computer Science)
+  // Ngành đã khai: khớp khi học bổng ghi đúng ngành, ngành gần hoặc khối rộng chứa ngành đó (constants/fieldTaxonomy.js)
   #sameField(scholarship, wanted) {
     const field = scholarship.field_of_study;
     if (!field) return null;
-    if (this.#containsPhrase(field, wanted)) return true;
-    return similarity(wanted, field) >= COMEBACK_FIELD_SIMILARITY;
+    return this.#containsPhrase(field, wanted) || fieldMatch(wanted, field) >= COMEBACK_FIELD_SIMILARITY;
+  }
+
+  // Thói quen giữ nguyên chữ của học bổng đã xem ("Science, engineering, law…"), thường cả danh sách nên vẫn so theo chữ:
+  // tra bảng ngành thì chỉ cần trùng một mục trong danh sách là thành khớp
+  #similarField(scholarship, wanted) {
+    const field = scholarship.field_of_study;
+    if (!field) return null;
+    return this.#containsPhrase(field, wanted) || similarity(wanted, field) >= COMEBACK_FIELD_SIMILARITY;
   }
 
   // Khóa thói quen là chữ thường; học bổng nhận mọi bậc thì hợp với bậc nào cũng được

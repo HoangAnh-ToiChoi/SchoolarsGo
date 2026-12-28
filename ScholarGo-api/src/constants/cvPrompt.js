@@ -8,7 +8,7 @@ Chỉ trả về một JSON object, không thêm chữ nào khác. Bỏ khóa n�
 - birth_year: năm sinh, số có 4 chữ số
 - major: ngành học ghi trong phần học vấn, chuỗi ngắn. Chức danh hay nghề đang làm không phải ngành học
 - experience: tóm tắt kinh nghiệm và dự án, tối đa 500 ký tự
-- fields: mảng tối đa 5 lĩnh vực học bổng phù hợp với CV, viết bằng tiếng Anh theo tên ngành phổ biến (ví dụ "Computer Science", "Data Science", "Business Administration")
+- fields: mảng tối đa 5 lĩnh vực học bổng phù hợp với CV, viết bằng tiếng Anh theo tên ngành phổ biến. Phần tử đầu tiên là đúng ngành ở major dịch sang tiếng Anh, sau đó mới tới các ngành gần mà học bổng hay ghi (ví dụ major "Công nghệ phần mềm" thì ["Software Engineering", "Computer Science"]). CV không ghi ngành học thì xếp theo mức phù hợp
 - skills: mảng tối đa 10 kỹ năng nổi bật ghi trong CV, mỗi kỹ năng là chuỗi ngắn (ví dụ "Python", "Machine Learning", "Public Speaking")
 Không bịa số liệu. Không chắc thì bỏ khóa đó.`;
 

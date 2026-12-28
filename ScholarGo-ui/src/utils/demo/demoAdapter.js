@@ -25,6 +25,13 @@ const ok = (config, data) => wait().then(() => ({ data, status: 200, statusText:
 const fail = (config, message, status = 503) =>
   Promise.reject(Object.assign(new Error(message), { config, response: { status, data: { message } } }));
 
+// Bản demo không có nơi lưu tệp: chỉ ghi lại tên và dung lượng
+function addDemoDocument(file, type) {
+  const doc = { id: `doc${Date.now()}`, type, file_name: file.name, file_url: null, file_size: file.size, created_at: new Date().toISOString() };
+  DEMO_DOCUMENTS.unshift(doc);
+  return { ...doc };
+}
+
 // Tải tệp gửi FormData, không phải JSON
 const parseBody = (data) => (typeof data === 'string' ? JSON.parse(data) : {});
 
@@ -123,11 +130,7 @@ export function demoAdapter(config) {
   if (method === 'GET' && url === '/documents') return ok(config, { success: true, data: [...DEMO_DOCUMENTS] });
 
   if (method === 'POST' && url === '/documents/upload') {
-    // Bản demo không có nơi lưu tệp: chỉ ghi lại tên và dung lượng
-    const file = config.data.get('file');
-    const doc = { id: `doc${Date.now()}`, type: config.data.get('type'), file_name: file.name, file_url: null, file_size: file.size, created_at: new Date().toISOString() };
-    DEMO_DOCUMENTS.unshift(doc);
-    return ok(config, { success: true, data: doc });
+    return ok(config, { success: true, data: addDemoDocument(config.data.get('file'), config.data.get('type')) });
   }
 
   const notificationResult = demoNotificationResponse(method, url, parseBody(config.data), savedIds);
@@ -165,7 +168,7 @@ export function demoAdapter(config) {
     };
     const { fields, skills, ...profileFields } = extracted;
     Object.assign(DEMO_PROFILE, profileFields, { cv_fields: fields, cv_skills: skills, cv_updated_at: new Date().toISOString() });
-    return ok(config, { success: true, data: { profile: { ...DEMO_PROFILE }, extracted } });
+    return ok(config, { success: true, data: { profile: { ...DEMO_PROFILE }, extracted, document: addDemoDocument(config.data.get('file'), 'cv') } });
   }
   if (method === 'POST' && url === '/interactions/views') return ok(config, { success: true, data: null });
   // Khôi phục phiên lúc mở app; thiếu thì bản demo tự đăng xuất ngay

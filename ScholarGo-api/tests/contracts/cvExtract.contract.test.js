@@ -6,6 +6,7 @@ import { mockService, mockServiceFunctions, srcUrl } from './helpers/mockService
 
 const geminiRef = mockServiceFunctions(srcUrl('services/gemini.service.js'), ['getJsonModel']);
 const profileModelRef = mockService(srcUrl('models/profile/profile.model.js'));
+const documentServiceRef = mockService(srcUrl('services/document/document.service.js'));
 const { default: removeContactInfo } = await import('~/utils/cv/removeContactInfo.js');
 const { default: keepBirthYearOnly } = await import('~/utils/cv/keepBirthYearOnly.js');
 const { default: withTimeout } = await import('~/utils/withTimeout.js');
@@ -68,6 +69,19 @@ const fakeProfileModel = () => {
   return saved;
 };
 fakeProfileModel();
+
+// Kho tài liệu giả: ghi lại file CV được lưu để đơn ứng tuyển dùng lại
+const fakeDocuments = (upload = async (userId, type, file) => ({ id: 'doc-1', type, file_name: file.originalname })) => {
+  const uploads = [];
+  documentServiceRef.current = {
+    upload: async (...args) => {
+      uploads.push(args);
+      return upload(...args);
+    },
+  };
+  return uploads;
+};
+fakeDocuments();
 
 // Đọc CV rồi trả phần AI trích được (đã ghi thẳng vào hồ sơ)
 const extractCv = async file => {
@@ -283,4 +297,27 @@ test('cvExtract: năm sinh vô lý và chứng chỉ không có cả điểm l�
   assert.equal(draft.birth_year, undefined);
   assert.equal(draft.certificates, undefined);
   assert.equal(draft.major, 'Math');
+});
+
+test('đọc CV xong thì lưu file vào tài liệu loại cv và trả về để đơn ứng tuyển gắn lại', async () => {
+  fakeGemini(JSON.stringify({ is_cv: true, major: 'Computer Science' }));
+  const uploads = fakeDocuments();
+  const file = { buffer: buildPdf(CV_LINE), originalname: 'cv.pdf' };
+  const { document } = await cvExtractService.extract(USER_ID, file);
+  assert.deepEqual(uploads, [[USER_ID, 'cv', file]]);
+  assert.equal(document.id, 'doc-1');
+});
+
+test('file không phải CV thì không lưu; lưu file lỗi thì vẫn trả hồ sơ đã đọc, document null', async () => {
+  const file = { buffer: buildPdf(CV_LINE), originalname: 'cv.pdf' };
+  fakeGemini(JSON.stringify({ is_cv: false }));
+  const uploads = fakeDocuments();
+  await assert.rejects(cvExtractService.extract(USER_ID, file), failsWith(400, 'CV_NOT_CV'));
+  assert.equal(uploads.length, 0);
+
+  fakeGemini(JSON.stringify({ is_cv: true, major: 'Computer Science' }));
+  fakeDocuments(async () => { throw new Error('storage hỏng'); });
+  const { extracted, document } = await cvExtractService.extract(USER_ID, file);
+  assert.equal(extracted.major, 'Computer Science');
+  assert.equal(document, null);
 });
