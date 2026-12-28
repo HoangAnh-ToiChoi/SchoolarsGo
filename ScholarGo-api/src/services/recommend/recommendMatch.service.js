@@ -1,6 +1,7 @@
 import { extractIeltsScore } from '~/utils/helpers.js';
 import { daysLeft, vnToday } from '~/utils/deadline.js';
 import { degreeSatisfies, isSameCountry } from '~/utils/scholarship/scholarshipVocabulary.js';
+import { fieldMatch } from '~/utils/recommend/fieldMatch.js';
 import { similarity } from '~/utils/recommend/textSimilarity.js';
 import { RECOMMEND_ANY_DEGREE, RECOMMEND_TRUSTED_DEGREE_SOURCES } from '~/constants/recommend.js';
 
@@ -81,7 +82,7 @@ class RecommendMatchService {
 
   #field(fit, profile, scholarship) {
     if (!profile.target_major || !scholarship.field_of_study) return;
-    fit.breakdown.field = similarity(profile.target_major, scholarship.field_of_study);
+    fit.breakdown.field = fieldMatch(profile.target_major, scholarship.field_of_study);
     if (fit.breakdown.field >= 0.5) fit.reasons.push(`Ngành ${scholarship.field_of_study} liên quan đến mục tiêu học tập`);
   }
 
@@ -152,7 +153,7 @@ class RecommendMatchService {
     const details = [scholarship.summary, scholarship.benefits, scholarship.requirements, scholarship.eligibility].filter(Boolean).join(' ');
     const eligibilityText = [scholarship.requirements, scholarship.eligibility].filter(Boolean).join(' ');
     const signals = {
-      field: similarity(profile.target_major, scholarship.field_of_study),
+      field: fieldMatch(profile.target_major, scholarship.field_of_study),
       goals: similarity(profile.intent_summary, details),
       intake: similarity(profile.target_intake, scholarship.intake),
       provider: similarity(profile.bio, [scholarship.title, scholarship.provider].join(' ')),

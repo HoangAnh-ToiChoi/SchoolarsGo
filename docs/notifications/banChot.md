@@ -42,6 +42,8 @@ Chỉ tính 30 ngày trước lúc rời web, cứ 7 ngày điểm giảm một 
 
 Học bổng phải đạt **cả hai cột**. Học bổng **không ghi ngành** hoặc **không rõ nước** (nhiều nước, ghi "International") thì bỏ qua tiêu chí đó, không tính là trượt; trống ngành thì kỹ năng trong CV cũng bỏ qua nếu bài không nhắc tới. Số tiêu chí cần khớp tính lại theo các mục còn so được, nhưng luôn cần ít nhất 2 thói quen khớp (người mới có 1 thói quen thì cần 1). Mức tài trợ và trường không ghi thì vẫn tính là không khớp. (Đổi ngày 27/12/2026: trước đây trống là trượt, nên người có CV mất mail mà người chưa có CV lại nhận được.)
 
+Ngành mong muốn và lĩnh vực trong CV tính là khớp khi học bổng ghi đúng ngành, ngành gần (phần mềm với Computer Science) hoặc khối rộng chứa ngành đó (phần mềm với STEM). Chỉ chung một chữ như Software Engineering với Mechanical Engineering thì không khớp. (Đổi ngày 28/12/2026; ngành hay xem vẫn so theo chữ.)
+
 Người dùng mới có vài mục thói quen thì cần khớp quá nửa số mục đang có: có 1 mục cần 1, có 2–3 mục cần 2, có 4–5 mục cần 3. Ví dụ Lan chỉ tìm "Nhật thạc sĩ" thì học bổng phải đúng cả Nhật lẫn Master.
 
 Người dùng khai chưa đủ hồ sơ thì cần khớp một nửa số mục đã khai (làm tròn lên, tối đa 2). Chưa khai gì thì chỉ xét thói quen.
