@@ -1,5 +1,4 @@
 export const CV_MAX_FILE_SIZE = 5 * 1024 * 1024;
-export const CV_ALLOWED_EXTENSIONS = ['.pdf', '.docx'];
 
 export const CV_DEGREE_LABELS = {
   Bachelor: 'Cử nhân (Bachelor)',

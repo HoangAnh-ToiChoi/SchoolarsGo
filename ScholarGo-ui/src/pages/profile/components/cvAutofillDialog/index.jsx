@@ -19,7 +19,7 @@ export default function CvAutofillDialog({ controller }) {
       <DialogHeader>
         <DialogTitle>Điền nhanh hồ sơ từ CV</DialogTitle>
         <DialogDescription>
-          Tải lên CV (.pdf hoặc .docx, tối đa 5MB). AI đọc CV rồi cập nhật thẳng vào hồ sơ, đồng thời ghi lại lĩnh vực và kỹ năng để ưu tiên học bổng hợp với bạn.
+          Tải lên CV (.pdf hoặc .docx, tối đa 5MB). AI đọc CV rồi cập nhật thẳng vào hồ sơ, đồng thời ghi lại lĩnh vực và kỹ năng để ưu tiên học bổng hợp với bạn. File được lưu ở Tài liệu của tôi để gắn sẵn vào đơn ứng tuyển.
         </DialogDescription>
       </DialogHeader>
 

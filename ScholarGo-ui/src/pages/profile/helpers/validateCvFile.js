@@ -1,4 +1,5 @@
-import { CV_ALLOWED_EXTENSIONS, CV_MAX_FILE_SIZE } from '~/pages/profile/constants';
+import { CV_ALLOWED_EXTENSIONS } from '~/utils/constants';
+import { CV_MAX_FILE_SIZE } from '~/pages/profile/constants';
 
 /** Kiểm tra file CV chọn từ máy: chỉ nhận .pdf, .docx và tối đa 5MB. */
 export function validateCvFile(file) {
